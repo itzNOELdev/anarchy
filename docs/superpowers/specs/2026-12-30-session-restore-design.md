@@ -40,17 +40,17 @@ Log in, and the desktop is already as it was left: the same apps, on their works
 | Browsers | Their own tabs; they are asked to quit properly at logout, so that they remember every window |
 | Terminals | The shell in its folder, or the terminal program that was open. Kitty has its tabs and splits back, and Ghostty its tabs, with a split as a tab of its own |
 | Editors | Their own windows and projects |
-| AI agents | The conversation, where it can be identified, with the account it was had with. Where more than one agent could have written it, a new one |
+| AI agents | The conversation, where it can be identified, with the account it was had with. Pi says which it has open through Anarchy's add-on for it, so several in one folder each get their own. Of the others, where more than one could have written it, a new one |
 | Documents | The file, where the app was opened with one |
 | Everything else | The app, opened again |
 
-Unsaved work does not come back, and nothing here pretends it does. An app that can't be reopened reliably is left out and listed in Settings. A command left running in a terminal, such as a deletion or an upload, is never run again.
+Unsaved work does not come back, and nothing here pretends it does. An app that can't be reopened reliably is left out and listed in Settings. A command left running in a terminal, such as a deletion or an upload, is not run again unless the user turned that on.
 
 Two browser profiles open at once come back as one: a browser after Chromium has only the profile it starts with back, and the other would take a change to the user's own settings.
 
-## Apps, never commands
+## Apps, not commands
 
-- An app is started from its launcher entry. Nothing typed, scripted or bound to a key is ever run again, as nothing says whether it is safe to do twice.
+- An app is started from its launcher entry. Nothing typed, scripted or bound to a key is run again, as nothing says whether it is safe to do twice, unless the user turned on what the next section describes.
 - What Anarchy knows is in `default/anarchy/session-extras.json`: terminal programs, browsers, editors and agents. A user adds to it in `~/.config/anarchy/session-extras.json`. An app that isn't in it still opens.
 - A terminal is any app whose entry says it is one.
 - A terminal program that isn't known, and an app without an entry, are listed in Settings with a switch, and stay closed until it is on. Only the program opens, without what it was told.
@@ -58,6 +58,17 @@ Two browser profiles open at once come back as one: a browser after Chromium has
 - A browser's settings are changed only while it is certain to be closed and the file looks as it always has: one word after a crash for those after Chromium, one line for those after Firefox. Otherwise it opens without its windows.
 - One session opens at a time. Another is turned away with a notification until the first has.
 - A window from a monitor that isn't there goes to one that is, in the same proportions.
+
+## Running commands again
+
+Off until the user turns it on, in Settings or with `anarchy session commands on`. Settings first says what can go wrong, with examples: a clean-up script deletes files made since, a sync overwrites the backup again, an import puts old data over new, a publish goes out twice.
+
+- What is still running in a terminal is written down whole, with the folder it was typed in, and started again there. So is what an app was started with, if the command is the app's own.
+- A command is written down only while this is on. Turning it off erases every one that was kept, in saved sessions too.
+- Left out even then: anything run as root, commands known to delete or end things (`once` in `session-extras.json`, which users can add to), anything that looks like it has a password or a key in it, and commands joined by a pipe or sent to a file, of which only a part can be seen. What a script does can't be known, and Settings says so.
+- A rule that something never reopens still holds, and every terminal program that isn't known can be turned off by itself.
+- An agent gets its conversation, never the prompt it was started with.
+- An app that can't start with what it was told is started once more without. A command that fails leaves the terminal open in its folder.
 
 ## Choices
 

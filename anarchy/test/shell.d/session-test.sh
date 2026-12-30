@@ -397,3 +397,88 @@ windows = [{"uses": "100 250 "}, {"uses": "200 290"}]
 assert session.shells_by_window(windows, [1, 2, 3, 4, 5]) == [[1, 3, 4], [2, 5]], session.shells_by_window(windows, [1, 2, 3, 4, 5])
 PY
 pass "a terminal's tabs and splits come back"
+
+# Whole commands, which are kept and run again only while the user has that on.
+printf '#!/bin/bash\nsleep 30\n' >"$test_tmp/bin/serve"
+chmod +x "$test_tmp/bin/serve"
+XDG_RUNTIME_DIR="$test_tmp/run" XDG_STATE_HOME="$test_tmp/replay" XDG_DATA_DIRS="$test_tmp/data" PATH="$test_tmp/bin:$PATH" HOME="$test_tmp/home" ANARCHY_PATH="$ROOT" XDG_CONFIG_HOME="$test_tmp/replay" PYTHONDONTWRITEBYTECODE=1 \
+  python3 - "$ROOT/bin/anarchy-session" "$test_tmp" <<'PY' || fail "whole commands run again only while that is on"
+import contextlib, importlib.machinery, importlib.util, io, json, os, pty, signal, sys, time
+
+loader = importlib.machinery.SourceFileLoader("session", sys.argv[1])
+session = importlib.util.module_from_spec(importlib.util.spec_from_loader("session", loader))
+loader.exec_module(session)
+tmp = sys.argv[2]
+folder = f"{tmp}/tabs/a b"
+
+for bad in (["sudo", "serve"], ["env", "A=1", "sudo", "serve"], ["bash", "-c", "cd /x && rm -rf y"], ["bash", "-c", "x=$(/bin/rm y)"], ["/usr/bin/rm", "x"],
+            ["mkfs.ext4", "x"], ["find", ".", "-exec", "rm", "{}", ";"], ["serve", "--password=x"], ["serve", "--api-key", "x"], ["serve", "TOKEN=x"],
+            ["mysql", "-px"], ["curl", "-u", "a:b", "x"], ["serve", "https://a:b@x"], ["serve", "a\nb"], ["serve", "\x1b[2J"], ["serve", "x" * 5000], [""], []):
+    assert not session.may_repeat(bad), f"{bad[:3]} may run again"
+for good in (["npm", "run", "dev"], ["serve", "--port", "80", "a b"], ["vim", "compass.txt"], ["ssh", "me@host"], ["python3", "-m", "http.server"]):
+    assert session.may_repeat(good), f"{good} may not run again"
+
+
+def typed(line):
+    """What is noted of a shell that was told this."""
+    pid, fd = pty.fork()
+    if not pid:
+        os.chdir(folder)
+        os.execvp("bash", ["bash", "--norc", "--noprofile", "-i"])
+    try:
+        time.sleep(0.4)
+        os.write(fd, line.encode() + b"\n")
+        time.sleep(0.6)
+        window = {}
+        session.note_terminal(window, pid)
+        return window
+    finally:
+        with contextlib.suppress(OSError):
+            os.killpg(int(session.stat_of(pid)[5]), signal.SIGKILL)
+        os.kill(pid, signal.SIGKILL)
+        os.close(fd)
+        os.waitpid(pid, 0)
+
+
+def again(window):
+    return " ".join(session.App({"class": "kitty", "address": "0x1", "folder": folder, **window}).inside())
+
+
+def ask(*args):
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        session.main(list(args))
+    return out.getvalue().strip()
+
+
+command = "serve\0--port\0a b"
+assert ask("commands") == "off", "it is on by itself"
+assert "command" not in typed("serve --port 'a b'"), "a command is written down while that is off"
+assert "--port" not in again({"command": command}), "a command runs again while that is off"
+
+assert "harm" in ask("commands", "on") and ask("commands") == "on", "it doesn't say what it can do"
+window = typed("serve --port 'a b'")
+assert window.get("command", "").endswith("serve\0--port\0a b"), window
+assert window["folder"] == os.path.realpath(folder), window
+assert "--port a b" in again(window), again(window)
+for line in ("serve | cat", "serve >out", "serve --password=hunter2", ""):
+    assert not typed(line).get("command"), f"{line!r} is written down"
+assert "--port" not in again({"command": "gone\0--port"}), "a program that is gone is run"
+assert "sudo" not in again({"command": "sudo\0serve"}), "a session someone changed runs something as root"
+ask("app", "terminal:serve", "never")
+assert "--port" not in again({"command": command}), "what may never open is run again"
+ask("app", "terminal:serve", "open")
+
+# Turned off, nothing of it is left, and the rest is.
+tabs = json.dumps([{"panes": [{"id": 1, "folder": folder, "command": command}]}], separators=(",", ":"))
+kept = f"{session.SAVED}/Kept"
+os.makedirs(session.SAVED, exist_ok=True)
+for path in (kept, f"{session.DIR}/now", f"{session.DIR}/last", session.INSIDE):
+    session.write_session(path, [("window", {"address": "0x1", "class": "kitty", "folder": folder, "command": command, "tabs": tabs})])
+os.utime(kept, (1000, 1000))
+ask("commands", "off")
+for path in (kept, f"{session.DIR}/now", f"{session.DIR}/last", session.INSIDE):
+    text = open(path).read()
+    assert "serve" not in text and "class=kitty" in text and "panes" in text, (path, text)
+assert os.path.getmtime(kept) == 1000, "a saved session looks newer than it is"
+PY
+pass "whole commands run again only while that is on"

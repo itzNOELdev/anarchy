@@ -531,6 +531,30 @@ def tabs_and_splits():
     passed("Kitty comes back with its tabs, splits and what ran in them")
 
 
+def whole_commands():
+    """A command left running in a terminal runs again once, and only while that is on."""
+    script, log = f"{HOME}/serve", f"{HOME}/served"
+    write(script, f'#!/bin/bash\necho "$PWD $*" >>"{log}"\nsleep 600\n', 0o755)
+    os.makedirs(f"{HOME}/a folder", exist_ok=True)
+    for choice, times in (("on", 2), ("off", 1)):
+        write(log, "")
+        run("anarchy-session", "commands", choice)
+        lua('hl.dispatch(hl.dsp.focus({ workspace = "1" }))')
+        subprocess.Popen(["foot", "-D", f"{HOME}/a folder", script, "--port", "a b"], env=ENV, start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+        until(lambda: open(log).read().count("\n") == 1 and len(windows()) == 1, 10, "the command starting")
+        save()
+        run("anarchy-session", "look")
+        close_all()
+        log_in()
+        time.sleep(2)
+        lines = open(log).read().splitlines()
+        if lines != [f"{HOME}/a folder --port a b"] * times:
+            raise AssertionError(f"with commands {choice} it ran as {lines}")
+        close_all()
+    passed("a command left running runs again once, and only while that is on")
+
+
 def killed_on_the_way():
     """What opens the session is killed at any moment: nobody is kept waiting, and all of it
     can still be opened afterwards."""
@@ -584,7 +608,7 @@ def main():
     run("hyprctl", "output", "create", "headless", "HEADLESS-2")
     set_up()
     try:
-        for part in (os.environ.get("SESSION_PARTS") or "random_rounds broken_files failing_apps missing_monitor twice_at_once power_cut changed_titles tabs_and_splits killed_on_the_way full_disk").split():
+        for part in (os.environ.get("SESSION_PARTS") or "random_rounds broken_files failing_apps missing_monitor twice_at_once power_cut changed_titles tabs_and_splits whole_commands killed_on_the_way full_disk").split():
             globals()[part]()
     finally:
         for client in ask("clients"):

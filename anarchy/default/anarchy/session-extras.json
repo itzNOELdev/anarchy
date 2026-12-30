@@ -94,5 +94,27 @@
     "mcode": {},
     "ori": { "run": ["ori", "code"] },
     "openclaw": { "run": ["openclaw", "tui"] }
+  },
+  "once": {
+    "rm": true,
+    "rmdir": true,
+    "unlink": true,
+    "shred": true,
+    "srm": true,
+    "dd": true,
+    "mv": true,
+    "truncate": true,
+    "wipefs": true,
+    "blkdiscard": true,
+    "fdisk": true,
+    "parted": true,
+    "kill": true,
+    "pkill": true,
+    "killall": true,
+    "poweroff": true,
+    "reboot": true,
+    "shutdown": true,
+    "halt": true,
+    "sshpass": true
   }
 }

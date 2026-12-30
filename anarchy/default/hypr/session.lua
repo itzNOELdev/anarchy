@@ -30,7 +30,9 @@ local LEAVING_MS = 10000
 local INSIDE = DIR .. "inside"
 local LOOK_MS, LOOK_AGAIN_MS = 5000, 60000
 -- What it finds out about a window.
-local INSIDES = { "folder", "program", "agent", "conversation", "account", "tabs", "files" }
+local INSIDES = { "folder", "program", "agent", "conversation", "account", "tabs", "files", "command" }
+-- There while whole commands are kept (anarchy session commands).
+local REPLAY = paths.config_home .. "/anarchy/defaults/session-commands"
 
 local session = os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""
 local describers = {}
@@ -382,6 +384,14 @@ local function fields_for(window, order)
     fields.was = before.address
     for _, key in ipairs(INSIDES) do
       fields[key] = before[key]
+    end
+    if before.command or (before.tabs or ""):find('"command"', 1, true) then
+      local kept = io.open(REPLAY, "r")
+      if kept then
+        kept:close()
+      else
+        fields.command, fields.tabs = nil, nil
+      end
     end
   end
   for _, describe in ipairs(describers) do
