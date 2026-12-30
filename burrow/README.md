@@ -44,4 +44,4 @@ To release, bump the version in `Cargo.toml`, run `cargo update -p burrow` so `C
 
 Written by [Tobi Lütke](https://github.com/tobi). Built on [dook](../dook), [Smithay Client Toolkit](https://github.com/Smithay/client-toolkit) and [fontdue](https://github.com/mooman219/fontdue).
 
-MIT; see [LICENSE](LICENSE).
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).

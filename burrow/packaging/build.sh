@@ -56,7 +56,7 @@ Name:           burrow
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Terminal-art screensaver for Anarchy's Hyprland desktop
-License:        MIT
+License:        GPL-3.0-only AND MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/burrow
 Requires:       fontconfig
 
@@ -68,6 +68,7 @@ dook, Anarchy's copy of ttfx, compiled in.
 %install
 install -Dm755 "${BINARY}" %{buildroot}/usr/bin/burrow
 install -Dm644 "$SRC/LICENSE" %{buildroot}/usr/share/licenses/burrow/LICENSE
+install -Dm644 "$SRC/NOTICE" %{buildroot}/usr/share/licenses/burrow/NOTICE
 install -Dm644 "$SRC/../dook/LICENSE" %{buildroot}/usr/share/licenses/burrow/dook-LICENSE
 install -Dm644 "$SRC/../dook/NOTICE" %{buildroot}/usr/share/licenses/burrow/dook-NOTICE
 install -Dm644 "$SRC/README.md" %{buildroot}/usr/share/doc/burrow/README.md
@@ -75,6 +76,7 @@ install -Dm644 "$SRC/README.md" %{buildroot}/usr/share/doc/burrow/README.md
 %files
 /usr/bin/burrow
 %license /usr/share/licenses/burrow/LICENSE
+%license /usr/share/licenses/burrow/NOTICE
 %license /usr/share/licenses/burrow/dook-LICENSE
 %license /usr/share/licenses/burrow/dook-NOTICE
 %doc /usr/share/doc/burrow/README.md
