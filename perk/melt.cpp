@@ -264,10 +264,10 @@ namespace Perk {
   Stance stanceOf(const std::string &shape) {
     constexpr double EIGHTH = std::numbers::pi / 4;
     if (const auto heading = headingOf(shape))
-      return {"n-resize", *heading};
-    for (const auto &[name, turn] : {std::pair{"ew-resize", 0}, std::pair{"nwse-resize", 1}, std::pair{"ns-resize", 2}, std::pair{"nesw-resize", 3}})
+      return {"n-resize", *heading, true};
+    for (const auto &[name, turn] : {std::pair{"ns-resize", 0}, std::pair{"nesw-resize", 1}, std::pair{"ew-resize", 2}, std::pair{"nwse-resize", 3}})
       if (shape == name)
-        return {"ew-resize", turn * EIGHTH, true};
+        return {"n-resize", turn * EIGHTH, true};
     for (const auto &[name, turn] : {std::pair{"col-resize", 0}, std::pair{"row-resize", 2}})
       if (shape == name)
         return {"col-resize", turn * EIGHTH, true};

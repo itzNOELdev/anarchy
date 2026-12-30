@@ -195,7 +195,13 @@ namespace Perk {
         if (auto *images = XcursorFilenameLoadAllImages(file.path().c_str())) {
           for (int i = 0; i < images->nimage; ++i) {
             const auto *image = images->images[i];
-            shapes.emplace(fingerprint(image->pixels, size_t(4) * image->width * image->height), file.path().filename());
+            // Kite draws a side and what goes both ways alike. The side says more.
+            const auto shape = file.path().filename().string();
+            const auto print = fingerprint(image->pixels, size_t(4) * image->width * image->height);
+            if (headingOf(shape))
+              shapes.insert_or_assign(print, shape);
+            else
+              shapes.emplace(print, shape);
           }
           XcursorImagesDestroy(images);
         }
@@ -231,10 +237,12 @@ namespace Perk {
     }
   }
 
-  Picture arrow(double heading) {
+  std::string fixedEdge() { return themesName("fixed-edge") == "fixed-edge" ? "fixed-edge" : "n-resize"; }
+
+  Picture arrow(double heading, bool fixed) {
     // Drawn larger than it is shown, so it stays sharp at every angle.
     constexpr double FINER = 3;
-    static Picture up;
+    static Picture movable, still;
     static std::string known;
     static double drawn = 0;
     const auto &cursors = Pointer::Cursor::mgr();
@@ -242,8 +250,10 @@ namespace Perk {
     if (const auto theme = themeName(); theme != known || drawn != scale * cursors->m_size) {
       known = theme;
       drawn = scale * cursors->m_size;
-      up = themed("n-resize", FINER);
+      movable = themed("n-resize", FINER);
+      still = themed(fixedEdge(), FINER);
     }
+    const auto &up = fixed ? still : movable;
     if (!up)
       return {};
     const auto surface = turned(up, scale, heading);

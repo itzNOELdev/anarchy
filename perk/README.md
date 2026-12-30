@@ -1,6 +1,6 @@
 # perk
 
-A Hyprland plugin for Anarchy's mouse cursor. Shake the mouse and the cursor grows until you stop, so it is easy to find. It can also lean as it moves: tilt, trail behind the hand, or stretch. On the edge of a window the resize arrow points straight out from the edge, and turns with the curve of the corner. One shape melts into the next, and can turn back at any point on the way.
+A Hyprland plugin for Anarchy's mouse cursor. Shake the mouse and the cursor grows until you stop, so it is easy to find. It can also lean as it moves: tilt, trail behind the hand, or stretch. On the edge of a window the resize arrow turns with the edge and the curve of its corners. It has two heads where the edge can be moved and one, pointing out, where it can't. One shape melts into the next, and can turn back at any point on the way.
 
 Hyprland loads a plugin only if it was built for that exact Hyprland, so perk ships as its own RPM package, `perk`, rebuilt by [ferret-linux/packages](https://github.com/ferret-linux/packages) whenever Hyprland moves. Anarchy's `default/hypr/cursor.lua` loads it from a fixed path, `/usr/lib/perk/perk.so`, and leaves the cursor to Hyprland when the file is missing or refuses to load.
 
@@ -14,7 +14,8 @@ Under `plugin.perk` in Hyprland's config. Anarchy sets them from `default/anarch
 | `size` | `4` | How many times its size it grows to |
 | `needed` | `3.5` | How many times over the pointer has to cross its own ground within 600 ms to count as a shake |
 | `effect` | `none` | How the cursor leans as it moves: `none`, `tilt`, `rotate` or `stretch` |
-| `fluid` | `false` | Turn the resize arrow with the edge under it, and melt one shape into the next. Only for a cursor set whose resize arrows are one drawing at different angles, as Kite's are; Anarchy turns it on for Kite alone |
+| `fluid` | `false` | Turn the resize arrow with the edge under it. Only for a cursor set whose resize arrows are one drawing at different angles, as Kite's are; Anarchy turns it on for Kite alone. A set can draw the arrow for an edge that can't be moved, pointing up, as `fixed-edge` |
+| `melt` | `true` | Melt one shape into the next while `fluid` is on |
 
 `hl.plugin.perk.preview()` enlarges the cursor for a moment where it is.
 

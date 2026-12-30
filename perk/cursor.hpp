@@ -48,10 +48,15 @@ namespace Perk {
     // Where the resize arrow that is up should point, or nothing for any other
     // cursor.
     std::optional<double> heading() const;
+    // Whether the edge under the pointer is one no drag can move.
+    bool fixed() const;
+    Stance stance(const std::string &shape, bool fixed) const;
+    // The same way, or the opposite when that looks the same and is nearer.
+    double nearer(double to) const;
     // What the theme calls the real cursor, or nothing when it isn't the theme's.
     std::string shapeNow() const;
     // Sends the cursor on from the shape it had. False when it can only be swapped.
-    bool changeTo(const std::string &shape);
+    bool changeTo(std::string shape);
 
     bool paused() const;
     bool take();
@@ -64,7 +69,7 @@ namespace Perk {
     std::vector<uint8_t> *surfacePixels() const;
     Time::steady_dur frame() const;
 
-    SP<Config::Values::CBoolValue> m_shakeOn, m_fluid;
+    SP<Config::Values::CBoolValue> m_shakeOn, m_fluid, m_melts;
     SP<Config::Values::CFloatValue> m_size, m_needed;
     SP<Config::Values::CStringValue> m_effectName;
     Effect m_effect = Effect::None;
@@ -76,6 +81,7 @@ namespace Perk {
     std::optional<double> m_heading; // as it is on screen
     Melt m_melt;
     std::string m_shape;
+    bool m_fixed = false;
     Clock::time_point m_melted;
     Clock::time_point m_sampled;
 

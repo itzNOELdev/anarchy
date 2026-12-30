@@ -4,6 +4,10 @@
 #include <hyprland/src/desktop/view/window/Window.hpp>
 #include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
 #include <hyprland/src/event/EventBus.hpp>
+#include <hyprland/src/layout/algorithm/Algorithm.hpp>
+#include <hyprland/src/layout/space/Space.hpp>
+#include <hyprland/src/layout/supplementary/WorkspaceAlgoMatcher.hpp>
+#include <hyprland/src/layout/target/Target.hpp>
 #include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
 #include <hyprland/src/output/Monitor.hpp>
 #include <hyprland/src/protocols/core/Compositor.hpp>
@@ -41,9 +45,10 @@ namespace Perk {
     m_size = makeShared<CFloatValue>("plugin:perk:size", "How many times its size a shaken cursor grows to", 4.F, SFloatValueOptions{.min = 1.F, .max = 10.F});
     m_needed = makeShared<CFloatValue>("plugin:perk:needed", "How many times over the pointer crosses its own ground to count as a shake", 3.5F,
                                        SFloatValueOptions{.min = 1.F, .max = 20.F});
-    m_fluid = makeShared<CBoolValue>("plugin:perk:fluid", "Turn the resize arrow with the edge under it and melt one shape into the next, for a theme drawn for it", false);
+    m_fluid = makeShared<CBoolValue>("plugin:perk:fluid", "Turn the resize arrow with the edge under it, for a theme drawn for it", false);
+    m_melts = makeShared<CBoolValue>("plugin:perk:melt", "Melt one shape into the next while fluid", true);
     m_effectName = makeShared<CStringValue>("plugin:perk:effect", "How the cursor leans as it moves: none, tilt, rotate or stretch", "none");
-    for (const SP<IValue> &value : std::initializer_list<SP<IValue>>{m_shakeOn, m_size, m_needed, m_fluid, m_effectName})
+    for (const SP<IValue> &value : std::initializer_list<SP<IValue>>{m_shakeOn, m_size, m_needed, m_fluid, m_melts, m_effectName})
       if (!HyprlandAPI::addConfigValueV2(plugin, value))
         throw std::runtime_error(std::string("[perk] Failed to register ") + value->name());
 
@@ -111,8 +116,11 @@ namespace Perk {
     }
     if (m_melt.active())
       return m_timer->updateTimeout(melt(now));
-    if (const auto to = heading())
-      return m_timer->updateTimeout(turn(now, *to));
+    if (const auto to = heading()) {
+      if (!changeTo(m_shape))
+        m_timer->updateTimeout(turn(now, *to));
+      return;
+    }
     m_turning.reset();
     m_heading.reset();
     m_timer->updateTimeout(lean(now));
@@ -177,9 +185,11 @@ namespace Perk {
   }
 
   std::optional<Time::steady_dur> Cursor::turn(Clock::time_point now, double to) {
-    const double heading = m_turning.add(now, to);
+    if (!animated())
+      m_turning.reset();
+    const double heading = m_turning.add(now, nearer(to));
     if (!m_shown || !m_heading || std::abs(between(heading, *m_heading)) > 0.004) {
-      const auto picture = m_shown || take() ? arrow(heading) : Picture{};
+      const auto picture = m_shown || take() ? arrow(heading, m_fixed) : Picture{};
       if (!picture) {
         m_turning.reset();
         m_heading.reset();
@@ -199,20 +209,24 @@ namespace Perk {
     return pixels ? shapeOf(*pixels, m_real.size) : "";
   }
 
-  bool Cursor::changeTo(const std::string &shape) {
+  bool Cursor::changeTo(std::string shape) {
     const auto was = std::exchange(m_shape, shape);
-    if (was.empty() || shape.empty() || !animated() || paused())
+    const auto turned = m_heading;
+    const bool wasFixed = std::exchange(m_fixed, headingOf(shape) && fixed());
+    if (wasFixed != m_fixed)
+      m_heading.reset();
+    if (was.empty() || shape.empty() || !m_melts->value() || !animated() || paused())
       return false;
     if (!m_melt.active()) {
-      if (was == shape || (headingOf(was) && headingOf(shape)))
+      if (wasFixed == m_fixed && (was == shape || (headingOf(was) && headingOf(shape))))
         return false;
-      const auto from = stanceOf(was);
+      const auto from = stance(was, wasFixed);
       if (!m_melt.start(from.drawing))
         return false;
       m_melted = Clock::now();
-      m_turning.start(m_melted, m_heading.value_or(from.turn));
+      m_turning.start(m_melted, turned.value_or(from.turn));
     }
-    if (!m_melt.send(stanceOf(shape).drawing)) {
+    if (!m_melt.send(stance(shape, m_fixed).drawing)) {
       m_melt.reset();
       return false;
     }
@@ -228,12 +242,8 @@ namespace Perk {
       putBack();
       return std::nullopt;
     }
-    const auto stance = stanceOf(m_shape);
     const auto way = heading();
-    double to = way.value_or(stance.turn);
-    if (stance.even && std::abs(between(to, m_turning.at())) > std::numbers::pi / 2)
-      to += std::numbers::pi;
-    const double turned = m_turning.add(now, to);
+    const double turned = m_turning.add(now, nearer(way.value_or(stance(m_shape, m_fixed).turn)));
     m_melt.step(std::chrono::duration<double>(now - m_melted).count());
     m_melted = now;
     if (!m_melt.settled() || (!way && !m_turning.settled())) {
@@ -251,7 +261,7 @@ namespace Perk {
 
   std::optional<double> Cursor::heading() const {
     const auto named = m_fluid->value() ? headingOf(m_shape) : std::nullopt;
-    if (!named || !animated() || paused())
+    if (!named || paused())
       return std::nullopt;
     // While resizing, it says what is being resized.
     if (!g_pInputManager->m_currentlyHeldButtons.empty())
@@ -266,8 +276,60 @@ namespace Perk {
     // top of its bar.
     const auto box = g_pInputManager->m_borderIconDirection != BORDERICON_NONE ? window->getWindowMainSurfaceBox() : window->getWindowBoxUnified(RESERVED_EXTENTS);
     const auto way = headingAt({at.x, at.y}, Area{box.x, box.y, box.width, box.height}, window->presentation().rounding(), window->presentation().roundingPower());
-    // An arrow for something inside the window knows better.
-    return !way || std::abs(between(*way, *named)) > std::numbers::pi / 3 ? named : way;
+    if (!way)
+      return named;
+    // An arrow for something inside the window knows better. An app's own picture
+    // doesn't tell which of the two ways it points is meant.
+    const bool either = g_pInputManager->m_borderIconDirection == BORDERICON_NONE;
+    const double off = std::abs(either ? std::remainder(*way - *named, std::numbers::pi) : between(*way, *named));
+    return off > std::numbers::pi / 3 ? named : way;
+  }
+
+  bool Cursor::fixed() const {
+    // Hyprland shows the arrow at every edge. An app only does where it works.
+    const auto edge = g_pInputManager->m_borderIconDirection;
+    if (edge == BORDERICON_NONE)
+      return false;
+    if (!g_pInputManager->m_currentlyHeldButtons.empty())
+      return m_fixed;
+
+    using namespace Desktop::View;
+    const auto window = Desktop::viewState()->hitTest().windowAt(Pointer::mgr()->untransformedPosition(), RESERVED_EXTENTS | INPUT_EXTENTS | ALLOW_FLOATING);
+    const auto target = window ? window->layoutTarget() : nullptr;
+    const auto space = target && !target->floating() ? target->space() : nullptr;
+    if (!space || !space->algorithm())
+      return false;
+    // Layouts whose windows are the size they are.
+    const auto layout = Layout::Supplementary::algoMatcher()->getNameForTiledAlgo(space->algorithm()->tiledAlgo().get());
+    if (std::ranges::contains(std::array<std::string_view, 3>{"lua:zones", "lua:deck", "monocle"}, layout))
+      return true;
+
+    // Nothing gives way at the end of the screen.
+    constexpr double CLOSE = 2;
+    const auto area = space->workArea(), box = target->position();
+    const bool left = box.x > area.x + CLOSE, right = box.x + box.width < area.x + area.width - CLOSE;
+    const bool top = box.y > area.y + CLOSE, bottom = box.y + box.height < area.y + area.height - CLOSE;
+    switch (edge) {
+    case BORDERICON_UP: return !top;
+    case BORDERICON_DOWN: return !bottom;
+    case BORDERICON_LEFT: return !left;
+    case BORDERICON_RIGHT: return !right;
+    case BORDERICON_UP_LEFT: return !top && !left;
+    case BORDERICON_UP_RIGHT: return !top && !right;
+    case BORDERICON_DOWN_LEFT: return !bottom && !left;
+    case BORDERICON_DOWN_RIGHT: return !bottom && !right;
+    default: return false;
+    }
+  }
+
+  Stance Cursor::stance(const std::string &shape, bool fixed) const {
+    const auto heading = fixed ? headingOf(shape) : std::nullopt;
+    return heading ? Stance{fixedEdge(), *heading} : stanceOf(shape);
+  }
+
+  double Cursor::nearer(double to) const {
+    const bool even = stance(m_shape, m_fixed).even;
+    return even && std::abs(between(to, m_turning.at())) > std::numbers::pi / 2 ? to + std::numbers::pi : to;
   }
 
   // A game has the mouse to itself, and a film has no use for a big cursor.
