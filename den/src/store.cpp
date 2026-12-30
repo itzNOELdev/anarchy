@@ -945,6 +945,13 @@ void Store::build() {
     add(commandSetting("startup.session", "startup", "Open my last session", strings({"always", "ask", "never"}),
         [this] { return output("anarchy-session", {"login"}); },
         [this](const QString &v) { return runOk("anarchy-session", {"login", v}); }));
+    {
+        Setting s;
+        s.id = "startup.fresh"; s.pane = "startup"; s.type = "bool"; s.label = "Open nothing at the next login";
+        s.read = [this] { return QVariant(output("anarchy-session", {"fresh"}) == "on"); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-session", {"fresh", v.toBool() ? "on" : "off"}); };
+        add(s);
+    }
     add(commandSetting("desktop.snapOffer", "desktop", "Offer other windows after a snap", strings({"on", "off"}),
         [this] { return output("anarchy-hyprland-window-snap-offer", {}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-window-snap-offer", {v}); }));

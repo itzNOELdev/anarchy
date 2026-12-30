@@ -13,15 +13,18 @@ SettingsPage {
              : backend.values["startup.session"] === "ask" ? qsTr("Asks whether to continue") : qsTr("Continues where you left off")
     description: qsTr("What is open when you log in. The desktop shows once everything is in place.")
     lists: ["loginItems", "sessions", "apps"]
-    settings: ["startup.session"]
+    settings: ["startup.session", "startup.fresh"]
 
     readonly property var items: (backend.lists.loginItems || {}).managed || []
     readonly property var fromFile: (backend.lists.loginItems || {}).fromFile || []
     readonly property var sessions: backend.lists.sessions || ({})
     readonly property var saved: sessions.saved || []
     readonly property var earlier: sessions.earlier || []
-    readonly property var ruled: (sessions.apps || []).filter(a => a.how !== "open")
+    readonly property var ruled: (sessions.apps || []).filter(a => a.kind === "app" && a.how !== "open")
     readonly property var stuck: (sessions.apps || []).filter(a => !a.reopens && a.how === "open")
+    // These could be anything, so each needs a yes.
+    readonly property var unknown: (sessions.apps || []).filter(a => a.kind !== "app")
+    readonly property var logins: [{ name: "", text: qsTr("The last one") }].concat(saved.map(s => ({ name: s.name, text: s.name })))
     readonly property var rules: [
         { value: "never", text: qsTr("Never reopens") },
         { value: "quiet", text: qsTr("Reopens, not waited for") },
@@ -44,7 +47,7 @@ SettingsPage {
     SettingsGroup {
         title: qsTr("When I log in")
         ChoiceRow {
-            label: qsTr("Open my last session")
+            label: qsTr("Open my session")
             sublabel: qsTr("The same apps, on their workspaces, in their places")
             keywords: qsTr("restore reopen windows continue where you left off")
             setting: "startup.session"
@@ -53,6 +56,26 @@ SettingsPage {
                 { value: "ask", text: qsTr("Ask me") },
                 { value: "never", text: qsTr("Never") },
             ]
+        }
+        SettingRow {
+            visible: page.saved.length > 0 && backend.values["startup.session"] !== "never"
+            label: qsTr("Which session")
+            keywords: qsTr("saved same every time")
+            ChoiceBox {
+                maxWidth: Math.round(240 * ui.scale)
+                model: page.logins
+                textRole: "text"
+                valueRole: "name"
+                currentIndex: Math.max(0, page.logins.findIndex(l => l.name !== "" && page.saved.some(s => s.name === l.name && s.login)))
+                onActivated: backend.act("session.pick", [currentValue], ["sessions"])
+                Accessible.name: qsTr("Session to open at login")
+            }
+        }
+        ToggleRow {
+            visible: backend.values["startup.session"] !== "never"
+            setting: "startup.fresh"
+            label: qsTr("Start fresh next time")
+            sublabel: qsTr("Opens nothing at the next login, that one time only")
         }
     }
 
@@ -149,6 +172,28 @@ SettingsPage {
                 text: qsTr("Add")
                 enabled: ruleApp.currentIndex >= 0
                 onClicked: { backend.act("session.rule", [ruleApp.currentValue, "never"], ["sessions"]); ruleApp.currentIndex = -1 }
+            }
+        }
+    }
+
+    SettingsGroup {
+        visible: page.unknown.length > 0
+        title: qsTr("Reopen these too")
+        footer: qsTr("Anarchy doesn't know these, so they stay closed unless you turn them on. Only the program opens, never the command you typed.")
+        Repeater {
+            model: page.unknown
+            delegate: SettingRow {
+                id: other
+                required property var modelData
+                label: modelData.name
+                sublabel: modelData.kind === "program" ? qsTr("In a terminal") : qsTr("App without a launcher")
+                iconSource: page.file(modelData.iconFile)
+                glyph: iconSource.length > 0 ? "" : modelData.kind === "program" ? "\u{F018D}" : "\u{F0614}"
+                DenToggle {
+                    checked: other.modelData.how !== "never"
+                    onToggled: backend.act("session.rule", [other.modelData.id, checked ? "never" : "open"], ["sessions"])
+                    Accessible.name: other.label
+                }
             }
         }
     }

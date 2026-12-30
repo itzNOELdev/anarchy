@@ -1048,6 +1048,10 @@ private slots:
         QCOMPARE(store.act("session.save", {" Two words "}), QString());
         QCOMPARE(sys.calls.last(), QString("anarchy-session save Two words"));
         QVERIFY(store.act("session.save", {"  "}).contains("Enter a name"));
+        QCOMPARE(store.act("session.pick", {""}), QString());
+        QCOMPARE(sys.calls.last(), QString("anarchy-session pick --last"));
+        QCOMPARE(store.write("startup.fresh", true), QString());
+        QCOMPARE(sys.calls.last(), QString("anarchy-session fresh on"));
     }
 
     void everyOptionCanBeSearchedFor() {

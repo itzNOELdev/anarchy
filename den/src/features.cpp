@@ -907,6 +907,8 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
             return runOk("anarchy-session", {"remove", a0});
         if (action == "session.forget")
             return runOk("anarchy-session", {"forget"});
+        if (action == "session.pick")
+            return runOk("anarchy-session", {"pick", a0.isEmpty() ? QStringLiteral("--last") : a0});
         if (action == "session.rule")
             return runOk("anarchy-session", {"app", a0, args.value(1).toString()});
     }
