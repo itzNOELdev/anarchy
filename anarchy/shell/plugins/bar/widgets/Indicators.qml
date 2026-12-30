@@ -249,6 +249,7 @@ BarWidget {
   // reopening in a loop. Below the icons so their mouse areas receive hover;
   // the icons themselves keep the inactive block revealed while hovered.
   Item {
+    id: hiddenBlockZone
     objectName: "hiddenBlockZone"
     z: -1
 
@@ -261,8 +262,20 @@ BarWidget {
     width: root.vertical ? root.implicitWidth : alongLength
     height: root.vertical ? alongLength : root.implicitHeight
 
+    // Followed from the bar's own surface: Qt looks for the pointer only within
+    // a parent that has a size, so past the widget's edge a handler in here
+    // hears nothing once an icon is on.
+    function follow() {
+      var at = mapFromItem(null, barPointer.point.scenePosition.x, barPointer.point.scenePosition.y)
+      var inside = barPointer.hovered && at.x >= 0 && at.y >= 0 && at.x <= width && at.y <= height
+      if (inside !== root.indicatorAreaHovered) root.setIndicatorAreaHovered(inside)
+    }
+
     HoverHandler {
-      onHoveredChanged: root.setIndicatorAreaHovered(hovered)
+      id: barPointer
+      parent: root.Window.window ? root.Window.window.contentItem : root
+      onHoveredChanged: hiddenBlockZone.follow()
+      onPointChanged: hiddenBlockZone.follow()
     }
   }
 
