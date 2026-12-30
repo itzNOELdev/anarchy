@@ -1,7 +1,7 @@
 #!/bin/bash
 #
-# Tests packaging/pin and packaging/check in a throwaway repository with two
-# app folders. Needs only git and bash.
+# Tests packaging/pin, packaging/check and packaging/published in a throwaway
+# repository with two app folders. Needs only git, jq and bash.
 
 set -euo pipefail
 
@@ -37,7 +37,7 @@ cd "$repo"
 git config user.email test@example.invalid
 git config user.name test
 mkdir -p packaging a/packaging b/packaging
-cp "$HERE/pin" "$HERE/check" packaging/
+cp "$HERE/pin" "$HERE/check" "$HERE/published" packaging/
 printf '# header\n' > packaging/pins
 echo 'echo a' > a/packaging/build.sh
 echo 'echo b' > b/packaging/build.sh
@@ -93,6 +93,27 @@ refuse "check fails on a recipe folder with no pin" packaging/check
 
 printf '%s\n%s\n' "$good" "$(grep '^a ' <<<"$good")" > packaging/pins
 refuse "check fails on a duplicated key" packaging/check
+
+# b is built from its own folder and a's, as burrow is from dook's.
+printf '%s\n' "$good" > packaging/pins
+export PACKAGES_MANIFEST=$WORK/manifest.json
+publish() {
+  jq -n --arg a "$1" --arg b "$2" \
+    '{packages: {a: {source: ["anarchy:" + $a]}, b: {source: ["anarchy:" + $b]}, other: {source: [["git:x"]]}}}' \
+    > "$PACKAGES_MANIFEST"
+}
+a_tree=$(git rev-parse "$head:a")
+b_tree=$(git rev-parse "$head:b")
+old_tree=$(git rev-parse "$first:a")
+publish "a=$a_tree" "b=$b_tree,a=$a_tree"
+expect "published passes when every app is built from its pin" packaging/published
+publish "a=$old_tree" "b=$b_tree,a=$a_tree"
+refuse "published fails on an app built from an older commit" packaging/published
+assert "it names that app only" test "$(cut -d: -f1 "$WORK/out")" = a
+publish "a=$a_tree" "b=$b_tree,a=$old_tree"
+refuse "published fails when a folder an app also uses is older" packaging/published
+jq 'del(.packages.b)' "$PACKAGES_MANIFEST" > "$WORK/less" && mv "$WORK/less" "$PACKAGES_MANIFEST"
+refuse "published fails on an app that was never published" packaging/published
 
 if ((failures > 0)); then
   echo "# $failures failed"
