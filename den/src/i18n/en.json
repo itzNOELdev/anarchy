@@ -11,6 +11,10 @@
     "one": "%n added",
     "other": "%n added"
   },
+  "%n apps": {
+    "one": "%n app",
+    "other": "%n apps"
+  },
   "%n apps weren't installed": {
     "one": "%n app wasn't installed",
     "other": "%n apps weren't installed"
@@ -83,13 +87,13 @@
     "one": "%n other setting",
     "other": "%n other settings"
   },
-  "%n printers": {
-    "one": "%n printer",
-    "other": "%n printers"
-  },
   "%n pinned apps": {
     "one": "%n pinned app",
     "other": "%n pinned apps"
+  },
+  "%n printers": {
+    "one": "%n printer",
+    "other": "%n printers"
   },
   "%n rules": {
     "one": "%n rule",
@@ -114,6 +118,10 @@
   "%n widgets": {
     "one": "%n widget",
     "other": "%n widgets"
+  },
+  "%n workspaces": {
+    "one": "%n workspace",
+    "other": "%n workspaces"
   },
   "After %n seconds": {
     "one": "After %n second",

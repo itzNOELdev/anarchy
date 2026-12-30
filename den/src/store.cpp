@@ -942,6 +942,9 @@ void Store::build() {
     add(commandSetting("desktop.scrolling", "desktop", "Which way Scrolling goes", strings({"sideways", "down"}),
         [this] { return output("anarchy-hyprland-workspace-scrolling", {"--default"}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-workspace-scrolling", {"--default", v}); }));
+    add(commandSetting("startup.session", "startup", "Open my last session", strings({"always", "ask", "never"}),
+        [this] { return output("anarchy-session", {"login"}); },
+        [this](const QString &v) { return runOk("anarchy-session", {"login", v}); }));
     add(commandSetting("desktop.snapOffer", "desktop", "Offer other windows after a snap", strings({"on", "off"}),
         [this] { return output("anarchy-hyprland-window-snap-offer", {}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-window-snap-offer", {v}); }));
@@ -1182,7 +1185,7 @@ QStringList Store::listNames() const {
     return {"capabilities", "about", "battery", "updates", "wifi", "wifiScan", "ethernet", "bluetooth", "sinks", "sources", "monitors",
             "themes", "iconSets", "iconMatch", "cursorSets", "screensavers", "backgrounds", "fonts", "regionFormats", "timezones", "keyboardLayouts", "keybindings",
             "powerProfiles", "vpn", "plugins", "pluginUpdates", "bar", "apps", "fileTypes", "webapps", "dock", "workspaces", "zoneSets",
-            "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "windowRules", "firewall", "printers",
+            "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "sessions", "windowRules", "firewall", "printers",
             "storage", "homeUsage", "managed", "search",
             "security", "system", "branding", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
             "hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps",
@@ -1564,7 +1567,7 @@ QVariant Store::list(const QString &name) {
     if (name == "keybindings")
         return parseKeybindings(output("anarchy-menu-keybindings", {"--print"}, 10000));
     static const QStringList more{"apps", "fileTypes", "webapps", "dock", "workspaces", "zoneSets", "wifiBand", "power", "crashMutes", "shortcuts",
-                                  "loginItems", "windowRules", "firewall", "printers", "storage", "homeUsage",
+                                  "loginItems", "sessions", "windowRules", "firewall", "printers", "storage", "homeUsage",
                                   "managed", "search"};
     if (more.contains(name))
         return listMore(name);

@@ -557,6 +557,26 @@ QVariantMap Store::appForPattern(const QVariantList &installed, const QString &p
     return {{"appNames", names}};
 }
 
+// The file of an app's icon: from the icon set in use, or else the app's own.
+QString Store::iconFile(const QString &icon) const {
+    if (icon.isEmpty())
+        return {};
+    if (icon.startsWith('/'))
+        return QFileInfo::exists(icon) ? icon : QString();
+    QStringList dirs{m_paths.state + "/anarchy/current/icons/"};
+    for (const QString &share : {m_paths.home + "/.local/share", m_paths.home + "/.local/share/flatpak/exports/share",
+                                 QStringLiteral("/var/lib/flatpak/exports/share"), QStringLiteral("/usr/local/share"), QStringLiteral("/usr/share")}) {
+        for (const char *size : {"scalable", "512x512", "256x256", "128x128", "64x64", "48x48"})
+            dirs << share + "/icons/hicolor/" + size + "/apps/";
+        dirs << share + "/pixmaps/";
+    }
+    for (const QString &dir : dirs)
+        for (const char *type : {".svg", ".png"})
+            if (QFileInfo::exists(dir + icon + type))
+                return dir + icon + type;
+    return {};
+}
+
 QVariant Store::listMore(const QString &name) {
     if (name == "apps") {
         QVariantList out;
@@ -663,6 +683,18 @@ QVariant Store::listMore(const QString &name) {
                            {"disabled", state.value("unbinds").toArray().toVariantList()},
                            {"listed", parseKeybindings(output("anarchy-menu-keybindings", {"--print"}, 10000))}};
     }
+    if (name == "sessions") {
+        const auto read = [this](const QStringList &args) {
+            QVariantList out = QJsonDocument::fromJson(output("anarchy-session", args, 10000).toUtf8()).array().toVariantList();
+            for (QVariant &v : out) {
+                QVariantMap item = v.toMap();
+                item["iconFile"] = iconFile(item.value("icon").toString());
+                v = item;
+            }
+            return out;
+        };
+        return QVariantMap{{"saved", read({"list", "--json"})}, {"earlier", read({"list", "--earlier", "--json"})}, {"apps", read({"apps", "--json"})}};
+    }
     if (name == "loginItems") {
         // The user's own autostart.lua is theirs; it is shown, not edited.
         QVariantList fromFile;
@@ -672,7 +704,17 @@ QVariant Store::listMore(const QString &name) {
             if (m.hasMatch())
                 fromFile << m.captured(2);
         }
-        return QVariantMap{{"managed", managedState().value("autostart").toArray().toVariantList()}, {"fromFile", fromFile}};
+        const QVariantList all = apps();
+        QVariantList managed = managedState().value("autostart").toArray().toVariantList();
+        for (QVariant &v : managed) {
+            QVariantMap item = v.toMap();
+            const QString command = item.value("command").toString();
+            for (const QVariant &a : all)
+                if (command == a.toMap().value("id").toString() + ".desktop")
+                    item["iconFile"] = iconFile(a.toMap().value("icon").toString());
+            v = item;
+        }
+        return QVariantMap{{"managed", managed}, {"fromFile", fromFile}};
     }
     if (name == "search")
         return searchEntries(":", list("capabilities").toMap());
@@ -851,6 +893,22 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
             ids << v.toString();
         }
         return runOk("anarchy-dock", QStringList{"pinned"} + ids);
+    }
+
+    if (action.startsWith("session.")) {
+        // Opening goes on for as long as the apps take.
+        if (action == "session.open")
+            return launch("anarchy-session", {"open", a0});
+        if (action == "session.openEarlier")
+            return launch("anarchy-session", {"open", "--earlier", a0});
+        if (action == "session.save")
+            return a0.trimmed().isEmpty() ? tr("Enter a name") : runOk("anarchy-session", {"save", a0.trimmed()}, 15000);
+        if (action == "session.remove")
+            return runOk("anarchy-session", {"remove", a0});
+        if (action == "session.forget")
+            return runOk("anarchy-session", {"forget"});
+        if (action == "session.rule")
+            return runOk("anarchy-session", {"app", a0, args.value(1).toString()});
     }
 
     if (action == "zones.edit")

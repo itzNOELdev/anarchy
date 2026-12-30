@@ -256,12 +256,6 @@ SettingsPage {
             glyph: "\u{F059F}"
             onOpen: win.openSub("SoftwareWebApps", qsTr("Web Apps"))
         }
-        NavRow {
-            label: qsTr("Login Items")
-            sublabel: qsTr("What starts when you log in")
-            glyph: "\u{F0463}"
-            onOpen: win.openSub("SoftwareLoginItems", qsTr("Login Items"))
-        }
     }
 
     SettingsGroup {

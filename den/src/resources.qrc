@@ -19,7 +19,7 @@
         <file alias="qml/PaneDefaults.qml">qml/PaneDefaults.qml</file>
         <file alias="qml/GeneralDateTime.qml">qml/GeneralDateTime.qml</file>
         <file alias="qml/GeneralRegion.qml">qml/GeneralRegion.qml</file>
-        <file alias="qml/SoftwareLoginItems.qml">qml/SoftwareLoginItems.qml</file>
+        <file alias="qml/PaneStartup.qml">qml/PaneStartup.qml</file>
         <file alias="qml/GeneralSettingsApp.qml">qml/GeneralSettingsApp.qml</file>
         <file alias="qml/GeneralSync.qml">qml/GeneralSync.qml</file>
         <file alias="qml/GeneralTroubleshooting.qml">qml/GeneralTroubleshooting.qml</file>

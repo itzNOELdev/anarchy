@@ -1033,6 +1033,23 @@ private slots:
         QVERIFY(!readText(store.managedLuaPath()).contains("syncthing"));
     }
 
+    void sessionsAreListedAndChanged() {
+        QTemporaryDir dir;
+        FakeSystem sys;
+        sys.answer("anarchy-session list --json", R"([{"name":"Work","saved":1,"workspaces":2,"apps":[{"name":"Steam","icon":"steam"}]}])");
+        sys.answer("anarchy-session apps --json", R"([{"id":"steam","name":"Steam","icon":"steam","reopens":true,"how":"quiet"}])");
+        const Paths paths = pathsIn(dir);
+        writeText(paths.state + "/anarchy/current/icons/steam.svg", "<svg/>");
+        Store store(paths, sys.exec());
+        const QVariantMap sessions = store.list("sessions").toMap();
+        QCOMPARE(sessions.value("saved").toList().size(), 1);
+        QCOMPARE(sessions.value("earlier").toList().size(), 0);
+        QCOMPARE(sessions.value("apps").toList().first().toMap().value("iconFile").toString(), paths.state + "/anarchy/current/icons/steam.svg");
+        QCOMPARE(store.act("session.save", {" Two words "}), QString());
+        QCOMPARE(sys.calls.last(), QString("anarchy-session save Two words"));
+        QVERIFY(store.act("session.save", {"  "}).contains("Enter a name"));
+    }
+
     void everyOptionCanBeSearchedFor() {
         const QVariantList all = searchEntries(QString(SRCDIR) + "/../src", {{"battery", true}, {"backlight", true}});
         const auto first = [&all](const QString &query) {

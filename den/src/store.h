@@ -169,6 +169,7 @@ private:
     QVariant listMore(const QString &name);
     QString actMore(const QString &action, const QVariantList &args);
     QVariantList apps() const;
+    QString iconFile(const QString &icon) const;
     // Window rules set by Anarchy or the user's own Hyprland files.
     QVariantList otherWindowRules() const;
     QString keyboardBacklight() const;
