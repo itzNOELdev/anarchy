@@ -138,7 +138,7 @@ foreach(service org.freedesktop.impl.portal.desktop.stash.service org.anarchy.st
   install(FILES "${CMAKE_BINARY_DIR}/${service}" DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
 endforeach()
 install(FILES share/stash.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
-install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/stash)
+install(FILES LICENSE NOTICE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/stash)
 install(FILES README.md docs/plugins.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
 # The bundled plugins keep their modes, so their commands stay executable.
 install(DIRECTORY plugins DESTINATION ${CMAKE_INSTALL_DATADIR}/stash USE_SOURCE_PERMISSIONS)

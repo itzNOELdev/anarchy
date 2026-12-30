@@ -61,7 +61,7 @@ Name:           stash
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Anarchy's file manager
-License:        MIT
+License:        GPL-3.0-only AND MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/stash
 # QML modules and image plugins load at runtime, unseen by the ELF scan.
 Requires:       qt6-qtdeclarative

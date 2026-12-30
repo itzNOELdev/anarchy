@@ -62,4 +62,4 @@ Stash is C++ and Qt Quick. `bin/build` compiles it into `build/stash`, and `bin/
 
 ## License
 
-Files is released under the [MIT License](LICENSE).
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).
