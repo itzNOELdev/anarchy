@@ -37,7 +37,7 @@ RowLayout {
   Rectangle {
     Layout.fillWidth: true
     Layout.alignment: Qt.AlignVCenter
-    height: Style.space(6)
+    Layout.preferredHeight: Style.space(6)
     radius: Math.min(theme.radius, height / 2)
     color: Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.12)
     clip: true

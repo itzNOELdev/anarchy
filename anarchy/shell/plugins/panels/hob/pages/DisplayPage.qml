@@ -467,8 +467,8 @@ Flickable {
           spacing: Style.space(6)
 
           Rectangle {
-            width: Style.space(28)
-            height: Style.space(26)
+            Layout.preferredWidth: Style.space(28)
+            Layout.preferredHeight: Style.space(26)
             radius: Math.min(theme.radius, Style.space(4))
             color: scaleDecMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06)
             border.width: 1
@@ -494,7 +494,7 @@ Flickable {
 
           Rectangle {
             Layout.fillWidth: true
-            height: Style.space(26)
+            Layout.preferredHeight: Style.space(26)
             radius: Math.min(theme.radius, Style.space(4))
             color: page.editingScale ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.04)
             border.width: 1
@@ -547,8 +547,8 @@ Flickable {
           }
 
           Rectangle {
-            width: Style.space(28)
-            height: Style.space(26)
+            Layout.preferredWidth: Style.space(28)
+            Layout.preferredHeight: Style.space(26)
             radius: Math.min(theme.radius, Style.space(4))
             color: scaleIncMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06)
             border.width: 1
@@ -617,8 +617,8 @@ Flickable {
           spacing: Style.space(8)
 
           Rectangle {
-            width: Style.space(26)
-            height: Style.space(26)
+            Layout.preferredWidth: Style.space(26)
+            Layout.preferredHeight: Style.space(26)
             radius: Math.min(theme.radius, Style.space(4))
             color: txtDecMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06)
             border.width: 1
@@ -658,8 +658,8 @@ Flickable {
           }
 
           Rectangle {
-            width: Style.space(26)
-            height: Style.space(26)
+            Layout.preferredWidth: Style.space(26)
+            Layout.preferredHeight: Style.space(26)
             radius: Math.min(theme.radius, Style.space(4))
             color: txtIncMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06)
             border.width: 1

@@ -50,7 +50,7 @@ Item {
       model: wave.slots
       Rectangle {
         required property int index
-        readonly property real level: { wave.arrived; return wave.levelAt(index) }
+        readonly property real level: { const arrived = wave.arrived; return wave.levelAt(index) }
         x: index * wave.step
         width: wave.barWidth
         height: Math.max(Style.space(2), level * wave.height)

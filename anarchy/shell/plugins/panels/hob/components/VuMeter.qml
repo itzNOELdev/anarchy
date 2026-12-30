@@ -65,7 +65,7 @@ RowLayout {
     id: vuCanvas
     Layout.fillWidth: true
     Layout.alignment: Qt.AlignVCenter
-    height: Style.space(8)
+    Layout.preferredHeight: Style.space(8)
     renderTarget: Canvas.FramebufferObject
     renderStrategy: Canvas.Cooperative
 

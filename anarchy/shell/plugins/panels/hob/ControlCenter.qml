@@ -1,11 +1,8 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Mpris

@@ -234,8 +234,8 @@ Flickable {
 
                     // Lucide grip-vertical 6-dot handle (24x24 geometry)
                     Item {
-                      width: Style.space(18)
-                      height: parent.height
+                      Layout.preferredWidth: Style.space(18)
+                      Layout.fillHeight: true
                       Layout.alignment: Qt.AlignVCenter
 
                       Item {

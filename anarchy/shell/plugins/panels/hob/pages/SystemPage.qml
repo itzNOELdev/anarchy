@@ -294,8 +294,8 @@ Flickable {
               spacing: Style.space(6)
 
               Rectangle {
-                width: Style.space(3)
-                height: Style.space(18)
+                Layout.preferredWidth: Style.space(3)
+                Layout.preferredHeight: Style.space(18)
                 radius: 1
                 color: page.cpuHot ? theme.urgent : theme.accent
                 Layout.alignment: Qt.AlignVCenter
@@ -342,8 +342,8 @@ Flickable {
               spacing: Style.space(6)
 
               Rectangle {
-                width: Style.space(3)
-                height: Style.space(18)
+                Layout.preferredWidth: Style.space(3)
+                Layout.preferredHeight: Style.space(18)
                 radius: 1
                 color: page.gpuHot ? theme.urgent : theme.secondaryAccent
                 Layout.alignment: Qt.AlignVCenter
