@@ -37,3 +37,7 @@ Pictures follow the theme too. They're taken in the colors listed in the manual'
 ## Building
 
 `bin/build` builds it and `bin/test` runs the tests, with the packages in `packaging/build-requires`. It is written in C++ and Qt Quick, like Den and Stash.
+
+## License
+
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).
