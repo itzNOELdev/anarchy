@@ -8,6 +8,7 @@ mod entries;
 mod held;
 mod hypr;
 mod procs;
+mod settings;
 mod unit;
 
 use anyhow::{Result, bail};
