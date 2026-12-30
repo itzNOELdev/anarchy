@@ -14,6 +14,11 @@ if cursor_file then
   local theme = cursor_file:read("*l") or ""
   cursor_file:close()
   if #theme <= 100 and theme:match("^%w[%w%._%+%-]*$") then
+    -- A Hyprland that began without this config, as in safe mode after a crash,
+    -- has picked another cursor by now.
+    if os.getenv("HYPRCURSOR_THEME") ~= theme then
+      hl.exec_cmd("hyprctl setcursor " .. theme .. " 24")
+    end
     hl.env("XCURSOR_THEME", theme)
     hl.env("HYPRCURSOR_THEME", theme)
   end
