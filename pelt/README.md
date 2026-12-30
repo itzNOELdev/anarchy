@@ -452,3 +452,7 @@ Build and install deps: `meson`, `ninja`, `gcc`, `pkgconf`, `wayland`,
 Runtime deps: `mpv`, `ffmpeg`, `wayland`, `libglvnd`, `libepoxy`, `systemd-libs`, `socat`, `qt6-declarative`.
 
 Docs: `docs/architecture.md`, `docs/theme-contract.md`, `docs/benchmarks.md`.
+
+## License
+
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).

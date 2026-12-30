@@ -56,6 +56,7 @@ install -Dm755 "$SRC/hooks/pelt-idle" "$STAGE/usr/bin/pelt-idle"
 install -Dm644 "$SRC/hooks/theme-set.d/10-pelt-sync" "$STAGE/usr/share/pelt/10-pelt-sync"
 install -Dm644 "$SRC/config/config.toml" "$STAGE/usr/share/doc/pelt/config.toml.example"
 install -Dm644 "$SRC/README.md" "$STAGE/usr/share/doc/pelt/README.md"
+install -Dm644 "$SRC/LICENSE" "$STAGE/usr/share/licenses/pelt/LICENSE"
 install -Dm644 "$SRC/NOTICE" "$STAGE/usr/share/licenses/pelt/NOTICE"
 for bin in pelt peltd pelt-render; do
     [[ -x "$STAGE/usr/bin/$bin" ]] || die "$bin was not installed"
@@ -77,7 +78,7 @@ Name:           pelt
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Video wallpaper engine for Anarchy's Hyprland desktop
-License:        MIT
+License:        GPL-3.0-only AND MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/pelt
 Requires:       socat
 

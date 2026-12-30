@@ -1,6 +1,6 @@
 project('pelt', 'c',
   version : '0.2.22',
-  license : 'MIT',
+  license : 'GPL-3.0-only',
   default_options : [
     'c_std=gnu11',
     'warning_level=2',
