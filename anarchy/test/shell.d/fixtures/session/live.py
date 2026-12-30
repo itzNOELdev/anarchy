@@ -476,6 +476,61 @@ def changed_titles():
     passed("windows whose titles changed a little find their places")
 
 
+def tabs_and_splits():
+    """A real Kitty with splits beside and over each other, and a second tab."""
+    os.makedirs(f"{HOME}/a folder", exist_ok=True)
+
+    def address():
+        return next((f"unix:{RUNTIME}/{name}" for name in os.listdir(RUNTIME) if re.fullmatch(r"anarchy-kitty-\d+", name)), "")
+
+    def tell(*args):
+        done = run("kitten", "@", "--to", address(), *args)
+        if done.returncode:
+            raise AssertionError(f"kitty: {' '.join(args)}: {done.stderr.strip()}")
+        return done.stdout
+
+    def told():
+        return [
+            (tab["layout"], tab["is_active"], [
+                (pane["columns"], pane["lines"], os.path.basename(pane["cwd"]), pane["is_active"],
+                 any("btop" in " ".join(process["cmdline"]) for process in pane["foreground_processes"])) for pane in tab["windows"]
+            ])
+            for tab in json.loads(tell("ls"))[0]["tabs"]
+        ]
+
+    def is_there(tabs):
+        return lambda: address() and len(windows()) == 1 and len(json.loads(run("kitten", "@", "--to", address(), "ls").stdout or "[{\"tabs\":[]}]")[0]["tabs"]) == tabs
+
+    layout(1, "dwindle")
+    lua('hl.dispatch(hl.dsp.focus({ workspace = "1" }))')
+    subprocess.Popen(["kitty"], env=ENV, cwd=HOME, start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+    until(is_there(1), 10, "Kitty opening")
+    tell("goto-layout", "splits")
+    tell("launch", "--location=vsplit", "--bias=30", f"--cwd={HOME}/a folder", "btop")
+    tell("launch", "--location=hsplit", f"--cwd={HOME}/a folder")
+    tell("launch", "--type=tab", f"--cwd={HOME}/a folder", "btop")
+    tell("focus-tab", "--match", "index:0")
+    time.sleep(1)
+    before = told()
+    save()
+    run("anarchy-session", "look")
+    close_all()
+    until(lambda: not address(), 5, "Kitty ending")
+    log_in()
+    until(is_there(2), 10, "Kitty's tabs")
+    time.sleep(1.5)
+    after = told()
+    # A cell more or less is the share of a split in whole percents.
+    same = len(before) == len(after) and all(
+        a[:2] == b[:2] and len(a[2]) == len(b[2]) and all(abs(p[0] - q[0]) <= 2 and abs(p[1] - q[1]) <= 1 and p[2:] == q[2:] for p, q in zip(a[2], b[2]))
+        for a, b in zip(before, after)
+    )
+    if not same:
+        raise AssertionError(f"Kitty had {before} and came back with {after}")
+    close_all()
+    passed("Kitty comes back with its tabs, splits and what ran in them")
+
+
 def killed_on_the_way():
     """What opens the session is killed at any moment: nobody is kept waiting, and all of it
     can still be opened afterwards."""
@@ -529,7 +584,7 @@ def main():
     run("hyprctl", "output", "create", "headless", "HEADLESS-2")
     set_up()
     try:
-        for part in (os.environ.get("SESSION_PARTS") or "random_rounds broken_files failing_apps missing_monitor twice_at_once power_cut changed_titles killed_on_the_way full_disk").split():
+        for part in (os.environ.get("SESSION_PARTS") or "random_rounds broken_files failing_apps missing_monitor twice_at_once power_cut changed_titles tabs_and_splits killed_on_the_way full_disk").split():
             globals()[part]()
     finally:
         for client in ask("clients"):
