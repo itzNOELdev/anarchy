@@ -700,6 +700,30 @@ fn a_window_that_wants_to_be_seen_runs() {
     desk.act("touch web").unwrap();
     assert!(!desk.frozen("web"));
     desk.act("touch nobody").unwrap();
+    desk.wait(70.0);
+    // A notification says which process sent it, here a helper with no window.
+    desk.fake.borrow_mut().processes.insert(21, process(20, "helper", &path("web")));
+    for nobody in ["touch pid:21000", "touch pid:", "touch pid:x", "touch pid:10"] {
+        desk.act(nobody).unwrap();
+        assert!(desk.frozen("web"), "{nobody}");
+    }
+    desk.act("touch pid:21").unwrap();
+    assert!(!desk.frozen("web"));
+}
+
+#[test]
+fn a_tray_icon_answers_whoever_it_belongs_to() {
+    let mut desk = desk(pausing());
+    desk.app("files", 10, "1").app("web", 20, "2").app("chat", 30, "2").wait(400.0);
+    desk.engine.act(&["tray", "chat", ""].map(str::to_owned), desk.now).unwrap();
+    desk.wait(0.1);
+    assert!(desk.frozen("web") && !desk.frozen("chat"));
+    desk.wait(70.0);
+    assert!(desk.frozen("chat"));
+    desk.act("tray status_icon_1").unwrap();
+    assert!(desk.all_free(), "it could be any of them");
+    desk.wait(20.0);
+    assert!(desk.frozen("web") && desk.frozen("chat"), "and soon they wait again");
 }
 
 #[test]

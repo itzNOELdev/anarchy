@@ -48,10 +48,25 @@ impl<G: Ground> Engine<G> {
                 self.touch(|app, _| keys.contains(&app.key), KEEP_WOKEN, now);
             }
             // Someone clicked its notification or its icon in the tray, or opened a file with it.
+            ["touch", which] if which.starts_with("pid:") => {
+                let sender = which[4..].parse().ok().and_then(|pid| self.ground.processes().0.remove(&pid));
+                if let Some(sender) = sender {
+                    self.touch(|app, _| app.units.contains(&sender.unit), KEEP_TOUCHED, now);
+                }
+            }
             ["touch", which] => {
                 if let Ok(keys) = self.pick(which) {
                     self.touch(|app, _| keys.contains(&app.key), KEEP_TOUCHED, now);
                 }
+            }
+            // A tray icon rarely says whose it is. Then it could be any paused app's.
+            ["tray", names @ ..] => {
+                let mut keys = BTreeSet::new();
+                for name in names.iter().filter(|name| !name.is_empty()) {
+                    keys.extend(self.pick(name).unwrap_or_default());
+                }
+                let keep = if keys.is_empty() { KEEP_TOUCHED / 4.0 } else { KEEP_TOUCHED };
+                self.touch(|app, _| keys.is_empty() || keys.contains(&app.key), keep, now);
             }
             ["media"] => {
                 let played = self.played.clone();
