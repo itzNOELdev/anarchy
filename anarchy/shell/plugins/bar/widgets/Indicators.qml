@@ -20,23 +20,22 @@ BarWidget {
   // The tray's drawer already hides them until hovered, and an empty widget
   // there would leave no room to hover for a second reveal.
   readonly property bool revealInactiveIndicators: alwaysShowIndicators || inTraySection || hoverRevealHeld
-  // The active block sits against the widget's fixed edge, and everything that
-  // grows the widget (revealed inactive icons, newly active ones) goes on its
-  // far side, so the icons already showing keep their click targets. A
-  // centered widget grows both ways and keeps the end-fixed arrangement.
+  // Every indicator is one icon, on or off. Those that are on stand against the
+  // widget's fixed edge, and everything that grows the widget (revealed inactive
+  // icons, newly active ones) goes on their far side, so the icons already
+  // showing keep their click targets. One turned on or off among revealed icons
+  // stays where it is, and they fall into order again once hidden. A centered
+  // widget grows both ways and keeps the end-fixed arrangement.
   readonly property bool fixedAtStart: fixedEdge === "start"
 
   signal refreshRequested()
 
-  ListModel { id: activeIndicatorModel }
-
-  // The inactive indicators in the order they show. Facing the other way, the
-  // widget mirrors them along with its blocks, so they read outward from the
-  // active block as they do from the other side. Turned around by moves, so no
-  // indicator is built again.
-  ListModel { id: inactiveIndicatorModel }
-  property string inactiveIndicatorJson: ""
-  property bool inactiveIndicatorsMirrored: false
+  // In the order they show. Put in order by moves, so none is built again.
+  ListModel { id: indicatorModel }
+  property string indicatorJson: ""
+  property bool building: false
+  // The ones taking room, leaving ones among them.
+  property var shownIds: ({})
 
   function entryId(entry) {
     if (typeof entry === "string") return entry
@@ -105,22 +104,6 @@ BarWidget {
     return false
   }
 
-  function entryForId(id) {
-    for (var i = 0; i < indicatorEntries.length; i++) {
-      var entry = indicatorEntries[i]
-      if (entryId(entry) === id) return entry
-    }
-
-    return { id: id }
-  }
-
-  function activeModelIndex(id) {
-    for (var i = 0; i < activeIndicatorModel.count; i++) {
-      if (activeIndicatorModel.get(i).activeId === id) return i
-    }
-    return -1
-  }
-
   function copyActiveStates() {
     var states = {}
     for (var id in indicatorActiveStates) {
@@ -140,28 +123,6 @@ BarWidget {
     return ids
   }
 
-  // One that turned inactive stays until it has left (dropIndicator).
-  function syncActiveIndicatorModel() {
-    var at = 0
-    for (var j = 0; j < activeIndicatorIds.length; j++) {
-      var id = activeIndicatorIds[j]
-      var index = activeModelIndex(id)
-      if (index === -1) {
-        activeIndicatorModel.insert(at, { activeId: id })
-        index = at
-      } else if (index < at) {
-        activeIndicatorModel.move(index, at - 1, 1)
-        index = at - 1
-      }
-      at = index + 1
-    }
-  }
-
-  function dropIndicator(id) {
-    var index = activeModelIndex(id)
-    if (index !== -1 && activeIndicatorIds.indexOf(id) === -1) activeIndicatorModel.remove(index)
-  }
-
   function setIndicatorActive(entry, active) {
     var id = entryId(entry)
     if (id === "") return
@@ -173,49 +134,92 @@ BarWidget {
     indicatorActiveStates = states
 
     var ids = orderedActiveIds(states, activeIndicatorIds)
-    // Newcomers go on the side of the active block away from the fixed edge.
-    // The other side would shove everything already showing sideways.
     if (active && ids.indexOf(id) === -1 && hasIndicatorId(id)) {
       if (fixedAtStart) ids.push(id)
       else ids.unshift(id)
     }
     activeIndicatorIds = ids
-    syncActiveIndicatorModel()
+    syncIndicatorOrder()
   }
 
-  function syncActiveIndicatorOrder() {
-    activeIndicatorIds = orderedActiveIds(indicatorActiveStates, activeIndicatorIds)
-    syncActiveIndicatorModel()
+  function syncIndicatorOrder() {
+    if (!revealInactiveIndicators && !building) placeIndicators()
   }
 
-  function syncInactiveIndicatorModel() {
-    var json = JSON.stringify(indicatorEntries)
-    if (json !== inactiveIndicatorJson) {
-      inactiveIndicatorJson = json
-      inactiveIndicatorModel.clear()
-      inactiveIndicatorsMirrored = false
-      for (var i = 0; i < indicatorEntries.length; i++)
-        inactiveIndicatorModel.append({ entryJson: JSON.stringify(indicatorEntries[i]) })
+  // From the fixed edge outward: the ones showing as they are, newly active
+  // ones past them, and the hidden ones last, where a hover reveals them.
+  function placeIndicators() {
+    var showing = [], hidden = []
+    for (var i = 0; i < indicatorModel.count; i++) {
+      var id = entryId(JSON.parse(indicatorModel.get(i).entryJson))
+      if (shownIds[id] === true) showing.push(id)
     }
-    if (inactiveIndicatorsMirrored === fixedAtStart) return
-    for (var j = 1; j < inactiveIndicatorModel.count; j++) inactiveIndicatorModel.move(j, 0, 1)
-    inactiveIndicatorsMirrored = fixedAtStart
+    if (!fixedAtStart) showing.reverse()
+    var active = fixedAtStart ? activeIndicatorIds : activeIndicatorIds.slice().reverse()
+    for (var j = 0; j < active.length; j++) if (showing.indexOf(active[j]) === -1) showing.push(active[j])
+    for (var k = indicatorEntries.length - 1; k >= 0; k--) {
+      var entry = entryId(indicatorEntries[k])
+      if (showing.indexOf(entry) === -1) hidden.push(entry)
+    }
+    var order = showing.concat(hidden)
+    if (!fixedAtStart) order.reverse()
+    for (var at = 0; at < order.length; at++) {
+      for (var from = at; from < indicatorModel.count; from++) {
+        if (entryId(JSON.parse(indicatorModel.get(from).entryJson)) !== order[at]) continue
+        if (from !== at) indicatorModel.move(from, at, 1)
+        break
+      }
+    }
+  }
+
+  function setIndicatorShown(id, shown) {
+    if (shown) shownIds[id] = true
+    else delete shownIds[id]
+    if (!shown) Qt.callLater(root.syncIndicatorOrder)
+  }
+
+  function syncIndicatorModel() {
+    var json = JSON.stringify(indicatorEntries)
+    if (json === indicatorJson) return
+    indicatorJson = json
+    // The icons report in as they are made; moving one meanwhile loses it.
+    building = true
+    indicatorModel.clear()
+    shownIds = {}
+    for (var i = 0; i < indicatorEntries.length; i++)
+      indicatorModel.append({ entryJson: JSON.stringify(indicatorEntries[i]) })
+    building = false
+    activeIndicatorIds = orderedActiveIds(indicatorActiveStates, activeIndicatorIds)
+    placeIndicators()
+  }
+
+  function mirrorIndicators() {
+    for (var i = 1; i < indicatorModel.count; i++) indicatorModel.move(i, 0, 1)
+    activeIndicatorIds = activeIndicatorIds.slice().reverse()
   }
 
   function refresh() { root.refreshRequested() }
 
-  onIndicatorEntriesChanged: {
-    syncActiveIndicatorOrder()
-    syncInactiveIndicatorModel()
-  }
-  onFixedAtStartChanged: syncInactiveIndicatorModel()
+  onIndicatorEntriesChanged: syncIndicatorModel()
+  onFixedAtStartChanged: mirrorIndicators()
+  onRevealInactiveIndicatorsChanged: if (!revealInactiveIndicators) Qt.callLater(root.syncIndicatorOrder)
 
-  // Only the tree for the current orientation exists (see orientationLoader
-  // below); its wrapper keeps the stock sizing expressions, so the root's
-  // implicit size still follows the blocks synchronously rather than waiting
-  // on a positioner's polish.
-  implicitWidth: orientationLoader.item ? orientationLoader.item.implicitWidth : 0
-  implicitHeight: orientationLoader.item ? orientationLoader.item.implicitHeight : 0
+  // Summed here rather than left to the grid, which measures on its next polish.
+  readonly property real shownLength: lengthOf("shownLength", indicatorSlots.count, slotRevision)
+  readonly property real hiddenLength: lengthOf("hiddenLength", indicatorSlots.count, slotRevision)
+  property int slotRevision: 0
+
+  function lengthOf(name, count, revision) {
+    var length = 0
+    for (var i = 0; i < count; i++) {
+      var slot = indicatorSlots.itemAt(i)
+      if (slot) length += slot[name]
+    }
+    return length
+  }
+
+  implicitWidth: vertical ? barSize : shownLength
+  implicitHeight: vertical ? shownLength : barSize
 
   ShellIpc {
     target: "anarchy.indicators"
@@ -232,16 +236,8 @@ BarWidget {
   }
 
   Component.onCompleted: {
-    syncInactiveIndicatorModel()
+    syncIndicatorModel()
     root.refreshRequested()
-  }
-
-  // Instantiating both orientation trees and toggling `visible` doubled every
-  // indicator per bar (and every process an indicator spawns, once per
-  // monitor). Load only the tree that matches the bar orientation instead.
-  Loader {
-    id: orientationLoader
-    sourceComponent: root.vertical ? verticalIndicatorsTree : horizontalIndicatorsTree
   }
 
   // Where the hidden icons would show: hovering there reveals them, and the
@@ -256,7 +252,7 @@ BarWidget {
     objectName: "hiddenBlockZone"
     z: -1
 
-    readonly property real reach: (orientationLoader.item ? orientationLoader.item.inactiveLength : 0) * (root.revealInactiveIndicators ? 0.5 : 1)
+    readonly property real reach: root.hiddenLength * (root.revealInactiveIndicators ? 0.5 : 1)
     readonly property real alongStart: root.fixedAtStart ? 0 : -reach
     readonly property real alongLength: (root.vertical ? root.implicitHeight : root.implicitWidth) + reach
 
@@ -270,214 +266,18 @@ BarWidget {
     }
   }
 
-  // The two blocks are placed by hand rather than by a Row or Column: a
-  // Column cannot reverse its order, and the inactive area has to go on
-  // whichever side is away from the fixed edge.
-  Component {
-    id: horizontalIndicatorsTree
+  Grid {
+    columns: root.vertical ? 1 : Math.max(1, indicatorSlots.count)
 
-    Item {
-      readonly property real inactiveLength: inactiveHorizontalBlock.implicitWidth
+    Repeater {
+      id: indicatorSlots
+      model: indicatorModel
+      onItemAdded: root.slotRevision++
+      onItemRemoved: root.slotRevision++
 
-      implicitWidth: activeHorizontalBlock.implicitWidth + inactiveHorizontalArea.implicitWidth
-      implicitHeight: Math.max(activeHorizontalBlock.implicitHeight, inactiveHorizontalArea.implicitHeight)
-      width: implicitWidth
-      height: implicitHeight
-
-      Item {
-        id: inactiveHorizontalArea
-
-        x: root.fixedAtStart ? activeHorizontalBlock.width : 0
-        implicitWidth: root.revealInactiveIndicators ? inactiveHorizontalBlock.implicitWidth : 0
-        implicitHeight: Math.max(inactiveHorizontalBlock.implicitHeight, root.barSize)
-        width: implicitWidth
-        height: implicitHeight
-        clip: true
-
-        IndicatorBlock {
-          id: inactiveHorizontalBlock
-          anchors.verticalCenter: parent.verticalCenter
-          indicatorsModule: root
-          indicatorModel: inactiveIndicatorModel
-          indicatorBlock: "inactive"
-          horizontal: true
-          reportActiveState: !root.vertical
-        }
-      }
-
-      ActiveIndicatorBlock {
-        id: activeHorizontalBlock
-        x: root.fixedAtStart ? 0 : inactiveHorizontalArea.width
-        indicatorsModule: root
-        indicatorModel: activeIndicatorModel
-        horizontal: true
-        reportActiveState: !root.vertical
-      }
-    }
-  }
-
-  Component {
-    id: verticalIndicatorsTree
-
-    Item {
-      readonly property real inactiveLength: inactiveVerticalBlock.implicitHeight
-
-      implicitWidth: Math.max(activeVerticalBlock.implicitWidth, inactiveVerticalArea.implicitWidth)
-      implicitHeight: activeVerticalBlock.implicitHeight + inactiveVerticalArea.implicitHeight
-      width: implicitWidth
-      height: implicitHeight
-
-      Item {
-        id: inactiveVerticalArea
-
-        y: root.fixedAtStart ? activeVerticalBlock.height : 0
-        implicitWidth: Math.max(inactiveVerticalBlock.implicitWidth, root.barSize)
-        implicitHeight: root.revealInactiveIndicators ? inactiveVerticalBlock.implicitHeight : 0
-        width: implicitWidth
-        height: implicitHeight
-        clip: true
-
-        IndicatorBlock {
-          id: inactiveVerticalBlock
-          anchors.horizontalCenter: parent.horizontalCenter
-          indicatorsModule: root
-          indicatorModel: inactiveIndicatorModel
-          indicatorBlock: "inactive"
-          horizontal: false
-          reportActiveState: root.vertical
-        }
-      }
-
-      ActiveIndicatorBlock {
-        id: activeVerticalBlock
-        y: root.fixedAtStart ? 0 : inactiveVerticalArea.height
-        indicatorsModule: root
-        indicatorModel: activeIndicatorModel
-        horizontal: false
-        reportActiveState: root.vertical
-      }
-    }
-  }
-
-  component ActiveIndicatorBlock: Item {
-    id: activeIndicatorBlockRoot
-
-    property var indicatorModel: null
-    property var indicatorsModule: null
-    property bool horizontal: true
-    property bool reportActiveState: false
-
-    implicitWidth: blockLoader.item ? blockLoader.item.implicitWidth : 0
-    implicitHeight: blockLoader.item ? blockLoader.item.implicitHeight : 0
-    width: implicitWidth
-    height: implicitHeight
-
-    Loader {
-      id: blockLoader
-
-      anchors.centerIn: parent
-      sourceComponent: activeIndicatorBlockRoot.horizontal ? horizontalActiveIndicatorBlock : verticalActiveIndicatorBlock
-    }
-
-    Component {
-      id: horizontalActiveIndicatorBlock
-
-      Row {
-        spacing: 0
-
-        Repeater {
-          model: activeIndicatorBlockRoot.indicatorModel
-
-          IndicatorLoader {
-            required property string activeId
-            indicatorsModule: activeIndicatorBlockRoot.indicatorsModule
-            entry: activeIndicatorBlockRoot.indicatorsModule.entryForId(activeId)
-            indicatorBlock: "active"
-            reportActiveState: activeIndicatorBlockRoot.reportActiveState
-          }
-        }
-      }
-    }
-
-    Component {
-      id: verticalActiveIndicatorBlock
-
-      Column {
-        spacing: 0
-
-        Repeater {
-          model: activeIndicatorBlockRoot.indicatorModel
-
-          IndicatorLoader {
-            required property string activeId
-            indicatorsModule: activeIndicatorBlockRoot.indicatorsModule
-            entry: activeIndicatorBlockRoot.indicatorsModule.entryForId(activeId)
-            indicatorBlock: "active"
-            reportActiveState: activeIndicatorBlockRoot.reportActiveState
-          }
-        }
-      }
-    }
-  }
-
-  component IndicatorBlock: Item {
-    id: indicatorBlockRoot
-
-    property var indicatorModel: null
-    property var indicatorsModule: null
-    property string indicatorBlock: "active"
-    property bool horizontal: true
-    property bool reportActiveState: false
-
-    implicitWidth: blockLoader.item ? blockLoader.item.implicitWidth : 0
-    implicitHeight: blockLoader.item ? blockLoader.item.implicitHeight : 0
-    width: implicitWidth
-    height: implicitHeight
-
-    Loader {
-      id: blockLoader
-
-      anchors.centerIn: parent
-      sourceComponent: indicatorBlockRoot.horizontal ? horizontalIndicatorBlock : verticalIndicatorBlock
-    }
-
-    Component {
-      id: horizontalIndicatorBlock
-
-      Row {
-        spacing: 0
-
-        Repeater {
-          model: indicatorBlockRoot.indicatorModel
-
-          IndicatorLoader {
-            required property string entryJson
-            indicatorsModule: indicatorBlockRoot.indicatorsModule
-            entry: JSON.parse(entryJson)
-            indicatorBlock: indicatorBlockRoot.indicatorBlock
-            reportActiveState: indicatorBlockRoot.reportActiveState
-          }
-        }
-      }
-    }
-
-    Component {
-      id: verticalIndicatorBlock
-
-      Column {
-        spacing: 0
-
-        Repeater {
-          model: indicatorBlockRoot.indicatorModel
-
-          IndicatorLoader {
-            required property string entryJson
-            indicatorsModule: indicatorBlockRoot.indicatorsModule
-            entry: JSON.parse(entryJson)
-            indicatorBlock: indicatorBlockRoot.indicatorBlock
-            reportActiveState: indicatorBlockRoot.reportActiveState
-          }
-        }
+      IndicatorLoader {
+        required property string entryJson
+        entry: JSON.parse(entryJson)
       }
     }
   }
@@ -486,10 +286,13 @@ BarWidget {
     id: indicatorSlot
 
     required property var entry
-    property var indicatorsModule: null
-    required property string indicatorBlock
-    property bool reportActiveState: false
-    property bool activeStateObserved: false
+    // On or off, as the widget has it.
+    readonly property string indicatorBlock: root.indicatorActiveStates[indicatorId] === true ? "active" : "inactive"
+    readonly property var item: indicatorSource.item
+    readonly property bool revealable: !!item && item.revealWhenInactive
+    readonly property real fullLength: !item ? 0 : root.vertical ? item.implicitHeight : item.implicitWidth
+    readonly property real shownLength: root.vertical ? arrival.implicitHeight : arrival.implicitWidth
+    readonly property real hiddenLength: revealable && indicatorBlock === "inactive" ? fullLength : 0
     readonly property string indicatorId: root.entryId(entry)
     readonly property var indicatorSettings: root.entrySettings(entry)
     readonly property var barRef: root.bar
@@ -499,23 +302,17 @@ BarWidget {
     width: implicitWidth
     height: implicitHeight
     onEntryChanged: {
-      activeStateObserved = false
       injectProps()
       syncActiveState()
     }
-    onIndicatorBlockChanged: injectProps()
     onIndicatorSettingsChanged: injectProps()
-    onIndicatorsModuleChanged: {
-      injectProps()
-      syncActiveState()
-    }
-    onReportActiveStateChanged: syncActiveState()
     onBarRefChanged: injectProps()
 
     Loader {
       id: indicatorSource
 
       anchors.fill: arrival
+      visible: arrival.shown
       asynchronous: !!(root.bar && root.bar.shell && root.bar.shell.startupDeferring)
       source: /^[A-Za-z0-9_-]+$/.test(indicatorSlot.indicatorId)
         ? Qt.resolvedUrl("../indicators/" + indicatorSlot.indicatorId + ".qml")
@@ -533,11 +330,13 @@ BarWidget {
       vertical: root.vertical
       edge: root.fixedEdge
       settled: root.settled
-      newcomer: indicatorSlot.indicatorBlock === "active"
-      present: indicatorSlot.indicatorBlock === "active"
-        ? root.activeIndicatorIds.indexOf(indicatorSlot.indicatorId) !== -1
-        : !!indicatorSource.item && indicatorSource.item.belongsInBlock
-      onGone: if (indicatorSlot.indicatorBlock === "active") Qt.callLater(root.dropIndicator, indicatorSlot.indicatorId)
+      present: false
+      onShownChanged: root.setIndicatorShown(indicatorSlot.indicatorId, shown)
+    }
+
+    Connections {
+      target: root
+      function onRevealInactiveIndicatorsChanged() { indicatorSlot.follow(true) }
     }
 
     Connections {
@@ -552,22 +351,20 @@ BarWidget {
       if ("bar" in target) target.bar = root.bar
       if ("moduleName" in target) target.moduleName = indicatorId
       if ("settings" in target) target.settings = indicatorSettings
-      if ("indicatorBlock" in target) target.indicatorBlock = indicatorBlock
       if ("indicatorHost" in target) target.indicatorHost = root
       if ("arrival" in target) target.arrival = arrival
-      if ("activeOverride" in target) target.activeOverride = indicatorBlock === "active" ? true : null
     }
 
     function syncActiveState() {
-      if (!reportActiveState || !indicatorsModule || !indicatorsModule.setIndicatorActive) return
+      if (!item) return
+      root.setIndicatorActive(entry, item.active === true)
+      follow(false)
+    }
 
-      var active = !!indicatorSource.item && indicatorSource.item.active === true
-      if (indicatorBlock === "active") {
-        if (active) activeStateObserved = true
-        else if (!activeStateObserved) return
-      }
-
-      indicatorsModule.setIndicatorActive(entry, active)
+    function follow(revealing) {
+      if (!item) return
+      arrival.quiet = revealing && item.active !== true
+      arrival.present = item.active === true || (revealable && root.revealInactiveIndicators)
     }
   }
 }

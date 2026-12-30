@@ -14,8 +14,8 @@ BarIndicator {
   // shows a still ring before it is wasted. The microphone is the source linked
   // into the recorder's own capture stream, not whatever the default input is
   // now. Desktop audio comes from a sink and is left out, so a recording without
-  // a microphone shows no glow. Only the copy shown in the bar listens.
-  readonly property bool listening: recording && belongsInBlock
+  // a microphone shows no glow.
+  readonly property bool listening: recording
 
   // Tracked, because a node's properties, which name the program behind it,
   // stay empty until it is bound.

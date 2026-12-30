@@ -90,7 +90,7 @@ WidgetButton {
       width: root.canvasSize
       height: root.canvasSize
       // One that turns back early has no time to become a point.
-      opacity: root.arrival ? root.arrival.room : 1
+      opacity: root.arrival ? root.arrival.fade : 1
       transform: Rotation {
         origin { x: root.canvasSize / 2; y: root.swing !== 0 ? 0 : root.canvasSize / 2 }
         angle: root.turn * (root.journey - 1)

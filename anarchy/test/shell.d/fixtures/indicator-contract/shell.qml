@@ -105,9 +105,7 @@ ShellRoot {
     }
 
     var item = component.createObject(root, {
-      indicatorHost: indicatorHost,
-      indicatorBlock: "inactive",
-      activeOverride: null
+      indicatorHost: indicatorHost
     })
     if (!item) {
       fail(name + " failed to instantiate: " + component.errorString())
@@ -437,16 +435,26 @@ ShellRoot {
           } else {
             root.hoverIndicator(nightLight, false)
           }
+          var stayAwakeDistance = stayAwake ? distance(stayAwake) : -1
           idleService.setIdleEnabled(false)
 
           Qt.callLater(function() {
             var actual = tray.activeIndicatorIds.join(",")
+            root.layOut(tray)
+            root.assertTrue(root.indicatorSlot(tray, "active", "StayAwake") === stayAwake && stayAwake !== null && distance(stayAwake) === stayAwakeDistance,
+              label + ": an icon turned on among the revealed ones is the same one in the same place")
             root.assertTrue(actual === awayFromEdge, label + ": a newly active icon lands away from the fixed edge, expected " + awayFromEdge + ", got " + actual)
             root.hoverIndicator(nightLight, true)
             nightlightService.setNightlight(false)
             root.after(200, function() {
-              root.assertTrue(!tray.indicatorItemHovered, label + ": removing a hovered active icon releases its hold")
-              finish()
+              root.layOut(tray)
+              root.assertTrue(root.indicatorSlot(tray, "inactive", "NightLight") === nightLight && tray.indicatorItemHovered && distance(nightLight) === revealedDistance,
+                label + ": an icon turned off under the pointer stays there")
+              root.hoverIndicator(nightLight, false)
+              root.after(200, function() {
+                root.assertTrue(extent() === collapsedExtent, label + ": once the pointer leaves, only the active icon is left")
+                finish()
+              })
             })
           })
         })
@@ -516,7 +524,7 @@ ShellRoot {
         if (item) {
           item.moduleName = name
           root.assertTrue(item.revealWhenInactive === false, name + " opts out of inactive hover reveal")
-          root.assertTrue(item.belongsInBlock === false && item.visible === false, name + " stays hidden in the inactive block even while revealed")
+          root.assertTrue(item.visible === false, name + " stays hidden while the inactive ones are revealed")
           item.destroy()
         }
       }

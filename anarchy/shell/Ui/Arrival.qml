@@ -12,10 +12,11 @@ Item {
 
   property Item button: null
   property bool present: true
-  // Off for one that is there from the moment it is made.
-  property bool newcomer: true
   // Until then all of it is instant: what is there at login was there already.
   property bool settled: false
+  // For one a hover shows and hides: its room is there at once, and closes once
+  // the mark, which only fades, is gone.
+  property bool quiet: false
   property bool vertical: false
   // The edge it keeps to as the room opens, as BarWidget.fixedEdge.
   property string edge: "center"
@@ -25,17 +26,19 @@ Item {
   // At an even pace, so it can turn back on the way.
   property real progress: 1
   readonly property bool shown: present || progress > 0
-  readonly property real opening: 0.3
-  readonly property real room: Util.smooth(progress / opening)
+  readonly property real opening: quiet ? 0.55 : 0.3
+  readonly property real room: quiet && present ? 1 : Util.smooth(progress / opening)
+  readonly property real fade: quiet ? presence : room
   // Whether its mark should be there: only once there is room, so that one
   // beside others that arrive with it doesn't move with them.
-  readonly property bool here: present && progress >= opening
+  readonly property bool here: quiet || (present && progress >= opening)
   // How visible what can't come out of a point is.
   readonly property real presence: Util.smooth((progress - opening) / (1 - opening))
   // From 0, away, over 1, there, to 2, away again: a mark that was there leaves
   // onward, and one that turns back on the way goes back the way it came.
-  readonly property real journey: onward ? 2 - Util.smooth(progress) : Util.smooth(progress)
+  readonly property real journey: quiet ? 1 : onward ? 2 - Util.smooth(progress) : Util.smooth(progress)
   property bool onward: false
+  property bool made: false
 
   signal gone()
 
@@ -48,7 +51,8 @@ Item {
   height: !button || !parent ? 0 : vertical ? button.implicitHeight : parent.height
   onPresentChanged: root.go()
   Component.onCompleted: {
-    if (root.present && root.newcomer && root.settled && !Style.reduceMotion) root.progress = 0
+    root.made = true
+    if (root.present && root.settled && !Style.reduceMotion) root.progress = 0
     root.go()
   }
 
@@ -66,13 +70,14 @@ Item {
     moving.stop()
     if (root.progress === to) return
     if (root.progress === 1) root.onward = true
-    if (!root.settled || Style.reduceMotion) {
+    if (!root.made || !root.settled || Style.reduceMotion) {
       root.progress = to
       root.arrive()
       return
     }
+    if (root.quiet && root.present) root.progress = Math.max(root.progress, root.opening)
     moving.to = to
-    moving.duration = Style.duration((root.present ? root.arrivalTime : root.leaveTime) * Math.abs(to - root.progress))
+    moving.duration = Style.duration((root.quiet ? 300 : root.present ? root.arrivalTime : root.leaveTime) * Math.abs(to - root.progress))
     moving.start()
   }
 
