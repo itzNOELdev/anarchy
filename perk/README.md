@@ -1,6 +1,6 @@
 # perk
 
-A Hyprland plugin for Anarchy's mouse cursor. Shake the mouse and the cursor grows until you stop, so it is easy to find. It can also lean as it moves: tilt, trail behind the hand, or stretch. On the edge of a window the resize arrow points straight out from the edge, and turns with the curve of the corner.
+A Hyprland plugin for Anarchy's mouse cursor. Shake the mouse and the cursor grows until you stop, so it is easy to find. It can also lean as it moves: tilt, trail behind the hand, or stretch. On the edge of a window the resize arrow points straight out from the edge, and turns with the curve of the corner. One shape melts into the next, and can turn back at any point on the way.
 
 Hyprland loads a plugin only if it was built for that exact Hyprland, so perk ships as its own RPM package, `perk`, rebuilt by [ferret-linux/packages](https://github.com/ferret-linux/packages) whenever Hyprland moves. Anarchy's `default/hypr/cursor.lua` loads it from a fixed path, `/usr/lib/perk/perk.so`, and leaves the cursor to Hyprland when the file is missing or refuses to load.
 
@@ -14,7 +14,7 @@ Under `plugin.perk` in Hyprland's config. Anarchy sets them from `default/anarch
 | `size` | `4` | How many times its size it grows to |
 | `needed` | `3.5` | How many times over the pointer has to cross its own ground within 600 ms to count as a shake |
 | `effect` | `none` | How the cursor leans as it moves: `none`, `tilt`, `rotate` or `stretch` |
-| `turn` | `false` | Turn the resize arrow with the edge under it. Only for a cursor set whose eight one-ended arrows are one drawing, as Kite's are; Anarchy turns it on for Kite alone |
+| `fluid` | `false` | Turn the resize arrow with the edge under it, and melt one shape into the next. Only for a cursor set whose resize arrows are one drawing at different angles, as Kite's are; Anarchy turns it on for Kite alone |
 
 `hl.plugin.perk.preview()` enlarges the cursor for a moment where it is.
 
@@ -23,11 +23,11 @@ A shake doesn't count while a mouse button is held or while the monitor under th
 ## How it works
 
 - **Nothing in Hyprland is replaced.** Perk listens to Hyprland's own events and hands its pointer manager a picture, as an app does. It has no function hooks.
-- **It rests when the cursor does.** It looks at where the pointer is at most every 8 ms, and only when it moved. Its one timer is armed only while the cursor grows, shrinks, leans or turns.
+- **It rests when the cursor does.** It looks at where the pointer is at most every 8 ms, and only when it moved. Its one timer is armed only while the cursor grows, shrinks, leans, turns or melts.
 - **The normal cursor stays Hyprland's.** The hardware cursor is given up on the monitor under the pointer only while the cursor is enlarged.
 - **The picture is drawn at the size it is shown.** It comes from the cursor set's SVG drawings, or its largest picture if it has none. GTK 3 apps send a picture without saying which shape it is, so it is looked up among the set's own. A cursor an app drew itself, such as a brush, becomes the set's arrow while enlarged.
 
-`motion.cpp` recognizes a shake and works out how the cursor leans and where the arrow points, `picture.cpp` draws it, and `cursor.cpp` ties them to Hyprland.
+`motion.cpp` recognizes a shake and works out how the cursor leans and where the arrow points, `picture.cpp` draws it, `melt.cpp` turns one shape into another, and `cursor.cpp` ties them to Hyprland.
 
 ## Building
 

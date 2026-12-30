@@ -12,7 +12,7 @@ set(CMAKE_CXX_STANDARD 23)
 
 # Built as perk.so (no lib prefix). Anarchy loads it from the fixed path
 # /usr/lib/perk/perk.so.
-add_library(perk SHARED main.cpp cursor.cpp picture.cpp motion.cpp)
+add_library(perk SHARED main.cpp cursor.cpp picture.cpp melt.cpp motion.cpp)
 set_target_properties(perk PROPERTIES PREFIX "")
 # Hyprland exposes inline globals through its headers, so whole-library hidden
 # visibility breaks the host API.

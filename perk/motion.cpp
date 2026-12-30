@@ -204,6 +204,11 @@ namespace Perk {
     return m_heading;
   }
 
+  void Turning::start(Clock::time_point now, double heading) {
+    reset();
+    add(now, heading);
+  }
+
   bool Turning::settled() const { return std::abs(between(m_heading, m_to)) < 0.003 && std::abs(m_speed) < 0.03; }
 
   void Turning::reset() { m_at.reset(); }

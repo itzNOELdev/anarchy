@@ -41,9 +41,9 @@ namespace Perk {
     m_size = makeShared<CFloatValue>("plugin:perk:size", "How many times its size a shaken cursor grows to", 4.F, SFloatValueOptions{.min = 1.F, .max = 10.F});
     m_needed = makeShared<CFloatValue>("plugin:perk:needed", "How many times over the pointer crosses its own ground to count as a shake", 3.5F,
                                        SFloatValueOptions{.min = 1.F, .max = 20.F});
-    m_turnOn = makeShared<CBoolValue>("plugin:perk:turn", "Turn the resize arrow with the edge under it, for a theme whose arrows are one drawing", false);
+    m_fluid = makeShared<CBoolValue>("plugin:perk:fluid", "Turn the resize arrow with the edge under it and melt one shape into the next, for a theme drawn for it", false);
     m_effectName = makeShared<CStringValue>("plugin:perk:effect", "How the cursor leans as it moves: none, tilt, rotate or stretch", "none");
-    for (const SP<IValue> &value : std::initializer_list<SP<IValue>>{m_shakeOn, m_size, m_needed, m_turnOn, m_effectName})
+    for (const SP<IValue> &value : std::initializer_list<SP<IValue>>{m_shakeOn, m_size, m_needed, m_fluid, m_effectName})
       if (!HyprlandAPI::addConfigValueV2(plugin, value))
         throw std::runtime_error(std::string("[perk] Failed to register ") + value->name());
 
@@ -105,8 +105,12 @@ namespace Perk {
 
   void Cursor::onTimer() {
     const auto now = Clock::now();
-    if (m_enlarging)
+    if (m_enlarging) {
+      m_melt.reset();
       return m_timer->updateTimeout(grow(now));
+    }
+    if (m_melt.active())
+      return m_timer->updateTimeout(melt(now));
     if (const auto to = heading())
       return m_timer->updateTimeout(turn(now, *to));
     m_turning.reset();
@@ -188,10 +192,65 @@ namespace Perk {
     return m_turning.settled() ? std::nullopt : std::optional<Time::steady_dur>{frame()};
   }
 
-  std::optional<double> Cursor::heading() const {
-    if (!m_turnOn->value() || (m_shown ? m_real.isSurface : !!Pointer::mgr()->currentCursorImage().surface))
+  std::string Cursor::shapeNow() const {
+    if (!m_real.isSurface)
+      return named(Pointer::Cursor::mgr()->m_lastCursorName);
+    const auto *pixels = surfacePixels();
+    return pixels ? shapeOf(*pixels, m_real.size) : "";
+  }
+
+  bool Cursor::changeTo(const std::string &shape) {
+    const auto was = std::exchange(m_shape, shape);
+    if (was.empty() || shape.empty() || !animated() || paused())
+      return false;
+    if (!m_melt.active()) {
+      if (was == shape || (headingOf(was) && headingOf(shape)))
+        return false;
+      const auto from = stanceOf(was);
+      if (!m_melt.start(from.drawing))
+        return false;
+      m_melted = Clock::now();
+      m_turning.start(m_melted, m_heading.value_or(from.turn));
+    }
+    if (!m_melt.send(stanceOf(shape).drawing)) {
+      m_melt.reset();
+      return false;
+    }
+    m_heading.reset();
+    m_timer->updateTimeout(melt(Clock::now()));
+    return true;
+  }
+
+  std::optional<Time::steady_dur> Cursor::melt(Clock::time_point now) {
+    if ((!m_shown && !m_real.buffer && !m_real.surface) || paused()) {
+      m_melt.reset();
+      m_turning.reset();
+      putBack();
       return std::nullopt;
-    const auto named = headingOf(Pointer::Cursor::mgr()->m_lastCursorName);
+    }
+    const auto stance = stanceOf(m_shape);
+    const auto way = heading();
+    double to = way.value_or(stance.turn);
+    if (stance.even && std::abs(between(to, m_turning.at())) > std::numbers::pi / 2)
+      to += std::numbers::pi;
+    const double turned = m_turning.add(now, to);
+    m_melt.step(std::chrono::duration<double>(now - m_melted).count());
+    m_melted = now;
+    if (!m_melt.settled() || (!way && !m_turning.settled())) {
+      show(m_melt.draw(turned), 1);
+      return frame();
+    }
+    // There. The theme's own drawing takes over.
+    m_melt.reset();
+    if (way)
+      return turn(now, *way);
+    m_turning.reset();
+    putBack();
+    return m_effect == Effect::None ? std::nullopt : std::optional<Time::steady_dur>{frame()};
+  }
+
+  std::optional<double> Cursor::heading() const {
+    const auto named = m_fluid->value() ? headingOf(m_shape) : std::nullopt;
     if (!named || !animated() || paused())
       return std::nullopt;
     // While resizing, it says what is being resized.
@@ -235,8 +294,12 @@ namespace Perk {
         return;
       m_real.size = surface->resource()->m_current.bufferSize;
       m_real.scale = surface->resource()->m_current.scale;
-      if (!m_enlarging)
-        showLeaning(m_pose);
+      if (m_enlarging)
+        return;
+      if (m_fluid->value() && (changeTo(shapeNow()) || m_melt.active() || heading()))
+        return;
+      m_melt.reset();
+      showLeaning(m_pose);
     });
     return true;
   }
@@ -262,9 +325,25 @@ namespace Perk {
     if (m_ours)
       return;
     if (!m_shown) {
-      // Before the arrow is seen pointing the way it was drawn.
-      if (const auto to = m_enlarging ? std::nullopt : heading())
-        m_timer->updateTimeout(turn(Clock::now(), *to));
+      if (!m_fluid->value() || !take()) {
+        m_real = {};
+        m_shape.clear();
+        return;
+      }
+      // An app that has yet to draw its cursor says so again once it has.
+      if (m_real.isSurface && (m_real.size.x == 0 || m_real.size.y == 0))
+        return;
+      // Before the new shape is seen, or the arrow pointing the way it was drawn.
+      if (const auto shape = shapeNow(); m_enlarging)
+        m_shape = shape;
+      else if (!changeTo(shape)) {
+        if (const auto to = heading())
+          m_timer->updateTimeout(turn(Clock::now(), *to));
+        else {
+          m_heading.reset();
+          m_real = {};
+        }
+      }
       return;
     }
     // The app or Hyprland set another cursor over ours.
@@ -275,10 +354,16 @@ namespace Perk {
       m_enlarging = false;
       m_zoom = m_from = m_to = 1;
       m_large = {};
+      m_melt.reset();
+      m_shape.clear();
       unlock();
       return;
     }
+    if (!m_enlarging && m_fluid->value() && changeTo(shapeNow()))
+      return;
+    m_melt.reset();
     if (m_enlarging) {
+      m_shape = m_fluid->value() ? shapeNow() : "";
       loadLarge();
       if (m_large)
         show(m_large, m_zoom);

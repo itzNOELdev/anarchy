@@ -15,6 +15,11 @@ namespace Perk {
     explicit operator bool() const { return !!buffer; }
   };
 
+  std::string themeName();
+
+  // What the theme calls the shape it draws for this name.
+  std::string themesName(const std::string &shape);
+
   // The theme's own `shape` for showing at `zoom` times its size on the
   // sharpest monitor: drawn from its SVG when it has one, or its largest
   // picture up to that size.

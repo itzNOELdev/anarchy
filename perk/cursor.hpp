@@ -1,5 +1,6 @@
 #pragma once
 
+#include "melt.hpp"
 #include "motion.hpp"
 #include "picture.hpp"
 
@@ -9,8 +10,9 @@
 #include <hyprland/src/helpers/signal/Signal.hpp>
 
 namespace Perk {
-  // Shows the cursor bigger while the mouse is shaken, or leaning as it moves, and
-  // turns a resize arrow the way the edge under it goes.
+  // Shows the cursor bigger while the mouse is shaken, or leaning as it moves,
+  // turns a resize arrow the way the edge under it goes, and melts one shape into
+  // the next.
   // It puts its own picture of the cursor up through Hyprland's own calls and
   // the real one back after, so while neither is happening Hyprland draws the
   // cursor exactly as it would without a plugin.
@@ -41,10 +43,15 @@ namespace Perk {
     std::optional<Time::steady_dur> grow(Clock::time_point now);
     std::optional<Time::steady_dur> lean(Clock::time_point now);
     std::optional<Time::steady_dur> turn(Clock::time_point now, double to);
+    std::optional<Time::steady_dur> melt(Clock::time_point now);
 
     // Where the resize arrow that is up should point, or nothing for any other
     // cursor.
     std::optional<double> heading() const;
+    // What the theme calls the real cursor, or nothing when it isn't the theme's.
+    std::string shapeNow() const;
+    // Sends the cursor on from the shape it had. False when it can only be swapped.
+    bool changeTo(const std::string &shape);
 
     bool paused() const;
     bool take();
@@ -57,7 +64,7 @@ namespace Perk {
     std::vector<uint8_t> *surfacePixels() const;
     Time::steady_dur frame() const;
 
-    SP<Config::Values::CBoolValue> m_shakeOn, m_turnOn;
+    SP<Config::Values::CBoolValue> m_shakeOn, m_fluid;
     SP<Config::Values::CFloatValue> m_size, m_needed;
     SP<Config::Values::CStringValue> m_effectName;
     Effect m_effect = Effect::None;
@@ -67,6 +74,9 @@ namespace Perk {
     Pose m_pose;
     Turning m_turning;
     std::optional<double> m_heading; // as it is on screen
+    Melt m_melt;
+    std::string m_shape;
+    Clock::time_point m_melted;
     Clock::time_point m_sampled;
 
     Real m_real;

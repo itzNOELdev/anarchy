@@ -113,14 +113,8 @@ namespace {
     return {};
   }
 
-  std::string xcursorTheme() {
-    const auto &named = Pointer::Cursor::mgr()->m_theme;
-    const auto *env = getenv("XCURSOR_THEME");
-    return !named.empty() ? named : env ? env : "default";
-  }
-
   Perk::Picture fromXcursor(const std::string &shape, double wanted, double themeSize) {
-    const auto theme = xcursorTheme();
+    const auto theme = Perk::themeName();
     for (const auto &name : spellings(shape)) {
       const std::unique_ptr<XcursorImage, decltype(&XcursorImageDestroy)> image(XcursorLibraryLoadImage(name.c_str(), theme.c_str(), std::lround(wanted)),
                                                                                 XcursorImageDestroy);
@@ -134,10 +128,49 @@ namespace {
     return {};
   }
 
+  // Where the theme's X11 pictures are, or nothing when it has none.
+  std::filesystem::path cursorsFolder() {
+    const std::string paths = XcursorLibraryPath();
+    for (const auto part : std::views::split(paths, ':')) {
+      std::string root(std::string_view(part.begin(), part.end()));
+      if (root.starts_with("~/"))
+        root.replace(0, 1, getenv("HOME") ? getenv("HOME") : "");
+      const auto folder = std::filesystem::path(root) / Perk::themeName() / "cursors";
+      if (std::error_code error; std::filesystem::is_directory(folder, error))
+        return folder;
+    }
+    return {};
+  }
+
   size_t fingerprint(const void *pixels, size_t bytes) { return std::hash<std::string_view>{}({static_cast<const char *>(pixels), bytes}); }
 }
 
 namespace Perk {
+  std::string themeName() {
+    const auto &named = Pointer::Cursor::mgr()->m_theme;
+    const auto *env = getenv("XCURSOR_THEME");
+    return !named.empty() ? named : env ? env : "default";
+  }
+
+  std::string themesName(const std::string &shape) {
+    if (const auto &theme = Pointer::Cursor::mgr()->m_hyprcursor; theme && theme->valid())
+      for (const auto &name : spellings(shape)) {
+        const auto raw = theme->getRawShapeData(name.c_str());
+        if (!raw.overridenBy.empty())
+          return raw.overridenBy;
+        if (!raw.images.empty())
+          return name;
+      }
+    // In an X11 one the other names are links to it.
+    if (const auto folder = cursorsFolder(); !folder.empty())
+      for (const auto &name : spellings(shape)) {
+        std::error_code error;
+        if (const auto file = std::filesystem::canonical(folder / name, error); !error)
+          return file.filename();
+      }
+    return "default";
+  }
+
   Picture themed(const std::string &shape, double zoom) {
     const auto &cursors = Pointer::Cursor::mgr();
     const double size = cursors->m_size > 0 ? cursors->m_size : 24;
@@ -151,29 +184,21 @@ namespace Perk {
     // a few milliseconds, the first time an app's own cursor is enlarged.
     static std::string known;
     static std::unordered_map<size_t, std::string> shapes;
-    if (const auto theme = xcursorTheme(); theme != known) {
+    if (const auto theme = themeName(); theme != known) {
       known = theme;
       shapes.clear();
-      const std::string paths = XcursorLibraryPath();
-      for (const auto part : std::views::split(paths, ':')) {
-        std::string root(std::string_view(part.begin(), part.end()));
-        if (root.starts_with("~/"))
-          root.replace(0, 1, getenv("HOME") ? getenv("HOME") : "");
-        std::error_code error;
-        for (const auto &file : std::filesystem::directory_iterator(root + "/" + theme + "/cursors", error)) {
-          // The links are the same shapes under their old names.
-          if (file.is_symlink(error) || !file.is_regular_file(error))
-            continue;
-          if (auto *images = XcursorFilenameLoadAllImages(file.path().c_str())) {
-            for (int i = 0; i < images->nimage; ++i) {
-              const auto *image = images->images[i];
-              shapes.emplace(fingerprint(image->pixels, size_t(4) * image->width * image->height), file.path().filename());
-            }
-            XcursorImagesDestroy(images);
+      std::error_code error;
+      for (const auto &file : std::filesystem::directory_iterator(cursorsFolder(), error)) {
+        // The links are the same shapes under their old names.
+        if (file.is_symlink(error) || !file.is_regular_file(error))
+          continue;
+        if (auto *images = XcursorFilenameLoadAllImages(file.path().c_str())) {
+          for (int i = 0; i < images->nimage; ++i) {
+            const auto *image = images->images[i];
+            shapes.emplace(fingerprint(image->pixels, size_t(4) * image->width * image->height), file.path().filename());
           }
+          XcursorImagesDestroy(images);
         }
-        if (!shapes.empty())
-          break;
       }
     }
     const size_t bytes = 4 * size.x * size.y;
@@ -214,7 +239,7 @@ namespace Perk {
     static double drawn = 0;
     const auto &cursors = Pointer::Cursor::mgr();
     const double scale = cursors->m_cursorScale > 0 ? cursors->m_cursorScale : 1;
-    if (const auto theme = xcursorTheme(); theme != known || drawn != scale * cursors->m_size) {
+    if (const auto theme = themeName(); theme != known || drawn != scale * cursors->m_size) {
       known = theme;
       drawn = scale * cursors->m_size;
       up = themed("n-resize", FINER);

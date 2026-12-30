@@ -81,6 +81,9 @@ namespace Perk {
   class Turning {
   public:
     double add(Clock::time_point now, double to);
+    // Has it stand somewhere to begin from.
+    void start(Clock::time_point now, double heading);
+    double at() const { return m_heading; }
     bool settled() const;
     void reset();
 
