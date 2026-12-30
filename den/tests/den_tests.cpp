@@ -1052,6 +1052,8 @@ private slots:
         QCOMPARE(sys.calls.last(), QString("anarchy-session pick --last"));
         QCOMPARE(store.write("startup.fresh", true), QString());
         QCOMPARE(sys.calls.last(), QString("anarchy-session fresh on"));
+        QCOMPARE(store.write("startup.commands", false), QString());
+        QCOMPARE(sys.calls.last(), QString("anarchy-session commands off"));
     }
 
     void everyOptionCanBeSearchedFor() {

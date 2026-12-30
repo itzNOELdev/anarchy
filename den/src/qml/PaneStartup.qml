@@ -13,7 +13,7 @@ SettingsPage {
              : backend.values["startup.session"] === "ask" ? qsTr("Asks whether to continue") : qsTr("Continues where you left off")
     description: qsTr("What is open when you log in. The desktop shows once everything is in place.")
     lists: ["loginItems", "sessions", "apps"]
-    settings: ["startup.session", "startup.fresh"]
+    settings: ["startup.session", "startup.fresh", "startup.commands"]
 
     readonly property var items: (backend.lists.loginItems || {}).managed || []
     readonly property var fromFile: (backend.lists.loginItems || {}).fromFile || []
@@ -28,6 +28,14 @@ SettingsPage {
     readonly property var rules: [
         { value: "never", text: qsTr("Never reopens") },
         { value: "quiet", text: qsTr("Reopens, not waited for") },
+    ]
+
+    readonly property bool replays: !!backend.values["startup.commands"]
+    readonly property var dangers: [
+        { does: "./cleanup.sh", then: qsTr("Deletes again, with files you made since") },
+        { does: "rsync --delete work/ backup/", then: qsTr("Overwrites the backup a second time") },
+        { does: "pg_restore --clean shop.dump", then: qsTr("Puts old data over what was added since") },
+        { does: "npm publish", then: qsTr("Sends something out once more") },
     ]
 
     function file(path) { return path ? "file://" + path : "" }
@@ -76,6 +84,34 @@ SettingsPage {
             setting: "startup.fresh"
             label: qsTr("Start fresh next time")
             sublabel: qsTr("Opens nothing at the next login, that one time only")
+        }
+    }
+
+    SettingsGroup {
+        title: qsTr("Commands")
+        footer: page.replays ? qsTr("Each command runs again with everything it was told. Turn this off to erase the ones that were kept.")
+                             : qsTr("Only apps, and terminal programs that just show something, come back.")
+        SettingRow {
+            id: commands
+            label: qsTr("Run commands again")
+            sublabel: qsTr("What is still running in a terminal when you leave starts over. Risky for some commands.")
+            keywords: qsTr("terminal replay repeat danger server script")
+            busy: backend.busy.indexOf("startup.commands") >= 0
+            dimmed: backend.values["startup.commands"] === undefined
+            // Turning it on is asked about first; turning it off never is.
+            function flip() {
+                if (page.replays) backend.set("startup.commands", false)
+                else if (!dimmed) replaying.open()
+            }
+            onActivated: flip()
+            DenToggle {
+                checked: page.replays
+                interactive: !commands.dimmed
+                onToggled: commands.flip()
+                Accessible.role: Accessible.CheckBox
+                Accessible.name: commands.label
+                Accessible.checked: checked
+            }
         }
     }
 
@@ -179,7 +215,8 @@ SettingsPage {
     SettingsGroup {
         visible: page.unknown.length > 0
         title: qsTr("Reopen these too")
-        footer: qsTr("Anarchy doesn't know these, so they stay closed unless you turn them on. Only the program opens, never the command you typed.")
+        footer: page.replays ? qsTr("Anarchy doesn't know these. Turn off the ones that shouldn't run again.")
+                             : qsTr("Anarchy doesn't know these, so they stay closed unless you turn them on. Only the program opens, never the command you typed.")
         Repeater {
             model: page.unknown
             delegate: SettingRow {
@@ -250,6 +287,35 @@ SettingsPage {
             text: qsTr("Forget")
             onClicked: backend.act("session.forget", [], ["sessions"])
         }
+    }
+
+    component Said: Text {
+        Layout.fillWidth: true
+        color: ui.muted
+        font.family: ui.font
+        font.pixelSize: ui.small
+        wrapMode: Text.Wrap
+        textFormat: Text.PlainText
+    }
+
+    DenDialog {
+        id: replaying
+        title: qsTr("Run commands again?")
+        acceptText: qsTr("Turn on")
+        onAccepted: backend.set("startup.commands", true)
+        Said { text: qsTr("A server or a log viewer comes back just as you left it. But some commands do harm the second time:") }
+        Repeater {
+            model: page.dangers
+            delegate: ColumnLayout {
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: ui.s(1)
+                Said { text: modelData.does; color: ui.urgent; font.pixelSize: ui.body }
+                Said { text: modelData.then }
+            }
+        }
+        Said { text: qsTr("Anarchy leaves out anything run as root, commands known to delete, and any that look like they have a password in them. It can't know what a script does.") }
+        Said { text: qsTr("Your commands are kept in a file only you can read. Turning this off erases them.") }
     }
 
     DenDialog {

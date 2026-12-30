@@ -952,6 +952,13 @@ void Store::build() {
         s.write = [this](const QVariant &v) { return runOk("anarchy-session", {"fresh", v.toBool() ? "on" : "off"}); };
         add(s);
     }
+    {
+        Setting s;
+        s.id = "startup.commands"; s.pane = "startup"; s.type = "bool"; s.label = "Run terminal commands again";
+        s.read = [this] { return QVariant(output("anarchy-session", {"commands"}) == "on"); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-session", {"commands", v.toBool() ? "on" : "off"}); };
+        add(s);
+    }
     add(commandSetting("desktop.snapOffer", "desktop", "Offer other windows after a snap", strings({"on", "off"}),
         [this] { return output("anarchy-hyprland-window-snap-offer", {}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-window-snap-offer", {v}); }));
