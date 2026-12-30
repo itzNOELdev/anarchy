@@ -107,7 +107,7 @@ Tried on 2026-12-30 with throwaway programs, on an i9-14900HX, with no password 
 
 - **Symbol:** its own, drawn for `anarchy.ttf`: a window slipping out of sight behind an edge.
 - **Bar:** the symbol with a count, there only while something is paused, slowed or parked. Click opens the panel, middle-click brings everything back, right-click turns Backstage on or off.
-- **Panel:** three tabs. *Apps* groups them as paused, slowed down, going backstage soon, running, and without a window, each with the reason and what it uses, and buttons to bring one back, send it backstage now, go to it, or keep it at full speed. Clicking a row opens its limits in place. *Processor* has the cores. *Saved* has processor time, battery and memory, with the 24-hour chart. It works from the keyboard as well. A gear opens the Settings page.
+- **Panel:** three tabs. *Apps* groups them as paused, slowed down, running, and without a window, each with the reason, what it uses and, where it will be paused soon, when, and buttons to bring one back, send it backstage now, go to it, or keep it at full speed. Clicking a row opens its limits in place. *Processor* has the cores. *Saved* has processor time, battery and memory, with the 24-hour chart. It works from the keyboard as well. A gear opens the Settings page.
 - **Settings:** a Backstage page: what hidden apps do plugged in and on battery, after how long, what keeps them running, memory, cores, and rules for single apps.
 - **Menu:** a switch under Trigger > Toggle, a pause for an hour, and the panel found by searching.
 - **Dock:** paused apps are dimmed and carry the small symbol. Looking at one brings it back. The right-click menu has "Send backstage" and "Always full speed".
@@ -116,7 +116,7 @@ Tried on 2026-12-30 with throwaway programs, on an i9-14900HX, with no password 
 
 ## Commands
 
-`anarchy backstage` with: `status [--json]`, `wake [app|all]`, `now <app>`, `go <app>`, `full <app>`, `allow <app>`, `pause [minutes]`, `resume`, `on`, `off`, `limit <app> [--cores fast|slow|0-7] [--processor 25%] [--memory 2G] [--priority low] [--once]`, `park [fast|slow|0-7|none]`, `set <setting> <value>`, `forget [app]`, `check` (what works on this computer), `measure [seconds]` (the real use of every app, before and after) and `recover`. One of several copies is named as in Nap: `kitty#2`, `kitty@3` for the one on workspace 3, `@3` for all of them there.
+`anarchy backstage` with: `status [--json]`, `wake [app|all]`, `now <app>`, `go <app>`, `full <app>`, `allow <app>`, `pause [minutes]`, `resume`, `on`, `off`, `toggle`, `limit <app> [--cores fast|slow|0-7] [--processor 25%] [--memory 2G] [--priority low] [--once]`, `park [fast|slow|0-7|none]`, `rules [--json]` (every app that was given something of its own), `reset <app>` (like every other app again), `set <setting> <value>`, `forget [app]`, `check` (what works on this computer), `measure [seconds]` (the real use of every app, before and after) and `recover`. One of several copies is named as in Nap: `kitty#2`, `kitty@3` for the one on workspace 3, `@3` for all of them there.
 
 ## Left out
 

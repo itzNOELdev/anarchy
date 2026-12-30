@@ -11,4 +11,6 @@ cargo build --release
 cargo test
 ```
 
+`BACKSTAGE_SEEDS=20 cargo test` tries twenty times as many random sessions and random files. On real windows, in a hidden desktop, `anarchy/test/shell.d/backstage-live-test.sh` opens, hides, limits and closes apps at random and kills the helper at any moment, after which nothing may still be held: `BACKSTAGE_HELPER=$PWD/target/release/backstage BACKSTAGE_ROUNDS=200 BACKSTAGE_SEED=7` runs a long one of a build of your own.
+
 It needs no libraries to build. Running, it loads `libsystemd`, and asks Hyprland, `pactl`, `pw-dump` and `ss` what is going on.
