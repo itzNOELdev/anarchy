@@ -92,6 +92,7 @@ The private-use glyphs in `anarchy.ttf` are:
 - `U+F2059` — Zones layout, for the menu and Settings, drawn for Anarchy (`layout-zones.svg`)
 - `U+F205A` — Zones layout, for the bar, drawn for Anarchy (`layout-zones-bar.svg`)
 - `U+F205B` — Backstage, for the bar, its panel, the menu and Settings, drawn for Anarchy (`backstage.svg`)
+- `U+F205C` — Backstage off, its symbol with a slash through it (`backstage-off.svg`)
 
 The agent marks are monochrome so the menu can render them using the active
 theme's foreground and selection colors.
