@@ -59,6 +59,7 @@ Ask shows on the cover, before anything opens.
 - **Settings:** a Startup page, which replaces Login Items under Apps: the last session, apps that always open, rules for single apps, and saved sessions.
 - **Menu:** save what is open as a session, and open a saved one, under System.
 - Nothing in the bar.
+- App icons are the ones the dock shows: the icon set in use, in the theme's colors. The cover is up before the shell has read the set, so they are looked up ahead and saved with the session.
 
 ## Order
 

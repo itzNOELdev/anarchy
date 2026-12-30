@@ -7,7 +7,7 @@ One switch that gives a game as much of the PC as possible, and puts everything 
 - **Saved settings are never changed.** Game mode is a layer on top of them. Turning it off uncovers what was there, so dictation that was off before stays off after.
 - **The user's own changes win.** Something turned back on during game mode stays on, and game mode does not touch it again when it ends.
 - **It cannot get stuck.** Its state lives in `$XDG_RUNTIME_DIR`, and services are stopped, never disabled, so a restart always ends it. A crash halfway through turning on or off leaves a state that turning it off still restores.
-- **Game mode closes and freezes nothing.** Freezing is [Nap](2026-12-30-nap-design.md)'s, a separate feature with its own settings; an app the user already lets sleep there goes on doing so.
+- **Game mode closes and freezes nothing.** Freezing is [Backstage](2026-12-30-backstage-design.md)'s, a separate feature with its own settings; an app the user already has paused there goes on doing so.
 - **Everything earns its place.** Each part is measured with game mode off and on: average frame rate, the slowest 1% of frames, and free memory. What does not measurably help is cut.
 - No password prompts, and no polling.
 
@@ -29,7 +29,7 @@ Left running: sound, network, Bluetooth, screen recording, reminders, input meth
 
 ## What it gives the game
 
-- **Resting apps** comes from Nap, which is built first. Game mode asks it to hold background apps at its Calm level, and uses nothing else of it.
+- **Resting apps** comes from Backstage, which is built first. Game mode asks it to hold background apps at its Slowed level, and uses nothing else of it.
 - **Fast cores.** On processors with fast and slow cores, background apps are held to the slow ones with `AllowedCPUs` on their systemd units. The game, the compositor and sound are not. Nothing moves on processors with one kind of core.
 - **Always full speed.** Apps the user marks, such as a voice chat or a recorder, are never moved or given less.
 - **First call.** The game's unit gets a higher CPU and IO weight and protected memory, so background apps are swapped out first.

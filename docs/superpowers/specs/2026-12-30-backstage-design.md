@@ -1,18 +1,18 @@
-# Nap
+# Backstage
 
-Apps nobody is looking at rest, and wake when they are looked at again. A port of every feature of [`itscallssh/omarchy-nap`](https://github.com/itscallssh/omarchy-nap) (MIT, so its copyright notice comes along with any code taken), plus resting on the slower cores, which Nap does not have.
+Apps nobody is looking at wait backstage, and are back the moment they are looked at. A port of every feature of [`itscallssh/omarchy-nap`](https://github.com/itscallssh/omarchy-nap) (MIT, so its copyright notice comes along with any code taken), plus holding apps to the slower cores, which Nap does not have. "Nap" below is that project; the feature here is Backstage.
 
-Nap is its own feature with its own settings. Game Mode ([its spec](2026-12-30-game-mode-design.md)) uses parts of it, and turning one on never turns on all of the other.
+Backstage is its own feature with its own settings. Game Mode ([its spec](2026-12-30-game-mode-design.md)) uses parts of it, and turning one on never turns on all of the other.
 
 ## Levels
 
 | Level | What happens | Who gets it |
 | --- | --- | --- |
 | Full | Every core, normal priority | Whatever is on screen, games, calls, sound, and apps marked to always run at full speed |
-| Calm | The slower cores and less priority; keeps running | Hidden apps, where the user chose Calm |
-| Asleep | Frozen, no processor time at all; wakes when looked at | Hidden apps, where the user chose Asleep |
+| Slowed | The slower cores and less priority; keeps running | Hidden apps, where the user chose Slowed |
+| Paused | Frozen, no processor time at all; wakes when looked at | Hidden apps, where the user chose Paused |
 
-The user picks what hidden apps do (nothing, Calm or Asleep) and can set any app apart from that. On processors with one kind of core, Calm only lowers priority.
+The user picks what hidden apps do (nothing, Slowed or Paused) and can set any app apart from that. On processors with one kind of core, Slowed only lowers priority.
 
 ## Everything Nap does
 
@@ -40,12 +40,14 @@ The user picks what hidden apps do (nothing, Calm or Asleep) and can set any app
 
 ## Where it is
 
-- **Bar:** a "zzz" icon with a count, there only while something rests. Click opens the panel, middle-click wakes everything, right-click turns Nap on or off. Not a moon, which is Night Light's.
-- **Panel:** two tabs. *Apps* groups them as asleep, on the slower cores, resting soon and awake, with the reason, and buttons to wake one, rest it now or keep it at full speed. *Saved* has processor time, battery and memory, with the 24-hour chart. A gear opens the Settings page.
-- **Settings:** a Nap page: what hidden apps do and after how long, what keeps them awake, and rules for single apps.
+- **Symbol:** its own, drawn for `anarchy.ttf`: a window slipping out of sight behind an edge. One solid shape, as the layout symbols are, and clear at the size of the bar.
+- **Bar:** the symbol with a count, there only while something is paused or slowed. Click opens the panel, middle-click brings everything back, right-click turns Backstage on or off.
+- **Panel:** two tabs. *Apps* groups them as paused, slowed down, going backstage soon and running, with the reason, and buttons to bring one back, send it backstage now or keep it at full speed. *Saved* has processor time, battery and memory, with the 24-hour chart. A gear opens the Settings page.
+- **Settings:** a Backstage page: what hidden apps do and after how long, what keeps them running, and rules for single apps.
 - **Menu:** a switch under Trigger > Toggle, and the panel found by searching.
-- **Dock:** sleeping apps are dimmed with a small "zzz". Looking at one wakes it.
-- **Commands:** `anarchy nap`, with everything the original's has.
+- **Dock:** paused apps are dimmed and carry the small symbol. Looking at one brings it back.
+- **Commands:** `anarchy backstage`, with everything the original's has.
+- App icons are the ones the dock shows: the icon set in use, in the theme's colors, changing with both.
 - No default hotkey; one can be set like any other.
 
 ## Order
