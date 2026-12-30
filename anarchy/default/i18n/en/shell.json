@@ -938,7 +938,6 @@
   "notifications.redactedSummary": "Verification notification",
   "notifications.yesterday": "yesterday",
   "overview.empty": "Empty",
-  "overview.find": "Type to find a window",
   "overview.none": "No window like that",
   "polkit.authenticationNeeded": "Authentication is needed",
   "polkit.authorizeAgentCommand": "Authorize %1 to run command",

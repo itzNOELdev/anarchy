@@ -5,12 +5,13 @@
 // and only the card is scaled.
 
 // The largest scale at which so many cards fit in the room, and in how many
-// columns. `label` is what each has under it.
-function fit(count, area, room, label, gap) {
+// columns. `around` is what a card has besides its picture, `gap` the least there
+// is above and below, and twice that beside, where there is more to spare.
+function fit(count, area, room, around, gap) {
   var best = { scale: 0, columns: 1, rows: 1 }
   for (var columns = 1; columns <= count; columns++) {
     var rows = Math.ceil(count / columns)
-    var scale = Math.min((room.w - (columns - 1) * gap) / columns / area.w, (room.h - rows * label - (rows - 1) * gap) / rows / area.h)
+    var scale = Math.min(((room.w - (columns + 1) * gap * 2) / columns - around.w) / area.w, ((room.h - (rows + 1) * gap) / rows - around.h) / area.h)
     if (scale > best.scale) best = { scale: scale, columns: columns, rows: rows }
   }
   return best
@@ -18,25 +19,37 @@ function fit(count, area, room, label, gap) {
 
 // Cards smaller than this can't be read, so the rest go on another page.
 var SMALLEST = 0.26
+// More than this at once is hard to take in, however large the screen. A large
+// one has room for two more.
+var MOST = 4, MOST_LARGE = 6, LARGE = 2000
 // One or two needn't fill the screen.
 var LARGEST = 0.5
 
-function arrange(count, area, room, label, gap) {
+// What is left over is shared out evenly: as much beside the cards as between
+// them, and as much above and below. `edge` is how far a card goes past its
+// picture, `label` what is under that, and `foot` what several pages have below.
+function arrange(count, area, whole, foot, label, edge, gap) {
+  var room = { x: whole.x, y: whole.y, w: whole.w, h: whole.h - foot }
+  var around = { w: edge * 2, h: edge * 2 + label }
+  var most = Math.max(area.w, area.h) >= LARGE ? MOST_LARGE : MOST
   var perPage = 1
-  while (perPage < count && fit(perPage + 1, area, room, label, gap).scale >= SMALLEST) perPage++
+  while (perPage < Math.min(count, most) && fit(perPage + 1, area, room, around, gap).scale >= SMALLEST) perPage++
   var paged = count > perPage
-  var grid = fit(Math.min(count, perPage), area, room, label, gap)
-  // A full last row, for every page to have the same places.
+  if (!paged) room = whole
+  var grid = fit(Math.min(count, perPage), area, room, around, gap)
+  // No page but the last has a gap in it.
   if (paged) perPage = grid.columns * grid.rows
   var scale = Math.min(LARGEST, grid.scale)
-  var w = area.w * scale, h = area.h * scale
-  var top = room.y + (room.h - grid.rows * (h + label) - (grid.rows - 1) * gap) / 2
+  var w = area.w * scale + around.w, h = area.h * scale + around.h
+  var across = (room.w - grid.columns * w) / (grid.columns + 1)
   var cards = []
   for (var i = 0; i < count; i++) {
-    var spot = i % perPage, row = Math.floor(spot / grid.columns)
-    var inRow = paged ? grid.columns : Math.min(grid.columns, count - row * grid.columns)
-    var left = room.x + (room.w - inRow * w - (inRow - 1) * gap) / 2
-    cards.push({ page: Math.floor(i / perPage), x: left + spot % grid.columns * (w + gap), y: top + row * (h + label + gap) })
+    var page = Math.floor(i / perPage), spot = i % perPage, row = Math.floor(spot / grid.columns)
+    var onPage = Math.min(perPage, count - page * perPage)
+    var rows = Math.ceil(onPage / grid.columns), inRow = Math.min(grid.columns, onPage - row * grid.columns)
+    var left = room.x + (room.w - inRow * w - (inRow - 1) * across) / 2
+    var down = (room.h - rows * h) / (rows + 1)
+    cards.push({ page: page, x: left + spot % grid.columns * (w + across) + edge, y: room.y + down + row * (h + down) + edge })
   }
   return { cards: cards, scale: scale, columns: grid.columns, perPage: perPage, pages: Math.ceil(count / perPage) }
 }
