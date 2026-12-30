@@ -75,6 +75,9 @@ assertDeepEqual([{ level: 'slowed', due: 300, wait: 300 }, { level: 'slowed', du
 const set = { settings: { plugged: 'slow', battery: 'slow-pause' }, battery: false, saver: false }
 assertDeepEqual([[app({}), set], [app({}), { ...set, battery: true }], [app({}), { ...set, saver: true }], [app({ rule: { hidden: 'slow-pause' } }), set], [app({ once: { hidden: 'leave' } }), { ...set, battery: true }], [app({}), null]].map((args) => M.pauses(...args)), [false, true, true, true, false, false], 'whether an app would be paused at all')
 
+const always = { apps: [], always: ['0x10', '0x20'] }
+assertDeepEqual([['10'], ['0x10', '20'], ['10', '30'], [], null].map((these) => M.alwaysFull(always, these)).concat(M.alwaysFull(null, ['10']), M.alwaysFull({ apps: [] }, ['10'])), [true, true, false, false, false, false, false], 'an app in the dock is ticked only when all its windows run at full speed')
+
 // --- limits ---
 assertDeepEqual(M.memorySteps(app({ memory: 3 * GB }), 16 * GB).map((step) => step / GB), [2, 3, 4, 6, 8, 12, 0], 'no limit is offered that would bring an app to a halt, nor one that is none')
 assertDeepEqual(M.memorySteps(app({ memory: 99 * GB }), 16 * GB), [0], 'with nothing to offer, there is no limit')
@@ -110,3 +113,23 @@ assertDeepEqual(M.heights(M.hours(null, now)), new Array(24).fill(0), 'and flat 
 assertDeepEqual(M.today(chart, now), { processor: 150, battery: 2, paused: 30 }, 'today starts at midnight here')
 assertDeepEqual(M.longest(chart, 3), [{ class: 'chat', minutes: 40 }, { class: 'web', minutes: 25 }], 'who was backstage the longest')
 JS
+
+# --- The shell's line to a helper that talks nonsense, dies and comes back ---
+
+require_quickshell "the shell's line to Backstage"
+
+qml_fixture_scratch
+run_dir=$(mktemp -d)
+mkdir "$run_dir/anarchy-backstage-fixture.slice"
+python3 "$ROOT/test/shell.d/fixtures/backstage-shell/helper.py" "$run_dir/anarchy-backstage-fixture.slice/socket" "$run_dir/said" &
+helper_pid=$!
+trap 'kill "$helper_pid" 2>/dev/null; qml_fixture_cleanup; rm -rf "$run_dir"' EXIT
+ln -s "${XDG_RUNTIME_DIR:-/run/user/$UID}/${WAYLAND_DISPLAY##*/}" "$run_dir/${WAYLAND_DISPLAY##*/}"
+XDG_RUNTIME_DIR="$run_dir" ANARCHY_BACKSTAGE_SLICE=fixture.slice run_qml_fixture backstage-shell "the shell outlives a helper that talks nonsense, dies and comes back" Ui Commons
+if grep -E "TypeError|ReferenceError|RangeError" "$QML_FIXTURE_LOG"; then
+  fail "nothing the helper says is an error in the shell"
+fi
+pass "nothing the helper says is an error in the shell"
+said=$(grep -c '"now"' "$run_dir/said")
+[[ $said == "2" ]] || fail "the dock names each of an app's windows" "$(cat "$run_dir/said")"
+pass "the dock names each of an app's windows"

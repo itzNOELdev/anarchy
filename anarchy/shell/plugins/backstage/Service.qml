@@ -38,6 +38,13 @@ Item {
     send({ "do": words })
   }
 
+  // For the dock, which knows an app by its windows.
+  function levelOf(addresses) { return Model.levelOf(brief, addresses) }
+  function alwaysFull(addresses) { return Model.alwaysFull(brief, addresses) }
+  function actOn(word, addresses) {
+    for (var one of addresses) act([word, "0x" + String(one).replace(/^0x/, "")])
+  }
+
   function panelOpened(open) {
     panels = Math.max(0, panels + (open ? 1 : -1))
     if (helper.connected) watch()
@@ -87,7 +94,11 @@ Item {
         }
         try {
           var answer = JSON.parse(line)
-          if (answer && answer.error) root.problem = String(answer.error)
+          if (answer && answer.error) {
+            root.problem = String(answer.error)
+            // The panel says it itself.
+            if (!root.panels) Util.notify(I18n.t("backstage.name"), root.problem)
+          }
           // What was asked for shows at once, not at the next look.
           else if (root.panels > 0) root.watch()
         } catch (e) {}

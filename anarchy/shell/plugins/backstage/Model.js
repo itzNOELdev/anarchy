@@ -10,7 +10,9 @@ var HOURS = 24
 function parse(line) {
   try {
     var said = JSON.parse(line)
-    return said && typeof said === "object" && !Array.isArray(said) && Array.isArray(said.apps) ? said : null
+    if (!said || !Array.isArray(said.apps)) return null
+    said.apps = said.apps.filter(function(app) { return app && typeof app === "object" })
+    return said
   } catch (e) {
     return null
   }
@@ -57,6 +59,13 @@ function levelOf(brief, addresses) {
     found += here
   }
   return found === wanted.length ? "paused" : "full"
+}
+
+// Whether all of these windows are of apps that always run at full speed.
+function alwaysFull(brief, addresses) {
+  if (!brief || !addresses || !addresses.length) return false
+  var always = (brief.always || []).map(address)
+  return addresses.every(function(one) { return always.indexOf(address(one)) !== -1 })
 }
 
 function appWith(brief, windowAddress) {
@@ -392,7 +401,7 @@ function waitWhy(code, t) {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    parse: parse, count: count, summary: summary, levelOf: levelOf, appWith: appWith, groups: groups, rows: rows, move: move,
+    parse: parse, count: count, summary: summary, levelOf: levelOf, alwaysFull: alwaysFull, appWith: appWith, groups: groups, rows: rows, move: move,
     nextTab: nextTab, duration: duration, bytes: bytes, share: share, why: why, limitText: limitText, toBytes: toBytes, line: line,
     waited: waited, pauses: pauses, memorySteps: memorySteps, memoryAt: memoryAt, onlyNow: onlyNow, limitWords: limitWords, keepWords: keepWords,
     cores: cores, allParked: allParked, list: list, unlist: unlist, parkWords: parkWords, chosen: chosen, coresOf: coresOf,
