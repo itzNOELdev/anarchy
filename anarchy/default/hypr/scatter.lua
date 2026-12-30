@@ -122,6 +122,7 @@ local function sync_keys()
     end
   end
   views.enable("switcher", on)
+  views.gestures("switcher", session ~= nil)
 end
 
 local function show()

@@ -167,6 +167,8 @@ function M.gestures(name, on)
     wanted = name
   elseif wanted == name then
     wanted = nil
+  else
+    return
   end
   hl.timer(change_gestures, { type = "oneshot", timeout = 1 })
 end

@@ -120,6 +120,7 @@ local function begin()
     end)
   end
   hl.dispatch(hl.dsp.submap(SUBMAP))
+  views.gestures("layouts", true)
   return true
 end
 
@@ -164,6 +165,7 @@ end
 
 local function leave()
   session = nil
+  views.gestures("layouts", false)
   hl.dispatch(hl.dsp.submap("reset"))
   tell("close")
 end
