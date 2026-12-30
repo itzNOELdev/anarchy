@@ -3,7 +3,8 @@
 -- ("layouts"), the whole of an Atlas or a Canvas ("overview") and the region a
 -- screenshot takes ("region").
 -- What shows one says when, and never which keys: those are in
--- bindings/views.lua, and anyone's to change.
+-- bindings/views.lua, and anyone's to change. Their touchpad gestures are in
+-- gestures.lua.
 local M = {}
 
 local views = {}
@@ -101,6 +102,73 @@ function M.held(session_of, finish)
       end
     end, options(true))
   end
+end
+
+-- Touchpad gestures have no submap in Hyprland, so while a view has them every
+-- other one is taken away, and they are set again after it. For that it is kept
+-- which there are.
+local gestures = {}
+local set_gesture = _G.anarchy_set_gesture or hl.gesture
+_G.anarchy_set_gesture = set_gesture
+
+local function gesture_id(spec)
+  return table.concat({ tostring(spec.fingers), tostring(spec.direction), tostring(spec.mods or "") }, " ")
+end
+
+local function keep(list, spec)
+  local id = gesture_id(spec)
+  for index = #list, 1, -1 do
+    if gesture_id(list[index]) == id then
+      table.remove(list, index)
+    end
+  end
+  if spec.action ~= "unset" then
+    table.insert(list, spec)
+  end
+end
+
+-- As a tail call, for an error to name the line that asked.
+rawset(hl, "gesture", function(spec)
+  if type(spec) == "table" then
+    keep(gestures, spec)
+  end
+  return set_gesture(spec)
+end)
+
+-- A gesture that is only a view's own. It takes what hl.gesture does, and
+-- "unset" takes one away.
+function o.gesture_in(name, spec)
+  local view = view_of(name)
+  view.gestures = view.gestures or {}
+  keep(view.gestures, spec)
+end
+
+local holding, wanted
+
+local function change_gestures()
+  if holding == wanted then
+    return
+  end
+  local from, to = holding and views[holding].gestures or gestures, wanted and view_of(wanted).gestures or gestures
+  holding = wanted
+  for _, spec in ipairs(from) do
+    pcall(set_gesture, { fingers = spec.fingers, direction = spec.direction, mods = spec.mods, scale = spec.scale, disable_inhibit = spec.disable_inhibit, action = "unset" })
+  end
+  for _, spec in ipairs(to) do
+    pcall(set_gesture, spec)
+  end
+end
+
+-- Gives the touchpad to a view, or back. A gesture may be what asks, and it
+-- isn't taken away in the middle of that.
+function M.gestures(name, on)
+  if on then
+    view_of(name).gestures = view_of(name).gestures or {}
+    wanted = name
+  elseif wanted == name then
+    wanted = nil
+  end
+  hl.timer(change_gestures, { type = "oneshot", timeout = 1 })
 end
 
 -- Anything else typed in a view isn't meant for the window behind it. The mouse

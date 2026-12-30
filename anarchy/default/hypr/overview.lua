@@ -20,7 +20,13 @@ local defined = false
 local rest
 local turn = 0
 -- How the shell has arranged them, which it says once it knows.
-local columns, per_page = 3, 6
+local columns, per_page = 2, 4
+
+-- Of a page, how far one gives past the first and the last.
+local GIVE = .12
+-- How fast fingers let go for it to be a flick, in pixels a millisecond, and
+-- how long they may have rested before that.
+local FLICK, RESTED = .3, 80
 
 local function tell(...)
   hl.dispatch(hl.dsp.event(table.concat({ "anarchy-overview", ... }, ",")))
@@ -205,6 +211,7 @@ local function leave()
   session = nil
   if ended then
     M.watch({})
+    views.gestures("workspaces", false)
     hl.dispatch(hl.dsp.submap("reset"))
   end
   return ended
@@ -235,6 +242,7 @@ local function open()
     rest:set_enabled(true)
   end
   hl.dispatch(hl.dsp.submap(SUBMAP))
+  views.gestures("workspaces", true)
   send()
   -- Without the shell nothing is shown, and the keys would stay taken.
   local mine = session
@@ -342,21 +350,74 @@ function M.move(direction)
   end
 end
 
--- To the first of another page.
+-- Which of a page is chosen as it comes: where this was opened, or the first.
+local function first_on(page)
+  local monitor = hl.get_monitor(session.monitor)
+  for index = page * per_page + 1, math.min(#session.list, (page + 1) * per_page) do
+    if monitor and monitor.active_workspace and session.list[index].id == monitor.active_workspace.id then
+      return index
+    end
+  end
+  return page * per_page + 1
+end
+
 function M.turn_page(by)
   if session then
     local page = (session.index - 1) // per_page + by
     if page >= 0 and page * per_page < #session.list then
-      choose(page * per_page + 1)
+      choose(first_on(page))
     end
   end
 end
 
--- The same by a swipe, which is for something else while this isn't open.
--- Answers whether it was.
-function M.swipe(by)
-  M.turn_page(by)
-  return session ~= nil
+-- Where a swipe that lets go ends up: a page on, a page back or where it was.
+-- A flick goes the way it went, and fingers that turned back at the end don't.
+function M.lands(moved, speed)
+  local way = moved > 0 and 1 or -1
+  if math.abs(speed) >= FLICK then
+    return speed * way > 0 and way or 0
+  end
+  return math.abs(moved) >= .5 and way or 0
+end
+
+-- A gesture that has the pages under the fingers.
+function M.swipe()
+  local held, moved, speed, last
+  local function is_page(page)
+    return page >= 0 and page * per_page < #session.list
+  end
+  return {
+    start = function(event)
+      held, moved, speed, last = session, 0, 0, event.time_ms
+    end,
+    update = function(event)
+      if not held or held ~= session then
+        return
+      end
+      local by = -event.delta.x
+      moved = math.max(-1, math.min(1, moved + by / hl.get_config("gestures.workspace_swipe_distance")))
+      speed = speed * .6 + by / math.max(1, event.time_ms - last) * .4
+      last = event.time_ms
+      local shown, way = moved, moved > 0 and 1 or -1
+      if not is_page((session.index - 1) // per_page + way) then
+        shown = way * GIVE * (1 - math.exp(-2 * math.abs(moved)))
+      end
+      tell("drag", string.format("%.4f", shown))
+    end,
+    finish = function(event)
+      if held and held == session then
+        if event.time_ms - last > RESTED then
+          speed = 0
+        end
+        local page = (session.index - 1) // per_page + (event.cancelled and 0 or M.lands(moved, speed))
+        if page ~= (session.index - 1) // per_page and is_page(page) then
+          session.index = first_on(page)
+        end
+        tell("drop", session.index)
+      end
+      held = nil
+    end,
+  }
 end
 
 -- The number of a workspace goes to it, there or not. In something that is

@@ -43,6 +43,14 @@ Item {
 
   readonly property int chosen: indexOf(chosenId)
 
+  // How far fingers have the pages from the one they are on.
+  property bool held: false
+  property real pulled: 0
+  function letGo() {
+    held = false
+    pulled = 0
+  }
+
   // The cards move over the whole screen, and the bar and the dock lie above them.
   // Under a window that fills the screen Hyprland hides those two, so they fade as
   // the zoom goes out of one or into it.
@@ -182,6 +190,7 @@ Item {
   function end() {
     root.shown = false
     root.out = false
+    root.letGo()
     field.text = ""
     carried.drop()
     root.coming = []
@@ -229,6 +238,14 @@ Item {
         if (overlay.ready) root.out = true
       } else if (fields[1] === "select") {
         if (root.spaces[Number(fields[2]) - 1]) root.chosenId = root.spaces[Number(fields[2]) - 1].id
+      } else if (fields[1] === "drag") {
+        if (!root.shown || !root.out) return
+        root.held = true
+        root.pulled = Number(fields[2])
+      } else if (fields[1] === "drop") {
+        root.held = false
+        if (root.spaces[Number(fields[2]) - 1]) root.chosenId = root.spaces[Number(fields[2]) - 1].id
+        root.pulled = 0
       } else if (fields[1] === "clear") field.text = ""
       else if (fields[1] === "type") field.text += fields[2]
       else if (fields[1] === "step") {
@@ -256,6 +273,7 @@ Item {
     root.placed = -1
     // A workspace that wasn't there has no card to go into.
     if (!root.shown || !overlay.ready || root.indexOf(id) < 0) return root.end()
+    root.letGo()
     root.chosenId = id
     root.focusId = id
     root.out = false
@@ -271,12 +289,14 @@ Item {
     // The bar beside it stays in use.
     mask: Region { item: world }
 
-    readonly property int label: Style.space(52)
     // How far a card's body goes past the picture and the label in it.
-    readonly property int edge: Style.space(10)
-    readonly property int gap: Style.space(20) + edge * 2
+    readonly property int edge: Style.space(6)
+    readonly property int line: Style.space(22)
+    readonly property int label: edge + line
+    // Below them are the pages' marks, if there is more than one.
+    readonly property int foot: Style.space(38)
     readonly property var plan: OverviewModel.arrange(root.spaces.length, root.area,
-      { x: Style.space(32), y: Style.space(70), w: root.area.w - Style.space(64), h: root.area.h - Style.space(108) }, label, gap)
+      { x: 0, y: 0, w: root.area.w, h: root.area.h }, foot, label, edge, Style.space(16))
     readonly property int page: root.chosen >= 0 && plan.cards[root.chosen] ? plan.cards[root.chosen].page : 0
     onPlanChanged: if (root.shown) root.dispatch("arranged(" + plan.columns + ", " + plan.perPage + ")")
 
@@ -322,9 +342,9 @@ Item {
         onRunningChanged: if (!running && !root.out && overlay.zoom === 0) root.end()
       }
     }
-    property real pageShown: page
+    property real pageShown: page + root.pulled
     Behavior on pageShown {
-      enabled: overlay.ready && overlay.zoom > 0.99
+      enabled: !root.held && overlay.ready && overlay.zoom > 0.99
       NumberAnimation {
         duration: Style.duration(240)
         easing.type: Easing.Bezier
@@ -340,6 +360,14 @@ Item {
     FrameAnimation {
       running: overlay.ready && root.out && overlay.turn < overlay.windowsOn(overlay.page)
       onTriggered: overlay.turn++
+    }
+    // The same for the page that fingers are pulling in.
+    readonly property int pulledIn: page + Math.sign(root.pulled)
+    property int peek: 0
+    onPulledInChanged: peek = 0
+    FrameAnimation {
+      running: root.held && overlay.pulledIn !== overlay.page && overlay.peek < overlay.windowsOn(overlay.pulledIn)
+      onTriggered: overlay.peek++
     }
     function windowsOn(page, before) {
       return root.spaces.reduce(function(sum, space, i) {
@@ -522,21 +550,22 @@ Item {
             Veil { on: card.without }
           }
 
-          // The number, the layout, the apps and what the windows are called.
+          // The number, the layout and the apps, or what the window that was found
+          // is called.
           Item {
             // Dozens of small pieces, so while nothing moves they are kept as one
             // picture. It is on whole pixels then, to be as sharp.
             layer.enabled: overlay.still
             x: overlay.whole(card.at.x)
-            y: overlay.whole(card.at.y + root.area.h * card.at.scale + Style.space(8))
+            y: overlay.whole(card.at.y + root.area.h * card.at.scale) + overlay.edge
             width: root.area.w * card.at.scale
-            height: overlay.label
+            height: overlay.line
             opacity: Math.max(overlay.unseen, overlay.zoom * 2 - 1)
 
             Rectangle {
               id: number
               width: Math.max(height, digits.implicitWidth + Style.space(10))
-              height: Style.space(24)
+              height: overlay.line
               radius: Math.min(Style.space(4), Style.cornerRadius)
               readonly property bool current: card.modelData.id === root.currentId
               color: current ? Commons.Color.accent : Util.alpha(Commons.Color.foreground, 0.12)
@@ -568,15 +597,20 @@ Item {
             Text {
               anchors.left: card.isNew ? number.right : glyph.right
               anchors.leftMargin: Style.space(8)
+              anchors.right: apps.left
+              anchors.rightMargin: Style.space(8)
               anchors.verticalCenter: number.verticalCenter
-              text: card.isNew ? Commons.I18n.t("overview.empty") : card.layout ? card.layout.name : ""
+              readonly property var handle: root.meant && root.meant.space === card.modelData.id ? root.handleOf(root.meant.address) : null
+              text: handle && handle.title ? handle.title : card.isNew ? Commons.I18n.t("overview.empty") : card.layout ? card.layout.name : ""
               textFormat: Text.PlainText
+              elide: Text.ElideRight
               color: Commons.Color.foreground
               font.family: Style.font.family
               font.pixelSize: Style.font.body
             }
 
             Row {
+              id: apps
               anchors.right: parent.right
               anchors.verticalCenter: number.verticalCenter
               spacing: Style.space(6)
@@ -602,25 +636,11 @@ Item {
                 font.pixelSize: Style.font.bodySmall
               }
             }
-
-            Text {
-              anchors.top: number.bottom
-              anchors.topMargin: Style.space(5)
-              width: parent.width
-              text: (root.meant && root.meant.space === card.modelData.id ? [root.meant] : card.modelData.windows).map(function(window) {
-                var handle = root.handleOf(window.address)
-                return handle && handle.title ? handle.title : ""
-              }).filter(function(title) { return title !== "" }).join("  ·  ")
-              textFormat: Text.PlainText
-              elide: Text.ElideRight
-              color: Util.alpha(Commons.Color.foreground, 0.7)
-              font.family: Style.font.family
-              font.pixelSize: Style.font.bodySmall
-            }
           }
         }
       }
 
+      // What is typed, over the cards for as long as there is any.
       Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Style.space(14)
@@ -628,10 +648,12 @@ Item {
         width: Style.space(340)
         height: Style.space(36)
         radius: Style.cornerRadius
-        opacity: overlay.zoom
+        opacity: overlay.zoom * shownness
+        property real shownness: field.text !== "" ? 1 : 0
+        Behavior on shownness { Fade {} }
         color: overlay.paper
-        border.width: root.finding ? Style.space(2) : 1
-        border.color: root.finding ? Commons.Color.accent : overlay.outline
+        border.width: Style.space(2)
+        border.color: Commons.Color.accent
 
         FilterInput {
           id: field
@@ -642,16 +664,6 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
           editable: true
           color: Commons.Color.foreground
-          font.family: Style.font.family
-          font.pixelSize: Style.font.body
-        }
-
-        Text {
-          textFormat: Text.PlainText
-          anchors.centerIn: parent
-          visible: field.text === ""
-          text: Commons.I18n.t("overview.find")
-          color: Util.alpha(Commons.Color.foreground, 0.6)
           font.family: Style.font.family
           font.pixelSize: Style.font.body
         }
@@ -785,36 +797,51 @@ Item {
         onTriggered: root.dispatch("turn_page(" + side + ")")
       }
 
-      Row {
+      // The pages.
+      Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Style.space(12)
+        anchors.bottomMargin: Style.space(8)
         visible: overlay.plan.pages > 1
+        width: marks.width + Style.space(32)
+        height: overlay.foot - Style.space(8)
+        radius: Style.cornerRadius > 0 ? height / 2 : 0
         opacity: overlay.zoom
-        spacing: Style.space(10)
+        color: overlay.paper
+        border.width: 1
+        border.color: overlay.outline
         z: 4
 
-        Repeater {
-          model: overlay.plan.pages
+        Row {
+          id: marks
+          anchors.centerIn: parent
+          spacing: Style.space(10)
 
-          Rectangle {
-            id: dot
-            required property int index
-            readonly property bool wanted: root.spaces.some(function(space, i) {
-              return Math.floor(i / overlay.plan.perPage) === dot.index && space.windows.some(function(window) { return root.urgent(window.address) })
-            })
-            // The long one is wherever the pages are on their way, so it passes from
-            // one to the next with them.
-            readonly property real near: Math.max(0, 1 - Math.abs(index - overlay.pageShown))
-            width: height + Style.space(20) * near
-            height: Style.space(9)
-            radius: Style.cornerRadius > 0 ? height / 2 : 0
-            color: Qt.tint(wanted ? Commons.Color.urgent : Qt.tint(Commons.Color.background, Util.alpha(Commons.Color.foreground, 0.45)), Util.alpha(Commons.Color.accent, near))
+          Repeater {
+            model: overlay.plan.pages
 
-            MouseArea {
-              anchors.fill: parent
-              anchors.margins: -Style.space(5)
-              onClicked: root.dispatch("turn_page(" + (dot.index - overlay.page) + ")")
+            Rectangle {
+              id: dot
+              required property int index
+              readonly property bool wanted: root.spaces.some(function(space, i) {
+                return Math.floor(i / overlay.plan.perPage) === dot.index && space.windows.some(function(window) { return root.urgent(window.address) })
+              })
+              // The long one is wherever the pages are on their way, so it passes from
+              // one to the next with them.
+              readonly property real near: Math.max(0, 1 - Math.abs(index - overlay.pageShown))
+              anchors.verticalCenter: parent.verticalCenter
+              width: height + Style.space(24) * near
+              height: Style.space(8)
+              radius: Style.cornerRadius > 0 ? height / 2 : 0
+              scale: 0.75 + 0.25 * near
+              color: wanted ? Commons.Color.urgent : Commons.Color.foreground
+              opacity: wanted ? 1 : 0.45 + 0.55 * near
+
+              MouseArea {
+                anchors.fill: parent
+                anchors.margins: -Style.space(5)
+                onClicked: root.dispatch("turn_page(" + (dot.index - overlay.page) + ")")
+              }
             }
           }
         }
@@ -1077,7 +1104,7 @@ Item {
       Likeness {
         id: view
         // The desktop's own windows first, then the others.
-        readonly property bool due: overlay.backingWindowVisible && (window.space.isFocus && !window.buried || overlay.ready && overlay.turn > window.space.before + window.index) && window.space.onPage && window.visible
+        readonly property bool due: overlay.backingWindowVisible && (window.space.isFocus && !window.buried || overlay.ready && (window.space.leaf === overlay.page ? overlay.turn : overlay.peek) > window.space.before + window.index) && window.space.onPage && window.visible
         captureSource: window.handle && !retry.pausing && (taken || due && !root.settling) ? window.handle : null
         property bool taken: false
         onHasContentChanged: if (hasContent) Qt.callLater(function() { view.taken = true })
