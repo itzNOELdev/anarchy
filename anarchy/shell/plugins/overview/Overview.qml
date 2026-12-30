@@ -50,6 +50,16 @@ Item {
     held = false
     pulled = 0
   }
+  // How far out of the desktop fingers have the zoom, which is all of the way
+  // when they don't.
+  property bool zoomHeld: false
+  property real zoomAt: 1
+  // Let go by fingers, it goes on at their pace rather than starting over.
+  property bool flung: false
+  function letZoomGo() {
+    flung = zoomHeld && overlay.ready
+    zoomHeld = false
+  }
 
   // The cards move over the whole screen, and the bar and the dock lie above them.
   // Under a window that fills the screen Hyprland hides those two, so they fade as
@@ -191,6 +201,9 @@ Item {
     root.shown = false
     root.out = false
     root.letGo()
+    root.zoomHeld = false
+    root.zoomAt = 1
+    root.flung = false
     field.text = ""
     carried.drop()
     root.coming = []
@@ -246,6 +259,17 @@ Item {
         root.held = false
         if (root.spaces[Number(fields[2]) - 1]) root.chosenId = root.spaces[Number(fields[2]) - 1].id
         root.pulled = 0
+      } else if (fields[1] === "zoom") {
+        if (!root.shown) return
+        if (overlay.zoom === 1) root.focusId = root.chosenId
+        root.zoomHeld = true
+        // Just short of the desktop, so there is still a way to go into it.
+        root.zoomAt = Math.max(0.02, Number(fields[2]))
+      } else if (fields[1] === "zoomed") {
+        root.letZoomGo()
+        catchUp.stop()
+        overlay.caught = 1
+        root.zoomAt = 1
       } else if (fields[1] === "clear") field.text = ""
       else if (fields[1] === "type") field.text += fields[2]
       else if (fields[1] === "step") {
@@ -274,6 +298,7 @@ Item {
     // A workspace that wasn't there has no card to go into.
     if (!root.shown || !overlay.ready || root.indexOf(id) < 0) return root.end()
     root.letGo()
+    root.letZoomGo()
     root.chosenId = id
     root.focusId = id
     root.out = false
@@ -326,20 +351,44 @@ Item {
     }
     function start() {
       if (!root.shown || ready || root.spaces.length === 0) return
+      // Fingers have gone some way already, and it catches up with them.
+      if (root.zoomHeld) catchUp.start()
       ready = true
       root.out = true
     }
-    onShownChanged: if (!shown) ready = false
+    onShownChanged: if (!shown) {
+      ready = false
+      raised = false
+      catchUp.stop()
+      caught = 1
+    }
+    property real caught: 1
+    NumberAnimation {
+      id: catchUp
+      target: overlay
+      property: "caught"
+      from: 0
+      to: 1
+      duration: Style.duration(160)
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Style.easeOut
+    }
 
     // From the desktop at 0 to every workspace at 1.
-    property real zoom: root.out ? 1 : 0
+    property real zoom: root.out ? caught * root.zoomAt : 0
+    // By then the bar and the dock are above it.
+    property bool raised: false
+    onZoomChanged: if (zoom >= 0.1) raised = true
     Behavior on zoom {
-      enabled: overlay.ready
+      enabled: overlay.ready && !root.zoomHeld
       NumberAnimation {
         duration: Style.duration(root.out ? 280 : 220)
         easing.type: Easing.Bezier
-        easing.bezierCurve: Style.easeInOut
-        onRunningChanged: if (!running && !root.out && overlay.zoom === 0) root.end()
+        easing.bezierCurve: root.flung ? Style.easeOut : Style.easeInOut
+        onRunningChanged: if (!running) {
+          root.flung = false
+          if (!root.out && overlay.zoom === 0) root.end()
+        }
       }
     }
     property real pageShown: page + root.pulled
@@ -418,7 +467,7 @@ Item {
       height: root.area.h
       // Until the bar and the dock are above it, their part of the screen is
       // left to them.
-      clip: !root.focusFilled && (overlay.zoom === 0 || root.out && overlay.zoom < 0.1)
+      clip: !root.focusFilled && (overlay.zoom === 0 || root.out && !overlay.raised)
       opacity: overlay.ready ? 1 : overlay.unseen
 
       Rectangle {

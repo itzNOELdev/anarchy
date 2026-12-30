@@ -396,44 +396,96 @@ function M.lands(moved, speed)
   return math.abs(moved) >= .5 and way or 0
 end
 
--- A gesture that has the pages under the fingers.
-function M.swipe()
+-- A gesture that is followed. `begin` answers whether it counts, `along` how far
+-- a movement goes the way it is for, `move` gets how much of the whole way that
+-- is by now, and `let_go` which way it ends.
+local function followed(begin, along, move, let_go)
   local held, moved, speed, last
-  local function is_page(page)
-    return page >= 0 and page * per_page < #session.list
-  end
   return {
     start = function(event)
-      held, moved, speed, last = session, 0, 0, event.time_ms
+      held, moved, speed, last = begin() and session or nil, 0, 0, event.time_ms
     end,
     update = function(event)
       if not held or held ~= session then
         return
       end
-      local by = -event.delta.x
+      local by = along(event.delta)
       moved = math.max(-1, math.min(1, moved + by / hl.get_config("gestures.workspace_swipe_distance")))
       speed = speed * .6 + by / math.max(1, event.time_ms - last) * .4
       last = event.time_ms
-      local shown, way = moved, moved > 0 and 1 or -1
-      if not is_page((session.index - 1) // per_page + way) then
-        shown = way * GIVE * (1 - math.exp(-2 * math.abs(moved)))
-      end
-      tell("drag", string.format("%.4f", shown))
+      move(moved)
     end,
     finish = function(event)
       if held and held == session then
         if event.time_ms - last > RESTED then
           speed = 0
         end
-        local page = (session.index - 1) // per_page + (event.cancelled and 0 or M.lands(moved, speed))
-        if page ~= (session.index - 1) // per_page and is_page(page) then
-          session.index = first_on(page)
-        end
-        tell("drop", session.index)
+        let_go(event.cancelled and 0 or M.lands(moved, speed))
       end
       held = nil
     end,
   }
+end
+
+-- The pages, under the fingers.
+function M.swipe()
+  local function page()
+    return (session.index - 1) // per_page
+  end
+  local function is_page(which)
+    return which >= 0 and which * per_page < #session.list
+  end
+  return followed(function() return session end, function(delta) return -delta.x end, function(moved)
+    local way = moved > 0 and 1 or -1
+    if not is_page(page() + way) then
+      moved = way * GIVE * (1 - math.exp(-2 * math.abs(moved)))
+    end
+    tell("drag", string.format("%.4f", moved))
+  end, function(way)
+    if way ~= 0 and is_page(page() + way) then
+      session.index = first_on(page() + way)
+    end
+    tell("drop", session.index)
+  end)
+end
+
+local function zoom(to)
+  tell("zoom", string.format("%.4f", to))
+end
+
+-- The zoom out of the desktop, by fingers going up.
+function M.rise()
+  return followed(function()
+    if session or camera.away() then
+      M.toggle()
+      return false
+    end
+    open()
+    return session
+  end, function(delta) return -delta.y end, function(moved)
+    zoom(math.max(0, moved))
+  end, function(way)
+    if way > 0 then
+      tell("zoomed")
+    else
+      back()
+    end
+  end)
+end
+
+-- And the one into the chosen workspace, by fingers going down.
+function M.sink()
+  return followed(function() return session end, function(delta) return delta.y end, function(moved)
+    zoom(1 - math.max(0, moved))
+  end, function(way)
+    if way > 0 then
+      M.finish()
+    end
+    -- Still here, also when nothing was found to go to.
+    if session then
+      tell("zoomed")
+    end
+  end)
 end
 
 -- The number of a workspace goes to it, there or not. In something that is
