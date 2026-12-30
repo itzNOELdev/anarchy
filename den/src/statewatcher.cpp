@@ -58,7 +58,7 @@ QList<WatchRule> StateWatcher::rules(const Paths &p) {
         {config + "/anarchy/camera.conf", false, {"camera.*"}, {"camera"}},
         {config + "/anarchy/extensions/anarchy-menu.jsonc", false, {"integration.*"},
          {"menu", "menuCustom"}},
-        {config + "/anarchy/defaults", true, {"general.agent", "dictation.model", "dictation.device", "startup.session", "startup.fresh", "startup.commands"}, {"dictation", "sessions"}},
+        {config + "/anarchy/defaults", true, {"general.agent", "dictation.model", "dictation.device", "startup.session", "startup.fresh", "startup.commands", "startup.saving"}, {"dictation", "sessions"}},
         {config + "/anarchy/session-apps", false, {}, {"sessions"}},
         {config + "/anarchy/session-extras.json", false, {}, {"sessions"}},
         {state + "/sessions/saved", true, {}, {"sessions"}},

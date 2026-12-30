@@ -9,11 +9,12 @@ SettingsPage {
     pane: "startup"
     title: qsTr("Startup")
     glyph: "\u{F0459}"
-    tagline: backend.values["startup.session"] === "never" ? qsTr("Starts fresh")
-             : backend.values["startup.session"] === "ask" ? qsTr("Asks whether to continue") : qsTr("Continues where you left off")
+    tagline: saving === "off" || backend.values["startup.session"] === "never" ? qsTr("Starts fresh")
+             : backend.values["startup.session"] === "ask" ? qsTr("Asks whether to continue")
+             : backend.values["startup.session"] === "offer" ? qsTr("Offers to continue") : qsTr("Continues where you left off")
     description: qsTr("What is open when you log in. The desktop shows once everything is in place.")
     lists: ["loginItems", "sessions", "apps"]
-    settings: ["startup.session", "startup.fresh", "startup.commands"]
+    settings: ["startup.session", "startup.fresh", "startup.commands", "startup.saving"]
 
     readonly property var items: (backend.lists.loginItems || {}).managed || []
     readonly property var fromFile: (backend.lists.loginItems || {}).fromFile || []
@@ -24,13 +25,15 @@ SettingsPage {
     readonly property var stuck: (sessions.apps || []).filter(a => !a.reopens && a.how === "open")
     // These could be anything, so each needs a yes.
     readonly property var unknown: (sessions.apps || []).filter(a => a.kind !== "app")
-    readonly property var logins: [{ name: "", text: qsTr("The last one") }].concat(saved.map(s => ({ name: s.name, text: s.name })))
+    readonly property var logins: [{ name: "", text: saving === "manual" ? qsTr("The last one I saved") : qsTr("The last one") }].concat(saved.map(s => ({ name: s.name, text: s.name })))
     readonly property var rules: [
-        { value: "never", text: qsTr("Never reopens") },
+        { value: "never", text: qsTr("Never reopens, never kept") },
         { value: "quiet", text: qsTr("Reopens, not waited for") },
     ]
 
     readonly property string commands: backend.values["startup.commands"] || "off"
+    readonly property string saving: backend.values["startup.saving"] || "automatic"
+    readonly property bool opens: saving !== "off" && backend.values["startup.session"] !== "never"
     readonly property bool replays: commands !== "off"
     readonly property var dangers: [
         { does: "./cleanup.sh", then: qsTr("Deletes again, with files you made since") },
@@ -60,20 +63,36 @@ SettingsPage {
     component Remove: DenButton { glyph: "\u{F01B4}"; bordered: false; tooltip: qsTr("Remove") }
 
     SettingsGroup {
-        title: qsTr("When I log in")
+        title: qsTr("My session")
+        footer: page.saving === "manual" ? qsTr("Nothing is kept by itself. Save one below, or from System > Sessions in the menu.")
+                : page.saving === "off" ? qsTr("What is open is forgotten when you log out. Sessions you saved yourself stay.") : ""
         ChoiceRow {
-            label: qsTr("Open my session")
-            sublabel: qsTr("The same apps, on their workspaces, in their places")
+            label: qsTr("Save my session")
+            sublabel: qsTr("Which apps are open, and where")
+            keywords: qsTr("automatic manual off disable privacy keep remember")
+            setting: "startup.saving"
+            options: [
+                { value: "automatic", text: qsTr("Automatically") },
+                { value: "manual", text: qsTr("Only when I save it") },
+                { value: "off", text: qsTr("Off") },
+            ]
+        }
+        ChoiceRow {
+            visible: page.saving !== "off"
+            label: qsTr("Open it when I log in")
+            sublabel: backend.values["startup.session"] === "offer" ? qsTr("Starts empty, with a notification to open everything from")
+                      : qsTr("The same apps, on their workspaces, in their places")
             keywords: qsTr("restore reopen windows continue where you left off")
             setting: "startup.session"
             options: [
                 { value: "always", text: qsTr("Always") },
-                { value: "ask", text: qsTr("Ask me") },
+                { value: "ask", text: qsTr("Ask me first") },
+                { value: "offer", text: qsTr("Offer it later") },
                 { value: "never", text: qsTr("Never") },
             ]
         }
         SettingRow {
-            visible: page.saved.length > 0 && backend.values["startup.session"] !== "never"
+            visible: page.saved.length > 0 && page.opens
             label: qsTr("Which session")
             keywords: qsTr("saved same every time")
             ChoiceBox {
@@ -87,7 +106,7 @@ SettingsPage {
             }
         }
         ToggleRow {
-            visible: backend.values["startup.session"] !== "never"
+            visible: page.opens
             setting: "startup.fresh"
             label: qsTr("Start fresh next time")
             sublabel: qsTr("Opens nothing at the next login, that one time only")
@@ -255,8 +274,17 @@ SettingsPage {
             delegate: SettingRow {
                 required property var modelData
                 label: modelData.name
-                sublabel: page.size(modelData) + "\n" + page.names(modelData)
-                DenButton { text: qsTr("Open"); onClicked: backend.act("session.open", [modelData.name]) }
+                sublabel: (modelData.only ? qsTr("One workspace, opens on an empty one") : page.size(modelData)) + "\n" + page.names(modelData)
+                DenButton {
+                    visible: !modelData.only
+                    glyph: "\u{F04E6}"
+                    bordered: false
+                    highlighted: modelData.follows
+                    tooltip: modelData.follows ? qsTr("Keeps up with what you change while it is open") : qsTr("Stays as you saved it")
+                    onClicked: backend.act("session.follow", [modelData.name, !modelData.follows], ["sessions"])
+                }
+                DenButton { text: qsTr("Open"); tooltip: qsTr("Beside what is open now"); onClicked: backend.act("session.open", [modelData.name]) }
+                DenButton { visible: !modelData.only; text: qsTr("Switch"); tooltip: qsTr("Closes what is open now first"); onClicked: backend.act("session.switch", [modelData.name]) }
                 Remove { onClicked: { removing.name = modelData.name; removing.open() } }
             }
         }

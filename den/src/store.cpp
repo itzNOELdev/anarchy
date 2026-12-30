@@ -942,7 +942,7 @@ void Store::build() {
     add(commandSetting("desktop.scrolling", "desktop", "Which way Scrolling goes", strings({"sideways", "down"}),
         [this] { return output("anarchy-hyprland-workspace-scrolling", {"--default"}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-workspace-scrolling", {"--default", v}); }));
-    add(commandSetting("startup.session", "startup", "Open my last session", strings({"always", "ask", "never"}),
+    add(commandSetting("startup.session", "startup", "Open my last session", strings({"always", "ask", "offer", "never"}),
         [this] { return output("anarchy-session", {"login"}); },
         [this](const QString &v) { return runOk("anarchy-session", {"login", v}); }));
     {
@@ -952,6 +952,9 @@ void Store::build() {
         s.write = [this](const QVariant &v) { return runOk("anarchy-session", {"fresh", v.toBool() ? "on" : "off"}); };
         add(s);
     }
+    add(commandSetting("startup.saving", "startup", "Save my session", strings({"automatic", "manual", "off"}),
+        [this] { return output("anarchy-session", {"saving"}); },
+        [this](const QString &v) { return runOk("anarchy-session", {"saving", v}); }));
     add(commandSetting("startup.commands", "startup", "Run terminal commands again", strings({"off", "on", "daredevil"}),
         [this] { return output("anarchy-session", {"commands"}); },
         [this](const QString &v) { return runOk("anarchy-session", {"commands", v}); }));

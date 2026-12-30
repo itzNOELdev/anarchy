@@ -1050,6 +1050,8 @@ private slots:
         QVERIFY(store.act("session.save", {"  "}).contains("Enter a name"));
         QCOMPARE(store.act("session.pick", {""}), QString());
         QCOMPARE(sys.calls.last(), QString("anarchy-session pick --last"));
+        QCOMPARE(store.act("session.follow", {"Work", true}), QString());
+        QCOMPARE(sys.calls.last(), QString("anarchy-session follow Work on"));
         QCOMPARE(store.write("startup.fresh", true), QString());
         QCOMPARE(sys.calls.last(), QString("anarchy-session fresh on"));
         QCOMPARE(store.write("startup.commands", "daredevil"), QString());

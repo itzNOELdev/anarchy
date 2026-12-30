@@ -905,6 +905,10 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
             return a0.trimmed().isEmpty() ? tr("Enter a name") : runOk("anarchy-session", {"save", a0.trimmed()}, 15000);
         if (action == "session.remove")
             return runOk("anarchy-session", {"remove", a0});
+        if (action == "session.switch")
+            return launch("anarchy-session", {"switch", a0});
+        if (action == "session.follow")
+            return runOk("anarchy-session", {"follow", a0, args.value(1).toBool() ? "on" : "off"});
         if (action == "session.forget")
             return runOk("anarchy-session", {"forget"});
         if (action == "session.pick")
