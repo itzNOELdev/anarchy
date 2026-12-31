@@ -31,6 +31,7 @@ OpticalGlyph 1.0 OpticalGlyph.qml
 OverlayWindow 1.0 OverlayWindow.qml
 Panel 1.0 Panel.qml
 PanelActionButton 1.0 PanelActionButton.qml
+PersonPicture 1.0 PersonPicture.qml
 PanelController 1.0 PanelController.qml
 PanelKeyCatcher 1.0 PanelKeyCatcher.qml
 PanelHero 1.0 PanelHero.qml

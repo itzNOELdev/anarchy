@@ -5,6 +5,7 @@ var SCREEN_OFF_SECONDS = 30
 // How long nobody has to touch anything for the lock screen to settle.
 var SETTLE_MS = 6000
 var HINT_LENGTH = 120
+var SHAPES = ["theme", "square", "rounded", "squircle", "circle"]
 
 function seconds(value, fallback, least) {
   var number = Number(value)
@@ -29,6 +30,7 @@ function settings(config) {
     layout: from.layout !== false,
     power: from.power !== false,
     picture: from.picture !== false,
+    pictureShape: SHAPES.indexOf(from.pictureShape) !== -1 ? from.pictureShape : "theme",
     rest: from.rest !== false,
     blur: share(from.blur, 1),
     dim: share(from.dim, 0.3),

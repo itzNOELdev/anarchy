@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Widgets
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -12,9 +11,12 @@ import "LockModel.js" as LockModel
 Item {
   id: root
 
-  // How wide the picture is drawn, and the widest it gets.
+  // How wide the picture is drawn, and in which of PersonPicture's shapes.
   property real size: 100
-  property real full: size
+  property string shape: "theme"
+  // The size of the name, and how far it stands from the picture.
+  property int nameSize: Math.round(Style.font.heading * 1.1)
+  property real gap: 10
   // How much of the name shows: it goes with the password.
   property real named: 1
   readonly property string user: Quickshell.env("USER") || ""
@@ -23,7 +25,7 @@ Item {
   property string picture: ""
 
   width: Math.max(size, label.implicitWidth)
-  height: size + 10 + label.implicitHeight
+  height: size + gap + label.implicitHeight
 
   // The accounts service keeps both. A picture nobody set is still named, so
   // it is only told of when it can be read.
@@ -39,51 +41,27 @@ Item {
     }
   }
 
-  // Laid out at its largest and scaled, so growing draws nothing anew.
-  Item {
-    width: root.full
-    height: root.full
-    x: (root.width - width) / 2
-    transformOrigin: Item.Top
-    scale: root.size / root.full
+  PersonPicture {
+    width: root.size
+    height: root.size
+    anchors.horizontalCenter: parent.horizontalCenter
+    shape: root.shape
+    corner: Style.cornerRadius
+    ink: Commons.Color.lock.text
+    paper: Util.alpha(Commons.Color.background, 0.72)
+    family: Style.font.family
+    letter: Array.from(root.name)[0] ? Array.from(root.name)[0].toUpperCase() : ""
+    lettered: root.looked && face.status !== Image.Loading
+    ready: face.status === Image.Ready
 
-    Rectangle {
+    SizedImage {
+      id: face
+      objectName: "lockFace"
       anchors.fill: parent
-      radius: width / 2
-      antialiasing: true
-      color: Util.alpha(Commons.Color.background, 0.72)
-      border.width: 2
-      border.color: Util.alpha(Commons.Color.lock.text, 0.25)
-    }
-
-    Text {
-      objectName: "lockLetter"
-      textFormat: Text.PlainText
-      anchors.centerIn: parent
-      opacity: root.looked && face.status !== Image.Ready && face.status !== Image.Loading ? 1 : 0
-      text: Array.from(root.name)[0] ? Array.from(root.name)[0].toUpperCase() : ""
-      color: Commons.Color.lock.text
-      font.family: Style.font.family
-      font.pixelSize: Math.round(root.full * 0.44)
-      renderType: Text.QtRendering
-    }
-
-    ClippingRectangle {
-      anchors.fill: parent
-      radius: width / 2
-      color: "transparent"
-      opacity: face.status === Image.Ready ? 1 : 0
-      Behavior on opacity { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
-
-      SizedImage {
-        id: face
-        objectName: "lockFace"
-        anchors.fill: parent
-        crop: true
-        // The service keeps every picture under the same name.
-        cache: false
-        url: root.picture
-      }
+      crop: true
+      // The service keeps every picture under the same name.
+      cache: false
+      url: root.picture
     }
   }
 
@@ -91,12 +69,13 @@ Item {
     id: label
     objectName: "lockName"
     textFormat: Text.PlainText
-    y: root.size + 10
+    y: root.size + root.gap
     opacity: root.named
     anchors.horizontalCenter: parent.horizontalCenter
     text: root.name
     color: Commons.Color.lock.text
     font.family: Style.font.family
-    font.pixelSize: Math.round(Style.font.heading * 1.1)
+    font.pixelSize: root.nameSize
+    font.weight: Font.DemiBold
   }
 }

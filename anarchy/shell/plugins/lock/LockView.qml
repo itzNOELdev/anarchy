@@ -63,8 +63,15 @@ Item {
   onSpotsChanged: if (spot !== "" && spots.indexOf(spot) === -1) spot = ""
 
   readonly property string placeholderText: Commons.I18n.t("lock.enterPassword")
-  readonly property int fieldWidth: 420
-  readonly property int fieldHeight: 64
+  readonly property int fieldWidth: 400
+  readonly property int fieldHeight: 60
+
+  // The picture, the name and the password stand together as one thing, a
+  // little below the middle, and the time keeps to itself above them.
+  readonly property real pictureSize: Math.round(Math.max(56, Math.min(190, height * 0.175, width * 0.28)))
+  readonly property real gap: Math.round(Math.max(12, Math.min(24, height * 0.022)))
+  readonly property real personHeight: userLoader.item ? userLoader.item.height + gap * 1.25 : 0
+  readonly property real groupTop: height * (settings.picture ? 0.57 : 0.6) - (personHeight + fieldHeight) / 2
   readonly property int outlineThickness: 2
   readonly property int fieldFontSize: Math.round(Style.font.heading * 1.125)
   readonly property int passwordDotFontSize: Math.round(Style.font.heading * 1.33)
@@ -325,20 +332,19 @@ Item {
       id: timeText
       objectName: "lockTime"
       textFormat: Text.PlainText
-      readonly property real used: Math.min(280, Math.max(40, Math.min(root.height * 0.2, root.width * 0.16)))
+      readonly property real used: Math.min(230, Math.max(40, Math.min(root.height * 0.155, root.width * 0.14)))
       readonly property real drawn: scale * height
       anchors.horizontalCenter: parent.horizontalCenter
       transformOrigin: Item.Top
-      scale: root.between(1 / 1.35, 1)
-      // The time and date fill the upper part and the password sits below the
-      // middle, so what is looked at and what is typed into each have a place.
-      y: root.height * root.between(0.25, 0.33) - (drawn + dateText.drawn) / 2
+      // Out of the way while somebody unlocks, and what is looked at after.
+      scale: root.between(0.6, 1)
+      y: root.height * root.between(0.17, 0.27) - (drawn + dateText.drawn) / 2
       opacity: root.partsShown
       text: clock.date.toLocaleTimeString(Qt.locale(I18n.formatLocale), root.settings.timeFormat || root.timeFormat)
       color: Commons.Color.lock.text
       font.family: Style.font.family
-      font.pixelSize: Math.round(used * 1.35)
-      font.bold: true
+      font.pixelSize: Math.round(used)
+      font.weight: Font.DemiBold
       renderType: Text.QtRendering
     }
 
@@ -349,13 +355,14 @@ Item {
       readonly property real drawn: scale * height
       anchors.horizontalCenter: parent.horizontalCenter
       transformOrigin: Item.Top
-      scale: root.between(1 / 1.25, 1)
-      y: timeText.y + timeText.drawn
+      scale: root.between(0.85, 1)
+      // The digits leave room below them for letters they don't have.
+      y: timeText.y + timeText.drawn * 0.92
       opacity: root.partsShown
       text: clock.date.toLocaleDateString(Qt.locale(I18n.formatLocale), root.settings.dateFormat || LockModel.dateFormat(Qt.locale().dateFormat(Locale.LongFormat)))
       color: Commons.Color.lock.text
       font.family: Style.font.family
-      font.pixelSize: Math.round(1.25 * Math.max(Style.font.heading * 1.3, Math.min(root.height * 0.024, root.width * 0.03)))
+      font.pixelSize: Math.round(Math.max(Style.font.heading * 1.3, Math.min(root.height * 0.024, root.width * 0.03)))
       renderType: Text.QtRendering
     }
 
@@ -363,16 +370,18 @@ Item {
     Loader {
       id: userLoader
       objectName: "lockUser"
-      readonly property real used: Math.max(48, Math.min(120, root.height * 0.105, root.width * 0.2))
       active: root.settings.picture && root.loadBackground
       asynchronous: true
       source: "LockUser.qml"
       anchors.horizontalCenter: parent.horizontalCenter
-      y: root.between(root.height * 0.66 - root.fieldHeight / 2 - 22 - height, root.height * 0.74 - height / 2)
+      // Alone, it goes to the middle of the room the password left.
+      y: root.groupTop + root.rest * (root.height * 0.57 - root.pictureSize / 2 - root.groupTop)
       opacity: status === Loader.Ready ? root.partsShown * inputField.place : 0
-      Binding { target: userLoader.item; property: "full"; value: Math.round(userLoader.used * 1.3); when: userLoader.item !== null }
+      Binding { target: userLoader.item; property: "shape"; value: root.settings.pictureShape; when: userLoader.item !== null }
+      Binding { target: userLoader.item; property: "gap"; value: root.gap; when: userLoader.item !== null }
+      Binding { target: userLoader.item; property: "nameSize"; value: Math.round(Math.max(Style.font.heading * 1.3, Math.min(30, root.height * 0.027))); when: userLoader.item !== null }
       Binding { target: userLoader.item; property: "named"; value: root.working; when: userLoader.item !== null }
-      Binding { target: userLoader.item; property: "size"; value: userLoader.used * root.between(1, 1.3); when: userLoader.item !== null }
+      Binding { target: userLoader.item; property: "size"; value: root.pictureSize; when: userLoader.item !== null }
     }
 
     BorderSurface {
@@ -380,7 +389,7 @@ Item {
       width: root.fieldWidth * (0.7 + 0.3 * root.working)
       height: root.fieldHeight
       anchors.horizontalCenter: parent.horizontalCenter
-      y: Math.round(root.height * 0.66 - height / 2)
+      y: Math.round(root.groupTop + root.personHeight)
       color: Commons.Color.lock.background
       borderSpec: root.inputBorderSpec
       radius: Style.cornerRadius
