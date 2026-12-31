@@ -1736,12 +1736,15 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
 
             property bool changingPage: false
+            // A transition with no length ends while Qt is still walking the rows
+            // it removes, and it leaves every other one on screen.
+            readonly property bool fadesRows: changingPage && Style.duration(Style.resizeDuration) >= 2
             remove: Transition {
-              enabled: resultList.changingPage
+              enabled: resultList.fadesRows
               NumberAnimation { property: "reveal"; to: 0; duration: Style.duration(Style.resizeDuration / 2); easing.type: Easing.OutCubic }
             }
             add: Transition {
-              enabled: resultList.changingPage
+              enabled: resultList.fadesRows
               NumberAnimation { property: "reveal"; from: 0; to: 1; duration: Style.duration(Style.resizeDuration); easing.type: Easing.OutCubic }
             }
 
