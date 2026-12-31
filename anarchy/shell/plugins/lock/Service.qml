@@ -5,7 +5,6 @@ import Quickshell.Io
 import Quickshell.Services.Pam
 import Quickshell.Wayland
 import qs.Commons
-import qs.Commons as Commons
 import "FingerprintModel.js" as FingerprintModel
 import "LockModel.js" as LockModel
 
