@@ -11,6 +11,14 @@ assert(polkit.promptLooksFingerprint('Swipe your finger'), 'polkit detects finge
 assert(polkit.promptLooksFingerprint('fprintd verification'), 'polkit detects fprint prompts')
 assert(!polkit.promptLooksFingerprint('Password:'), 'polkit ignores password prompts')
 
+// Face Unlock's own words, from the PAM module, so that they can't drift apart.
+const face = require('fs').readFileSync(`${root}/../mask/pam/src/lib.rs`, 'utf8').match(/"(Press Enter [^"]*)"/)[1]
+assert(polkit.faceMode('', face, true) === 'waiting', 'polkit shows the eyes when a face may answer')
+assert(polkit.faceMode('', 'Password: ', true) === '', 'polkit shows no eyes at a prompt without a face')
+assert(polkit.faceMode('looking', 'Password: ', true) === 'no', 'after a look it is the password\'s turn')
+assert(polkit.faceMode('looking', face, false) === 'looking', 'the eyes look until there is an answer')
+assert(polkit.faceMode('no', face, true) === 'waiting', 'another try may look again')
+
 const adminAccounts = [{ string: 'other', isGroup: false }, { string: 'me', isGroup: true }, { string: 'me', isGroup: false }]
 assert(polkit.ownIdentity(adminAccounts, 'me') === adminAccounts[2], 'polkit asks for the logged-in administrator\'s own password')
 assert(polkit.ownIdentity(adminAccounts, 'guest') === null, 'polkit leaves the account alone for a user who is no administrator')
@@ -164,6 +172,10 @@ const makeScope = () => {
     driveLabel: '',
     driveQueue: [],
     submitted: true,
+    leaving: false,
+    farewell: { stop() {}, restart() {} },
+    faceMode: '',
+    faceMessage: '',
     cancelRevealed: false,
     pointerGate: { reset: () => {} },
     currentMessage: 'auth',
@@ -197,6 +209,7 @@ const makeScope = () => {
     extractFn('clearRequester'),
     extractFn('resetSnapshot'),
     extractFn('syncFromFlow'),
+    extractFn('syncFace'),
     extractFn('nextDrive'),
     extractFn('beginDrive'),
     extractFn('driveChecked'),
@@ -210,6 +223,17 @@ const makeScope = () => {
   scope.isDialogVisible = () => vm.runInContext(`(${dialogExpr})`, scope)
   scope.getLabelProgram = () => vm.runInContext(`(${labelProgramExpr})`, scope)
   return scope
+}
+
+{
+  const s = makeScope()
+  s.faceMode = 'looking'
+  s.onAuthenticationSucceeded()
+  assert(s.leaving && s.faceMode === 'open', 'the card stays a moment for whoever a face let in')
+  s.cancelRequest()
+  assert(s.cancelledCount === 0, 'there is nothing left to cancel then')
+  s.beginFlow()
+  assert(!s.leaving && !s.dismissed && s.faceMode === '', 'and gives way to the next request')
 }
 
 {

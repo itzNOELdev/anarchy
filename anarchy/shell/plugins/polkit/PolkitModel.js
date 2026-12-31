@@ -3,6 +3,15 @@ function promptLooksFingerprint(text) {
   return s.indexOf("finger") !== -1 || s.indexOf("fprint") !== -1 || s.indexOf("swipe") !== -1
 }
 
+// What Face Unlock's symbol does next, from the prompt that PAM shows now. The
+// words are pam_mask's (mask/pam/src/lib.rs), which asks once, before the
+// password; after it has looked, the password's own prompt follows.
+function faceMode(mode, prompt, asked) {
+  if (!asked) return mode
+  if (String(prompt || "").indexOf("look at the camera") !== -1) return "waiting"
+  return mode === "" ? "" : "no"
+}
+
 function fingerprintConfiguredFromPamConfig(raw) {
   // Fingerprint is available whenever pam_fprintd appears anywhere in the auth
   // stack — it need not be the first module. A clamshell gate (pam_exec) may
@@ -111,6 +120,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     promptLooksFingerprint: promptLooksFingerprint,
     fingerprintConfiguredFromPamConfig: fingerprintConfiguredFromPamConfig,
+    faceMode: faceMode,
     singleLine: singleLine,
     authorizationLabel: authorizationLabel,
     promptProgram: promptProgram,

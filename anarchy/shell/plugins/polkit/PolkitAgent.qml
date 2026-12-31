@@ -60,6 +60,14 @@ Item {
   // Lid shut right now — the reader is physically unreachable, so we fall back
   // to the password even when a sensor is enrolled. Refreshed per request.
   property bool laptopClosed: false
+  // Face Unlock may answer this prompt: "waiting" for Enter or a click on its
+  // symbol, "looking", "no" once it has looked and it is the password's turn,
+  // "open" when it let somebody in, and "" where it isn't asked. It never
+  // looks by itself: nothing is approved by just sitting there.
+  property string faceMode: ""
+  property string faceMessage: ""
+  // The card stays a moment to say who was let in, and takes no more keys.
+  property bool leaving: false
   property int shakeOffset: 0
   // The encrypted drive being asked for (anarchy-drive-unlock), not polkit:
   // the card unlocks it with the password itself, so a wrong one is asked again.
@@ -68,7 +76,7 @@ Item {
   // Drives waiting their turn, as { device, label }: one card at a time.
   property var driveQueue: []
 
-  readonly property bool dialogVisible: (polkitAgent.isActive && !dismissed) || driveDevice !== ""
+  readonly property bool dialogVisible: (polkitAgent.isActive && !dismissed) || driveDevice !== "" || leaving
 
   onSubmittedChanged: if (submitted) hideCancel()
 
@@ -86,7 +94,8 @@ Item {
   // a password — including immediately when the lid is shut and the clamshell
   // gate skips pam_fprintd — we switch to the password field instead.
   readonly property bool fingerprintMode: fingerprintConfigured && !laptopClosed && dialogVisible && !responseRequired && !submitted && !errorFlash
-  readonly property int cardHeight: panel.height > 0 ? Math.min(fieldHeight + contentMargin * 2, panel.height - Style.gapsOut * 2) : fieldHeight + contentMargin * 2
+  readonly property int faceHeight: faceMode !== "" ? Style.space(104) : 0
+  readonly property int cardHeight: panel.height > 0 ? Math.min(faceHeight + fieldHeight + contentMargin * 2, panel.height - Style.gapsOut * 2) : faceHeight + fieldHeight + contentMargin * 2
   // Password mode is a wide field; fingerprint mode collapses to a square that
   // just frames the centered sensor icon.
   readonly property int cardWidth: fingerprintMode ? cardHeight : Math.min(Style.space(312), Math.max(Style.space(260), panel.width - Style.gapsOut * 2))
@@ -136,6 +145,8 @@ Item {
     currentMessage = ""
     currentLabel = ""
     clearRequester()
+    faceMode = ""
+    faceMessage = ""
     otherAccount = ""
     currentPrompt = ""
     currentSupplementary = ""
@@ -160,6 +171,21 @@ Item {
     failed = !!flow.failed
 
     if (responseRequired) submitted = false
+    syncFace()
+  }
+
+  function syncFace() {
+    var next = PolkitModel.faceMode(faceMode, currentPrompt, responseRequired)
+    if (next === faceMode) return
+    faceMode = next
+    faceMessage = next === "no" ? PolkitModel.singleLine(currentSupplementary).replace(/\.$/, "") : ""
+  }
+
+  // An empty answer has the camera look.
+  function lookAtMe() {
+    if (faceMode !== "waiting" || !responseRequired) return
+    passwordInput.text = ""
+    submitResponse()
   }
 
   function queueDrive(device, label) {
@@ -206,7 +232,10 @@ Item {
     }
     // A new request starts fresh even if the previous flow is still tearing down.
     dismissed = false
+    leaving = false
+    farewell.stop()
     submitted = false
+    faceMode = ""
     hideCancel()
     passwordInput.text = ""
     refreshLidState()
@@ -286,12 +315,14 @@ Item {
     if (!flow || !flow.isResponseRequired) return
     submitted = true
     errorFlash = false
+    if (faceMode === "waiting" && passwordInput.text === "") faceMode = "looking"
     flow.submit(passwordInput.text)
     passwordInput.text = ""
     keyCatcher.forceActiveFocus()
   }
 
   function cancelRequest() {
+    if (leaving) return
     var flow = polkitAgent.flow
     var hadDrive = driveDevice !== ""
     driveDevice = ""
@@ -308,6 +339,15 @@ Item {
     errorTimer.restart()
     shakeAnimation.restart()
     Qt.callLater(refocus)
+  }
+
+  Timer {
+    id: farewell
+    interval: 420
+    onTriggered: {
+      root.leaving = false
+      if (!root.dialogVisible) root.dismissPolkit()
+    }
   }
 
   Timer {
@@ -387,6 +427,7 @@ Item {
       if (isActive) root.syncFromFlow()
       else {
         root.dismissed = false
+        if (root.leaving) return
         if (root.driveDevice === "") {
           root.resetSnapshot()
           root.nextDrive()
@@ -419,6 +460,14 @@ Item {
     }
 
     function onAuthenticationSucceeded() {
+      if (root.faceMode === "looking") {
+        root.faceMode = "open"
+        // First, or the card goes for a moment.
+        root.leaving = true
+        root.dismissed = true
+        farewell.restart()
+        return
+      }
       root.dismissPolkit()
     }
 
@@ -435,7 +484,7 @@ Item {
     color: "transparent"
     WlrLayershell.namespace: "anarchy-polkit"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: root.leaving ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore
 
     HoverHandler {
@@ -463,6 +512,10 @@ Item {
       id: card
       width: root.cardWidth
       height: root.cardHeight
+      Behavior on height {
+        enabled: panel.backingWindowVisible
+        NumberAnimation { duration: Style.duration(180); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
+      }
       radius: root.cornerRadius
       anchors.centerIn: parent
       anchors.horizontalCenterOffset: root.shakeOffset
@@ -514,11 +567,64 @@ Item {
         color: root.errorFlash ? Commons.Color.polkit.textError : root.accent
       }
 
+      // Face Unlock's symbol over the password, with what to do under it.
+      Item {
+        anchors.top: parent.top
+        anchors.topMargin: card.contentTopInset
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width - card.contentLeftInset - card.contentRightInset
+        height: Math.max(0, parent.height - card.contentTopInset - card.contentBottomInset - root.fieldHeight)
+        opacity: root.faceMode !== "" ? 1 : 0
+        visible: opacity > 0
+        clip: true
+        Behavior on opacity { NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
+
+        FaceSymbol {
+          id: faceSymbol
+          anchors.horizontalCenter: parent.horizontalCenter
+          y: Style.space(4)
+          height: Style.space(48)
+          width: implicitWidth
+          mode: root.faceMode
+          ink: root.foreground
+          opacity: root.faceMode === "waiting" ? (faceMouse.containsMouse ? 0.9 : 0.65) : 1
+          Behavior on opacity { NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic } }
+
+          MouseArea {
+            id: faceMouse
+            anchors.fill: parent
+            anchors.margins: -Style.space(8)
+            enabled: root.faceMode === "waiting"
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.lookAtMe()
+          }
+        }
+
+        Text {
+          textFormat: Text.PlainText
+          anchors.horizontalCenter: parent.horizontalCenter
+          y: Style.space(68)
+          width: parent.width
+          horizontalAlignment: Text.AlignHCenter
+          elide: Text.ElideRight
+          text: root.faceMode === "waiting" ? I18n.t("polkit.facePress")
+            : root.faceMode === "looking" ? I18n.t("polkit.faceLooking")
+            : root.faceMode === "open" ? I18n.t("polkit.faceFound") : root.faceMessage
+          color: root.foreground
+          opacity: 0.6
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.body
+        }
+      }
+
       Row {
         id: cardRow
         visible: !root.fingerprintMode
-        anchors.fill: parent
-        anchors.topMargin: card.contentTopInset
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: root.fieldHeight
         anchors.rightMargin: card.contentRightInset
         anchors.bottomMargin: card.contentBottomInset
         anchors.leftMargin: card.contentLeftInset
@@ -603,7 +709,8 @@ Item {
 
             BusyDots {
               id: busyDots
-              message: root.errorFlash ? I18n.t("polkit.wrong") : (root.submitted ? I18n.t("polkit.checking")
+              message: root.errorFlash ? I18n.t("polkit.wrong") : (root.faceMode === "waiting" || root.faceMode === "looking" || root.faceMode === "open" ? I18n.t("polkit.faceOrPassword")
+                : root.submitted ? I18n.t("polkit.checking")
                 : root.otherAccount ? I18n.t("polkit.enterPasswordFor").replace("%1", root.otherAccount) : I18n.t("polkit.enterPassword"))
             }
           }
