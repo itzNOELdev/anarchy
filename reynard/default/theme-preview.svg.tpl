@@ -81,7 +81,7 @@
   <text x="764" y="311" font-size="17" fill="{{ foreground }}" fill-opacity="0.6">&#xf0567;</text>
   <text x="790" y="311" font-size="15" fill="{{ foreground }}">Videos</text>
   <text x="926" y="132" font-size="18" fill="{{ blue }}">&#xf024b;</text>
-  <text x="954" y="132" font-size="16" fill="{{ foreground }}">reynard</text>
+  <text x="954" y="132" font-size="16" fill="{{ foreground }}">apps</text>
   <text x="1184" y="131" font-size="13" fill="{{ foreground }}" text-anchor="end" fill-opacity="0.6">48</text>
   <rect x="908" y="147" width="292" height="35" fill="{{ selection }}"/>
   <rect x="908" y="147" width="3" height="35" fill="{{ accent }}"/>
