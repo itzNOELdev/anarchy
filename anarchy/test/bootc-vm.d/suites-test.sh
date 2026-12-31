@@ -21,9 +21,9 @@ if ! wait_for 100 shell_ready; then
   exit 1
 fi
 
-# The desktop, and the image files and the pages of Settings beside it, which
-# some tests read.
-tar -C "$checkout/.." -cf - anarchy images den/src/Main.qml |
+# All of the repository, since some tests read what is beside the desktop.
+(cd "$checkout/.." && git ls-files -z --cached --others --exclude-standard --deduplicate |
+  tar --null --ignore-failed-read -T - -cf - 2>/dev/null) |
   ssh_vm "rm -rf $guest_dir && mkdir -p $guest_dir && tar -C $guest_dir -xf -"
 root_vm chown -R fresh: "$guest_dir"
 

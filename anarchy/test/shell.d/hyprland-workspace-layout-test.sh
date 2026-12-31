@@ -293,7 +293,7 @@ assert(applied[1].workspace == "3", "the restored mode named the wrong workspace
 assert(applied[1].layout == "scrolling", "the restored mode was not the one saved")
 LUA
 
-if ! HOME="$home_dir" XDG_STATE_HOME="$state_home" ANARCHY_PATH="$ROOT" lua "$xdg_probe"; then
+if ! HOME="$home_dir" XDG_STATE_HOME="$state_home" XDG_RUNTIME_DIR="$home_dir" ANARCHY_PATH="$ROOT" lua "$xdg_probe"; then
   fail "a mode saved under XDG_STATE_HOME is restored from there"
 fi
 pass "workspace layout toggle saves and restores through XDG_STATE_HOME"
