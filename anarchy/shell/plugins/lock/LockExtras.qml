@@ -107,14 +107,20 @@ Item {
   Process {
     id: powerState
     command: ["bash", "-c", "anarchy-toggle-enabled suspend-off || anarchy-sleep-disabled || echo sleep; anarchy-system-switch-user --available && echo others"]
-    stdout: StdioCollector { id: powerText; waitForEnd: true }
-    onExited: {
-      var lines = String(powerText.text || "").split("\n")
-      root.sleepOffered = lines.indexOf("sleep") !== -1
-      root.othersHere = lines.indexOf("others") !== -1
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        var lines = text.split("\n")
+        root.sleepOffered = lines.indexOf("sleep") !== -1
+        root.othersHere = lines.indexOf("others") !== -1
+      }
     }
   }
-  Component.onCompleted: if (settings.power) powerState.running = true
+  // The settings come after this does, and the button only shows once there is
+  // something behind it.
+  readonly property bool powerWanted: settings.power === true
+  onPowerWantedChanged: if (powerWanted) powerState.running = true
+  Component.onCompleted: if (powerWanted) powerState.running = true
 
   // It comes and goes with the music, always in the same place.
   Rectangle {

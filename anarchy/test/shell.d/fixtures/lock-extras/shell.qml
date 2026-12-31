@@ -115,7 +115,7 @@ ShellRoot {
         if (!extras) { root.steps = root.steps.slice(0, 1); return }
         extras.run = function(action) { root.log.push("power:" + action) }
         root.check(extras.powerRows.every(function(row) { return row.action === "suspend" || row.action === "switch-user" }), "nothing offered without the password ends what is running")
-        extras.sleepOffered = true
+        root.check(extras.sleepOffered && root.find(view, "lockPower").visible, "sleep is offered without being asked about")
         extras.othersHere = true
         root.check(extras.spots.join() === "layout,power", "without music there is no player to reach, got " + extras.spots)
         root.check(!root.find(view, "lockMedia").visible, "and none is shown")
