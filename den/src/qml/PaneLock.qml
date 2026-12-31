@@ -65,7 +65,7 @@ SettingsPage {
         ToggleRow {
             setting: "lock.power"
             label: qsTr("Power button")
-            sublabel: qsTr("Sleep, log out, restart, and shut down, without the password")
+            sublabel: qsTr("Sleep and switch user, without the password")
         }
         SliderRow {
             setting: "lock.blur"

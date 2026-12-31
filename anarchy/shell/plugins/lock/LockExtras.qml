@@ -34,7 +34,7 @@ Item {
       if (player.canGoNext) list.push("next")
     }
     if (layouts.length > 1) list.push("layout")
-    if (settings.power) list.push("power")
+    if (settings.power && powerRows.length > 0) list.push("power")
     return list
   }
   onSpotsChanged: if (openList !== "" && spots.indexOf(openList) === -1) openList = ""
@@ -43,15 +43,13 @@ Item {
 
   property bool sleepOffered: false
   property bool othersHere: false
-  property bool updating: false
+  // Only what leaves everything open: whoever comes by can press these. Logging
+  // out, restarting and shutting down end what is running, so they wait for the
+  // password.
   readonly property var powerRows: {
     var list = []
-    if (updating) list.push({ note: true, glyph: "󰚰", text: I18n.t("lock.updating") })
     if (sleepOffered) list.push({ action: "suspend", glyph: "󰖔", text: I18n.t("lock.sleep") })
     if (othersHere) list.push({ action: "switch-user", glyph: "󰀔", text: I18n.t("lock.switchUser") })
-    list.push({ action: "logout", glyph: "󰍃", text: I18n.t("lock.logOut") })
-    list.push({ action: "reboot", glyph: "󰜉", text: I18n.t("lock.restart") })
-    list.push({ action: "shutdown", glyph: "󰐥", text: I18n.t("lock.shutDown") })
     return list
   }
   readonly property var layoutRows: layouts.map(function(layout, i) {
@@ -63,6 +61,8 @@ Item {
   }
 
   function toggle(list) {
+    // One thing to do needs no list.
+    if (list === "power" && powerRows.length === 1) return pick(list, 0)
     used()
     row = -1
     openList = openList === list ? "" : list
@@ -74,22 +74,17 @@ Item {
     row = -1
   }
 
-  // The arrow keys within the open list, past the notes.
+  // The arrow keys within the open list.
   function moveRow(step) {
     var rows = rowsOf(openList)
     // From the chosen one, which is lit when the list opens.
     var from = row === -1 ? rows.findIndex(function(r) { return r.chosen === true }) : row
-    for (var i = 0, at = from; i < rows.length; i++) {
-      at = at === -1 && step < 0 ? rows.length - 1 : (at + step + rows.length) % rows.length
-      if (rows[at].note) continue
-      row = at
-      return
-    }
+    row = from === -1 && step < 0 ? rows.length - 1 : (from + step + rows.length) % rows.length
   }
 
   function pick(list, index) {
     var chosen = rowsOf(list)[index]
-    if (!chosen || chosen.note) return
+    if (!chosen) return
     used()
     close()
     if (list === "layout") keyboard.choose(index)
@@ -111,13 +106,12 @@ Item {
 
   Process {
     id: powerState
-    command: ["bash", "-c", "anarchy-toggle-enabled suspend-off || anarchy-sleep-disabled || echo sleep; anarchy-system-switch-user --available && echo others; lock=\"${XDG_RUNTIME_DIR:-/tmp/anarchy-$EUID}/anarchy-update.lock\"; [[ -f $lock && ! -L $lock ]] && ! flock -n \"$lock\" true && echo updating"]
+    command: ["bash", "-c", "anarchy-toggle-enabled suspend-off || anarchy-sleep-disabled || echo sleep; anarchy-system-switch-user --available && echo others"]
     stdout: StdioCollector { id: powerText; waitForEnd: true }
     onExited: {
       var lines = String(powerText.text || "").split("\n")
       root.sleepOffered = lines.indexOf("sleep") !== -1
       root.othersHere = lines.indexOf("others") !== -1
-      root.updating = lines.indexOf("updating") !== -1
     }
   }
   Component.onCompleted: if (settings.power) powerState.running = true
@@ -263,9 +257,9 @@ Item {
     anchors.rightMargin: root.margin
     anchors.bottom: parent.bottom
     anchors.bottomMargin: root.margin
-    visible: root.settings.power === true
+    visible: root.settings.power === true && root.powerRows.length > 0
     opacity: 1 - root.rest
-    label: "󰐥"
+    label: root.powerRows.length === 1 ? root.powerRows[0].glyph : "󰐥"
     labelSize: Style.font.iconLarge + 4
     rows: root.powerRows
     open: root.openList === "power"

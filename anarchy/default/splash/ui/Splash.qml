@@ -195,6 +195,7 @@ PanelWindow {
     anchors.margins: 24
     colors: window.colors
     family: mono.name
+    inUse: (window.shell.people ?? []).some(person => person.session)
     visible: field.visible
     opacity: extras.shown
     onVisibleChanged: if (!visible) open = false

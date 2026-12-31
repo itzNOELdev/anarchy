@@ -10,13 +10,14 @@ Rectangle {
   required property var colors
   required property string family
   property bool open: false
+  // Somebody is still signed in, and turning it off would end what they have open.
+  property bool inUse: false
   // The row the arrow keys are on, -1 for none.
   property int row: -1
 
   readonly property var rows: [
     { action: "suspend", text: "Sleep" },
-    { action: "reboot", text: "Restart" },
-    { action: "poweroff", text: "Shut Down" },
+    ...(inUse ? [] : [{ action: "reboot", text: "Restart" }, { action: "poweroff", text: "Shut Down" }]),
   ]
   readonly property int restSize: 40
   readonly property int rowHeight: 40

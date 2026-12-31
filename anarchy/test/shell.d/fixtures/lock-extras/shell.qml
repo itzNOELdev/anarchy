@@ -114,7 +114,9 @@ ShellRoot {
         root.check(!!extras, "the rest is loaded once the lock holds")
         if (!extras) { root.steps = root.steps.slice(0, 1); return }
         extras.run = function(action) { root.log.push("power:" + action) }
+        root.check(extras.powerRows.every(function(row) { return row.action === "suspend" || row.action === "switch-user" }), "nothing offered without the password ends what is running")
         extras.sleepOffered = true
+        extras.othersHere = true
         root.check(extras.spots.join() === "layout,power", "without music there is no player to reach, got " + extras.spots)
         root.check(!root.find(view, "lockMedia").visible, "and none is shown")
         media.activePlayer = song
@@ -164,6 +166,12 @@ ShellRoot {
         var extras = view.extras
         var power = root.find(view, "lockPower")
         root.check(power.height === power.restHeight, "a closed list is a button again, at " + power.height)
+        // Opening it asked this computer, which may have nobody else.
+        extras.sleepOffered = true
+        extras.othersHere = false
+        tc.mouseClick(power, power.width / 2, power.height / 2)
+        root.check(extras.openList === "" && root.last() === "power:suspend", "one thing to do is done without a list")
+        extras.othersHere = true
         tc.mouseClick(power, power.width / 2, power.height / 2)
         root.check(extras.openList === "power", "a click opens it")
       })
@@ -172,14 +180,6 @@ ShellRoot {
         var power = root.find(view, "lockPower")
         root.check(power.height === power.listHeight, "it has grown into its list")
         root.check(power.x + power.width <= host.width && power.y >= 0, "which stays on the screen")
-        extras.updating = true
-        root.check(extras.powerRows[0].note === true, "a running update is told about first")
-        extras.row = -1
-        extras.moveRow(1)
-        root.check(extras.row === 1, "the arrows step over it, got " + extras.row)
-        var before = root.log.length
-        extras.pick("power", 0)
-        root.check(root.log.length === before, "and it does nothing")
         tc.mouseClick(view, 300, 60)
         root.check(extras.openList === "", "a click elsewhere closes it")
         media.activePlayer = null

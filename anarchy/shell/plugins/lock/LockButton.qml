@@ -9,7 +9,7 @@ Rectangle {
 
   property string label: ""
   property int labelSize: Style.font.heading
-  // [{ glyph or code, text, chosen, note }]; a note is only read.
+  // [{ glyph or code, text, chosen }].
   property var rows: []
   property bool open: false
   // The row the arrow keys are on, -1 for none.
@@ -85,8 +85,7 @@ Rectangle {
         width: parent.width
         height: root.rowHeight
         radius: Math.max(0, Style.cornerRadius - 4)
-        color: modelData.note ? "transparent"
-          : Util.alpha(Commons.Color.lock.text, hover.containsMouse || root.row === index ? 0.14 : modelData.chosen ? 0.08 : 0)
+        color: Util.alpha(Commons.Color.lock.text, hover.containsMouse || root.row === index ? 0.14 : modelData.chosen ? 0.08 : 0)
 
         Text {
           textFormat: Text.PlainText
@@ -106,7 +105,7 @@ Rectangle {
           anchors.verticalCenter: parent.verticalCenter
           text: entry.modelData.text
           elide: Text.ElideRight
-          color: entry.modelData.note ? Commons.Color.lock.placeholder : Commons.Color.lock.text
+          color: Commons.Color.lock.text
           font.family: Style.font.family
           font.pixelSize: Style.font.title
         }
@@ -114,7 +113,7 @@ Rectangle {
         MouseArea {
           id: hover
           anchors.fill: parent
-          enabled: root.open && !entry.modelData.note
+          enabled: root.open
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
           onClicked: root.picked(entry.index)
