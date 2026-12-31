@@ -1,6 +1,6 @@
 # Screensavers
 
-Reynard has two kinds of screensaver behind one launcher. Terminal Effects is the native one, Burrow (`burrow/` in this repository), which animates the branding text and is the default. Every other is a folder holding a `Screensaver.qml`, shipped in `default/screensavers/` or kept in `~/.config/reynard/screensavers/`, where one of the user's goes ahead of a shipped one of its name. `reynard-screensaver-current` names the one in use, from `~/.local/state/reynard/current/screensaver.name`, and answers Terminal Effects when that one is gone.
+Reynard has two kinds of screensaver behind one launcher. Terminal Effects is the native one, Burrow (`burrow/` in this repository), which animates the branding (`~/.config/reynard/branding/screensaver.png` or `.txt`, whichever is newer, or else the REYNARD lettering) and is the default. Every other is a folder holding a `Screensaver.qml`, shipped in `default/screensavers/` or kept in `~/.config/reynard/screensavers/`, where one of the user's goes ahead of a shipped one of its name. `reynard-screensaver-current` names the one in use, from `~/.local/state/reynard/current/screensaver.name`, and answers Terminal Effects when that one is gone.
 
 ## Showing one
 

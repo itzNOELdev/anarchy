@@ -89,13 +89,13 @@ This is about locking and the screensaver, not power. Suspend has its own setup 
 
 ### The screensaver
 
-Reynard's screensaver is ASCII art running through random text effects, one instance per monitor. Any key, click, scroll or mouse movement closes it.
+Reynard's screensaver is the REYNARD lettering going through random effects, on every monitor. Any key, click, scroll or mouse movement closes it.
 
 You can start it on demand from _System > Screensaver_ (`Super + Esc` opens the System menu), which forces it up even if you've turned the idle screensaver off. It has no hotkey of its own by default.
 
 `reynard toggle screensaver` is what turns the idle one off, if you'd rather go straight from working to locked.
 
-The logo it draws is yours to change, in Settings, under _Lock Screen_. Choose a png or svg and Reynard converts it to ASCII. See [branding](42-branding.md).
+The logo it draws is yours to change, in Settings, under _Lock Screen_. Choose a png or svg, or write your own text. See [branding](42-branding.md).
 
 That one is called Terminal Effects, and it's the default, but it isn't the only one. Pick _Medusa_ in the same place for translucent jellyfish swimming toward the light, in your theme's colors. Picking one shows it straight away.
 

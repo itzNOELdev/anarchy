@@ -98,7 +98,7 @@ reynard branding screensaver <image|text|reset>
 
 ## Screensaver
 
-Terminal Effects, which animates the branding text, is the screensaver until another is picked. Reynard ships one more, `medusa`, and others install from git repositories into `~/.config/reynard/screensavers/`. Making a new one follows the `reynard-make-screensaver` skill. Turning the idle screensaver off is `reynard toggle screensaver`, and its timing is `idle.screensaver` in `shell.md`.
+Terminal Effects, which animates the branding picture or text, is the screensaver until another is picked. Reynard ships one more, `medusa`, and others install from git repositories into `~/.config/reynard/screensavers/`. Making a new one follows the `reynard-make-screensaver` skill. Turning the idle screensaver off is `reynard toggle screensaver`, and its timing is `idle.screensaver` in `shell.md`.
 
 ```bash
 reynard screensaver list

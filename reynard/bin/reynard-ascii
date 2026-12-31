@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# reynard:summary=Render text as ASCII art in the font the Reynard logo is drawn in
+# reynard:summary=Render text as ASCII art in large block letters
 # reynard:args=[text...]
 # reynard:examples=reynard ascii Reynard | reynard ascii "Hello there"
 
@@ -10,8 +10,8 @@ usage() {
   cat <<'EOF'
 Usage: reynard-ascii [text...]
 
-Renders text as ASCII art in Delta Corps Priest 1, the FIGlet font the Reynard
-logo is drawn in. Reads the text from stdin when given none.
+Renders text as ASCII art in Delta Corps Priest 1, a FIGlet font of large block
+letters. Reads the text from stdin when given none.
 
 Options:
       --help  Show this help

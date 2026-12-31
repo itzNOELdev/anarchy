@@ -1,30 +1,34 @@
 # Branding
 
-The screensaver and the About screen both show the Reynard logo, drawn in text characters. You can replace it with your company logo, your own art, or a few words. Both are changed in Settings.
+The screensaver shows the REYNARD lettering and the About screen shows the logo. You can replace either with a picture of your own, such as a company logo, or with a few words. Both are changed in Settings.
 
 ### Screensaver
 
-Change the screensaver's logo in Settings, under _Lock Screen > Screensaver Art_. It's an ASCII logo, so you can edit the text directly, but you can also hand it a png or svg image, and Reynard converts that to ASCII. It looks pretty cool.
+The screensaver's logo is in Settings, under _Lock Screen > Screensaver Art_.
 
-![The screensaver animating the Reynard logo in text characters](images/branding-screensaver.webp)
+![The screensaver animating the Reynard lettering](images/branding-screensaver.webp)
 
 You have three choices there:
 
-- **Edit Text** opens `~/.config/reynard/branding/screensaver.txt` in your editor. Type or paste whatever you like: ASCII art, your name, a rude word. Save and quit, and the screensaver fires up immediately so you can see it.
-- **Set From Image** opens a file picker for a png or svg, converts it to ASCII, and shows you the result. Logos with a clear silhouette work far better than photos.
-- **Restore Default** puts the Reynard logo back.
+- **From a Picture** opens a file picker for a png or svg. The screensaver draws the shape of your picture in the effect's own colors, so a logo with a clear outline works far better than a photo.
+- **Edit Text** opens `~/.config/reynard/branding/screensaver.txt` in your editor. Type or paste whatever you like: your name, ASCII art, a rude word.
+- **Restore Reynard's** puts the REYNARD lettering back.
+
+The screensaver comes up after each change so you can see it. The newer of the two wins: edit the text after choosing a picture, and the text is shown.
 
 ### About screen
 
-The same three options are under _General > About_, as _About Screen Art_, for the _About_ screen you get from the Reynard menu, and they work identically. The default Reynard mark comes from the image itself; `~/.config/reynard/branding/about.txt` only exists once you choose your own art, and _Restore Default_ removes it so fastfetch reads the image logo again. The About window pops up after each change. The About art is converted to a smaller size than the screensaver's, since it has to fit in a window rather than fill your display.
+The same three choices are under _General > About_, as _About Screen Art_, for the _About_ screen you get from the Reynard menu. The About window opens after each change.
 
-While the window is open, a band of bright white light sweeps across the art every few seconds. Your own art gets it too, as long as every character in it is one column wide, which anything _Set From Image_ produces is. Art built from emoji or double-width characters stays still, and so does the screen if you keep a fastfetch config of your own. That's on purpose, not a bug.
+While the window is open, a band of light sweeps across the art every few seconds. Your own art gets it too. Text with emoji or double-width characters in it stays still, and so does the screen if you keep a fastfetch config of your own.
+
+Terminals that can't show pictures get the logo in Braille characters instead. Ghostty, Kitty and Foot all can.
 
 ![The About screen with the Reynard logo beside hardware and software details](images/branding-about.webp)
 
-### Converting images yourself
+### Turning a picture into text
 
-Both of the _Set From Image_ options are just calling `reynard transcode ascii`, which you can run directly if you want control over the conversion:
+`reynard transcode ascii` turns a picture into text characters, if you like that look or want to edit the result:
 
 ```
 reynard transcode ascii ~/logo.svg ~/.config/reynard/branding/screensaver.txt --width 100
@@ -34,7 +38,7 @@ It takes `--width` and `--height` in terminal columns and rows, a `--mode` of ei
 
 ### Words instead of a logo
 
-`reynard ascii` draws text in Delta Corps Priest 1, the FIGlet font the Reynard wordmark itself is drawn in, so a screensaver can say something rather than show a picture:
+`reynard ascii` writes in large block letters, in a FIGlet font called Delta Corps Priest 1, so the screensaver can say something:
 
 ```
 reynard ascii "Back in five" > ~/.config/reynard/branding/screensaver.txt
