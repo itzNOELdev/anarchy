@@ -124,9 +124,9 @@ def band_heights(pixels):
 edge = gray_pixels("1x2160+0+0")
 assert band_heights(edge) == [432] * 5, "canvas stripes have equal heights"
 background = edge[1080]
-mark = gray_pixels("1680x312+1080+924")
+mark = gray_pixels("1840x326+1000+917")
 # The letters' edges blend into the stripe, so each row counts by its main shade.
-rows = [Counter(p for p in mark[offset:offset + 1680] if p != background) for offset in range(0, len(mark), 1680)]
+rows = [Counter(p for p in mark[offset:offset + 1840] if p != background) for offset in range(0, len(mark), 1840)]
 shades = [row.most_common(1)[0][0] for row in rows]
 heights = band_heights(shades)
 assert len(heights) == 5 and max(heights) - min(heights) <= 1, f"wordmark bands have equal heights: {heights}"

@@ -255,7 +255,7 @@ import QtQuick
 import QtTest
 
 Item {
-  width: 840
+  width: 880
   height: 156
 
   Rectangle {

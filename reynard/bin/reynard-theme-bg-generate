@@ -10,8 +10,7 @@
 #   1-reynard.webp          the banded wordmark on the theme's background color
 #   2-reynard.webp          the banded wordmark on striped background
 #
-# The canvas and wordmark each have five equal bands. The wordmark is drawn at
-# twice its own size.
+# The canvas and wordmark each have five equal bands.
 
 colors_file=${1:-}
 backgrounds=${2:-}
@@ -34,13 +33,13 @@ fi
 
 mask=$(mktemp --suffix=.png) || exit 1
 trap 'rm -f "$mask"' EXIT
-rsvg-convert -w 1680 -h 312 -o "$mask" "$REYNARD_PATH/logo.svg" || exit 1
+rsvg-convert -w 1840 -h 326 -o "$mask" "$REYNARD_PATH/logo.svg" || exit 1
 
 banded_mark=( \( )
 for color in "${colors[@]:1:5}"; do
-  banded_mark+=(-size 1680x312 "xc:$color")
+  banded_mark+=(-size 1840x326 "xc:$color")
 done
-banded_mark+=(-append +repage -sample "1680x312!" \( "$mask" -alpha extract \) -alpha off -compose CopyOpacity -composite \))
+banded_mark+=(-append +repage -sample "1840x326!" \( "$mask" -alpha extract \) -alpha off -compose CopyOpacity -composite \))
 
 striped=( \( )
 for color in "${colors[@]:6:5}"; do

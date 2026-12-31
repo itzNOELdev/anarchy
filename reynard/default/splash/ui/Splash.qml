@@ -83,8 +83,8 @@ PanelWindow {
     }
   }
   // Narrower than the logo on a portrait screen at scale 2.
-  readonly property real logoWidth: Math.min(840, width - 80)
-  readonly property real logoHeight: logoWidth * 156 / 840
+  readonly property real logoWidth: Math.min(880, width - 80)
+  readonly property real logoHeight: logoWidth * 156 / 880
   readonly property real fieldTop: (height + logoHeight) / 2 + 40
 
   Logo {
