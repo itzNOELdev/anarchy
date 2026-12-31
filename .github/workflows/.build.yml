@@ -139,8 +139,10 @@ jobs:
             (( attempt < 3 )) || exit 1
             sleep 15
           done
-          podman pull --retry 3 "$candidate"
-          images/test/image "$candidate"
+          # As root, like every container here: the runner's own user is refused
+          # crun's folder in /run/user.
+          sudo podman pull --retry 3 --authfile "$HOME/.docker/config.json" "$candidate"
+          sudo images/test/image "$candidate"
       - uses: actions/upload-artifact@v7.0.2
         if: inputs.upload
         with:
