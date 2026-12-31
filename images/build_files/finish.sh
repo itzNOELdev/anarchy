@@ -33,7 +33,8 @@ ln -s /var/opt /opt
 
 # Every package stays at the version the image was tested with.
 mapfile -t packages < <(rpm -qa --qf '%{NAME}\n' | sort -u)
-dnf5 versionlock add "${packages[@]}"
+# From what is installed: a slow mirror has kept this waiting forever.
+dnf5 --disablerepo='*' versionlock add "${packages[@]}"
 echo "${#packages[@]} packages"
 # Each says at what second it was added.
 sed -i '/^comment = /d' /etc/dnf/versionlock.toml
