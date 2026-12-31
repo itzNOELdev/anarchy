@@ -13,7 +13,7 @@ PICTURE_ESC=$'\e'
 PICTURE_CLEAR="${PICTURE_ESC}_Ga=d,d=A,q=2${PICTURE_ESC}\\"
 
 # Sets PICTURE_KIND (kitty or sixel), PICTURE_CELL_W and PICTURE_CELL_H (a
-# cell's size in pixels), PICTURE_BACKGROUND and PICTURE_GREEN (the terminal's
+# cell's size in pixels), PICTURE_BACKGROUND and PICTURE_BLUE (the terminal's
 # own colors). Fails when the terminal draws no pictures.
 picture_terminal() {
   local settings part answer=""
@@ -24,7 +24,7 @@ picture_terminal() {
   # The last question is one every terminal answers, so its answer ends the
   # wait whatever became of the others.
   printf '%s' "${PICTURE_ESC}_Gi=4711,s=1,v=1,a=q,t=d,f=24;AAAA${PICTURE_ESC}\\" \
-    "${PICTURE_ESC}[16t${PICTURE_ESC}]11;?${PICTURE_ESC}\\${PICTURE_ESC}]4;2;?${PICTURE_ESC}\\${PICTURE_ESC}[c" >/dev/tty
+    "${PICTURE_ESC}[16t${PICTURE_ESC}]11;?${PICTURE_ESC}\\${PICTURE_ESC}]4;4;?${PICTURE_ESC}\\${PICTURE_ESC}[c" >/dev/tty
   while IFS= read -r -t 0.5 -d c part; do
     answer+=${part}c
     [[ $part =~ $PICTURE_ESC\[\?[0-9\;]*$ ]] && break
@@ -38,9 +38,9 @@ picture_terminal() {
 
   local hex='([0-9a-fA-F]{2})[0-9a-fA-F]*'
   PICTURE_BACKGROUND="#000000"
-  PICTURE_GREEN="#00aa00"
+  PICTURE_BLUE="#7aa2f7"
   [[ $answer =~ \]11\;rgba?:$hex/$hex/$hex ]] && PICTURE_BACKGROUND="#${BASH_REMATCH[1]}${BASH_REMATCH[2]}${BASH_REMATCH[3]}"
-  [[ $answer =~ \]4\;2\;rgba?:$hex/$hex/$hex ]] && PICTURE_GREEN="#${BASH_REMATCH[1]}${BASH_REMATCH[2]}${BASH_REMATCH[3]}"
+  [[ $answer =~ \]4\;4\;rgba?:$hex/$hex/$hex ]] && PICTURE_BLUE="#${BASH_REMATCH[1]}${BASH_REMATCH[2]}${BASH_REMATCH[3]}"
 
   if [[ $answer == *"_Gi=4711;OK"* ]]; then
     PICTURE_KIND=kitty

@@ -3,7 +3,7 @@
   "logo": {
     "type": "command-raw",
     "source": "exec reynard-branding-about-logo lines",
-    "color": { "1": "green" },
+    "color": { "1": "blue" },
     "padding": {
       "top": 2,
       "right": 6,

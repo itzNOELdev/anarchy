@@ -11,11 +11,11 @@ show_picture() {
   picture_terminal || return 1
   read -r _ columns <<<"$(stty size </dev/tty)"
   # As wide as its rows make it, or as the terminal leaves room for.
-  local width=$(( LOGO_ROWS * PICTURE_CELL_H * 1041 / 156 )) room=$(( (columns - 2) * PICTURE_CELL_W ))
+  local width=$(( LOGO_ROWS * PICTURE_CELL_H * 1081 / 156 )) room=$(( (columns - 2) * PICTURE_CELL_W ))
   (( width <= room )) || width=$room
 
   work=$(mktemp --suffix=.png) || return 1
-  if sed "s/currentColor/$PICTURE_GREEN/g" "$REYNARD_PATH/reynard-lockup.svg" | rsvg-convert -w "$width" -o "$work"; then
+  if sed "s/currentColor/$PICTURE_BLUE/g" "$REYNARD_PATH/reynard-lockup.svg" | rsvg-convert -w "$width" -o "$work"; then
     # Its rows first, so a picture at the foot of the window doesn't scroll away.
     printf '\n\n\n\n\n%s ' $'\e[4A'
     picture_print "$work" "$(( (RANDOM << 15 | RANDOM) + 2 ))"
@@ -29,7 +29,7 @@ show_picture() {
 
 clear
 if [[ ! -t 1 ]] || ! show_picture; then
-  echo -e "\033[32m"
+  echo -e "\033[34m"
   cat <"$REYNARD_PATH/logo.txt"
   echo -e "\033[0m"
 fi

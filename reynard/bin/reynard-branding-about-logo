@@ -71,7 +71,7 @@ lines)
     done
     printf '\e[?1049l\e[?2026l\n'
   else
-    sed $'s/^/\e[32m/' "$LOGO_FILE"
+    sed $'s/^/\e[34m/' "$LOGO_FILE"
   fi
   ;;
 picture)
