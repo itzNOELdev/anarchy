@@ -27,6 +27,7 @@ positions = [next(i for i, line in enumerate(s) if line.startswith(prefix)) for 
     'step:anarchy-update-flatpak',
     'step:anarchy-update-brew',
     'step:anarchy-update-mise',
+    'step:anarchy-update-containers',
     'step:anarchy-hook post-update',
     'step:anarchy-update-restart --services-only',
     'step:anarchy-update-stay-awake stop',

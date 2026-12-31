@@ -89,6 +89,7 @@ if [[ ${1:-} == "-y" ]] || anarchy-update-confirm; then
   anarchy-update-flatpak || any_failed=1
   anarchy-update-brew || any_failed=1
   anarchy-update-mise || any_failed=1
+  anarchy-update-containers || any_failed=1
 
   set +e
   anarchy-hook post-update

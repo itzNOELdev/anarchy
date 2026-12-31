@@ -492,6 +492,7 @@
   "update.image": "Update system image",
   "update.mise": "Update mise tools",
   "update.pluginsReloaded": "All plugins have been reloaded",
+  "update.containers": "Update containers",
   "update.ready": "Ready to update?",
   "update.rebootLater": "%1 Run %2 when ready.",
   "update.rebootRequired": "Updates require reboot. Ready?",

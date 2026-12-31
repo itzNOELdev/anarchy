@@ -64,6 +64,7 @@ for command in \
   anarchy-update-flatpak \
   anarchy-update-brew \
   anarchy-update-mise \
+  anarchy-update-containers \
   anarchy-restart-browser \
   anarchy-hook \
   anarchy-restart-shell \

@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# anarchy:summary=Update containers that ask for it, such as Open WebUI
+
+set -e
+
+# Podman updates the ones labelled for it, and puts the old version back when the
+# new one doesn't start.
+images() { podman ps --filter label=io.containers.autoupdate --no-trunc --format '{{.ImageID}}' | sort -u; }
+
+before=$(images)
+[[ -n $before ]] || exit 0
+
+echo -e "\e[32m\n$(anarchy-i18n update.containers)\e[0m"
+
+status=0
+podman auto-update || status=$?
+
+# An old version is some gigabytes that nothing uses any more.
+unused=$(podman image ls --quiet --no-trunc --filter dangling=true | sed 's/^sha256://')
+for image in $(comm -23 <(echo "$before") <(images)); do
+  if grep -Fxq "$image" <<<"$unused"; then
+    podman image rm "$image" >/dev/null || true
+  fi
+done
+exit $status

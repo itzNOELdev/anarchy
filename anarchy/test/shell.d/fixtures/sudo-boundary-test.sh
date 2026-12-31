@@ -110,7 +110,7 @@ case "$step" in
 esac
 STUB
 chmod +x "$SUDO_TEST_ROOT/bin/test-step"
-for step in anarchy-update-lock anarchy-update-confirm anarchy-update-stay-awake anarchy-update-image anarchy-update-flatpak anarchy-update-brew anarchy-update-mise anarchy-update-firmware anarchy-hook anarchy-restart-browser anarchy-shell anarchy-update-restart anarchy-restart-shell systemd-run cp; do
+for step in anarchy-update-lock anarchy-update-confirm anarchy-update-stay-awake anarchy-update-image anarchy-update-flatpak anarchy-update-brew anarchy-update-mise anarchy-update-containers anarchy-update-firmware anarchy-hook anarchy-restart-browser anarchy-shell anarchy-update-restart anarchy-restart-shell systemd-run cp; do
   ln -s test-step "$SUDO_TEST_ROOT/bin/$step"
 done
 
