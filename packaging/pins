@@ -3,22 +3,22 @@
 # each app from its folder at that commit, and rebuilds it when the folder's
 # contents change. Update a line with `packaging/pin <folder>` (or `--all`)
 # after committing the app's change, then commit and push this file.
-albino 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
+albino d9d7b44919b9bc165d0836e220f180ad4a293e19
 backstage 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 burrow 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 collar 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
-den 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
+den d9d7b44919b9bc165d0836e220f180ad4a293e19
 jill 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 kit 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 lure 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 mask 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 moult 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
-nvim 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
+nvim d9d7b44919b9bc165d0836e220f180ad4a293e19
 pelt 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 perk 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 roam 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 rouse 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
-snare 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
+snare d9d7b44919b9bc165d0836e220f180ad4a293e19
 stash 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
-trail 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
-warren 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
+trail d9d7b44919b9bc165d0836e220f180ad4a293e19
+warren d9d7b44919b9bc165d0836e220f180ad4a293e19
