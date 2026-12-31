@@ -23,6 +23,13 @@ Anarchy ships as immutable `bootc` OCI images with user-managed software alongsi
 - `anarchy-channel-current` and `anarchy-channel-set <stable|dev>` switch only between the image-baked `/usr/share/anarchy` tree (`stable`) and the desktop source tree at `~/anarchy/anarchy` inside the Anarchy monorepo checkout (`dev`), linked via `anarchy-dev-link`. This is a source-tree mode, not an image stream.
 - `anarchy-update-image-current` reports the booted edition (`sx`, `gx` or `dx`), read rootlessly from the booted deployment's ostree origin; `anarchy-update-image-switch <edition>` switches to that edition's image, choosing the `-nvidia` build when `anarchy-hw-nvidia` finds an NVIDIA GPU, and offers a reboot. Both are also in _Update > Edition_. Changing to a dated tag still uses `sudo bootc switch <image-ref>`.
 
+## What an update downloads
+
+An update downloads the layers a computer doesn't have yet, so the images are made to change as little as possible:
+
+- **The same packages and the same commit make the same image, whenever it is built.** Everything that writes a date goes by the fixed one in `images/build_files/date.sh`, and what packages write at random is put in order in `images/build_files/finish.sh`. The image's own date (`org.opencontainers.image.created`) is that of its newest package or commit. To check a change to the build, build twice, run `images/rechunk` on both and compare the digests it prints.
+- **`images/rechunk` splits the image into up to 400 layers with [chunkah](https://github.com/coreos/chunkah)**, by package, so that one changed package brings few others along, and compresses each with `zstd -19`. The result is pushed as it is: `podman push` would compress it again, and less.
+
 ## Detailed flow: `anarchy update`
 
 ```text

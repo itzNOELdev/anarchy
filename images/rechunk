@@ -1,23 +1,75 @@
 #!/bin/bash
-# Repack an installed bootc image using the same layout as candidate CI.
+# Splits an image into layers that change as little as possible from one build to
+# the next, compressed as far as is worth it, and writes it to a folder as an OCI
+# image, ready to push as it is.
 
 set -euo pipefail
 
 if (( $# != 2 )); then
-  echo "Usage: images/rechunk <source-image> <rechunked-image>" >&2
+  echo "Usage: images/rechunk <source-image> <folder>" >&2
   exit 2
 fi
 
 source_image=$1
-target_image=$2
+folder=$(realpath -m "$2")
+source "${0%/*}/build_files/date.sh"
+
+if [[ -e $folder ]]; then
+  echo "$folder exists already" >&2
+  exit 1
+fi
+mkdir -p "$folder"
+
+# When its newest package was built, or its commit made: with the same contents,
+# the same image.
+built=$(podman run --rm --pull=never --network none --entrypoint rpm "$source_image" -qa --qf '%{BUILDTIME}\n' | sort -n | tail -n 1)
+committed=$(git -C "${0%/*}" log -1 --format=%ct)
+created=$(date -u -d "@$(( built > committed ? built : committed ))" +%Y-%m-%dT%H:%M:%SZ)
 
 CHUNKAH_CONFIG_STR=$(podman image inspect "$source_image")
 export CHUNKAH_CONFIG_STR
 
-podman run --rm --pull=always \
-  --mount "type=image,src=$source_image,target=/chunkah" \
-  --env CHUNKAH_CONFIG_STR --env CHUNKAH_THREADS quay.io/coreos/chunkah:latest build \
+# With 400 layers, ten days of updates downloaded 43% less than with 128, and more
+# gain nothing. Podman takes no more than 500.
+podman run --rm --pull=newer --security-opt label=disable \
+  --mount "type=image,src=$source_image,target=/chunkah" --volume "$folder:/out" \
+  --env CHUNKAH_CONFIG_STR --env CHUNKAH_THREADS --env SOURCE_DATE_EPOCH \
+  quay.io/coreos/chunkah:latest build \
   --verbose --prune /sysroot/ --label containers.bootc=1 \
   --label ostree.commit- --label ostree.final-diffid- \
-  --compressed --compression-level 9 --max-layers 128 --tag "$target_image" |
-  podman load
+  --label "org.opencontainers.image.created=$created" \
+  --max-layers 400 --output oci:/out/image
+
+mv "$folder"/image/* "$folder/"
+rmdir "$folder/image"
+
+# podman push stops far short of the level it is asked for. Higher ones need more
+# memory to unpack, for 2% less.
+cd "$folder/blobs/sha256"
+manifest=$(jq -r '.manifests[0].digest' "$folder/index.json")
+compress() {
+  local digest
+  zstd -q -19 -T1 --rm "$1" -o "$1.zst"
+  digest=$(sha256sum "$1.zst")
+  mv "$1.zst" "${digest%% *}"
+  printf '%s %s %s\n' "$1" "${digest%% *}" "$(stat -c %s "${digest%% *}")"
+}
+export -f compress
+jq -r '.layers | unique_by(.digest) | sort_by(-.size)[].digest | ltrimstr("sha256:")' "${manifest#sha256:}" |
+  xargs -P "$(nproc)" -I{} bash -euc 'compress {}' >"$folder/compressed"
+
+# The annotations come from the build, with its time and Fedora's ostree commit.
+jq -c --arg created "$created" --rawfile compressed "$folder/compressed" '
+  ($compressed | split("\n") | map(select(. != "") | split(" ") | {key: ("sha256:" + .[0]), value: .}) | from_entries) as $new |
+  .annotations["org.opencontainers.image.created"] = $created |
+  del(.annotations["ostree.commit", "ostree.final-diffid"]) |
+  .layers |= map($new[.digest] as $layer | .mediaType = "application/vnd.oci.image.layer.v1.tar+zstd" |
+    .digest = "sha256:" + $layer[1] | .size = ($layer[2] | tonumber))' "${manifest#sha256:}" >manifest
+rm -- "${manifest#sha256:}" "$folder/compressed"
+digest=$(sha256sum manifest)
+digest=${digest%% *}
+mv manifest "$digest"
+jq -c --arg digest "sha256:$digest" --argjson size "$(stat -c %s "$digest")" \
+  '.manifests[0].digest = $digest | .manifests[0].size = $size' "$folder/index.json" >"$folder/index"
+mv "$folder/index" "$folder/index.json"
+echo "sha256:$digest"

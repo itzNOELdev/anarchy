@@ -33,11 +33,12 @@ jobs:
         with:
           name: rechunked-${{ matrix.image }}
           path: ${{ runner.temp }}
-      - name: Load the checked artifact
+      - name: Unpack the checked artifact
         working-directory: ${{ runner.temp }}
         run: |
           sha256sum --check image.tar.sha256
-          podman load --input image.tar
+          mkdir rechunked
+          tar -xf image.tar -C rechunked
           rm -- image.tar image.tar.sha256
       - uses: sigstore/cosign-installer@v4.1.4
       - name: Log in to GHCR
@@ -59,11 +60,9 @@ jobs:
           printf '%s\n' "$SIGNING_SECRET" >"$key"
           unset SIGNING_SECRET
 
-          # Keep Norix's second push for zstd:chunked annotations (Podman #27796).
-          for _ in 1 2; do
-            podman push --retry 3 --compression-format=zstd:chunked --compression-level=20 \
-              --digestfile=candidate.digest "localhost/$IMAGE_NAME:rechunked" "$repository:candidate"
-          done
+          # Exactly the layers images/rechunk made and compressed.
+          skopeo copy --retry-times 3 --preserve-digests --digestfile candidate.digest \
+            oci:rechunked "docker://$repository:candidate"
 
           digest=$(<candidate.digest)
           # Keep the legacy signature tag used by bootc and GHCR.
