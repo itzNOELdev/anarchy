@@ -10,13 +10,20 @@ set -euo pipefail
 # colors after a theme switch as soon as its terminal has the focus again.
 theme="$HOME/.local/state/anarchy/current/theme/anarchy.vim"
 
-mkdir -p "$HOME/.vim/colors"
-ln -sf "$theme" "$HOME/.vim/colors/anarchy.vim"
-for vimrc in "$HOME/.vimrc" "$HOME/.vim/vimrc" "$HOME/.config/vim/vimrc"; do
+# Vim reads ~/.config/vim, unless there is a ~/.vim or a ~/.vimrc.
+config="${XDG_CONFIG_HOME:-$HOME/.config}/vim"
+vim="$config"
+if [[ -d $HOME/.vim || -e $HOME/.vimrc ]]; then
+  vim="$HOME/.vim"
+fi
+
+mkdir -p "$vim/colors"
+ln -sf "$theme" "$vim/colors/anarchy.vim"
+for vimrc in "$HOME/.vimrc" "$HOME/.vim/vimrc" "$config/vimrc"; do
   [[ ! -e $vimrc ]] || exit 0
 done
 
-cat >"$HOME/.vim/vimrc" <<'VIM'
+cat >"$vim/vimrc" <<'VIM'
 " Vim's own defaults, which having a vimrc turns off, and the Anarchy theme.
 if has('eval')
   source $VIMRUNTIME/defaults.vim
