@@ -37,3 +37,7 @@ sed -i 's/omit_drivers/force_drivers/; s/ nvidia / i915 amdgpu nvidia /' "$conf"
 
 # It edits the bootloader's kernel arguments, which bootc sets here.
 rm -f /usr/bin/nvidia-boot-update
+
+# With the card switched off by cardwire there is no /dev/nvidia0, and the check
+# for it counts as a failure at every login.
+sed -i 's/\[ -e \/dev\/nvidia0 \] && exec/[ ! -e \/dev\/nvidia0 ] || exec/' /etc/xdg/autostart/nvidia-settings-load.desktop
