@@ -36,8 +36,17 @@ Login after a restart comes with a warning of its own, for every camera: a face 
 - **Lock screen.** It looks when someone comes back: a key, the mouse, or the lid. Not right after locking, and never while nobody is there. The symbol sits in the password field. Its eyes move while it looks, it becomes a tick when it is you, and it turns red when not, with the reason in the field: "Not recognized", "Eyes closed", "Look at the screen", "Too dark", "Camera in use". Typing works all along and stops the camera.
 - **Prompts.** Nothing is ever approved by just sitting there. The prompt first shows what is asked, and looks only after Enter or a click on the symbol.
 - **`sudo`.** "Press Enter and look at the camera, or type your password". Enter looks, any other key is the password's first.
-- **Setup.** Full screen, like the fingerprint's: a ring fills while the head turns, and a head made of dots turns with it. The camera's own picture is not shown by default. It ends with a real try. It needs the password.
+- **Setup.** Full screen, like the fingerprint's, and drawn as described below. A ring fills while the head turns, and the head on the screen turns with it. The camera's own picture is not shown. It ends with a real try. It needs the password.
 - Up to three looks, such as with glasses.
+
+## How it is drawn
+
+Everything is made of the square pixels of Anarchy's lettering, shaded in its five bands from the theme's accent (`Logo.qml`). In a light theme the bands go darker from the accent, so that nothing gets lost.
+
+- **The symbol** is the lettering's A, with two eyes looking out of its window. They glance left and right while a light runs down the letter; they become a tick when it is you; the letter turns red, with its eyes narrowed, when not. It has no mouth. It is readable from 16 pixels on.
+- **Setup** has one grid for all: the ring, and a head like a statue's, whose pixels are larger where light falls on it. It follows the real head's angle, and is the same head for everybody. When the ring is full, the head's pixels shrink and the symbol's grow in the same places, from top to bottom.
+- Pixels only grow, shrink or change their shade where they are. None of them travels.
+- The head is a small shader that draws only while setup is open. Where that isn't possible, the symbol is shown instead.
 
 ## What Omafaze has, and what becomes of it
 
@@ -80,7 +89,7 @@ Look-alikes and twins may get in, and Settings says so. So does everyone who can
 - SELinux needs a small policy on images where it is on. Nothing is turned off for it.
 - `anarchy security face` with `setup`, `add`, `try`, `check`, `remove` and `poker`.
 - **Settings:** Security > Unlocking gets a Face row beside Fingerprint, which opens its page: looks, what it is used for, safety with Poker Face. A computer without a camera doesn't show it. No hotkey, no bar icon.
-- **Symbol:** its own, a small face whose eyes move and which becomes the tick, also in `anarchy.ttf`.
+- **Symbol:** its own, also in `anarchy.ttf` in one color.
 
 ## Order
 
