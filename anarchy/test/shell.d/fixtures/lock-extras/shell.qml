@@ -60,6 +60,7 @@ ShellRoot {
   function last() { return log.length ? log[log.length - 1] : "" }
 
   property var view: null
+  property real big: 0
   property string password: ""
   property string submitted: ""
   property var steps: []
@@ -184,6 +185,36 @@ ShellRoot {
         media.activePlayer = null
         root.check(root.find(view, "lockMedia").title !== "", "a player that goes takes its card along whole")
         root.key(Qt.Key_Return)
+      })
+      root.then(100, function() {
+        root.key(Qt.Key_Backspace)
+        view.passwordText = ""
+        view.hintShown = false
+        view.failureMessage = ""
+        root.check(!view.resting, "it doesn't settle while somebody is there")
+        view.settled = true
+      })
+      root.then(500, function() {
+        var power = root.find(view, "lockPower")
+        root.check(view.rest === 1 && power.opacity === 0, "left alone, only the time and the picture stay")
+        var time = root.find(view, "lockTime")
+        root.big = time.drawn
+        tc.mouseClick(power, power.width / 2, power.height / 2)
+        root.check(view.extras.openList === "" && !view.resting, "a click where a button was only brings it back")
+        view.settled = true
+        root.password = ""
+        root.key(0, "o")
+        root.check(root.password === "o" && !view.resting, "a key brings it back and is typed, got '" + root.password + "'")
+        view.settled = true
+        root.check(!view.resting, "a password being typed is not hidden")
+        view.passwordText = ""
+        view.failureMessage = "Wrong"
+        root.check(!view.resting, "nor is what went wrong")
+        view.failureMessage = ""
+        view.settled = false
+      })
+      root.then(500, function() {
+        root.check(view.rest === 0 && root.find(view, "lockTime").drawn < root.big, "and the time is smaller again")
       })
       root.then(300, function() {
         // Nobody there: what was opened is closed for whoever comes next.

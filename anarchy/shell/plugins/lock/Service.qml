@@ -90,6 +90,8 @@ Item {
 
   readonly property var shellConfig: shell && shell.shellConfig ? shell.shellConfig : ({})
   readonly property var lockSettings: LockModel.settings(shellConfig.lock)
+  // Goes up whenever somebody does something on any of the screens.
+  property int lockUses: 0
   readonly property string timeFormat: LockModel.timeFormat(shellConfig.bar ? shellConfig.bar.layout : null, Qt.locale().timeFormat(Locale.ShortFormat))
   readonly property var mediaService: {
     var _ = root.shell ? root.shell.services : null
@@ -831,6 +833,7 @@ Item {
         settings: root.lockSettings
         timeFormat: root.timeFormat
         clockJumps: root.clockJumps
+        uses: root.lockUses
         main: root.isMainScreen(lockSurface.screen)
         awake: !root.fingerprintPaused
         cover: root.seeThrough || root.leaving ? root.cover : 1
@@ -865,6 +868,7 @@ Item {
         onFaceRequested: faceLook.start()
         onClearFailureRequested: root.failureMessage = ""
         onWakeRequested: {
+          root.lockUses += 1
           root.runWake()
           faceLook.used()
         }

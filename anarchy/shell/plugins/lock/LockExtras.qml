@@ -20,6 +20,9 @@ Item {
   property string openList: ""
   property int row: -1
 
+  // Nobody is using it: the buttons go, and only music that plays stays.
+  property real rest: 0
+
   readonly property int margin: 34
   readonly property var player: settings.media && media && media.hasMedia ? media.activePlayer : null
   readonly property var layouts: settings.layout && keyboard ? keyboard.layouts : []
@@ -126,9 +129,10 @@ Item {
     height: 88
     radius: Style.cornerRadius
     color: Util.alpha(Commons.Color.background, 0.72)
-    opacity: root.player ? 1 : 0
+    opacity: shown * (root.media && root.player && root.player.isPlaying ? 1 : 1 - root.rest)
     visible: opacity > 0
-    Behavior on opacity { NumberAnimation { duration: Style.duration(200); easing.type: Easing.OutCubic } }
+    property real shown: root.player ? 1 : 0
+    Behavior on shown { NumberAnimation { duration: Style.duration(200); easing.type: Easing.OutCubic } }
 
     // Kept while the card fades, so it doesn't empty first.
     property string title: ""
@@ -257,6 +261,7 @@ Item {
     anchors.bottom: parent.bottom
     anchors.bottomMargin: root.margin
     visible: root.settings.power === true
+    opacity: 1 - root.rest
     label: "󰐥"
     labelSize: Style.font.iconLarge + 4
     rows: root.powerRows
@@ -277,7 +282,7 @@ Item {
     restWidth: 76
     visible: root.layouts.length > 1
     // Under the power list while that is open over it.
-    opacity: 1 - power.progress
+    opacity: (1 - power.progress) * (1 - root.rest)
     z: open ? 1 : 0
     label: root.keyboard && root.layouts[root.keyboard.index] ? root.layouts[root.keyboard.index].code : ""
     rows: root.layoutRows

@@ -2,6 +2,8 @@
 // (test/shell.d/lock-model-test.sh).
 
 var SCREEN_OFF_SECONDS = 30
+// How long nobody has to touch anything for the lock screen to settle.
+var SETTLE_MS = 6000
 var HINT_LENGTH = 120
 
 function seconds(value, fallback, least) {
@@ -26,6 +28,8 @@ function settings(config) {
     media: from.media !== false,
     layout: from.layout !== false,
     power: from.power !== false,
+    picture: from.picture !== false,
+    rest: from.rest !== false,
     blur: share(from.blur, 1),
     dim: share(from.dim, 0.3),
     timeFormat: typeof from.timeFormat === "string" ? from.timeFormat : "",

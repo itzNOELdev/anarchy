@@ -91,6 +91,45 @@ Item {
   // A video wallpaper shows its still poster: nothing plays behind the lock.
   readonly property bool video: Util.isVideoPath(root.backgroundPath)
 
+  // With nobody using it the lock screen settles: the time grows, and the
+  // password and the buttons make room for the picture alone. Anything at all
+  // brings them back, and a key does so while it is typed. Every screen
+  // settles together, so each hears of the others through `uses`.
+  property int uses: 0
+  onUsesChanged: stir()
+  property bool settled: false
+  readonly property bool quiet: settings.rest && partsShown === 1 && awake && !checking && !errorState
+    && !fingerprintRejected && passwordText === "" && faceMode !== "looking" && !faceWrong
+    && !hintShown && spot === "" && (!extras || extras.openList === "")
+  readonly property bool resting: settled && quiet
+  property real rest: resting ? 1 : 0
+  Behavior on rest { NumberAnimation { duration: Style.duration(root.resting ? 290 : 260); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeInOut } }
+  // The password leaves before the picture arrives in its place, and comes
+  // back after the picture has left.
+  readonly property real working: Math.max(0, 1 - rest * 5)
+  function between(used, rested) { return used + (rested - used) * rest }
+
+  function stir() {
+    settled = false
+    if (quiet) settleTimer.restart()
+  }
+
+  Timer {
+    id: settleTimer
+    interval: LockModel.SETTLE_MS
+    running: root.quiet && !root.settled
+    onTriggered: root.settled = true
+  }
+
+  // Things that move under a still pointer tell of it as if it had moved.
+  property point pointer: Qt.point(-1, -1)
+  function pointed(area, mouse) {
+    var at = area.mapToItem(root, mouse.x, mouse.y)
+    if (Math.abs(at.x - pointer.x) < 1 && Math.abs(at.y - pointer.y) < 1) return
+    pointer = at
+    used()
+  }
+
   signal submitPassword(string password)
   signal passwordTextEdited(string password)
   signal clearFailureRequested()
@@ -100,6 +139,7 @@ Item {
   signal attended()
 
   function used() {
+    stir()
     wakeRequested()
     attended()
     // A clock that slept through the last minutes catches up on the first touch.
@@ -276,42 +316,71 @@ Item {
       anchors.fill: parent
       hoverEnabled: true
       onClicked: { root.used(); root.leaveSpot(); root.forcePasswordFocus() }
-      onPositionChanged: root.used()
+      onPositionChanged: function(mouse) { root.pointed(this, mouse) }
       onEntered: root.attended()
     }
 
+    // Drawn once at its largest and scaled from there, so it grows smoothly.
     Text {
       id: timeText
       objectName: "lockTime"
       textFormat: Text.PlainText
+      readonly property real used: Math.min(280, Math.max(40, Math.min(root.height * 0.2, root.width * 0.16)))
+      readonly property real drawn: scale * height
       anchors.horizontalCenter: parent.horizontalCenter
-      anchors.bottom: dateText.top
+      transformOrigin: Item.Top
+      scale: root.between(1 / 1.35, 1)
+      // The time and date fill the upper part and the password sits below the
+      // middle, so what is looked at and what is typed into each have a place.
+      y: root.height * root.between(0.25, 0.33) - (drawn + dateText.drawn) / 2
       opacity: root.partsShown
       text: clock.date.toLocaleTimeString(Qt.locale(I18n.formatLocale), root.settings.timeFormat || root.timeFormat)
       color: Commons.Color.lock.text
       font.family: Style.font.family
-      font.pixelSize: Math.round(Math.min(160, Math.max(40, Math.min(root.height * 0.138, root.width * 0.12))))
+      font.pixelSize: Math.round(used * 1.35)
       font.bold: true
+      renderType: Text.QtRendering
     }
 
     Text {
       id: dateText
       objectName: "lockDate"
       textFormat: Text.PlainText
+      readonly property real drawn: scale * height
       anchors.horizontalCenter: parent.horizontalCenter
-      y: Math.round(parent.height / 2 - root.fieldHeight / 2 - Math.max(24, root.height * 0.076) - height)
+      transformOrigin: Item.Top
+      scale: root.between(1 / 1.25, 1)
+      y: timeText.y + timeText.drawn
       opacity: root.partsShown
       text: clock.date.toLocaleDateString(Qt.locale(I18n.formatLocale), root.settings.dateFormat || LockModel.dateFormat(Qt.locale().dateFormat(Locale.LongFormat)))
       color: Commons.Color.lock.text
       font.family: Style.font.family
-      font.pixelSize: Math.round(Style.font.heading * 1.3)
+      font.pixelSize: Math.round(1.25 * Math.max(Style.font.heading * 1.3, Math.min(root.height * 0.024, root.width * 0.03)))
+      renderType: Text.QtRendering
+    }
+
+    // Loaded apart, so a fault in it leaves the password field alone.
+    Loader {
+      id: userLoader
+      objectName: "lockUser"
+      readonly property real used: Math.max(48, Math.min(120, root.height * 0.105, root.width * 0.2))
+      active: root.settings.picture && root.loadBackground
+      asynchronous: true
+      source: "LockUser.qml"
+      anchors.horizontalCenter: parent.horizontalCenter
+      y: root.between(root.height * 0.66 - root.fieldHeight / 2 - 22 - height, root.height * 0.74 - height / 2)
+      opacity: status === Loader.Ready ? root.partsShown * inputField.place : 0
+      Binding { target: userLoader.item; property: "full"; value: Math.round(userLoader.used * 1.3); when: userLoader.item !== null }
+      Binding { target: userLoader.item; property: "named"; value: root.working; when: userLoader.item !== null }
+      Binding { target: userLoader.item; property: "size"; value: userLoader.used * root.between(1, 1.3); when: userLoader.item !== null }
     }
 
     BorderSurface {
       id: inputField
-      width: root.fieldWidth
+      width: root.fieldWidth * (0.7 + 0.3 * root.working)
       height: root.fieldHeight
-      anchors.centerIn: parent
+      anchors.horizontalCenter: parent.horizontalCenter
+      y: Math.round(root.height * 0.66 - height / 2)
       color: Commons.Color.lock.background
       borderSpec: root.inputBorderSpec
       radius: Style.cornerRadius
@@ -319,7 +388,7 @@ Item {
 
       // Seen on the screen being used. It keeps the keyboard on the others, so
       // typing there works and brings it over.
-      opacity: root.partsShown * place
+      opacity: root.partsShown * place * root.working
       property real place: root.main ? 1 : 0
       Behavior on place { NumberAnimation { duration: Style.duration(200); easing.type: Easing.OutCubic } }
 
@@ -571,7 +640,7 @@ Item {
         enabled: root.main && root.inputEnabled
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onPositionChanged: root.used()
+        onPositionChanged: function(mouse) { root.pointed(hintPress, mouse) }
         onClicked: {
           root.used()
           root.leaveSpot()
@@ -588,11 +657,12 @@ Item {
       active: root.extrasWanted && inputField.place > 0
       asynchronous: true
       source: "LockExtras.qml"
-      opacity: status === Loader.Ready ? inputField.opacity : 0
+      opacity: status === Loader.Ready ? root.partsShown * inputField.place : 0
       Behavior on opacity { NumberAnimation { duration: Style.duration(200); easing.type: Easing.OutCubic } }
       Binding { target: extrasLoader.item; property: "settings"; value: root.settings; when: extrasLoader.item !== null }
       Binding { target: extrasLoader.item; property: "media"; value: root.media; when: extrasLoader.item !== null }
       Binding { target: extrasLoader.item; property: "keyboard"; value: root.keyboard; when: extrasLoader.item !== null }
+      Binding { target: extrasLoader.item; property: "rest"; value: root.rest; when: extrasLoader.item !== null }
       Binding { target: extrasLoader.item; property: "spot"; value: root.spot; when: extrasLoader.item !== null }
       Connections {
         target: extrasLoader.item
@@ -620,6 +690,19 @@ Item {
       font.pixelSize: Style.font.heading
       font.italic: true
       horizontalAlignment: Text.AlignHCenter
+    }
+
+    // Over everything while it is settled: the first touch only brings the
+    // rest back, and can't press what isn't seen.
+    MouseArea {
+      objectName: "lockSettled"
+      anchors.fill: parent
+      visible: root.resting
+      hoverEnabled: true
+      // Set once it is there: a pointer that lies still only then takes it.
+      onVisibleChanged: Qt.callLater(function() { cursorShape = visible ? Qt.BlankCursor : Qt.ArrowCursor })
+      onPressed: root.used()
+      onPositionChanged: function(mouse) { root.pointed(this, mouse) }
     }
   }
 }
