@@ -2,3 +2,4 @@
 # rubygems.org is slow (docs/regions.md).
 :sources:
 - https://mirrors.aliyun.com/rubygems/
+gem: --no-document

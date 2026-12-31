@@ -1,0 +1,3 @@
+# Read through GEMRC (default/environment.d/20-anarchy-ruby.conf), before the
+# user's own file: gems come without the documentation that is slow to build.
+gem: --no-document
