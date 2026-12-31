@@ -72,7 +72,9 @@ Item {
   // The arrow keys within the open list, past the notes.
   function moveRow(step) {
     var rows = rowsOf(openList)
-    for (var i = 0, at = row; i < rows.length; i++) {
+    // From the chosen one, which is lit when the list opens.
+    var from = row === -1 ? rows.findIndex(function(r) { return r.chosen === true }) : row
+    for (var i = 0, at = from; i < rows.length; i++) {
       at = at === -1 && step < 0 ? rows.length - 1 : (at + step + rows.length) % rows.length
       if (rows[at].note) continue
       row = at

@@ -137,7 +137,6 @@ ShellRoot {
         root.key(Qt.Key_Return)
         root.check(extras.openList === "layout", "Enter opens the layouts")
         root.key(Qt.Key_Down)
-        root.key(Qt.Key_Down)
         root.key(Qt.Key_Return)
         root.check(root.last() === "layout:1", "and chooses one, got " + root.last())
         root.check(extras.openList === "", "which closes them")
