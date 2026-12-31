@@ -122,22 +122,25 @@ def band_heights(pixels):
   return [sum(1 for _ in band) for _, band in groupby(pixels)]
 
 edge = gray_pixels("1x2160+0+0")
-assert band_heights(edge) == [432] * 5, "canvas stripes have equal heights"
-background = edge[1080]
+heights = band_heights(edge)
+assert len(heights) == 11 and max(heights) - min(heights) <= 1, f"canvas stripes have equal heights: {heights}"
+stripes = [shade for shade, _ in groupby(edge)]
+assert stripes == stripes[::-1], f"canvas stripes are mirrored: {stripes}"
 mark = gray_pixels("1840x326+1000+917")
 # The letters' edges blend into the stripe, so each row counts by its main shade.
-rows = [Counter(p for p in mark[offset:offset + 1840] if p != background) for offset in range(0, len(mark), 1840)]
+behind = edge[917:917 + 326]
+rows = [Counter(p for p in mark[row * 1840:(row + 1) * 1840] if p != stripe) for row, stripe in enumerate(behind)]
 shades = [row.most_common(1)[0][0] for row in rows]
 heights = band_heights(shades)
 assert len(heights) == 5 and max(heights) - min(heights) <= 1, f"wordmark bands have equal heights: {heights}"
 
-# The center stripe and wordmark in this fixture are neutral sRGB colors.
+# The stripes and wordmark in this fixture are neutral sRGB colors.
 def luminance(gray):
   channel = gray / 255
   return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
 
-for shade in set(shades):
-  low, high = sorted((luminance(shade), luminance(background)))
+for shade, stripe in set(zip(shades, behind)):
+  low, high = sorted((luminance(shade), luminance(stripe)))
   assert (high + 0.05) / (low + 0.05) >= 3, "each wordmark band contrasts with the stripe behind it"
 PY
   pass "generated backgrounds have equal bands and a contrasting wordmark"
