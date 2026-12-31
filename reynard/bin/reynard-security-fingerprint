@@ -19,6 +19,8 @@ if [[ -z ${1:-} ]]; then
   fi
 fi
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+source "$REYNARD_PATH/default/helpers/signin.sh"
 
 # A property of fprintd's default reader, such as its name or scan-type ("press"
 # for a sensor that takes separate touches, "swipe" for one that reads a moving
@@ -193,20 +195,6 @@ setup_fingerprint() {
   fi
 }
 
-remove_pam_config() {
-  # Remove from sudo (both the fingerprint module and its clamshell gate)
-  if grep -Eq 'pam_fprintd\.so|reynard-hw-laptop-closed' /etc/pam.d/sudo; then
-    echo "Removing fingerprint authentication from sudo..."
-    sudo sed -i -e '/pam_fprintd\.so/d' -e '/reynard-hw-laptop-closed/d' /etc/pam.d/sudo
-  fi
-
-  # Remove from polkit (both the fingerprint module and its clamshell gate)
-  if [[ -f /etc/pam.d/polkit-1 ]] && grep -Eq 'pam_fprintd\.so|reynard-hw-laptop-closed' /etc/pam.d/polkit-1; then
-    echo "Removing fingerprint authentication from polkit..."
-    sudo sed -i -e '/pam_fprintd\.so/d' -e '/reynard-hw-laptop-closed/d' /etc/pam.d/polkit-1
-  fi
-}
-
 remove_lock_fingerprint_pam() {
   if [[ -f /etc/pam.d/reynard-lock-fingerprint ]]; then
     echo "Removing lock screen fingerprint authentication..."
@@ -255,7 +243,8 @@ remove_fingerprint() {
     fi
   fi
 
-  remove_pam_config
+  # The fingerprint and the lid's gate before it.
+  signin_remove 'pam_fprintd\.so|reynard-hw-laptop-closed'
   remove_lock_fingerprint_pam
 
   sudo rm -rf -- "/var/lib/fprint/$fingerprint_user"
@@ -264,7 +253,7 @@ remove_fingerprint() {
 }
 
 case "${1:-}" in
---active) grep -q pam_fprintd.so /etc/pam.d/sudo ;;
+--active) signin_has pam_fprintd.so ;;
 --disable) remove_fingerprint ;;
 "" | --terminal) setup_fingerprint ;;
 *)

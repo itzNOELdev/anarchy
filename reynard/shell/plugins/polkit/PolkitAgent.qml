@@ -364,7 +364,7 @@ Item {
     NumberAnimation { target: root; property: "shakeOffset"; to: 0; duration: Style.duration(55); easing.type: Easing.OutQuad }
   }
   FileView {
-    path: "/etc/pam.d/polkit-1"
+    path: "/etc/pam.d/reynard-polkit"
     watchChanges: true
     printErrors: false
     onLoaded: root.loadPamConfig(text())

@@ -114,13 +114,13 @@ ShellRoot {
   }
 
   // Face Unlock, once somebody let their face log them in: that puts its line
-  // in greetd's login file. An empty password has it look, and the line's own
-  // words say how that went.
+  // in the login screen's file. An empty password has it look, and the line's
+  // own words say how that went.
   property bool face: false
   property string faceMode: "waiting"
 
   FileView {
-    path: "/etc/pam.d/greetd"
+    path: "/etc/pam.d/reynard-login"
     printErrors: false
     onLoaded: root.face = /^[^#\n]*pam_mask\.so/m.test(text())
   }

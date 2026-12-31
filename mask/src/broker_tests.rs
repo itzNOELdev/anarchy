@@ -7,7 +7,7 @@ use std::sync::Arc;
 const OWNER: Peer = Peer { uid: 1000, pid: 1 };
 const ROOT: Peer = Peer { uid: 0, pid: 1 };
 const PASSWORD: &str = "carrots";
-const LOGIN: &str = "auth include system-auth\naccount include system-auth\n";
+const LOGIN: &str = "auth include ours\nauth include system-auth\naccount include ours\naccount include system-auth\n";
 
 /// What the made-up scanner sends for each look, given the frame's number.
 type Film = Arc<dyn Fn(u64) -> Option<Scanned> + Send + Sync>;
@@ -51,10 +51,13 @@ impl Made {
         for d in [&place.store, &place.pam.etc, &place.pam.vendor] {
             fs::create_dir(d).unwrap();
         }
-        for name in ["sudo", "greetd"] {
-            fs::write(place.pam.etc.join(name), LOGIN).unwrap();
+        for (at, name, ours) in [
+            (&place.pam.etc, "sudo", "reynard-sudo"),
+            (&place.pam.etc, "greetd", "reynard-login"),
+            (&place.pam.vendor, "polkit-1", "reynard-polkit"),
+        ] {
+            fs::write(at.join(name), LOGIN.replace("ours", ours)).unwrap();
         }
-        fs::write(place.pam.vendor.join("polkit-1"), LOGIN).unwrap();
         Self {
             _dir: dir,
             place,
@@ -287,7 +290,7 @@ fn a_webcam_needs_poker_face_for_more_than_the_lock_screen() {
     assert_eq!(made.ask(OWNER, r#"{"do":"poker","on":true,"password":"carrots"}"#), Tell::Done);
     let is = made.is();
     assert!(is.poker && !is.sudo && !is.prompt && !is.login, "it turns nothing on by itself");
-    for (name, file) in [("prompt", "polkit-1"), ("sudo", "sudo"), ("login", "greetd")] {
+    for (name, file) in [("prompt", "reynard-polkit"), ("sudo", "reynard-sudo"), ("login", "reynard-login")] {
         assert_eq!(made.switch(name), Tell::Done);
         assert!(made.asks_for_a_face(file));
         assert_eq!(made.ask(ROOT, &format!(r#"{{"do":"look","for":"{name}","user":"ferret"}}"#)), Tell::Found);
@@ -296,7 +299,7 @@ fn a_webcam_needs_poker_face_for_more_than_the_lock_screen() {
     assert_eq!(made.ask(OWNER, r#"{"do":"poker","on":false}"#), Tell::Done);
     let is = made.is();
     assert!(!is.poker && !is.sudo && !is.prompt && !is.login && is.lock);
-    for (name, file) in [("prompt", "polkit-1"), ("sudo", "sudo"), ("login", "greetd")] {
+    for (name, file) in [("prompt", "reynard-polkit"), ("sudo", "reynard-sudo"), ("login", "reynard-login")] {
         assert!(!made.asks_for_a_face(file));
         assert_eq!(made.ask(ROOT, &format!(r#"{{"do":"look","for":"{name}","user":"ferret"}}"#)), NOT(Not::Off));
     }
@@ -328,7 +331,7 @@ fn login_lines_that_shut_the_password_out_are_not_kept() {
     assert_eq!(made.ask(OWNER, r#"{"do":"poker","on":true,"password":"carrots"}"#), Tell::Done);
     made.opens.set(false);
     assert_eq!(made.switch("sudo"), NOT(Not::Broken));
-    assert!(!made.is().sudo && !made.asks_for_a_face("sudo"));
+    assert!(!made.is().sudo && !made.asks_for_a_face("reynard-sudo"));
 }
 
 #[test]
@@ -341,7 +344,7 @@ fn another_camera_opens_nothing_and_takes_the_permissions() {
     assert_eq!(made.unlock(), NOT(Not::CameraMissing));
     let made = made.set_up();
     let is = made.is();
-    assert!(!is.poker && !is.sudo && is.lock && !made.asks_for_a_face("sudo"));
+    assert!(!is.poker && !is.sudo && is.lock && !made.asks_for_a_face("reynard-sudo"));
 }
 
 #[test]
@@ -471,5 +474,5 @@ fn a_stranger_who_tries_everything_never_gets_in() {
     }
     let is = made.is();
     assert!(!is.sudo && !is.prompt && !is.login && !is.poker);
-    assert!(!made.asks_for_a_face("sudo"));
+    assert!(!made.asks_for_a_face("reynard-sudo"));
 }

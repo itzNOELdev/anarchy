@@ -1,0 +1,5 @@
+#%PAM-1.0
+# What may stand in for the password in sudo: nothing, until a
+# fingerprint, a face or a security key is set up. That writes a file of this
+# name in /etc/pam.d, which is read instead. This one must stay: without either,
+# the login files that include it refuse everyone.

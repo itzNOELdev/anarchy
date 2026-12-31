@@ -17,6 +17,7 @@ bare_mktemp="$test_tmp/bare-mktemp.log"
 credential="tester:credential-handle,public-key,es256,+presence"
 authdir="$test_tmp/etc-fido2"
 authfile="$authdir/fido2"
+pam="$test_tmp/pam.d"
 setup_copy="$test_tmp/setup.sh"
 default_token_info='options: rk, up, noplat, clientPin, pinUvAuthToken'
 token_info=$default_token_info
@@ -46,7 +47,12 @@ occurrences=$(grep -Fxc 'authfile=/etc/fido2/fido2' "$setup") || occurrences=0
 pass "setup names its FIDO2 paths once each, and the test drives a retargeted copy"
 
 sed -e "s|^authdir=/etc/fido2$|authdir=$authdir|" \
-  -e "s|^authfile=/etc/fido2/fido2$|authfile=$authfile|" "$setup" >"$setup_copy"
+  -e "s|^authfile=/etc/fido2/fido2$|authfile=$authfile|" \
+  -e "s|\$REYNARD_PATH/default/helpers/signin.sh|$test_tmp/signin.sh|" "$setup" >"$setup_copy"
+sed -e "s|=/etc/pam.d$|=$pam|" -e "s|/usr/lib/pam.d|$pam|" "$ROOT/default/helpers/signin.sh" >"$test_tmp/signin.sh"
+mkdir -p "$pam"
+echo "auth include reynard-sudo" >"$pam/sudo"
+echo "auth include reynard-polkit" >"$pam/polkit-1"
 
 # The setup must not create a caller-owned named file for pamu2fcfg. A bare
 # mktemp is therefore a test failure; only the sudo stub below may invoke the
@@ -103,6 +109,13 @@ recorded_stage() {
   /usr/bin/grep -Fxq -- "$candidate" "$TEST_STAGES"
 }
 
+# Its lines in the sign-in files, staged beside them.
+for file in "$TEST_TMP"/pam.d/reynard-{sudo,polkit}; do
+  case "$*" in
+  "tee $file.new" | "chmod 644 $file.new" | "mv -Tf $file.new $file") exec /usr/bin/"$@" ;;
+  esac
+done
+
 case "${1:-}" in
   install)
     if (( $# != 9 )) || [[ $2 != "-d" || $3 != "-m" || $4 != "755" || $5 != "-o" || $6 != "root" || $7 != "-g" || $8 != "root" || $9 != "$TEST_AUTHDIR" ]]; then
@@ -149,8 +162,6 @@ case "${1:-}" in
   tee)
     if (( $# == 2 )) && recorded_stage "$2"; then
       exec /usr/bin/tee "$2"
-    elif (( $# == 2 )) && [[ $2 == "/etc/pam.d/polkit-1" ]]; then
-      /usr/bin/cat >/dev/null
     else
       reject "$@"
     fi
@@ -184,19 +195,6 @@ case "${1:-}" in
       reject "$@"
     fi
     exec /usr/bin/rm -f -- "$4"
-    ;;
-  sed)
-    if (( $# != 4 )) || [[ $2 != "-i" ]]; then
-      reject "$@"
-    fi
-
-    if [[ $3 == "1i auth    sufficient pam_u2f.so cue authfile=/etc/fido2/fido2" && $4 == "/etc/pam.d/sudo" ]]; then
-      exit 0
-    elif [[ $3 == "1i auth      sufficient pam_u2f.so cue authfile=/etc/fido2/fido2" && $4 == "/etc/pam.d/polkit-1" ]]; then
-      exit 0
-    else
-      reject "$@"
-    fi
     ;;
   -k)
     if (( $# != 3 )) || [[ $2 != "echo" || $3 != "FIDO2 authentication test successful" ]]; then
@@ -422,6 +420,12 @@ grep -Fxq $'sudo\t-k\techo\tFIDO2 authentication test successful' "$calls" ||
 [[ $(stat -c %a "$authfile") == "644" ]] ||
   fail "the published authfile is mode 644" "got: $(stat -c %a "$authfile")"
 pass "FIDO2 setup pipes the credential into a unique root-created stage and publishes it atomically"
+
+for file in reynard-sudo reynard-polkit; do
+  [[ $(<"$pam/$file") == "auth      sufficient pam_u2f.so cue authfile=/etc/fido2/fido2" ]] ||
+    fail "FIDO2 setup lets the key stand in for the password" "$file: $(cat "$pam/$file" 2>&1)"
+done
+pass "FIDO2 setup lets the key stand in for the password in sudo and prompts"
 
 # A chmod failure happens after a complete credential has been written but
 # before publication. It must abort the setup and leave the EXIT trap armed.

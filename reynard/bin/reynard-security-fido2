@@ -10,6 +10,9 @@ set -o pipefail
 authdir=/etc/fido2
 authfile=/etc/fido2/fido2
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+source "$REYNARD_PATH/default/helpers/signin.sh"
+
 check_fido2_hardware() {
   tokens=$(fido2-token -L 2>/dev/null)
   if [[ -z $tokens ]]; then
@@ -40,27 +43,8 @@ fido2_registration_flags() {
 }
 
 setup_pam_config() {
-  # Configure sudo
-  if ! grep -q pam_u2f.so /etc/pam.d/sudo; then
-    echo "Configuring sudo for FIDO2 authentication..."
-    sudo sed -i '1i auth    sufficient pam_u2f.so cue authfile=/etc/fido2/fido2' /etc/pam.d/sudo
-  fi
-
-  # Configure polkit
-  if [[ -f /etc/pam.d/polkit-1 ]] && ! grep -q 'pam_u2f.so' /etc/pam.d/polkit-1; then
-    echo "Configuring polkit for FIDO2 authentication..."
-    sudo sed -i '1i auth      sufficient pam_u2f.so cue authfile=/etc/fido2/fido2' /etc/pam.d/polkit-1
-  elif [[ ! -f /etc/pam.d/polkit-1 ]]; then
-    echo "Creating polkit configuration with FIDO2 authentication..."
-    sudo tee /etc/pam.d/polkit-1 >/dev/null <<'EOF'
-auth      sufficient pam_u2f.so cue authfile=/etc/fido2/fido2
-auth      include system-auth
-
-account   include system-auth
-password  include system-auth
-session   include system-auth
-EOF
-  fi
+  echo "Letting the key stand in for the password in sudo and prompts..."
+  signin_add 'pam_u2f\.so' "auth      sufficient pam_u2f.so cue authfile=/etc/fido2/fido2"
 }
 
 setup_fido2() {
@@ -194,24 +178,10 @@ setup_fido2() {
   fi
 }
 
-remove_pam_config() {
-  # Remove from sudo
-  if grep -q pam_u2f.so /etc/pam.d/sudo; then
-    echo "Removing FIDO2 authentication from sudo..."
-    sudo sed -i '/pam_u2f\.so/d' /etc/pam.d/sudo
-  fi
-
-  # Remove from polkit
-  if [[ -f /etc/pam.d/polkit-1 ]] && grep -Fq 'pam_u2f.so' /etc/pam.d/polkit-1; then
-    echo "Removing FIDO2 authentication from polkit..."
-    sudo sed -i '/pam_u2f\.so/d' /etc/pam.d/polkit-1
-  fi
-}
-
 remove_fido2() {
   echo -e "\e[32mRemoving FIDO2 device from authentication.\n\e[0m"
 
-  remove_pam_config
+  signin_remove 'pam_u2f\.so'
 
   # -d follows symlinks, so a dangling link at /etc/fido2 would survive this and
   # a later setup would install the authfile through it. rm -rf on a symlink
@@ -225,7 +195,7 @@ remove_fido2() {
 }
 
 case "${1:-}" in
---active) grep -q pam_u2f.so /etc/pam.d/sudo ;;
+--active) signin_has pam_u2f.so ;;
 --disable) remove_fido2 ;;
 "") setup_fido2 ;;
 *)

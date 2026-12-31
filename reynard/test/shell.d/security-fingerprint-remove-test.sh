@@ -14,7 +14,9 @@ output="$test_tmp/output"
 
 (( $(grep -Fxc '  sudo rm -rf -- "/var/lib/fprint/$fingerprint_user"' "$remove") == 1 )) ||
   fail "fingerprint removal has one fixed deletion path"
+sed "s|=/etc/pam.d$|=$test_tmp/etc/pam.d|" "$ROOT/default/helpers/signin.sh" >"$test_tmp/signin.sh"
 sed -e "s|/etc/pam.d/|$test_tmp/etc/pam.d/|g" \
+  -e "s|\$REYNARD_PATH/default/helpers/signin.sh|$test_tmp/signin.sh|" \
   -e "s|/var/lib/fprint/|$test_tmp/fprint/|g" \
   -e "s|/usr/bin/id|$test_tmp/trusted-id|g" "$remove" >"$copy"
 
@@ -77,6 +79,7 @@ run_remove() {
   local sudo_env=()
   [[ -v SUDO_UID ]] && sudo_env=("SUDO_UID=$SUDO_UID")
   local fixture_env=(
+    "REYNARD_PATH=$ROOT"
     "TEST_LOG=$log" "TEST_FPRINT=$test_tmp/fprint" "TEST_EXPECTED_USER=$expected"
     "TEST_DIRECT_USER=$direct_user" "TEST_SUDO_USER=$sudo_user" "TEST_SUDO_UID=${SUDO_UID:-}"
     "TEST_ID_FAIL=${id_fail:-0}" "TEST_DELETE_FAIL=${delete_fail:-0}"
@@ -132,14 +135,14 @@ sudo_cached=1
 run_remove || fail "removal with sudo to authenticate succeeds" "$(cat "$output")"
 [[ $(grep -m2 '^sudo ' "$log") == $'sudo -v\nsudo fprintd-delete alice' ]] || fail "sudo authenticates before the delete" "$(cat "$log")"
 mkdir -p "$test_tmp/fprint/alice"
-printf 'auth sufficient pam_fprintd.so\n' >"$test_tmp/etc/pam.d/sudo"
+printf 'auth sufficient pam_fprintd.so\n' >"$test_tmp/etc/pam.d/reynard-sudo"
 sudo_v_fail=1
 if run_remove; then
   fail "removal stops when sudo won't authenticate"
 fi
-! grep -Eq '^sudo [^-]' "$log" && grep -Fq pam_fprintd.so "$test_tmp/etc/pam.d/sudo" && [[ -d $test_tmp/fprint/alice ]] &&
+! grep -Eq '^sudo [^-]' "$log" && grep -Fq pam_fprintd.so "$test_tmp/etc/pam.d/reynard-sudo" && [[ -d $test_tmp/fprint/alice ]] &&
   grep -q 'needs administrator rights' "$output" || fail "a refused sudo changes nothing, and removal says why" "$(cat "$log"; cat "$output")"
-: >"$test_tmp/etc/pam.d/sudo"
+: >"$test_tmp/etc/pam.d/reynard-sudo"
 unset sudo_cached sudo_v_fail
 pass "sudo authenticates in view before the delete, and a refusal changes nothing"
 
@@ -168,20 +171,20 @@ unset delete_fail
 pass "deletion failure stops removal and suppresses success"
 
 for direct_user in '' . .. 'other/name'; do
-  printf 'auth required pam_fprintd.so\n' >"$test_tmp/etc/pam.d/sudo"
+  printf 'auth required pam_fprintd.so\n' >"$test_tmp/etc/pam.d/reynard-sudo"
   run_remove && fail "unsafe identity must fail: $direct_user"
   ! grep -Eq '^sudo ' "$log" || fail "unsafe identity changed host state: $direct_user"
 done
-: >"$test_tmp/etc/pam.d/sudo"
+: >"$test_tmp/etc/pam.d/reynard-sudo"
 pass "unsafe direct identities fail before any mutation"
 
-printf 'auth required pam_fprintd.so\n' >"$test_tmp/etc/pam.d/sudo"
+printf 'auth required pam_fprintd.so\n' >"$test_tmp/etc/pam.d/reynard-sudo"
 id_fail=1
 run_remove && fail "failed id lookup must abort"
 ! grep -Eq '^sudo ' "$log" || fail "failed id lookup changed state"
-grep -Fq 'pam_fprintd.so' "$test_tmp/etc/pam.d/sudo" || fail "failed id lookup changed PAM"
+grep -Fq 'pam_fprintd.so' "$test_tmp/etc/pam.d/reynard-sudo" || fail "failed id lookup changed PAM"
 unset id_fail
-: >"$test_tmp/etc/pam.d/sudo"
+: >"$test_tmp/etc/pam.d/reynard-sudo"
 pass "failed id lookup aborts before mutations"
 
 if unshare -Ur true >/dev/null 2>&1; then

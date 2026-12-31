@@ -1,4 +1,7 @@
 #%PAM-1.0
+# A face, once somebody lets theirs log them in (Settings > Security > Face).
+auth       include     reynard-login
+account    include     reynard-login
 # Set the display session type before Fedora's greetd stack runs pam_systemd.
 auth       include     /usr/lib/pam.d/greetd
 account    include     /usr/lib/pam.d/greetd

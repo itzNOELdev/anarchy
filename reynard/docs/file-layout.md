@@ -62,6 +62,8 @@ reynard/applications/*.desktop & icons         ─► /usr/share/applications/ &
 images/system_files/shared/usr/lib/dracut/
   modules.d/90reynard-splash/                  ─► dracut initramfs module (`rouse` unlock + hand-off)
 images/system_files/shared/...                 ─► /etc/{greetd,pam.d,profile.d/zz-reynard.sh,chromium/policies}
+  usr/lib/pam.d/reynard-{sudo,polkit,login}    ─► what may stand in for the password: empty, and read until a fingerprint, face or
+                                                   key is set up, which writes a file of the same name in /etc/pam.d
                                                   & /usr/{libexec/reynard,share/xdg-desktop-portal,lib/systemd/user,lib/bootc/kargs.d}
 images/system_files/nvidia/... (`*-nvidia`)    ─► /usr/share/reynard/default/hypr/nvidia.lua & /usr/libexec/reynard/hw-nvidia-display
 images/system_files/{dx,gx}/...                ─► / (that edition)

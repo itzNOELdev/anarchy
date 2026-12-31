@@ -83,6 +83,16 @@ ssh_pam_env="session    optional     pam_env.so conffile=/etc/security/reynard-s
 if ! grep -Fxq "$ssh_pam_env" /etc/pam.d/sshd; then
   printf '\n%s\n' "$ssh_pam_env" >>/etc/pam.d/sshd
 fi
+# sudo and the desktop's prompts read what may stand in for the password from a
+# file of our own (/usr/lib/pam.d/reynard-*), so setting that up never changes
+# Fedora's, and their updates keep coming.
+for login in /etc/pam.d/sudo:reynard-sudo /usr/lib/pam.d/polkit-1:reynard-polkit; do
+  file=${login%:*} ours=${login#*:}
+  for kind in auth account; do
+    grep -Eq "^${kind}[[:space:]]" "$file"
+    sed -i "0,/^${kind}[[:space:]]/s//$kind       include      $ours\n&/" "$file"
+  done
+done
 install -d /etc/pam.d /etc/security /etc/sudoers.d /etc/mise/conf.d /etc/xdg/kitty /etc/xkb
 install -m644 "$SRC/etc/security/faillock.conf" /etc/security/faillock.conf
 install -m440 "$SRC"/etc/sudoers.d/* /etc/sudoers.d/

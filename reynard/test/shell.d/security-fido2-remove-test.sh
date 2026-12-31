@@ -30,7 +30,9 @@ occurrences=$(grep -Fxc 'authdir=/etc/fido2' "$remove") || occurrences=0
   fail "the removal names its FIDO2 directory exactly once" "found $occurrences occurrences"
 pass "removal names its FIDO2 directory once, and the test drives a retargeted copy"
 
-sed "s|^authdir=/etc/fido2$|authdir=$authdir|" "$remove" >"$remove_copy"
+sed -e "s|^authdir=/etc/fido2$|authdir=$authdir|" \
+  -e "s|\$REYNARD_PATH/default/helpers/signin.sh|$test_tmp/signin.sh|" "$remove" >"$remove_copy"
+sed "s|=/etc/pam.d$|=$test_tmp/pam.d|" "$ROOT/default/helpers/signin.sh" >"$test_tmp/signin.sh"
 
 cat >"$stub_bin/sudo" <<'SH'
 #!/bin/bash
@@ -59,11 +61,6 @@ case "${1:-}" in
     fi
 
     exec /usr/bin/rm -rf "$TEST_AUTHDIR"
-    ;;
-  sed)
-    if (( $# != 4 )) || [[ $2 != "-i" ]]; then
-      reject "$@"
-    fi
     ;;
   *)
     reject "$@"

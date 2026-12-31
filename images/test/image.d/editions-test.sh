@@ -101,6 +101,17 @@ for group in dialout lp video; do
 done
 EOF
 
+# PAM refuses everyone when a file that a login file includes is missing.
+check "sudo, prompts and the login read what may stand in for the password" <<'EOF'
+for login in /etc/pam.d/sudo:sudo /usr/lib/pam.d/polkit-1:polkit /etc/pam.d/greetd:login; do
+  for kind in auth account; do
+    grep -Eqs "^$kind[[:space:]]+include[[:space:]]+reynard-${login#*:}$" ${login%:*} || echo "${login%:*} doesn't, for $kind"
+  done
+  [[ -f /usr/lib/pam.d/reynard-${login#*:} ]] || echo "/usr/lib/pam.d/reynard-${login#*:} is missing"
+  [[ ! -e /etc/pam.d/reynard-${login#*:} ]] || echo "/etc/pam.d/reynard-${login#*:} is there already"
+done
+EOF
+
 check "the helpers its services call are there" <<'EOF'
 cat /usr/lib/systemd/{system,user}/*.service | grep -hoP '^Exec\w+=[-@:+!|]*\K/usr/(libexec|share/reynard)/\S+' |
   sort -u | while read -r helper; do [[ -x $helper ]] || echo "$helper"; done

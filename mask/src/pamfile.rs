@@ -1,6 +1,7 @@
-//! The lines that ask for a face in `/etc/pam.d`. Only these are ever added or
-//! taken out; the password's own are not touched, and nothing is put in place
-//! before the password was seen to open with it.
+//! The lines that ask for a face, in the files the login files include
+//! (`reynard-sudo` in `/etc/pam.d` and so on). Only these are ever added or
+//! taken out; the login files themselves are not touched, and nothing is put in
+//! place before the password was seen to open with it.
 
 use crate::wire::Use;
 use anyhow::{Context, Result, bail};
@@ -22,44 +23,49 @@ pub struct Dirs {
     pub vendor: PathBuf,
 }
 
-fn file(r#for: Use) -> &'static str {
+/// The login file, and the one of ours that it includes.
+fn files(r#for: Use) -> (&'static str, &'static str) {
     match r#for {
-        Use::Prompt => "polkit-1",
-        Use::Login => "greetd",
-        _ => "sudo",
+        Use::Prompt => ("polkit-1", "reynard-polkit"),
+        Use::Login => ("greetd", "reynard-login"),
+        _ => ("sudo", "reynard-sudo"),
     }
 }
 
-fn with(lines: &str) -> Result<String> {
+fn kind(line: &str) -> &str {
+    line.trim_start_matches('-').split_whitespace().next().unwrap_or("")
+}
+
+fn with(lines: &str) -> String {
     let clean = without(lines);
-    let mut out = Vec::new();
-    let (mut auth, mut account) = (false, false);
+    let mut out: Vec<&str> = clean.lines().collect();
     // A finger or a security key keeps its place: after ours, its line would
     // still wait for a touch when the password was already typed.
-    let touch = |line: &str| line.contains("pam_fprintd.so") || line.contains("pam_u2f.so");
-    let after = clean
-        .lines()
-        .enumerate()
-        .filter(|(_, l)| !l.starts_with('#') && touch(l))
-        .map(|(at, _)| at + 1)
-        .last()
-        .unwrap_or(0);
-    for (at, line) in clean.lines().enumerate() {
-        let kind = line.trim_start_matches('-').split_whitespace().next().unwrap_or("");
-        if kind == "auth" && !auth && at >= after {
-            out.push(AUTH);
-            auth = true;
+    let touch = |l: &&str| !l.starts_with('#') && (l.contains("pam_fprintd.so") || l.contains("pam_u2f.so"));
+    let after = out.iter().rposition(touch).map(|at| at + 1);
+    let first = |out: &[&str], what: &str| out.iter().position(|l| kind(l) == what).unwrap_or(out.len());
+    out.insert(after.unwrap_or_else(|| first(&out, "auth")), AUTH);
+    out.insert(first(&out, "account"), ACCOUNT);
+    out.join("\n") + "\n"
+}
+
+/// The login file as PAM reads it with these lines in ours, or nothing when it
+/// doesn't include ours.
+fn whole(login: &str, ours: &str, lines: &str) -> Option<String> {
+    let mut read = [false; 2];
+    let mut out = String::new();
+    for line in login.lines() {
+        let words: Vec<&str> = line.split_whitespace().collect();
+        if let [what @ ("auth" | "account"), "include", from] = words[..]
+            && from == ours
+        {
+            read[usize::from(what == "account")] = true;
+            lines.lines().filter(|l| kind(l) == what).for_each(|l| out += &format!("{l}\n"));
+        } else {
+            out += &format!("{line}\n");
         }
-        if kind == "account" && !account {
-            out.push(ACCOUNT);
-            account = true;
-        }
-        out.push(line);
     }
-    if !auth || !account {
-        bail!("a login file without its password's lines");
-    }
-    Ok(out.join("\n") + "\n")
+    (read == [true; 2]).then_some(out)
 }
 
 fn without(lines: &str) -> String {
@@ -72,37 +78,45 @@ fn without(lines: &str) -> String {
 impl Dirs {
     /// `opens` tries the password on the new lines.
     pub fn add(&self, r#for: Use, opens: &dyn Fn(&str) -> bool) -> Result<()> {
-        let name = file(r#for);
-        let now = match fs::read_to_string(self.etc.join(name)) {
-            Err(e) if e.kind() == ErrorKind::NotFound => fs::read_to_string(self.vendor.join(name)),
-            now => now,
-        }
-        .with_context(|| format!("no login file {name}"))?;
-        let new = with(&now)?;
+        let (login, ours) = files(r#for);
+        let now = self.ours(ours)?;
+        let new = with(&now);
         if new == now {
             return Ok(());
         }
-        if !opens(&new) {
-            bail!("the password doesn't open with the new {name}, so it stays as it was");
+        let file = match fs::read_to_string(self.etc.join(login)) {
+            Err(e) if e.kind() == ErrorKind::NotFound => fs::read_to_string(self.vendor.join(login)),
+            file => file,
         }
-        self.put(name, &new)
+        .with_context(|| format!("no login file {login}"))?;
+        let Some(all) = whole(&file, ours, &new) else {
+            bail!("the login file {login} was changed and doesn't include {ours}");
+        };
+        if !opens(&all) {
+            bail!("the password doesn't open with the new {ours}, so it stays as it was");
+        }
+        self.put(ours, &new)
     }
 
     pub fn remove(&self, r#for: Use) -> Result<()> {
-        let name = file(r#for);
-        let now = match fs::read_to_string(self.etc.join(name)) {
-            Err(e) if e.kind() == ErrorKind::NotFound => return Ok(()),
-            now => now?,
-        };
+        let (_, ours) = files(r#for);
+        let now = self.ours(ours)?;
         let old = without(&now);
         if old == now {
             return Ok(());
         }
-        // One that was only there for our line goes with it.
-        if fs::read_to_string(self.vendor.join(name)).is_ok_and(|vendor| without(&vendor) == old) {
-            return Ok(fs::remove_file(self.etc.join(name))?);
+        // With nothing left in it, the system's own empty one is read again.
+        if old.lines().all(|l| l.trim().is_empty() || l.starts_with('#')) {
+            return Ok(fs::remove_file(self.etc.join(ours))?);
         }
-        self.put(name, &old)
+        self.put(ours, &old)
+    }
+
+    fn ours(&self, name: &str) -> Result<String> {
+        match fs::read_to_string(self.etc.join(name)) {
+            Err(e) if e.kind() == ErrorKind::NotFound => Ok(String::new()),
+            now => Ok(now?),
+        }
     }
 
     fn put(&self, name: &str, lines: &str) -> Result<()> {
@@ -123,69 +137,69 @@ impl Dirs {
 mod tests {
     use super::*;
 
-    const SUDO: &str = "#%PAM-1.0\nauth       include      system-auth\naccount    include      system-auth\nsession    include      system-auth\n";
+    const LOGIN: &str = "#%PAM-1.0\nauth       include      ours\nauth       include      system-auth\naccount    include      ours\naccount    include      system-auth\nsession    include      system-auth\n";
+    const FINGER: &str = "auth [success=1 default=ignore] pam_exec.so quiet lid\nauth sufficient pam_fprintd.so\n";
 
     fn dirs() -> (tempfile::TempDir, Dirs) {
         let dir = tempfile::tempdir().unwrap();
         let dirs = Dirs { etc: dir.path().join("etc"), vendor: dir.path().join("usr") };
         fs::create_dir(&dirs.etc).unwrap();
         fs::create_dir(&dirs.vendor).unwrap();
-        fs::write(dirs.etc.join("sudo"), SUDO).unwrap();
-        fs::write(dirs.vendor.join("polkit-1"), SUDO).unwrap();
+        fs::write(dirs.etc.join("sudo"), LOGIN.replace("ours", "reynard-sudo")).unwrap();
+        fs::write(dirs.vendor.join("polkit-1"), LOGIN.replace("ours", "reynard-polkit")).unwrap();
         (dir, dirs)
     }
 
     #[test]
     fn the_face_goes_before_the_password_and_comes_out_without_a_trace() {
         let (_dir, dirs) = dirs();
-        let read = |name: &str| fs::read_to_string(dirs.etc.join(name));
-        fs::set_permissions(dirs.etc.join("sudo"), fs::Permissions::from_mode(0o666)).unwrap();
+        for (r#for, name) in [(Use::Sudo, "reynard-sudo"), (Use::Prompt, "reynard-polkit")] {
+            let tried = std::cell::RefCell::new(String::new());
+            dirs.add(r#for, &|lines| {
+                *tried.borrow_mut() = lines.into();
+                true
+            })
+            .unwrap();
+            let now = fs::read_to_string(dirs.etc.join(name)).unwrap();
+            assert_eq!(now, format!("{AUTH}\n{ACCOUNT}\n"));
+            assert_eq!(fs::metadata(dirs.etc.join(name)).unwrap().mode() & 0o777, 0o644, "whatever the umask");
+            // Tried as PAM will read it.
+            let whole = tried.into_inner();
+            let lines: Vec<&str> = whole.lines().collect();
+            assert_eq!(
+                lines[1..5],
+                [AUTH, "auth       include      system-auth", ACCOUNT, "account    include      system-auth"]
+            );
+            // Twice is once.
+            dirs.add(r#for, &|_| panic!("nothing new to try")).unwrap();
+            dirs.remove(r#for).unwrap();
+            dirs.remove(r#for).unwrap();
+        }
+        assert_eq!(fs::read_dir(&dirs.etc).unwrap().count(), 1);
+        assert_eq!(fs::read_to_string(dirs.etc.join("sudo")).unwrap(), LOGIN.replace("ours", "reynard-sudo"));
+    }
+
+    #[test]
+    fn a_finger_stays_in_front_whichever_came_first() {
+        let (_dir, dirs) = dirs();
+        let at = dirs.etc.join("reynard-sudo");
+        fs::write(&at, FINGER).unwrap();
         dirs.add(Use::Sudo, &|_| true).unwrap();
-        assert_eq!(fs::metadata(dirs.etc.join("sudo")).unwrap().mode() & 0o777, 0o666, "whatever the umask");
-        let lines = read("sudo").unwrap();
-        assert_eq!(lines.lines().nth(1).unwrap(), AUTH);
-        assert!(lines.contains("auth       include      system-auth"));
-        // Behind a finger, whichever of them came first.
-        let finger = format!("auth sufficient pam_fprintd.so\n{lines}");
-        assert_eq!(with(&finger).unwrap(), finger);
-        let gate = "auth [success=1 default=ignore] pam_exec.so quiet lid\nauth sufficient pam_fprintd.so\n";
-        assert_eq!(with(&format!("{gate}{SUDO}")).unwrap().lines().nth(3).unwrap(), AUTH);
-        // Twice is once.
-        dirs.add(Use::Sudo, &|_| panic!("nothing new to try")).unwrap();
-        assert_eq!(read("sudo").unwrap(), lines);
+        let both = format!("{FINGER}{AUTH}\n{ACCOUNT}\n");
+        assert_eq!(fs::read_to_string(&at).unwrap(), both);
+        assert_eq!(with(&both), both);
         dirs.remove(Use::Sudo).unwrap();
-        assert_eq!(read("sudo").unwrap(), SUDO);
+        assert_eq!(fs::read_to_string(&at).unwrap(), FINGER);
     }
 
     #[test]
     fn what_doesnt_open_is_not_put_in_place() {
         let (_dir, dirs) = dirs();
         assert!(dirs.add(Use::Sudo, &|_| false).is_err());
-        assert_eq!(fs::read_to_string(dirs.etc.join("sudo")).unwrap(), SUDO);
-        assert_eq!(fs::read_dir(&dirs.etc).unwrap().count(), 1);
         assert!(dirs.add(Use::Login, &|_| true).is_err(), "there is no greetd file here");
-        fs::write(dirs.etc.join("sudo"), "account required pam_unix.so\n").unwrap();
+        // Somebody's own, in which ours would do nothing.
+        fs::write(dirs.etc.join("sudo"), "auth include system-auth\naccount include system-auth\n").unwrap();
         assert!(dirs.add(Use::Sudo, &|_| true).is_err());
-    }
-
-    #[test]
-    fn a_file_of_the_systems_is_copied_and_the_copy_goes_again() {
-        let (_dir, dirs) = dirs();
-        dirs.add(Use::Prompt, &|_| true).unwrap();
-        assert!(fs::read_to_string(dirs.etc.join("polkit-1")).unwrap().contains(MARK));
-        dirs.remove(Use::Prompt).unwrap();
-        assert!(!dirs.etc.join("polkit-1").exists());
-        assert_eq!(fs::read_to_string(dirs.vendor.join("polkit-1")).unwrap(), SUDO);
-    }
-
-    #[test]
-    fn other_changes_to_the_file_stay() {
-        let (_dir, dirs) = dirs();
-        let finger = format!("auth      sufficient pam_fprintd.so\n{SUDO}");
-        dirs.add(Use::Sudo, &|_| true).unwrap();
-        let now = fs::read_to_string(dirs.etc.join("sudo")).unwrap();
-        fs::write(dirs.etc.join("sudo"), format!("auth      sufficient pam_fprintd.so\n{now}")).unwrap();
-        dirs.remove(Use::Sudo).unwrap();
-        assert_eq!(fs::read_to_string(dirs.etc.join("sudo")).unwrap(), finger);
+        assert_eq!(fs::read_dir(&dirs.etc).unwrap().count(), 1);
     }
 }
