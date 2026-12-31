@@ -113,7 +113,7 @@ Runtime commands used by the application:
 
 ## Install on Reynard
 
-Snare is part of every Reynard image, packaged by `snare/build.sh` in [ferret-linux/packages](https://github.com/ferret-linux/packages) from this folder of the Reynard repository. Installing it does not modify Hyprland configuration.
+Snare is part of every Reynard image, packaged by `snare/build.sh` in [reynard-linux/packages](https://github.com/reynard-linux/packages) from this folder of the Reynard repository. Installing it does not modify Hyprland configuration.
 
 Pinned-window placement uses the Lua dispatcher on Reynard’s Hyprland.
 
@@ -634,7 +634,7 @@ The trace also breaks native capture into Wayland registry, buffer allocation, f
 and pixel handoff stages, and marks output readiness separately from subsequent
 recent-history persistence. It is completely silent by default.
 
-`bin/build` and `bin/test` are the checks to run before a change; the package build in ferret-linux/packages builds the same tree for the image.
+`bin/build` and `bin/test` are the checks to run before a change; the package build in reynard-linux/packages builds the same tree for the image.
 
 ## Acknowledgements
 

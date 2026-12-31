@@ -9,7 +9,7 @@
 # =============================================================================
 set -euo pipefail
 
-# shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
+# shellcheck source=/dev/null # lib.sh from reynard-linux/packages, which its runner passes in
 source "${FERRET_LIB:?}"
 
 if [[ $MODE == "build" ]]; then
@@ -65,7 +65,7 @@ Version:        ${VERSION}
 Release:        ${RELEASE}%{?dist}
 Summary:        Reynard's Qt ${qt} platform theme, coloured by KDE colour schemes
 License:        GPL-3.0-only AND BSD-2-Clause
-URL:            https://github.com/ferret-linux/reynard/tree/main/moult
+URL:            https://github.com/reynard-linux/reynard/tree/main/moult
 Provides:       ${replaces} = %{version}
 Obsoletes:      ${replaces} <= ${VERSION}
 

@@ -2,7 +2,7 @@
 
 ## Report a vulnerability
 
-If you believe you’ve found a security vulnerability in Reynard, please [report it privately on GitHub](https://github.com/ferret-linux/reynard/security/advisories/new) so we have an opportunity to investigate and fix it before it is made public.
+If you believe you’ve found a security vulnerability in Reynard, please [report it privately on GitHub](https://github.com/reynard-linux/reynard/security/advisories/new) so we have an opportunity to investigate and fix it before it is made public.
 
 Please don’t report potential vulnerabilities publicly in GitHub Issues or social media before they’ve been resolved.
 
@@ -42,4 +42,4 @@ For duplicate reports, only the first reporter is eligible for credit.
 
 ## Regular bugs and support
 
-For anything that isn’t a security vulnerability, please use the [Reynard issue tracker](https://github.com/ferret-linux/reynard/issues).
+For anything that isn’t a security vulnerability, please use the [Reynard issue tracker](https://github.com/reynard-linux/reynard/issues).

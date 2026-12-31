@@ -177,17 +177,17 @@ assert "it leaves out one no image asks for" test "$(cut -d: -f1 "$WORK/out")" =
 export DISPATCH_TOKEN=secret
 scene "$WORK/web/old" "$all" "-" "7 in_progress" "7 completed success"
 expect "ready starts a build of what is missing and waits for it" packaging/ready --wait
-assert "it starts one, with the token for that" dispatched "ferret-linux/packages secret"
+assert "it starts one, with the token for that" dispatched "reynard-linux/packages secret"
 refuse "the token is never printed" grep -q secret "$WORK/out"
 scene "$WORK/web/old" "$all" "7 queued" "7 in_progress" "7 completed success"
 expect "ready waits for a build that already runs" packaging/ready --wait
 assert "it starts no second one" dispatched ""
 scene "$WORK/web/old" "$all" "-" "7 in_progress" "7 completed failure" "7 completed failure" "8 in_progress" "8 completed failure"
 refuse "ready gives up on a build that fails twice" packaging/ready --wait
-assert "it has tried twice" dispatched "ferret-linux/packages secret,ferret-linux/packages secret"
+assert "it has tried twice" dispatched "reynard-linux/packages secret,reynard-linux/packages secret"
 scene "$WORK/web/built" "kmod-zfs-9.0" "-"
 refuse "ready gives up when a build never appears" packaging/ready --wait
-assert "it asks the kernel modules' own repository" grep -qx "ferret-linux/kernel-modules secret" "$WORK/dispatched"
+assert "it asks the kernel modules' own repository" grep -qx "reynard-linux/kernel-modules secret" "$WORK/dispatched"
 export GITHUB_REPOSITORY=someone/repo
 cp packaging/pins "$WORK/web/pins"
 scene "$WORK/web/old" "$all" "7 in_progress" "7 completed success"

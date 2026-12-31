@@ -59,7 +59,7 @@ if [[ $channel == "dev" ]]; then
   confirm_dev || { echo "Cancelled."; exit 0; }
   dev_checkout="$HOME/reynard"
   validate_dev_checkout "$dev_checkout"
-  [[ -d $dev_checkout/.git ]] || git clone --filter=blob:none https://github.com/ferret-linux/reynard.git "$dev_checkout"
+  [[ -d $dev_checkout/.git ]] || git clone --filter=blob:none https://github.com/reynard-linux/reynard.git "$dev_checkout"
   validate_dev_checkout "$dev_checkout"
   reynard-dev-link "$dev_checkout/reynard" --no-reboot
   reynard-state set reboot-required

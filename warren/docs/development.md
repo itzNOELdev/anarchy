@@ -108,7 +108,7 @@ tiers independently, so every pairing can be tested on one machine.
 
 ## Packaging
 
-`data/` holds the launcher entry and the icon. The RPM is built by `warren/build.sh` in [ferret-linux/packages](https://github.com/ferret-linux/packages) from this folder of the Reynard repository at a pinned commit, and installs the launcher entry and the icon from `data/`.
+`data/` holds the launcher entry and the icon. The RPM is built by `warren/build.sh` in [reynard-linux/packages](https://github.com/reynard-linux/packages) from this folder of the Reynard repository at a pinned commit, and installs the launcher entry and the icon from `data/`.
 
 ## Release
 
@@ -118,6 +118,6 @@ The version is set in one place, `[workspace.package]` in `Cargo.toml`; the pack
    to update `Cargo.lock`.
 2. Run `scripts/check.sh`. For video changes, also run `scripts/e2e.sh`
    inside a Hyprland session before releasing.
-3. Commit `Cargo.toml` and `Cargo.lock` as "Release warren X.Y.Z", then move `REYNARD_COMMIT` in `warren/build.sh` in ferret-linux/packages to that commit. The next image carries the new package.
+3. Commit `Cargo.toml` and `Cargo.lock` as "Release warren X.Y.Z", then move `REYNARD_COMMIT` in `warren/build.sh` in reynard-linux/packages to that commit. The next image carries the new package.
 
-Check that the packages workflow in ferret-linux/packages built and published the new RPM before expecting it in an image.
+Check that the packages workflow in reynard-linux/packages built and published the new RPM before expecting it in an image.

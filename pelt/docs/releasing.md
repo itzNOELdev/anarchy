@@ -1,12 +1,12 @@
 # Releasing
 
-Pelt RPMs for Reynard are built by [ferret-linux/packages](https://github.com/ferret-linux/packages) from the `pelt/` folder of `ferret-linux/reynard`.
+Pelt RPMs for Reynard are built by [reynard-linux/packages](https://github.com/reynard-linux/packages) from the `pelt/` folder of `reynard-linux/reynard`.
 
 ## Build steps
 
 1. Update the version in `meson.build` and `qml-plugin/CMakeLists.txt`.
 2. Commit and push verified changes to `main`.
-3. Update `REYNARD_COMMIT` in `pelt/build.sh` in `ferret-linux/packages` and rebuild the RPM.
+3. Update `REYNARD_COMMIT` in `pelt/build.sh` in `reynard-linux/packages` and rebuild the RPM.
 
 ## Dependencies
 

@@ -64,7 +64,7 @@ CI signs every published Reynard candidate digest with Cosign (legacy registry s
 Verify any Reynard image tag or digest before switching:
 
 ```bash
-cosign verify --key https://raw.githubusercontent.com/ferret-linux/reynard/main/cosign.pub ghcr.io/ferret-linux/reynard-sx:latest
+cosign verify --key https://raw.githubusercontent.com/reynard-linux/reynard/main/cosign.pub ghcr.io/reynard-linux/reynard-sx:latest
 ```
 
-Keep in mind that `/usr/share/containers/policy.json` defaults to `insecureAcceptAnything` for registries outside Red Hat. Therefore, `bootc switch` and `bootc upgrade` do not reject unsigned pulls automatically unless you run `cosign verify` beforehand (and switch to the verified `@sha256:...` digest) or add a `sigstoreSigned` rule for `ghcr.io/ferret-linux` in `/etc/containers/policy.json`.
+Keep in mind that `/usr/share/containers/policy.json` defaults to `insecureAcceptAnything` for registries outside Red Hat. Therefore, `bootc switch` and `bootc upgrade` do not reject unsigned pulls automatically unless you run `cosign verify` beforehand (and switch to the verified `@sha256:...` digest) or add a `sigstoreSigned` rule for `ghcr.io/reynard-linux` in `/etc/containers/policy.json`.

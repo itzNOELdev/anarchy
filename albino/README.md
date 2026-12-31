@@ -6,7 +6,7 @@ https://github.com/user-attachments/assets/58bb3de6-d425-4f8e-a01c-79da7a26a9f0
 
 # Albino
 
-Albino is a desktop theming application for [Reynard](https://github.com/ferret-linux/reynard). Extract 16-color palettes from wallpapers, preview them on a Reynard desktop, and apply cohesive themes across your system.
+Albino is a desktop theming application for [Reynard](https://github.com/reynard-linux/reynard). Extract 16-color palettes from wallpapers, preview them on a Reynard desktop, and apply cohesive themes across your system.
 
 ## Features
 
@@ -47,7 +47,7 @@ Albino is included preinstalled on Reynard.
 # Fedora
 sudo dnf install golang gcc pkgconf-pkg-config nodejs-npm gtk4-devel webkitgtk6.0-devel
 
-git clone https://github.com/ferret-linux/reynard.git
+git clone https://github.com/reynard-linux/reynard.git
 cd reynard/albino && make build
 ```
 
@@ -79,7 +79,7 @@ Run `albino --help` to list all commands and flags.
 ## Local Development
 
 ```bash
-git clone https://github.com/ferret-linux/reynard.git
+git clone https://github.com/reynard-linux/reynard.git
 cd reynard/albino
 
 cd frontend && npm ci && cd ..

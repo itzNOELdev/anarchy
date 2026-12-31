@@ -1,16 +1,16 @@
 ---
 name: reynard-make-app
 description: >
-  Build a new desktop app for Reynard the way Reynard's own apps are built (Den, Stash, Snare): C++ and Qt Quick, built with CMake into a single binary, following the Reynard theme live, tested offscreen on every push, and packaged in ferret-linux/packages so it ships in the Reynard image. Use when asked to make, build, or scaffold an app, tool, utility, or GUI program for the desktop. Triggers: new app, make me an app, desktop app, GUI, Qt, QML, Qt Quick, C++ app, CMake, app launcher entry, RPM for my app.
+  Build a new desktop app for Reynard the way Reynard's own apps are built (Den, Stash, Snare): C++ and Qt Quick, built with CMake into a single binary, following the Reynard theme live, tested offscreen on every push, and packaged in reynard-linux/packages so it ships in the Reynard image. Use when asked to make, build, or scaffold an app, tool, utility, or GUI program for the desktop. Triggers: new app, make me an app, desktop app, GUI, Qt, QML, Qt Quick, C++ app, CMake, app launcher entry, RPM for my app.
 ---
 
 # Building a Reynard App
 
 Reynard's own apps are dead simple on purpose: one window, one job, driven from the keyboard, following the desktop's theme, and installed like any other package. Build new ones the same way. `templates.md` has the starter files; the ones it marks as shared are the same byte for byte in every Reynard app, so a fix to one reaches all of them. The published apps are the reference for anything bigger:
 
-- Den, the settings app: https://github.com/ferret-linux/reynard/tree/main/den. Qt Quick panes over one C++ store, and `tests/den_tests.cpp`, which drives that store against a fake system with no display.
-- Stash, the file manager: https://github.com/ferret-linux/reynard/tree/main/stash. The portal file picker it serves to other apps, keyboard-first lists, and background work that outlives its window.
-- Snare, screenshots and annotation: https://github.com/ferret-linux/reynard/tree/main/snare. Built on Qt Widgets and layer-shell rather than Qt Quick, so a reference for capture, not for shape.
+- Den, the settings app: https://github.com/reynard-linux/reynard/tree/main/den. Qt Quick panes over one C++ store, and `tests/den_tests.cpp`, which drives that store against a fake system with no display.
+- Stash, the file manager: https://github.com/reynard-linux/reynard/tree/main/stash. The portal file picker it serves to other apps, keyboard-first lists, and background work that outlives its window.
+- Snare, screenshots and annotation: https://github.com/reynard-linux/reynard/tree/main/snare. Built on Qt Widgets and layer-shell rather than Qt Quick, so a reference for capture, not for shape.
 
 ## Before writing code
 
@@ -49,7 +49,7 @@ share/<name>.desktop  share/<name>.svg
 README.md  LICENSE  .gitignore
 ```
 
-`src/` stays flat, and a new file there needs no change to `CMakeLists.txt`. No build directories checked in, no generated files committed. No package build and no `bin/install` in the app's repository: the package lives in `ferret-linux/packages` (see *README and release*), and `cmake --install` with `otter export` covers trying the app in the launcher before then.
+`src/` stays flat, and a new file there needs no change to `CMakeLists.txt`. No build directories checked in, no generated files committed. No package build and no `bin/install` in the app's repository: the package lives in `reynard-linux/packages` (see *README and release*), and `cmake --install` with `otter export` covers trying the app in the launcher before then.
 
 ## How the pieces split
 
@@ -122,6 +122,6 @@ Done is the app doing its one job: `bin/test` green, each look above checked onc
 ## README and release
 
 - The README opens with a screenshot of the app doing its job. Grab it from the offscreen harness, with the default accent so it doesn't depend on the current theme, and with made-up content: never the user's name, signature, files, or other personal data.
-- The package lives in `ferret-linux/packages`, never in the app's repository. To ship: tag `v<version>` and make a GitHub release, then add `<name>/build.sh` there as `templates.md` shows, building from the release tarball. Each later release is a pull request that bumps its `VERSION`.
+- The package lives in `reynard-linux/packages`, never in the app's repository. To ship: tag `v<version>` and make a GitHub release, then add `<name>/build.sh` there as `templates.md` shows, building from the release tarball. Each later release is a pull request that bumps its `VERSION`.
 - `packaging/build-requires` and `packaging/requires` are the app's one list of dependencies: CI and the package build both read them rather than keeping a copy, so a new dependency, a test-only one included, goes into them along with the code that needs it.
 - Only once that package is published can Reynard ship it: add it to `images/build_files/packages.sh` in the Reynard repository, and every machine gets it with its next image.

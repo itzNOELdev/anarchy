@@ -12,8 +12,8 @@ while read -r repo priority url; do
   dnf5 config-manager addrepo --from-repofile="$url/$repo.repo"
   dnf5 config-manager setopt "$repo.enabled=1" "$repo.priority=$priority"
 done <<'REPOS'
-ferret-kmods 50 https://ferret-linux.github.io/repo
-ferret-pkgs 60 https://ferret-linux.github.io/repo
+ferret-kmods 50 https://reynard-linux.github.io/repo
+ferret-pkgs 60 https://reynard-linux.github.io/repo
 fedora-multimedia 80 https://negativo17.org/repos
 fedora-cdrtools 90 https://negativo17.org/repos
 REPOS

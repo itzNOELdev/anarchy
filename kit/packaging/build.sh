@@ -8,7 +8,7 @@
 # =============================================================================
 set -euo pipefail
 
-# shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
+# shellcheck source=/dev/null # lib.sh from reynard-linux/packages, which its runner passes in
 source "${FERRET_LIB:?}"
 
 PROGRAMS=(background launcher status)
@@ -69,7 +69,7 @@ Version:        ${VERSION[$program]}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        ${SUMMARY[$program]}
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/reynard/tree/main/kit/${program}
+URL:            https://github.com/reynard-linux/reynard/tree/main/kit/${program}
 ${REQUIRES[$program]}
 
 %description

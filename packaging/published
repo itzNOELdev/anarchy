@@ -2,7 +2,7 @@
 #
 # packaging/published [--image <ref>]
 #
-# Checks that ferret-linux/packages has published every app as packaging/pins
+# Checks that reynard-linux/packages has published every app as packaging/pins
 # pins it. An image built before that carries older apps than this commit
 # needs. Lists the apps still behind and exits 1, or exits 2 when it cannot
 # tell.
@@ -14,7 +14,7 @@
 
 set -euo pipefail
 
-manifest_url=https://ferret-linux.github.io/repo/pkgs/x86_64/manifest.json
+manifest_url=https://reynard-linux.github.io/repo/pkgs/x86_64/manifest.json
 
 die() {
   echo "packaging/published: $*" >&2

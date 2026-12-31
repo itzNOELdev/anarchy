@@ -7,7 +7,7 @@
 # =============================================================================
 set -euo pipefail
 
-# shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
+# shellcheck source=/dev/null # lib.sh from reynard-linux/packages, which its runner passes in
 source "${FERRET_LIB:?}"
 
 if [[ $MODE == "build" ]]; then
@@ -59,7 +59,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Reads and searches the Reynard manual
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/reynard/tree/main/trail
+URL:            https://github.com/reynard-linux/reynard/tree/main/trail
 # QML modules and image plugins load at runtime, unseen by the ELF scan.
 $(sed 's/^/Requires:       /' "$SRC/packaging/requires")
 

@@ -27,7 +27,7 @@ Panel {
   // Open-Meteo's API answers curl's default User-Agent with 403 Forbidden,
   // which leaves the forecast fetch failing and the bar widget hidden.
   // Identify the caller the way the API asks and the same query answers 200.
-  readonly property string openMeteoUserAgent: "reynard-shell (+https://github.com/ferret-linux/reynard)"
+  readonly property string openMeteoUserAgent: "reynard-shell (+https://github.com/reynard-linux/reynard)"
 
   function open() {
     openedFromHotkey = false

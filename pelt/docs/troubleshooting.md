@@ -128,6 +128,6 @@ To remove this diagnostic override:
 
 ## Submit the report
 
-Open a new issue in [ferret-linux/reynard](https://github.com/ferret-linux/reynard/issues/new).
+Open a new issue in [reynard-linux/reynard](https://github.com/reynard-linux/reynard/issues/new).
 Include the hardware details, commands tried, and diagnostic output.
 If GitHub rejects the issue, provide its exact error message through the current support channel.

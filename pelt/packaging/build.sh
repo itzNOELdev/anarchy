@@ -8,7 +8,7 @@
 # =============================================================================
 set -euo pipefail
 
-# shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
+# shellcheck source=/dev/null # lib.sh from reynard-linux/packages, which its runner passes in
 source "${FERRET_LIB:?}"
 
 if [[ $MODE == "build" ]]; then
@@ -79,7 +79,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Video wallpaper engine for Reynard's Hyprland desktop
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/reynard/tree/main/pelt
+URL:            https://github.com/reynard-linux/reynard/tree/main/pelt
 Requires:       socat
 
 %description

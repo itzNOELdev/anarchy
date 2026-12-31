@@ -288,7 +288,7 @@ private slots:
         backend.follow("https://example.org/");
         backend.follow("../LICENSE");
         QCOMPARE(outside[0][0].toUrl(), QUrl("https://example.org/"));
-        QCOMPARE(outside[1][0].toUrl(), QUrl("https://github.com/ferret-linux/reynard/blob/main/reynard/LICENSE"));
+        QCOMPARE(outside[1][0].toUrl(), QUrl("https://github.com/reynard-linux/reynard/blob/main/reynard/LICENSE"));
         QCOMPARE(backend.current(), 0);
 
         backend.open("zebra key");

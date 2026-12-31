@@ -8,9 +8,9 @@ Reynard comes in three editions, each with an optional `-nvidia` variant for ded
 
 | Image | Best for |
 | --- | --- |
-| `ghcr.io/ferret-linux/reynard-sx:latest` (`-nvidia`) | Everyone: the whole desktop, with Hyprland, Quickshell, Ghostty, Helium, Stash and Neovim |
-| `ghcr.io/ferret-linux/reynard-gx:latest` (`-nvidia`) | Gaming: adds Steam, Wine, MangoHud, Gamescope and VR |
-| `ghcr.io/ferret-linux/reynard-dx:latest` (`-nvidia`) | Development: adds Docker, virtual machines (libvirt, QEMU, Incus) and local AI models (Ollama, llama.cpp, Whisper) |
+| `ghcr.io/reynard-linux/reynard-sx:latest` (`-nvidia`) | Everyone: the whole desktop, with Hyprland, Quickshell, Ghostty, Helium, Stash and Neovim |
+| `ghcr.io/reynard-linux/reynard-gx:latest` (`-nvidia`) | Gaming: adds Steam, Wine, MangoHud, Gamescope and VR |
+| `ghcr.io/reynard-linux/reynard-dx:latest` (`-nvidia`) | Development: adds Docker, virtual machines (libvirt, QEMU, Incus) and local AI models (Ollama, llama.cpp, Whisper) |
 
 Pick the standard image for Intel/AMD graphics or hybrid laptops that run the desktop on the integrated GPU, and the `-nvidia` build when driving displays directly with an NVIDIA card. Once installed, _Update > Edition_ switches editions and picks the NVIDIA build for you when the hardware calls for it.
 
@@ -20,17 +20,17 @@ Pick the standard image for Intel/AMD graphics or hybrid laptops that run the de
 2. Verify the signed image tag or digest if you want to check provenance against [`cosign.pub`](../../cosign.pub):
 
 ```bash
-cosign verify --key https://raw.githubusercontent.com/ferret-linux/reynard/main/cosign.pub ghcr.io/ferret-linux/reynard-sx:latest
+cosign verify --key https://raw.githubusercontent.com/reynard-linux/reynard/main/cosign.pub ghcr.io/reynard-linux/reynard-sx:latest
 ```
 
 3. Switch deployments and reboot:
 
 ```bash
-sudo bootc switch ghcr.io/ferret-linux/reynard-sx:latest
+sudo bootc switch ghcr.io/reynard-linux/reynard-sx:latest
 sudo systemctl reboot
 ```
 
-Switching between editions later works the same way (`sudo bootc switch ghcr.io/ferret-linux/reynard-gx:latest`) without touching your home directory.
+Switching between editions later works the same way (`sudo bootc switch ghcr.io/reynard-linux/reynard-gx:latest`) without touching your home directory.
 
 ## Use a wired or 2.4 GHz keyboard for disk unlock
 
@@ -46,4 +46,4 @@ Reynard's desktop is in English. To write dates, numbers, and units in apps the 
 
 ## Help if you're stuck
 
-If you run into trouble, [open an issue](https://github.com/ferret-linux/reynard/issues) describing your hardware, edition, and what you tried.
+If you run into trouble, [open an issue](https://github.com/reynard-linux/reynard/issues) describing your hardware, edition, and what you tried.

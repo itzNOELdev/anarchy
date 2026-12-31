@@ -2,7 +2,7 @@
 
 A Hyprland plugin for Reynard's two endless layouts, Atlas and Canvas. It is a camera over the windows: it zooms out to show them all and moves about, while every window keeps its size and place and stays usable.
 
-Hyprland loads a plugin only if it was built for that exact Hyprland, so roam ships as its own RPM package, `roam`, rebuilt by [ferret-linux/packages](https://github.com/ferret-linux/packages) whenever Hyprland moves. Reynard's `default/hypr/camera.lua` loads it from a fixed path, `/usr/lib/roam/roam.so`. Without it, Atlas still tiles and Canvas is a floating workspace.
+Hyprland loads a plugin only if it was built for that exact Hyprland, so roam ships as its own RPM package, `roam`, rebuilt by [reynard-linux/packages](https://github.com/reynard-linux/packages) whenever Hyprland moves. Reynard's `default/hypr/camera.lua` loads it from a fixed path, `/usr/lib/roam/roam.so`. Without it, Atlas still tiles and Canvas is a floating workspace.
 
 ## From the touchpad and mouse
 

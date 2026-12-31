@@ -121,11 +121,11 @@ screenshots and other debugging artifacts out of the repository root.
 
 Always run `bin/test` after behavioral changes.
 
-Dependencies (Fedora) are the packages `snare/build.sh` in ferret-linux/packages installs, which packages Snare for the Reynard image. See [docs/dependencies.md](docs/dependencies.md) before adding to that list.
+Dependencies (Fedora) are the packages `snare/build.sh` in reynard-linux/packages installs, which packages Snare for the Reynard image. See [docs/dependencies.md](docs/dependencies.md) before adding to that list.
 
 ## Release process
 
-`VERSION` names the upstream Omasnap release this copy is at, and CMake reports it. To ship a change, commit it, then move `REYNARD_COMMIT` in `snare/build.sh` in ferret-linux/packages to that commit; the next image carries it. When merging a newer upstream release, set `VERSION` to it.
+`VERSION` names the upstream Omasnap release this copy is at, and CMake reports it. To ship a change, commit it, then move `REYNARD_COMMIT` in `snare/build.sh` in reynard-linux/packages to that commit; the next image carries it. When merging a newer upstream release, set `VERSION` to it.
 
 See `README.md` for user-facing features, keybindings, and install
 instructions — keep it in sync when behavior changes.

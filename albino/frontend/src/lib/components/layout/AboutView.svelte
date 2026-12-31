@@ -7,12 +7,12 @@
     const links: Link[] = [
         {
             label: 'GitHub',
-            url: 'https://github.com/ferret-linux/reynard',
+            url: 'https://github.com/reynard-linux/reynard',
             description: 'Source code and issues',
         },
         {
             label: 'Documentation',
-            url: 'https://github.com/ferret-linux/reynard/tree/main/albino/docs',
+            url: 'https://github.com/reynard-linux/reynard/tree/main/albino/docs',
             description: 'CLI, installation, custom apps, and templates',
         },
     ];

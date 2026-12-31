@@ -109,7 +109,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install the app's build and test dependencies
-        # packaging/build-requires is the one list of them; the package build in ferret-linux/packages reads it too.
+        # packaging/build-requires is the one list of them; the package build in reynard-linux/packages reads it too.
         run: |
           mapfile -t deps < <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' packaging/build-requires)
           dnf -y install dbus-daemon glibc-langpack-en shadow-utils util-linux "${deps[@]}"
@@ -1101,9 +1101,9 @@ The icon is a single square SVG. Start from a rounded square in the accent and d
 
 The MIT license, with the user's name and the year, keeping the attribution above for the files that came from here. The install rules ship it, so it must exist.
 
-## The package build in ferret-linux/packages: `<name>/build.sh`
+## The package build in reynard-linux/packages: `<name>/build.sh`
 
-This lives in `ferret-linux/packages`, not in the app, and is added once the app has a release (the skill's *README and release*). It builds the release tarball with the packages `packaging/build-requires` lists, runs the tests, installs through the same rules as `cmake --install`, and wraps the result in an RPM that requires what `packaging/requires` lists. A new release is a new `VERSION`.
+This lives in `reynard-linux/packages`, not in the app, and is added once the app has a release (the skill's *README and release*). It builds the release tarball with the packages `packaging/build-requires` lists, runs the tests, installs through the same rules as `cmake --install`, and wraps the result in an RPM that requires what `packaging/requires` lists. A new release is a new `VERSION`.
 
 ```bash
 #!/bin/bash

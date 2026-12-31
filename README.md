@@ -20,11 +20,11 @@ Reynard ships in three editions, each built on Fedora's own bootc image, plus `-
 From Fedora Silverblue or Kinoite, or any other system that runs bootc:
 
 ```bash
-sudo bootc switch ghcr.io/ferret-linux/reynard-sx:latest
+sudo bootc switch ghcr.io/reynard-linux/reynard-sx:latest
 sudo systemctl reboot
 ```
 
-Replace `reynard-sx` with `reynard-gx` or `reynard-dx` for another edition, and add `-nvidia` for an NVIDIA card. Switching editions on an already-installed system works the same way (`sudo bootc switch ghcr.io/ferret-linux/reynard-gx:latest`) and preserves your home directory and installed user software across the reboot. _Update > Edition_ does this for you and picks the `-nvidia` build when the hardware needs it.
+Replace `reynard-sx` with `reynard-gx` or `reynard-dx` for another edition, and add `-nvidia` for an NVIDIA card. Switching editions on an already-installed system works the same way (`sudo bootc switch ghcr.io/reynard-linux/reynard-gx:latest`) and preserves your home directory and installed user software across the reboot. _Update > Edition_ does this for you and picks the `-nvidia` build when the hardware needs it.
 
 ## Image signing and cosign verification
 
@@ -33,10 +33,10 @@ CI signs every published image digest with Cosign (legacy registry signature tag
 Before switching to or pinning an image digest, you can verify it yourself:
 
 ```bash
-cosign verify --key https://raw.githubusercontent.com/ferret-linux/reynard/main/cosign.pub ghcr.io/ferret-linux/reynard-sx:latest
+cosign verify --key https://raw.githubusercontent.com/reynard-linux/reynard/main/cosign.pub ghcr.io/reynard-linux/reynard-sx:latest
 ```
 
-**What this does and does not enforce:** Signing proves a build in `ghcr.io/ferret-linux/` came from CI and lets `cosign verify` check any tag or `@sha256:...` digest before you boot it. However, the default `/usr/share/containers/policy.json` inherited from Fedora uses `insecureAcceptAnything` for registries outside Red Hat, so `bootc switch` and `bootc upgrade` do not automatically reject an unsigned pull unless you verify a digest with `cosign verify` first or add a `sigstoreSigned` rule for `ghcr.io/ferret-linux` in `/etc/containers/policy.json`.
+**What this does and does not enforce:** Signing proves a build in `ghcr.io/reynard-linux/` came from CI and lets `cosign verify` check any tag or `@sha256:...` digest before you boot it. However, the default `/usr/share/containers/policy.json` inherited from Fedora uses `insecureAcceptAnything` for registries outside Red Hat, so `bootc switch` and `bootc upgrade` do not automatically reject an unsigned pull unless you verify a digest with `cosign verify` first or add a `sigstoreSigned` rule for `ghcr.io/reynard-linux` in `/etc/containers/policy.json`.
 
 ## Where user overrides go
 
@@ -76,4 +76,4 @@ Press `Super + Space` and open _Learn > Reynard_ to read the manual on the deskt
 
 ## Credits & License
 
-Reynard is downstream of [Omarchy](https://github.com/omacom/omarchy) by DHH and contributors. Its system began as [Mink OS](https://github.com/ferret-linux/mink-os), also by Ferret Linux. Reynard is free software under the [GPL-3.0](LICENSE); the notices of the work it builds on are kept in [`NOTICE`](NOTICE).
+Reynard is downstream of [Omarchy](https://github.com/omacom/omarchy) by DHH and contributors. Its system began as [Mink OS](https://github.com/reynard-linux/mink-os), also by Ferret Linux. Reynard is free software under the [GPL-3.0](LICENSE); the notices of the work it builds on are kept in [`NOTICE`](NOTICE).

@@ -3,7 +3,7 @@
 # packaging/ready [--wait]
 #
 # Checks that everything an image is built from is published: Reynard's apps as
-# packaging/pins pins them, whatever else ferret-linux/packages builds for it,
+# packaging/pins pins them, whatever else reynard-linux/packages builds for it,
 # and the modules for the kernel in Fedora's current bootc image. Lists what is
 # missing and exits 1, or exits 2 when it cannot tell.
 #
@@ -16,7 +16,7 @@
 set -euo pipefail
 
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-repo_url=https://ferret-linux.github.io/repo
+repo_url=https://reynard-linux.github.io/repo
 base=docker://quay.io/fedora/fedora-bootc:latest
 interval=${READY_INTERVAL:-60}
 # A published package takes some minutes to reach the web server.
@@ -49,7 +49,7 @@ missing_packages() {
   ((status < 2)) || die "cannot compare the pins with what is published"
   ((status == 0)) || cat "$work/published"
   # A new recipe that an image already asks for.
-  gh api 'repos/ferret-linux/packages/git/trees/main?recursive=1' \
+  gh api 'repos/reynard-linux/packages/git/trees/main?recursive=1' \
     --jq '.tree[].path | select(test("^[^/]+/build\\.sh$")) | split("/")[0]' >"$work/recipes" ||
     die "cannot list the recipes"
   jq -r '.packages | keys[]' "$work/manifest.json" >"$work/known"
@@ -91,7 +91,7 @@ printf '%s\n' "${missing[@]}" | grep .
 [[ ${1:-} == "--wait" ]] || exit 1
 
 runs() {
-  gh run list -R "ferret-linux/$1" --workflow build.yml --branch main --limit 20 \
+  gh run list -R "reynard-linux/$1" --workflow build.yml --branch main --limit 20 \
     --json databaseId,status,conclusion,event,url |
     jq -r "[.[] | select(.event != \"pull_request\")] | $2" || die "cannot list the builds of $1"
 }
@@ -107,7 +107,7 @@ attend() {
     [[ ${watched[$repo]:-} == "$id" ]] || echo "$repo: waiting for $url"
     watched[$repo]=$id
     since[$repo]=$SECONDS
-    gh run view "$id" -R "ferret-linux/$repo" --json jobs --jq \
+    gh run view "$id" -R "reynard-linux/$repo" --json jobs --jq \
       '"'"$repo"': \([.jobs[] | select(.status == "completed")] | length) of \(.jobs | length) jobs done"' || true
     return 0
   fi
@@ -137,13 +137,13 @@ attend() {
   fi
   started[$repo]=$((${started[$repo]:-0} + 1))
   echo "$repo: starting a build"
-  GH_TOKEN=$DISPATCH_TOKEN gh workflow run build.yml -R "ferret-linux/$repo" --ref main ||
+  GH_TOKEN=$DISPATCH_TOKEN gh workflow run build.yml -R "reynard-linux/$repo" --ref main ||
     die "cannot start a build of $repo: may the token run its workflows?"
   watched[$repo]=""
   since[$repo]=$SECONDS
 }
 
-# ferret-linux/packages builds what main pins now. Once that is not what this
+# reynard-linux/packages builds what main pins now. Once that is not what this
 # commit pins, its own packages never come; the newer commit has a run of its own.
 outdated() {
   [[ -n ${GITHUB_REPOSITORY:-} && -n ${missing[packages]} ]] || return 1

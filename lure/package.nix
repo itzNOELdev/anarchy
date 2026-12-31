@@ -44,7 +44,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoLock.lockFile = ./Cargo.lock;
 
   meta = {
-    homepage = "https://github.com/ferret-linux/reynard/tree/main/lure";
+    homepage = "https://github.com/reynard-linux/reynard/tree/main/lure";
     license = lib.licenses.mit;
     maintainers = lib.maintainers.faukah;
   };

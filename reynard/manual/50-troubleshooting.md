@@ -2,7 +2,7 @@
 
 This chapter covers common problems and recovery paths. For quick "how do I..." questions, see [the FAQ](51-faq.md).
 
-If your issue isn't listed here, run `reynard debug` in a terminal (`reynard debug --no-sudo --print` for a non-interactive log in `~/.local/state/reynard/debug.log`), then attach it to [an issue](https://github.com/ferret-linux/reynard/issues).
+If your issue isn't listed here, run `reynard debug` in a terminal (`reynard debug --no-sudo --print` for a non-interactive log in `~/.local/state/reynard/debug.log`), then attach it to [an issue](https://github.com/reynard-linux/reynard/issues).
 
 ## Starting up and updates
 

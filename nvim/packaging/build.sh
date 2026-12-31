@@ -10,7 +10,7 @@
 # =============================================================================
 set -euo pipefail
 
-# shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
+# shellcheck source=/dev/null # lib.sh from reynard-linux/packages, which its runner passes in
 source "${FERRET_LIB:?}"
 
 STARTER_COMMIT=803bc181d7c0d6d5eeba9274d9be49b287294d99
@@ -193,7 +193,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Reynard's LazyVim setup for Neovim, with its plugins
 License:        GPL-3.0-only AND MIT AND Apache-2.0
-URL:            https://github.com/ferret-linux/reynard/tree/main/nvim
+URL:            https://github.com/reynard-linux/reynard/tree/main/nvim
 Requires:       neovim
 Requires:       git-core
 Recommends:     ripgrep

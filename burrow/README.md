@@ -1,6 +1,6 @@
 # burrow
 
-The [Reynard](https://github.com/ferret-linux/reynard) screensaver: a native Wayland overlay on every display that animates the logo, a picture or text, with [dook](../dook) effects. A key press, click, scroll or mouse movement dismisses it.
+The [Reynard](https://github.com/reynard-linux/reynard) screensaver: a native Wayland overlay on every display that animates the logo, a picture or text, with [dook](../dook) effects. A key press, click, scroll or mouse movement dismisses it.
 
 ## In Reynard
 
@@ -38,7 +38,7 @@ make benchmark                        # render benchmark, checked byte-for-byte 
 make install PREFIX="$HOME/.local"    # as $PREFIX/bin/burrow, outside Reynard's package
 ```
 
-To release, bump the version in `Cargo.toml`, run `cargo update -p burrow` so `Cargo.lock` agrees, commit both, tag `v<version>`, and publish a GitHub release for the tag that is neither a draft nor a prerelease. [ferret-linux/packages](https://github.com/ferret-linux/packages) builds the RPM for Reynard's images. [LEARNINGS.md](LEARNINGS.md) explains how rendering and presentation work.
+To release, bump the version in `Cargo.toml`, run `cargo update -p burrow` so `Cargo.lock` agrees, commit both, tag `v<version>`, and publish a GitHub release for the tag that is neither a draft nor a prerelease. [reynard-linux/packages](https://github.com/reynard-linux/packages) builds the RPM for Reynard's images. [LEARNINGS.md](LEARNINGS.md) explains how rendering and presentation work.
 
 ## Credits
 

@@ -58,7 +58,7 @@ o.window("stash-chooser", { tag = "+floating-window" })
 Two things it leaves out. Some apps add their own choices to a dialog (an encoding, say); those aren't shown, and the app keeps its defaults. And the dialog isn't attached to the app's window: it opens as a window of its own, not over the app.
 
 
-Stash is C++ and Qt Quick. `bin/build` compiles it into `build/stash`, and `bin/test` runs the tests. Every Reynard image ships it, packaged by `stash/build.sh` in [ferret-linux/packages](https://github.com/ferret-linux/packages).
+Stash is C++ and Qt Quick. `bin/build` compiles it into `build/stash`, and `bin/test` runs the tests. Every Reynard image ships it, packaged by `stash/build.sh` in [reynard-linux/packages](https://github.com/reynard-linux/packages).
 
 ## License
 

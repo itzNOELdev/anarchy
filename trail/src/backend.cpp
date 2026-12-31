@@ -13,7 +13,7 @@ namespace {
 
 // Where the manual lives on the web, for links to files beside it that aren't
 // chapters.
-const char source[] = "https://github.com/ferret-linux/reynard/blob/main/reynard/manual/";
+const char source[] = "https://github.com/reynard-linux/reynard/blob/main/reynard/manual/";
 constexpr int mostResults = 40;
 
 QString readFile(const QString &path) {

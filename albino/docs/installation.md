@@ -23,7 +23,7 @@ sudo dnf install golang gcc pkgconf-pkg-config nodejs-npm gtk4-devel webkitgtk6.
 Clone and build Albino:
 
 ```bash
-git clone https://github.com/ferret-linux/reynard.git
+git clone https://github.com/reynard-linux/reynard.git
 cd reynard/albino && make build
 ```
 

@@ -2,7 +2,7 @@
 
 A native Hyprland plugin that gives Reynard's floating workspace mode its window titlebars. It draws theme-neutral titlebars on floating windows; dragging one moves the window, and a maximized window dragged by its titlebar comes back to its floating size under the pointer.
 
-Reynard core has no build step, so the plugin ships as its own RPM package, `collar`, which [ferret-linux/packages](https://github.com/ferret-linux/packages) builds from this folder. Reynard loads it from its Lua config only while a workspace floats, from a fixed path:
+Reynard core has no build step, so the plugin ships as its own RPM package, `collar`, which [reynard-linux/packages](https://github.com/reynard-linux/packages) builds from this folder. Reynard loads it from its Lua config only while a workspace floats, from a fixed path:
 
 ```lua
 hl.plugin.load("/usr/lib/collar/collar.so")
@@ -126,7 +126,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-To build an RPM release for Reynard's images, update `collar/build.sh` in `ferret-linux/packages`.
+To build an RPM release for Reynard's images, update `collar/build.sh` in `reynard-linux/packages`.
 
 ## Verifying
 

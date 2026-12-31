@@ -2,7 +2,7 @@
 
 A Hyprland plugin for Reynard's mouse cursor. Shake the mouse and the cursor grows until you stop, so it is easy to find. It can also lean as it moves: tilt, trail behind the hand, or stretch. On the edge of a window the resize arrow turns with the edge and the curve of its corners. It has two heads where the edge can be moved and one, pointing out, where it can't. One shape melts into the next, and can turn back at any point on the way.
 
-Hyprland loads a plugin only if it was built for that exact Hyprland, so perk ships as its own RPM package, `perk`, rebuilt by [ferret-linux/packages](https://github.com/ferret-linux/packages) whenever Hyprland moves. Reynard's `default/hypr/cursor.lua` loads it from a fixed path, `/usr/lib/perk/perk.so`, and leaves the cursor to Hyprland when the file is missing or refuses to load.
+Hyprland loads a plugin only if it was built for that exact Hyprland, so perk ships as its own RPM package, `perk`, rebuilt by [reynard-linux/packages](https://github.com/reynard-linux/packages) whenever Hyprland moves. Reynard's `default/hypr/cursor.lua` loads it from a fixed path, `/usr/lib/perk/perk.so`, and leaves the cursor to Hyprland when the file is missing or refuses to load.
 
 ## Options
 

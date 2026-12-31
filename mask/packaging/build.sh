@@ -7,7 +7,7 @@
 # =============================================================================
 set -euo pipefail
 
-# shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
+# shellcheck source=/dev/null # lib.sh from reynard-linux/packages, which its runner passes in
 source "${FERRET_LIB:?}"
 
 if [[ $MODE == "build" ]]; then
@@ -59,7 +59,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Face Unlock for the Reynard desktop
 License:        GPL-3.0-only AND MIT AND Apache-2.0
-URL:            https://github.com/ferret-linux/reynard/tree/main/mask
+URL:            https://github.com/reynard-linux/reynard/tree/main/mask
 BuildRequires:  systemd-rpm-macros
 Requires:       onnxruntime
 Requires:       pam

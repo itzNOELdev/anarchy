@@ -105,7 +105,7 @@ if [[ ${1:-} == "-y" ]] || reynard-update-confirm; then
   update_stay_awake_stopped=1
 
   if (( any_failed )); then
-    echo -e "\n\033[0;31m$(reynard-i18n update.failed)\n\n$(reynard-i18n update.failedReview)\n\n$(reynard-i18n update.failedHelp https://github.com/ferret-linux/reynard/issues)\033[0m" >&2
+    echo -e "\n\033[0;31m$(reynard-i18n update.failed)\n\n$(reynard-i18n update.failedReview)\n\n$(reynard-i18n update.failedHelp https://github.com/reynard-linux/reynard/issues)\033[0m" >&2
   fi
 
   "$REYNARD_PATH/bin/reynard-update-restart" --reboot-only

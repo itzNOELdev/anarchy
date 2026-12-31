@@ -22,7 +22,7 @@ done | while read -r vault_path; do
   "minAppVersion": "0.16.0",
   "description": "Automatically syncs with your current Reynard system theme colors and fonts",
   "author": "Reynard",
-  "authorUrl": "https://github.com/ferret-linux/reynard"
+  "authorUrl": "https://github.com/reynard-linux/reynard"
 }
 EOF
 

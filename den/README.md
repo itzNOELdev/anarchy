@@ -3,7 +3,7 @@
 ![Settings for Reynard: the Displays pane arranging two monitors, the theme gallery, and more panes, in the current theme](docs/screenshot.png)
 
 One window for the things you would otherwise change by hand in config files
-on [Reynard](https://github.com/ferret-linux/reynard), laid out like a desktop settings app and
+on [Reynard](https://github.com/reynard-linux/reynard), laid out like a desktop settings app and
 drawn like the Reynard shell's own panels, in the current theme's colors and
 monospace font.
 
@@ -72,7 +72,7 @@ monospace font.
 ## Install
 
 Settings is part of Reynard: every image ships it as `/usr/bin/den`, built by
-[ferret-linux/packages](https://github.com/ferret-linux/packages) from this
+[reynard-linux/packages](https://github.com/reynard-linux/packages) from this
 folder, and `reynard update` updates it with the image. It is in the app
 launcher (Super + Space).
 

@@ -31,7 +31,7 @@ heading_paths, blocks, in_block, block = [], [], False, []
 
 
 def flush():
-    # The package build lives in ferret-linux/packages, not in the app.
+    # The package build lives in reynard-linux/packages, not in the app.
     if heading_paths and not any(p.endswith("/build.sh") for p in heading_paths):
         for path, content in zip(heading_paths, blocks):
             files[path] = content

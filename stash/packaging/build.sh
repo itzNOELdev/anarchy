@@ -8,7 +8,7 @@
 # =============================================================================
 set -euo pipefail
 
-# shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
+# shellcheck source=/dev/null # lib.sh from reynard-linux/packages, which its runner passes in
 source "${FERRET_LIB:?}"
 
 if [[ $MODE == "build" ]]; then
@@ -62,7 +62,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Reynard's file manager
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/reynard/tree/main/stash
+URL:            https://github.com/reynard-linux/reynard/tree/main/stash
 # QML modules and image plugins load at runtime, unseen by the ELF scan.
 Requires:       qt6-qtdeclarative
 Requires:       qt6-qtimageformats

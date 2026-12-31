@@ -8,7 +8,7 @@ gum style --border normal --padding "1 2" \
   "• $(reynard-i18n update.cannotStop)" \
   "• $(reynard-i18n update.connectPower)" \
   "" \
-  "$(reynard-i18n update.whatsNew "https://github.com/ferret-linux/reynard/releases/latest")"
+  "$(reynard-i18n update.whatsNew "https://github.com/reynard-linux/reynard/releases/latest")"
 
 echo
 

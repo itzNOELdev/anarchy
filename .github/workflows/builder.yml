@@ -17,7 +17,7 @@ on:
       - 'NOTICE'
       - '.containerignore'
       - '.github/workflows/**'
-  # For Fedora's updates, two hours after ferret-linux/packages begins its own.
+  # For Fedora's updates, two hours after reynard-linux/packages begins its own.
   schedule:
     - cron: '10 02 * * *'
     - cron: '10 14 * * *'

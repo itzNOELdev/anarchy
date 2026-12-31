@@ -38,7 +38,7 @@ if reynard-hw-nvidia; then
   suffix+="-nvidia"
 fi
 
-ref="ghcr.io/ferret-linux/reynard${suffix}:latest"
+ref="ghcr.io/reynard-linux/reynard${suffix}:latest"
 
 echo "Switching to $ref. Your files stay where they are, but a reboot is required."
 gum confirm --default=false "Switch image?" || { echo "Cancelled."; exit 0; }

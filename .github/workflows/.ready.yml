@@ -1,7 +1,7 @@
 name: Get the packages ready
 
-# An image takes Reynard's apps from ferret-linux/packages, and its drivers from
-# ferret-linux/kernel-modules. What one of them has not published yet, it is asked
+# An image takes Reynard's apps from reynard-linux/packages, and its drivers from
+# reynard-linux/kernel-modules. What one of them has not published yet, it is asked
 # to build, and the images wait for it.
 
 on:

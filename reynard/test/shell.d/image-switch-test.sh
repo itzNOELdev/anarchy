@@ -55,13 +55,13 @@ status_for() {
   REYNARD_OSTREE_ROOT="$ostree_root" "$ROOT/bin/reynard-update-image-current"
 }
 
-[[ $(status_for "ostree-unverified-registry:ghcr.io/ferret-linux/reynard-sx:latest") == "sx" ]] ||
+[[ $(status_for "ostree-unverified-registry:ghcr.io/reynard-linux/reynard-sx:latest") == "sx" ]] ||
   fail "a plain build reports its edition"
-[[ $(status_for "ostree-unverified-registry:ghcr.io/ferret-linux/reynard-dx-nvidia:latest") == "dx" ]] ||
+[[ $(status_for "ostree-unverified-registry:ghcr.io/reynard-linux/reynard-dx-nvidia:latest") == "dx" ]] ||
   fail "an -nvidia build reports its edition without the GPU suffix"
-[[ $(status_for "ostree-image-signed:docker://ghcr.io/ferret-linux/reynard-ax:latest") == "unknown" ]] ||
+[[ $(status_for "ostree-image-signed:docker://ghcr.io/reynard-linux/reynard-ax:latest") == "unknown" ]] ||
   fail "an image that is no longer built is no edition"
-[[ $(status_for "ostree-unverified-image:docker://ghcr.io/ferret-linux/reynard-gx@sha256:abc123") == "gx" ]] ||
+[[ $(status_for "ostree-unverified-image:docker://ghcr.io/reynard-linux/reynard-gx@sha256:abc123") == "gx" ]] ||
   fail "a digest-pinned ref still reports its edition"
 pass "image-current reads the booted edition from the ostree origin"
 
@@ -72,7 +72,7 @@ STUB
 chmod +x "$bin/reynard-hw-nvidia"
 
 "$ROOT/bin/reynard-update-image-switch" gx >/dev/null
-grep -qx 'bootc switch ghcr.io/ferret-linux/reynard-gx-nvidia:latest' "$log" ||
+grep -qx 'bootc switch ghcr.io/reynard-linux/reynard-gx-nvidia:latest' "$log" ||
   fail "an NVIDIA machine switches to the edition's NVIDIA image" "$(cat "$log")"
 grep -qx 'state set reboot-required' "$log" ||
   fail "switching images marks a reboot as required" "$(cat "$log")"
@@ -88,7 +88,7 @@ STUB
 chmod +x "$bin/reynard-hw-nvidia"
 
 "$ROOT/bin/reynard-update-image-switch" dx >/dev/null
-grep -qx 'bootc switch ghcr.io/ferret-linux/reynard-dx:latest' "$log" ||
+grep -qx 'bootc switch ghcr.io/reynard-linux/reynard-dx:latest' "$log" ||
   fail "a machine without NVIDIA switches to the plain image" "$(cat "$log")"
 pass "image-switch picks the plain build without NVIDIA hardware"
 

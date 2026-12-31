@@ -5,12 +5,12 @@
 #  Built from the perk folder of the Reynard repo at the pinned commit. A
 #  Hyprland plugin loads only into the exact Hyprland it was compiled against,
 #  so perk is built against the hyprland-devel of the COPR that
-#  ferret-linux/packages republishes Hyprland from, requires that exact build,
+#  reynard-linux/packages republishes Hyprland from, requires that exact build,
 #  and is rebuilt whenever it moves (the linked hyprland-devel changes).
 # =============================================================================
 set -euo pipefail
 
-# shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
+# shellcheck source=/dev/null # lib.sh from reynard-linux/packages, which its runner passes in
 source "${FERRET_LIB:?}"
 
 if [[ $MODE == "build" ]]; then
@@ -65,7 +65,7 @@ Version:        ${PERK_VERSION}
 Release:        ${PERK_RELEASE}%{?dist}
 Summary:        Shake to find the cursor in Reynard's Hyprland
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/reynard/tree/main/perk
+URL:            https://github.com/reynard-linux/reynard/tree/main/perk
 Requires:       hyprland = ${HYPRLAND_EVR}
 
 %description

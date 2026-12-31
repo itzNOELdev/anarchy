@@ -11,7 +11,7 @@ that drives a live session in a disposable VM; see
 The tests check this checkout against Reynard's own system: its Fedora tools, its packages and its session. So they run on Reynard only. `test/reynard-only`, which the runners and `base-test.sh` source, refuses any system without `/usr/share/reynard/build-id` and prints the command that runs the same thing in the image. There are three places to run them:
 
 - **A Reynard machine,** directly from a checkout.
-- **The Reynard image:** `test/in-image <command>` runs a command inside it with podman, with the repository mounted at `/src` and the calling user's identity. There is no desktop session there, so compositor tests skip. `REYNARD_TEST_IMAGE` picks the image; it defaults to `ghcr.io/ferret-linux/reynard:latest`.
+- **The Reynard image:** `test/in-image <command>` runs a command inside it with podman, with the repository mounted at `/src` and the calling user's identity. There is no desktop session there, so compositor tests skip. `REYNARD_TEST_IMAGE` picks the image; it defaults to `ghcr.io/reynard-linux/reynard:latest`.
 - **A booted Reynard desktop:** the `suites` VM scenario copies the checkout into the VM and runs `./test/all` in fresh's session, compositor tests included.
 
 ## Suite map

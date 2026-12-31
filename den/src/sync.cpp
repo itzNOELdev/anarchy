@@ -724,7 +724,7 @@ QString Store::syncUpload(bool force, bool automatic) {
                                                    {"settings", QCoreApplication::applicationVersion()}});
     saveBytes(syncDir() + "/README.md",
               QStringLiteral("# Reynard Sync\n\n"
-                             "Settings, apps, and desktop files kept by [Settings](https://github.com/ferret-linux/reynard) "
+                             "Settings, apps, and desktop files kept by [Settings](https://github.com/reynard-linux/reynard) "
                              "for Reynard. Open General › Sync on another computer and connect this repository to bring it to match.\n\n"
                              "Last uploaded from **%1** on %2.\n\n"
                              "| Path | What it is |\n| --- | --- |\n"
