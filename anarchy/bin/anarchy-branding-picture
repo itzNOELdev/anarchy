@@ -1,0 +1,44 @@
+#!/bin/bash
+
+# anarchy:summary=Choose your own picture, shown on the lock screen
+# anarchy:group=branding
+# anarchy:name=picture
+# anarchy:args=<image [file]|reset>
+# anarchy:examples=anarchy branding picture image | anarchy branding picture image ~/Pictures/me.jpg | anarchy branding picture reset
+
+set -euo pipefail
+
+# The accounts service keeps a copy of its own, where the login screen and
+# other desktops can read it too.
+set_picture() {
+  busctl --timeout=10 --quiet call org.freedesktop.Accounts "/org/freedesktop/Accounts/User$UID" \
+    org.freedesktop.Accounts.User SetIconFile s "$1"
+}
+
+failed() {
+  anarchy-notification-send -u critical "$1" || true
+  exit 1
+}
+
+case "${1:-}" in
+image)
+  image=${2:-}
+  if [[ -z $image ]]; then
+    image=$(anarchy-file-select --title "$(anarchy-i18n branding.pickPicture)" --extensions "png jpg jpeg webp avif")
+  fi
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  # The middle of it, square, upright, and without what a camera wrote into it.
+  # The service takes no more than 1 MB, which 8 bits a color stay under.
+  magick "$image[0]" -auto-orient -resize "512x512^" -gravity center -extent 512x512 -depth 8 -strip "png:$work/picture" ||
+    failed "$(anarchy-i18n branding.pictureFailed)"
+  set_picture "$work/picture" || failed "$(anarchy-i18n branding.pictureNotSaved)"
+  ;;
+reset)
+  set_picture "" || failed "$(anarchy-i18n branding.pictureNotSaved)"
+  ;;
+*)
+  echo "Usage: anarchy-branding-picture <image [file]|reset>" >&2
+  exit 1
+  ;;
+esac
