@@ -1,7 +1,7 @@
 ---
 name: anarchy-contribute
 description: >
-  Report an Anarchy bug, suggest a feature, or submit a fix upstream to itzNOELdev/anarchy: deciding whether it is Anarchy's bug at all, where it belongs (Anarchy, Mink OS, or the program's own project), gathering diagnostics and a capture, searching for duplicates, getting the user's go-ahead, filing or commenting with gh, and opening a pull request from a fork. Triggers: report a bug, file an issue, is this an Anarchy bug, feature request, suggestion, contribute, submit a fix, open a PR to Anarchy.
+  Report an Anarchy bug, suggest a feature, or submit a fix upstream to itzNOELdev/anarchy: deciding whether it is Anarchy's bug at all, where it belongs (Anarchy or the program's own project), gathering diagnostics and a capture, searching for duplicates, getting the user's go-ahead, filing or commenting with gh, and opening a pull request from a fork. Triggers: report a bug, file an issue, is this an Anarchy bug, feature request, suggestion, contribute, submit a fix, open a PR to Anarchy.
 ---
 
 # Contributing to Anarchy
@@ -11,11 +11,11 @@ Anarchy lives at https://github.com/itzNOELdev/anarchy. Route each request to th
 - **Verified bugs** -> GitHub issues on that repo.
 - **Feature ideas and suggestions** -> GitHub issues on that repo too, with a title that says it is a suggestion.
 - **Support and "is this a bug?" questions** -> answer them here, from the anarchy skill and the manual in `$ANARCHY_PATH/manual/`. File only once it turns out to be a bug.
-- **Hardware support** (kernel, firmware, drivers, model quirks) -> Mink OS, the image Anarchy is built on: https://github.com/ferret-linux/mink-os.
+- **Hardware support** (kernel, firmware, drivers, model quirks) -> the same repo, whose `images/` builds the whole system on Fedora's; a fault in the kernel or a driver itself belongs to Fedora or the driver's project.
 
 ## Is It Even Anarchy's Bug?
 
-Be strict here. Anarchy is a configuration layer over Fedora, by way of Mink OS, so a bug inside a third-party application — a file manager, a browser, a GNOME or Qt library — is almost always an upstream bug in **that** project, not in Anarchy.
+Be strict here. Anarchy is a configuration layer over Fedora, so a bug inside a third-party application — a file manager, a browser, a GNOME or Qt library — is almost always an upstream bug in **that** project, not in Anarchy.
 
 Anarchy's sphere of control is roughly:
 

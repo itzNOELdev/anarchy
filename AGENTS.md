@@ -105,12 +105,17 @@ guidance does not drift from the router.
 
 # Platforms
 
-Anarchy is x86_64 only. It ships as twelve bootc images built from Mink OS, each on the Mink image of the same suffix under `ghcr.io/ferret-linux/`: the flavours `anarchy`, `anarchy-gx` (gaming), `anarchy-dx` (development), `anarchy-vx` (development plus virtualization), `anarchy-ai` (local models) and `anarchy-ax` (all of those but gaming), each also as a `-nvidia` build on Mink's NVIDIA image. There is no `mx` flavour. A flavour's base already carries its packages; Anarchy's own per-flavour additions stay minimal (the `*-set.sh` files in `images/build_files/`, such as Steam on gx and Ollama on ai). Hardware support (kernel, firmware, drivers and model quirks) belongs to Mink, where every Ferret image gains it; Anarchy carries only what its own desktop features need.
+Anarchy is x86_64 only. It ships as twelve bootc images, all built by `images/Containerfile` straight from Fedora's bootc image: the flavours `anarchy`, `anarchy-gx` (gaming), `anarchy-dx` (development), `anarchy-vx` (development plus virtualization), `anarchy-ai` (local models) and `anarchy-ax` (all of those but gaming), each also as a `-nvidia` build.
+
+- In `images/build_files/`, `system.sh` (hardware, media, network, shells) and `packages.sh` (the desktop) are in every image; `nvidia.sh`, `dx.sh`, `vx.sh`, `gx.sh` and `ai.sh` each ask `has <part>` from `common.sh` whether the image has their part. A package goes in one list only.
+- `images/system_files/` mirrors that: `shared/`, and a folder for each part. Kernel, memory, network and systemd settings for every image are in `anarchy/etc/` instead. A setting is made in one place, never in a second file that overrules the first.
+- `images/build_files/services.sh` is where services are turned on or off, whatever they came with.
+- Kernel modules Fedora lacks come from `ferret-linux/kernel-modules`, built for one exact kernel, so the build fails until they exist for the kernel in Fedora's image.
 
 - A single model's quirk in one of Anarchy's own features stays behind `anarchy-hw-match` on its DMI name.
 - NVIDIA configuration lives in the `*-nvidia` images' overlay and keeps the guards that leave hybrid laptops on their integrated GPU.
 
-When a package or feature is missing or broken, the default is to get it fixed upstream (Fedora, Mink or the maintainer) and leave the gap visible meanwhile, not to paper over it. When asked for a workaround, say so and propose the upstream fix first.
+When a package or feature is missing or broken, the default is to get it fixed upstream (Fedora or the maintainer) and leave the gap visible meanwhile, not to paper over it. When asked for a workaround, say so and propose the upstream fix first.
 
 # Privileged Commands
 

@@ -4,7 +4,7 @@ How `anarchy/` and `images/` are organized, and where everything lands inside th
 
 ## Mental model
 
-Anarchy ships as twelve immutable `x86_64` Fedora bootc images built on Mink OS (`anarchy`, `anarchy-gx`, `anarchy-dx`, `anarchy-vx`, `anarchy-ai`, `anarchy-ax`, plus `-nvidia` builds of each). Instead of Arch PKGBUILDs or `/etc/skel` seeding:
+Anarchy ships as twelve immutable `x86_64` Fedora bootc images (`anarchy`, `anarchy-gx`, `anarchy-dx`, `anarchy-vx`, `anarchy-ai`, `anarchy-ax`, plus `-nvidia` builds of each). Instead of Arch PKGBUILDs or `/etc/skel` seeding:
 
 - **Image tree (`/usr/share/anarchy/` and `/usr/lib/`)** — [`images/Containerfile`](../../images/Containerfile) and [`images/build_files/install-desktop.sh`](../../images/build_files/install-desktop.sh) install `bin/`, `default/`, `shell/`, `themes/`, `icons/`, `config/` (examples), `applications/`, `manual/`, and top-level artwork into `/usr/share/anarchy/`. System-wide vendor units, drop-ins, fontconfig, MIME defaults, portals, and the `90anarchy-splash` dracut module live under `/usr/lib/`, `/usr/share/`, and `/usr/libexec/anarchy/`.
 - **System config (`/etc/`)** — [`images/system_files/`](../../images/system_files/) and `install-desktop.sh` place only files that upstream software reads from a fixed `/etc/` path (`greetd`, PAM rules, `sudoers.d`, `faillock.conf`, the browsers' `policies/managed/`, `xdg/` defaults, `environment`/`profile.d` bootstrap). The browser extensions, packed by [`images/build_files/browser-extensions/pack.py`](../../images/build_files/browser-extensions/pack.py), are in `/etc/anarchy/browser-extensions/`, since a Flatpak browser can read `/etc` but not `/usr`. Nothing is written to `/etc/skel/`.
@@ -61,9 +61,10 @@ anarchy/applications/*.desktop & icons         ─► /usr/share/applications/ &
 
 images/system_files/shared/usr/lib/dracut/
   modules.d/90anarchy-splash/                  ─► dracut initramfs module (`rouse` unlock + hand-off)
-images/system_files/shared/...                 ─► /etc/{greetd,pam.d,profile.d/zz-anarchy.sh,zsh-ferret-overrides,chromium/policies}
+images/system_files/shared/...                 ─► /etc/{greetd,pam.d,profile.d/zz-anarchy.sh,chromium/policies}
                                                   & /usr/{libexec/anarchy,share/xdg-desktop-portal,lib/systemd/user,lib/bootc/kargs.d}
 images/system_files/nvidia/... (`*-nvidia`)    ─► /usr/share/anarchy/default/hypr/nvidia.lua & /usr/libexec/anarchy/hw-nvidia-display
+images/system_files/{dx,vx,gx,ai}/...          ─► / (the flavours with that part)
 ```
 
 During `install-desktop.sh`, vendor unit files referencing `/usr/bin/anarchy-*` are rewritten to `/usr/share/anarchy/bin/anarchy-*` so systemd services resolve Anarchy helpers before shell startup sets `PATH`.
@@ -87,7 +88,7 @@ Single source of truth for `ANARCHY_PATH` and dev-link-aware `PATH`. It:
 - Leaves Homebrew's directories where `/etc/profile.d/homebrew.sh` (the `homebrew` package) puts them, after the system's, so nothing installed with it takes the place of what the desktop runs on.
 - Appends `/opt/rocm/bin` and sets `ROCM_PATH` when ROCm is present.
 
-Sourced by `/etc/profile.d/anarchy.sh` (Bash login shells, before `/etc/profile.d/zz-anarchy.sh`), `/etc/zsh-ferret-overrides` (interactive zsh), `/usr/share/uwsm/env.d/10-anarchy` (Hyprland session via UWSM), and `default/bash/rc`.
+Sourced by `/etc/profile.d/anarchy.sh` (Bash login shells, before `/etc/profile.d/zz-anarchy.sh`), the end of `/etc/zshrc` (interactive zsh), `/usr/share/uwsm/env.d/10-anarchy` (Hyprland session via UWSM), and `default/bash/rc`.
 
 Interactive shells then take `$ANARCHY_PATH/bin` back off `PATH` (`default/shell/common/rc`): at a prompt only `anarchy` is there, and `/usr/bin/anarchy` runs the router of `$ANARCHY_PATH`, which puts its command directory back on `PATH` for the command it runs. The session, the shell, Hyprland and the commands themselves keep calling each other by name.
 
@@ -102,7 +103,7 @@ Triggered once per user on first graphical login (`default/hypr/autostart.lua` +
 - `anarchy-theme-set-splash` — updates splash colors cleanly when permitted.
 - `default/first-run/welcome.sh`, `wifi.sh` — welcome toast and online setup prompts (`setup-agent.hook`, `setup-fingerprint.hook`).
 
-The image enables the always-on user units for every account (`images/Containerfile`) and sets the GNOME and GTK defaults through dconf (`etc/dconf/db/local.d/`), so first-run doesn't.
+The image enables the always-on user units for every account (`images/build_files/services.sh`) and sets the GNOME and GTK defaults through dconf (`etc/dconf/db/local.d/`), so first-run doesn't.
 
 Completion markers live under `~/.local/state/anarchy/done/` (`anarchy-done check|mark|ensure <name>`).
 
@@ -113,7 +114,9 @@ Completion markers live under `~/.local/state/anarchy/done/` (`anarchy-done chec
 | Default file copied on `anarchy config edit <surface>` | `anarchy/config/<surface>` (+ `anarchy/default/anarchy/config-path.sh` if special-cased) |
 | `/etc/` file required at a fixed upstream path | `images/system_files/shared/etc/` or `images/build_files/install-desktop.sh` |
 | Vendor unit / drop-in / MIME / portal under `/usr/` | `anarchy/default/` or `images/system_files/shared/usr/`, wired in `install-desktop.sh` |
-| `-nvidia`-only session file | `images/system_files/nvidia/` |
+| File for one part only (`nvidia`, `dx`, `vx`, `gx`, `ai`) | `images/system_files/<part>/` |
+| Package | `images/build_files/system.sh`, `packages.sh`, or the part's own script |
+| System service on or off | `images/build_files/services.sh` |
 | Boot splash & LUKS unlock dracut module | `images/system_files/shared/usr/lib/dracut/modules.d/90anarchy-splash/` |
 | First-login per-user step | `anarchy/default/first-run/` wired into `anarchy/bin/anarchy-provision-first-run` |
 | User-facing `anarchy-*` command | `anarchy/bin/anarchy-<group>-<verb>` — keep `GROUP_DESCRIPTIONS` in `anarchy/bin/anarchy` current |

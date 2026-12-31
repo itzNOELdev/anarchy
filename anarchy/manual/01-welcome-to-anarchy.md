@@ -1,6 +1,6 @@
 # Welcome to Anarchy!
 
-Anarchy is a Fedora-based [bootc](https://github.com/bootc-dev/bootc) desktop image built on [Mink OS](https://github.com/ferret-linux), running the tiling window manager [Hyprland](https://hypr.land/) (windows arrange themselves side by side instead of overlapping) and the desktop shell [Quickshell](https://quickshell.org/). Derived from [Omarchy](https://github.com/omacom/omarchy) by DHH, it comes ready to use with Ghostty (alongside Foot and Kitty), Helium, the Stash file manager, and Neovim.
+Anarchy is a Fedora-based [bootc](https://github.com/bootc-dev/bootc) desktop image, running the tiling window manager [Hyprland](https://hypr.land/) (windows arrange themselves side by side instead of overlapping) and the desktop shell [Quickshell](https://quickshell.org/). Derived from [Omarchy](https://github.com/omacom/omarchy) by DHH, it comes ready to use with Ghostty (alongside Foot and Kitty), Helium, the Stash file manager, and Neovim.
 
 This isn't a grab bag of loose packages. It's a coherent image-based desktop built around aesthetics, keyboard-driven navigation, and atomic OS updates, where the base system under `/usr/share/anarchy/` is immutable and your personal configuration stays cleanly under `~/.config/`.
 

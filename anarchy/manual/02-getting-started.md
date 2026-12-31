@@ -1,6 +1,6 @@
 # Getting Started with Anarchy
 
-Anarchy ships as atomic `x86_64` OCI images built on Mink OS. You switch to an Anarchy image from an existing Mink OS or Fedora bootc installation, then reboot into the new deployment.
+Anarchy ships as atomic `x86_64` OCI images built on Fedora. You switch to an Anarchy image from Fedora Silverblue or Kinoite, or any other system that runs bootc, then reboot into the new deployment.
 
 ## Picking an image
 
@@ -9,17 +9,17 @@ Six desktop flavours exist, each with an optional `-nvidia` variant for dedicate
 | Image | Best for |
 | --- | --- |
 | `ghcr.io/itznoeldev/anarchy:latest` (`-nvidia`) | Standard desktop with Hyprland, Quickshell, Ghostty, Helium, Stash, and Neovim |
-| `ghcr.io/itznoeldev/anarchy-gx:latest` (`-nvidia`) | Gaming setups (adds Steam and Mink gaming tools) |
-| `ghcr.io/itznoeldev/anarchy-dx:latest` (`-nvidia`) | Development workstations with Mink's `-dx` package set |
-| `ghcr.io/itznoeldev/anarchy-vx:latest` (`-nvidia`) | Development plus local virtualization (`-vx`) |
-| `ghcr.io/itznoeldev/anarchy-ai:latest` (`-nvidia`) | AI work on local models (adds Ollama) |
+| `ghcr.io/itznoeldev/anarchy-gx:latest` (`-nvidia`) | Gaming setups (adds Steam, Wine, controller drivers and VR) |
+| `ghcr.io/itznoeldev/anarchy-dx:latest` (`-nvidia`) | Development: Docker, podman, compilers and Cockpit |
+| `ghcr.io/itznoeldev/anarchy-vx:latest` (`-nvidia`) | Development plus virtual machines (libvirt, QEMU, Incus) |
+| `ghcr.io/itznoeldev/anarchy-ai:latest` (`-nvidia`) | AI work on local models (adds Ollama, llama.cpp and Whisper) |
 | `ghcr.io/itznoeldev/anarchy-ax:latest` (`-nvidia`) | Everything: AI, development and virtualization stacks together |
 
 Pick the standard image for Intel/AMD graphics or hybrid laptops that run the desktop on the integrated GPU, and the `-nvidia` build when driving displays directly with an NVIDIA card. Once installed, _Update > Flavour_ switches flavours and picks the NVIDIA build for you when the hardware calls for it.
 
 ## Switching to Anarchy
 
-1. Ensure your machine is running Mink OS or a compatible Fedora bootc deployment (LUKS disk encryption and user creation belong to the initial Mink OS installation).
+1. Install Fedora Silverblue or Kinoite, if the computer does not run a bootc system yet. Its installer is where you choose to encrypt the drive, and where you make your account.
 2. Verify the signed image tag or digest if you want to check provenance against [`cosign.pub`](../../cosign.pub):
 
 ```bash
@@ -41,7 +41,7 @@ If your drive uses full-disk LUKS encryption, unlock happens before Bluetooth in
 
 ## Encryption and automatic login
 
-Whether the drive is encrypted is decided when Mink OS is installed. If yours is, you can have this computer [unlock it by itself](49-security.md#starting-up-without-typing-a-password), and sign you in as well.
+Whether the drive is encrypted is decided when the system is first installed. If yours is, you can have this computer [unlock it by itself](49-security.md#starting-up-without-typing-a-password), and sign you in as well.
 
 ## Region
 

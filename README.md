@@ -1,26 +1,26 @@
 # Anarchy
 
-Anarchy is a keyboard-driven Linux desktop built on [Mink OS](https://github.com/ferret-linux) and shipped as immutable x86_64 [bootc](https://github.com/bootc-dev/bootc) OCI images running Hyprland and Quickshell. It began as a fork of [Omarchy](https://github.com/omacom/omarchy) by DHH, whose design, shell, themes, and workflow tooling it carries forward.
+Anarchy is a keyboard-driven Linux desktop on Fedora, shipped as immutable x86_64 [bootc](https://github.com/bootc-dev/bootc) OCI images running Hyprland and Quickshell. It began as a fork of [Omarchy](https://github.com/omacom/omarchy) by DHH, whose design, shell, themes, and workflow tooling it carries forward.
 
 ## Choosing an image
 
-Anarchy ships six desktop flavours, each built directly on the matching Mink OS base image, plus `-nvidia` variants carrying NVIDIA drivers and session configuration:
+Anarchy ships six desktop flavours, each built on Fedora's own bootc image, plus `-nvidia` variants carrying NVIDIA drivers and session configuration:
 
-| Image | Base | Best for |
-| --- | --- | --- |
-| `anarchy` / `anarchy-nvidia` | `mink-os` / `mink-os-nvidia` | Daily desktop use with Hyprland, Quickshell, Ghostty, Helium, Stash, and Neovim |
-| `anarchy-gx` / `anarchy-gx-nvidia` | `mink-os-gx` / `mink-os-gx-nvidia` | Gaming setups (adds Steam and Mink gaming packages) |
-| `anarchy-dx` / `anarchy-dx-nvidia` | `mink-os-dx` / `mink-os-dx-nvidia` | Development workstations using Mink's `-dx` toolset |
-| `anarchy-vx` / `anarchy-vx-nvidia` | `mink-os-vx` / `mink-os-vx-nvidia` | Development plus local virtualization (`-vx`) |
-| `anarchy-ai` / `anarchy-ai-nvidia` | `mink-os-ai` / `mink-os-ai-nvidia` | AI work on local models (adds Ollama) |
-| `anarchy-ax` / `anarchy-ax-nvidia` | `mink-os-ax` / `mink-os-ax-nvidia` | Everything: AI, development and virtualization together |
+| Image | Best for |
+| --- | --- |
+| `anarchy` / `anarchy-nvidia` | Daily desktop use with Hyprland, Quickshell, Ghostty, Helium, Stash, and Neovim |
+| `anarchy-gx` / `anarchy-gx-nvidia` | Gaming setups (adds Steam, Wine, controller drivers and VR) |
+| `anarchy-dx` / `anarchy-dx-nvidia` | Development: Docker, podman, compilers and Cockpit |
+| `anarchy-vx` / `anarchy-vx-nvidia` | Development plus virtual machines (libvirt, QEMU, Incus) |
+| `anarchy-ai` / `anarchy-ai-nvidia` | AI work on local models (adds Ollama, llama.cpp and Whisper) |
+| `anarchy-ax` / `anarchy-ax-nvidia` | Everything: AI, development and virtualization together |
 
 - Pick the plain image for Intel/AMD graphics or hybrid laptops that keep the desktop on their integrated GPU.
 - Pick the `-nvidia` image if you drive displays directly with an NVIDIA GPU (hybrid laptops still keep integrated-GPU guards in the `-nvidia` overlay).
 
 ## Installing and switching flavours
 
-From an existing Mink OS or compatible bootc system:
+From Fedora Silverblue or Kinoite, or any other system that runs bootc:
 
 ```bash
 sudo bootc switch ghcr.io/itznoeldev/anarchy:latest
@@ -39,7 +39,7 @@ Before switching to or pinning an image digest, you can verify it yourself:
 cosign verify --key https://raw.githubusercontent.com/itzNOELdev/anarchy/main/cosign.pub ghcr.io/itznoeldev/anarchy:latest
 ```
 
-**What this does and does not enforce:** Signing proves a build in `ghcr.io/itznoeldev/` came from CI and lets `cosign verify` check any tag or `@sha256:...` digest before you boot it. However, the default `/usr/share/containers/policy.json` inherited from Fedora/Mink uses `insecureAcceptAnything` for registries outside Red Hat, so `bootc switch` and `bootc upgrade` do not automatically reject an unsigned pull unless you verify a digest with `cosign verify` first or add a `sigstoreSigned` rule for `ghcr.io/itznoeldev` in `/etc/containers/policy.json`.
+**What this does and does not enforce:** Signing proves a build in `ghcr.io/itznoeldev/` came from CI and lets `cosign verify` check any tag or `@sha256:...` digest before you boot it. However, the default `/usr/share/containers/policy.json` inherited from Fedora uses `insecureAcceptAnything` for registries outside Red Hat, so `bootc switch` and `bootc upgrade` do not automatically reject an unsigned pull unless you verify a digest with `cosign verify` first or add a `sigstoreSigned` rule for `ghcr.io/itznoeldev` in `/etc/containers/policy.json`.
 
 ## Where user overrides go
 
@@ -79,4 +79,4 @@ Press `Super + Space` and open _Learn > Anarchy_ to read the manual on the deskt
 
 ## Credits & License
 
-Anarchy is downstream of [Omarchy](https://github.com/omacom/omarchy) by DHH and contributors, built on [Mink OS](https://github.com/ferret-linux). Anarchy is free software under the [GPL-3.0](LICENSE); the notices of the work it builds on are kept in [`NOTICE`](NOTICE).
+Anarchy is downstream of [Omarchy](https://github.com/omacom/omarchy) by DHH and contributors. Its system began as [Mink OS](https://github.com/ferret-linux/mink-os), also by Ferret Linux. Anarchy is free software under the [GPL-3.0](LICENSE); the notices of the work it builds on are kept in [`NOTICE`](NOTICE).
