@@ -46,7 +46,8 @@ const bin = '/usr/share/anarchy/bin/anarchy-'
 
 for (const line of ['/usr/bin/iw dev wlan0 scan abort', '/usr/bin/iw dev wifi_0.1-a scan abort', '/usr/bin/chronyc burst 4/4',
   '/usr/bin/chronyc makestep', bin + 'restart-trackpad-driver', bin + 'theme-set-browser-policy 1c2027',
-  bin + 'theme-set-edge-policy 1a1b26 a9b1d6', bin + 'theme-set-login-colors 1a1b26 c0caf5 a8cd76 f7768e'])
+  bin + 'theme-set-edge-policy 1a1b26 a9b1d6', bin + 'theme-set-login-colors 1a1b26 c0caf5 a8cd76 f7768e theme 6',
+  bin + 'theme-set-login-colors 1a1b26 c0caf5 a8cd76 f7768e circle 12'])
   run(line, anyone)
 for (const line of [bin + 'dns Cloudflare', bin + 'dns DHCP', bin + 'theme-set-splash-scale',
   bin + 'theme-set-splash-colors 1a1b26 c0caf5 a8cd76 f7768e'])
@@ -57,7 +58,8 @@ for (const line of ['/usr/bin/iw dev wlan0 scan', '/usr/bin/iw dev wlan0 scan ab
   bin + 'restart-trackpad-driver --anything', bin + 'theme-set-browser-policy', bin + 'theme-set-browser-policy 1C2027',
   bin + 'theme-set-browser-policy 1c2027 /etc/shadow', bin + 'theme-set-edge-policy 1a1b26', bin + 'dns Custom 1.1.1.1',
   bin + 'dns Quad9', bin + 'dns', bin + 'theme-set-splash-scale /etc/shadow', bin + 'theme-set-splash-colors 1a1b26',
-  bin + 'theme-set-login-colors 1a1b26 c0caf5 a8cd76', bin + 'theme-set-login-colors 1a1b26 c0caf5 a8cd76 f7768e 1000',
+  bin + 'theme-set-login-colors 1a1b26 c0caf5 a8cd76 f7768e', bin + 'theme-set-login-colors 1a1b26 c0caf5 a8cd76 f7768e star 6',
+  bin + 'theme-set-login-colors 1a1b26 c0caf5 a8cd76 f7768e theme 6 1000',
   '/bin/sh', ''])
   run(line, nobody)
 run('/usr/bin/chronyc makestep', nobody, 'postgres')

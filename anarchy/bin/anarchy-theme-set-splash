@@ -41,10 +41,16 @@ foreground=$(hex splash_foreground foreground c0caf5)
 accent=$(hex splash_accent accent a8cd76)
 error=$(hex splash_error red f7768e)
 
-# The login screen's while this person is chosen on it, which are their own.
+# The login screen's looks while this person is chosen on it are their own.
 expected="background=#$background"$'\n'"foreground=#$foreground"$'\n'"accent=#$accent"$'\n'"error=#$error"
-if (( EUID != 0 )) && [[ $(cat "$OWN_COPIES/$EUID" 2>/dev/null) != "$expected" ]]; then
-  anarchy-theme-set-login-colors "$background" "$foreground" "$accent" "$error" || true
+# Their picture is in the shape the lock screen has it in, as round as their
+# windows unless they chose one.
+shape=$(jq -r '.lock.pictureShape // empty' "${XDG_CONFIG_HOME:-$HOME/.config}/anarchy/shell.json" 2>/dev/null) || true
+[[ $shape =~ ^(square|rounded|squircle|circle)$ ]] || shape=theme
+corner=$(hyprctl -j getoption decoration:rounding 2>/dev/null | jq -r '.int // empty' 2>/dev/null) || true
+[[ $corner =~ ^[0-9]{1,2}$ ]] || corner=0
+if (( EUID != 0 )) && [[ $(cat "$OWN_COPIES/$EUID" 2>/dev/null) != "$expected"$'\n'"shape=$shape"$'\n'"corner=$corner" ]]; then
+  anarchy-theme-set-login-colors "$background" "$foreground" "$accent" "$error" "$shape" "$corner" || true
 fi
 
 # The rest are the machine's, and the passwordless grant to write them

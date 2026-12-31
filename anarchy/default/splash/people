@@ -1,7 +1,7 @@
 #!/bin/bash
 # The people the login screen offers, as a JSON list: everyone with an account
 # the accounts service calls a person's, by the name and picture set for them,
-# their login screen's colors, and the desktop they are still signed in to.
+# their login screen's colors and picture shape, and the desktop they are still signed in to.
 
 shopt -s inherit_errexit
 colors_dir=${ANARCHY_LOGIN_COLORS_DIR:-/var/lib/anarchy/login/users}

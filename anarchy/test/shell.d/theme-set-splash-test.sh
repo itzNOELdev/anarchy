@@ -62,10 +62,17 @@ assert_args "Tokyo Night resolves to its Plymouth splash colors" "1a1b26 c0caf5 
 # Anybody's own colors on the login screen follow their theme; the computer's
 # are an administrator's.
 rm -f "$own_log"
-TEST_GROUPS="alice" run_set_splash
+cat >"$test_tmp/bin/hyprctl" <<'SH'
+#!/bin/bash
+echo '{"int": 6}'
+SH
+chmod +x "$test_tmp/bin/hyprctl"
+mkdir -p "$test_tmp/home/.config/anarchy"
+echo '{"lock":{"pictureShape":"circle"}}' >"$test_tmp/home/.config/anarchy/shell.json"
+TEST_GROUPS="alice" XDG_CONFIG_HOME="" run_set_splash
 assert_args "someone who isn't an administrator leaves the computer's colors alone" ""
-[[ $(cat "$own_log") == "1a1b26 c0caf5 a8cd76 f7768e" ]] || fail "their own login screen colors are written" "$(cat "$own_log")"
-pass "their own login screen colors are written"
+[[ $(cat "$own_log") == "1a1b26 c0caf5 a8cd76 f7768e circle 6" ]] || fail "their own login screen looks are written" "$(cat "$own_log")"
+pass "their own login screen looks are written"
 
 # A theme with no splash_* keys falls through to its standard palette.
 cp "$ROOT/themes/catppuccin/colors.toml" "$colors_file"

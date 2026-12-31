@@ -38,6 +38,8 @@ for mode in sharp rounded; do
 done
 
 anarchy-restart-hyprctl
-# T3 Code reads the new rounding from Hyprland, so it follows after the reload.
+# T3 Code and the login screen's pictures take the new rounding from Hyprland, so
+# they follow after the reload.
 anarchy-theme-set-t3code || true
+anarchy-theme-set-splash || true
 anarchy-notification-send -u low -g 󰘇 "$LABEL"

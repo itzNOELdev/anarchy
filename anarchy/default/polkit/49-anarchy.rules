@@ -23,8 +23,9 @@
     // Chromium's and Edge's colors are set by policy files, only root's to write.
     bin + "theme-set-browser-policy " + color,
     bin + "theme-set-edge-policy " + color + " " + color,
-    // The login screen's colors while this person is chosen on it.
-    bin + "theme-set-login-colors " + [color, color, color, color].join(" ")
+    // The login screen's looks while this person is chosen on it.
+    bin + "theme-set-login-colors " + [color, color, color, color].join(" ") +
+      " (theme|square|rounded|squircle|circle) [0-9]{1,2}"
   ];
 
   // For administrators, wherever they are: these are the computer's, not the

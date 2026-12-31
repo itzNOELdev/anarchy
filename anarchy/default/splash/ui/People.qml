@@ -1,5 +1,5 @@
 import QtQuick
-import Quickshell.Widgets
+import Quickshell
 
 // Who can sign in, where the boot splash had its logo: the one the password is
 // for in the middle, over the field, by their picture and name, and the others
@@ -58,42 +58,23 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         scale: (people.small + (people.full - people.small) * person.near) / people.full
 
-        Rectangle {
+        // The lock screen's, from where the shell has it.
+        Loader {
+          id: portrait
           anchors.fill: parent
-          radius: width / 2
-          antialiasing: true
-          color: Qt.tint(people.colors.background, Qt.alpha(people.colors.foreground, 0.1))
-          border.width: 2
-          border.color: Qt.alpha(people.colors.foreground, 0.35)
+          source: "file://" + Quickshell.shellDir + "/../../../shell/Ui/PersonPicture.qml"
         }
-
-        Text {
-          anchors.centerIn: parent
-          visible: picture.status !== Image.Ready
-          text: ([...person.modelData.name][0] || "").toUpperCase()
-          textFormat: Text.PlainText
-          font.family: people.family
-          font.pixelSize: 44
-          color: people.colors.foreground
-        }
-
-        ClippingRectangle {
-          anchors.fill: parent
-          radius: width / 2
-          color: "transparent"
-          visible: picture.status === Image.Ready
-
-          Image {
-            id: picture
-            anchors.fill: parent
-            source: person.modelData.picture ? "file://" + person.modelData.picture.split("/").map(encodeURIComponent).join("/") : ""
-            sourceSize: Qt.size(people.full * 2, people.full * 2)
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            // The accounts service keeps every picture under the same name.
-            cache: false
-            mipmap: true
-          }
+        Binding { target: portrait.item; property: "shape"; value: /^shape=(\w+)$/m.exec(person.modelData.colors)?.[1] ?? "theme"; when: portrait.item }
+        Binding { target: portrait.item; property: "corner"; value: Number(/^corner=(\d+)$/m.exec(person.modelData.colors)?.[1] ?? 0); when: portrait.item }
+        Binding { target: portrait.item; property: "ink"; value: people.colors.foreground; when: portrait.item }
+        Binding { target: portrait.item; property: "paper"; value: Qt.tint(people.colors.background, Qt.alpha(people.colors.foreground, 0.1)); when: portrait.item }
+        Binding { target: portrait.item; property: "family"; value: people.family; when: portrait.item }
+        Binding { target: portrait.item; property: "letter"; value: ([...person.modelData.name][0] || "").toUpperCase(); when: portrait.item }
+        Binding {
+          target: portrait.item
+          property: "source"
+          value: person.modelData.picture ? "file://" + person.modelData.picture.split("/").map(encodeURIComponent).join("/") : ""
+          when: portrait.item
         }
       }
 
