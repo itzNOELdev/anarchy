@@ -58,3 +58,10 @@ Shrink large captures before sharing them:
 ```bash
 reynard transcode [input] [format] [resolution]   # Re-encode pictures/videos for sharing (picker without input)
 ```
+
+Turn audio or video into text or subtitles, on this computer, with the model dictation uses:
+
+```bash
+reynard transcribe meeting.m4a                # Print what is said
+reynard transcribe talk.mp4 -o talk.srt       # Make subtitles (.srt or .vtt)
+```

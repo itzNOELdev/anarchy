@@ -95,6 +95,14 @@ Pictures go to jpg or png at high, medium, or low, which cap the width at 3160, 
 
 It works from the terminal too, if you already know what you want: `reynard transcode ~/Videos/demo.mov mp4 1080p`. There's also `reynard transcode ascii`, which turns an image into ASCII art. That one's mostly for [branding](42-branding.md).
 
+## Text and subtitles from a recording
+
+_Trigger > Transcribe_ writes down what's said in an audio or video file. Pick the file, then _Text_ or _Subtitles_, and the result is saved next to the original (`talk.txt` or `talk.srt`). A notification counts along and opens the result when it's done. Play the video in mpv, and it picks up the subtitles by itself.
+
+From the terminal, `reynard transcribe meeting.m4a` prints the text, and `reynard transcribe talk.mp4 -o talk.srt` saves subtitles.
+
+It happens on your computer, with the model [dictation](15-text-extraction-dictation.md) uses, and with the words you taught it. The one Reynard comes with knows only English. For other languages choose High or Max in _Settings > Dictation_, or use one just this once with `--model high`.
+
 ## Sending it somewhere
 
 Once you've got the file, `Super + Ctrl + S` opens the Share menu and sends it to another device on your network via LocalSend. See [LocalSend](20-guis.md#localsend) for that.

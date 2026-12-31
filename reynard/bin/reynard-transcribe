@@ -1,0 +1,223 @@
+#!/usr/bin/python3
+
+# reynard:group=transcribe
+# reynard:name=
+# reynard:summary=Turn what is said in an audio or video file into text or subtitles
+# reynard:args=[--format txt|srt|vtt] [--model tiny|light|medium|high|max] [--language code] [-o output] [file]
+# reynard:examples=reynard transcribe|reynard transcribe meeting.m4a|reynard transcribe talk.mp4 -o talk.srt
+
+"""Everything stays on this computer: Voxtype reads the file with the model
+dictation uses, as a meeting of its own in a folder that is gone afterwards."""
+
+import argparse
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import textwrap
+from pathlib import Path
+
+SUBTITLE_LINE = 42
+# Longer silence than this starts a new paragraph.
+PARAGRAPH_GAP = 1.5
+MEDIA = "mp3 m4a wav ogg oga opus flac aac wma mp4 mov m4v mkv webm avi"
+MODELS = ("tiny", "light", "medium", "high", "max")
+
+
+def say(command: str) -> str:
+  return subprocess.run(command.split(), capture_output=True, text=True).stdout.strip()
+
+
+def pick() -> tuple[Path, str] | None:
+  """The file and the format, picked from menus."""
+  home = Path.home()
+  folders = [str(home / name) for name in ("Videos", "Music", "Downloads", "Documents") if (home / name).is_dir()]
+  file = subprocess.run(["reynard-menu-file", say("reynard-i18n transcribe.pickInput"), ":".join(folders or [str(home)]), MEDIA],
+                        stdout=subprocess.PIPE, text=True).stdout.strip()
+  if not file:
+    return None
+  kinds = {say("reynard-i18n transcribe.asText"): "txt", say("reynard-i18n transcribe.asSubtitles"): "srt"}
+  kind = subprocess.run(["reynard-menu-select", say("reynard-i18n transcribe.selectKind"), *kinds], stdout=subprocess.PIPE, text=True).stdout.strip()
+  return (Path(file), kinds[kind]) if kind in kinds else None
+
+
+def beside(media: Path, fmt: str) -> Path:
+  """A name next to the file that nothing has yet, since a transcript there may have been corrected by hand."""
+  output, number = media.with_suffix(f".{fmt}"), 2
+  while output.exists():
+    output = media.with_name(f"{media.stem}-{number}.{fmt}")
+    number += 1
+  return output
+
+
+def listen(media: Path, model: str | None, language: str | None, progress) -> list[dict]:
+  """What Voxtype heard, sentence by sentence, with when it was said."""
+  with tempfile.TemporaryDirectory(prefix="reynard-transcribe-", dir="/var/tmp") as scratch:
+    command = ["reynard-dictation-daemon", "--import", str(media.resolve()), scratch, *(["--language", language] if language else [])]
+    env = {**os.environ, **({"REYNARD_DICTATION_MODEL": model} if model else {})}
+    # The errors go to a file, as a pipe nobody reads yet could fill up.
+    with open(os.path.join(scratch, "errors"), "w+", encoding="utf-8", errors="replace") as errors:
+      with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=errors, text=True, env=env) as proc:
+        for line in proc.stdout:
+          try:
+            event = json.loads(line)
+          except ValueError:
+            continue
+          if event.get("event") == "progress" and event.get("duration_ms"):
+            progress(min(100, event.get("position_ms", 0) * 100 // event["duration_ms"]))
+      if proc.returncode != 0:
+        errors.seek(0)
+        said = [line for line in errors.read().splitlines() if line.strip()]
+        reason = next((line for line in said if line.startswith("Error: ")), said[-1] if said else "Voxtype failed")
+        raise RuntimeError(reason.removeprefix("Error: "))
+    found = list(Path(scratch, "meetings").glob("*/transcript.json"))
+    if not found:
+      raise RuntimeError("Voxtype left no transcript")
+    return [segment for segment in json.loads(found[0].read_text(encoding="utf-8"))["segments"] if segment["text"].strip()]
+
+
+def corrections() -> list[tuple[re.Pattern, str]]:
+  """The words taught to dictation with what is heard in their place."""
+  listed = subprocess.run(["reynard-dictation-words", "--json"], capture_output=True, text=True)
+  words = json.loads(listed.stdout) if listed.returncode == 0 and listed.stdout.strip() else []
+  return [(re.compile(rf"(?<!\w){re.escape(word['heard'])}(?!\w)", re.IGNORECASE), word["word"]) for word in words if word.get("heard")]
+
+
+def cues(segment: dict) -> list[tuple[float, float, str]]:
+  """A sentence's subtitles, of two lines at most, sharing its time by their length."""
+  lines = textwrap.wrap(segment["text"], SUBTITLE_LINE)
+  # Two even lines read better than a full one with a word left over.
+  if len(lines) == 2:
+    for width in range(len(segment["text"]) // 2, SUBTITLE_LINE):
+      if len(even := textwrap.wrap(segment["text"], width)) == 2:
+        lines = even
+        break
+  start, per_character = segment["start_ms"], (segment["end_ms"] - segment["start_ms"]) / sum(map(len, lines))
+  result = []
+  for index in range(0, len(lines), 2):
+    until = start + sum(map(len, lines[index:index + 2])) * per_character
+    result.append((start, until, "\n".join(lines[index:index + 2])))
+    start = until
+  return result
+
+
+def timestamp(ms: float, mark: str) -> str:
+  ms = round(ms)
+  return f"{ms // 3600000:02}:{ms // 60000 % 60:02}:{ms // 1000 % 60:02}{mark}{ms % 1000:03}"
+
+
+def render(segments: list[dict], fmt: str) -> str:
+  if fmt == "txt":
+    paragraphs, ended = [], None
+    for segment in segments:
+      if ended is None or segment["start_ms"] - ended > PARAGRAPH_GAP * 1000:
+        paragraphs.append([])
+      paragraphs[-1].append(segment["text"])
+      ended = segment["end_ms"]
+    return "\n\n".join(" ".join(paragraph) for paragraph in paragraphs) + "\n"
+  mark = "," if fmt == "srt" else "."
+  blocks = []
+  for start, end, said in (cue for segment in segments for cue in cues(segment)):
+    # WebVTT reads < and & as markup.
+    blocks.append(f"{timestamp(start, mark)} --> {timestamp(end, mark)}\n{html.escape(said, quote=False) if fmt == 'vtt' else said}")
+  if fmt == "srt":
+    blocks = [f"{number}\n{block}" for number, block in enumerate(blocks, 1)]
+  else:
+    blocks.insert(0, "WEBVTT")
+  return "\n\n".join(blocks) + "\n"
+
+
+def transcribe(media: Path, fmt: str, model: str | None, language: str | None, progress) -> str:
+  segments = listen(media, model, language, progress)
+  if not segments:
+    raise RuntimeError(f"No speech found in {media}")
+  fixes = corrections()
+  for segment in segments:
+    segment["text"] = " ".join(segment["text"].split())
+    for heard, word in fixes:
+      segment["text"] = heard.sub(lambda _: word, segment["text"])
+  return render(segments, fmt)
+
+
+def save(output: Path, transcript: str) -> None:
+  with open(output, "x", encoding="utf-8") as handle:
+    handle.write(transcript)
+
+
+def from_menu(model: str | None, language: str | None) -> int:
+  picked = pick()
+  if picked is None:
+    return 1
+  media, fmt = picked
+  shown = {"id": "0", "percent": -10}
+
+  def notify(*args: str) -> str:
+    return subprocess.run(["reynard-notification-send", "-p", "-r", shown["id"], "-g", "󰨗", *args], capture_output=True, text=True).stdout.strip()
+
+  def progress(percent: int) -> None:
+    if percent - shown["percent"] >= 5:
+      shown["percent"] = percent
+      shown["id"] = notify("--sticky", "--progress", str(percent), "--body-text", media.name, say("reynard-i18n transcribe.working")) or shown["id"]
+
+  progress(0)
+  try:
+    transcript = transcribe(media, fmt, model, language, progress)
+    output = beside(media, fmt)
+    save(output, transcript)
+  except (RuntimeError, OSError) as err:
+    notify("-u", "critical", "--body-text", str(err), say("reynard-i18n transcribe.failed"))
+    return 1
+  notify("--body-text", output.name, say("reynard-i18n transcribe.done"), "--action", say("reynard-i18n transcribe.open"), "reynard-launch-editor", str(output))
+  return 0
+
+
+def main() -> int:
+  parser = argparse.ArgumentParser(prog="reynard transcribe", description="Turn what is said in an audio or video file into text or subtitles, on this computer.")
+  parser.add_argument("file", nargs="?", type=Path, help="audio or video file; without one, pick it from a menu and have the result saved beside it")
+  parser.add_argument("--format", choices=("txt", "srt", "vtt"), help="what to make (default: what the output is named for, or txt)")
+  parser.add_argument("--model", choices=MODELS, help="dictation model to use (default: the one dictation uses)")
+  parser.add_argument("--language", help="language spoken, as a code such as de, for models that take one")
+  parser.add_argument("-o", "--output", type=Path, help="save to this new file instead of printing")
+  args = parser.parse_args()
+
+  if args.model and subprocess.run(["reynard-dictation-model", "--path", args.model], capture_output=True).returncode != 0:
+    raise RuntimeError(f"The {args.model} model isn't downloaded. Get it with: reynard dictation model {args.model}")
+  if args.file is None:
+    if args.format or args.output:
+      parser.error("--format and --output need a file")
+    return from_menu(args.model, args.language)
+  if not args.file.is_file():
+    raise RuntimeError(f"File not found: {args.file}")
+  if args.output and args.output.exists():
+    raise RuntimeError(f"{args.output} already exists")
+  fmt = args.format or (args.output.suffix.lstrip(".").lower() if args.output else "txt")
+  if fmt not in ("txt", "srt", "vtt"):
+    raise RuntimeError(f"{args.output.name} is no .txt, .srt or .vtt file; say which it should be with --format")
+
+  def progress(percent: int) -> None:
+    if sys.stderr.isatty():
+      print(f"\r\033[KTranscribing: {percent}%", end="", file=sys.stderr, flush=True)
+
+  try:
+    transcript = transcribe(args.file, fmt, args.model, args.language, progress)
+  finally:
+    if sys.stderr.isatty():
+      print("\r\033[K", end="", file=sys.stderr, flush=True)
+  if args.output:
+    save(args.output, transcript)
+  else:
+    print(transcript, end="")
+  return 0
+
+
+if __name__ == "__main__":
+  try:
+    sys.exit(main())
+  except KeyboardInterrupt:
+    sys.exit(130)
+  except (RuntimeError, OSError) as err:
+    print(f"Error: {err}", file=sys.stderr)
+    sys.exit(1)

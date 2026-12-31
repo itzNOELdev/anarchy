@@ -289,9 +289,9 @@ Not needed after reading: `703823e85` and `0449e1074` undo each other, `8f1586fd
 **Media tools**
 
 - [ ] `ee07af0d3` Add omarchy media with upscale, transcode and ascii (#24924)
-- [ ] `ab0883149` Add omarchy media transcribe, for text or subtitles from audio and video (#17698)
+- [x] `ab0883149` Add omarchy media transcribe, for text or subtitles from audio and video (#17698)
 - [ ] `0dc0f4f14` Save upscaled images with long filenames (#25369)
-- [ ] `57f22c914` Preserve literal transcript text in WebVTT subtitles (#25371)
+- [x] `57f22c914` Preserve literal transcript text in WebVTT subtitles (#25371)
 
 **Themes control shell, lock, sounds**
 

@@ -16,6 +16,12 @@ if [[ $1 == "--version" ]]; then echo "voxtype ${VOXTYPE_VERSION:-2.0.0}"; exit 
 # Its own config is Voxtype's to read and change.
 if [[ $1 == "-c" && $3 == "config" ]]; then exec /usr/bin/voxtype "$@"; fi
 printf 'voxtype %s\n' "$*" >>"$DICTATION_LOG"
+if [[ $* == *" meeting import "* ]]; then
+  folder=$(sed -n 's/^storage_path = "\(.*\)"$/\1/p' "$3")/one
+  mkdir -p "$folder"
+  printf '{"segments":%s}' "$SEGMENTS" >"$folder/transcript.json"
+  echo '{"event":"progress","position_ms":5000,"duration_ms":10000}'
+fi
 if [[ $1 == "status" ]]; then
   if [[ -e $DICTATION_LOG.started ]]; then echo idle; else echo "${VOXTYPE_STATUS:-idle}"; fi
 fi
@@ -202,3 +208,23 @@ printf '[Groups/0/Items/0]\nName=keyboard-us\n[Groups/0/Items/1]\nName=keyboard-
 [[ $(push_to_talk us) == $'ALT + Alt_R hold\nISO_Level3_Shift hold' ]] || fail "Fcitx Swedish keeps AltGr for typing" "$(push_to_talk us)"
 rm -r "$XDG_CONFIG_HOME/fcitx5" "$XDG_CONFIG_HOME/reynard/keyboard-layouts"
 pass "Right Alt records at once on US and once held alone where it is AltGr"
+
+media="$test_tmp/a talk.mp4"
+: >"$media"
+rm -f "$XDG_CONFIG_HOME/reynard/dictation-words.json"
+reynard-dictation-words add Hyprland "hyper land" >/dev/null 2>&1
+export SEGMENTS='[
+  {"start_ms": 1000, "end_ms": 3000, "text": "Hyper land & <windows>."},
+  {"start_ms": 3100, "end_ms": 4000, "text": "hyper landing stays."},
+  {"start_ms": 7000, "end_ms": 13000, "text": "One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty."}
+]'
+[[ $(reynard-transcribe "$media") == $'Hyprland & <windows>. hyper landing stays.\n\nOne two'* ]] ||
+  fail "a pause starts a paragraph, and taught words are corrected whole" "$(reynard-transcribe "$media" 2>&1)"
+reynard-transcribe "$media" -o "$test_tmp/talk.srt"
+subtitles=$(<"$test_tmp/talk.srt")
+[[ $subtitles == $'1\n00:00:01,000 --> 00:00:03,000\nHyprland & <windows>.\n\n2\n'* && $subtitles == *"--> 00:00:13,000"* ]] || fail "subtitles keep their times" "$subtitles"
+awk 'length > 42 { exit 1 } NF == 0 { lines = 0; next } ++lines > 4 { exit 1 }' "$test_tmp/talk.srt" || fail "subtitles have two short lines at most" "$subtitles"
+[[ $(reynard-transcribe "$media" --format vtt) == $'WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nHyprland &amp; &lt;windows&gt;.'* ]] || fail "WebVTT keeps what is said from reading as markup"
+if reynard-transcribe "$media" -o "$test_tmp/talk.srt" 2>/dev/null || [[ $(<"$test_tmp/talk.srt") != "$subtitles" ]]; then fail "a transcript that is there is never replaced"; fi
+if output=$(SEGMENTS='[]' reynard-transcribe "$media" -o "$test_tmp/none.txt" 2>&1) || [[ $output != *"No speech found"* || -e $test_tmp/none.txt ]]; then fail "a file without speech says so" "$output"; fi
+pass "transcribe writes text and subtitles, and keeps what is there"

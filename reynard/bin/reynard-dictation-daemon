@@ -2,7 +2,7 @@
 
 # reynard:hidden=true
 # reynard:summary=Run Voxtype with the chosen dictation model
-# reynard:args=[--read <wav>]
+# reynard:args=[--read <wav> | --import <media> <folder> [--language <code>]]
 
 # --read turns one recording into text instead, for Jill, and works while
 # dictation itself is off.
@@ -13,13 +13,23 @@ if [[ ${1:-} == "--read" && -n ${2:-} ]]; then
   config="$XDG_RUNTIME_DIR/voxtype/read.toml"
 fi
 
+# --import turns a whole recording or video into a meeting kept in <folder>, for
+# reynard-transcribe. Only what was said matters there, so nobody is told apart,
+# and what the person has set to happen after a meeting doesn't.
+import=false
+if [[ ${1:-} == "--import" && -n ${3:-} ]]; then
+  import=true
+  work=(meeting import --json "${@:4}" -- "$2")
+  config="$3/config.toml"
+fi
+
 # Voxtype reads one config file, the personal one if there is one. Writing the
 # model into it would freeze a copy of Reynard's defaults in every home, so each
 # start puts the model on top of whichever file applies, in the runtime
 # directory.
 base="${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml"
 [[ -f $base ]] || base=/etc/voxtype/config.toml
-tier=$(reynard-dictation-model)
+tier=${REYNARD_DICTATION_MODEL:-$(reynard-dictation-model)}
 
 mkdir -p "${config%/*}"
 
@@ -38,6 +48,12 @@ run() {
     while IFS=$'\t' read -r heard word; do
       voxtype -c "$config" config set "text.replacements.$heard" "$word" >/dev/null
     done < <(jq -r '.[] | select(.heard != "") | "\(.heard | tojson)\t\(.word)"' <<<"$words")
+  fi
+  if [[ $import == "true" ]]; then
+    voxtype -c "$config" config set meeting.storage_path "${config%/*}/meetings" >/dev/null || exit 1
+    voxtype -c "$config" config set meeting.diarization.enabled false >/dev/null
+    voxtype -c "$config" config set meeting.summary.auto false >/dev/null
+    voxtype -c "$config" config set meeting.post_meeting_command "" >/dev/null
   fi
   exec voxtype -q -c "$config" "${work[@]}"
 }
