@@ -1,6 +1,6 @@
 // A camera over the windows of an Atlas or a Canvas, which zooms out and moves
 // about. Only the drawing changes: the windows keep their size and place, and the
-// pointer is told where on them it is. anarchy/default/hypr/camera.lua moves the
+// pointer is told where on them it is. reynard/default/hypr/camera.lua moves the
 // camera for the keyboard; the touchpad and mouse move it from here.
 
 #include <any>
@@ -596,7 +596,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
   if (!HyprlandAPI::addLuaFunction(handle, "roam", "show", show) || !HyprlandAPI::addLuaFunction(handle, "roam", "view", viewNow) || !HyprlandAPI::addLuaFunction(handle, "roam", "canvases", setCanvases) ||
       !HyprlandAPI::addLuaFunction(handle, "roam", "pointer", pointerAt) || !HyprlandAPI::addLuaFunction(handle, "roam", "own_gestures", setOwnGestures) || !HyprlandAPI::addLuaFunction(handle, "roam", "hide", hide))
     throw std::runtime_error("[roam] Failed to register its functions");
-  return {"roam", "Zooms a workspace out", "Anarchy", "0.1"};
+  return {"roam", "Zooms a workspace out", "Reynard", "0.1"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {

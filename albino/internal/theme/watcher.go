@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"albino/internal/anarchy"
+	"albino/internal/reynard"
 	"albino/internal/events"
 )
 
@@ -33,7 +33,7 @@ var semanticOrder = [16]string{
 }
 
 // ThemeWatcher polls colors.toml and emits an event on change.
-// It reads only the active Anarchy theme.
+// It reads only the active Reynard theme.
 type ThemeWatcher struct {
 	paths    []string
 	lastPath string
@@ -49,7 +49,7 @@ func NewThemeWatcher() *ThemeWatcher {
 }
 
 func candidatePaths() []string {
-	return []string{anarchy.CurrentThemeColorsPath()}
+	return []string{reynard.CurrentThemeColorsPath()}
 }
 
 // resolveAndStat returns the first candidate path that exists along
@@ -124,10 +124,10 @@ func parseColorsTOML(path string) map[string]string {
 		return nil
 	}
 
-	colors := anarchy.ParseColorsKV(string(data))
+	colors := reynard.ParseColorsKV(string(data))
 
 	// Bridge naming conventions so consumers can read either form regardless
-	// of how the source colors.toml was written: new anarchy themes use
+	// of how the source colors.toml was written: new reynard themes use
 	// semantic names only (no colorN), Albino/legacy themes use colorN.
 	alias := func(a, b string) {
 		if colors[a] == "" && colors[b] != "" {

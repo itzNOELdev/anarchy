@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# reynard:summary=Close a browser still running with no windows, so the next one starts anew
+# reynard:args=[--quiet|--force]
+
+# A running browser keeps the version it started from, even with its last window
+# closed. Closing it under open windows would lose their tabs, so it waits for
+# them to close, unless forced, and only a restart someone asked for says so.
+if reynard-runs-browser; then
+  case ${1:-} in
+  --force) reopen=1 ;;
+  --quiet) exit 0 ;;
+  *)
+    reynard-notification-send -g 󰖟 "$(reynard-i18n browser.restartCloseWindows)"
+    exit 0
+    ;;
+  esac
+fi
+
+# SIGTERM is a browser's own clean shutdown.
+browsers='helium|chrome|chromium|brave|msedge|firefox'
+if pkill -u "$USER" -x "$browsers"; then
+  for _ in {1..50}; do
+    pgrep -u "$USER" -x "$browsers" >/dev/null || break
+    sleep 0.2
+  done
+  pgrep -u "$USER" -x "$browsers" >/dev/null && exit 1
+fi
+
+if [[ -n ${reopen:-} ]]; then
+  setsid reynard-launch-browser >/dev/null 2>&1 &
+fi

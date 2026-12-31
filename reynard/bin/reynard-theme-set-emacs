@@ -1,0 +1,41 @@
+#!/bin/bash
+
+# reynard:summary=Point Emacs at the current Reynard theme
+# reynard:hidden=true
+
+set -euo pipefail
+
+# Installing Emacs runs this once. An Emacs with no init file gets one that loads
+# the current theme, and loads it again after a theme switch as soon as Emacs has
+# the focus. The Flatpak keeps its own ~/.config, so ~/.emacs.d is the one folder
+# every Emacs reads, unless ~/.config/emacs is already there.
+for init in "$HOME/.emacs" "$HOME/.emacs.el" "$HOME/.emacs.d/init.el" "$HOME/.config/emacs/init.el"; do
+  [[ ! -e $init ]] || exit 0
+done
+
+if [[ -d $HOME/.config/emacs && ! -d $HOME/.emacs.d ]]; then
+  init="$HOME/.config/emacs/init.el"
+else
+  init="$HOME/.emacs.d/init.el"
+fi
+mkdir -p "${init%/*}"
+
+cat >"$init" <<'LISP'
+;;; init.el --- -*- lexical-binding: t; -*-
+
+;; The current Reynard theme.
+(defvar reynard-theme-directory "~/.local/state/reynard/current/theme/")
+(defvar reynard-theme-time nil)
+
+(defun reynard-load-theme ()
+  "Load the current Reynard theme if it changed since the last time."
+  (let* ((file (expand-file-name "reynard-theme.el" reynard-theme-directory))
+         (time (file-attribute-modification-time (file-attributes file))))
+    (when (and time (not (equal time reynard-theme-time)))
+      (setq reynard-theme-time time)
+      (load-theme 'reynard t))))
+
+(add-to-list 'custom-theme-load-path reynard-theme-directory)
+(reynard-load-theme)
+(add-function :after after-focus-change-function #'reynard-load-theme)
+LISP

@@ -74,7 +74,7 @@ SettingsPage {
     }
 
     SettingsGroup {
-        InfoRow { label: qsTr("Anarchy"); value: page.about.anarchy || "" }
+        InfoRow { label: qsTr("Reynard"); value: page.about.reynard || "" }
         InfoRow { label: qsTr("Update channel"); value: page.about.channel || "" }
         InfoRow { label: qsTr("Kernel"); value: page.about.kernel || "" }
         InfoRow { label: qsTr("Up for"); value: page.about.uptimeSeconds ? page.duration(page.about.uptimeSeconds) : "" }
@@ -86,7 +86,7 @@ SettingsPage {
             onClicked: backend.act("windows.key", [])
         }
         ButtonRow {
-            label: qsTr("Anarchy's own About screen")
+            label: qsTr("Reynard's own About screen")
             text: qsTr("Open")
             onClicked: backend.act("about.open", [])
         }
@@ -96,6 +96,6 @@ SettingsPage {
         keywords: qsTr("branding about text logo art")
         which: "about"
         title: qsTr("About Screen Art")
-        footer: qsTr("Anarchy's About screen shows this next to your system details.")
+        footer: qsTr("Reynard's About screen shows this next to your system details.")
     }
 }

@@ -1,0 +1,4 @@
+for _reynard_function_file in "$REYNARD_PATH"/default/shell/common/fns/*; do
+  source "$_reynard_function_file"
+done
+unset _reynard_function_file

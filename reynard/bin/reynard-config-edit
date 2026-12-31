@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# reynard:summary=Open your configuration override, creating it from an example when absent.
+# reynard:args=<surface>
+# reynard:examples=reynard config edit hypr/looknfeel | reynard config edit tmux/tmux.conf
+
+set -euo pipefail
+
+source "$REYNARD_PATH/default/reynard/config-path.sh"
+reynard_config_paths "$@"
+
+if [[ ! -e $user_config && ! -L $user_config ]]; then
+  (
+    directory=$(dirname -- "$user_config")
+    mkdir -p -- "$directory"
+    temp=$(mktemp --tmpdir="$directory" .reynard-config.XXXXXX)
+    trap 'rm -- "$temp"' EXIT
+    install -m644 -- "$example_config" "$temp"
+    # Publish a complete file without replacing an override another editor created.
+    ln -T -- "$temp" "$user_config" || [[ -e $user_config || -L $user_config ]]
+  )
+elif [[ ! -f $user_config && ! -L $user_config ]]; then
+  printf 'Expected a configuration file: %s\n' "$user_config" >&2
+  exit 1
+fi
+
+exec reynard-launch-editor "$user_config"

@@ -5,7 +5,7 @@ import {prefersReducedMotion} from '$lib/utils/browser';
 type Motion = {off: boolean; open: number; close: number; scale: number};
 
 // How long dialogs and menus take to open and close, and the size they grow
-// from, as the desktop sets it for the shell and every Anarchy app. Nothing
+// from, as the desktop sets it for the shell and every Reynard app. Nothing
 // moves until App.svelte has asked.
 let motion: Motion = {off: false, open: 0, close: 0, scale: 1};
 

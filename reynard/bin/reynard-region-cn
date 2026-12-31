@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# reynard:summary=Detect whether this machine was installed for mainland China (docs/regions.md).
+# reynard:hidden=true
+
+[[ $(reynard-region) == "cn" ]]

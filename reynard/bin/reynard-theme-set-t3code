@@ -1,0 +1,92 @@
+#!/bin/bash
+
+# reynard:summary=Sync the generated Reynard theme to T3 Code
+# reynard:args=[--select]
+# reynard:hidden=true
+
+set -euo pipefail
+
+T3CODE_SOURCE_PATH="$HOME/.local/state/reynard/current/theme/t3code.json"
+T3CODE_CSS_SOURCE_PATH="$HOME/.local/state/reynard/current/theme/t3code.css"
+T3CODE_APP=com.t3tools.t3code
+T3CODE_HOME="$HOME/.var/app/$T3CODE_APP/data/t3code"
+T3CODE_STATE_DIR="$T3CODE_HOME/userdata"
+# The filename is the theme id T3 Code shows and `t3 theme set` accepts, and
+# it stays stable while the colors change underneath on every theme switch.
+T3CODE_THEME_PATH="$T3CODE_STATE_DIR/themes/reynard.json"
+
+# A new install gets its state directory and has the theme picked, below.
+select=false
+if [[ ${1:-} == "--select" ]]; then
+  select=true
+  mkdir -p "$T3CODE_STATE_DIR"
+fi
+
+# Only follow an install that already exists. Creating the directory here would
+# leave a stray T3 Code state dir on machines that do not run it.
+[[ -d $T3CODE_STATE_DIR ]] || exit 0
+
+# Theme setters release this lock before running app helpers, and a corners
+# change runs this one on its own. Hold it through publication so a switch
+# cannot swap the theme between reading its JSON and its CSS, and an older run
+# cannot publish after a newer one.
+exec {theme_lock}>"${XDG_RUNTIME_DIR:-/tmp}/reynard-theme-set.lock"
+flock "$theme_lock"
+
+[[ -f $T3CODE_SOURCE_PATH ]] || exit 0
+palette=$(<"$T3CODE_SOURCE_PATH")
+chrome=""
+[[ -f $T3CODE_CSS_SOURCE_PATH ]] && chrome=$(<"$T3CODE_CSS_SOURCE_PATH")
+
+# A theme without an accent or a background leaves its placeholder unresolved.
+# Publishing that would only make T3 Code reject the file, so skip instead and
+# leave the previous palette in place.
+if [[ $palette == *'{{'* || $chrome == *'{{'* ]]; then
+  echo "Skipping T3 Code theme: the generated theme has unresolved colors." >&2
+  exit 0
+fi
+
+# Corners follow Hyprland's live rounding, as the shell's do, so the theme, the
+# corners toggle and the user's own looknfeel.lua all land the same way. Outside
+# the session there is no instance signature, so reach the running Hyprland.
+corner_radius() {
+  local instance=() radius
+
+  [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || instance=(--instance 0)
+  radius=$(hyprctl "${instance[@]}" -j getoption decoration:rounding 2>/dev/null | jq -r '.int // empty' 2>/dev/null || true)
+  [[ $radius =~ ^[0-9]+$ ]] || radius=0
+  echo "$radius"
+}
+
+css=""
+if [[ -n $chrome ]]; then
+  radius=$(corner_radius)
+  css=":root { --reynard-radius: ${radius}px; }"$'\n'
+  # T3 Code rounds pills and badges with fixed sizes no variable reaches, so
+  # square corners have to be forced everywhere.
+  if (( radius == 0 )); then
+    css+='*, *::before, *::after { border-radius: 0 !important; }'$'\n'
+  fi
+  css+=$chrome
+fi
+
+# T3 Code watches this file and retints every connected client on change, so
+# the write has to be atomic: a half-written file would read as invalid. A
+# theme that ships its own t3code.json may carry CSS of its own; it goes after
+# Reynard's chrome so its rules win.
+mkdir -p "$(dirname "$T3CODE_THEME_PATH")"
+tmp=$(mktemp "$T3CODE_THEME_PATH.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+jq --arg css "$css" '
+  if $css == "" then .
+  elif (.css // "") == "" then .css = $css
+  else .css = $css + "\n" + .css
+  end
+' <<<"$palette" >"$tmp"
+mv "$tmp" "$T3CODE_THEME_PATH"
+
+if [[ $select == "true" ]]; then
+  flatpak run --command=env "$T3CODE_APP" ELECTRON_RUN_AS_NODE=1 /app/extra/t3code/t3code \
+    /app/extra/t3code/resources/app.asar/apps/server/dist/bin.mjs theme set reynard --base-dir "$T3CODE_HOME" ||
+    echo "Pick the Reynard theme in T3 Code's settings." >&2
+fi

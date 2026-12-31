@@ -75,10 +75,10 @@ static QJsonObject describe(const Setting &s, const QVariant &value) {
 
 static const char *skill = R"(---
 name: den
-description: Read and change Anarchy desktop settings (Wi-Fi, sound, displays, keyboard, mouse and trackpad, appearance, theme, lock screen, default apps) through the den CLI instead of editing config files. Use when asked to change a desktop setting on Anarchy.
+description: Read and change Reynard desktop settings (Wi-Fi, sound, displays, keyboard, mouse and trackpad, appearance, theme, lock screen, default apps) through the den CLI instead of editing config files. Use when asked to change a desktop setting on Reynard.
 ---
 
-# Anarchy settings
+# Reynard settings
 
 `den` is the Settings app's command line. Every setting the window
 shows can be read and changed here, with the same safety checks: Hyprland

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "reynard.face",
+  "name": "Face Unlock",
+  "version": "1.0.0",
+  "author": "Reynard",
+  "description": "Full-screen face setup. Summon with: reynard-shell shell summon reynard.face",
+  "kinds": [
+    "panel"
+  ],
+  "entryPoints": {
+    "panel": "Panel.qml"
+  }
+}

@@ -1,6 +1,6 @@
 # kit-background
 
-A Wayland background that costs next to nothing: it fills every output with one color and puts one image in the middle. Anarchy uses it for Tiny (`anarchy system tiny`), where Hyprland runs alone, showing the Anarchy logo with TINY beneath it, white on black.
+A Wayland background that costs next to nothing: it fills every output with one color and puts one image in the middle. Reynard uses it for Tiny (`reynard system tiny`), where Hyprland runs alone, showing the Reynard logo with TINY beneath it, white on black.
 
 It is a plain Wayland client with no toolkit: a layer-shell surface filled from a single pixel the compositor stretches (`wp_viewporter`), and a subsurface with the image. It takes about 68 KB on disk and under 1 MB of memory beyond the image's own pixels, follows monitors as they come and go, and needs only `wayland`.
 

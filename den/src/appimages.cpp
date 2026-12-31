@@ -615,7 +615,7 @@ QString Store::appImageUpdateCommand(const QString &path, QStringList &command) 
         .arg(shellQuote(tr("Downloading %1").arg(update.value("file").toString())), shellQuote(part),
              shellQuote(update.value("url").toString()), shellQuote(update.value("sha1").toString() + "  " + part),
              shellQuote(path), shellQuote(self), shellQuote(tr("Updated.")));
-    command = {"anarchy-launch-floating-terminal-with-presentation", script};
+    command = {"reynard-launch-floating-terminal-with-presentation", script};
     return {};
 }
 
@@ -681,10 +681,10 @@ QString Store::actAppImage(const QString &action, const QVariantList &args) {
         QStringList paths{path};
         if (path.isEmpty()) {
             // No extension filter: the chooser's is case-sensitive and
-            // anarchy-file-select lowercases it, so it would hide every
+            // reynard-file-select lowercases it, so it would hide every
             // .AppImage, and some AppImages have no extension at all. What's
             // picked is checked to be an AppImage below.
-            const ProcResult picked = run("anarchy-file-select", {"--title", tr("Choose AppImages"), "--multiple"}, 600000);
+            const ProcResult picked = run("reynard-file-select", {"--title", tr("Choose AppImages"), "--multiple"}, 600000);
             if (!picked.ok())
                 return {};
             paths = picked.text().split('\n', Qt::SkipEmptyParts);

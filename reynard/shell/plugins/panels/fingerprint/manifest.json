@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "reynard.fingerprint",
+  "name": "Fingerprint",
+  "version": "1.0.0",
+  "author": "Reynard",
+  "description": "Full-screen fingerprint setup. Summon with: reynard-shell shell summon reynard.fingerprint",
+  "kinds": [
+    "panel"
+  ],
+  "entryPoints": {
+    "panel": "Panel.qml"
+  }
+}

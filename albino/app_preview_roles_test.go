@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"albino/internal/anarchy"
+	"albino/internal/reynard"
 	"albino/internal/theme"
 )
 
@@ -53,14 +53,14 @@ func TestPreviewRolesMatchColorsToml(t *testing.T) {
 
 			out := filepath.Join(t.TempDir(), "themes", "roles")
 			writer := theme.NewWriter(EmbeddedTemplates, "templates")
-			if err := writer.GenerateAnarchyV4Only(state, theme.DefaultApplySettings(), out); err != nil {
+			if err := writer.GenerateReynardV4Only(state, theme.DefaultApplySettings(), out); err != nil {
 				t.Fatal(err)
 			}
 			raw, err := os.ReadFile(filepath.Join(out, "colors.toml"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			got := anarchy.ParseColorsKV(string(raw))
+			got := reynard.ParseColorsKV(string(raw))
 
 			if len(c.Expected) == 0 {
 				t.Fatal("fixture has no expected values")

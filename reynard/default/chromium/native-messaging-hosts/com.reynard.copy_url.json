@@ -1,0 +1,9 @@
+{
+  "name": "com.reynard.copy_url",
+  "description": "Reynard Copy URL clipboard host",
+  "path": "__HOST_DIR__/reynard-chromium-copy-url-host",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://gimplebfpoelmllcflbflfohhiignpkb/"
+  ]
+}

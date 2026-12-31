@@ -28,16 +28,16 @@ SettingsPage {
             setting: "desktop.layout"
             label: qsTr("Arrange new workspaces by")
             options: [
-                { value: "dwindle", text: qsTr("Tiling"), glyph: "\u{F2047}", glyphFamily: "anarchy" },
-                { value: "floating", text: qsTr("Floating"), glyph: "\u{F2049}", glyphFamily: "anarchy" },
-                { value: "scrolling", text: qsTr("Scrolling"), glyph: "\u{F204B}", glyphFamily: "anarchy" },
-                { value: "orbit", text: qsTr("Orbit"), glyph: "\u{F204D}", glyphFamily: "anarchy" },
-                { value: "grid", text: qsTr("Grid"), glyph: "\u{F204F}", glyphFamily: "anarchy" },
-                { value: "atlas", text: qsTr("Atlas"), glyph: "\u{F2051}", glyphFamily: "anarchy" },
-                { value: "canvas", text: qsTr("Canvas"), glyph: "\u{F2053}", glyphFamily: "anarchy" },
-                { value: "deck", text: qsTr("Deck"), glyph: "\u{F2055}", glyphFamily: "anarchy" },
-                { value: "duo", text: qsTr("Duo"), glyph: "\u{F2057}", glyphFamily: "anarchy" },
-                { value: "zones", text: qsTr("Zones"), glyph: "\u{F2059}", glyphFamily: "anarchy" }
+                { value: "dwindle", text: qsTr("Tiling"), glyph: "\u{F2047}", glyphFamily: "reynard" },
+                { value: "floating", text: qsTr("Floating"), glyph: "\u{F2049}", glyphFamily: "reynard" },
+                { value: "scrolling", text: qsTr("Scrolling"), glyph: "\u{F204B}", glyphFamily: "reynard" },
+                { value: "orbit", text: qsTr("Orbit"), glyph: "\u{F204D}", glyphFamily: "reynard" },
+                { value: "grid", text: qsTr("Grid"), glyph: "\u{F204F}", glyphFamily: "reynard" },
+                { value: "atlas", text: qsTr("Atlas"), glyph: "\u{F2051}", glyphFamily: "reynard" },
+                { value: "canvas", text: qsTr("Canvas"), glyph: "\u{F2053}", glyphFamily: "reynard" },
+                { value: "deck", text: qsTr("Deck"), glyph: "\u{F2055}", glyphFamily: "reynard" },
+                { value: "duo", text: qsTr("Duo"), glyph: "\u{F2057}", glyphFamily: "reynard" },
+                { value: "zones", text: qsTr("Zones"), glyph: "\u{F2059}", glyphFamily: "reynard" }
             ]
         }
         ChoiceRow {

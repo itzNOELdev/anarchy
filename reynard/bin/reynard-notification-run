@@ -1,0 +1,60 @@
+#!/bin/bash
+
+# reynard:summary=Run a restart or an update in the background and say how it went in a notification
+# reynard:args=<audio|bluetooth|clock|icons|mise|screensavers|themes|trackpad|wifi>
+# reynard:hidden=true
+
+set -euo pipefail
+
+case "${1:-}" in
+  audio)
+    command=reynard-restart-audio glyph=$'\U000f057e'
+    finished=$(reynard-i18n run.audioDone) failed=$(reynard-i18n run.audioFailed)
+    ;;
+  bluetooth)
+    command=reynard-restart-bluetooth glyph=$'\U000f00af'
+    finished=$(reynard-i18n run.bluetoothDone) failed=$(reynard-i18n run.bluetoothFailed)
+    ;;
+  clock)
+    command=reynard-update-time glyph=$'\U000f0954'
+    finished=$(reynard-i18n run.clockDone) failed=$(reynard-i18n run.clockFailed)
+    ;;
+  icons)
+    command=reynard-icons-update glyph=$'\U000f03d8'
+    finished=$(reynard-i18n run.iconsDone) failed=$(reynard-i18n run.iconsFailed)
+    ;;
+  mise)
+    command=reynard-update-mise glyph=$'\U000f03d6'
+    finished=$(reynard-i18n run.miseDone) failed=$(reynard-i18n run.miseFailed)
+    ;;
+  screensavers)
+    command=reynard-screensaver-update glyph=$'\U000f0379'
+    finished=$(reynard-i18n run.screensaversDone) failed=$(reynard-i18n run.screensaversFailed)
+    ;;
+  themes)
+    command=reynard-theme-update glyph=$'\U000f03d8'
+    finished=$(reynard-i18n run.themesDone) failed=$(reynard-i18n run.themesFailed)
+    ;;
+  trackpad)
+    command=reynard-restart-trackpad glyph=$'\U000f07f8'
+    finished=$(reynard-i18n run.trackpadDone) failed=$(reynard-i18n run.trackpadFailed)
+    ;;
+  wifi)
+    command=reynard-restart-wifi glyph=$'\U000f05a9'
+    finished=$(reynard-i18n run.wifiDone) failed=$(reynard-i18n run.wifiFailed)
+    ;;
+  *)
+    echo "Usage: reynard-notification-run <audio|bluetooth|clock|icons|mise|screensavers|themes|trackpad|wifi>" >&2
+    exit 2
+    ;;
+esac
+
+if output=$("$command" </dev/null 2>&1); then
+  reynard-notification-send -g "$glyph" "$finished"
+else
+  status=$?
+  # The last line the command printed is the reason it gave up.
+  reason=$(sed '/^[[:space:]]*$/d' <<<"$output" | tail -n 1)
+  reynard-notification-send -g "$glyph" "$failed" --body-text "$reason"
+  exit "$status"
+fi

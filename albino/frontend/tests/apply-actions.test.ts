@@ -8,7 +8,7 @@ import {loadBlueprintIntoEditor} from '../src/lib/actions/blueprintActions';
 import * as theme from '../src/lib/stores/theme.svelte';
 import {setLiveApply} from '../src/lib/stores/ui.svelte';
 import {getSettings, updateSettings} from '../src/lib/stores/settings.svelte';
-import {initAnarchyCapabilities} from '../src/lib/stores/anarchy.svelte';
+import {initReynardCapabilities} from '../src/lib/stores/reynard.svelte';
 import {STORAGE_KEYS} from '../src/lib/constants/storage';
 import {
     ApplyTheme,
@@ -18,7 +18,7 @@ import {
 } from '../bindings/albino/app';
 import {deferred, settle} from './setup';
 
-const success = {success: true, isAnarchy: false, themePath: '/theme'};
+const success = {success: true, isReynard: false, themePath: '/theme'};
 
 vi.mock('../bindings/albino/app', () => ({
     ApplyTheme: vi.fn(),
@@ -28,9 +28,9 @@ vi.mock('../bindings/albino/app', () => ({
     GetSettings: vi.fn().mockResolvedValue({}),
     SaveSettings: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    getReynardCapabilities: () => ({overrideApps: ['kitty']}),
 }));
 
 beforeEach(async () => {
@@ -44,7 +44,7 @@ beforeEach(async () => {
     vi.mocked(ApplyWallpaperOnly).mockReset().mockResolvedValue(undefined);
     vi.mocked(SaveAndApplyTheme).mockReset().mockResolvedValue(success);
     vi.mocked(DownloadWallpaper).mockReset();
-    vi.mocked(initAnarchyCapabilities).mockReset().mockResolvedValue();
+    vi.mocked(initReynardCapabilities).mockReset().mockResolvedValue();
 });
 
 test.each(['apply', 'save'] as const)(
@@ -62,7 +62,7 @@ test.each(['apply', 'save'] as const)(
         const signature = theme.getThemeSignature(original);
         const preflight = deferred<void>();
         const issued = deferred<typeof success>();
-        vi.mocked(initAnarchyCapabilities).mockReturnValueOnce(
+        vi.mocked(initReynardCapabilities).mockReturnValueOnce(
             preflight.promise
         );
         const backend = action === 'apply' ? ApplyTheme : SaveAndApplyTheme;

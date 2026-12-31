@@ -21,7 +21,7 @@ vi.mock('../bindings/albino/app', () => ({
     SetExtractionMode: vi.fn(),
     PreviewExtractColors: vi.fn(),
     GeneratePaletteFromColor: vi.fn(),
-    GetAnarchyCapabilities: vi.fn(),
+    GetReynardCapabilities: vi.fn(),
 }));
 vi.mock('../src/lib/stores/imagecache.svelte', () => ({
     getCachedFullImage: (path: string) => path,

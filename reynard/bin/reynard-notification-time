@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# reynard:summary=Show the current time and date notification
+
+# Day and month names in English, like the sentence around them, whatever
+# formats the session's LC_TIME picks. One timestamp feeds every part, so a
+# notification sent at midnight can't mix two days.
+IFS=$'\t' read -r day_time day_month_year week < <(LC_TIME=en_US.UTF-8 date +"%A %H:%M%t%d %B %Y%t%V")
+
+reynard-notification-send -g  -u low "$(reynard-i18n time.now "$day_time" "$day_month_year" "$week")"

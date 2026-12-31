@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "reynard.reminders",
+  "name": "Reminders",
+  "version": "1.0.0",
+  "author": "Reynard",
+  "description": "Interactive reminder setup flow",
+  "kinds": [
+    "overlay"
+  ],
+  "entryPoints": {
+    "overlay": "ReminderFlow.qml"
+  }
+}

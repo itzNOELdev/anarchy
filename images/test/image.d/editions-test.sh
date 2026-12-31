@@ -23,11 +23,11 @@ IMAGE_NAME=$(podman run --pull=never --rm --entrypoint printenv "$IMAGE" IMAGE_N
 eval "$(sed -n '/^has() {/,/^}/p' "$here/build_files/common.sh")"
 
 case "$IMAGE_NAME" in
-anarchy-[sgd]x | anarchy-[sgd]x-nvidia) pass "the image is one of Anarchy's editions ($IMAGE_NAME)" ;;
-*) fail "the image is one of Anarchy's editions" "$IMAGE_NAME" ;;
+reynard-[sgd]x | reynard-[sgd]x-nvidia) pass "the image is one of Reynard's editions ($IMAGE_NAME)" ;;
+*) fail "the image is one of Reynard's editions" "$IMAGE_NAME" ;;
 esac
 
-units=(greetd.service anarchy-groups.service anarchy-groups.path anarchy-mask.socket
+units=(greetd.service reynard-groups.service reynard-groups.path reynard-mask.socket
   homebrew-setup.service homebrew-update.timer)
 user_units=(voxtype.service gcr-ssh-agent.socket podman.socket)
 commands=(podman gum zsh bootc brew hyprctl quickshell voxtype gamemoderun aria2c nvtop
@@ -90,22 +90,22 @@ done
 EOF
 
 check "the helpers its services call are there" <<'EOF'
-cat /usr/lib/systemd/{system,user}/*.service | grep -hoP '^Exec\w+=[-@:+!|]*\K/usr/(libexec|share/anarchy)/\S+' |
+cat /usr/lib/systemd/{system,user}/*.service | grep -hoP '^Exec\w+=[-@:+!|]*\K/usr/(libexec|share/reynard)/\S+' |
   sort -u | while read -r helper; do [[ -x $helper ]] || echo "$helper"; done
 EOF
 
 check "its device rules are valid" <<'EOF'
-for rules in /usr/lib/udev/rules.d/*-anarchy-*.rules; do udevadm verify "$rules" >/dev/null 2>&1 || echo "$rules"; done
+for rules in /usr/lib/udev/rules.d/*-reynard-*.rules; do udevadm verify "$rules" >/dev/null 2>&1 || echo "$rules"; done
 EOF
 
 # The same setting in two files is one that silently loses.
-check "no kernel setting of Anarchy's is overruled by another file" <<'EOF'
+check "no kernel setting of Reynard's is overruled by another file" <<'EOF'
 cd /usr/lib/sysctl.d
-grep -hoE '^-?[a-z][a-z0-9_.*-]+' *anarchy* | sed 's/^-//' | sort -u | while read -r key; do
+grep -hoE '^-?[a-z][a-z0-9_.*-]+' *reynard* | sed 's/^-//' | sort -u | while read -r key; do
   last=$(grep -lE "^-?${key//./\\.}[[:space:]]*=" *.conf | sort | tail -n 1)
-  [[ $last == *anarchy* ]] || echo "$key in $last"
+  [[ $last == *reynard* ]] || echo "$key in $last"
 done
-grep -hoE '^-?[a-z][a-z0-9_.*-]+' *anarchy* | sort | uniq -d
+grep -hoE '^-?[a-z][a-z0-9_.*-]+' *reynard* | sort | uniq -d
 EOF
 
 # Asked for together, dnf takes a 32-bit package as enough for both.

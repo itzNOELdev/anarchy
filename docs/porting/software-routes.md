@@ -1,6 +1,6 @@
 # Install and Remove routes
 
-Every Install and Remove option in Omarchy's menu, and the route Anarchy uses for it. `anarchy software` has four install routes: **Flatpak** (Flathub app ID, user scope by default), **Mise** (including its `npm:`, `pipx:` and `cargo:` backends), **Brew**, and **Installer** (a script under `default/anarchy/installers/`, run as the user). **Image** means the app ships in the base image: it can be selected as a default but has no install or remove route. **No route** means Anarchy does not offer it. Otter and Podman are not install routes: Podman appears only inside an Installer script that starts containers. Flathub IDs were checked against Flathub's catalogue on 2026-12-11. Entries marked *verify* still need checking against the upstream's current instructions; a failed check moves the entry to "No route" for the project owner to review.
+Every Install and Remove option in Omarchy's menu, and the route Reynard uses for it. `reynard software` has four install routes: **Flatpak** (Flathub app ID, user scope by default), **Mise** (including its `npm:`, `pipx:` and `cargo:` backends), **Brew**, and **Installer** (a script under `default/reynard/installers/`, run as the user). **Image** means the app ships in the base image: it can be selected as a default but has no install or remove route. **No route** means Reynard does not offer it. Otter and Podman are not install routes: Podman appears only inside an Installer script that starts containers. Flathub IDs were checked against Flathub's catalogue on 2026-12-11. Entries marked *verify* still need checking against the upstream's current instructions; a failed check moves the entry to "No route" for the project owner to review.
 
 ## AI
 
@@ -117,4 +117,4 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 
 ## Dropped (not software installs)
 
-`install-preinstalls`, `remove-preinstalls` (bundled apps), `install-gaming-gpu-lib32`, `install-video-decode` (Snapdragon), `install-app` and `install-and-launch` as generic pacman front ends (replaced by `anarchy software`). The `image`, `otter` and `wip` catalog managers were removed with them: image-owned apps stay selectable as defaults, and Otter has no install route.
+`install-preinstalls`, `remove-preinstalls` (bundled apps), `install-gaming-gpu-lib32`, `install-video-decode` (Snapdragon), `install-app` and `install-and-launch` as generic pacman front ends (replaced by `reynard software`). The `image`, `otter` and `wip` catalog managers were removed with them: image-owned apps stay selectable as defaults, and Otter has no install route.

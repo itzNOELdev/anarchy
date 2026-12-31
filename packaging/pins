@@ -1,4 +1,4 @@
-# The commit each of Anarchy's apps is packaged from, one `<folder> <commit>`
+# The commit each of Reynard's apps is packaged from, one `<folder> <commit>`
 # line per folder with a packaging/build.sh. ferret-linux/packages builds
 # each app from its folder at that commit, and rebuilds it when the folder's
 # contents change. Update a line with `packaging/pin <folder>` (or `--all`)

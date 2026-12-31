@@ -1,0 +1,183 @@
+#!/bin/bash
+
+# reynard:summary=Show real memory usage and what is available
+
+set -euo pipefail
+
+if [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
+  echo "Usage: reynard-system-stats-memory"
+  exit 0
+elif (( $# > 0 )); then
+  echo "Usage: reynard-system-stats-memory" >&2
+  exit 2
+fi
+
+meminfo=${REYNARD_MEMINFO:-/proc/meminfo}
+zoneinfo=${REYNARD_ZONEINFO:-/proc/zoneinfo}
+proc_root=${REYNARD_PROC_ROOT:-/proc}
+page_kib=$(( $(getconf PAGESIZE) / 1024 ))
+watermark_scale=$(cat /proc/sys/vm/watermark_scale_factor 2>/dev/null || true)
+
+# Classify processes into Apps (launched app scopes), Shell (compositor, desktop shell, portals, session services),
+# and System (/system.slice, /init.scope) using systemd cgroups, summing RssAnon per process name.
+# Read each status file with getline so a process exiting mid-scan is skipped rather than aborting awk.
+apps_kib=0 apps_top="" shell_kib=0 shell_top="" sys_kib=0 sys_top=""
+IFS='|' read -r apps_kib apps_top shell_kib shell_top sys_kib sys_top < <(
+  LC_ALL=C awk -v proc_root="$proc_root" '
+    function fmt_top(arr,    out, i, best_n, best_v, n, s) {
+      out = ""
+      for (i = 1; i <= 3; i++) {
+        best_n = ""; best_v = 0
+        for (n in arr) {
+          if (arr[n] > best_v || (arr[n] == best_v && best_v > 0 && n < best_n)) {
+            best_v = arr[n]; best_n = n
+          }
+        }
+        if (best_v == 0) break
+        s = (best_v >= 1048576) ? sprintf("%.1f GiB", best_v / 1048576) : sprintf("%.0f MiB", best_v / 1024)
+        out = (out ? out ", " : "") best_n " " s
+        delete arr[best_n]
+      }
+      return out
+    }
+    BEGIN {
+      for (i = 1; i < ARGC; i++) {
+        status_path = ARGV[i]
+        name = ""; anon = 0
+        while ((getline line < status_path) > 0) {
+          if (line ~ /^Name:/) { split(line, f); name = f[2] }
+          else if (line ~ /^RssAnon:/) { split(line, f); anon = f[2] + 0 }
+        }
+        close(status_path)
+        if (name == "" || anon <= 0) continue
+
+        pid = status_path; sub(/\/status$/, "", pid); sub(/^.*\//, "", pid)
+        bucket = "app"
+        cg_path = proc_root "/" pid "/cgroup"
+        if ((getline cg < cg_path) > 0) {
+          close(cg_path)
+          if ((cg ~ /\/app-[^\/]*\.scope$/ && cg !~ /reynard\\x2d/)) bucket = "app"
+          else if (cg ~ /\/user\.slice\//) bucket = "shell"
+          else bucket = "sys"
+        }
+
+        if (bucket == "app") { apps_total += anon; app_sum[name] += anon }
+        else if (bucket == "shell") { shell_total += anon; shell_sum[name] += anon }
+        else { sys_total += anon; sys_sum[name] += anon }
+      }
+      printf "%d|%s|%d|%s|%d|%s\n", apps_total + 0, fmt_top(app_sum), shell_total + 0, fmt_top(shell_sum), sys_total + 0, fmt_top(sys_sum)
+      exit
+    }
+  ' "$proc_root"/[0-9]*/status 2>/dev/null || true
+) || true
+
+LC_ALL=C awk \
+  -v zoneinfo="$zoneinfo" \
+  -v page_kib="$page_kib" \
+  -v apps_kib="$apps_kib" \
+  -v apps_top="$apps_top" \
+  -v shell_kib="$shell_kib" \
+  -v shell_top="$shell_top" \
+  -v sys_kib="$sys_kib" \
+  -v sys_top="$sys_top" \
+  -v scale="$watermark_scale" '
+  function gib(k) { return sprintf("%.1f GiB", k / 1048576) }
+  function compact(k) { return (k >= 1048576) ? gib(k) : sprintf("%.0f MiB", k / 1024) }
+  function top3(arr,    out, i, best_n, best_v, n) {
+    out = ""
+    for (i = 1; i <= 3; i++) {
+      best_n = ""; best_v = 0
+      for (n in arr) {
+        if (arr[n] > best_v || (arr[n] == best_v && best_v > 0 && n < best_n)) {
+          best_v = arr[n]; best_n = n
+        }
+      }
+      if (best_v == 0) break
+      out = (out ? out ", " : "") best_n " " compact(best_v)
+      delete arr[best_n]
+    }
+    return out
+  }
+  function row(label, val, note) {
+    printf "%-22s %8s%s\n", label, val, (note != "" ? "   " note : "")
+  }
+  BEGIN {
+    # Per-CPU free page lists (pagesets) are free RAM not counted in MemFree or MemAvailable.
+    in_pcp = 0; pcp_pages = 0
+    while ((getline zline < zoneinfo) > 0) {
+      split(zline, zf)
+      if (zf[1] == "pagesets") in_pcp = 1
+      else if (zf[1] == "start_pfn:" || zf[1] == "Node") in_pcp = 0
+      else if (in_pcp && zf[1] == "count:") pcp_pages += zf[2]
+    }
+    close(zoneinfo)
+    pcp_kib = pcp_pages * page_kib
+  }
+  { m[$1] = $2 }
+  END {
+    total       = m["MemTotal:"]
+    mem_free    = m["MemFree:"]
+    mem_avail   = m["MemAvailable:"]
+    page_cache  = m["Active(file):"] + m["Inactive(file):"]
+    recl_slab   = ("KReclaimable:" in m) ? m["KReclaimable:"] : m["SReclaimable:"]
+    gpu_active  = m["GPUActive:"]
+    gpu_reclaim = m["GPUReclaim:"]
+    swap_total  = m["SwapTotal:"]
+    swap_used   = (swap_total > m["SwapFree:"]) ? swap_total - m["SwapFree:"] : 0
+
+    reserve      = mem_free + page_cache + recl_slab - mem_avail; if (reserve < 0) reserve = 0
+    free_cache   = mem_avail + pcp_kib
+    ram_avail    = free_cache + gpu_reclaim
+    recl_free    = ram_avail + reserve
+    used         = total - recl_free; if (used < 0) used = 0
+    apps         = apps_kib + 0
+    shell        = shell_kib + 0
+    sys_daemons  = sys_kib + 0
+    kernel       = used - apps - shell - sys_daemons - gpu_active; if (kernel < 0) kernel = 0
+
+    slab         = m["SUnreclaim:"] + 0
+    shmem        = m["Shmem:"] + 0
+    vmalloc      = m["VmallocUsed:"] + 0
+    kern_other   = kernel - slab - shmem - vmalloc; if (kern_other < 0) kern_other = 0
+    kern_note    = ""
+    if (slab > 0 || shmem > 0 || vmalloc > 0) {
+      if (slab > 0)       kparts["slab"] = slab
+      if (shmem > 0)      kparts["shmem"] = shmem
+      if (vmalloc > 0)    kparts["vmalloc"] = vmalloc
+      if (kern_other > 0) kparts["other"] = kern_other
+      kern_note = "(" top3(kparts) ")"
+    }
+
+    note = (gpu_reclaim > 0) ? sprintf("(%s free & cache + %s GPU reclaimable)", gib(free_cache), gib(gpu_reclaim)) : ""
+    row("Available", gib(ram_avail), note)
+    print ""
+    row("Used", gib(used), "/ " gib(total))
+
+    n = 0
+    used_lbl[++n] = "  Apps";   used_val[n] = apps;   used_note[n] = (apps_top != "" ? "(" apps_top ")" : "")
+    if (shell > 0)       { used_lbl[++n] = "  Shell";      used_val[n] = shell;       used_note[n] = (shell_top != "" ? "(" shell_top ")" : "") }
+    if (sys_daemons > 0) { used_lbl[++n] = "  System";     used_val[n] = sys_daemons; used_note[n] = (sys_top != "" ? "(" sys_top ")" : "") }
+    if (gpu_active > 0)  { used_lbl[++n] = "  GPU active"; used_val[n] = gpu_active;  used_note[n] = "" }
+    used_lbl[++n] = "  Kernel"; used_val[n] = kernel; used_note[n] = kern_note
+
+    for (i = 1; i <= n; i++) {
+      best = i
+      for (j = i + 1; j <= n; j++) {
+        if (used_val[j] > used_val[best]) best = j
+      }
+      if (best != i) {
+        t = used_lbl[i];  used_lbl[i] = used_lbl[best];   used_lbl[best] = t
+        t = used_val[i];  used_val[i] = used_val[best];   used_val[best] = t
+        t = used_note[i]; used_note[i] = used_note[best]; used_note[best] = t
+      }
+      row(used_lbl[i], gib(used_val[i]), used_note[i])
+    }
+
+    print ""
+    row("Reclaimable & free", gib(recl_free), "")
+    row("  Free & cache", gib(free_cache), "")
+    if (gpu_reclaim > 0) row("  GPU reclaimable", gib(gpu_reclaim), "")
+    row("  Kernel reserve", gib(reserve), (scale != "" ? "(kswapd watermark, scale " scale ")" : "(kswapd watermark)"))
+    if (swap_used > 0) { print ""; row("Swap used", gib(swap_used), "/ " gib(swap_total)) }
+  }
+' "$meminfo"

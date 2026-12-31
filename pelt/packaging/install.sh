@@ -1,5 +1,5 @@
 #!/bin/bash
-# pelt install script. Builds with meson, installs to ~/.local, wires Anarchy hooks.
+# pelt install script. Builds with meson, installs to ~/.local, wires Reynard hooks.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -63,10 +63,10 @@ sed "s|/usr/bin/peltd|${PREFIX}/bin/peltd|" "${ROOT}/systemd/peltd.service" \
 systemctl --user daemon-reload
 
 echo "==> install theme-set hook"
-if command -v anarchy >/dev/null 2>&1; then
-  anarchy hook install theme-set "${ROOT}/hooks/theme-set.d/10-pelt-sync" || true
+if command -v reynard >/dev/null 2>&1; then
+  reynard hook install theme-set "${ROOT}/hooks/theme-set.d/10-pelt-sync" || true
 else
-  echo "    anarchy CLI not found, skip hook install"
+  echo "    reynard CLI not found, skip hook install"
 fi
 
 echo "==> shell background plugin is managed by peltd at runtime"

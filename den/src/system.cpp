@@ -1,5 +1,5 @@
 // Branding, default tools, security setup, and troubleshooting: mostly
-// Anarchy's own setup commands, with the state each one leaves behind read
+// Reynard's own setup commands, with the state each one leaves behind read
 // back so the window can show it.
 
 #include "store.h"
@@ -60,29 +60,29 @@ void Store::buildSystem() {
         Setting s;
         s.id = "general.agent"; s.pane = "general"; s.type = "choice"; s.label = "Coding agent";
         s.choices = asVariants(agents);
-        s.read = [this] { return QVariant(output("anarchy-default-agent", {})); };
+        s.read = [this] { return QVariant(output("reynard-default-agent", {})); };
         // --select sets the default without launching it; an uninstalled CLI
         // agent is installed first in a terminal.
-        s.write = [this](const QVariant &v) { return runOk("anarchy-default-agent", {"--select", v.toString()}, 20000); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-default-agent", {"--select", v.toString()}, 20000); };
         add(s);
     }
     {
         Setting s;
         s.id = "dictation.enabled"; s.pane = "dictation"; s.type = "bool"; s.label = "Dictation";
         s.read = [this] { return QVariant(!flag("dictation-off")); };
-        s.write = [this](const QVariant &v) { return runOk("anarchy-toggle-dictation", {v.toBool() ? "on" : "off"}, 15000); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-toggle-dictation", {v.toBool() ? "on" : "off"}, 15000); };
         add(s);
     }
     {
         Setting s;
         s.id = "dictation.model"; s.pane = "dictation"; s.type = "choice"; s.label = "Dictation model";
         s.choices = asVariants({"tiny", "light", "medium", "high", "max"});
-        s.read = [this] { return QVariant(output("anarchy-dictation-model", {})); };
+        s.read = [this] { return QVariant(output("reynard-dictation-model", {})); };
         // One that isn't here yet is downloaded first, which outlives us.
         s.write = [this](const QVariant &v) {
             const QString tier = v.toString();
-            return run("anarchy-dictation-model", {"--path", tier}).ok() ? runOk("anarchy-dictation-model", {tier}, 20000)
-                                                                        : launch("anarchy-dictation-model", {tier});
+            return run("reynard-dictation-model", {"--path", tier}).ok() ? runOk("reynard-dictation-model", {tier}, 20000)
+                                                                        : launch("reynard-dictation-model", {tier});
         };
         add(s);
     }
@@ -90,8 +90,8 @@ void Store::buildSystem() {
         Setting s;
         s.id = "dictation.device"; s.pane = "dictation"; s.type = "choice"; s.label = "Run dictation on";
         s.choices = asVariants({"cpu", "gpu"});
-        s.read = [this] { return QVariant(output("anarchy-dictation-device", {})); };
-        s.write = [this](const QVariant &v) { return runOk("anarchy-dictation-device", {v.toString()}, 20000); };
+        s.read = [this] { return QVariant(output("reynard-dictation-device", {})); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-dictation-device", {v.toString()}, 20000); };
         add(s);
     }
     // Backstage keeps its settings in a file of its own, and knows which values are good.
@@ -100,11 +100,11 @@ void Store::buildSystem() {
         s.id = "backstage." + name; s.pane = "backstage"; s.type = choices.isEmpty() ? "bool" : "choice"; s.label = label;
         s.choices = asVariants(choices);
         s.read = [this, name, choices] {
-            const QString value = output("anarchy-backstage", {"set", name});
+            const QString value = output("reynard-backstage", {"set", name});
             return value.isEmpty() ? QVariant() : choices.isEmpty() ? QVariant(value == "true") : QVariant(value);
         };
         s.write = [this, name, choices](const QVariant &v) {
-            return runOk("anarchy-backstage", {"set", name, choices.isEmpty() ? (v.toBool() ? "on" : "off") : v.toString()});
+            return runOk("reynard-backstage", {"set", name, choices.isEmpty() ? (v.toBool() ? "on" : "off") : v.toString()});
         };
         add(s);
     };
@@ -132,23 +132,23 @@ void Store::buildSystem() {
     {
         Setting s;
         s.id = "jill.enabled"; s.pane = "jill"; s.type = "bool"; s.label = "Jill";
-        s.read = [this] { return QVariant(run("systemctl", {"--user", "is-enabled", "--quiet", "anarchy-jill.socket"}).ok()); };
-        s.write = [this](const QVariant &v) { return runOk("anarchy-toggle-jill", {v.toBool() ? "on" : "off"}, 15000); };
+        s.read = [this] { return QVariant(run("systemctl", {"--user", "is-enabled", "--quiet", "reynard-jill.socket"}).ok()); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-toggle-jill", {v.toBool() ? "on" : "off"}, 15000); };
         add(s);
     }
     {
         Setting s;
         s.id = "jill.wake"; s.pane = "jill"; s.type = "bool"; s.label = "Answer to Hey Jill";
-        s.read = [this] { return QVariant(run("systemctl", {"--user", "is-enabled", "--quiet", "anarchy-jill-wake.service"}).ok()); };
-        s.write = [this](const QVariant &v) { return runOk("anarchy-toggle-jill-wake", {v.toBool() ? "on" : "off"}, 15000); };
+        s.read = [this] { return QVariant(run("systemctl", {"--user", "is-enabled", "--quiet", "reynard-jill-wake.service"}).ok()); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-toggle-jill-wake", {v.toBool() ? "on" : "off"}, 15000); };
         add(s);
     }
     {
         Setting s;
         s.id = "jill.voice"; s.pane = "jill"; s.type = "choice"; s.label = "Jill's voice";
         s.choices = asVariants(jillVoices);
-        s.read = [this] { return QVariant(output("anarchy-jill-voice", {})); };
-        s.write = [this](const QVariant &v) { return runOk("anarchy-jill-voice", {v.toString()}, 20000); };
+        s.read = [this] { return QVariant(output("reynard-jill-voice", {})); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-jill-voice", {v.toString()}, 20000); };
         add(s);
     }
     {
@@ -156,46 +156,46 @@ void Store::buildSystem() {
         s.id = "jill.speak"; s.pane = "jill"; s.type = "choice"; s.label = "Answer aloud";
         s.choices = asVariants({"talked", "always", "never"});
         s.read = [this] {
-            const QString value = jsonGet(m_paths.config + "/anarchy/jill.json", "speak", "talked").toString();
+            const QString value = jsonGet(m_paths.config + "/reynard/jill.json", "speak", "talked").toString();
             return QVariant(value.isEmpty() ? QStringLiteral("talked") : value);
         };
-        s.write = [this](const QVariant &v) { return runOk("anarchy-jill-voice", {"--speak", v.toString()}, 15000); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-jill-voice", {"--speak", v.toString()}, 15000); };
         add(s);
     }
     {
         Setting s;
         s.id = "jill.screen"; s.pane = "jill"; s.type = "bool"; s.label = "See my screen";
-        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "screen", false).toBool()); };
-        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "screen", v.toBool()); };
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/reynard/jill.json", "screen", false).toBool()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/reynard/jill.json", "screen", v.toBool()); };
         add(s);
     }
     {
         Setting s;
         s.id = "jill.hands"; s.pane = "jill"; s.type = "bool"; s.label = "Use my mouse and keyboard";
-        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "hands", false).toBool()); };
-        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "hands", v.toBool()); };
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/reynard/jill.json", "hands", false).toBool()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/reynard/jill.json", "hands", v.toBool()); };
         add(s);
     }
     {
         Setting s;
         s.id = "jill.keepListening"; s.pane = "jill"; s.type = "bool"; s.label = "Keep listening between turns";
-        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "keep_listening", true).toBool()); };
-        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "keep_listening", v.toBool()); };
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/reynard/jill.json", "keep_listening", true).toBool()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/reynard/jill.json", "keep_listening", v.toBool()); };
         add(s);
     }
     {
         Setting s;
         s.id = "jill.approveAloud"; s.pane = "jill"; s.type = "bool"; s.label = "Approve by voice";
-        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "approve_aloud", true).toBool()); };
-        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "approve_aloud", v.toBool()); };
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/reynard/jill.json", "approve_aloud", true).toBool()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/reynard/jill.json", "approve_aloud", v.toBool()); };
         add(s);
     }
     {
         Setting s;
         s.id = "jill.agent"; s.pane = "jill"; s.type = "choice"; s.label = "Agent";
         s.choices = asVariants(jillAgents);
-        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "agent", "").toString()); };
-        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "agent", v.toString()); };
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/reynard/jill.json", "agent", "").toString()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/reynard/jill.json", "agent", v.toString()); };
         add(s);
     }
     {
@@ -203,24 +203,24 @@ void Store::buildSystem() {
         s.id = "jill.ask"; s.pane = "jill"; s.type = "choice"; s.label = "When to ask";
         s.choices = asVariants({"major", "strict", "loose"});
         s.read = [this] {
-            const QString value = jsonGet(m_paths.config + "/anarchy/jill.json", "ask", "major").toString();
+            const QString value = jsonGet(m_paths.config + "/reynard/jill.json", "ask", "major").toString();
             return QVariant(QStringList{"major", "strict", "loose"}.contains(value) ? value : QStringLiteral("major"));
         };
-        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "ask", v.toString()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/reynard/jill.json", "ask", v.toString()); };
         add(s);
     }
     {
         Setting s;
         s.id = "jill.memory"; s.pane = "jill"; s.type = "bool"; s.label = "Remember things about you";
-        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "memory", true).toBool()); };
-        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "memory", v.toBool()); };
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/reynard/jill.json", "memory", true).toBool()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/reynard/jill.json", "memory", v.toBool()); };
         add(s);
     }
     {
         Setting s;
         s.id = "jill.memoryAsk"; s.pane = "jill"; s.type = "bool"; s.label = "Ask before saving her ideas";
-        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "memory_ask", true).toBool()); };
-        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "memory_ask", v.toBool()); };
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/reynard/jill.json", "memory_ask", true).toBool()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/reynard/jill.json", "memory_ask", v.toBool()); };
         add(s);
     }
     {
@@ -228,11 +228,11 @@ void Store::buildSystem() {
         s.id = "jill.historyDays"; s.pane = "jill"; s.type = "choice"; s.label = "Keep task history";
         s.choices = jillHistoryDays;
         s.read = [this] {
-            const QJsonValue raw = jsonGet(m_paths.config + "/anarchy/jill.json", "history_days", 90);
+            const QJsonValue raw = jsonGet(m_paths.config + "/reynard/jill.json", "history_days", 90);
             const int days = raw.isDouble() ? raw.toInt(-1) : -1;
             return QVariant(days == 0 || days == 30 || days == 90 || days == 365 ? days : 90);
         };
-        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "history_days", v.toInt()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/reynard/jill.json", "history_days", v.toInt()); };
         add(s);
     }
     {
@@ -240,29 +240,29 @@ void Store::buildSystem() {
         s.id = "desktop.oneWindowRatio"; s.pane = "desktop"; s.type = "bool"; s.label = "Keep a lone window from stretching";
         s.read = [this] { return QVariant(flag("hypr/single-window-aspect-ratio.lua")); };
         s.write = [this](const QVariant &v) {
-            return runOk("anarchy-hyprland-toggle", {"single-window-aspect-ratio", v.toBool() ? "on" : "off"});
+            return runOk("reynard-hyprland-toggle", {"single-window-aspect-ratio", v.toBool() ? "on" : "off"});
         };
         add(s);
     }
     {
         Setting s;
         s.id = "bar.batteryPercentage"; s.pane = "bar"; s.type = "bool"; s.label = "Show battery percentage";
-        s.read = [this] { return QVariant(output("anarchy-bar", {"get", "anarchy.power", "showPercentage"}) == "true"); };
+        s.read = [this] { return QVariant(output("reynard-bar", {"get", "reynard.power", "showPercentage"}) == "true"); };
         s.write = [this](const QVariant &v) {
-            if ((output("anarchy-bar", {"get", "anarchy.power", "showPercentage"}) == "true") == v.toBool())
+            if ((output("reynard-bar", {"get", "reynard.power", "showPercentage"}) == "true") == v.toBool())
                 return QString();
-            return runOk("anarchy-shell", {"anarchy.power", "togglePercentage"});
+            return runOk("reynard-shell", {"reynard.power", "togglePercentage"});
         };
         add(s);
     }
-    // The laptop's own screen: off or mirrored, by Anarchy's toggles, which
+    // The laptop's own screen: off or mirrored, by Reynard's toggles, which
     // only flip, so they run only when the state differs.
     for (const QString &which : {QStringLiteral("disable"), QStringLiteral("mirror")}) {
         Setting s;
         s.id = which == "disable" ? "display.laptopScreen" : "display.mirror"; s.pane = "displays"; s.type = "bool";
         s.label = which == "disable" ? "Use the laptop's screen" : "Mirror the laptop's screen";
         const QString toggle = "hypr/internal-monitor-" + which + ".lua";
-        const QString command = which == "disable" ? "anarchy-hyprland-monitor-internal" : "anarchy-hyprland-monitor-internal-mirror";
+        const QString command = which == "disable" ? "reynard-hyprland-monitor-internal" : "reynard-hyprland-monitor-internal-mirror";
         const bool inverted = which == "disable";
         s.read = [this, toggle, inverted] { return QVariant(flag(toggle) != inverted); };
         s.write = [this, toggle, inverted, command](const QVariant &v) {
@@ -276,17 +276,17 @@ void Store::buildSystem() {
         Setting s;
         s.id = "general.clockVerticalFormat"; s.pane = "general"; s.type = "choice"; s.label = "Clock in a side bar";
         s.choices = asVariants({"HH\n—\nmm", "h\n—\nmm\nAP", "dd\nMMM\n'W'ww\n''yy", "HH\nmm"});
-        s.read = [this] { return QVariant(output("anarchy-bar", {"get", "anarchy.clock", "verticalFormat"})); };
-        s.write = [this](const QVariant &v) { return runOk("anarchy-bar", {"set", "anarchy.clock", "verticalFormat", v.toString()}); };
+        s.read = [this] { return QVariant(output("reynard-bar", {"get", "reynard.clock", "verticalFormat"})); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-bar", {"set", "reynard.clock", "verticalFormat", v.toString()}); };
         add(s);
     }
     {
         Setting s;
         s.id = "fonts.cjk"; s.pane = "fonts"; s.type = "choice"; s.label = "Chinese, Japanese, and Korean text";
         s.choices = asVariants({"default", "jp", "kr", "sc", "tc", "hk"});
-        s.read = [this] { return QVariant(output("anarchy-font-cjk", {}).toLower()); };
+        s.read = [this] { return QVariant(output("reynard-font-cjk", {}).toLower()); };
         // Restarts the shell, which takes a moment.
-        s.write = [this](const QVariant &v) { return runOk("anarchy-font-cjk", {v.toString()}, 30000); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-font-cjk", {v.toString()}, 30000); };
         add(s);
     }
     for (const QString &field : {QStringLiteral("name"), QStringLiteral("email")}) {
@@ -301,13 +301,13 @@ void Store::buildSystem() {
             static const QRegularExpression email(R"(^[^@\s]+@[^@\s]+$)");
             if (field == "email" && !email.match(value).hasMatch())
                 return tr("That doesn't look like an email address");
-            return runOk("anarchy-setup-git", {"--" + field, value}, 15000);
+            return runOk("reynard-setup-git", {"--" + field, value}, 15000);
         };
         add(s);
     }
 }
 
-// The Nerd Fonts Anarchy's menu offers to install: key, label, and
+// The Nerd Fonts Reynard's menu offers to install: key, label, and
 // the family it switches to.
 static const QList<QStringList> &fontCatalog() {
     static const QList<QStringList> fonts{
@@ -324,60 +324,60 @@ static const QList<QStringList> &fontCatalog() {
 
 QVariant Store::listSystem(const QString &name) {
     if (name == "security") {
-        // anarchy-sudo-docker --configured fails once the account is in the
+        // reynard-sudo-docker --configured fails once the account is in the
         // docker group. A session keeps the groups it started with, so this
         // one (and Settings) can differ from the account until a restart;
         // `id -Gn` with no user names the groups of this process.
-        const bool dockerSudoless = !run("anarchy-sudo-docker", {"--configured"}).ok();
+        const bool dockerSudoless = !run("reynard-sudo-docker", {"--configured"}).ok();
         const bool sessionHasDocker = output("id", {"-Gn"}).split(' ', Qt::SkipEmptyParts).contains("docker");
         return QVariantMap{
             {"sshd", output("systemctl", {"is-enabled", "sshd"}) == "enabled"},
-            {"fingerprint", run("anarchy-security-fingerprint", {"--active"}, 5000).ok()},
-            {"fingerprintHardware", run("anarchy-hw-fingerprint", {}).ok()},
-            {"face", run("anarchy-security-face", {"--active"}, 5000).ok()},
-            {"fido2", run("anarchy-security-fido2", {"--active"}, 5000).ok()},
+            {"fingerprint", run("reynard-security-fingerprint", {"--active"}, 5000).ok()},
+            {"fingerprintHardware", run("reynard-hw-fingerprint", {}).ok()},
+            {"face", run("reynard-security-face", {"--active"}, 5000).ok()},
+            {"fido2", run("reynard-security-fido2", {"--active"}, 5000).ok()},
             {"docker", !QStandardPaths::findExecutable("docker").isEmpty()},
             {"dockerSudoless", dockerSudoless},
             {"dockerAfterRestart", dockerSudoless != sessionHasDocker},
-            {"passwordlessSudo", run("anarchy-sudo-passwordless", {"--active"}, 5000).ok()},
-            {"tpmHardware", run("anarchy-hw-tpm2", {}).ok()},
-            {"driveUnlock", output("anarchy-security-tpm-unlock", {"--status"}, 5000)},
-            {"autologin", run("anarchy-security-autologin", {"--active"}, 5000).ok()},
-            {"sshTpmAgent", run("anarchy-security-ssh-agent", {"--active"}, 5000).ok()},
-            {"githubAuth", run("anarchy-authenticated-github", {}, 5000).ok()},
-            {"sshSyncActive", run("anarchy-security-ssh-sync", {"--active"}, 5000).ok()}};
+            {"passwordlessSudo", run("reynard-sudo-passwordless", {"--active"}, 5000).ok()},
+            {"tpmHardware", run("reynard-hw-tpm2", {}).ok()},
+            {"driveUnlock", output("reynard-security-tpm-unlock", {"--status"}, 5000)},
+            {"autologin", run("reynard-security-autologin", {"--active"}, 5000).ok()},
+            {"sshTpmAgent", run("reynard-security-ssh-agent", {"--active"}, 5000).ok()},
+            {"githubAuth", run("reynard-authenticated-github", {}, 5000).ok()},
+            {"sshSyncActive", run("reynard-security-ssh-sync", {"--active"}, 5000).ok()}};
     }
     // What Face Unlock's helper says about this user (mask/src/wire.rs).
     if (name == "face")
-        return QJsonDocument::fromJson(run("anarchy-security-face", {"--ask"}, 15000, R"({"do":"state"})").out).object().toVariantMap();
+        return QJsonDocument::fromJson(run("reynard-security-face", {"--ask"}, 15000, R"({"do":"state"})").out).object().toVariantMap();
     if (name == "system") {
-        const QString region = output("anarchy-region", {});
+        const QString region = output("reynard-region", {});
         return QVariantMap{
-            {"haptics", run("anarchy-hw-dell-xps-haptic-touchpad", {}).ok()
+            {"haptics", run("reynard-hw-dell-xps-haptic-touchpad", {}).ok()
                             && !QStandardPaths::findExecutable("dell-xps-touchpad-haptics").isEmpty()},
-            {"themeExtras", run("anarchy-theme-extras", {}).ok()},
-            {"iconExtras", run("anarchy-icons-extras", {}).ok()},
+            {"themeExtras", run("reynard-theme-extras", {}).ok()},
+            {"iconExtras", run("reynard-icons-extras", {}).ok()},
             {"herdr", !QStandardPaths::findExecutable("herdr").isEmpty()},
             {"region", region.isEmpty() ? QStringLiteral("global") : region}};
     }
     if (name == "dnsServers")
-        return output("anarchy-dns", {"--servers"});
+        return output("reynard-dns", {"--servers"});
     if (name == "hardware") {
         return QVariantMap{
-            {"laptop", run("anarchy-hw-laptop", {}).ok()},
-            {"hybridGpu", run("anarchy-hw-hybrid-gpu", {}).ok()},
-            {"wifiConnected", run("anarchy-network-wifi-connected", {}).ok()},
+            {"laptop", run("reynard-hw-laptop", {}).ok()},
+            {"hybridGpu", run("reynard-hw-hybrid-gpu", {}).ok()},
+            {"wifiConnected", run("reynard-network-wifi-connected", {}).ok()},
             {"sshAgent", run("systemctl", {"--user", "-q", "is-enabled", "gcr-ssh-agent.socket"}).ok()},
-            {"keyboardTopRow", output("anarchy-device-keyboard-toprow", {})},
+            {"keyboardTopRow", output("reynard-device-keyboard-toprow", {})},
             {"uefi", QFileInfo("/sys/firmware/efi").isDir()}};
     }
     if (name == "reminders")
-        return QJsonDocument::fromJson(run("anarchy-reminder", {"show", "--json"}).out).object().toVariantMap();
+        return QJsonDocument::fromJson(run("reynard-reminder", {"show", "--json"}).out).object().toVariantMap();
     if (name == "dictation") {
         // Commands run in the C locale, so the language is looked up here.
         const QString language = QLocale::system().uiLanguages().value(0).section('-', 0, 0);
         QVariantList out;
-        for (const QJsonValue &v : QJsonDocument::fromJson(output("anarchy-dictation-model", {"--list"}).toUtf8()).array()) {
+        for (const QJsonValue &v : QJsonDocument::fromJson(output("reynard-dictation-model", {"--list"}).toUtf8()).array()) {
             QVariantMap model = v.toObject().toVariantMap();
             model.insert("understands", model.value("languages").toStringList().contains(language == "C" ? "en" : language));
             out << model;
@@ -385,27 +385,27 @@ QVariant Store::listSystem(const QString &name) {
         return out;
     }
     if (name == "jill")
-        return QJsonDocument::fromJson(output("anarchy-jill-voice", {"--list"}).toUtf8()).object().toVariantMap();
+        return QJsonDocument::fromJson(output("reynard-jill-voice", {"--list"}).toUtf8()).object().toVariantMap();
     if (name == "jillSettings")
         return QJsonDocument::fromJson(output("jill", {"settings"}).toUtf8()).object().toVariantMap();
     if (name == "fontCatalog") {
-        const QStringList installed = output("anarchy-font-list", {}, 10000).split('\n');
+        const QStringList installed = output("reynard-font-list", {}, 10000).split('\n');
         QVariantList out;
         for (const QStringList &f : fontCatalog())
             out << QVariantMap{{"key", f[0]}, {"name", f[1]}, {"family", f[2]}, {"installed", installed.contains(f[2])},
-                               // Only what Anarchy downloaded; one from a package or the image stays.
-                               {"removable", QFileInfo(m_paths.data + "/fonts/anarchy-" + f[0]).isDir()}};
+                               // Only what Reynard downloaded; one from a package or the image stays.
+                               {"removable", QFileInfo(m_paths.data + "/fonts/reynard-" + f[0]).isDir()}};
         return out;
     }
     if (name == "branding") {
-        return QVariantMap{{"about", readText(m_paths.config + "/anarchy/branding/about.txt")},
-                           {"screensaver", readText(m_paths.config + "/anarchy/branding/screensaver.txt")}};
+        return QVariantMap{{"about", readText(m_paths.config + "/reynard/branding/about.txt")},
+                           {"screensaver", readText(m_paths.config + "/reynard/branding/screensaver.txt")}};
     }
     if (name == "avatars") {
-        // Anarchy's own pictures, and the one the account has. The accounts service keeps every picture under the same
+        // Reynard's own pictures, and the one the account has. The accounts service keeps every picture under the same
         // name, so its time goes along for a new one to be seen as new.
         QVariantList own;
-        const QDir dir(m_paths.anarchy + "/default/avatars");
+        const QDir dir(m_paths.reynard + "/default/avatars");
         for (const QFileInfo &file : dir.entryInfoList({"*.svg"}, QDir::Files, QDir::Name))
             own << QVariantMap{{"name", file.completeBaseName()}, {"preview", QUrl::fromLocalFile(file.filePath()).toString()}};
         const QString said = output("busctl", {"--timeout=3", "--json=short", "get-property", "org.freedesktop.Accounts",
@@ -423,7 +423,7 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
     if (action.startsWith("branding.")) {
         if (a0 != "about" && a0 != "screensaver" && a0 != "picture")
             return tr("Unknown branding %1").arg(a0);
-        const QString command = "anarchy-branding-" + a0;
+        const QString command = "reynard-branding-" + a0;
         // Editing opens an editor and an image opens the file chooser; both
         // outlive the click.
         if (action == "branding.edit")
@@ -459,42 +459,42 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
         QStringList command{QString::number(minutes)};
         if (!message.isEmpty())
             command << message;
-        return runOk("anarchy-reminder", command, 10000);
+        return runOk("reynard-reminder", command, 10000);
     }
     if (action == "reminder.clear")
-        return runOk("anarchy-reminder", {"clear"}, 10000);
+        return runOk("reynard-reminder", {"clear"}, 10000);
     // These ask for the password through polkit.
     if (action == "autologin.enable")
-        return runOk("anarchy-security-autologin", {}, 120000);
+        return runOk("reynard-security-autologin", {}, 120000);
     if (action == "autologin.disable")
-        return runOk("anarchy-security-autologin", {"--disable"}, 120000);
+        return runOk("reynard-security-autologin", {"--disable"}, 120000);
     if (action == "summon") {
-        // Anarchy's own panels for these: they draw live results.
-        static const QStringList panels{"anarchy.speedtest", "anarchy.disk-speedtest", "anarchy.wifiqr"};
+        // Reynard's own panels for these: they draw live results.
+        static const QStringList panels{"reynard.speedtest", "reynard.disk-speedtest", "reynard.wifiqr"};
         if (!panels.contains(a0))
             return tr("Unknown panel %1").arg(a0);
-        return runOk("anarchy-shell", {"shell", "summon", a0}, 5000);
+        return runOk("reynard-shell", {"shell", "summon", a0}, 5000);
     }
     if (action == "plugin.clone") {
-        static const QRegularExpression validId("^anarchy\\.[a-z0-9._-]+$");
+        static const QRegularExpression validId("^reynard\\.[a-z0-9._-]+$");
         if (!validId.match(a0).hasMatch())
-            return tr("Only Anarchy's own plugins can be copied");
-        return runOk("anarchy-plugin-clone", {a0}, 30000);
+            return tr("Only Reynard's own plugins can be copied");
+        return runOk("reynard-plugin-clone", {a0}, 30000);
     }
     if (action == "jill.download") {
         if (!args.isEmpty())
             return tr("Unknown action %1").arg(action);
-        return launch("anarchy-jill-voice", {"willow", "--agree"});
+        return launch("reynard-jill-voice", {"willow", "--agree"});
     }
     if (action == "jill.hear") {
         if (!jillVoices.contains(a0))
             return tr("Unknown voice %1").arg(a0);
-        return launch("anarchy-jill-voice", {"--hear", a0});
+        return launch("reynard-jill-voice", {"--hear", a0});
     }
     if (action == "jill.cancel" || action == "jill.remove") {
         if (!args.isEmpty())
             return tr("Unknown action %1").arg(action);
-        return runOk("anarchy-jill-voice", {action == "jill.cancel" ? "--cancel" : "--remove"}, 20000);
+        return runOk("reynard-jill-voice", {action == "jill.cancel" ? "--cancel" : "--remove"}, 20000);
     }
     if (action == "jill.memoryDelete") {
         if (args.isEmpty())
@@ -516,7 +516,7 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
     if (action == "jill.memoryExport") {
         QString path = a0;
         if (path.isEmpty()) {
-            const ProcResult picked = run("anarchy-file-select", {"--title", tr("Choose where to save Jill's memory"), "--directory"}, 600000);
+            const ProcResult picked = run("reynard-file-select", {"--title", tr("Choose where to save Jill's memory"), "--directory"}, 600000);
             if (!picked.ok())
                 return {};
             path = picked.text().section('\n', 0, 0);
@@ -539,9 +539,9 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
         return runOk("jill", {"jobs", verb, a0}, 20000);
     }
     if (action == "face.setup" || action == "face.add")
-        return launch("anarchy-security-face", {action.section('.', 1)});
+        return launch("reynard-security-face", {action.section('.', 1)});
     if (action == "face.try")
-        return launch("anarchy-shell", {"shell", "summon", "anarchy.face", R"({"try":true})"});
+        return launch("reynard-shell", {"shell", "summon", "reynard.face", R"({"try":true})"});
     if (action == "face.switch" || action == "face.poker" || action == "face.forget") {
         // Asked on standard input, as the password goes with some of them.
         QJsonObject question;
@@ -562,21 +562,21 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
             if (!a0.isEmpty())
                 question["name"] = a0;
         }
-        const ProcResult r = run("anarchy-security-face", {"--ask"}, 30000, QJsonDocument(question).toJson(QJsonDocument::Compact));
-        return r.ok() ? QString() : r.failure("anarchy-security-face");
+        const ProcResult r = run("reynard-security-face", {"--ask"}, 30000, QJsonDocument(question).toJson(QJsonDocument::Compact));
+        return r.ok() ? QString() : r.failure("reynard-security-face");
     }
     if (action == "xcompose.edit")
         return act("edit", {"xcompose"});
     if (action == "restart.browser")
-        return launch("anarchy-restart-browser", {});
+        return launch("reynard-restart-browser", {});
     if (action == "restart.shell")
-        return launch("anarchy-restart-shell", {});
+        return launch("reynard-restart-shell", {});
     if (action == "restart.nightLight")
-        return runOk("anarchy-restart-hyprsunset", {}, 15000);
+        return runOk("reynard-restart-hyprsunset", {}, 15000);
     // These say how they went in a notification of their own.
     const QString part = action.section('.', 1);
     if (QStringList{"audio", "bluetooth", "clock", "trackpad", "wifi"}.contains(part))
-        return launch("anarchy-notification-run", {part});
+        return launch("reynard-notification-run", {part});
     return tr("Unknown action %1").arg(action);
 }
 
@@ -584,49 +584,49 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
 // known set.
 QStringList Store::terminalCommand(const QString &id) {
     static const QMap<QString, QStringList> commands{
-        {"sshdSetup", {"anarchy-security-sshd"}},
-        {"sshdRemove", {"anarchy-security-sshd", "--disable"}},
-        {"fingerprintRemove", {"anarchy-security-fingerprint", "--disable"}},
-        {"fido2Remove", {"anarchy-security-fido2", "--disable"}},
-        {"dockerSetup", {"anarchy-security-sudoless-docker"}},
-        {"dockerRemove", {"anarchy-security-sudoless-docker", "--disable"}},
-        {"sudoPasswordless", {"anarchy-sudo-passwordless"}},
-        {"sudoPasswordlessOff", {"anarchy-sudo-passwordless", "--disable"}},
-        {"tpmUnlock", {"anarchy-security-tpm-unlock"}},
-        {"tpmUnlockOff", {"anarchy-security-tpm-unlock", "--disable"}},
-        {"sshSwitchTpm", {"bash", "-c", "anarchy-security-ssh-agent && anarchy-security-ssh-key"}},
-        {"sshPublish", {"anarchy-security-ssh-publish"}},
-        {"sshRevoke", {"anarchy-security-ssh-revoke"}},
-        {"sshSync", {"anarchy-security-ssh-sync"}},
-        {"gitSetup", {"anarchy-setup-git"}},
+        {"sshdSetup", {"reynard-security-sshd"}},
+        {"sshdRemove", {"reynard-security-sshd", "--disable"}},
+        {"fingerprintRemove", {"reynard-security-fingerprint", "--disable"}},
+        {"fido2Remove", {"reynard-security-fido2", "--disable"}},
+        {"dockerSetup", {"reynard-security-sudoless-docker"}},
+        {"dockerRemove", {"reynard-security-sudoless-docker", "--disable"}},
+        {"sudoPasswordless", {"reynard-sudo-passwordless"}},
+        {"sudoPasswordlessOff", {"reynard-sudo-passwordless", "--disable"}},
+        {"tpmUnlock", {"reynard-security-tpm-unlock"}},
+        {"tpmUnlockOff", {"reynard-security-tpm-unlock", "--disable"}},
+        {"sshSwitchTpm", {"bash", "-c", "reynard-security-ssh-agent && reynard-security-ssh-key"}},
+        {"sshPublish", {"reynard-security-ssh-publish"}},
+        {"sshRevoke", {"reynard-security-ssh-revoke"}},
+        {"sshSync", {"reynard-security-ssh-sync"}},
+        {"gitSetup", {"reynard-setup-git"}},
         {"githubLogin", {"gh", "auth", "login", "--web", "--git-protocol", "https"}},
-        {"themeUpdate", {"anarchy-theme-update"}},
-        {"iconsUpdate", {"anarchy-icons-update"}},
-        {"screensaversUpdate", {"anarchy-screensaver-update"}},
-        {"miseUpdate", {"anarchy-update-mise"}},
-        {"rollcall", {"anarchy-rollcall"}},
-        {"batteryUsage", {"anarchy-battery-usage"}},
-        {"voxtypeConfig", {"anarchy-voxtype-config"}},
-        {"sshAgentRemove", {"anarchy-security-ssh-agent", "--disable"}},
+        {"themeUpdate", {"reynard-theme-update"}},
+        {"iconsUpdate", {"reynard-icons-update"}},
+        {"screensaversUpdate", {"reynard-screensaver-update"}},
+        {"miseUpdate", {"reynard-update-mise"}},
+        {"rollcall", {"reynard-rollcall"}},
+        {"batteryUsage", {"reynard-battery-usage"}},
+        {"voxtypeConfig", {"reynard-voxtype-config"}},
+        {"sshAgentRemove", {"reynard-security-ssh-agent", "--disable"}},
     };
     if (commands.contains(id))
         return commands.value(id);
     const QString kind = id.section(':', 0, 0), value = id.section(':', 1);
     if (kind == "region" && (value == "global" || value == "cn"))
-        return {"anarchy-region-set", value};
+        return {"reynard-region-set", value};
     if (kind == "topRow" && (value == "mediakeys" || value == "fnkeys"))
-        return {"anarchy-device-keyboard-toprow", value};
+        return {"reynard-device-keyboard-toprow", value};
     if (kind == "font" || kind == "fontRemove")
         for (const QStringList &f : fontCatalog())
             if (f[0] == value)
-                return {"anarchy-software", kind == "font" ? "install" : "remove", "font-" + f[0]};
+                return {"reynard-software", kind == "font" ? "install" : "remove", "font-" + f[0]};
     return {};
 }
 
-// --- The Anarchy menu ---------------------------------------------------------------
+// --- The Reynard menu ---------------------------------------------------------------
 //
-// Items are hidden the way Anarchy's menu extension documents: an entry in
-// ~/.config/anarchy/extensions/anarchy-menu.jsonc whose "when" is "false".
+// Items are hidden the way Reynard's menu extension documents: an entry in
+// ~/.config/reynard/extensions/reynard-menu.jsonc whose "when" is "false".
 // The menu reads that file as JSON once whole-line // comments are gone and
 // trailing commas dropped, and a later entry for the same id replaces an
 // earlier one, so edits are made line by line and checked the same way.
@@ -682,19 +682,19 @@ static QList<int> lineDepths(const QStringList &lines) {
 }
 
 QString Store::menuFile() const {
-    return m_paths.config + "/anarchy/extensions/anarchy-menu.jsonc";
+    return m_paths.config + "/reynard/extensions/reynard-menu.jsonc";
 }
 
-// Anarchy's own menu as shipped, keyed by item id. Read-only: it belongs to
-// the anarchy package.
+// Reynard's own menu as shipped, keyed by item id. Read-only: it belongs to
+// the reynard package.
 QJsonObject Store::defaultMenuItems() const {
-    const QString defaults = readText(m_paths.anarchy + "/default/anarchy/anarchy-menu.jsonc");
+    const QString defaults = readText(m_paths.reynard + "/default/reynard/reynard-menu.jsonc");
     return QJsonDocument::fromJson(stripJsonc(defaults).toUtf8()).object();
 }
 
 QVariant Store::listMenu() {
-    // Anarchy's own items, in the order its file lists them (one per line).
-    const QString defaults = readText(m_paths.anarchy + "/default/anarchy/anarchy-menu.jsonc");
+    // Reynard's own items, in the order its file lists them (one per line).
+    const QString defaults = readText(m_paths.reynard + "/default/reynard/reynard-menu.jsonc");
     const QJsonObject defaultItems = QJsonDocument::fromJson(stripJsonc(defaults).toUtf8()).object();
     static const QRegularExpression key(R"re(^\s*"([a-z0-9][a-z0-9._-]*)"\s*:)re");
     QStringList order;
@@ -924,7 +924,7 @@ QString Store::menuAction(const QString &action, const QString &id) {
         }
         hide.removeDuplicates();
     } else if (action == "menu.showAll") {
-        // Back to Anarchy's menu: every hidden item shown, conditions the
+        // Back to Reynard's menu: every hidden item shown, conditions the
         // user wrote put back, and their own entries left as they are. A
         // copy of the file as it was is kept first, so the hiding can be
         // brought back by hand.
@@ -957,7 +957,7 @@ QString Store::menuAction(const QString &action, const QString &id) {
 
 // --- The app's icon ------------------------------------------------------------------
 //
-// Launchers like Keystroke draw Anarchy's own entries as a Nerd Font glyph
+// Launchers like Keystroke draw Reynard's own entries as a Nerd Font glyph
 // in the theme's text color on a faint tile of the same color, and an app's
 // icon as-is. So the icon is drawn the same way, from the same font's
 // "tune" glyph, in the current theme's colors, and drawn again whenever the
@@ -993,7 +993,7 @@ QString Store::writeThemedIcon() {
     const QFileInfo info(path);
     if (info.isSymLink())
         return {};
-    QString set = readText(m_paths.state + "/anarchy/current/icons.name").trimmed();
+    QString set = readText(m_paths.state + "/reynard/current/icons.name").trimmed();
     if (set.isEmpty())
         set = QStringLiteral("papercraft");
     if (set != "original") {
@@ -1002,11 +1002,11 @@ QString Store::writeThemedIcon() {
         // icon, which never contains this glyph, is kept.
         if (info.isFile() && readText(path).contains(QLatin1String(tuneGlyph))) {
             QFile::remove(path);
-            runOk("anarchy-theme-set-icons", {}, 30000);
+            runOk("reynard-theme-set-icons", {}, 30000);
         }
         return {};
     }
-    const QVariantMap colors = Theme::readColors(m_paths.state + "/anarchy/current/theme/colors.toml");
+    const QVariantMap colors = Theme::readColors(m_paths.state + "/reynard/current/theme/colors.toml");
     const QString foreground = colors.value("foreground", "#a9b1d6").toString();
     static const QRegularExpression hex("^#[0-9a-fA-F]{6}$");
     if (!hex.match(foreground).hasMatch())
@@ -1026,9 +1026,9 @@ QString Store::writeThemedIcon() {
 }
 
 // A theme-set hook so the icon follows theme changes made anywhere, not only
-// while Settings is open. Installed through `anarchy hook install`.
+// while Settings is open. Installed through `reynard hook install`.
 QString Store::ensureIconHook() {
-    const QString hook = m_paths.config + "/anarchy/hooks/theme-set.d/den-icon";
+    const QString hook = m_paths.config + "/reynard/hooks/theme-set.d/den-icon";
     if (QFileInfo::exists(hook))
         return {};
     QTemporaryDir dir;
@@ -1041,17 +1041,17 @@ QString Store::ensureIconHook() {
                "command -v den >/dev/null && den icon >/dev/null 2>&1\n"
                "exit 0\n");
     file.close();
-    return runOk("anarchy-hook-install", {"theme-set", script}, 10000);
+    return runOk("reynard-hook-install", {"theme-set", script}, 10000);
 }
 
 // --- Restore Defaults -------------------------------------------------------------------
 //
-// What Anarchy ships, from its own files: default/hypr/input.lua and
-// looknfeel.lua, config/anarchy/shell.json, and its commands' resets.
+// What Reynard ships, from its own files: default/hypr/input.lua and
+// looknfeel.lua, config/reynard/shell.json, and its commands' resets.
 // Settings that are personal (keyboard layouts, the computer's name, the
 // theme) have no default here and are never reset.
 
-static const QHash<QString, QVariant> &anarchyDefaults() {
+static const QHash<QString, QVariant> &reynardDefaults() {
     static const QHash<QString, QVariant> d{
         {"appearance.corners", "theme"}, {"appearance.transparency", "transparent"}, {"appearance.animations", true},
         {"appearance.motion", "default"}, {"appearance.blur", true}, {"appearance.opacityGlassy", 75.0},
@@ -1106,15 +1106,15 @@ static bool sameValue(const QVariant &a, const QVariant &b) {
     return a.toString() == b.toString();
 }
 
-// Anarchy's keyboard options for the layouts in use: Compose on Shift+Caps,
+// Reynard's keyboard options for the layouts in use: Compose on Shift+Caps,
 // and both Alt keys to switch layouts when one of them can't type Latin.
 QString Store::defaultKbOptions() const {
     QString nonLatin = " af am ara bd bg by et ge gr il in iq ir kg kh kz la lk mk mm mn mv np rs ru sy th tj ua ";
     static const QRegularExpression listed(R"re(non_latin_layouts\s*=\s*"([^"]+)")re");
-    const auto m = listed.match(readText(m_paths.anarchy + "/default/hypr/input.lua"));
+    const auto m = listed.match(readText(m_paths.reynard + "/default/hypr/input.lua"));
     if (m.hasMatch())
         nonLatin = m.captured(1);
-    QString options = "anarchy:shift_caps_compose";
+    QString options = "reynard:shift_caps_compose";
     for (const QString &layout : hyprGet("input:kb_layout").toString().split(',', Qt::SkipEmptyParts))
         if (nonLatin.contains(" " + layout.trimmed() + " ")) {
             options += ",grp:alts_toggle";
@@ -1125,7 +1125,7 @@ QString Store::defaultKbOptions() const {
 
 QVariantList Store::defaultsFor(const QString &pane) {
     QVariantList out;
-    const QHash<QString, QVariant> &d = anarchyDefaults();
+    const QHash<QString, QVariant> &d = reynardDefaults();
     for (const Setting &s : m_settings) {
         if (s.pane != pane || !d.contains(s.id))
             continue;
@@ -1138,19 +1138,19 @@ QVariantList Store::defaultsFor(const QString &pane) {
         out << QVariantMap{{"id", "keyboard.options"}, {"label", "Special keys"}, {"value", hyprGet("input:kb_options")},
                            {"default", defaultKbOptions()}};
     if (pane == "dock") {
-        const QJsonArray pinned = QJsonDocument::fromJson(readText(m_paths.anarchy + "/config/anarchy/shell.json").toUtf8())
+        const QJsonArray pinned = QJsonDocument::fromJson(readText(m_paths.reynard + "/config/reynard/shell.json").toUtf8())
                                       .object().value("dock").toObject().value("pinned").toArray();
         QStringList want;
         for (const QJsonValue &v : pinned)
             want << v.toString();
-        const QStringList now = output("anarchy-dock", {"pinned"}).split('\n', Qt::SkipEmptyParts);
+        const QStringList now = output("reynard-dock", {"pinned"}).split('\n', Qt::SkipEmptyParts);
         if (!want.isEmpty() && now != want)
             out << QVariantMap{{"id", "desktop.dockPinned"}, {"label", "Pinned apps"},
                                {"value", now.isEmpty() ? QStringLiteral("none") : now.join(", ")}, {"default", want.join(", ")}};
     }
     if (pane == "bar")
         out << QVariantMap{{"id", "bar.layout"}, {"label", "Widgets, position, and background"}, {"value", ""},
-                           {"default", "Anarchy's bar"}};
+                           {"default", "Reynard's bar"}};
     if (pane == "displays") {
         const QJsonObject state = managedState();
         if (!state.value("monitors").toObject().isEmpty() || state.contains("workspaces") || state.contains("primary"))
@@ -1162,18 +1162,18 @@ QVariantList Store::defaultsFor(const QString &pane) {
 
 QString Store::resetPane(const QString &pane) {
     QStringList failed;
-    const QHash<QString, QVariant> &d = anarchyDefaults();
+    const QHash<QString, QVariant> &d = reynardDefaults();
     for (const QVariant &change : defaultsFor(pane)) {
         const QString id = change.toMap().value("id").toString();
         QString error;
         if (id == "keyboard.options") {
             error = hyprSet({{"input:kb_options", defaultKbOptions()}});
         } else if (id == "desktop.dockPinned") {
-            error = runOk("anarchy-dock", QStringList{"pinned"} + change.toMap().value("default").toString().split(", "));
+            error = runOk("reynard-dock", QStringList{"pinned"} + change.toMap().value("default").toString().split(", "));
         } else if (id == "bar.layout") {
-            // Anarchy's own reset for the bar: its widgets, position, and
+            // Reynard's own reset for the bar: its widgets, position, and
             // background, in one write.
-            error = runOk("anarchy-bar", {"defaults"}, 15000);
+            error = runOk("reynard-bar", {"defaults"}, 15000);
         } else if (id == "display.monitors") {
             error = updateState([](QJsonObject &state) {
                 for (const char *key : {"monitors", "workspaces", "primary"})
@@ -1191,7 +1191,7 @@ QString Store::resetPane(const QString &pane) {
 
 // --- Your own menu items ----------------------------------------------------------------
 //
-// Items that aren't in Anarchy's menu, kept in the same extension file:
+// Items that aren't in Reynard's menu, kept in the same extension file:
 // listed with all their fields, added as one-line entries, and edited or
 // deleted whether they were written on one line or several.
 
@@ -1221,7 +1221,7 @@ static QJsonObject entryObject(const QStringList &lines, QPair<int, int> range) 
 }
 
 QVariant Store::listMenuCustom() {
-    const QString defaults = readText(m_paths.anarchy + "/default/anarchy/anarchy-menu.jsonc");
+    const QString defaults = readText(m_paths.reynard + "/default/reynard/reynard-menu.jsonc");
     const QJsonObject defaultItems = QJsonDocument::fromJson(stripJsonc(defaults).toUtf8()).object();
     const QStringList lines = readText(menuFile()).split('\n');
     static const QRegularExpression key(R"re(^\s*"([a-z0-9][a-z0-9._-]*)"\s*:)re");

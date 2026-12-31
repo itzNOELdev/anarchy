@@ -1,20 +1,20 @@
-Anarchy is free software: you can redistribute it and change it under the terms of
+Reynard is free software: you can redistribute it and change it under the terms of
 version 3 of the GNU General Public License, in LICENSE.
 
-Copyright (c) 2026 itzNOELdev and Anarchy's contributors
+Copyright (c) 2026 itzNOELdev and Reynard's contributors
 
 That goes for everything here but what is somebody else's, or meant to become yours:
 
 - Each app's folder has a LICENSE and a NOTICE of its own.
-- The starter files in anarchy/default/agents/skills/anarchy-make-app stay under the MIT License
+- The starter files in reynard/default/agents/skills/reynard-make-app stay under the MIT License
   below, so that an app made from them can have any license its author likes.
 - The panels Hob and Sniff keep the licenses of what they were adapted from, beside them.
 - The image build in images/ is partly Mink OS's (https://github.com/ferret-linux/mink-os), which is
   under the same license. Copyright (c) 2026 Ferret Linux contributors.
 - Wallpapers and the logos of apps and brands belong to their makers. Where each glyph of the
-  icon font comes from, and its terms, is in anarchy/default/fonts/anarchy/README.md.
+  icon font comes from, and its terms, is in reynard/default/fonts/reynard/README.md.
 
-Anarchy is downstream of Omarchy (https://github.com/omacom/omarchy), which was given under the
+Reynard is downstream of Omarchy (https://github.com/omacom/omarchy), which was given under the
 terms below. They still hold for that work, and the notice is kept here as they ask.
 
 ------------------------------------------------------------------------------

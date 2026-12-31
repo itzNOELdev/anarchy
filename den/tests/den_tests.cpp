@@ -128,7 +128,7 @@ class DenTests : public QObject {
         Paths p;
         p.config = dir.path() + "/config";
         p.state = dir.path() + "/state";
-        p.anarchy = dir.path() + "/anarchy";
+        p.reynard = dir.path() + "/reynard";
         p.home = dir.path() + "/home";
         p.downloads = dir.path() + "/home/Downloads";
         p.hyprland = true;
@@ -174,7 +174,7 @@ private slots:
         QVERIFY(!lua.contains("hl.config"));
     }
 
-    // Turning off gaps with Anarchy's toggle still works with a gap set here,
+    // Turning off gaps with Reynard's toggle still works with a gap set here,
     // though this file loads after the toggles.
     void optionsAToggleAlsoSetsGiveWayToIt() {
         QJsonObject state{{"hypr", QJsonObject{{"general:gaps_in", 4}, {"general:border_size", 3},
@@ -214,7 +214,7 @@ private slots:
         QTemporaryDir dir;
         FakeSystem sys;
         sys.answer("hyprctl -j getoption input:repeat_rate", R"({"option":"input:repeat_rate","int":45})");
-        writeText(dir.path() + "/config/hypr/hyprland.lua", "require(\"default.hypr.anarchy\")\n");
+        writeText(dir.path() + "/config/hypr/hyprland.lua", "require(\"default.hypr.reynard\")\n");
         Store store(pathsIn(dir), sys.exec());
 
         QCOMPARE(store.write("keyboard.repeatRate", 45), QString());
@@ -274,7 +274,7 @@ private slots:
         QVERIFY(store.write("general.hostname", "-bad name").contains("letters"));
         QVERIFY(store.write("general.hostname", "workshop-").contains("letters"));
         QCOMPARE(store.write("general.hostname", "workshop"), QString());
-        QCOMPARE(sys.calls.last(), QString("anarchy-setup-hostname workshop"));
+        QCOMPARE(sys.calls.last(), QString("reynard-setup-hostname workshop"));
         QVERIFY(!readText(store.managedLuaPath()).contains("rm"));
     }
 
@@ -290,24 +290,24 @@ private slots:
         QCOMPARE(hypr.value("input:kb_variant").toString(), QString("nodeadkeys,"));
     }
 
-    void boolsWriteThroughAnarchyCommands() {
+    void boolsWriteThroughReynardCommands() {
         QTemporaryDir dir;
         FakeSystem sys;
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.write("desktop.barVisible", "false"), QString());
-        QVERIFY(sys.calls.contains("anarchy-toggle-bar on"));
+        QVERIFY(sys.calls.contains("reynard-toggle-bar on"));
         QCOMPARE(store.write("lock.screensaver", true), QString());
-        QVERIFY(sys.calls.contains("anarchy-toggle screensaver-off off"));
+        QVERIFY(sys.calls.contains("reynard-toggle screensaver-off off"));
         QCOMPARE(store.write("appearance.animations", false), QString());
-        QVERIFY(sys.calls.contains("anarchy-toggle-animations off"));
+        QVERIFY(sys.calls.contains("reynard-toggle-animations off"));
         QCOMPARE(store.write("appearance.blur", false), QString());
-        QVERIFY(sys.calls.contains("anarchy-toggle-blur off"));
-        sys.answer("anarchy-hyprland-window-opacity", "glassy: 75%\nactive: 98.5%\ninactive: 96%\n");
+        QVERIFY(sys.calls.contains("reynard-toggle-blur off"));
+        sys.answer("reynard-hyprland-window-opacity", "glassy: 75%\nactive: 98.5%\ninactive: 96%\n");
         QCOMPARE(store.read("appearance.opacityActive").toDouble(), 98.5);
         QCOMPARE(store.write("appearance.opacityActive", 90.5), QString());
-        QVERIFY(sys.calls.contains("anarchy-hyprland-window-opacity active 90.5"));
+        QVERIFY(sys.calls.contains("reynard-hyprland-window-opacity active 90.5"));
         QCOMPARE(store.write("appearance.opacityGlassy", 100), QString());
-        QVERIFY(sys.calls.contains("anarchy-hyprland-window-opacity glassy 100"));
+        QVERIFY(sys.calls.contains("reynard-hyprland-window-opacity glassy 100"));
     }
 
     void commandFailuresAreReported() {
@@ -318,14 +318,14 @@ private slots:
         QCOMPARE(store.write("power.profile", "performance"), QString("Unknown profile"));
     }
 
-    void flagsReadFromAnarchyState() {
+    void flagsReadFromReynardState() {
         QTemporaryDir dir;
         FakeSystem sys;
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.read("desktop.barVisible"), QVariant(true));
-        writeText(dir.path() + "/state/anarchy/toggles/bar-off", "");
+        writeText(dir.path() + "/state/reynard/toggles/bar-off", "");
         QCOMPARE(store.read("desktop.barVisible"), QVariant(false));
-        writeText(dir.path() + "/state/anarchy/toggles/hypr/no-animations.lua", "");
+        writeText(dir.path() + "/state/reynard/toggles/hypr/no-animations.lua", "");
         QCOMPARE(store.read("appearance.animations"), QVariant(false));
     }
 
@@ -333,13 +333,13 @@ private slots:
     void idleTimesEditShellJsonInPlace() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/anarchy/config/anarchy/shell.json", R"({"idle":{"screensaver":150,"lock":300}})");
-        writeText(dir.path() + "/config/anarchy/shell.json", "{\n  \"bar\": {\n    \"position\": \"top\"\n  },\n  \"version\": 1\n}\n");
+        writeText(dir.path() + "/reynard/config/reynard/shell.json", R"({"idle":{"screensaver":150,"lock":300}})");
+        writeText(dir.path() + "/config/reynard/shell.json", "{\n  \"bar\": {\n    \"position\": \"top\"\n  },\n  \"version\": 1\n}\n");
         Store store(pathsIn(dir), sys.exec());
-        QCOMPARE(store.read("lock.lockAfter").toInt(), 300); // from Anarchy's defaults
+        QCOMPARE(store.read("lock.lockAfter").toInt(), 300); // from Reynard's defaults
         QCOMPARE(store.write("lock.lockAfter", 900), QString());
         QCOMPARE(store.read("lock.lockAfter").toInt(), 900);
-        const QString text = readText(dir.path() + "/config/anarchy/shell.json");
+        const QString text = readText(dir.path() + "/config/reynard/shell.json");
         QVERIFY(text.contains("\n  \"bar\": {\n    \"position\": \"top\""));
         QVERIFY(text.contains("\"lock\": 900"));
         QCOMPARE(store.read("lock.screensaverAfter").toInt(), 150);
@@ -348,8 +348,8 @@ private slots:
     void lockScreenSettingsTakeTheShellsDefaults() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/anarchy/config/anarchy/shell.json", R"({"idle":{"screensaver":150,"lock":300}})");
-        writeText(dir.path() + "/config/anarchy/shell.json", R"({"version":1,"lock":{"blur":0.35,"power":false}})");
+        writeText(dir.path() + "/reynard/config/reynard/shell.json", R"({"idle":{"screensaver":150,"lock":300}})");
+        writeText(dir.path() + "/config/reynard/shell.json", R"({"version":1,"lock":{"blur":0.35,"power":false}})");
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.read("lock.blur").toInt(), 35);
         QCOMPARE(store.read("lock.power").toBool(), false);
@@ -367,7 +367,7 @@ private slots:
         // The login screen hears of a new shape too.
         QCOMPARE(store.read("lock.pictureShape").toString(), QString("theme"));
         QCOMPARE(store.write("lock.pictureShape", "circle"), QString());
-        QVERIFY(sys.calls.contains("anarchy-theme-set-splash"));
+        QVERIFY(sys.calls.contains("reynard-theme-set-splash"));
         QVERIFY(!store.write("lock.pictureShape", "star").isEmpty());
         QCOMPARE(store.read("lock.power").toBool(), false);
     }
@@ -396,32 +396,32 @@ private slots:
     void barSizesLiveInShellToml() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/state/anarchy/current/theme/shell.toml", "[bar]\nsize-horizontal = 26\n");
-        writeText(dir.path() + "/config/anarchy/shell.toml", "[font]\nbase-size = 14\n");
+        writeText(dir.path() + "/state/reynard/current/theme/shell.toml", "[bar]\nsize-horizontal = 26\n");
+        writeText(dir.path() + "/config/reynard/shell.toml", "[font]\nbase-size = 14\n");
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.read("bar.height").toInt(), 26); // the theme's
         QCOMPARE(store.write("bar.height", 32), QString());
         QCOMPARE(store.read("bar.height").toInt(), 32);
-        QCOMPARE(readText(dir.path() + "/config/anarchy/shell.toml"),
+        QCOMPARE(readText(dir.path() + "/config/reynard/shell.toml"),
                  QString("[font]\nbase-size = 14\n\n[bar]\nsize-horizontal = 32\n"));
         QCOMPARE(store.write("bar.backgroundAlpha", 0.85), QString());
-        QVERIFY(readText(dir.path() + "/config/anarchy/shell.toml").contains("background-alpha = 0.85\n"));
+        QVERIFY(readText(dir.path() + "/config/reynard/shell.toml").contains("background-alpha = 0.85\n"));
         QVERIFY(store.write("bar.height", 400).contains("between"));
     }
 
     // A widget's option is set on the instance the page shows, by placement.
-    void barWidgetOptionsGoThroughAnarchyBar() {
+    void barWidgetOptionsGoThroughReynardBar() {
         QTemporaryDir dir;
         FakeSystem sys;
         Store store(pathsIn(dir), sys.exec());
-        QCOMPARE(store.act("bar.setOption", {"anarchy.indicators", "alwaysShow", "true", "centerBegin", 1}), QString());
-        QVERIFY(sys.calls.contains("anarchy-bar set anarchy.indicators alwaysShow true --json --section centerBegin --index 1"));
-        QCOMPARE(store.act("bar.setOption", {"anarchy.clock", "format", "\"HH:mm\"", "", 0}), QString());
-        QVERIFY(sys.calls.contains("anarchy-bar set anarchy.clock format \"HH:mm\" --json"));
+        QCOMPARE(store.act("bar.setOption", {"reynard.indicators", "alwaysShow", "true", "centerBegin", 1}), QString());
+        QVERIFY(sys.calls.contains("reynard-bar set reynard.indicators alwaysShow true --json --section centerBegin --index 1"));
+        QCOMPARE(store.act("bar.setOption", {"reynard.clock", "format", "\"HH:mm\"", "", 0}), QString());
+        QVERIFY(sys.calls.contains("reynard-bar set reynard.clock format \"HH:mm\" --json"));
         const int before = sys.calls.size();
-        QVERIFY(!store.act("bar.setOption", {"anarchy.clock", "format", "not json", "", 0}).isEmpty());
+        QVERIFY(!store.act("bar.setOption", {"reynard.clock", "format", "not json", "", 0}).isEmpty());
         QVERIFY(!store.act("bar.setOption", {"../x", "format", "1", "", 0}).isEmpty());
-        QVERIFY(!store.act("bar.setOption", {"anarchy.clock", "--json", "1", "", 0}).isEmpty());
+        QVERIFY(!store.act("bar.setOption", {"reynard.clock", "--json", "1", "", 0}).isEmpty());
         QCOMPARE(sys.calls.size(), before);
     }
 
@@ -429,17 +429,17 @@ private slots:
         QTemporaryDir dir;
         FakeSystem sys;
         QStringList launched;
-        writeText(dir.path() + "/anarchy/bin/anarchy-dictation-model", "#!/bin/sh\n");
-        QFile::setPermissions(dir.path() + "/anarchy/bin/anarchy-dictation-model", QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        writeText(dir.path() + "/reynard/bin/reynard-dictation-model", "#!/bin/sh\n");
+        QFile::setPermissions(dir.path() + "/reynard/bin/reynard-dictation-model", QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
         Store store(pathsIn(dir), sys.exec());
         store.setLauncher([&](const QString &, const QStringList &args) {
             launched << args.join(' ');
             return true;
         });
-        sys.answer("anarchy-dictation-model --path medium", "/usr/share/voxtype/models/medium.gguf\n");
-        sys.answer("anarchy-dictation-model --path high", "", 1);
+        sys.answer("reynard-dictation-model --path medium", "/usr/share/voxtype/models/medium.gguf\n");
+        sys.answer("reynard-dictation-model --path high", "", 1);
         QCOMPARE(store.write("dictation.model", "medium"), QString());
-        QVERIFY(sys.calls.contains("anarchy-dictation-model medium"));
+        QVERIFY(sys.calls.contains("reynard-dictation-model medium"));
         QVERIFY(launched.isEmpty());
         QCOMPARE(store.write("dictation.model", "high"), QString());
         QCOMPARE(launched, QStringList{"high"});
@@ -450,8 +450,8 @@ private slots:
         QTemporaryDir dir;
         FakeSystem sys;
         QStringList launched;
-        writeText(dir.path() + "/anarchy/bin/anarchy-jill-voice", "#!/bin/sh\n");
-        QFile::setPermissions(dir.path() + "/anarchy/bin/anarchy-jill-voice",
+        writeText(dir.path() + "/reynard/bin/reynard-jill-voice", "#!/bin/sh\n");
+        QFile::setPermissions(dir.path() + "/reynard/bin/reynard-jill-voice",
                               QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
         Store store(pathsIn(dir), sys.exec());
         store.setLauncher([&](const QString &, const QStringList &args) {
@@ -474,7 +474,7 @@ private slots:
         QVERIFY(launched.isEmpty());
 
         // Toggling screen keeps every other key in jill.json and defaults to off.
-        const QString file = dir.path() + "/config/anarchy/jill.json";
+        const QString file = dir.path() + "/config/reynard/jill.json";
         writeText(file, "{\n  \"agent\": \"claude\",\n  \"voice\": \"olive\"\n}\n");
         QCOMPARE(store.read("jill.screen"), QVariant(false));
         QCOMPARE(store.write("jill.screen", true), QString());
@@ -484,7 +484,7 @@ private slots:
         QCOMPARE(json.value("voice").toString(), QString("olive"));
         QCOMPARE(json.value("screen").toBool(), true);
         QCOMPARE(store.write("jill.speak", "always"), QString());
-        QVERIFY(sys.calls.contains("anarchy-jill-voice --speak always"));
+        QVERIFY(sys.calls.contains("reynard-jill-voice --speak always"));
 
         // New settings default cleanly, preserve other keys, and reject invalid history_days.
         QCOMPARE(store.read("jill.keepListening"), QVariant(true));
@@ -530,9 +530,9 @@ private slots:
         const QString file = dir.path() + "/config/uwsm/env.d/60-den";
         QCOMPARE(store.write("general.screenshotDir", "/home/me/Shots"), QString());
         QCOMPARE(store.read("general.screenshotDir").toString(), QString("/home/me/Shots"));
-        QVERIFY(readText(file).contains("\nexport ANARCHY_SCREENSHOT_DIR=\"/home/me/Shots\"\n"));
+        QVERIFY(readText(file).contains("\nexport REYNARD_SCREENSHOT_DIR=\"/home/me/Shots\"\n"));
         QCOMPARE(store.write("general.screenrecordDir", "/home/me/Videos"), QString());
-        QVERIFY(readText(file).contains("ANARCHY_SCREENSHOT_DIR="));
+        QVERIFY(readText(file).contains("REYNARD_SCREENSHOT_DIR="));
         // Nothing a shell would expand or end the line with.
         QVERIFY(!store.write("general.screenshotDir", "/home/$(id)").isEmpty());
         QVERIFY(!store.write("general.screenshotDir", "relative").isEmpty());
@@ -556,11 +556,11 @@ private slots:
         QVERIFY(!store.list("keyboardVariants").toList().isEmpty());
     }
 
-    void hooksListAndUseAnarchysExamples() {
+    void hooksListAndUseReynardsExamples() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/config/anarchy/hooks/theme-set.d/notify.sample", "echo hi\n");
-        writeText(dir.path() + "/config/anarchy/hooks/theme-set.d/mine", "echo mine\n");
+        writeText(dir.path() + "/config/reynard/hooks/theme-set.d/notify.sample", "echo hi\n");
+        writeText(dir.path() + "/config/reynard/hooks/theme-set.d/mine", "echo mine\n");
         Store store(pathsIn(dir), sys.exec());
         QVariantList items;
         QStringList types;
@@ -572,9 +572,9 @@ private slots:
         }
         QCOMPARE(items.size(), 2);
         QCOMPARE(store.act("hook.use", {"theme-set", "notify.sample"}), QString());
-        QVERIFY(QFileInfo(dir.path() + "/config/anarchy/hooks/theme-set.d/notify").isExecutable());
+        QVERIFY(QFileInfo(dir.path() + "/config/reynard/hooks/theme-set.d/notify").isExecutable());
         QCOMPARE(store.act("hook.stopUsing", {"theme-set", "notify.sample"}), QString());
-        QVERIFY(!QFile::exists(dir.path() + "/config/anarchy/hooks/theme-set.d/notify"));
+        QVERIFY(!QFile::exists(dir.path() + "/config/reynard/hooks/theme-set.d/notify"));
         QVERIFY(!store.act("hook.remove", {"theme-set", "notify.sample"}).isEmpty());
         QCOMPARE(store.act("hook.remove", {"theme-set", "mine"}), QString());
         QVERIFY(!store.act("hook.remove", {"theme-set", "../../hypr/hyprland.lua"}).isEmpty());
@@ -584,10 +584,10 @@ private slots:
     void brokenShellJsonIsNeverOverwritten() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/config/anarchy/shell.json", "{ \"bar\": ");
+        writeText(dir.path() + "/config/reynard/shell.json", "{ \"bar\": ");
         Store store(pathsIn(dir), sys.exec());
         QVERIFY(store.write("lock.lockAfter", 600).contains("syntax error"));
-        QCOMPARE(readText(dir.path() + "/config/anarchy/shell.json"), QString("{ \"bar\": "));
+        QCOMPARE(readText(dir.path() + "/config/reynard/shell.json"), QString("{ \"bar\": "));
     }
 
     // ---- Parsers --------------------------------------------------------------------------
@@ -855,7 +855,7 @@ private slots:
         // Files under ~ are shown that way; ~/.config may live elsewhere.
         QCOMPARE(byKey["gitconfig"].value("path").toString(), QString("~/.gitconfig"));
         QVERIFY(byKey["gitconfig"].value("exists").toBool());
-        QCOMPARE(byKey["menu"].value("path").toString(), paths.config + "/anarchy/extensions/anarchy-menu.jsonc");
+        QCOMPARE(byKey["menu"].value("path").toString(), paths.config + "/reynard/extensions/reynard-menu.jsonc");
         QCOMPARE(store.configFilePath("xcompose"), paths.config + "/XCompose");
         // Git's XDG file counts only when there is no ~/.gitconfig.
         writeText(paths.config + "/git/config", "[user]\n");
@@ -913,40 +913,40 @@ private slots:
         FakeSystem sys;
         const QString conf = dir.path() + "/work.conf";
         writeText(conf, "[Interface]\n");
-        sys.answers.insert("anarchy-file-select --title Choose a VPN configuration --extensions conf",
+        sys.answers.insert("reynard-file-select --title Choose a VPN configuration --extensions conf",
                            ProcResult{true, 0, conf.toUtf8() + "\n", {}});
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.act("vpn.import", {"wireguard"}), QString());
         QVERIFY(sys.calls.contains("nmcli connection import type wireguard file " + conf));
         // Closing the chooser without a file is not an error, and imports nothing.
         sys.calls.clear();
-        sys.answers.insert("anarchy-file-select --title Choose a VPN configuration --extensions ovpn conf", ProcResult{true, 1, {}, {}});
+        sys.answers.insert("reynard-file-select --title Choose a VPN configuration --extensions ovpn conf", ProcResult{true, 1, {}, {}});
         QCOMPARE(store.act("vpn.import", {"openvpn"}), QString());
         QVERIFY(!sys.calls.join("|").contains("connection import"));
         QVERIFY(store.act("vpn.import", {"pptp"}).contains("Unknown VPN type"));
     }
 
-    void pluginActionsGoThroughAnarchy() {
+    void pluginActionsGoThroughReynard() {
         QTemporaryDir dir;
         FakeSystem sys;
         Store store(pathsIn(dir), sys.exec());
-        QCOMPARE(store.act("plugin.disable", {"anarchy.weather"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-plugin-disable anarchy.weather"));
+        QCOMPARE(store.act("plugin.disable", {"reynard.weather"}), QString());
+        QVERIFY(sys.calls.contains("reynard-plugin-disable reynard.weather"));
         QCOMPARE(store.act("plugin.update", {"someone.thing"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-plugin-update someone.thing --yes"));
+        QVERIFY(sys.calls.contains("reynard-plugin-update someone.thing --yes"));
         QVERIFY(store.act("plugin.remove", {"../../etc"}).contains("Unknown plugin"));
         QVERIFY(store.act("plugin.add", {"file:///etc"}).contains("git URL"));
         QCOMPARE(store.act("plugin.add", {"https://github.com/someone/plugin"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-plugin-add https://github.com/someone/plugin --enable --yes"));
+        QVERIFY(sys.calls.contains("reynard-plugin-add https://github.com/someone/plugin --enable --yes"));
     }
 
     void pluginsReadTheirManifests() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/config/anarchy/plugins/me.clock/manifest.json",
+        writeText(dir.path() + "/config/reynard/plugins/me.clock/manifest.json",
                   R"({"id":"me.clock","version":"2.1.0","description":"A clock"})");
-        QDir().mkpath(dir.path() + "/config/anarchy/plugins/me.clock/.git");
-        sys.answer("anarchy-plugin-list --json",
+        QDir().mkpath(dir.path() + "/config/reynard/plugins/me.clock/.git");
+        sys.answer("reynard-plugin-list --json",
                    R"([{"id":"me.clock","name":"Clock","kinds":["bar-widget"],"enabled":true,"firstParty":false}])");
         Store store(pathsIn(dir), sys.exec());
         const QVariantMap p = store.list("plugins").toList().value(0).toMap();
@@ -959,33 +959,33 @@ private slots:
     void barLayoutListsSectionsAndWhatIsLeft() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/config/anarchy/shell.json",
-                  R"({"bar":{"layout":{"left":["anarchy.workspaces"],"right":[{"id":"anarchy.audio"},{"id":"anarchy.network"}]}}})");
-        sys.answer("anarchy-plugin-list --json",
-                   R"([{"id":"anarchy.audio","name":"Audio","kinds":["bar-widget"]},{"id":"anarchy.weather","name":"Weather","kinds":["bar-widget"]},{"id":"anarchy.osd","name":"OSD","kinds":["service"]}])");
+        writeText(dir.path() + "/config/reynard/shell.json",
+                  R"({"bar":{"layout":{"left":["reynard.workspaces"],"right":[{"id":"reynard.audio"},{"id":"reynard.network"}]}}})");
+        sys.answer("reynard-plugin-list --json",
+                   R"([{"id":"reynard.audio","name":"Audio","kinds":["bar-widget"]},{"id":"reynard.weather","name":"Weather","kinds":["bar-widget"]},{"id":"reynard.osd","name":"OSD","kinds":["service"]}])");
         Store store(pathsIn(dir), sys.exec());
         const QVariantMap bar = store.list("bar").toMap();
         const QVariantList right = bar.value("sections").toMap().value("right").toList();
         QCOMPARE(right.size(), 2);
         QCOMPARE(right[0].toMap().value("name").toString(), QString("Audio"));
         QCOMPARE(right[1].toMap().value("index").toInt(), 1);
-        QCOMPARE(bar.value("sections").toMap().value("left").toList().value(0).toMap().value("id").toString(), QString("anarchy.workspaces"));
+        QCOMPARE(bar.value("sections").toMap().value("left").toList().value(0).toMap().value("id").toString(), QString("reynard.workspaces"));
         const QVariantList available = bar.value("available").toList();
         QCOMPARE(available.size(), 1);
-        QCOMPARE(available[0].toMap().value("id").toString(), QString("anarchy.weather"));
+        QCOMPARE(available[0].toMap().value("id").toString(), QString("reynard.weather"));
     }
 
     void barChangesUseTheShellsCommands() {
         QTemporaryDir dir;
         FakeSystem sys;
         Store store(pathsIn(dir), sys.exec());
-        QCOMPARE(store.act("bar.move", {"anarchy.audio", "right", 2, "left", 0}), QString());
-        QVERIFY(sys.calls.contains("anarchy-bar move anarchy.audio --from-section right --from-index 2 --section left --index 0"));
-        QCOMPARE(store.act("bar.add", {"anarchy.weather", "centerEnd"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-plugin-enable anarchy.weather --section centerEnd"));
-        QCOMPARE(store.act("bar.remove", {"anarchy.weather"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-plugin-disable anarchy.weather"));
-        QVERIFY(store.act("bar.move", {"anarchy.audio", "right", 0, "middle", 0}).contains("section"));
+        QCOMPARE(store.act("bar.move", {"reynard.audio", "right", 2, "left", 0}), QString());
+        QVERIFY(sys.calls.contains("reynard-bar move reynard.audio --from-section right --from-index 2 --section left --index 0"));
+        QCOMPARE(store.act("bar.add", {"reynard.weather", "centerEnd"}), QString());
+        QVERIFY(sys.calls.contains("reynard-plugin-enable reynard.weather --section centerEnd"));
+        QCOMPARE(store.act("bar.remove", {"reynard.weather"}), QString());
+        QVERIFY(sys.calls.contains("reynard-plugin-disable reynard.weather"));
+        QVERIFY(store.act("bar.move", {"reynard.audio", "right", 0, "middle", 0}).contains("section"));
     }
 
     // ---- Shortcuts, login items, window rules, Night Shift, and the rest -------
@@ -993,7 +993,7 @@ private slots:
         QCOMPARE(Store::normalizeKeys("shift + super + r"), QString("SUPER + SHIFT + R"));
         QCOMPARE(Store::normalizeKeys("ALT+CTRL+comma"), QString("SUPER + CTRL + ALT + COMMA").mid(8));
         QCOMPARE(Store::normalizeKeys("SUPER + code:20"), QString("SUPER + code:20"));
-        // As anarchy-menu-keybindings lists them.
+        // As reynard-menu-keybindings lists them.
         QCOMPARE(Store::normalizeKeys("SUPER SHIFT + F"), QString("SUPER + SHIFT + F"));
         QVERIFY(Hypr::validKeys("SUPER + code:20"));
         QVERIFY(!Hypr::validKeys("SUPER + R\"); os.execute(\"x"));
@@ -1063,63 +1063,63 @@ private slots:
     void sessionsAreListedAndChanged() {
         QTemporaryDir dir;
         FakeSystem sys;
-        sys.answer("anarchy-session list --json", R"([{"name":"Work","saved":1,"workspaces":2,"apps":[{"name":"Steam","icon":"steam"}]}])");
-        sys.answer("anarchy-session apps --json", R"([{"id":"steam","name":"Steam","icon":"steam","reopens":true,"how":"quiet"}])");
+        sys.answer("reynard-session list --json", R"([{"name":"Work","saved":1,"workspaces":2,"apps":[{"name":"Steam","icon":"steam"}]}])");
+        sys.answer("reynard-session apps --json", R"([{"id":"steam","name":"Steam","icon":"steam","reopens":true,"how":"quiet"}])");
         const Paths paths = pathsIn(dir);
-        writeText(paths.state + "/anarchy/current/icons/steam.svg", "<svg/>");
+        writeText(paths.state + "/reynard/current/icons/steam.svg", "<svg/>");
         Store store(paths, sys.exec());
         const QVariantMap sessions = store.list("sessions").toMap();
         QCOMPARE(sessions.value("saved").toList().size(), 1);
         QCOMPARE(sessions.value("earlier").toList().size(), 0);
-        QCOMPARE(sessions.value("apps").toList().first().toMap().value("iconFile").toString(), paths.state + "/anarchy/current/icons/steam.svg");
+        QCOMPARE(sessions.value("apps").toList().first().toMap().value("iconFile").toString(), paths.state + "/reynard/current/icons/steam.svg");
         QCOMPARE(store.act("session.save", {" Two words "}), QString());
-        QCOMPARE(sys.calls.last(), QString("anarchy-session save Two words"));
+        QCOMPARE(sys.calls.last(), QString("reynard-session save Two words"));
         QVERIFY(store.act("session.save", {"  "}).contains("Enter a name"));
         QCOMPARE(store.act("session.pick", {""}), QString());
-        QCOMPARE(sys.calls.last(), QString("anarchy-session pick --last"));
+        QCOMPARE(sys.calls.last(), QString("reynard-session pick --last"));
         QCOMPARE(store.act("session.follow", {"Work", true}), QString());
-        QCOMPARE(sys.calls.last(), QString("anarchy-session follow Work on"));
+        QCOMPARE(sys.calls.last(), QString("reynard-session follow Work on"));
         QCOMPARE(store.write("startup.fresh", true), QString());
-        QCOMPARE(sys.calls.last(), QString("anarchy-session fresh on"));
+        QCOMPARE(sys.calls.last(), QString("reynard-session fresh on"));
         QCOMPARE(store.write("startup.commands", "daredevil"), QString());
-        QCOMPARE(sys.calls.last(), QString("anarchy-session commands daredevil"));
+        QCOMPARE(sys.calls.last(), QString("reynard-session commands daredevil"));
     }
 
     void backstageIsReadAndChanged() {
         QTemporaryDir dir;
         FakeSystem sys;
-        sys.answer("anarchy-backstage set plugged", "slow");
-        sys.answer("anarchy-backstage set learn", "false");
-        sys.answer("anarchy-backstage rules --json", R"([{"app":"steam","name":"Steam","icon":"steam","hidden":"leave","cores":"fast"},{"app":"gone","name":"gone","icon":""}])");
+        sys.answer("reynard-backstage set plugged", "slow");
+        sys.answer("reynard-backstage set learn", "false");
+        sys.answer("reynard-backstage rules --json", R"([{"app":"steam","name":"Steam","icon":"steam","hidden":"leave","cores":"fast"},{"app":"gone","name":"gone","icon":""}])");
         const Paths paths = pathsIn(dir);
-        writeText(paths.state + "/anarchy/current/icons/steam.svg", "<svg/>");
+        writeText(paths.state + "/reynard/current/icons/steam.svg", "<svg/>");
         Store store(paths, sys.exec());
         QCOMPARE(store.read("backstage.plugged"), QVariant("slow"));
         QCOMPARE(store.read("backstage.learn"), QVariant(false));
         // Without the helper nothing is claimed.
         QVERIFY(!store.read("backstage.cores").isValid());
         QCOMPARE(store.write("backstage.learn", true), QString());
-        QCOMPARE(sys.calls.last(), QString("anarchy-backstage set learn on"));
+        QCOMPARE(sys.calls.last(), QString("reynard-backstage set learn on"));
         QCOMPARE(store.write("backstage.battery", "pause"), QString());
-        QCOMPARE(sys.calls.last(), QString("anarchy-backstage set battery pause"));
+        QCOMPARE(sys.calls.last(), QString("reynard-backstage set battery pause"));
         QVERIFY(!store.write("backstage.battery", "explode").isEmpty());
         const QVariantList rules = store.list("backstage").toList();
         QCOMPARE(rules.size(), 2);
-        QCOMPARE(rules.first().toMap().value("iconFile").toString(), paths.state + "/anarchy/current/icons/steam.svg");
+        QCOMPARE(rules.first().toMap().value("iconFile").toString(), paths.state + "/reynard/current/icons/steam.svg");
         const auto done = [&store, &sys](const QString &action, const QVariantList &args) {
             return store.act(action, args).isEmpty() ? sys.calls.last() : QStringLiteral("failed");
         };
-        QCOMPARE(done("backstage.rule", {"steam", "leave"}), QString("anarchy-backstage full steam"));
-        QCOMPARE(done("backstage.rule", {"steam", "usual"}), QString("anarchy-backstage allow steam"));
-        QCOMPARE(done("backstage.rule", {"steam", "pause"}), QString("anarchy-backstage limit steam --hidden pause"));
-        QCOMPARE(done("backstage.reset", {"steam"}), QString("anarchy-backstage reset steam"));
-        QCOMPARE(done("backstage.forget", {}), QString("anarchy-backstage forget"));
+        QCOMPARE(done("backstage.rule", {"steam", "leave"}), QString("reynard-backstage full steam"));
+        QCOMPARE(done("backstage.rule", {"steam", "usual"}), QString("reynard-backstage allow steam"));
+        QCOMPARE(done("backstage.rule", {"steam", "pause"}), QString("reynard-backstage limit steam --hidden pause"));
+        QCOMPARE(done("backstage.reset", {"steam"}), QString("reynard-backstage reset steam"));
+        QCOMPARE(done("backstage.forget", {}), QString("reynard-backstage forget"));
     }
 
     void faceUnlockIsAskedOnStandardInput() {
         QTemporaryDir dir;
         FakeSystem sys;
-        const QString ask = "anarchy-security-face --ask";
+        const QString ask = "reynard-security-face --ask";
         sys.answer(ask, "{\"state\":\"is\",\"looks\":[\"Usual look\"],\"camera\":{\"name\":\"Webcam\",\"infrared\":false},\"lock\":true,\"poker\":false}");
         Store store(pathsIn(dir), sys.exec());
         const auto asked = [&](const QString &action, const QVariantList &args) {
@@ -1219,27 +1219,27 @@ private slots:
         QVERIFY(Store::appForPattern(installed, "(").isEmpty());
     }
 
-    void anarchysOwnRulesAreListed() {
+    void reynardsOwnRulesAreListed() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/anarchy/default/hypr/apps/steam.lua", "o.window(\"steam\", { float = true })\n");
+        writeText(dir.path() + "/reynard/default/hypr/apps/steam.lua", "o.window(\"steam\", { float = true })\n");
         writeText(dir.path() + "/config/hypr/input.lua", "-- mine\n");
         // What Hyprland's Lua hands back after running the files.
         sys.answerPrefix("hyprctl repl ", R"([
-            {"file":"apps/steam.lua","source":"anarchy","match":{"class":"steam"},"rules":{"float":true}},
-            {"file":"apps/steam.lua","source":"anarchy","match":{"class":"steam","title":"Steam"},"rules":{"center":true}},
-            {"file":"apps/steam.lua","source":"anarchy","match":{"class":"steam","title":"Steam"},"rules":{"size":[1100,700]}},
-            {"file":"windows.lua","source":"anarchy","match":{"tag":"floating-window"},"rules":{"float":true}},
-            {"file":"windows.lua","source":"anarchy","match":{"class":".*"},"rules":{"suppress_event":"maximize"}},
-            {"file":"apps/bitwarden.lua","source":"anarchy","match":{"class":"^([bB]itwarden)$"},"rules":{"tag":"+floating-window"}},
+            {"file":"apps/steam.lua","source":"reynard","match":{"class":"steam"},"rules":{"float":true}},
+            {"file":"apps/steam.lua","source":"reynard","match":{"class":"steam","title":"Steam"},"rules":{"center":true}},
+            {"file":"apps/steam.lua","source":"reynard","match":{"class":"steam","title":"Steam"},"rules":{"size":[1100,700]}},
+            {"file":"windows.lua","source":"reynard","match":{"tag":"floating-window"},"rules":{"float":true}},
+            {"file":"windows.lua","source":"reynard","match":{"class":".*"},"rules":{"suppress_event":"maximize"}},
+            {"file":"apps/bitwarden.lua","source":"reynard","match":{"class":"^([bB]itwarden)$"},"rules":{"tag":"+floating-window"}},
             {"file":"~/.config/hypr/input.lua","source":"config","match":{"class":"mpv"},"rules":{"workspace":"3"}}
         ])");
         Store store(pathsIn(dir), sys.exec());
         const QVariantList others = store.list("windowRules").toMap().value("others").toList();
 
-        // The files ran in Hyprland: Anarchy's, then the user's, not Settings' own.
+        // The files ran in Hyprland: Reynard's, then the user's, not Settings' own.
         const QString call = sys.calls.filter("hyprctl repl ").value(0);
-        QVERIFY(call.contains(dir.path() + "/anarchy/default/hypr/apps/steam.lua"));
+        QVERIFY(call.contains(dir.path() + "/reynard/default/hypr/apps/steam.lua"));
         QVERIFY(call.contains(dir.path() + "/config/hypr/input.lua"));
         QVERIFY(!call.contains("den.lua"));
 
@@ -1261,7 +1261,7 @@ private slots:
         QTemporaryDir dir;
         FakeSystem sys;
         writeText(dir.path() + "/config/hypr/hyprsunset.conf", "# mine\nprofile {\n    time = 07:00\n    identity = true\n}\n");
-        writeText(dir.path() + "/anarchy/config/hypr/hyprsunset.conf", "# anarchy default\n");
+        writeText(dir.path() + "/reynard/config/hypr/hyprsunset.conf", "# reynard default\n");
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.write("display.nightStart", "21:30"), QString());
         // Changing a time while the schedule is off leaves the file alone.
@@ -1271,19 +1271,19 @@ private slots:
         QVERIFY(conf.contains("time = 21:30\n    temperature = 4000"));
         QVERIFY(conf.contains("time = 07:00\n    identity = true"));
         QCOMPARE(QDir(dir.path() + "/config/hypr").entryList({"hyprsunset.conf.bak.*"}).size(), 1);
-        QVERIFY(sys.calls.contains("anarchy-restart-hyprsunset"));
+        QVERIFY(sys.calls.contains("reynard-restart-hyprsunset"));
         QVERIFY(readText(store.managedLuaPath()).contains(R"(o.launch_on_start("hyprsunset"))"));
         QCOMPARE(store.write("display.nightTemperature", 3000), QString());
         QVERIFY(readText(dir.path() + "/config/hypr/hyprsunset.conf").contains("temperature = 3000"));
         QCOMPARE(store.write("display.nightSchedule", false), QString());
-        QCOMPARE(readText(dir.path() + "/config/hypr/hyprsunset.conf"), QString("# anarchy default\n"));
+        QCOMPARE(readText(dir.path() + "/config/hypr/hyprsunset.conf"), QString("# reynard default\n"));
         QVERIFY(!readText(store.managedLuaPath()).contains("hyprsunset"));
     }
 
     void menuEntryKeepsTheRestOfTheFile() {
         QTemporaryDir dir;
         FakeSystem sys;
-        const QString menu = dir.path() + "/config/anarchy/extensions/anarchy-menu.jsonc";
+        const QString menu = dir.path() + "/config/reynard/extensions/reynard-menu.jsonc";
         writeText(menu, "{\n  // my entries\n  \"mine\": {\"label\":\"Mine\"}\n}\n");
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.read("integration.menuEntry"), QVariant(false));
@@ -1354,16 +1354,16 @@ private slots:
         FakeSystem sys;
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.write("network.dns", "Google"), QString());
-        QVERIFY(sys.calls.contains("anarchy-dns Google"));
+        QVERIFY(sys.calls.contains("reynard-dns Google"));
         QVERIFY(store.write("network.dns", "8.8.8.8").contains("not one of"));
-        sys.answer("anarchy-dns --servers", "1.1.1.1 9.9.9.9\n");
+        sys.answer("reynard-dns --servers", "1.1.1.1 9.9.9.9\n");
         QCOMPARE(store.list("dnsServers").toString(), QString("1.1.1.1 9.9.9.9"));
         QCOMPARE(store.act("dns.custom", {"1.1.1.1 9.9.9.9"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-dns Custom 1.1.1.1 9.9.9.9"));
-        sys.answers.insert("anarchy-dns Custom foo", ProcResult{true, 2, {}, "foo is not an IP address\n"});
+        QVERIFY(sys.calls.contains("reynard-dns Custom 1.1.1.1 9.9.9.9"));
+        sys.answers.insert("reynard-dns Custom foo", ProcResult{true, 2, {}, "foo is not an IP address\n"});
         QVERIFY(store.act("dns.custom", {"foo"}).contains("foo is not an IP address"));
         // The password prompt was closed.
-        sys.answer("anarchy-dns Custom 8.8.8.8", {}, 126);
+        sys.answer("reynard-dns Custom 8.8.8.8", {}, 126);
         QCOMPARE(store.act("dns.custom", {"8.8.8.8"}), QString());
     }
 
@@ -1417,8 +1417,8 @@ private slots:
         Paths p = pathsIn(dir);
         p.data = dir.path() + "/data";
         Store store(p, sys.exec());
-        writeText(p.config + "/anarchy/shell.json", R"({"bar":{"position":"bottom"},"idle":{"lock":300},"dock":{"pinned":["a"]}})");
-        writeText(p.config + "/anarchy/extensions/anarchy-menu.jsonc", "{\n  \"setup\": { \"when\": \"false\" }\n}\n");
+        writeText(p.config + "/reynard/shell.json", R"({"bar":{"position":"bottom"},"idle":{"lock":300},"dock":{"pinned":["a"]}})");
+        writeText(p.config + "/reynard/extensions/reynard-menu.jsonc", "{\n  \"setup\": { \"when\": \"false\" }\n}\n");
         writeText(p.config + "/mise/config.toml", "[tools]\nnode = \"22\"\n\"npm:x\" = \"latest\"\n[settings]\nfoo = 1\n");
         for (const char *f : {"bindings.lua", "monitors.lua", "den.lua", "hyprsunset.conf", "bindings.lua.bak.1788345603",
                               "hyprland.lua.den.bak", "keybindings-editor/overrides.lua", "keybindings-editor/.lock"})
@@ -1451,7 +1451,7 @@ private slots:
         p.data = dir.path() + "/data";
         Store store(p, sys.exec());
         QDir().mkpath(store.syncDir() + "/.git");
-        writeText(store.syncStatePath(), "{\"url\":\"https://github.com/me/anarchy-sync\",\"branch\":\"main\",\"lastCommit\":\"aaa\"}");
+        writeText(store.syncStatePath(), "{\"url\":\"https://github.com/me/reynard-sync\",\"branch\":\"main\",\"lastCommit\":\"aaa\"}");
         sys.answer("git -C " + store.syncDir() + " -c core.symlinks=false rev-parse --verify --quiet refs/remotes/origin/main", "bbb\n");
 
         QCOMPARE(store.act("sync.upload", {"auto"}), QString());
@@ -1487,7 +1487,7 @@ private slots:
             };
             Store store(p, exec);
             QCOMPARE(store.syncDir(), syncDir);
-            QCOMPARE(store.act("sync.connect", {"https://github.com/me/anarchy-sync"}), QString());
+            QCOMPARE(store.act("sync.connect", {"https://github.com/me/reynard-sync"}), QString());
             QCOMPARE(modeAtClone, ownerOnly);
             QCOMPARE(mode(syncDir), ownerOnly);
         }
@@ -1501,7 +1501,7 @@ private slots:
         p.data = dir.path() + "/data";
         Store store(p, sys.exec());
         sys.answer("git -C " + store.syncDir() + " -c core.symlinks=false rev-parse --verify --quiet refs/remotes/origin/main", "bbb\n");
-        writeText(store.syncStatePath(), "{\"url\":\"https://github.com/me/anarchy-sync\",\"branch\":\"main\"}");
+        writeText(store.syncStatePath(), "{\"url\":\"https://github.com/me/reynard-sync\",\"branch\":\"main\"}");
         const QString repo = store.syncDir();
         writeText(repo + "/dotfiles/.config/tool/api-key", "secret");
         writeText(repo + "/dotfiles/.local/bin/hello", "#!/bin/sh\n");
@@ -1540,8 +1540,8 @@ private slots:
                 QDir().mkpath(syncDir + "/.git");
             return fake(program, args, t, in);
         });
-        QCOMPARE(store.act("sync.connect", {"https://git.example.com/me/anarchy-sync"}), QString());
-        writeText(store.syncStatePath(), "{\"url\":\"https://git.example.com/me/anarchy-sync\",\"branch\":\"main\"}");
+        QCOMPARE(store.act("sync.connect", {"https://git.example.com/me/reynard-sync"}), QString());
+        writeText(store.syncStatePath(), "{\"url\":\"https://git.example.com/me/reynard-sync\",\"branch\":\"main\"}");
         store.act("sync.apply", {});
         int signedIn = 0;
         for (const QString &call : sys.calls) {
@@ -1561,7 +1561,7 @@ private slots:
         p.data = dir.path() + "/data";
         Store store(p, sys.exec());
         sys.answer("git -C " + store.syncDir() + " -c core.symlinks=false rev-parse --verify --quiet refs/remotes/origin/main", "bbb\n");
-        writeText(store.syncStatePath(), "{\"url\":\"https://github.com/me/anarchy-sync\",\"branch\":\"main\",\"lastCommit\":\"bbb\"}");
+        writeText(store.syncStatePath(), "{\"url\":\"https://github.com/me/reynard-sync\",\"branch\":\"main\",\"lastCommit\":\"bbb\"}");
         const QString repo = store.syncDir();
         QDir().mkpath(repo + "/.git");
         writeText(p.home + "/precious.txt", "mine");
@@ -1687,11 +1687,11 @@ private slots:
         Store store(pathsIn(dir), sys.exec());
         QVERIFY(store.terminalCommand("kernel:linux").isEmpty());
         QVERIFY(store.terminalCommand("kernel:linux; reboot").isEmpty());
-        QCOMPARE(store.terminalCommand("region:cn"), (QStringList{"anarchy-region-set", "cn"}));
-        QCOMPARE(store.terminalCommand("region:global"), (QStringList{"anarchy-region-set", "global"}));
+        QCOMPARE(store.terminalCommand("region:cn"), (QStringList{"reynard-region-set", "cn"}));
+        QCOMPARE(store.terminalCommand("region:global"), (QStringList{"reynard-region-set", "global"}));
         QVERIFY(store.terminalCommand("region:eu").isEmpty());
-        QCOMPARE(store.terminalCommand("topRow:fnkeys"), (QStringList{"anarchy-device-keyboard-toprow", "fnkeys"}));
-        QCOMPARE(store.terminalCommand("topRow:mediakeys"), (QStringList{"anarchy-device-keyboard-toprow", "mediakeys"}));
+        QCOMPARE(store.terminalCommand("topRow:fnkeys"), (QStringList{"reynard-device-keyboard-toprow", "fnkeys"}));
+        QCOMPARE(store.terminalCommand("topRow:mediakeys"), (QStringList{"reynard-device-keyboard-toprow", "mediakeys"}));
         QVERIFY(store.terminalCommand("topRow:other").isEmpty());
         QVERIFY(store.terminalCommand("snapshotBoot:42").isEmpty());
         QVERIFY(store.terminalCommand("snapshotRestore:42").isEmpty());
@@ -1699,21 +1699,21 @@ private slots:
         QVERIFY(store.terminalCommand("snapshotBoot:42;rm").isEmpty());
         QVERIFY(store.terminalCommand("factoryReset").isEmpty());
         QCOMPARE(store.terminalCommand("font:maple"),
-                 (QStringList{"anarchy-software", "install", "font-maple"}));
-        QCOMPARE(store.terminalCommand("sshdSetup"), (QStringList{"anarchy-security-sshd"}));
-        QCOMPARE(store.terminalCommand("sshdRemove"), (QStringList{"anarchy-security-sshd", "--disable"}));
-        QCOMPARE(store.terminalCommand("fingerprintRemove"), (QStringList{"anarchy-security-fingerprint", "--disable"}));
-        QCOMPARE(store.terminalCommand("fido2Remove"), (QStringList{"anarchy-security-fido2", "--disable"}));
-        QCOMPARE(store.terminalCommand("dockerSetup"), (QStringList{"anarchy-security-sudoless-docker"}));
-        QCOMPARE(store.terminalCommand("dockerRemove"), (QStringList{"anarchy-security-sudoless-docker", "--disable"}));
-        QCOMPARE(store.terminalCommand("sshAgentRemove"), (QStringList{"anarchy-security-ssh-agent", "--disable"}));
-        QCOMPARE(store.terminalCommand("sudoPasswordlessOff"), (QStringList{"anarchy-sudo-passwordless", "--disable"}));
+                 (QStringList{"reynard-software", "install", "font-maple"}));
+        QCOMPARE(store.terminalCommand("sshdSetup"), (QStringList{"reynard-security-sshd"}));
+        QCOMPARE(store.terminalCommand("sshdRemove"), (QStringList{"reynard-security-sshd", "--disable"}));
+        QCOMPARE(store.terminalCommand("fingerprintRemove"), (QStringList{"reynard-security-fingerprint", "--disable"}));
+        QCOMPARE(store.terminalCommand("fido2Remove"), (QStringList{"reynard-security-fido2", "--disable"}));
+        QCOMPARE(store.terminalCommand("dockerSetup"), (QStringList{"reynard-security-sudoless-docker"}));
+        QCOMPARE(store.terminalCommand("dockerRemove"), (QStringList{"reynard-security-sudoless-docker", "--disable"}));
+        QCOMPARE(store.terminalCommand("sshAgentRemove"), (QStringList{"reynard-security-ssh-agent", "--disable"}));
+        QCOMPARE(store.terminalCommand("sudoPasswordlessOff"), (QStringList{"reynard-sudo-passwordless", "--disable"}));
         QVERIFY(store.terminalCommand("passwordlessLogin").isEmpty());
         QVERIFY(store.terminalCommand("passwordlessLoginOff").isEmpty());
         QVERIFY(store.terminalCommand("secureBoot").isEmpty());
-        QCOMPARE(store.terminalCommand("iconsUpdate"), (QStringList{"anarchy-icons-update"}));
-        QCOMPARE(store.terminalCommand("rollcall"), (QStringList{"anarchy-rollcall"}));
-        // Removed in Anarchy 4.6.
+        QCOMPARE(store.terminalCommand("iconsUpdate"), (QStringList{"reynard-icons-update"}));
+        QCOMPARE(store.terminalCommand("rollcall"), (QStringList{"reynard-rollcall"}));
+        // Removed in Reynard 4.6.
         QVERIFY(store.terminalCommand("bootScreen:nord").isEmpty());
         QVERIFY(store.terminalCommand("directBoot").isEmpty());
         QVERIFY(store.terminalCommand("refreshPlymouth").isEmpty());
@@ -1723,29 +1723,29 @@ private slots:
         QVERIFY(store.act("launch", {"pkgPrune"}).contains("Unknown command"));
     }
 
-    void onlyPlainFontNamesReachAnarchy() {
+    void onlyPlainFontNamesReachReynard() {
         QTemporaryDir dir;
         FakeSystem sys;
-        sys.answer("anarchy-font-list", "JetBrainsMono Nerd Font\nCaskaydiaMono Nerd Font Mono\nEvil/g;1e touch /tmp/x;#\nx\" & <b>\n");
+        sys.answer("reynard-font-list", "JetBrainsMono Nerd Font\nCaskaydiaMono Nerd Font Mono\nEvil/g;1e touch /tmp/x;#\nx\" & <b>\n");
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.list("fonts").toList(), (QVariantList{"JetBrainsMono Nerd Font", "CaskaydiaMono Nerd Font Mono"}));
         QCOMPARE(store.write("appearance.font", "JetBrainsMono Nerd Font"), QString());
-        QVERIFY(sys.calls.contains("anarchy-font-set JetBrainsMono Nerd Font"));
+        QVERIFY(sys.calls.contains("reynard-font-set JetBrainsMono Nerd Font"));
         for (const char *evil : {"Evil/g;1e touch /tmp/x;#", "Mono\" & echo", "-h", "Mono\nfont=x", "<b>Mono", "Mono:size=99", " Mono"}) {
             QVERIFY2(!store.write("appearance.font", QString::fromUtf8(evil)).isEmpty(), evil);
             for (const QString &call : sys.calls)
-                QVERIFY2(call == "anarchy-font-set JetBrainsMono Nerd Font" || !call.startsWith("anarchy-font-set"), qPrintable(call));
+                QVERIFY2(call == "reynard-font-set JetBrainsMono Nerd Font" || !call.startsWith("reynard-font-set"), qPrintable(call));
         }
     }
 
-    void gitIdentityGoesThroughAnarchy() {
+    void gitIdentityGoesThroughReynard() {
         QTemporaryDir dir;
         FakeSystem sys;
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.write("security.gitName", "Ada Lovelace"), QString());
-        QVERIFY(sys.calls.contains("anarchy-setup-git --name Ada Lovelace"));
+        QVERIFY(sys.calls.contains("reynard-setup-git --name Ada Lovelace"));
         QCOMPARE(store.write("security.gitEmail", "ada@example.com"), QString());
-        QVERIFY(sys.calls.contains("anarchy-setup-git --email ada@example.com"));
+        QVERIFY(sys.calls.contains("reynard-setup-git --email ada@example.com"));
         QVERIFY(store.write("security.gitEmail", "not an email").contains("email"));
         QVERIFY(store.write("security.gitName", "  ").contains("Enter"));
     }
@@ -1755,17 +1755,17 @@ private slots:
         FakeSystem sys;
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.act("branding.reset", {"screensaver"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-branding-screensaver reset"));
+        QVERIFY(sys.calls.contains("reynard-branding-screensaver reset"));
         QVERIFY(store.act("branding.reset", {"../etc"}).contains("Unknown branding"));
         QCOMPARE(store.act("branding.avatar", {"picture", "sable"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-branding-picture avatar sable"));
+        QVERIFY(sys.calls.contains("reynard-branding-picture avatar sable"));
         QVERIFY(store.act("branding.avatar", {"picture", "../me"}).contains("Unknown picture"));
         QVERIFY(store.act("branding.avatar", {"about", "sable"}).contains("Unknown picture"));
         QVERIFY(store.act("haptics.set", {"max"}).contains("Unknown strength"));
         QCOMPARE(store.write("general.agent", "codex"), QString());
-        QVERIFY(sys.calls.contains("anarchy-default-agent --select codex"));
+        QVERIFY(sys.calls.contains("reynard-default-agent --select codex"));
         QCOMPARE(store.write("general.agent", "local"), QString());
-        QVERIFY(sys.calls.contains("anarchy-default-agent --select local"));
+        QVERIFY(sys.calls.contains("reynard-default-agent --select local"));
         QVERIFY(store.write("general.agent", "commandcode").contains("not one of"));
         QVERIFY(store.write("general.agent", "rm -rf").contains("not one of"));
     }
@@ -1774,11 +1774,11 @@ private slots:
         QTemporaryDir dir;
         FakeSystem sys;
         sys.answer("systemctl is-enabled sshd", "enabled");
-        sys.answers.insert("anarchy-sudo-docker --configured", ProcResult{true, 1, {}, {}});
-        sys.answers.insert("anarchy-sudo-passwordless --active", ProcResult{true, 1, {}, {}});
-        sys.answers.insert("anarchy-security-fingerprint --active", ProcResult{true, 1, {}, {}});
-        sys.answer("anarchy-security-tpm-unlock --status", "pin\n");
-        sys.answers.insert("anarchy-security-autologin --active", ProcResult{true, 1, {}, {}});
+        sys.answers.insert("reynard-sudo-docker --configured", ProcResult{true, 1, {}, {}});
+        sys.answers.insert("reynard-sudo-passwordless --active", ProcResult{true, 1, {}, {}});
+        sys.answers.insert("reynard-security-fingerprint --active", ProcResult{true, 1, {}, {}});
+        sys.answer("reynard-security-tpm-unlock --status", "pin\n");
+        sys.answers.insert("reynard-security-autologin --active", ProcResult{true, 1, {}, {}});
         Store store(pathsIn(dir), sys.exec());
         const QVariantMap sec = store.list("security").toMap();
         QVERIFY(sec.value("sshd").toBool());
@@ -1791,9 +1791,9 @@ private slots:
         QCOMPARE(sec.value("driveUnlock").toString(), QString("pin"));
         QVERIFY(!sec.value("autologin").toBool());
         QCOMPARE(store.act("autologin.enable", {}), QString());
-        QVERIFY(sys.calls.contains("anarchy-security-autologin"));
+        QVERIFY(sys.calls.contains("reynard-security-autologin"));
         QCOMPARE(store.act("autologin.disable", {}), QString());
-        QVERIFY(sys.calls.contains("anarchy-security-autologin --disable"));
+        QVERIFY(sys.calls.contains("reynard-security-autologin --disable"));
         QVERIFY(!sec.contains("bootBackend"));
         QVERIFY(!sec.contains("secureBootAvailable"));
         // Added to the docker group, but this session started without it.
@@ -1816,14 +1816,14 @@ private slots:
         QVERIFY(!sec.value("dockerAfterRestart").toBool());
     }
 
-    // ---- The Anarchy menu --------------------------------------------------------
+    // ---- The Reynard menu --------------------------------------------------------
     void menuItemsHideAndShowWithoutLosingAnything() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/anarchy/default/anarchy/anarchy-menu.jsonc",
+        writeText(dir.path() + "/reynard/default/reynard/reynard-menu.jsonc",
                   "{\n  \"learn\": {\"label\":\"Learn\"},\n  \"learn.bash\": {\"label\":\"Bash\",\"action\":\"x\"},\n"
                   "  \"about\": {\"label\":\"About\",\"action\":\"y\"}\n}\n");
-        const QString menu = dir.path() + "/config/anarchy/extensions/anarchy-menu.jsonc";
+        const QString menu = dir.path() + "/config/reynard/extensions/reynard-menu.jsonc";
         const QByteArray original =
             "{\n  // mine\n  \"about\": {\"label\":\"Me\",\"when\":\"[[ -f ~/x ]]\"},\n"
             "  \"mine\": {\n    \"label\": \"Mine\",\n    \"action\": \"z\"\n  },\n  \"learn\":{\"when\":\"false\"}\n}\n";
@@ -1868,10 +1868,10 @@ private slots:
     void hidingASectionHidesWhatIsInsideItToo() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/anarchy/default/anarchy/anarchy-menu.jsonc",
+        writeText(dir.path() + "/reynard/default/reynard/reynard-menu.jsonc",
                   "{\n  \"learn\": {\"label\":\"Learn\"},\n  \"learn.bash\": {\"label\":\"Bash\"},\n"
                   "  \"learn.hyprland\": {\"label\":\"Hyprland\"},\n  \"learn.hyprland.wiki\": {\"label\":\"Wiki\"}\n}\n");
-        const QString menu = dir.path() + "/config/anarchy/extensions/anarchy-menu.jsonc";
+        const QString menu = dir.path() + "/config/reynard/extensions/reynard-menu.jsonc";
         const QByteArray original = "{\n  \"learn.hyprland\": {\"when\": \"false\"}\n}\n";
         writeText(menu, original);
         Store store(pathsIn(dir), sys.exec());
@@ -1903,9 +1903,9 @@ private slots:
     void theMenuCanGoBackToDefault() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/anarchy/default/anarchy/anarchy-menu.jsonc",
+        writeText(dir.path() + "/reynard/default/reynard/reynard-menu.jsonc",
                   "{\n  \"learn\": {\"label\":\"Learn\"},\n  \"learn.bash\": {\"label\":\"Bash\"},\n  \"about\": {\"label\":\"About\"}\n}\n");
-        const QString menu = dir.path() + "/config/anarchy/extensions/anarchy-menu.jsonc";
+        const QString menu = dir.path() + "/config/reynard/extensions/reynard-menu.jsonc";
         writeText(menu, "{\n  \"mine\": {\n    \"label\": \"Mine\",\n    \"action\": \"z\"\n  },\n"
                         "  \"about\": {\"label\":\"Me\",\"when\":\"[[ -f ~/x ]]\"}\n}\n");
         Store store(pathsIn(dir), sys.exec());
@@ -1918,15 +1918,15 @@ private slots:
         QVERIFY(text.contains("\"action\": \"z\""));      // their own entry stays
         QVERIFY(text.contains("[[ -f ~/x ]]"));              // and their condition comes back
         QVERIFY(!text.contains("\"false\""));
-        QVERIFY(!QDir(dir.path() + "/config/anarchy/extensions").entryList({"anarchy-menu.jsonc.bak.den-*-*"}).isEmpty());
+        QVERIFY(!QDir(dir.path() + "/config/reynard/extensions").entryList({"reynard-menu.jsonc.bak.den-*-*"}).isEmpty());
     }
 
     void yourOwnMenuItemsCanBeAddedChangedAndRemoved() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/anarchy/default/anarchy/anarchy-menu.jsonc",
+        writeText(dir.path() + "/reynard/default/reynard/reynard-menu.jsonc",
                   "{\n  \"learn\": {\"label\":\"Learn\"},\n  \"learn.bash\": {\"label\":\"Bash\"}\n}\n");
-        const QString menu = dir.path() + "/config/anarchy/extensions/anarchy-menu.jsonc";
+        const QString menu = dir.path() + "/config/reynard/extensions/reynard-menu.jsonc";
         writeText(menu, "{\n  // mine\n  \"tool\": {\n    \"label\": \"Tool\",\n    \"action\": \"run-it --fast\",\n"
                         "    \"when\": \"true\"\n  }\n}\n");
         Store store(pathsIn(dir), sys.exec());
@@ -1967,7 +1967,7 @@ private slots:
     void settingsCanSitAtTheTopOfTheMenu() {
         QTemporaryDir dir;
         FakeSystem sys;
-        const QString menu = dir.path() + "/config/anarchy/extensions/anarchy-menu.jsonc";
+        const QString menu = dir.path() + "/config/reynard/extensions/reynard-menu.jsonc";
         writeText(menu, "{\n  // mine\n  \"setup\": {\"when\": \"false\"},\n  \"setup.den\": {\"label\":\"Settings app\",\"when\":\"false\"}\n}\n");
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.read("integration.menuPlace"), QVariant("setup"));
@@ -1988,7 +1988,7 @@ private slots:
     void anItemCanBeAddedToAnEmptyMenuFile() {
         QTemporaryDir dir;
         FakeSystem sys;
-        const QString menu = dir.path() + "/config/anarchy/extensions/anarchy-menu.jsonc";
+        const QString menu = dir.path() + "/config/reynard/extensions/reynard-menu.jsonc";
         writeText(menu, "{}\n");
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.act("menu.addItem", {QVariantMap{{"label", "Hi There"}, {"action", "echo hi"}}}), QString());
@@ -1998,26 +1998,26 @@ private slots:
     void theAppsPaneListsWhatTheMenuInstallsAndRemoves() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/anarchy/default/anarchy/anarchy-menu.jsonc",
+        writeText(dir.path() + "/reynard/default/reynard/reynard-menu.jsonc",
                   "{\n"
-                  "  // Anarchy's menu\n"
-                  "  \"install.tui\": {\"label\":\"TUI\",\"action\":\"anarchy-tui-install\"},\n"
+                  "  // Reynard's menu\n"
+                  "  \"install.tui\": {\"label\":\"TUI\",\"action\":\"reynard-tui-install\"},\n"
                   "  \"install.browser\": {\"label\":\"Browser\"},\n"
-                  "  \"install.browser.zen\": {\"label\":\"Zen\",\"icon\":\"Z\",\"action\":\"anarchy-software install zen\",\"disabled\":\"[[ -d $HOME/.local/share/flatpak/app/app.zen_browser.zen ]]\"},\n"
-                  "  \"remove.browser.zen\": {\"label\":\"Zen\",\"action\":\"anarchy-software remove zen\",\"when\":\"[[ -d $HOME/.local/share/flatpak/app/app.zen_browser.zen ]]\"},\n"
-                  "  \"install.editor.vscode\": {\"label\":\"VSCode\",\"action\":\"x\",\"disabled\":\"anarchy-cmd-present code\"},\n"
-                  "  \"install.editor.zed\": {\"label\":\"Zed\",\"action\":\"y\",\"disabled\":\"anarchy-cmd-present zed\"},\n"
-                  "  \"remove.editor.zed\": {\"label\":\"Zed\",\"action\":\"yr\",\"when\":\"anarchy-cmd-present zed\"},\n"
-                  "  \"install.gaming.heroic\": {\"label\":\"Heroic\",\"action\":\"h\",\"when\":\"anarchy-hw-x86\"},\n"
+                  "  \"install.browser.zen\": {\"label\":\"Zen\",\"icon\":\"Z\",\"action\":\"reynard-software install zen\",\"disabled\":\"[[ -d $HOME/.local/share/flatpak/app/app.zen_browser.zen ]]\"},\n"
+                  "  \"remove.browser.zen\": {\"label\":\"Zen\",\"action\":\"reynard-software remove zen\",\"when\":\"[[ -d $HOME/.local/share/flatpak/app/app.zen_browser.zen ]]\"},\n"
+                  "  \"install.editor.vscode\": {\"label\":\"VSCode\",\"action\":\"x\",\"disabled\":\"reynard-cmd-present code\"},\n"
+                  "  \"install.editor.zed\": {\"label\":\"Zed\",\"action\":\"y\",\"disabled\":\"reynard-cmd-present zed\"},\n"
+                  "  \"remove.editor.zed\": {\"label\":\"Zed\",\"action\":\"yr\",\"when\":\"reynard-cmd-present zed\"},\n"
+                  "  \"install.gaming.heroic\": {\"label\":\"Heroic\",\"action\":\"h\",\"when\":\"reynard-hw-x86\"},\n"
                   "  \"install.development.javascript\": {\"label\":\"JavaScript\"},\n"
                   "  \"install.development.javascript.node\": {\"label\":\"Node.js\",\"action\":\"n\"},\n"
                   "  \"remove.development.javascript.node\": {\"label\":\"Node.js\",\"action\":\"rn\"},\n"
                   "  \"remove.service.ssh-agent\": {\"label\":\"SSH Agent\",\"action\":\"s\"},\n"
-                  "  \"install.ai.cli.claude\": {\"label\":\"Claude Code\",\"action\":\"c\",\"disabled\":\"anarchy-cmd-present claude\"},\n"
-                  "  \"remove.ai.cli.claude\": {\"label\":\"Claude Code\",\"action\":\"rc\",\"when\":\"anarchy-cmd-present claude\"},\n"
-                  "  \"install.ai.cli.hermes\": {\"label\":\"Hermes\",\"action\":\"h\",\"disabled\":\"anarchy-cmd-present hermes\"},\n"
-                  "  \"remove.ai.cli.hermes\": {\"label\":\"Hermes\",\"action\":\"rh\",\"when\":\"anarchy-cmd-present hermes\"},\n"
-                  "  \"install.ai.claude\": {\"label\":\"Claude Desktop\",\"action\":\"c\",\"disabled\":\"anarchy-cmd-present claude-desktop\"},\n"
+                  "  \"install.ai.cli.claude\": {\"label\":\"Claude Code\",\"action\":\"c\",\"disabled\":\"reynard-cmd-present claude\"},\n"
+                  "  \"remove.ai.cli.claude\": {\"label\":\"Claude Code\",\"action\":\"rc\",\"when\":\"reynard-cmd-present claude\"},\n"
+                  "  \"install.ai.cli.hermes\": {\"label\":\"Hermes\",\"action\":\"h\",\"disabled\":\"reynard-cmd-present hermes\"},\n"
+                  "  \"remove.ai.cli.hermes\": {\"label\":\"Hermes\",\"action\":\"rh\",\"when\":\"reynard-cmd-present hermes\"},\n"
+                  "  \"install.ai.claude\": {\"label\":\"Claude Desktop\",\"action\":\"c\",\"disabled\":\"reynard-cmd-present claude-desktop\"},\n"
                   "  \"remove.ai.claude\": {\"label\":\"Claude Desktop\",\"action\":\"rc\"},\n"
                   "  \"remove.ai.hermes\": {\"label\":\"Hermes Desktop\",\"action\":\"rh\"},\n"
                   "  \"install.style.theme\": {\"label\":\"Theme\",\"action\":\"t\"}\n"
@@ -2179,17 +2179,17 @@ private slots:
         // One named the usual way, one with no extension at all.
         writeText(paths.downloads + "/Tool-1.0.AppImage", fakeElf(""));
         writeText(paths.downloads + "/Bare", fakeElf(""));
-        sys.answer("anarchy-file-select --title Choose AppImages --multiple",
+        sys.answer("reynard-file-select --title Choose AppImages --multiple",
                    (paths.downloads + "/Tool-1.0.AppImage\n" + paths.downloads + "/Bare\n").toUtf8());
         Store store(paths, sys.exec());
         QCOMPARE(store.act("appimage.add", {}), QString());
         QVERIFY(QFileInfo::exists(paths.home + "/Applications/Tool-1.0.AppImage"));
         QVERIFY(QFileInfo::exists(paths.home + "/Applications/Bare"));
-        QVERIFY(!sys.calls.filter("anarchy-file-select").first().contains("--extensions"));
+        QVERIFY(!sys.calls.filter("reynard-file-select").first().contains("--extensions"));
 
         // Whatever else is picked is refused.
         writeText(paths.downloads + "/notes.txt", "hello");
-        sys.answer("anarchy-file-select --title Choose AppImages --multiple", (paths.downloads + "/notes.txt\n").toUtf8());
+        sys.answer("reynard-file-select --title Choose AppImages --multiple", (paths.downloads + "/notes.txt\n").toUtf8());
         QVERIFY(store.act("appimage.add", {}).contains("not an AppImage"));
         QVERIFY(QFileInfo::exists(paths.downloads + "/notes.txt"));
     }
@@ -2362,7 +2362,7 @@ private slots:
         QCOMPARE(found.value("status").toString(), QString("available"));
         QCOMPARE(found.value("url").toString(), QString("https://github.com/me/tool/releases/download/v2/Tool-2.0-x86_64.AppImage"));
         QCOMPARE(store.appImageUpdateCommand(image, command), QString());
-        QCOMPARE(command.first(), QString("anarchy-launch-floating-terminal-with-presentation"));
+        QCOMPARE(command.first(), QString("reynard-launch-floating-terminal-with-presentation"));
         QVERIFY(command.last().contains("sha1sum -c"));
         // The download can't be sent to plain http by a redirect either.
         QVERIFY(command.last().contains("curl -fL --proto =https --proto-redir =https "));
@@ -2384,7 +2384,7 @@ private slots:
     void defaultAppsOfferWhatIsInstalled() {
         QTemporaryDir dir;
         FakeSystem sys;
-        // Installed is the command Anarchy's default-app scripts look for.
+        // Installed is the command Reynard's default-app scripts look for.
         for (const char *command : {"kitty", "subl", "firefox", "stash"}) {
             const QString path = dir.path() + "/bin/" + QString::fromUtf8(command);
             writeText(path, "#!/bin/sh\n");
@@ -2411,32 +2411,32 @@ private slots:
     void appsAreInstalledAndRemovedOnlyTheMenusWay() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/anarchy/default/anarchy/anarchy-menu.jsonc",
+        writeText(dir.path() + "/reynard/default/reynard/reynard-menu.jsonc",
                   "{\n"
-                  "  \"install.browser.zen\": {\"label\":\"Zen\",\"action\":\"anarchy-software install zen\",\"disabled\":\"[[ -d $HOME/.local/share/flatpak/app/app.zen_browser.zen ]]\"},\n"
-                  "  \"remove.browser.zen\": {\"label\":\"Zen\",\"action\":\"anarchy-software remove zen\"},\n"
-                  "  \"install.ai.cli.codex\": {\"label\":\"Codex\",\"action\":\"anarchy-software install codex\",\"disabled\":\"anarchy-cmd-present codex\"},\n"
-                  "  \"remove.ai.cli.codex\": {\"label\":\"Codex\",\"action\":\"anarchy-software remove codex\",\"when\":\"anarchy-cmd-present codex\"},\n"
-                  "  \"install.terminal.kitty\": {\"label\":\"Kitty\",\"action\":\"k\",\"disabled\":\"anarchy-cmd-present kitty\"},\n"
-                  "  \"install.terminal.foot\": {\"label\":\"Foot\",\"action\":\"f\",\"disabled\":\"anarchy-cmd-present foot\"},\n"
+                  "  \"install.browser.zen\": {\"label\":\"Zen\",\"action\":\"reynard-software install zen\",\"disabled\":\"[[ -d $HOME/.local/share/flatpak/app/app.zen_browser.zen ]]\"},\n"
+                  "  \"remove.browser.zen\": {\"label\":\"Zen\",\"action\":\"reynard-software remove zen\"},\n"
+                  "  \"install.ai.cli.codex\": {\"label\":\"Codex\",\"action\":\"reynard-software install codex\",\"disabled\":\"reynard-cmd-present codex\"},\n"
+                  "  \"remove.ai.cli.codex\": {\"label\":\"Codex\",\"action\":\"reynard-software remove codex\",\"when\":\"reynard-cmd-present codex\"},\n"
+                  "  \"install.terminal.kitty\": {\"label\":\"Kitty\",\"action\":\"k\",\"disabled\":\"reynard-cmd-present kitty\"},\n"
+                  "  \"install.terminal.foot\": {\"label\":\"Foot\",\"action\":\"f\",\"disabled\":\"reynard-cmd-present foot\"},\n"
                   "  \"install.browser\": {\"label\":\"Browser\"},\n"
                   "  \"learn.hyprland\": {\"label\":\"Hyprland\",\"action\":\"xdg-open https://wiki.hypr.land\"}\n"
                   "}\n");
         // Kitty is the terminal in use.
-        sys.answer("anarchy-default-terminal", "kitty\n");
+        sys.answer("reynard-default-terminal", "kitty\n");
         Store store(pathsIn(dir), sys.exec());
         QStringList command;
         QCOMPARE(store.softwareCommand("software.run", "install.browser.zen", command), QString());
-        QCOMPARE(command, (QStringList{"bash", "-c", "anarchy-software install zen"}));
+        QCOMPARE(command, (QStringList{"bash", "-c", "reynard-software install zen"}));
         command.clear();
         QCOMPARE(store.softwareCommand("software.run", "remove.browser.zen", command), QString());
-        QCOMPARE(command.last(), QString("anarchy-software remove zen"));
+        QCOMPARE(command.last(), QString("reynard-software remove zen"));
         command.clear();
         QCOMPARE(store.softwareCommand("software.run", "install.ai.cli.codex", command), QString());
-        QCOMPARE(command, (QStringList{"bash", "-c", "anarchy-software install codex"}));
+        QCOMPARE(command, (QStringList{"bash", "-c", "reynard-software install codex"}));
         command.clear();
         QCOMPARE(store.softwareCommand("software.run", "remove.ai.cli.codex", command), QString());
-        QCOMPARE(command.last(), QString("anarchy-software remove codex"));
+        QCOMPARE(command.last(), QString("reynard-software remove codex"));
         command.clear();
         // Agents install and remove through their menu pairs; there is no
         // Settings-side drop for them, and legacy setup items do not run.
@@ -2458,7 +2458,7 @@ private slots:
     void aBrokenMenuFileIsLeftAlone() {
         QTemporaryDir dir;
         FakeSystem sys;
-        const QString menu = dir.path() + "/config/anarchy/extensions/anarchy-menu.jsonc";
+        const QString menu = dir.path() + "/config/reynard/extensions/reynard-menu.jsonc";
         writeText(menu, "[1, 2]\n");
         Store store(pathsIn(dir), sys.exec());
         QVERIFY(!store.act("menu.hide", {"learn"}).isEmpty());
@@ -2472,47 +2472,47 @@ private slots:
         Store store(pathsIn(dir), sys.exec());
         // Toggles that only flip run only when the state differs.
         QCOMPARE(store.write("display.laptopScreen", true), QString());
-        QVERIFY(!sys.calls.join("|").contains("anarchy-hyprland-monitor-internal toggle"));
+        QVERIFY(!sys.calls.join("|").contains("reynard-hyprland-monitor-internal toggle"));
         QCOMPARE(store.write("display.laptopScreen", false), QString());
-        QVERIFY(sys.calls.contains("anarchy-hyprland-monitor-internal toggle"));
+        QVERIFY(sys.calls.contains("reynard-hyprland-monitor-internal toggle"));
         QCOMPARE(store.write("display.mirror", true), QString());
-        QVERIFY(sys.calls.contains("anarchy-hyprland-monitor-internal-mirror toggle"));
-        sys.answer("anarchy-bar get anarchy.power showPercentage", "true");
+        QVERIFY(sys.calls.contains("reynard-hyprland-monitor-internal-mirror toggle"));
+        sys.answer("reynard-bar get reynard.power showPercentage", "true");
         sys.calls.clear();
         QCOMPARE(store.write("bar.batteryPercentage", true), QString());
         QVERIFY(!sys.calls.join("|").contains("togglePercentage"));
         QCOMPARE(store.write("desktop.oneWindowRatio", true), QString());
-        QVERIFY(sys.calls.contains("anarchy-hyprland-toggle single-window-aspect-ratio on"));
+        QVERIFY(sys.calls.contains("reynard-hyprland-toggle single-window-aspect-ratio on"));
         // Every clock style the menu offers.
         QCOMPARE(store.write("general.clockFormat", "yyyy-MM-dd HH:mm"), QString());
         QCOMPARE(store.write("general.clockVerticalFormat", "HH\nmm"), QString());
-        QVERIFY(sys.calls.contains("anarchy-bar set anarchy.clock verticalFormat HH\nmm"));
+        QVERIFY(sys.calls.contains("reynard-bar set reynard.clock verticalFormat HH\nmm"));
         // Fonts and terminals only from the menu's own list.
         QCOMPARE(store.terminalCommand("font:iosevka"),
-                 (QStringList{"anarchy-software", "install", "font-iosevka"}));
+                 (QStringList{"reynard-software", "install", "font-iosevka"}));
         QVERIFY(store.terminalCommand("font:../evil").isEmpty());
         // Reminders, panels, and plugin copies are checked.
         QCOMPARE(store.act("reminder.set", {30, "Tea"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-reminder 30 Tea"));
+        QVERIFY(sys.calls.contains("reynard-reminder 30 Tea"));
         QVERIFY(store.act("reminder.set", {5000, ""}).contains("24 hours"));
-        QVERIFY(store.act("summon", {"anarchy.anything"}).contains("Unknown panel"));
-        QCOMPARE(store.act("summon", {"anarchy.wifiqr"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-shell shell summon anarchy.wifiqr"));
-        QVERIFY(store.act("plugin.clone", {"someone.widget"}).contains("Anarchy's own"));
-        QCOMPARE(store.act("plugin.clone", {"anarchy.clock"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-plugin-clone anarchy.clock"));
+        QVERIFY(store.act("summon", {"reynard.anything"}).contains("Unknown panel"));
+        QCOMPARE(store.act("summon", {"reynard.wifiqr"}), QString());
+        QVERIFY(sys.calls.contains("reynard-shell shell summon reynard.wifiqr"));
+        QVERIFY(store.act("plugin.clone", {"someone.widget"}).contains("Reynard's own"));
+        QCOMPARE(store.act("plugin.clone", {"reynard.clock"}), QString());
+        QVERIFY(sys.calls.contains("reynard-plugin-clone reynard.clock"));
     }
 
     // ---- Restore Defaults ------------------------------------------------------------
-    void panesGoBackToWhatAnarchyShips() {
+    void panesGoBackToWhatReynardShips() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/anarchy/config/anarchy/shell.json", R"({"idle":{"screensaver":150,"lock":300},"dock":{"pinned":["foot"]}})");
-        writeText(dir.path() + "/config/anarchy/shell.json", R"({"idle":{"screensaver":600,"lock":900}})");
-        writeText(dir.path() + "/anarchy/default/hypr/input.lua", "local non_latin_layouts =\n  \" ara ru \"\n");
+        writeText(dir.path() + "/reynard/config/reynard/shell.json", R"({"idle":{"screensaver":150,"lock":300},"dock":{"pinned":["foot"]}})");
+        writeText(dir.path() + "/config/reynard/shell.json", R"({"idle":{"screensaver":600,"lock":900}})");
+        writeText(dir.path() + "/reynard/default/hypr/input.lua", "local non_latin_layouts =\n  \" ara ru \"\n");
         sys.answer("hyprctl -j getoption input:kb_layout", R"({"str":"us,ara"})");
         sys.answer("hyprctl -j getoption input:kb_options", R"({"str":"compose:ralt"})");
-        sys.answer("anarchy-bar get anarchy.clock format", "h:mm AP");
+        sys.answer("reynard-bar get reynard.clock format", "h:mm AP");
         Store store(pathsIn(dir), sys.exec());
 
         // What would change is listed first, with the value it goes back to.
@@ -2523,19 +2523,19 @@ private slots:
         QCOMPARE(store.read("lock.screensaverAfter").toInt(), 150);
         QCOMPARE(store.read("lock.lockAfter").toInt(), 300);
 
-        // Anarchy's keyboard options: Compose on Shift+Caps, and both Alts
+        // Reynard's keyboard options: Compose on Shift+Caps, and both Alts
         // to switch since Arabic can't type Latin.
         QCOMPARE(store.resetPane("keyboard"), QString());
         QCOMPARE(store.managedState().value("hypr").toObject().value("input:kb_options").toString(),
-                 QString("anarchy:shift_caps_compose,grp:alts_toggle"));
+                 QString("reynard:shift_caps_compose,grp:alts_toggle"));
 
-        // The bar goes back through Anarchy's own reset; the clock too.
+        // The bar goes back through Reynard's own reset; the clock too.
         QCOMPARE(store.resetPane("bar"), QString());
-        QVERIFY(sys.calls.contains("anarchy-bar defaults"));
+        QVERIFY(sys.calls.contains("reynard-bar defaults"));
         QCOMPARE(store.resetPane("general"), QString());
-        QVERIFY(sys.calls.contains("anarchy-bar set anarchy.clock format dddd HH:mm"));
+        QVERIFY(sys.calls.contains("reynard-bar set reynard.clock format dddd HH:mm"));
         // Personal settings are never part of a reset.
-        QVERIFY(!sys.calls.join("|").contains("anarchy-setup-hostname"));
+        QVERIFY(!sys.calls.join("|").contains("reynard-setup-hostname"));
         QVERIFY(store.managedState().value("hypr").toObject().value("input:kb_layout").isUndefined());
     }
 
@@ -2544,9 +2544,9 @@ private slots:
         QTemporaryDir dir;
         FakeSystem sys;
         sys.answer("hyprctl -j getoption decoration:rounding", R"({"int":6})");
-        writeText(dir.path() + "/state/anarchy/current/theme/colors.toml", "foreground = \"#112233\"\n");
+        writeText(dir.path() + "/state/reynard/current/theme/colors.toml", "foreground = \"#112233\"\n");
         // No icon set draws den.svg, so the themed icon is ours to write.
-        writeText(dir.path() + "/state/anarchy/current/icons.name", "original\n");
+        writeText(dir.path() + "/state/reynard/current/icons.name", "original\n");
         Paths paths = pathsIn(dir);
         paths.data = dir.path() + "/data";
         Store store(paths, sys.exec());
@@ -2555,19 +2555,19 @@ private slots:
         QVERIFY(svg.contains(R"(fill="#112233" fill-opacity="0.07")"));
         QVERIFY(svg.contains(R"(fill="#112233" fill-opacity="0.8")"));
         QVERIFY(svg.contains(R"(rx="64.0")"));
-        // The hook goes in through Anarchy's own installer, once.
+        // The hook goes in through Reynard's own installer, once.
         QCOMPARE(store.ensureIconHook(), QString());
-        QVERIFY(sys.calls.join("|").contains("anarchy-hook-install theme-set "));
-        writeText(dir.path() + "/config/anarchy/hooks/theme-set.d/den-icon", "x");
+        QVERIFY(sys.calls.join("|").contains("reynard-hook-install theme-set "));
+        writeText(dir.path() + "/config/reynard/hooks/theme-set.d/den-icon", "x");
         sys.calls.clear();
         QCOMPARE(store.ensureIconHook(), QString());
-        QVERIFY(!sys.calls.join("|").contains("anarchy-hook-install"));
+        QVERIFY(!sys.calls.join("|").contains("reynard-hook-install"));
         // A foreground that isn't a plain hex color never reaches the file:
         // the default color is drawn instead, or nothing at all.
-        writeText(dir.path() + "/state/anarchy/current/theme/colors.toml", "foreground = \"red\\\" onload\"\n");
+        writeText(dir.path() + "/state/reynard/current/theme/colors.toml", "foreground = \"red\\\" onload\"\n");
         store.writeThemedIcon();
         QVERIFY(!readText(dir.path() + "/data/icons/hicolor/scalable/apps/den.svg").contains("onload"));
-        writeText(dir.path() + "/state/anarchy/current/theme/colors.toml", "foreground = \"red\"\n");
+        writeText(dir.path() + "/state/reynard/current/theme/colors.toml", "foreground = \"red\"\n");
         QVERIFY(store.writeThemedIcon().contains("isn't a color"));
     }
 
@@ -2577,8 +2577,8 @@ private slots:
         QTemporaryDir dir;
         FakeSystem sys;
         sys.answer("hyprctl -j getoption decoration:rounding", R"({"int":6})");
-        writeText(dir.path() + "/state/anarchy/current/theme/colors.toml", "foreground = \"#112233\"\n");
-        writeText(dir.path() + "/state/anarchy/current/icons.name", "papercraft\n");
+        writeText(dir.path() + "/state/reynard/current/theme/colors.toml", "foreground = \"#112233\"\n");
+        writeText(dir.path() + "/state/reynard/current/icons.name", "papercraft\n");
         Paths paths = pathsIn(dir);
         paths.data = dir.path() + "/data";
         Store store(paths, sys.exec());
@@ -2591,7 +2591,7 @@ private slots:
         QCOMPARE(store.writeThemedIcon(), QString());
         QVERIFY(QFileInfo(icon).isSymLink());
         QCOMPARE(readText(icon), QString("<svg>set</svg>"));
-        QVERIFY(!sys.calls.join("|").contains("anarchy-theme-set-icons"));
+        QVERIFY(!sys.calls.join("|").contains("reynard-theme-set-icons"));
         QVERIFY(QFile::remove(icon));
 
         // Our generated icon from before the set owned the path: removed, and
@@ -2599,7 +2599,7 @@ private slots:
         writeText(icon, Store::iconSvg("#112233", 6).toUtf8());
         QCOMPARE(store.writeThemedIcon(), QString());
         QVERIFY(!QFile::exists(icon));
-        QVERIFY(sys.calls.contains("anarchy-theme-set-icons"));
+        QVERIFY(sys.calls.contains("reynard-theme-set-icons"));
 
         // A user's own icon is kept as it is.
         writeText(icon, "<svg>mine</svg>");
@@ -2642,26 +2642,26 @@ private slots:
                               "jill.keepListening", "jill.approveAloud", "jill.agent", "jill.ask",
                               "jill.memory", "jill.memoryAsk", "jill.historyDays"};
         QStringList ids, lists;
-        StateWatcher::resolve(rules, all, p.state + "/anarchy/notifications/quiet.json", ids, lists);
+        StateWatcher::resolve(rules, all, p.state + "/reynard/notifications/quiet.json", ids, lists);
         QCOMPARE(ids, QStringList{"notifications.doNotDisturb"});
 
         // A toggle's file appearing in its directory.
         ids.clear();
-        StateWatcher::resolve(rules, all, p.state + "/anarchy/toggles/hypr/no-animations.lua", ids, lists);
+        StateWatcher::resolve(rules, all, p.state + "/reynard/toggles/hypr/no-animations.lua", ids, lists);
         QVERIFY(ids.contains("appearance.animations"));
         QVERIFY(ids.contains("desktop.gaps"));
         QVERIFY(!ids.contains("notifications.doNotDisturb"));
 
         ids.clear();
         lists.clear();
-        StateWatcher::resolve(rules, all, p.config + "/anarchy/shell.json", ids, lists);
+        StateWatcher::resolve(rules, all, p.config + "/reynard/shell.json", ids, lists);
         QVERIFY(ids.contains("lock.lockAfter"));
         QVERIFY(ids.contains("bar.batteryPercentage"));
         QVERIFY(lists.contains("bar"));
 
         ids.clear();
         lists.clear();
-        StateWatcher::resolve(rules, all, p.config + "/anarchy/jill.json", ids, lists);
+        StateWatcher::resolve(rules, all, p.config + "/reynard/jill.json", ids, lists);
         QVERIFY(ids.contains("jill.voice"));
         QVERIFY(ids.contains("jill.speak"));
         QVERIFY(ids.contains("jill.screen"));
@@ -2673,7 +2673,7 @@ private slots:
 
         // Something else beside a watched file is nothing.
         ids.clear();
-        StateWatcher::resolve(rules, all, p.config + "/anarchy/other.json", ids, lists);
+        StateWatcher::resolve(rules, all, p.config + "/reynard/other.json", ids, lists);
         QVERIFY(ids.isEmpty());
     }
 
@@ -2707,26 +2707,26 @@ private slots:
     void backendShowsChangesMadeElsewhere() {
         QTemporaryDir dir;
         const Paths p = pathsIn(dir);
-        QDir().mkpath(p.state + "/anarchy/notifications");
-        writeText(p.state + "/anarchy/notifications/quiet.json", "{\"dnd\":false}");
+        QDir().mkpath(p.state + "/reynard/notifications");
+        writeText(p.state + "/reynard/notifications/quiet.json", "{\"dnd\":false}");
         auto sys = std::make_shared<FakeSystem>();
-        sys->answer("anarchy-shell notifications isDnd", "off");
+        sys->answer("reynard-shell notifications isDnd", "off");
         Backend backend(std::make_shared<Store>(p, sys->exec()));
         backend.watch(false);
         backend.refresh("notifications.doNotDisturb");
         QTRY_COMPARE(backend.values().value("notifications.doNotDisturb"), QVariant(false));
 
-        sys->answer("anarchy-shell notifications isDnd", "on");
+        sys->answer("reynard-shell notifications isDnd", "on");
         // The shell writes beside the file and renames it over.
-        writeText(p.state + "/anarchy/notifications/quiet.json.tmp", "{\"dnd\":true}");
-        QVERIFY(QFile::remove(p.state + "/anarchy/notifications/quiet.json"));
-        QVERIFY(QFile::rename(p.state + "/anarchy/notifications/quiet.json.tmp",
-                              p.state + "/anarchy/notifications/quiet.json"));
+        writeText(p.state + "/reynard/notifications/quiet.json.tmp", "{\"dnd\":true}");
+        QVERIFY(QFile::remove(p.state + "/reynard/notifications/quiet.json"));
+        QVERIFY(QFile::rename(p.state + "/reynard/notifications/quiet.json.tmp",
+                              p.state + "/reynard/notifications/quiet.json"));
         QTRY_COMPARE(backend.values().value("notifications.doNotDisturb"), QVariant(true));
 
         // And written in place.
-        sys->answer("anarchy-shell notifications isDnd", "off");
-        writeText(p.state + "/anarchy/notifications/quiet.json", "{\"dnd\":false}   ");
+        sys->answer("reynard-shell notifications isDnd", "off");
+        writeText(p.state + "/reynard/notifications/quiet.json", "{\"dnd\":false}   ");
         QTRY_COMPARE(backend.values().value("notifications.doNotDisturb"), QVariant(false));
     }
 
@@ -2841,28 +2841,28 @@ private slots:
         QVERIFY2(missing.isEmpty(), qPrintable("No English forms in en.json: " + missing.join(" | ")));
     }
 
-    // ---- Anarchy 4.6 features ---------------------------------------------------------
-    void anarchy46IconSetsDockAndRegionSettings() {
+    // ---- Reynard 4.6 features ---------------------------------------------------------
+    void reynard46IconSetsDockAndRegionSettings() {
         QTemporaryDir dir;
         FakeSystem sys;
         // Icon sets: built-in Papercraft + user-added Custom Icons + Original.
-        writeText(dir.path() + "/anarchy/icons/papercraft/preview.png", "png");
-        writeText(dir.path() + "/config/anarchy/icons/custom-icons/preview.png", "png");
-        sys.answer("anarchy-icons-current", "Papercraft\n");
-        sys.answer("anarchy-icons-list", "Papercraft\nCustom Icons\nOriginal\n");
+        writeText(dir.path() + "/reynard/icons/papercraft/preview.png", "png");
+        writeText(dir.path() + "/config/reynard/icons/custom-icons/preview.png", "png");
+        sys.answer("reynard-icons-current", "Papercraft\n");
+        sys.answer("reynard-icons-list", "Papercraft\nCustom Icons\nOriginal\n");
         // Dock visibility & background.
-        sys.answer("anarchy-dock visibility", "first-app\n");
-        sys.answer("anarchy-dock background", "glassy\n");
+        sys.answer("reynard-dock visibility", "first-app\n");
+        sys.answer("reynard-dock background", "glassy\n");
         // Region formats & edition.
-        sys.answer("anarchy-region-formats", "en-GB\n");
-        sys.answer("anarchy-region-formats list", "en-US\tEnglish (US)\t1,234.56 · 12/31/2026\nen-GB\tEnglish (UK)\t1,234.56 · 31/12/2026\n");
-        sys.answer("anarchy-region", "cn\n");
-        sys.answer("anarchy-device-keyboard-toprow", "fnkeys\n");
-        // Stub executables so Store::launch finds them in m_paths.anarchy/bin.
-        for (const char *bin : {"anarchy-launch-editor", "anarchy-system", "anarchy-restart-browser", "anarchy-notification-run", "anarchy-software-progress",
-                                "anarchy-launch-floating-terminal-with-presentation",
-                                "anarchy-security-fingerprint"}) {
-            const QString p = dir.path() + "/anarchy/bin/" + QString::fromUtf8(bin);
+        sys.answer("reynard-region-formats", "en-GB\n");
+        sys.answer("reynard-region-formats list", "en-US\tEnglish (US)\t1,234.56 · 12/31/2026\nen-GB\tEnglish (UK)\t1,234.56 · 31/12/2026\n");
+        sys.answer("reynard-region", "cn\n");
+        sys.answer("reynard-device-keyboard-toprow", "fnkeys\n");
+        // Stub executables so Store::launch finds them in m_paths.reynard/bin.
+        for (const char *bin : {"reynard-launch-editor", "reynard-system", "reynard-restart-browser", "reynard-notification-run", "reynard-software-progress",
+                                "reynard-launch-floating-terminal-with-presentation",
+                                "reynard-security-fingerprint"}) {
+            const QString p = dir.path() + "/reynard/bin/" + QString::fromUtf8(bin);
             writeText(p, "#!/bin/sh\n");
             QFile::setPermissions(p, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
         }
@@ -2887,36 +2887,36 @@ private slots:
         QVERIFY(icons[2].toMap().value("stock").toBool());
         QVERIFY(!icons[2].toMap().value("custom").toBool());
         QCOMPARE(store.write("appearance.icons", "Custom Icons"), QString());
-        QVERIFY(sys.calls.contains("anarchy-icons-set Custom Icons"));
+        QVERIFY(sys.calls.contains("reynard-icons-set Custom Icons"));
         QVERIFY(!store.write("appearance.icons", "../evil").isEmpty());
         QCOMPARE(store.act("icons.install", {"https://github.com/someone/my-icons"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-icons-install https://github.com/someone/my-icons"));
+        QVERIFY(sys.calls.contains("reynard-icons-install https://github.com/someone/my-icons"));
         QVERIFY(!store.act("icons.install", {"not-a-url"}).isEmpty());
         QCOMPARE(store.act("icons.remove", {"custom-icons"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-icons-remove custom-icons"));
+        QVERIFY(sys.calls.contains("reynard-icons-remove custom-icons"));
         QVERIFY(!store.act("icons.remove", {"papercraft"}).isEmpty());
 
-        // Matching other apps to the set goes through Anarchy's command, which
+        // Matching other apps to the set goes through Reynard's command, which
         // tells the shell and the titlebars; the flag alone would not.
         QCOMPARE(store.read("appearance.matchIcons").toBool(), false);
         QCOMPARE(store.write("appearance.matchIcons", true), QString());
-        QVERIFY(sys.calls.contains("anarchy-icons-match on"));
-        sys.answer("anarchy-icons-match skips", "org.gimp.GIMP\nDisk Usage\n");
+        QVERIFY(sys.calls.contains("reynard-icons-match on"));
+        sys.answer("reynard-icons-match skips", "org.gimp.GIMP\nDisk Usage\n");
         const QVariantList kept = store.list("iconMatch").toMap().value("kept").toList();
         QCOMPARE(kept.size(), 2);
         QCOMPARE(kept[1].toMap().value("id").toString(), QString("Disk Usage"));
         QCOMPARE(store.act("icons.keep", {"org.gimp.GIMP"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-icons-match skip org.gimp.GIMP"));
+        QVERIFY(sys.calls.contains("reynard-icons-match skip org.gimp.GIMP"));
         QCOMPARE(store.act("icons.match", {"Disk Usage"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-icons-match unskip Disk Usage"));
+        QVERIFY(sys.calls.contains("reynard-icons-match unskip Disk Usage"));
         QVERIFY(!store.act("icons.keep", {"../evil"}).isEmpty());
 
         // Cursor sets: yours can be removed, the others can't.
         const QString kite = dir.path() + "/kite.png";
         writeText(kite, "png");
-        sys.answer("anarchy-cursors current", "Kite\n");
-        sys.answer("anarchy-cursors list --user", "Mine\n");
-        sys.answer("anarchy-cursors previews", ("Kite\t" + kite + "\t\nMine\t" + kite + "\tuser\n").toUtf8());
+        sys.answer("reynard-cursors current", "Kite\n");
+        sys.answer("reynard-cursors list --user", "Mine\n");
+        sys.answer("reynard-cursors previews", ("Kite\t" + kite + "\t\nMine\t" + kite + "\tuser\n").toUtf8());
         const QVariantList cursors = store.list("cursorSets").toList();
         QCOMPARE(cursors.size(), 2);
         QVERIFY(cursors[0].toMap().value("current").toBool() && !cursors[0].toMap().value("custom").toBool());
@@ -2927,78 +2927,78 @@ private slots:
         QVERIFY(!store.act("cursors.remove", {"Kite"}).isEmpty());
 
         // What the cursor does when shaken comes from one printout.
-        sys.answer("anarchy-cursors shake", "shake: on\nsize: 4.5\neffort: hard\n");
+        sys.answer("reynard-cursors shake", "shake: on\nsize: 4.5\neffort: hard\n");
         QCOMPARE(store.read("appearance.cursorShake").toBool(), true);
         QCOMPARE(store.read("appearance.cursorShakeSize").toDouble(), 4.5);
         QCOMPARE(store.read("appearance.cursorShakeEffort").toString(), QString("hard"));
         QCOMPARE(store.write("appearance.cursorShakeSize", 3.0), QString());
-        QVERIFY(sys.calls.contains("anarchy-cursors shake size 3"));
+        QVERIFY(sys.calls.contains("reynard-cursors shake size 3"));
         QVERIFY(!store.write("appearance.cursorEffect", "spin").isEmpty());
-        sys.answer("anarchy-cursors melt", "off\n");
+        sys.answer("reynard-cursors melt", "off\n");
         QCOMPARE(store.read("appearance.cursorMelt").toBool(), false);
         QCOMPARE(store.write("appearance.cursorMelt", true), QString());
-        QVERIFY(sys.calls.contains("anarchy-cursors melt on"));
+        QVERIFY(sys.calls.contains("reynard-cursors melt on"));
 
         // Screensavers: picking one doesn't start it over the window.
-        QDir().mkpath(dir.path() + "/config/anarchy/screensavers/night-drive/.git");
-        sys.answer("anarchy-screensaver-current", "terminal-effects\n");
-        sys.answer("anarchy-screensaver-list", "terminal-effects\nnight-drive\n");
+        QDir().mkpath(dir.path() + "/config/reynard/screensavers/night-drive/.git");
+        sys.answer("reynard-screensaver-current", "terminal-effects\n");
+        sys.answer("reynard-screensaver-list", "terminal-effects\nnight-drive\n");
         const QVariantList savers = store.list("screensavers").toList();
         QCOMPARE(savers[1].toMap().value("name").toString(), QString("Night Drive"));
         QVERIFY(savers[1].toMap().value("custom").toBool() && savers[1].toMap().value("git").toBool());
         QCOMPARE(store.write("lock.screensaverName", "night-drive"), QString());
-        QVERIFY(sys.calls.contains("anarchy-screensaver-set night-drive --quiet"));
+        QVERIFY(sys.calls.contains("reynard-screensaver-set night-drive --quiet"));
         QVERIFY(!store.act("screensaver.remove", {"terminal-effects"}).isEmpty());
         QVERIFY(!store.act("screensaver.remove", {"../night-drive"}).isEmpty());
 
         // Dock visibility/background & Clear bar default, plus shell.json fallbacks.
         QCOMPARE(store.read("desktop.dockVisibility").toString(), QString("first-app"));
         QCOMPARE(store.write("desktop.dockVisibility", "hidden"), QString());
-        QVERIFY(sys.calls.contains("anarchy-dock visibility hidden"));
+        QVERIFY(sys.calls.contains("reynard-dock visibility hidden"));
         QCOMPARE(store.read("desktop.dockBackground").toString(), QString("glassy"));
         QCOMPARE(store.write("desktop.dockBackground", "none"), QString());
-        QVERIFY(sys.calls.contains("anarchy-dock background none"));
+        QVERIFY(sys.calls.contains("reynard-dock background none"));
         QCOMPARE(store.read("appearance.barBackground").toString(), QString("none"));
-        // Fallback to shell.json when anarchy-dock produces no output (including legacy autohide).
-        sys.answer("anarchy-dock visibility", "");
-        sys.answer("anarchy-dock background", "");
-        writeText(dir.path() + "/config/anarchy/shell.json", R"({"dock":{"autohide":true,"background":"none"}})");
+        // Fallback to shell.json when reynard-dock produces no output (including legacy autohide).
+        sys.answer("reynard-dock visibility", "");
+        sys.answer("reynard-dock background", "");
+        writeText(dir.path() + "/config/reynard/shell.json", R"({"dock":{"autohide":true,"background":"none"}})");
         QCOMPARE(store.read("desktop.dockVisibility").toString(), QString("hidden"));
         QCOMPARE(store.read("desktop.dockBackground").toString(), QString("none"));
-        writeText(dir.path() + "/config/anarchy/shell.json", R"({"dock":{"visibility":"always"}})");
+        writeText(dir.path() + "/config/reynard/shell.json", R"({"dock":{"visibility":"always"}})");
         QCOMPARE(store.read("desktop.dockVisibility").toString(), QString("always"));
         QCOMPARE(store.read("desktop.dockBackground").toString(), QString("auto"));
         // The parts of the dock are on, and the magnification small, until shell.json says otherwise.
         QCOMPARE(store.read("desktop.dockMagnification").toInt(), 115);
         QCOMPARE(store.read("desktop.dockTrash").toBool(), true);
-        writeText(dir.path() + "/config/anarchy/shell.json", R"({"dock":{"visibility":"always","magnification":150,"trash":false}})");
+        writeText(dir.path() + "/config/reynard/shell.json", R"({"dock":{"visibility":"always","magnification":150,"trash":false}})");
         QCOMPARE(store.read("desktop.dockMagnification").toInt(), 150);
         QCOMPARE(store.read("desktop.dockTrash").toBool(), false);
         QCOMPARE(store.read("desktop.dockBadges").toBool(), true);
         QCOMPARE(store.write("desktop.dockMagnification", 135), QString());
-        QVERIFY(sys.calls.contains("anarchy-dock magnification 135"));
+        QVERIFY(sys.calls.contains("reynard-dock magnification 135"));
         QCOMPARE(store.read("desktop.dockSize").toInt(), 100);
         QCOMPARE(store.write("desktop.dockSize", 75), QString());
-        QVERIFY(sys.calls.contains("anarchy-dock size 75"));
+        QVERIFY(sys.calls.contains("reynard-dock size 75"));
         QCOMPARE(store.write("desktop.dockPreviews", false), QString());
-        QVERIFY(sys.calls.contains("anarchy-dock previews off"));
+        QVERIFY(sys.calls.contains("reynard-dock previews off"));
         // The launcher's parts follow its style until chosen, and again once
         // set to what the style has.
         QCOMPARE(store.read("desktop.launcherRecent").toBool(), true);
         QCOMPARE(store.read("desktop.launcherColumns").toString(), QString("auto"));
-        writeText(dir.path() + "/config/anarchy/shell.json", R"({"launcher":{"style":"drawer","columns":6,"recent":true}})");
+        writeText(dir.path() + "/config/reynard/shell.json", R"({"launcher":{"style":"drawer","columns":6,"recent":true}})");
         QCOMPARE(store.read("desktop.launcherCategories").toBool(), true);
         QCOMPARE(store.read("desktop.launcherColumns").toString(), QString("6"));
         QCOMPARE(store.write("desktop.launcherRecent", false), QString());
-        QVERIFY(sys.calls.contains("anarchy-launcher recent auto"));
+        QVERIFY(sys.calls.contains("reynard-launcher recent auto"));
         QCOMPARE(store.write("desktop.launcherCategories", false), QString());
-        QVERIFY(sys.calls.contains("anarchy-launcher categories off"));
+        QVERIFY(sys.calls.contains("reynard-launcher categories off"));
         // Workspaces: how many show, and the layout and wallpaper of each.
         QCOMPARE(store.read("desktop.workspaceCount").toInt(), 5);
         QCOMPARE(store.write("desktop.workspaceCount", 8), QString());
-        QVERIFY(sys.calls.contains("anarchy-workspace count 8"));
-        sys.answer("anarchy-workspace layout 2", "orbit\n");
-        writeText(dir.path() + "/config/anarchy/shell.json", R"({"dock":{"visibility":"always"},"workspaces":{"wallpapers":{"3":"/pictures/a b.png"}}})");
+        QVERIFY(sys.calls.contains("reynard-workspace count 8"));
+        sys.answer("reynard-workspace layout 2", "orbit\n");
+        writeText(dir.path() + "/config/reynard/shell.json", R"({"dock":{"visibility":"always"},"workspaces":{"wallpapers":{"3":"/pictures/a b.png"}}})");
         const QVariantList spaces = store.list("workspaces").toList();
         QCOMPARE(spaces.size(), 10);
         QCOMPARE(spaces[1].toMap().value("layout").toString(), QString("orbit"));
@@ -3008,70 +3008,70 @@ private slots:
         QVERIFY(!store.act("workspace.layout", {11, "orbit"}).isEmpty());
         QVERIFY(!store.act("workspace.layout", {1, "sideways"}).isEmpty());
         QCOMPARE(store.act("workspace.layout", {1, "grid"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-workspace layout 1 grid"));
+        QVERIFY(sys.calls.contains("reynard-workspace layout 1 grid"));
         // The dock page's Restore Defaults resets dock visibility and background.
         QCOMPARE(store.resetPane("dock"), QString());
-        QVERIFY(sys.calls.contains("anarchy-dock visibility first-app"));
+        QVERIFY(sys.calls.contains("reynard-dock visibility first-app"));
         // Dock pinning/unpinning/ordering accepts spaces (e.g. "Game Vibes") and rejects unsafe ids.
         QCOMPARE(store.act("dock.pin", {"Game Vibes"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-dock pin Game Vibes"));
+        QVERIFY(sys.calls.contains("reynard-dock pin Game Vibes"));
         QCOMPARE(store.act("dock.unpin", {"Game Vibes"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-dock unpin Game Vibes"));
+        QVERIFY(sys.calls.contains("reynard-dock unpin Game Vibes"));
         QCOMPARE(store.act("dock.order", {"folio", "Game Vibes"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-dock pinned folio Game Vibes"));
+        QVERIFY(sys.calls.contains("reynard-dock pinned folio Game Vibes"));
         QVERIFY(!store.act("dock.pin", {"../evil"}).isEmpty());
         QVERIFY(!store.act("dock.pin", {"-flag"}).isEmpty());
         QVERIFY(!store.act("dock.pin", {"a/b"}).isEmpty());
         // Original icon set can never be removed even if a folder of that name exists.
-        QDir().mkpath(dir.path() + "/config/anarchy/icons/original");
+        QDir().mkpath(dir.path() + "/config/reynard/icons/original");
         QVERIFY(!store.act("icons.remove", {"original"}).isEmpty());
 
         // Region formats, edition, AliDNS, keyboard top row.
         QCOMPARE(store.read("general.formats").toString(), QString("en-GB"));
         QCOMPARE(store.list("regionFormats").toList().size(), 2);
         QCOMPARE(store.write("general.formats", "default"), QString());
-        QVERIFY(sys.calls.contains("anarchy-region-formats default"));
+        QVERIFY(sys.calls.contains("reynard-region-formats default"));
         QVERIFY(!store.write("general.formats", "bad/format").isEmpty());
         QCOMPARE(store.write("network.dns", "AliDNS"), QString());
-        QVERIFY(sys.calls.contains("anarchy-dns AliDNS"));
+        QVERIFY(sys.calls.contains("reynard-dns AliDNS"));
         const QVariantMap sysInfo = store.list("system").toMap();
         QCOMPARE(sysInfo.value("region").toString(), QString("cn"));
         QVERIFY(sysInfo.value("iconExtras").toBool());
-        sys.answer("anarchy-hw-hybrid-gpu --mode", "smart\n");
+        sys.answer("reynard-hw-hybrid-gpu --mode", "smart\n");
         QCOMPARE(store.list("hardware").toMap().value("keyboardTopRow").toString(), QString("fnkeys"));
         QCOMPARE(store.read("display.gpuMode").toString(), QString("smart"));
         QCOMPARE(store.write("display.gpuMode", "integrated"), QString());
-        QVERIFY(sys.calls.contains("anarchy-device-gpu-hybrid integrated"));
+        QVERIFY(sys.calls.contains("reynard-device-gpu-hybrid integrated"));
         QVERIFY(!store.write("display.gpuMode", "bogus").isEmpty());
 
-        // Launches: anarchy-launch-editor, firmware, browser restart, password, fingerprint panel.
+        // Launches: reynard-launch-editor, firmware, browser restart, password, fingerprint panel.
         QCOMPARE(store.act("edit", {"hyprland"}), QString());
-        QVERIFY(launched.last().startsWith("anarchy-launch-editor "));
+        QVERIFY(launched.last().startsWith("reynard-launch-editor "));
         QCOMPARE(store.act("system.firmware", {}), QString());
-        QVERIFY(sys.calls.contains("anarchy-system firmware"));
+        QVERIFY(sys.calls.contains("reynard-system firmware"));
         QCOMPARE(store.act("restart.browser", {}), QString());
-        QCOMPARE(launched.last(), QString("anarchy-restart-browser"));
+        QCOMPARE(launched.last(), QString("reynard-restart-browser"));
         QCOMPARE(store.act("restart.clock", {}), QString());
-        QCOMPARE(launched.last(), QString("anarchy-notification-run clock"));
+        QCOMPARE(launched.last(), QString("reynard-notification-run clock"));
         QVERIFY(!store.act("restart.everything", {}).isEmpty());
         // What needs no answer stays out of a terminal.
         QCOMPARE(store.act("launch", {"themeUpdate"}), QString());
-        QCOMPARE(launched.last(), QString("anarchy-notification-run themes"));
+        QCOMPARE(launched.last(), QString("reynard-notification-run themes"));
         QCOMPARE(store.act("launch", {"fontRemove:maple"}), QString());
-        QCOMPARE(launched.last(), QString("anarchy-software-progress remove font-maple"));
+        QCOMPARE(launched.last(), QString("reynard-software-progress remove font-maple"));
         QVERIFY(store.act("launch", {"font:evil"}).contains("Unknown command"));
         QCOMPARE(store.act("launch", {"password"}), QString());
-        QVERIFY(launched.last().contains("anarchy-drive-password"));
+        QVERIFY(launched.last().contains("reynard-drive-password"));
         QVERIFY(launched.last().contains("--login"));
         QCOMPARE(store.act("launch", {"fingerprint"}), QString());
-        QCOMPARE(launched.last(), QString("anarchy-security-fingerprint"));
+        QCOMPARE(launched.last(), QString("reynard-security-fingerprint"));
     }
 
-    void anarchy46BatteryChargeLimitAndGestures() {
+    void reynard46BatteryChargeLimitAndGestures() {
         QTemporaryDir dir;
         FakeSystem sys;
-        sys.answer("anarchy-battery-limit status", "on\n");
-        sys.answer("anarchy-battery-limit status --shell",
+        sys.answer("reynard-battery-limit status", "on\n");
+        sys.answer("reynard-battery-limit status --shell",
                    "state\ton\nsupported\t1\nmode\tthreshold\nend\t80\nstart\t75\n");
         Store store(pathsIn(dir), sys.exec());
 
@@ -3084,17 +3084,17 @@ private slots:
         QCOMPARE(bat.value("limitMode").toString(), QString("threshold"));
         QCOMPARE(bat.value("limitEnd").toInt(), 80);
         QCOMPARE(bat.value("limitStart").toInt(), 75);
-        sys.answer("anarchy-battery-limit status", "mixed\n");
+        sys.answer("reynard-battery-limit status", "mixed\n");
         QCOMPARE(store.read("power.chargeLimit").toString(), QString("on"));
-        sys.answer("anarchy-battery-limit status", "unsupported\n");
+        sys.answer("reynard-battery-limit status", "unsupported\n");
         QVERIFY(!store.read("power.chargeLimit").isValid());
-        sys.answer("anarchy-battery-limit status --shell", "state\ton\nsupported\t1\nmode\tfirmware\n");
+        sys.answer("reynard-battery-limit status --shell", "state\ton\nsupported\t1\nmode\tfirmware\n");
         const QVariantMap fwBat = store.list("battery").toMap();
         QVERIFY(fwBat.value("limitSupported").toBool());
         QCOMPARE(fwBat.value("limitMode").toString(), QString("firmware"));
         QVERIFY(!fwBat.contains("limitEnd"));
         QCOMPARE(store.write("power.chargeLimit", "once"), QString());
-        QVERIFY(sys.calls.contains("anarchy-battery-limit once"));
+        QVERIFY(sys.calls.contains("reynard-battery-limit once"));
         QVERIFY(!store.write("power.chargeLimit", "fifty").isEmpty());
 
         // Touchpad gestures toggle (on by default; off writes disableDefaults; reset restores).
@@ -3113,19 +3113,19 @@ private slots:
         QVERIFY(!store.list("power").toMap().contains("hibernation"));
     }
 
-    void anarchy46SoftwareCatalogAndDefaultApps() {
+    void reynard46SoftwareCatalogAndDefaultApps() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/anarchy/default/anarchy/anarchy-menu.jsonc",
+        writeText(dir.path() + "/reynard/default/reynard/reynard-menu.jsonc",
                   "{\n"
-                  "  \"install.ai.desktop.claude\": {\"label\":\"Claude Desktop\",\"action\":\"c\",\"disabled\":\"anarchy-cmd-present claude-desktop\"},\n"
-                  "  \"remove.ai.desktop.claude\": {\"label\":\"Claude Desktop\",\"action\":\"rc\",\"when\":\"anarchy-cmd-present claude-desktop\"},\n"
-                  "  \"install.ai.cli.antigravity\": {\"label\":\"Antigravity\",\"action\":\"anarchy-software install agy\",\"disabled\":\"anarchy-cmd-present agy\"},\n"
-                  "  \"remove.ai.cli.antigravity\": {\"label\":\"Antigravity\",\"action\":\"anarchy-software remove agy\",\"when\":\"anarchy-cmd-present agy\"},\n"
-                  "  \"install.ai.cli.ollama\": {\"label\":\"Ollama\",\"action\":\"o\",\"disabled\":\"anarchy-cmd-present ollama\"},\n"
-                  "  \"remove.ai.cli.ollama\": {\"label\":\"Ollama\",\"action\":\"ro\",\"when\":\"anarchy-cmd-present ollama\"},\n"
-                  "  \"install.cli.github\": {\"label\":\"GitHub\",\"action\":\"g\",\"disabled\":\"anarchy-cmd-present gh\"},\n"
-                  "  \"remove.cli.github\": {\"label\":\"GitHub\",\"action\":\"rg\",\"when\":\"anarchy-cmd-present gh\"},\n"
+                  "  \"install.ai.desktop.claude\": {\"label\":\"Claude Desktop\",\"action\":\"c\",\"disabled\":\"reynard-cmd-present claude-desktop\"},\n"
+                  "  \"remove.ai.desktop.claude\": {\"label\":\"Claude Desktop\",\"action\":\"rc\",\"when\":\"reynard-cmd-present claude-desktop\"},\n"
+                  "  \"install.ai.cli.antigravity\": {\"label\":\"Antigravity\",\"action\":\"reynard-software install agy\",\"disabled\":\"reynard-cmd-present agy\"},\n"
+                  "  \"remove.ai.cli.antigravity\": {\"label\":\"Antigravity\",\"action\":\"reynard-software remove agy\",\"when\":\"reynard-cmd-present agy\"},\n"
+                  "  \"install.ai.cli.ollama\": {\"label\":\"Ollama\",\"action\":\"o\",\"disabled\":\"reynard-cmd-present ollama\"},\n"
+                  "  \"remove.ai.cli.ollama\": {\"label\":\"Ollama\",\"action\":\"ro\",\"when\":\"reynard-cmd-present ollama\"},\n"
+                  "  \"install.cli.github\": {\"label\":\"GitHub\",\"action\":\"g\",\"disabled\":\"reynard-cmd-present gh\"},\n"
+                  "  \"remove.cli.github\": {\"label\":\"GitHub\",\"action\":\"rg\",\"when\":\"reynard-cmd-present gh\"},\n"
                   "  \"install.gaming.vibes\": {\"label\":\"Game Vibes\",\"action\":\"gv\"},\n"
                   "  \"remove.gaming.vibes\": {\"label\":\"Game Vibes Game\",\"action\":\"rgv\",\"when\":\"true\"}\n"
                   "}\n");
@@ -3163,15 +3163,15 @@ private slots:
         QCOMPARE(defaults.value("agent").toStringList(), (QStringList{"local", "pi", "agy"}));
     }
 
-    void anarchy46SyncAndWatcherPaths() {
+    void reynard46SyncAndWatcherPaths() {
         QTemporaryDir dir;
         FakeSystem sys;
         Paths p = pathsIn(dir);
         p.data = dir.path() + "/data";
-        writeText(p.config + "/anarchy/shell.json",
+        writeText(p.config + "/reynard/shell.json",
                   R"({"dock":{"pinned":["folio"],"position":"bottom","visibility":"hidden","background":"glassy"}})");
-        QDir().mkpath(p.config + "/anarchy/icons/my-icons");
-        sys.answer("git -C " + p.config + "/anarchy/icons/my-icons remote get-url origin",
+        QDir().mkpath(p.config + "/reynard/icons/my-icons");
+        sys.answer("git -C " + p.config + "/reynard/icons/my-icons remote get-url origin",
                    "https://github.com/someone/my-icons.git\n");
         Store store(p, sys.exec());
 
@@ -3184,16 +3184,16 @@ private slots:
         QCOMPARE(icons.size(), 1);
         QCOMPARE(icons[0].toObject().value("slug").toString(), QString("my-icons"));
         // Remove locally so syncPlan schedules installing it.
-        QDir(p.config + "/anarchy/icons/my-icons").removeRecursively();
+        QDir(p.config + "/reynard/icons/my-icons").removeRecursively();
         QCOMPARE(store.syncPlan().value("icons").toList().size(), 1);
         // Legacy 4.5 dock.autohide in a synced shell.json is ignored by shellSubset.
-        writeText(p.config + "/anarchy/shell.json", R"({"dock":{"position":"bottom"}})");
+        writeText(p.config + "/reynard/shell.json", R"({"dock":{"position":"bottom"}})");
         writeText(snap + "/desktop/shell.json", R"({"dock":{"position":"bottom","autohide":true}})");
         QVERIFY(!store.syncPlan().value("desktop").toStringList().contains("shell"));
         // Export excludes machine-specific power.chargeLimit and keeps new 4.6 settings.
-        sys.answer("anarchy-icons-current", "Arcade\n");
-        sys.answer("anarchy-region-formats", "en-DK\n");
-        sys.answer("anarchy-battery-limit status", "on\n");
+        sys.answer("reynard-icons-current", "Arcade\n");
+        sys.answer("reynard-region-formats", "en-DK\n");
+        sys.answer("reynard-battery-limit status", "on\n");
         const QString exportFile = dir.path() + "/export46.json";
         QCOMPARE(store.act("settings.export", {exportFile}), QString());
         const QJsonObject exported = QJsonDocument::fromJson(readText(exportFile).toUtf8()).object().value("settings").toObject();
@@ -3207,21 +3207,21 @@ private slots:
         const QStringList all{"power.chargeLimit", "appearance.icons", "general.formats",
                               "desktop.dockVisibility", "desktop.dockBackground"};
         QStringList ids, lists;
-        StateWatcher::resolve(rules, all, p.state + "/anarchy/battery/limit", ids, lists);
+        StateWatcher::resolve(rules, all, p.state + "/reynard/battery/limit", ids, lists);
         QVERIFY(ids.contains("power.chargeLimit"));
         QVERIFY(lists.contains("battery"));
         ids.clear(); lists.clear();
-        StateWatcher::resolve(rules, all, p.config + "/anarchy/icons/my-icons", ids, lists);
+        StateWatcher::resolve(rules, all, p.config + "/reynard/icons/my-icons", ids, lists);
         QVERIFY(lists.contains("iconSets"));
         ids.clear(); lists.clear();
-        StateWatcher::resolve(rules, all, p.state + "/anarchy/current/icons", ids, lists);
+        StateWatcher::resolve(rules, all, p.state + "/reynard/current/icons", ids, lists);
         QVERIFY(ids.contains("appearance.icons"));
         QVERIFY(lists.contains("iconSets"));
         ids.clear(); lists.clear();
         StateWatcher::resolve(rules, all, p.config + "/uwsm/env.d/formats", ids, lists);
         QVERIFY(ids.contains("general.formats"));
         ids.clear(); lists.clear();
-        StateWatcher::resolve(rules, all, p.config + "/anarchy/shell.json", ids, lists);
+        StateWatcher::resolve(rules, all, p.config + "/reynard/shell.json", ids, lists);
         QVERIFY(ids.contains("desktop.dockVisibility"));
         QVERIFY(ids.contains("desktop.dockBackground"));
     }
@@ -3230,9 +3230,9 @@ private slots:
     void ethernetTailscaleAndAudioStreamMoving() {
         QTemporaryDir dir;
         FakeSystem sys;
-        sys.answer("anarchy-network-ethernet status --json",
+        sys.answer("reynard-network-ethernet status --json",
                    R"({"interfaces":[{"device":"enp9s0","connected":true,"carrier":true,"speed_mbps":1000,"ip":"192.168.1.50","prefix":24,"gateway":"192.168.1.1","dns":["1.1.1.1"]}]})");
-        sys.answer("anarchy-network-ethernet list --json",
+        sys.answer("reynard-network-ethernet list --json",
                    R"([{"name":"Wired 1","uuid":"11111111-1111-1111-1111-111111111111","active":true}])");
         sys.answer("pactl -f json list sinks",
                    R"([{"name":"alsa_out","properties":{"object.id":"42"}}])");
@@ -3242,19 +3242,19 @@ private slots:
         QCOMPARE(eth.value("interfaces").toList().size(), 1);
         QCOMPARE(eth.value("profiles").toList().size(), 1);
         QCOMPARE(store.act("ethernet.connect", {"enp9s0"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-network-ethernet connect enp9s0"));
+        QVERIFY(sys.calls.contains("reynard-network-ethernet connect enp9s0"));
         QCOMPARE(store.act("ethernet.disconnect", {"enp9s0"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-network-ethernet disconnect enp9s0"));
+        QVERIFY(sys.calls.contains("reynard-network-ethernet disconnect enp9s0"));
         QCOMPARE(store.act("ethernet.dhcp", {"enp9s0"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-network-ethernet dhcp enp9s0"));
+        QVERIFY(sys.calls.contains("reynard-network-ethernet dhcp enp9s0"));
         QCOMPARE(store.act("ethernet.static", {"192.168.1.50/24", "192.168.1.1", "1.1.1.1, 8.8.8.8", "enp9s0"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-network-ethernet static 192.168.1.50/24 --gateway 192.168.1.1 --dns 1.1.1.1,8.8.8.8 enp9s0"));
+        QVERIFY(sys.calls.contains("reynard-network-ethernet static 192.168.1.50/24 --gateway 192.168.1.1 --dns 1.1.1.1,8.8.8.8 enp9s0"));
         QVERIFY(!store.act("ethernet.static", {"bad-ip", "192.168.1.1", "", "enp9s0"}).isEmpty());
         QVERIFY(!store.act("ethernet.static", {"192.168.1.50/24", "bad-gw", "", "enp9s0"}).isEmpty());
         QVERIFY(!store.act("ethernet.static", {"192.168.1.50/24", "192.168.1.1", "not-dns", "enp9s0"}).isEmpty());
         QVERIFY(!store.act("ethernet.forget", {"-flag"}).isEmpty());
         QCOMPARE(store.act("ethernet.forget", {"Wired 1"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-network-ethernet forget Wired 1"));
+        QVERIFY(sys.calls.contains("reynard-network-ethernet forget Wired 1"));
 
         QCOMPARE(store.act("tailscale.up", {false}), QString());
         QVERIFY(sys.calls.contains("tailscale up"));
@@ -3263,42 +3263,42 @@ private slots:
 
         // Switching default audio output also moves what is already playing.
         QCOMPARE(store.write("sound.output", "alsa_out"), QString());
-        QVERIFY(sys.calls.contains("anarchy-audio-output-set-default 42 alsa_out"));
+        QVERIFY(sys.calls.contains("reynard-audio-output-set-default 42 alsa_out"));
     }
 
     void agentsCameraAndAudioExtras() {
         QTemporaryDir dir;
         FakeSystem sys;
-        sys.answer("anarchy-agent-account-list --json",
+        sys.answer("reynard-agent-account-list --json",
                    R"([{"provider":"claude","name":"Claude","threshold":90,"accounts":[{"id":"main","label":"Main","signedIn":true,"active":true}]}])");
-        sys.answer("anarchy-camera-tuning status",
+        sys.answer("reynard-camera-tuning status",
                    "Installed:     yes (/x)\nRelay service: active (enabled)\nGuard service: active\nMatches:       XPS 13 camera (dell-xps-13)\n");
-        sys.answer("anarchy-camera status --json",
+        sys.answer("reynard-camera status --json",
                    R"({"installed":true,"values":{"brightness":0.15,"gamma":1.2,"contrast":1.0,"saturation":1.1,"warmth":0.0,"tint":0.0}})");
-        sys.answer("anarchy-audio-tuning status",
+        sys.answer("reynard-audio-tuning status",
                    "Installed:    yes (/x)\nHost service: inactive (disabled)\nTuning sink:  absent\nMatches:      XPS 13 speakers (dell-xps-13)\n");
-        sys.answer("anarchy-audio-mv7plus status --json",
+        sys.answer("reynard-audio-mv7plus status --json",
                    R"({"connected":true,"device":"/dev/hidraw0","state":{"auto_level":0,"gain_db":24.0,"tone_pct":10,"hpf":1,"denoiser":1,"popper_stopper":0,"limiter":1,"compressor":2}})");
         Store store(pathsIn(dir), sys.exec());
         QStringList launched;
         store.setLauncher([&](const QString &, const QStringList &args) { launched << args.join(' '); return true; });
 
-        const QString terminal = dir.path() + "/anarchy/bin/anarchy-launch-floating-terminal-with-presentation";
+        const QString terminal = dir.path() + "/reynard/bin/reynard-launch-floating-terminal-with-presentation";
         writeText(terminal, "#!/bin/sh\n");
         QFile::setPermissions(terminal, QFile::ReadOwner | QFile::ExeOwner);
 
         QCOMPARE(store.list("agentAccounts").toList().size(), 1);
         QCOMPARE(store.act("agent.accountUse", {"claude", "work"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-agent-account-use claude work"));
+        QVERIFY(sys.calls.contains("reynard-agent-account-use claude work"));
         QVERIFY(!store.act("agent.accountUse", {"unknown", "work"}).isEmpty());
         QVERIFY(!store.act("agent.accountUse", {"claude", "../work"}).isEmpty());
         QCOMPARE(store.act("agent.accountThreshold", {"agy", 85}), QString());
-        QVERIFY(sys.calls.contains("anarchy-agent-account-threshold agy 85"));
+        QVERIFY(sys.calls.contains("reynard-agent-account-threshold agy 85"));
         QVERIFY(!store.act("agent.accountThreshold", {"claude", 10}).isEmpty());
         QCOMPARE(store.act("agent.accountRename", {"codex", "main", "Work"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-agent-account-rename codex main Work"));
+        QVERIFY(sys.calls.contains("reynard-agent-account-rename codex main Work"));
         QCOMPARE(store.act("agent.accountCopy", {"me@laptop"}), QString());
-        QVERIFY(launched.last().contains("'anarchy-agent-account-copy' 'me@laptop'"));
+        QVERIFY(launched.last().contains("'reynard-agent-account-copy' 'me@laptop'"));
         for (const char *host : {"", "-oProxyCommand=x", "laptop; reboot"})
             QVERIFY(!store.act("agent.accountCopy", {QString(host)}).isEmpty());
 
@@ -3308,7 +3308,7 @@ private slots:
         QCOMPARE(store.list("audioExtras").toMap().value("tuningName").toString(), QString("XPS 13 speakers"));
         QCOMPARE(store.read("camera.brightness").toDouble(), 0.15);
         QCOMPARE(store.write("camera.brightness", -0.25), QString());
-        QVERIFY(sys.calls.contains("anarchy-camera brightness -- -0.25"));
+        QVERIFY(sys.calls.contains("reynard-camera brightness -- -0.25"));
 
         QCOMPARE(store.read("sound.mv7Mode").toString(), QString("manual"));
         QCOMPARE(store.read("sound.mv7Gain").toInt(), 24);
@@ -3317,14 +3317,14 @@ private slots:
         QCOMPARE(store.read("sound.mv7Denoiser"), QVariant(true));
         QCOMPARE(store.read("sound.mv7Popper"), QVariant(false));
         QCOMPARE(store.write("sound.mv7Tone", -20), QString());
-        QVERIFY(sys.calls.contains("anarchy-audio-mv7plus tone -- -20"));
+        QVERIFY(sys.calls.contains("reynard-audio-mv7plus tone -- -20"));
 
         // Without the tuning, the camera has no settings to show, nor a
         // laptop without a match anything to turn on.
         FakeSystem plain;
-        plain.answer("anarchy-camera status --json", R"({"installed":false,"values":{"brightness":0.0}})");
-        plain.answer("anarchy-camera-tuning status", "Installed:     no\nRelay service: inactive (disabled)\nMatches:       nothing ships for this laptop\n");
-        plain.answer("anarchy-audio-mv7plus status --json", R"({"connected":false})", 1);
+        plain.answer("reynard-camera status --json", R"({"installed":false,"values":{"brightness":0.0}})");
+        plain.answer("reynard-camera-tuning status", "Installed:     no\nRelay service: inactive (disabled)\nMatches:       nothing ships for this laptop\n");
+        plain.answer("reynard-audio-mv7plus status --json", R"({"connected":false})", 1);
         Store other(pathsIn(dir), plain.exec());
         QVERIFY(!other.read("camera.brightness").isValid());
         QVERIFY(!other.read("camera.tuning").isValid());
@@ -3334,26 +3334,26 @@ private slots:
     void barDefaultsAndMonitorBrightness() {
         QTemporaryDir dir;
         FakeSystem sys;
-        sys.answer("anarchy-brightness-display --monitor DP-1", "65%\n");
+        sys.answer("reynard-brightness-display --monitor DP-1", "65%\n");
         Store store(pathsIn(dir), sys.exec());
 
         const QVariantMap br = store.list("monitorBrightness:DP-1").toMap();
         QVERIFY(br.value("supported").toBool());
         QCOMPARE(br.value("value").toInt(), 65);
         QCOMPARE(store.act("display.monitorBrightness", {"DP-1", 80}), QString());
-        QVERIFY(sys.calls.contains("anarchy-brightness-display --no-osd --monitor DP-1 80%"));
+        QVERIFY(sys.calls.contains("reynard-brightness-display --no-osd --monitor DP-1 80%"));
         QVERIFY(!store.act("display.monitorBrightness", {"../bad", 80}).isEmpty());
 
         QCOMPARE(store.act("bar.use", {"local.neon-bar"}), QString());
-        QVERIFY(sys.calls.contains("anarchy-bar use local.neon-bar"));
+        QVERIFY(sys.calls.contains("reynard-bar use local.neon-bar"));
         QCOMPARE(store.act("bar.resetBar", {}), QString());
-        QVERIFY(sys.calls.contains("anarchy-bar reset"));
+        QVERIFY(sys.calls.contains("reynard-bar reset"));
         QCOMPARE(store.act("bar.defaults", {}), QString());
-        QVERIFY(sys.calls.contains("anarchy-bar defaults"));
+        QVERIFY(sys.calls.contains("reynard-bar defaults"));
         QCOMPARE(store.act("dock.defaults", {}), QString());
-        QVERIFY(sys.calls.contains("anarchy-dock defaults"));
+        QVERIFY(sys.calls.contains("reynard-dock defaults"));
         QCOMPARE(store.act("theme.refresh", {}), QString());
-        QVERIFY(sys.calls.contains("anarchy-theme-refresh"));
+        QVERIFY(sys.calls.contains("reynard-theme-refresh"));
     }
 };
 

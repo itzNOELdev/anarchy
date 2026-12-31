@@ -1,0 +1,37 @@
+#!/bin/bash
+
+# reynard:summary=Back up your override so the application uses its defaults.
+# reynard:args=<surface>
+# reynard:examples=reynard config reset hyprland | reynard config reset hypr/looknfeel
+
+set -euo pipefail
+
+source "$REYNARD_PATH/default/reynard/config-path.sh"
+
+reset_config() {
+  local backup
+  reynard_config_paths "$@"
+
+  if [[ ! -e $user_config && ! -L $user_config ]]; then
+    printf 'Already using defaults for %s\n' "$1"
+  elif [[ -f $user_config || -L $user_config ]]; then
+    backup="$user_config.bak.$(date +%s%N)"
+    mv -T --update=none-fail -- "$user_config" "$backup"
+    printf 'Saved override to %s\n' "$backup"
+  else
+    printf 'Expected a configuration file: %s\n' "$user_config" >&2
+    return 1
+  fi
+}
+
+if (( $# == 1 )) && [[ $1 == "hyprland" ]]; then
+  for module in hyprland early monitors input bindings looknfeel autostart; do
+    reset_config "hypr/$module"
+  done
+  printf '%s\n' 'Log in again to start Hyprland with the image defaults.'
+else
+  reset_config "$@"
+  if [[ $user_config == "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua" ]]; then
+    printf '%s\n' 'Log in again to start Hyprland with the image entry point.'
+  fi
+fi

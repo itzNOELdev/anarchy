@@ -1,0 +1,9 @@
+[Unit]
+Description=Publish the monitors' scales to the ESP when monitor settings change
+
+[Path]
+PathChanged=%S/reynard/monitors/settings
+Unit=reynard-theme-set-splash-scale.service
+
+[Install]
+WantedBy=default.target

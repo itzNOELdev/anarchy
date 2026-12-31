@@ -63,7 +63,7 @@ namespace {
   }
 
   // An icon name as a file: the scalable app icon first, which is where
-  // Anarchy's icon sets put theirs, then the largest fixed size, then pixmaps.
+  // Reynard's icon sets put theirs, then the largest fixed size, then pixmaps.
   // Absolute paths are only accepted when supplied by a desktop entry.
   std::string iconFile(const std::string& icon, bool allowAbsolute = false) {
     if (icon.empty() || icon.find('\0') != std::string::npos)
@@ -144,7 +144,7 @@ namespace {
         entry.wmClass = line.substr(15);
       else if (line.starts_with("Icon="))
         entry.icon = line.substr(5);
-      else if (line.starts_with("X-Anarchy-Titlebar-Icon="))
+      else if (line.starts_with("X-Reynard-Titlebar-Icon="))
         entry.titlebarIcon = line.substr(24);
       else if (line.starts_with("Hidden="))
         entry.hidden = line.substr(7) == "true";
@@ -202,7 +202,7 @@ namespace {
     if (!g_loaded || times != g_stamps) {
       load(dirs);
       const char* home = std::getenv("HOME");
-      g_match          = IconMatch::readWanted(std::string(home ? home : "") + "/.local/state/anarchy/current/icons.match");
+      g_match          = IconMatch::readWanted(std::string(home ? home : "") + "/.local/state/reynard/current/icons.match");
       g_stamps = std::move(times);
       g_loaded = true;
     }
@@ -240,11 +240,11 @@ namespace {
   }
 }
 
-void anarchyAppCacheInvalidate() {
+void reynardAppCacheInvalidate() {
   g_loaded = false;
 }
 
-std::string anarchyAppName(const std::string& windowClass) {
+std::string reynardAppName(const std::string& windowClass) {
   if (windowClass.empty())
     return "";
 
@@ -280,18 +280,18 @@ static const SIcon& appIcon(const std::string& windowClass) {
   // A window no entry claims may still have an icon named after its class.
   if (file.empty())
     file = iconFile(windowClass);
-  // An org.anarchy.<name> TUI may match its own desktop entry or icon (e.g.
-  // nvim); Anarchy's own windows fall back to the anarchy icon.
-  if (file.empty() && windowClass.starts_with("org.anarchy.")) {
+  // An org.reynard.<name> TUI may match its own desktop entry or icon (e.g.
+  // nvim); Reynard's own windows fall back to the reynard icon.
+  if (file.empty() && windowClass.starts_with("org.reynard.")) {
     const auto suffix = windowClass.substr(12);
     entry             = entryFor(suffix);
     file              = entry ? entryIconFile(*entry) : "";
     if (file.empty())
       file = iconFile(suffix);
     if (file.empty())
-      file = iconFile("anarchy");
-  } else if (file.empty() && lower(windowClass) == "anarchy") {
-    file = iconFile("anarchy");
+      file = iconFile("reynard");
+  } else if (file.empty() && lower(windowClass) == "reynard") {
+    file = iconFile("reynard");
   }
 
   if (g_resolvedIcons.size() >= kMaxResolvedCache)
@@ -300,10 +300,10 @@ static const SIcon& appIcon(const std::string& windowClass) {
   return g_resolvedIcons[windowClass] = SIcon{.file = file, .matched = matched};
 }
 
-std::string anarchyAppIcon(const std::string& windowClass) {
+std::string reynardAppIcon(const std::string& windowClass) {
   return windowClass.empty() ? "" : appIcon(windowClass).file;
 }
 
-const IconMatch::STheme* anarchyAppIconTheme(const std::string& windowClass) {
+const IconMatch::STheme* reynardAppIconTheme(const std::string& windowClass) {
   return !windowClass.empty() && appIcon(windowClass).matched && g_match ? &g_match->theme : nullptr;
 }

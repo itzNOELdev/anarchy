@@ -1,4 +1,4 @@
-// trail: reads the Anarchy manual, in the desktop's theme.
+// trail: reads the Reynard manual, in the desktop's theme.
 
 #include <QDesktopServices>
 #include <QGuiApplication>
@@ -58,7 +58,7 @@ int main(int argc, char *argv[]) {
     if (target.startsWith('-')) {
         const bool help = target == "--help" || target == "-h";
         std::fputs("Usage: trail [chapter[#heading] | words to search for]\n\n"
-                   "Reads the Anarchy manual: trail hotkeys, trail themes, trail \"screen recording\"\n",
+                   "Reads the Reynard manual: trail hotkeys, trail themes, trail \"screen recording\"\n",
                    help ? stdout : stderr);
         return help ? 0 : 2;
     }
@@ -67,7 +67,7 @@ int main(int argc, char *argv[]) {
     app.setApplicationName("trail");
     app.setApplicationVersion(version);
 
-    const bool look = qEnvironmentVariableIsSet("ANARCHY_LOOK_SCREENSHOT");
+    const bool look = qEnvironmentVariableIsSet("REYNARD_LOOK_SCREENSHOT");
     if (!look && !instanceSocket().isEmpty() && handToOpenWindow(target))
         return 0;
 
@@ -123,15 +123,15 @@ int main(int argc, char *argv[]) {
         }
     });
 
-    // `anarchy agent look app` runs the app offscreen with these set, to see
-    // the window without a display: size it to ANARCHY_LOOK_SIZE when given,
-    // press the keys in ANARCHY_LOOK_KEYS through the window's Shortcuts,
+    // `reynard agent look app` runs the app offscreen with these set, to see
+    // the window without a display: size it to REYNARD_LOOK_SIZE when given,
+    // press the keys in REYNARD_LOOK_KEYS through the window's Shortcuts,
     // save it once it has settled, and quit.
-    if (const QString shot = qEnvironmentVariable("ANARCHY_LOOK_SCREENSHOT"); !shot.isEmpty()) {
-        const QStringList size = qEnvironmentVariable("ANARCHY_LOOK_SIZE").split('x');
+    if (const QString shot = qEnvironmentVariable("REYNARD_LOOK_SCREENSHOT"); !shot.isEmpty()) {
+        const QStringList size = qEnvironmentVariable("REYNARD_LOOK_SIZE").split('x');
         if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()); window && size.size() == 2)
             window->resize(size[0].toInt(), size[1].toInt());
-        const QStringList keys = qEnvironmentVariable("ANARCHY_LOOK_KEYS").split(' ', Qt::SkipEmptyParts);
+        const QStringList keys = qEnvironmentVariable("REYNARD_LOOK_KEYS").split(' ', Qt::SkipEmptyParts);
         for (int i = 0; i < keys.size(); ++i) {
             QTimer::singleShot(800 + i * 300, &app, [&engine, key = QKeySequence(keys[i])] {
                 for (QObject *shortcut : engine.rootObjects().constFirst()->findChildren<QObject *>()) {
@@ -144,7 +144,7 @@ int main(int argc, char *argv[]) {
                 }
             });
         }
-        const int delay = qEnvironmentVariableIsSet("ANARCHY_LOOK_DELAY_MS") ? qEnvironmentVariableIntValue("ANARCHY_LOOK_DELAY_MS") : 1500;
+        const int delay = qEnvironmentVariableIsSet("REYNARD_LOOK_DELAY_MS") ? qEnvironmentVariableIntValue("REYNARD_LOOK_DELAY_MS") : 1500;
         QTimer::singleShot(800 + keys.size() * 300 + delay, &app, [&engine, shot] {
             if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()))
                 window->grabWindow().save(shot);

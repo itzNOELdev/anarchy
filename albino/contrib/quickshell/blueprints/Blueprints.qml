@@ -1,4 +1,4 @@
-// Albino blueprint selector for the Anarchy shell overlay.
+// Albino blueprint selector for the Reynard shell overlay.
 //
 // Reads `albino --list-blueprints --json`, shows a vertical list of
 // (name + 8-color palette swatch row) entries in a centered card, lets the

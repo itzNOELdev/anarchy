@@ -1,0 +1,127 @@
+# Gaming
+
+Reynard isn't just for _pRoDUcTiVItY_, it's also for having fun, and what's more fun than gaming? Thanks to Valve's incredible work on [the Proton compatibility layer](https://en.wikipedia.org/wiki/Proton_(software)), which lets Windows games run on Linux, there are now tens of thousands of playable modern games here. The [Steam Deck](https://store.steampowered.com/steamdeck/) runs Linux too.
+
+Every gaming installer lives under _Install > Gaming_ in the Reynard menu (`Super + Space`), and _Remove > Gaming_ undoes any of them. Once installed, you start each one by typing its name there, like any other app.
+
+| Installer | What it's for |
+| --- | --- |
+| [Steam](#steam) | Your Steam library, with Windows games running through Proton |
+| [Battle.net](#battlenet) | Diablo, Starcraft, World of Warcraft |
+| [Lutris](#lutris-windows-games) | Windows games from stores like EA and Ubisoft Connect |
+| [Heroic Launcher](#heroic-launcher) | Epic Games, GOG and Amazon Prime Gaming |
+| [RetroArch](#retroarch) | Emulation of the classic systems |
+| [Minecraft](#minecraft) | Minecraft |
+| [Xbox Cloud Gaming](#xbox-cloud-gaming) | Cloud streaming from Microsoft |
+| [NVIDIA GeForce NOW](#nvidia-geforce-now) | Cloud streaming from NVIDIA |
+| [Moonlight](#moonlight-game-streaming-from-a-pc) | Streaming from your own gaming PC |
+
+While a game has focus, the mouse cursor gets out of the way: it hides after a couple of seconds of sitting still, and comes back when you move the mouse. Handy when you play with a controller.
+
+## Steam
+
+Install [Steam](https://store.steampowered.com/) with _Install > Gaming > Steam_.
+
+Note that Steam can take 10-20 seconds to start up, and it's not going to provide any visual feedback that it's loading.
+
+![The Steam store running on Reynard](images/gaming-steam.webp)
+
+## Battle.net
+
+Install [Battle.net](https://eu.shop.battle.net/en-us) with _Install > Gaming > Battle.net_. This installs [Lutris](#lutris-windows-games) and opens it; install Battle.net from there, and you have titles like Diablo, Starcraft, and World of Warcraft. Removing Battle.net removes Lutris too.
+
+![StarCraft running through Battle.net](images/gaming-starcraft.webp)
+
+## Lutris (Windows games)
+
+Install [Lutris](https://lutris.net/) with _Install > Gaming > Lutris_. Lutris is the way to play Windows games from stores like EA and Ubisoft Connect that don't have their own installer here.
+
+Installation is a little janky and looks like nothing is happening at times. Just be patient, it's working in the background.
+
+## Heroic Launcher
+
+Install the [Heroic Launcher](https://heroicgameslauncher.com/) with _Install > Gaming > Heroic Launcher_. Heroic is an open-source launcher for games from Epic Games, GOG and Amazon Prime Gaming.
+
+Like Lutris, it can feel slow and janky while installing games. Give it time.
+
+### Fortnite
+
+Fortnite runs on Reynard in Epic's Linux beta, on Intel and AMD PCs with Secure Boot set up:
+
+1. Set up Secure Boot.
+2. Install the Heroic Launcher, sign in to Epic Games, and install Fortnite.
+3. Start Fortnite and follow any Easy Anti-Cheat prompts.
+
+Tournaments aren't available in the Linux beta yet. See [Epic's Linux beta FAQ](https://onlineservices.epicgames.com/news/eac-linux-v2-brings-fortnite-to-linux-in-beta).
+
+## RetroArch
+
+Install [RetroArch](https://www.retroarch.com/) with _Install > Gaming > RetroArch_. It plays the classic systems through cores, the emulators themselves, which you add from inside RetroArch under _Online Updater > Core Downloader_. Its menu is a pixel-art sunset over a neon grid, drawn in the colors of your current theme, with box art next to each game once you've scanned your ROMs. Switch themes and the menu follows the next time you start RetroArch.
+
+To get going:
+
+1. Drop your BIOS files into `~/Games/bios` and your ROMs into `~/Games/roms`.
+2. Launch RetroArch by pressing `Super + Space` and typing `retro`.
+3. Scan the `~/Games/roms` directory and you're ready to play.
+
+![An arcade game running in RetroArch with a CRT filter](images/gaming-retroarch.webp)
+
+## Minecraft
+
+Install Minecraft with _Install > Gaming > Minecraft_.
+
+Like Steam, it can take a while after logging in or starting up for the next screen to appear, and you're not going to get any feedback while you're waiting.
+
+![The Minecraft launcher](images/gaming-minecraft.webp)
+
+## Xbox Cloud Gaming
+
+Install the Xbox Cloud Gaming web app with _Install > Gaming > Xbox Cloud Gaming_. It's "just" a web app for the service, but it's quick to start and runs great at 1080p.
+
+Where the service is available, Fortnite streams for free with a Microsoft account, and Game Pass plans with cloud play open up the rest of the catalog.
+
+![The Xbox Cloud Gaming library](images/gaming-xbox-cloud.webp)
+
+## NVIDIA GeForce NOW
+
+Install the cloud-gaming service [NVIDIA GeForce NOW](https://www.nvidia.com/en-us/geforce-now/) with _Install > Gaming > NVIDIA GeForce NOW_. Another great way to play titles that aren't available natively on Linux.
+
+![The NVIDIA GeForce NOW game library](images/gaming-geforce-now.webp)
+
+## Moonlight (Game streaming from a PC)
+
+Install the [Moonlight client](https://github.com/moonlight-stream/moonlight-qt) with _Install > Gaming > Moonlight_, and you can stream games from a Windows PC running [Sunshine](https://app.lizardbyte.dev/Sunshine/).
+
+If both machines are wired, the stream feels local. Set native resolution, 120Hz, and maximum bitrate, and you can play Windows-only games like Valorant or Call of Duty from your Reynard desktop.
+
+You can also turn a Reynard machine into the host by running `reynard software install sunshine`, which installs Sunshine and opens the Moonlight streaming ports for your LAN and Tailscale.
+
+## Gaming tools
+
+GameMode is in every edition. MangoHud and Gamescope come with the gaming one, GX, which you switch to under _Update > Edition_. You use them from a game's launch options in Steam or another launcher:
+
+| Launch option | What it does |
+| --- | --- |
+| `MANGOHUD=1 %command%` | Shows an overlay with FPS and frame times |
+| `gamemoderun %command%` | Gives the game CPU priority |
+| `gamescope -f -- %command%` | Runs the game full screen in its own small compositor, isolated from the desktop |
+
+## Laptops with two GPUs
+
+Some gaming laptops, like the ASUS ROG Zephyrus G14, have both a power-sipping integrated GPU and a dedicated one for games. On those, you choose how they are used in the Reynard menu, under _Trigger > Hardware > GPU Mode_ (`Super + Ctrl + H`), powered by Cardwire:
+
+- _Integrated_ blocks the dedicated GPU completely, so it stays powered down. That's the one for battery life.
+- _Hybrid_ unblocks it again, so apps can use it whenever they need it.
+- _Smart_ blocks it by default, but lets individual apps use it — launch a game with `CARDWIRE_FORCE_DGPU=1 %command%` in Steam's launch options, for example.
+
+Picking one takes effect immediately — no password, no restart and no logging out. The power panel has the same choice under _Graphics_, and so does Settings under _Displays_.
+
+From a terminal, `reynard device gpu hybrid` toggles between integrated and hybrid, and `reynard device gpu hybrid smart` picks smart mode. On a machine with one GPU, the entries are not in the menu at all.
+
+If `nvidia-powerd` complains it cannot reach the GPU after switching on an NVIDIA laptop, restart it with `sudo systemctl restart nvidia-powerd`.
+
+## Xbox Controllers
+
+Xbox controllers just work. Plug one in with a USB cable, or pair it over Bluetooth (`Super + Ctrl + B`).
+
+The drivers for wireless ones, and for Logitech, Thrustmaster and Fanatec wheels, are in every edition.

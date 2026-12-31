@@ -362,7 +362,7 @@ func TestBuildVariablesOverrides(t *testing.T) {
 	}
 }
 
-func TestBuildVariablesDerivesAnarchySelection(t *testing.T) {
+func TestBuildVariablesDerivesReynardSelection(t *testing.T) {
 	roles := sampleRoles()
 	roles.SelectionForeground = roles.Background
 	roles.SelectionBackground = roles.Foreground

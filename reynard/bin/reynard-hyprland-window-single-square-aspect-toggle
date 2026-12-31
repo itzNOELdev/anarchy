@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# reynard:summary=Toggle single-window square aspect ratio.
+
+case $(reynard-hyprland-toggle single-window-aspect-ratio) in
+  on) reynard-notification-send -u low -g  "$(reynard-i18n window.squareOn)" ;;
+  off) reynard-notification-send -u low -g  "$(reynard-i18n window.squareOff)" ;;
+esac

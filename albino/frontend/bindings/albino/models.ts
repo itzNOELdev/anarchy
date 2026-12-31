@@ -42,7 +42,7 @@ export interface ExportThemeRequest {
     "additionalImages": string[] | null;
     "extendedColors": { [_ in string]?: string } | null;
     "nativeColors": { [_ in string]?: string } | null;
-    "installToAnarchy": boolean;
+    "installToReynard": boolean;
     "appOverrides": { [_ in string]?: { [_ in string]?: string } | null } | null;
 }
 
@@ -69,7 +69,7 @@ export interface ExternalImportPreview {
      * load into the editor without applying (albino://...&edit=true)
      */
     "edit": boolean;
-    "anarchy_theme_name"?: string;
+    "reynard_theme_name"?: string;
 }
 
 /**

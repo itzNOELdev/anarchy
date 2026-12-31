@@ -9,7 +9,7 @@ SettingsPage {
     pane: "backstage"
     title: qsTr("Backstage")
     glyph: "\u{F205B}"
-    glyphFamily: "anarchy"
+    glyphFamily: "reynard"
     heroSetting: "backstage.on"
     readonly property bool on: backend.values["backstage.on"] !== false
     tagline: !on ? qsTr("Every app always runs") : pauses(true) || pauses(false) ? qsTr("Slows down and pauses hidden apps") : slows ? qsTr("Slows down hidden apps") : qsTr("Leaves hidden apps alone")

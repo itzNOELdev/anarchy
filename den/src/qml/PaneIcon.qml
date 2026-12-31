@@ -1,11 +1,11 @@
 import QtQuick
 
-// A pane's glyph, drawn plain the way the Anarchy shell draws its icons.
+// A pane's glyph, drawn plain the way the Reynard shell draws its icons.
 Text {
     property string glyph
     property color tint: ui.fg
     property int size: ui.icon
-    // Anarchy's menu draws some brand icons from its own "anarchy" font.
+    // Reynard's menu draws some brand icons from its own "reynard" font.
     property string family: ""
 
     text: glyph

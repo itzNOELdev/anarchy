@@ -1,0 +1,11 @@
+[[ $- == *i* && -z ${_REYNARD_BASH_RC_LOADED:-} ]] || return 0
+_REYNARD_BASH_RC_LOADED=1
+
+if [[ -z ${_REYNARD_ENV_BOOTSTRAPPED:-} && -r /usr/share/reynard/default/shell/common/env-bootstrap ]]; then
+  source /usr/share/reynard/default/shell/common/env-bootstrap
+fi
+: "${REYNARD_PATH:=/usr/share/reynard}"
+source "$REYNARD_PATH/default/bash/shell"
+source "$REYNARD_PATH/default/shell/common/rc"
+source "$REYNARD_PATH/default/bash/init"
+bind -f "$REYNARD_PATH/default/bash/inputrc"

@@ -8,7 +8,7 @@ import {PRESET_THEMES} from '../src/lib/constants/colors';
 import {DEFAULT_PALETTE} from '../src/lib/types/theme';
 import {NEOVIM_PRESETS} from '../src/lib/constants/neovim-presets';
 import {captureApplyRequest} from '../src/lib/actions/themeActions';
-import {initAnarchyCapabilities} from '../src/lib/stores/anarchy.svelte';
+import {initReynardCapabilities} from '../src/lib/stores/reynard.svelte';
 import {
     ExtractColors,
     OpenFileDialog,
@@ -23,7 +23,7 @@ vi.mock('../bindings/albino/app', () => ({
     SetExtractionMode: vi.fn(),
     PreviewExtractColors: vi.fn(),
     GeneratePaletteFromColor: vi.fn(),
-    GetAnarchyCapabilities: vi.fn().mockResolvedValue({
+    GetReynardCapabilities: vi.fn().mockResolvedValue({
         available: true,
         overrideApps: ['kitty', 'btop', 'neovim'],
     }),
@@ -150,7 +150,7 @@ test('clicking Skip dismisses onboarding, opens the editor and persists across r
 });
 
 test('the Neovim preview links to the scheme chooser and explains override precedence', async () => {
-    await initAnarchyCapabilities();
+    await initReynardCapabilities();
     ui.dismissOnboarding();
     const {target} = render(ThemeEditor, {});
     await settle();

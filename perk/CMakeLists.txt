@@ -3,14 +3,14 @@ cmake_minimum_required(VERSION 3.27)
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" PERK_VERSION LIMIT_COUNT 1)
 
 project(perk
-  DESCRIPTION "Shake to find the cursor, and cursor effects, for Anarchy's Hyprland"
+  DESCRIPTION "Shake to find the cursor, and cursor effects, for Reynard's Hyprland"
   VERSION ${PERK_VERSION}
   LANGUAGES CXX
 )
 
 set(CMAKE_CXX_STANDARD 23)
 
-# Built as perk.so (no lib prefix). Anarchy loads it from the fixed path
+# Built as perk.so (no lib prefix). Reynard loads it from the fixed path
 # /usr/lib/perk/perk.so.
 add_library(perk SHARED main.cpp cursor.cpp picture.cpp melt.cpp motion.cpp)
 set_target_properties(perk PROPERTIES PREFIX "")

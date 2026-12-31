@@ -1,5 +1,5 @@
 // A tiny Wayland background: one color over every output, with one image in
-// the middle. Anarchy's Tiny shows the logo and "TINY" with it.
+// the middle. Reynard's Tiny shows the logo and "TINY" with it.
 //
 // Usage: kit-background <image.pam>
 //

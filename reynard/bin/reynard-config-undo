@@ -1,0 +1,39 @@
+#!/bin/bash
+
+# reynard:summary=Put back the configs a reset saved
+# reynard:args=<chromium|dock|herdr|hyprland|hyprsunset|shell|tmux> <backup>...
+# reynard:hidden=true
+
+set -euo pipefail
+
+item=${1:-}
+if (( $# < 2 )); then
+  echo "Usage: reynard-config-undo <chromium|dock|herdr|hyprland|hyprsunset|shell|tmux> <backup>..." >&2
+  exit 2
+fi
+shift
+
+for backup in "$@"; do
+  config=${backup%.bak.*}
+  if [[ $config == "$backup" || ! -e $backup && ! -L $backup ]]; then
+    echo "No backup at $backup" >&2
+    exit 1
+  fi
+done
+
+for backup in "$@"; do
+  config=${backup%.bak.*}
+  # Whatever was changed since the reset is kept too.
+  if [[ -e $config || -L $config ]]; then
+    mv -T --update=none-fail -- "$config" "$config.bak.$(date +%s%N)"
+  fi
+  mv -T -- "$backup" "$config"
+done
+
+case "$item" in
+  herdr) reynard-restart-herdr ;;
+  hyprsunset) reynard-restart-hyprsunset ;;
+  dock | shell) reynard-restart-shell ;;
+esac
+
+reynard-notification-send -g $'\U000f099b' "$(reynard-i18n reset.undone)"

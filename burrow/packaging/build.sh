@@ -1,13 +1,13 @@
 #!/bin/bash
 # =============================================================================
-#  burrow/packaging/build.sh  —  Anarchy's screensaver
+#  burrow/packaging/build.sh  —  Reynard's screensaver
 #
-#  Built from the burrow folder of the Anarchy repo at the pinned commit, with
+#  Built from the burrow folder of the Reynard repo at the pinned commit, with
 #  the dook folder beside it: burrow compiles dook's text effects in as a
-#  library, so dook needs no package of its own. burrow is Anarchy's copy of
+#  library, so dook needs no package of its own. burrow is Reynard's copy of
 #  omarchy-screensaver, and dook its copy of ttfx.
 # =============================================================================
-# anarchy:folders=dook
+# reynard:folders=dook
 set -euo pipefail
 
 # shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
@@ -25,7 +25,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # =============================================================================
 VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' "$SRC/Cargo.toml" | head -1)
 [[ -n "$VERSION" ]] || die "Could not read burrow's version from Cargo.toml"
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 ok "burrow ${VERSION} (${SNAPSHOT})"
 
 describe_rpm burrow "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
@@ -55,15 +55,15 @@ cat > "$RPMBUILD/SPECS/burrow.spec" <<SPEC
 Name:           burrow
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
-Summary:        Terminal-art screensaver for Anarchy's Hyprland desktop
+Summary:        Terminal-art screensaver for Reynard's Hyprland desktop
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/anarchy/tree/main/burrow
+URL:            https://github.com/ferret-linux/reynard/tree/main/burrow
 Requires:       fontconfig
 
 %description
-burrow is the screensaver Anarchy runs when idle: it draws text effects over
-every monitor on Wayland. It is Anarchy's copy of omarchy-screensaver, with
-dook, Anarchy's copy of ttfx, compiled in.
+burrow is the screensaver Reynard runs when idle: it draws text effects over
+every monitor on Wayland. It is Reynard's copy of omarchy-screensaver, with
+dook, Reynard's copy of ttfx, compiled in.
 
 %install
 install -Dm755 "${BINARY}" %{buildroot}/usr/bin/burrow

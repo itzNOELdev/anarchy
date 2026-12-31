@@ -1,0 +1,29 @@
+#!/bin/bash
+
+# reynard:summary=Detect Intel graphics from the 11th to 14th Core generations (Gfx12, Tiger Lake to Raptor Lake).
+# reynard:hidden=true
+
+pci_devices_path="${REYNARD_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
+
+ranges=(
+  0x4680-0x46d4 # Alder Lake
+  0x4c80-0x4c9a # Rocket Lake
+  0x9a40-0x9af8 # Tiger Lake
+  0xa720-0xa7ad # Raptor Lake
+)
+
+shopt -s nullglob
+
+for device in "$pci_devices_path"/*; do
+  [[ -r $device/vendor && -r $device/device && -r $device/class ]] || continue
+  [[ $(<"$device/vendor") == "0x8086" && $(<"$device/class") == 0x03* ]] || continue
+
+  id=$(($(<"$device/device")))
+  for range in "${ranges[@]}"; do
+    if ((id >= ${range%-*} && id <= ${range#*-})); then
+      exit 0
+    fi
+  done
+done
+
+exit 1

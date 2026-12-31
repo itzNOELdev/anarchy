@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Albino
+Comment=Reynard theming application
+Exec=albino %f
+Icon=albino
+StartupWMClass=org.reynard.albino
+Terminal=false
+Type=Application
+Categories=GTK;Settings;DesktopSettings;Utility;
+MimeType=image/jpeg;image/png;image/gif;image/bmp;image/webp;
+Keywords=theme;color;hyprland;waybar;customization;desktop;palette;reynard;
+StartupNotify=true

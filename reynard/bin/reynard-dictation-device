@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# reynard:summary=Show or choose whether dictation runs on the processor or the graphics card
+# reynard:args=[cpu|gpu]
+# reynard:examples=reynard dictation device | reynard dictation device gpu
+
+selection="${XDG_CONFIG_HOME:-$HOME/.config}/reynard/defaults/dictation-device"
+
+case "${1:-}" in
+  "")
+    device=""
+    [[ -f $selection ]] && read -r device <"$selection"
+    if [[ $device == "gpu" ]]; then
+      echo gpu
+    else
+      echo cpu
+    fi
+    ;;
+  cpu | gpu)
+    mkdir -p "${selection%/*}"
+    printf '%s\n' "$1" >"$selection"
+    reynard-dictation-model --restart
+    ;;
+  *)
+    echo "Usage: reynard dictation device [cpu|gpu]" >&2
+    exit 1
+    ;;
+esac

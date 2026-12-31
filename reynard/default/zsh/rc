@@ -1,0 +1,7 @@
+[[ -o interactive && -z ${_REYNARD_ZSH_RC_LOADED:-} ]] || return 0
+_REYNARD_ZSH_RC_LOADED=1
+
+source "$REYNARD_PATH/default/shell/common/rc"
+source "$REYNARD_PATH/default/zsh/shell"
+source "$REYNARD_PATH/default/zsh/init"
+source "$REYNARD_PATH/default/zsh/keys"

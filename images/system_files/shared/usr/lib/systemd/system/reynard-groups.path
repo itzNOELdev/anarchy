@@ -1,0 +1,13 @@
+# /usr/lib/systemd/system/reynard-groups.path
+# Runs reynard-groups.service whenever /etc/passwd changes, so a user added
+# after boot gets the groups at once rather than at the next boot.
+# (Adding users to groups changes only /etc/group, so this doesn't loop.)
+[Unit]
+Description=Add new users to Reynard's system groups
+
+[Path]
+PathChanged=/etc/passwd
+Unit=reynard-groups.service
+
+[Install]
+WantedBy=paths.target

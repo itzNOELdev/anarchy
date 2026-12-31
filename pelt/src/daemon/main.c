@@ -367,7 +367,7 @@ static int activate_renderer(void) {
         return -1;
     }
     if (app->shell_enabled != 0 && peltd_shell_plugin_set(false) != 0) {
-        /* A busy shell can run a call after anarchy-shell gave up on it, so
+        /* A busy shell can run a call after reynard-shell gave up on it, so
          * the shell may have let go of its still after all. */
         if (app->shell_enabled == 1) app->shell_resync = true;
         /* At login the shell may not be up yet: ask again shortly, as the
@@ -1367,7 +1367,7 @@ void peltd_app_apply_policy(void) {
         return;
     }
     /* PELT owns video and GIF backgrounds only. A still background belongs to
-     * Anarchy's shell, so the renderer never starts for one. */
+     * Reynard's shell, so the renderer never starts for one. */
     shell_engine = strcmp(app->source_kind, "still") == 0;
     if (shell_engine) {
         cancel_handoff("the background is a still again");

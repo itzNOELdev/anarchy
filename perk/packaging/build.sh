@@ -1,8 +1,8 @@
 #!/bin/bash
 # =============================================================================
-#  perk/packaging/build.sh  —  Anarchy's cursor plugin for Hyprland
+#  perk/packaging/build.sh  —  Reynard's cursor plugin for Hyprland
 #
-#  Built from the perk folder of the Anarchy repo at the pinned commit. A
+#  Built from the perk folder of the Reynard repo at the pinned commit. A
 #  Hyprland plugin loads only into the exact Hyprland it was compiled against,
 #  so perk is built against the hyprland-devel of the COPR that
 #  ferret-linux/packages republishes Hyprland from, requires that exact build,
@@ -32,7 +32,7 @@ PERK_VERSION=$(< "$SRC/VERSION")
 HYPRLAND_EVR=$(dnf repoquery -q --latest-limit=1 --arch x86_64 --qf '%{version}-%{release}\n' hyprland | tail -1)
 [[ -n "$HYPRLAND_EVR" ]] || die "Could not resolve hyprland in the COPR"
 HYPRLAND_VR="${HYPRLAND_EVR%"$NVR_DIST"}"
-PERK_INFO="hypr${HYPRLAND_VR//-/_}.${ANARCHY_SNAPSHOT}"
+PERK_INFO="hypr${HYPRLAND_VR//-/_}.${REYNARD_SNAPSHOT}"
 ok "perk ${PERK_VERSION} (${PERK_INFO}) for hyprland ${HYPRLAND_EVR}"
 
 # 2 — Build dependencies
@@ -63,9 +63,9 @@ cat > "$RPMBUILD/SPECS/perk.spec" <<SPEC
 Name:           perk
 Version:        ${PERK_VERSION}
 Release:        ${PERK_RELEASE}%{?dist}
-Summary:        Shake to find the cursor in Anarchy's Hyprland
+Summary:        Shake to find the cursor in Reynard's Hyprland
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/anarchy/tree/main/perk
+URL:            https://github.com/ferret-linux/reynard/tree/main/perk
 Requires:       hyprland = ${HYPRLAND_EVR}
 
 %description

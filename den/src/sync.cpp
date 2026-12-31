@@ -6,12 +6,12 @@
 // The repository holds a snapshot as plain files, so its history on GitHub
 // reads like a changelog:
 //
-//   sync.json            who uploaded it, when, from which Anarchy
+//   sync.json            who uploaded it, when, from which Reynard
 //   settings.json        the same document Export writes, without its date
-//   desktop/             the Anarchy menu file, the dock and bar, file types, branding,
+//   desktop/             the Reynard menu file, the dock and bar, file types, branding,
 //                        apps that keep their own icon
 //   hypr/                ~/.config/hypr: keybindings, input, look and feel, ... not monitors
-//   apps/                Anarchy's apps, Flatpak, mise, web apps, AppImages
+//   apps/                Reynard's apps, Flatpak, mise, web apps, AppImages
 //   themes.json          themes added by git URL
 //   icons.json           icon sets added by git URL
 //   wallpapers/          wallpapers added to themes
@@ -439,14 +439,14 @@ QString Store::writeSyncSnapshot(const QString &dir, const QStringList &skip, co
 
     if (wanted("desktop")) {
         copyTree(menuFile(), dir + "/desktop/menu.jsonc");
-        const QJsonObject shell = shellSubset(loadJson(m_paths.config + "/anarchy/shell.json").toObject());
+        const QJsonObject shell = shellSubset(loadJson(m_paths.config + "/reynard/shell.json").toObject());
         if (!shell.isEmpty())
             note(saveJson(dir + "/desktop/shell.json", shell));
         if (QFileInfo(m_paths.config + "/mimeapps.list").isFile())
             copyTree(m_paths.config + "/mimeapps.list", dir + "/desktop/mimeapps.list");
-        copyTree(m_paths.config + "/anarchy/icons-match.skips", dir + "/desktop/icons-match.skips");
+        copyTree(m_paths.config + "/reynard/icons-match.skips", dir + "/desktop/icons-match.skips");
         for (const char *name : {"about.txt", "screensaver.txt"})
-            copyTree(m_paths.config + "/anarchy/branding/" + name, dir + "/desktop/branding/" + name);
+            copyTree(m_paths.config + "/reynard/branding/" + name, dir + "/desktop/branding/" + name);
     }
 
     if (wanted("hypr")) {
@@ -456,12 +456,12 @@ QString Store::writeSyncSnapshot(const QString &dir, const QStringList &skip, co
     }
 
     if (wanted("apps")) {
-        QStringList anarchy;
+        QStringList reynard;
         for (const QVariantMap &item : softwareItems(true)) {
             if (item.value("installed").toBool() && item.value("category") != "tools")
-                anarchy << item.value("key").toString();
+                reynard << item.value("key").toString();
         }
-        note(saveLines(dir + "/apps/anarchy.txt", anarchy));
+        note(saveLines(dir + "/apps/reynard.txt", reynard));
 
         if (!QStandardPaths::findExecutable("flatpak").isEmpty())
             note(saveLines(dir + "/apps/flatpak.txt", output("flatpak", {"list", "--app", "--columns=application"}, 15000).split('\n', Qt::SkipEmptyParts)));
@@ -502,7 +502,7 @@ QString Store::writeSyncSnapshot(const QString &dir, const QStringList &skip, co
 
     if (wanted("themes")) {
         QJsonArray themes;
-        const QString root = m_paths.config + "/anarchy/themes";
+        const QString root = m_paths.config + "/reynard/themes";
         for (const QString &slug : QDir(root).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
             const ProcResult r = run("git", {"-C", root + "/" + slug, "remote", "get-url", "origin"});
             if (r.ok() && !r.text().trimmed().isEmpty())
@@ -510,14 +510,14 @@ QString Store::writeSyncSnapshot(const QString &dir, const QStringList &skip, co
         }
         note(saveJson(dir + "/themes.json", themes));
         QJsonArray icons;
-        const QString iconsRoot = m_paths.config + "/anarchy/icons";
+        const QString iconsRoot = m_paths.config + "/reynard/icons";
         for (const QString &slug : QDir(iconsRoot).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
             const ProcResult r = run("git", {"-C", iconsRoot + "/" + slug, "remote", "get-url", "origin"});
             if (r.ok() && !r.text().trimmed().isEmpty())
                 icons.append(QJsonObject{{"slug", slug}, {"url", r.text().trimmed()}});
         }
         note(saveJson(dir + "/icons.json", icons));
-        copyTree(m_paths.config + "/anarchy/backgrounds", dir + "/wallpapers");
+        copyTree(m_paths.config + "/reynard/backgrounds", dir + "/wallpapers");
     }
 
     if (wanted("plugins")) {
@@ -560,7 +560,7 @@ QString Store::syncConnect(const QString &rawUrl) {
     const QString url = rawUrl.trimmed();
     static const QRegularExpression gitUrl(R"(^(https://[^\s'"]+|git@[A-Za-z0-9.-]+:[^\s'"]+)$)");
     if (!gitUrl.match(url).hasMatch())
-        return tr("Enter a git URL, like https://github.com/you/anarchy-sync");
+        return tr("Enter a git URL, like https://github.com/you/reynard-sync");
 
     // Dotfiles and a git identity don't belong in a public repository.
     const QString repo = githubRepo(url);
@@ -602,13 +602,13 @@ QString Store::syncConnect(const QString &rawUrl) {
 }
 
 QString Store::syncCreate(const QString &rawName) {
-    const QString name = rawName.trimmed().isEmpty() ? QStringLiteral("anarchy-sync") : rawName.trimmed();
+    const QString name = rawName.trimmed().isEmpty() ? QStringLiteral("reynard-sync") : rawName.trimmed();
     static const QRegularExpression valid("^[A-Za-z0-9_.-]{1,100}$");
     if (!valid.match(name).hasMatch())
         return tr("A repository name has letters, numbers, dots, dashes, and underscores");
     if (QStandardPaths::findExecutable("gh").isEmpty())
         return tr("The GitHub command (gh) isn't installed");
-    const ProcResult r = run("gh", {"repo", "create", name, "--private", "--description", "Anarchy settings, kept by Settings' Sync"}, 60000);
+    const ProcResult r = run("gh", {"repo", "create", name, "--private", "--description", "Reynard settings, kept by Settings' Sync"}, 60000);
     if (!r.ok())
         return tr("Could not create the repository: %1").arg(r.failure("gh repo create"));
     static const QRegularExpression link(R"((https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+))");
@@ -716,18 +716,18 @@ QString Store::syncUpload(bool force, bool automatic) {
     }
     const QString now = QDateTime::currentDateTime().toString(Qt::ISODate);
     saveJson(syncDir() + "/sync.json", QJsonObject{{"app", "den-sync"}, {"version", 1}, {"host", hostName()},
-                                                   {"updated", now}, {"anarchy", output("anarchy-version", {})},
+                                                   {"updated", now}, {"reynard", output("reynard-version", {})},
                                                    {"settings", QCoreApplication::applicationVersion()}});
     saveBytes(syncDir() + "/README.md",
-              QStringLiteral("# Anarchy Sync\n\n"
-                             "Settings, apps, and desktop files kept by [Settings](https://github.com/ferret-linux/anarchy) "
-                             "for Anarchy. Open General › Sync on another computer and connect this repository to bring it to match.\n\n"
+              QStringLiteral("# Reynard Sync\n\n"
+                             "Settings, apps, and desktop files kept by [Settings](https://github.com/ferret-linux/reynard) "
+                             "for Reynard. Open General › Sync on another computer and connect this repository to bring it to match.\n\n"
                              "Last uploaded from **%1** on %2.\n\n"
                              "| Path | What it is |\n| --- | --- |\n"
                              "| settings.json | Settings, shortcuts, login items, window rules |\n"
-                             "| desktop/ | Anarchy menu, dock and bar, file types, branding |\n"
+                             "| desktop/ | Reynard menu, dock and bar, file types, branding |\n"
                              "| hypr/ | ~/.config/hypr: keybindings, input, look and feel, autostart (not monitors) |\n"
-                             "| apps/ | Anarchy apps, Flatpak, mise, web apps, AppImages |\n"
+                             "| apps/ | Reynard apps, Flatpak, mise, web apps, AppImages |\n"
                              "| themes.json, icons.json, wallpapers/ | Themes and icon sets added by URL, wallpapers you added |\n"
                              "| plugins.json | Shell plugins and whether they're on |\n"
                              "| git.json | Name and email on git commits |\n"
@@ -832,16 +832,16 @@ QVariantMap Store::syncPlan() {
         if (QFileInfo(dir + "/desktop/menu.jsonc").isFile() && !sameFile(dir + "/desktop/menu.jsonc", menuFile()))
             desktop << "menu";
         const QJsonObject theirs = shellSubset(loadJson(dir + "/desktop/shell.json").toObject());
-        if (!theirs.isEmpty() && theirs != shellSubset(loadJson(m_paths.config + "/anarchy/shell.json").toObject()))
+        if (!theirs.isEmpty() && theirs != shellSubset(loadJson(m_paths.config + "/reynard/shell.json").toObject()))
             desktop << "shell";
         if (QFileInfo(dir + "/desktop/mimeapps.list").isFile() && !sameFile(dir + "/desktop/mimeapps.list", m_paths.config + "/mimeapps.list"))
             desktop << "mime";
         if (QFileInfo(dir + "/desktop/icons-match.skips").isFile()
-            && !sameFile(dir + "/desktop/icons-match.skips", m_paths.config + "/anarchy/icons-match.skips"))
+            && !sameFile(dir + "/desktop/icons-match.skips", m_paths.config + "/reynard/icons-match.skips"))
             desktop << "iconSkips";
         for (const char *name : {"about.txt", "screensaver.txt"})
             if (QFileInfo(dir + "/desktop/branding/" + name).isFile()
-                && !sameFile(dir + "/desktop/branding/" + name, m_paths.config + "/anarchy/branding/" + name)) {
+                && !sameFile(dir + "/desktop/branding/" + name, m_paths.config + "/reynard/branding/" + name)) {
                 desktop << "branding";
                 break;
             }
@@ -857,18 +857,18 @@ QVariantMap Store::syncPlan() {
     }
 
     if (wanted("apps")) {
-        const QStringList theirAnarchy = loadLines(dir + "/apps/anarchy.txt");
-        QVariantList anarchy;
-        if (!theirAnarchy.isEmpty()) {
+        const QStringList theirReynard = loadLines(dir + "/apps/reynard.txt");
+        QVariantList reynard;
+        if (!theirReynard.isEmpty()) {
             for (const QVariantMap &item : softwareItems(true)) {
-                if (!theirAnarchy.contains(item.value("key").toString()) || item.value("installed").toBool()
+                if (!theirReynard.contains(item.value("key").toString()) || item.value("installed").toBool()
                     || !item.value("available").toBool())
                     continue;
-                anarchy << QVariantMap{{"key", item.value("key")}, {"label", item.value("label")},
+                reynard << QVariantMap{{"key", item.value("key")}, {"label", item.value("label")},
                                        {"installId", item.value("installId")}};
             }
         }
-        plan["anarchy"] = anarchy;
+        plan["reynard"] = reynard;
 
         const QStringList theirFlatpaks = loadLines(dir + "/apps/flatpak.txt");
         QStringList flatpaks;
@@ -915,17 +915,17 @@ QVariantMap Store::syncPlan() {
     if (wanted("themes")) {
         QVariantList themes;
         for (const QJsonValue &v : loadJson(dir + "/themes.json").toArray())
-            if (!QFileInfo(m_paths.config + "/anarchy/themes/" + v.toObject().value("slug").toString()).isDir())
+            if (!QFileInfo(m_paths.config + "/reynard/themes/" + v.toObject().value("slug").toString()).isDir())
                 themes << v.toObject().toVariantMap();
         plan["themes"] = themes;
         QVariantList icons;
         for (const QJsonValue &v : loadJson(dir + "/icons.json").toArray())
-            if (!QFileInfo(m_paths.config + "/anarchy/icons/" + v.toObject().value("slug").toString()).isDir())
+            if (!QFileInfo(m_paths.config + "/reynard/icons/" + v.toObject().value("slug").toString()).isDir())
                 icons << v.toObject().toVariantMap();
         plan["icons"] = icons;
         QStringList wallpapers;
         for (const QString &rel : filesUnder(dir + "/wallpapers"))
-            if (!QFileInfo::exists(m_paths.config + "/anarchy/backgrounds/" + rel))
+            if (!QFileInfo::exists(m_paths.config + "/reynard/backgrounds/" + rel))
                 wallpapers << rel;
         plan["wallpapers"] = wallpapers;
     }
@@ -1007,7 +1007,7 @@ static QVariantList planGroups(const QVariantMap &plan) {
     group("settings", settings);
 
     auto desktopName = [](const QString &key) {
-        return key == "menu" ? tr("Anarchy menu") : key == "shell" ? tr("Dock and bar")
+        return key == "menu" ? tr("Reynard menu") : key == "shell" ? tr("Dock and bar")
              : key == "mime" ? tr("Apps that open each file type") : key == "iconSkips" ? tr("Apps that keep their own icon")
              : key == "branding" ? tr("Branding text") : key;
     };
@@ -1018,8 +1018,8 @@ static QVariantList planGroups(const QVariantMap &plan) {
     group("hypr", rows(plan.value("hypr").toStringList(), tr("Replaced; the old one is kept beside it")));
 
     QVariantList apps;
-    for (const QVariant &v : plan.value("anarchy").toList())
-        apps << QVariantMap{{"label", v.toMap().value("label")}, {"detail", "Anarchy"}};
+    for (const QVariant &v : plan.value("reynard").toList())
+        apps << QVariantMap{{"label", v.toMap().value("label")}, {"detail", "Reynard"}};
     apps += rows(plan.value("flatpak").toStringList(), "Flatpak");
     apps += rows(plan.value("mise").toStringList(), "mise");
     for (const QVariant &v : plan.value("webapps").toList())
@@ -1164,19 +1164,19 @@ QString Store::syncInstallScript(const QVariantMap &plan) {
     QStringList labels;
     auto quoteAll = [](const QStringList &l) { return shellWords(l); };
 
-    const QVariantList anarchy = plan.value("anarchy").toList();
+    const QVariantList reynard = plan.value("reynard").toList();
     const QStringList flatpaks = plan.value("flatpak").toStringList();
     const QStringList mise = plan.value("mise").toStringList();
     const QVariantList images = plan.value("appimages").toList();
-    if (anarchy.isEmpty() && flatpaks.isEmpty() && mise.isEmpty() && images.isEmpty())
+    if (reynard.isEmpty() && flatpaks.isEmpty() && mise.isEmpty() && images.isEmpty())
         return {};
 
-    if (!anarchy.isEmpty() || !flatpaks.isEmpty())
-        body << "source anarchy-sudo-keepalive";
-    if (!anarchy.isEmpty()) {
-        body << "step " + shellQuote(tr("Anarchy apps"));
+    if (!reynard.isEmpty() || !flatpaks.isEmpty())
+        body << "source reynard-sudo-keepalive";
+    if (!reynard.isEmpty()) {
+        body << "step " + shellQuote(tr("Reynard apps"));
         const QJsonObject menu = defaultMenuItems();
-        for (const QVariant &v : anarchy) {
+        for (const QVariant &v : reynard) {
             const QVariantMap item = v.toMap();
             const QString action = menu.value(item.value("installId").toString()).toObject().value("action").toString();
             if (action.isEmpty())
@@ -1225,14 +1225,14 @@ QString Store::syncInstallScript(const QVariantMap &plan) {
         }
     }
 
-    // Anarchy's installers open their own terminal; here they run in this
+    // Reynard's installers open their own terminal; here they run in this
     // one, and the menu's install-and-open helpers only install.
     const QString script = QStringLiteral(
         "#!/bin/bash\n"
         "# Written by Settings' Sync: installs what the synced repository lists and this computer lacks.\n"
         "shim=$(mktemp -d)\n"
-        "printf '#!/bin/bash\\nbash -c \"$*\"\\n' > \"$shim/anarchy-launch-floating-terminal-with-presentation\"\n"
-        "chmod +x \"$shim/anarchy-launch-floating-terminal-with-presentation\"\n"
+        "printf '#!/bin/bash\\nbash -c \"$*\"\\n' > \"$shim/reynard-launch-floating-terminal-with-presentation\"\n"
+        "chmod +x \"$shim/reynard-launch-floating-terminal-with-presentation\"\n"
         "export PATH=\"$shim:$PATH\"\n"
         "failed=()\n"
         "step() { echo; echo \"== $1\"; }\n"
@@ -1247,7 +1247,7 @@ QString Store::syncInstallScript(const QVariantMap &plan) {
     if (const QString error = saveBytes(path, script.toUtf8()); !error.isEmpty())
         return error;
     QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
-    if (const QString error = launch("anarchy-launch-floating-terminal-with-presentation", {"bash " + shellQuote(path)}); !error.isEmpty())
+    if (const QString error = launch("reynard-launch-floating-terminal-with-presentation", {"bash " + shellQuote(path)}); !error.isEmpty())
         return error;
     updateSyncState([](QJsonObject &s) {
         s.insert("installing", QDateTime::currentDateTime().toString(Qt::ISODate));
@@ -1291,12 +1291,12 @@ QString Store::syncApply(const QString &reviewed) {
         note(id, actPlugin(p.value("enabled").toBool() ? "plugin.enable" : "plugin.disable", {id}));
     }
     for (const QVariant &v : plan.value("themes").toList())
-        note(v.toMap().value("slug").toString(), runOk("anarchy-theme-install", {v.toMap().value("url").toString()}, 300000));
+        note(v.toMap().value("slug").toString(), runOk("reynard-theme-install", {v.toMap().value("url").toString()}, 300000));
     for (const QVariant &v : plan.value("icons").toList())
-        note(v.toMap().value("slug").toString(), runOk("anarchy-icons-install", {v.toMap().value("url").toString()}, 300000));
+        note(v.toMap().value("slug").toString(), runOk("reynard-icons-install", {v.toMap().value("url").toString()}, 300000));
     for (const QString &rel : plan.value("wallpapers").toStringList())
         if (insideSnapshot(dir, dir + "/wallpapers/" + rel))
-            copyTree(dir + "/wallpapers/" + rel, m_paths.config + "/anarchy/backgrounds/" + rel);
+            copyTree(dir + "/wallpapers/" + rel, m_paths.config + "/reynard/backgrounds/" + rel);
     for (const QVariant &v : plan.value("webapps").toList()) {
         const QVariantMap w = v.toMap();
         // The icon is one Sync kept in apps/webapp-icons, and nothing else.
@@ -1304,13 +1304,13 @@ QString Store::syncApply(const QString &reviewed) {
         const QString kept = w.value("icon").toString();
         const QString icon = keptIcon.match(kept).hasMatch() && insideSnapshot(dir, dir + "/apps/" + kept)
             ? dir + "/apps/" + kept : QStringLiteral("applications-internet");
-        note(w.value("name").toString(), runOk("anarchy-webapp-install", {w.value("name").toString(), w.value("url").toString(), icon}, 60000));
+        note(w.value("name").toString(), runOk("reynard-webapp-install", {w.value("name").toString(), w.value("url").toString(), icon}, 60000));
     }
 
     const QStringList desktop = plan.value("desktop").toStringList();
     if (desktop.contains("menu") && insideSnapshot(dir, dir + "/desktop/menu.jsonc")) {
         backUp(menuFile());
-        note(tr("Anarchy menu"), saveBytes(menuFile(), readBytes(dir + "/desktop/menu.jsonc")));
+        note(tr("Reynard menu"), saveBytes(menuFile(), readBytes(dir + "/desktop/menu.jsonc")));
     }
     if (desktop.contains("shell")) {
         const QJsonObject theirs = shellSubset(loadJson(dir + "/desktop/shell.json").toObject());
@@ -1325,15 +1325,15 @@ QString Store::syncApply(const QString &reviewed) {
         note(tr("Apps that open each file type"), restoreFile(m_paths.config + "/mimeapps.list", dir + "/desktop/mimeapps.list", dir));
     }
     if (desktop.contains("iconSkips")) {
-        const QString path = m_paths.config + "/anarchy/icons-match.skips";
+        const QString path = m_paths.config + "/reynard/icons-match.skips";
         backUp(path);
         const QString error = restoreFile(path, dir + "/desktop/icons-match.skips", dir);
-        note(tr("Apps that keep their own icon"), error.isEmpty() ? runOk("anarchy-icons-match", {"refresh"}) : error);
+        note(tr("Apps that keep their own icon"), error.isEmpty() ? runOk("reynard-icons-match", {"refresh"}) : error);
     }
     if (desktop.contains("branding"))
         for (const char *name : {"about.txt", "screensaver.txt"})
             if (insideSnapshot(dir, dir + "/desktop/branding/" + name))
-                copyTree(dir + "/desktop/branding/" + name, m_paths.config + "/anarchy/branding/" + name);
+                copyTree(dir + "/desktop/branding/" + name, m_paths.config + "/reynard/branding/" + name);
 
     const QVariantMap g = plan.value("git").toMap();
     if (g.contains("name"))
@@ -1402,7 +1402,7 @@ QVariant Store::listSync() {
     // What the repository holds, part by part, as the page counts it.
     const QString dir = syncDir();
     int apps = 0;
-    for (const char *f : {"anarchy.txt", "flatpak.txt", "mise.txt"})
+    for (const char *f : {"reynard.txt", "flatpak.txt", "mise.txt"})
         apps += loadLines(dir + "/apps/" + f).size();
     apps += loadJson(dir + "/apps/webapps.json").toArray().size() + loadJson(dir + "/apps/appimages.json").toArray().size();
     out["counts"] = QVariantMap{
@@ -1465,7 +1465,7 @@ QString Store::actSync(const QString &action, const QVariantList &args) {
     if (action == "sync.dotfile.add") {
         QStringList paths{a0};
         if (a0.isEmpty()) {
-            const ProcResult picked = run("anarchy-file-select", {"--title", tr("Choose a file or folder to sync"), "--multiple"}, 600000);
+            const ProcResult picked = run("reynard-file-select", {"--title", tr("Choose a file or folder to sync"), "--multiple"}, 600000);
             if (!picked.ok())
                 return {};
             paths = picked.text().split('\n', Qt::SkipEmptyParts);

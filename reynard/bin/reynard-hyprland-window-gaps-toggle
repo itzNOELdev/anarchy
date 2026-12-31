@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# reynard:summary=Toggles the window gaps globally between no gaps and the default.
+
+state=$(reynard-hyprland-toggle window-no-gaps) || exit $?
+
+case $state in
+  on) echo "off" ;;
+  off) echo "on" ;;
+esac

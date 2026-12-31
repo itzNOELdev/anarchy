@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "reynard.jill",
+  "name": "Jill",
+  "version": "1.0.0",
+  "author": "Reynard",
+  "description": "Reynard's assistant: ask her, and allow or refuse what she wants to do",
+  "kinds": [
+    "overlay"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "Jill.qml"
+  }
+}

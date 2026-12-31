@@ -1,0 +1,29 @@
+#!/bin/bash
+
+# reynard:summary=Have an agent make a new theme, plugin, or app
+# reynard:args=[--agent <id> | --provider <id>] <theme|plugin|app>
+# reynard:examples=reynard agent make theme | reynard agent make --agent claude app
+
+# A few ways into making Reynard your own, shared by the agents panel's starter
+# tiles and the make icons on each of its lines. The task goes to the default agent, or to the agent or
+# provider named first.
+
+target=()
+case "${1:-}" in
+--agent | --provider)
+  target=("$1" "${2:?$1 needs a value}")
+  shift 2
+  ;;
+esac
+
+case "${1:-}" in
+theme) prompt="Make me a new Reynard theme. Ask me what look or inspiration I have in mind, then build it following the reynard-make-theme skill and switch to it." ;;
+plugin) prompt="Make me a new Reynard shell plugin. Ask me what I'd like it to do, then build it following the reynard-make-plugin skill and enable it." ;;
+app) prompt="Make me a new app for my Reynard desktop. Ask me what it should do, then build it following the reynard-make-app skill and install it so it shows up in the app launcher." ;;
+*)
+  echo "Usage: reynard-agent-make [--agent <id> | --provider <id>] <theme|plugin|app>" >&2
+  exit 1
+  ;;
+esac
+
+exec reynard-agent "${target[@]}" --pick --prompt "$prompt"

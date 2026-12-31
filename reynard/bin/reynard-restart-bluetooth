@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# reynard:summary=Unblock and restart the bluetooth service.
+
+echo -e "Unblocking bluetooth...\n"
+rfkill unblock bluetooth
+
+status=$(rfkill list bluetooth)
+if [[ -z $status ]]; then
+  echo "No Bluetooth adapter found" >&2
+  exit 1
+fi
+echo "$status"

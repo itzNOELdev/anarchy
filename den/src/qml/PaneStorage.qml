@@ -69,7 +69,7 @@ SettingsPage {
             sublabel: qsTr("How fast your disk reads and writes")
             glyph: "\u{F04C5}"
             text: qsTr("Test")
-            onClicked: backend.act("summon", ["anarchy.disk-speedtest"])
+            onClicked: backend.act("summon", ["reynard.disk-speedtest"])
         }
     }
 

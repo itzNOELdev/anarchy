@@ -1,0 +1,109 @@
+#!/bin/bash
+
+# reynard:summary=Write the boot splash, login screen, and shutdown colors
+# reynard:args=<background> <foreground> <accent> <error>
+# reynard:hidden=true
+
+set -euo pipefail
+
+# Root must not take a tool from a caller's PATH, which a dev link puts a
+# user-writable checkout in.
+if (( EUID == 0 )); then
+  export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
+fi
+
+# The path default/polkit/49-reynard.rules names. The privileged half always
+# runs from there, so the rule matches even where $REYNARD_PATH is a checkout.
+PACKAGED_PATH=/usr/share/reynard/bin/reynard-theme-set-splash-colors
+
+# The login screen's copy, which the greeter user reads. The path is fixed
+# here: the caller chooses colors, never a path.
+SYSTEM_DIR=/var/lib/reynard/login
+
+usage() {
+  echo "Usage: reynard-theme-set-splash-colors <background> <foreground> <accent> <error>" >&2
+}
+
+if (( $# != 4 )); then
+  usage
+  exit 1
+fi
+
+# Six lowercase hex digits each is the whole of what this accepts, the
+# form the polkit rule takes.
+for color in "$@"; do
+  if [[ ! $color =~ ^[0-9a-f]{6}$ ]]; then
+    echo "reynard-theme-set-splash-colors: expected six lowercase hex digits, got '$color'" >&2
+    exit 1
+  fi
+done
+
+if (( EUID != 0 )); then
+  exec pkexec "$PACKAGED_PATH" "$@"
+fi
+
+colors=$(printf 'background=#%s\nforeground=#%s\naccent=#%s\nerror=#%s\n' "$@")
+
+staged=""
+discard_staged() {
+  if [[ -n $staged ]]; then
+    rm -f "$staged"
+    staged=""
+  fi
+}
+trap discard_staged EXIT
+
+# Writes $colors to $1 through a file beside it, so a reader never sees half of
+# it, replacing whatever was there (a symlink included) rather than writing
+# through it.
+publish() {
+  local dest=$1
+  staged=$(mktemp "${dest%/*}/.${dest##*/}.XXXXXXXX") || return 1
+  printf '%s\n' "$colors" >"$staged" || { discard_staged; return 1; }
+  # The ESP's FAT has no modes to set; the login screen's copy needs this one.
+  chmod 0644 "$staged" 2>/dev/null || [[ $dest != "$SYSTEM_DIR"/* ]] || { discard_staged; return 1; }
+  mv -fT -- "$staged" "$dest" || { discard_staged; return 1; }
+  staged=""
+}
+
+# Renders the 1080x1080 Reynard shutdown icon via reynard-theme-set-splash-icon
+# and publishes it atomically beside the login colors so both Plymouth and
+# ShutdownCover.qml display the exact same file.
+publish_shutdown_icon() {
+  local accent=$1 dest=$2
+  staged=$(mktemp "${dest%/*}/.${dest##*/}.XXXXXXXX") || return 1
+  # Root's PATH is intentionally pinned away from Reynard's bin directory, so
+  # call the renderer beside this trusted packaged entry point explicitly.
+  "${PACKAGED_PATH%/*}/reynard-theme-set-splash-icon" "$accent" "$staged" || { discard_staged; return 1; }
+  chmod 0644 "$staged" || { discard_staged; return 1; }
+  mv -fT -- "$staged" "$dest" || { discard_staged; return 1; }
+  staged=""
+}
+
+failed=0
+
+install -d -m 0755 -o root -g root "$SYSTEM_DIR"
+if ! publish_shutdown_icon "$3" "$SYSTEM_DIR/shutdown.png"; then
+  echo "reynard-theme-set-splash-colors: cannot write $SYSTEM_DIR/shutdown.png" >&2
+  failed=1
+fi
+
+# The login screen's copy goes last. reynard-theme-set-splash skips this command
+# while that copy holds the theme's colors and the shutdown icon exists, so it
+# says when the shutdown icon did not take them, and the next theme change
+# writes everything again.
+if (( failed )); then
+  colors+=$'\n'"# The shutdown copy did not take these colors."
+fi
+
+publish "$SYSTEM_DIR/colors" || failed=1
+
+# The boot splash's copy, on the unencrypted ESP it can read before the
+# disk is unlocked. Best effort only: no ESP mounted, or a read-only one,
+# just leaves the splash on its built-in colors.
+if [[ -d /boot/efi ]]; then
+  install -d /boot/efi/reynard 2>/dev/null &&
+    publish /boot/efi/reynard/splash-colors || true
+fi
+
+exit "$failed"

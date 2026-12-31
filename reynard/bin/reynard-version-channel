@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# reynard:summary=Print the active Reynard channel
+
+exec "${REYNARD_PATH:-/usr/share/reynard}/bin/reynard-channel-current"

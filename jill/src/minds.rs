@@ -133,7 +133,7 @@ pub fn start_with(
 // The user's choice
 
 fn choice_file(home: &Path) -> PathBuf {
-    home.join(".config/anarchy/jill.json")
+    home.join(".config/reynard/jill.json")
 }
 
 fn read_json(path: &Path) -> Value {
@@ -197,7 +197,7 @@ pub fn list_agents(home: &Path) -> (Option<&'static str>, Vec<Value>) {
 /// these.
 pub fn chosen(home: &Path) -> Option<&'static Agent> {
     let picked = read_json(&choice_file(home));
-    let default = std::fs::read_to_string(home.join(".config/anarchy/defaults/agent")).unwrap_or_default();
+    let default = std::fs::read_to_string(home.join(".config/reynard/defaults/agent")).unwrap_or_default();
     [picked["agent"].as_str().unwrap_or_default(), default.trim()]
         .into_iter()
         .find_map(|id| agent(id).filter(|a| a.installed()))
@@ -331,7 +331,7 @@ mod tests {
     #[test]
     fn a_choice_keeps_each_agents_model_and_what_else_is_there() {
         let home = std::env::temp_dir().join(format!("jill-minds-{}", std::process::id()));
-        std::fs::create_dir_all(home.join(".config/anarchy")).unwrap();
+        std::fs::create_dir_all(home.join(".config/reynard")).unwrap();
         std::fs::write(choice_file(&home), r#"{"voice": true}"#).unwrap();
         choose(&home, agent("codex").unwrap(), Some("small"), Some("high")).unwrap();
         choose(&home, agent("claude").unwrap(), None, Some("max")).unwrap();
@@ -355,7 +355,7 @@ mod tests {
         assert!(memory_ask(home));
         assert_eq!(history_days(home), 90);
 
-        std::fs::create_dir_all(home.join(".config/anarchy")).unwrap();
+        std::fs::create_dir_all(home.join(".config/reynard")).unwrap();
         std::fs::write(
             choice_file(home),
             r#"{"keep_listening": false, "approve_aloud": false, "ask": "strict", "memory": false, "memory_ask": false, "history_days": 0}"#,

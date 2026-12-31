@@ -1,8 +1,0 @@
-#!/bin/bash
-
-# anarchy:summary=Returns true if Dropbox is running.
-# anarchy:hidden=true
-
-set -euo pipefail
-
-pgrep -x dropbox >/dev/null 2>&1

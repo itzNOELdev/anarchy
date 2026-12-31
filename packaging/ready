@@ -2,7 +2,7 @@
 #
 # packaging/ready [--wait]
 #
-# Checks that everything an image is built from is published: Anarchy's apps as
+# Checks that everything an image is built from is published: Reynard's apps as
 # packaging/pins pins them, whatever else ferret-linux/packages builds for it,
 # and the modules for the kernel in Fedora's current bootc image. Lists what is
 # missing and exits 1, or exits 2 when it cannot tell.

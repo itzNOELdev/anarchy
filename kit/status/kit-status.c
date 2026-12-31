@@ -1,6 +1,6 @@
-// A tiny status bar for Anarchy's Tiny: the logo and the workspaces on the
+// A tiny status bar for Reynard's Tiny: the logo and the workspaces on the
 // left, the time in the middle, and the battery on the right, drawn like the
-// Anarchy bar in the current theme's colors.
+// Reynard bar in the current theme's colors.
 //
 // Usage: kit-status
 //
@@ -41,7 +41,7 @@
 #include "viewporter-client-protocol.h"
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 
-// The Anarchy bar's measures, in logical pixels (shell/Commons/Style.qml).
+// The Reynard bar's measures, in logical pixels (shell/Commons/Style.qml).
 #define BAR_HEIGHT 26
 #define TEXT_SIZE 12      // Style.font.body
 #define MARK_SIZE 14.4    // the shown workspace's layout, as the bar sets it
@@ -53,7 +53,7 @@
 #define LABEL_MARGIN 8.5  // either side of a text label
 #define SLOTS 10          // workspaces per monitor, numbered in blocks of ten
 
-#define LOGO 0xf2000  // the Anarchy font's logo
+#define LOGO 0xf2000  // the Reynard font's logo
 #define GLYPH_DWINDLE 0xf2048
 #define GLYPH_SCROLLING 0xf204c
 #define GLYPH_FLOATING 0xf204a
@@ -75,7 +75,7 @@ static struct wl_seat *seat;
 static struct wl_pointer *pointer;
 
 // state_dir follows XDG_STATE_HOME, like Hyprland's workspace state;
-// anarchy-theme-set writes the current theme under ~/.local/state whatever
+// reynard-theme-set writes the current theme under ~/.local/state whatever
 // XDG_STATE_HOME says.
 static char state_dir[PATH_MAX], theme_dir[PATH_MAX], hypr_dir[PATH_MAX], battery[PATH_MAX];
 static uint32_t background = 0xff000000, foreground = 0xffffffff;
@@ -347,9 +347,9 @@ static struct workspace *workspace_by_id(int id) {
   return NULL;
 }
 
-// A workspace's mode: the file anarchy-hyprland-workspace-layout-toggle
+// A workspace's mode: the file reynard-hyprland-workspace-layout-toggle
 // keeps, else the default, else the layout Hyprland tiles it with, which has
-// lua: before the name of one of Anarchy's own. Floating is only ever in the
+// lua: before the name of one of Reynard's own. Floating is only ever in the
 // files, since it isn't one of Hyprland's layouts.
 static uint32_t mode_glyph(int id) {
   char path[PATH_MAX], mode[16] = "";
@@ -452,10 +452,10 @@ static int workspace_ids(const char *connector, int block, int *ids, int *count)
 
 // --- Drawing -----------------------------------------------------------------
 
-// One font for the text, and the Anarchy font for the logo and the layout
+// One font for the text, and the Reynard font for the logo and the layout
 // marks, opened by path: no fontconfig, and so no font list in memory.
 #define TEXT_FONT "/usr/share/fonts/nerd-fonts/JetBrainsMono/JetBrainsMonoNerdFont-Regular.ttf"
-#define LOGO_FONT "/usr/share/fonts/anarchy/anarchy.ttf"
+#define LOGO_FONT "/usr/share/fonts/reynard/reynard.ttf"
 
 static FT_Library freetype;
 static FT_Face text_face, logo_face;
@@ -729,7 +729,7 @@ static const struct wl_output_listener output_listener = {output_geometry, outpu
 
 // Clicks: the logo opens the default terminal, or the default browser on a
 // right click (Tiny has no menu); a workspace is focused, and the shown one
-// cycles its layout, as on the Anarchy bar.
+// cycles its layout, as on the Reynard bar.
 static void pointer_enter(void *data, struct wl_pointer *p, uint32_t serial, struct wl_surface *surface, wl_fixed_t x, wl_fixed_t y) {
   pointer_output = NULL;
   for (struct output *o = outputs; o; o = o->next)
@@ -755,10 +755,10 @@ static void pointer_button(void *data, struct wl_pointer *p, uint32_t serial, ui
     char command[512];
     struct monitor *m = monitor_named(o->connector);
     if (h->id == 0) {
-      run(button == BTN_RIGHT ? "anarchy-launch-browser" : "anarchy-launch-terminal");
+      run(button == BTN_RIGHT ? "reynard-launch-browser" : "reynard-launch-terminal");
     } else if (h->shown) {
       // The layout commands act on the focused monitor's workspace.
-      snprintf(command, sizeof command, "hyprctl dispatch 'hl.dsp.focus({ monitor = \"%s\" })' >/dev/null && anarchy-hyprland-workspace-layout-toggle", o->connector);
+      snprintf(command, sizeof command, "hyprctl dispatch 'hl.dsp.focus({ monitor = \"%s\" })' >/dev/null && reynard-hyprland-workspace-layout-toggle", o->connector);
       run(command);
     } else {
       if (block_of(h->id) == monitor_block(o->connector, m))
@@ -874,10 +874,10 @@ int main(void) {
 
   const char *state = getenv("XDG_STATE_HOME"), *home = getenv("HOME");
   if (state && state[0])
-    snprintf(state_dir, sizeof state_dir, "%s/anarchy", state);
+    snprintf(state_dir, sizeof state_dir, "%s/reynard", state);
   else
-    snprintf(state_dir, sizeof state_dir, "%s/.local/state/anarchy", home ? home : "");
-  snprintf(theme_dir, sizeof theme_dir, "%s/.local/state/anarchy/current", home ? home : "");
+    snprintf(state_dir, sizeof state_dir, "%s/.local/state/reynard", home ? home : "");
+  snprintf(theme_dir, sizeof theme_dir, "%s/.local/state/reynard/current", home ? home : "");
   const char *runtime = getenv("XDG_RUNTIME_DIR"), *signature = getenv("HYPRLAND_INSTANCE_SIGNATURE");
   if (runtime && signature)
     snprintf(hypr_dir, sizeof hypr_dir, "%s/hypr/%s", runtime, signature);

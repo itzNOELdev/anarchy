@@ -70,7 +70,7 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("More Fonts")
-        footer: qsTr("Coding fonts Anarchy offers. A notification says when one is installed, and the desktop switches to it.")
+        footer: qsTr("Coding fonts Reynard offers. A notification says when one is installed, and the desktop switches to it.")
         Repeater {
             model: backend.lists.fontCatalog || []
             delegate: SettingRow {

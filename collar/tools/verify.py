@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory(prefix='oht-') as scratch:
   unconfigured = scratch / 'unconfigured'
   follows = scratch / 'follows'
   # A desktop entry of the test window's own, with an icon in one flat color
-  # that a capture can be probed for, plus an Anarchy icon for org.anarchy.*
+  # that a capture can be probed for, plus a Reynard icon for org.reynard.*
   # windows that have no entry of their own.
   icons = scratch / 'icons'
   no_title = scratch / 'no_title'
@@ -54,9 +54,9 @@ with tempfile.TemporaryDirectory(prefix='oht-') as scratch:
   (data / 'applications').mkdir(parents=True)
   (data / 'icons' / 'hicolor' / 'scalable' / 'apps').mkdir(parents=True)
   (scratch / 'icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#ff00ff"/></svg>')
-  (data / 'icons' / 'hicolor' / 'scalable' / 'apps' / 'anarchy.svg').write_text(
+  (data / 'icons' / 'hicolor' / 'scalable' / 'apps' / 'reynard.svg').write_text(
     '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#00ffff"/></svg>')
-  (data / 'applications' / 'anarchy-titlebars-isolated-test.desktop').write_text(
+  (data / 'applications' / 'reynard-titlebars-isolated-test.desktop').write_text(
     f'[Desktop Entry]\nType=Application\nName=Titlebars — isolated verification\nExec=true\nIcon={scratch / "icon.svg"}\n')
   config = scratch / 'hyprland.lua'
   config.write_text('''
@@ -230,10 +230,10 @@ end
     else:
       raise RuntimeError('Isolated compositor did not start')
     time.sleep(.2)
-    spawn_client(['foot', '--app-id=anarchy-titlebars-isolated-test', '--title=Titlebars — isolated verification', 'sleep', '90'])
+    spawn_client(['foot', '--app-id=reynard-titlebars-isolated-test', '--title=Titlebars — isolated verification', 'sleep', '90'])
     wait_for(clients, 'Test client did not map')
 
-    xp = Path('/usr/lib/anarchy-windows-xp/hyprbars.so')
+    xp = Path('/usr/lib/reynard-windows-xp/hyprbars.so')
     sequence = [args.library, args.library]
     if xp.exists():
       sequence = [xp, args.library, xp, args.library]
@@ -323,8 +323,8 @@ end
     time.sleep(.25)
     asking = client()['address']
     assert top_when_maximized(asking) > 12, 'a window asking for server-side decorations lost its bar'
-    own = spawn_client(['foot', '--app-id=anarchy-titlebars-own-frame', '-o', 'csd.preferred=client', 'sleep', '30'])
-    framed = wait_for(lambda: [w for w in clients() if w['class'] == 'anarchy-titlebars-own-frame'], 'Self-decorated client did not map')
+    own = spawn_client(['foot', '--app-id=reynard-titlebars-own-frame', '-o', 'csd.preferred=client', 'sleep', '30'])
+    framed = wait_for(lambda: [w for w in clients() if w['class'] == 'reynard-titlebars-own-frame'], 'Self-decorated client did not map')
     time.sleep(.25)
     assert top_when_maximized(framed[0]['address']) <= 12, 'a window drawing its own decorations got a bar'
     stop_client(own)
@@ -361,25 +361,25 @@ end
     assert all(pixel(window['at'][0] + x, window['at'][1] - 15) == bar_bg for x in range(36, 160, 4))
     capture('app-icon-only')
 
-    # An unclaimed org.anarchy.* window falls back to the anarchy icon, and a
+    # An unclaimed org.reynard.* window falls back to the reynard icon, and a
     # window without an icon leaves the titlebar blank.
-    anarchy_win = spawn_client(['foot', '--app-id=org.anarchy.terminal', '--title=Anarchy', 'sleep', '30'])
-    ow = wait_for(lambda: [w for w in clients() if w['class'] == 'org.anarchy.terminal'], 'Anarchy test client did not map')[0]
+    reynard_win = spawn_client(['foot', '--app-id=org.reynard.terminal', '--title=Reynard', 'sleep', '30'])
+    ow = wait_for(lambda: [w for w in clients() if w['class'] == 'org.reynard.terminal'], 'Reynard test client did not map')[0]
     time.sleep(.25)
     assert pixel(ow['at'][0] + 7 + 9, ow['at'][1] - 15) == (0, 255, 255), pixel(ow['at'][0] + 7 + 9, ow['at'][1] - 15)
-    capture('anarchy-icon-only')
-    stop_client(anarchy_win)
+    capture('reynard-icon-only')
+    stop_client(reynard_win)
 
-    blank_win = spawn_client(['foot', '--app-id=anarchy-titlebars-no-icon', '--title=Unnamed', 'sleep', '30'])
-    bw = wait_for(lambda: [w for w in clients() if w['class'] == 'anarchy-titlebars-no-icon'], 'Blank test client did not map')[0]
+    blank_win = spawn_client(['foot', '--app-id=reynard-titlebars-no-icon', '--title=Unnamed', 'sleep', '30'])
+    bw = wait_for(lambda: [w for w in clients() if w['class'] == 'reynard-titlebars-no-icon'], 'Blank test client did not map')[0]
     time.sleep(.25)
     assert all(pixel(bw['at'][0] + x, bw['at'][1] - 15) == bar_bg for x in range(7, 160, 4))
     capture('blank-no-icon')
     stop_client(blank_win)
 
     # A FIFO in applications/ must not hang the compositor, client app_id must
-    # resolve strictly inside icon directories, and "org.anarchy." must fall back
-    # to the anarchy icon rather than matching an unrelated desktop entry.
+    # resolve strictly inside icon directories, and "org.reynard." must fall back
+    # to the reynard icon rather than matching an unrelated desktop entry.
     fifo = data / 'applications' / 'oht-fifo.desktop'
     os.mkfifo(fifo)
     try:
@@ -390,7 +390,7 @@ end
       fifo.unlink(missing_ok=True)
     outside = scratch / 'outside-icon.svg'
     outside.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#00ff00"/></svg>')
-    for bad_id in [str(outside), f'../../../../../../..{str(outside).removesuffix(".svg")}', f'org.anarchy.{outside}']:
+    for bad_id in [str(outside), f'../../../../../../..{str(outside).removesuffix(".svg")}', f'org.reynard.{outside}']:
       p = spawn_client(['foot', f'--app-id={bad_id}', '--title=IconPath', 'sleep', '30'])
       w = wait_for(lambda bid=bad_id: [c for c in clients() if c['class'] == bid], f'{bad_id} did not map')[0]
       time.sleep(.25)
@@ -398,21 +398,21 @@ end
       assert got != (0, 255, 0), f'app_id {bad_id!r} resolved icon outside icon dirs: {got}'
       stop_client(p)
       wait_for(lambda bid=bad_id: all(c['class'] != bid for c in clients()), f'{bad_id} did not unmap')
-    dot_win = spawn_client(['foot', '--app-id=org.anarchy.', '--title=EmptySuffix', 'sleep', '30'])
-    dw = wait_for(lambda: [c for c in clients() if c['class'] == 'org.anarchy.'], 'org.anarchy. did not map')[0]
+    dot_win = spawn_client(['foot', '--app-id=org.reynard.', '--title=EmptySuffix', 'sleep', '30'])
+    dw = wait_for(lambda: [c for c in clients() if c['class'] == 'org.reynard.'], 'org.reynard. did not map')[0]
     time.sleep(.25)
     assert pixel(dw['at'][0] + 7 + 9, dw['at'][1] - 15) == (0, 255, 255), pixel(dw['at'][0] + 7 + 9, dw['at'][1] - 15)
     stop_client(dot_win)
-    wait_for(lambda: len(clients()) == 1, 'org.anarchy. did not unmap')
+    wait_for(lambda: len(clients()) == 1, 'org.reynard. did not unmap')
 
     no_title.unlink()
     icons.unlink()
     ctl('reload')
     time.sleep(.25)
     assert pixel(*spot) != (255, 0, 255), pixel(*spot)
-    print("PASS: app icons resolve within icon dirs, skip non-regular desktop files, and fall back on empty org.anarchy suffix", flush=True)
+    print("PASS: app icons resolve within icon dirs, skip non-regular desktop files, and fall back on empty org.reynard suffix", flush=True)
 
-    # Anarchy draws the border around the titlebar too. Hyprland measures its
+    # Reynard draws the border around the titlebar too. Hyprland measures its
     # resize band from the window's content, which puts the top of that band
     # under the titlebar, so the titlebar has to start a resize from the band
     # above it itself. Dragging top_side diagonally must only change height.
@@ -546,7 +546,7 @@ end
     ctl('dispatch', f'hl.dsp.window.fullscreen({{ mode = "maximized", action = "unset", window = "address:{first_address}" }})')
     ctl('dispatch', f'hl.dsp.window.resize({{ x = 500, y = 350, window = "address:{first_address}" }})')
     ctl('dispatch', f'hl.dsp.window.move({{ x = 60, y = 320, window = "address:{first_address}" }})')
-    spawn_client(['foot', '--app-id=anarchy-titlebars-focus-race', '--title=Second window must stay unchanged', 'sleep', '90'])
+    spawn_client(['foot', '--app-id=reynard-titlebars-focus-race', '--title=Second window must stay unchanged', 'sleep', '90'])
     windows = wait_for(lambda: clients() if len(clients()) == 2 else None, 'Secondary window did not map')
     second_address = next(window['address'] for window in windows if window['address'] != first_address)
     ctl('dispatch', f'hl.dsp.window.move({{ x = 690, y = 320, window = "address:{second_address}" }})')
@@ -572,7 +572,7 @@ end
     # The client logs its pointer events, so the release it gets is visible.
     pressed = args.artifacts / 'release-client.log'
     with pressed.open('w') as pressed_log:
-      released = spawn_client(['foot', '--app-id=anarchy-titlebars-release', '--title=Release must arrive', 'sleep', '90'], env=dict(env, WAYLAND_DEBUG='client'), stderr=pressed_log)
+      released = spawn_client(['foot', '--app-id=reynard-titlebars-release', '--title=Release must arrive', 'sleep', '90'], env=dict(env, WAYLAND_DEBUG='client'), stderr=pressed_log)
       windows = wait_for(lambda: clients() if len(clients()) == 2 else None, 'Release test window did not map')
       third_address = next(window['address'] for window in windows if window['address'] != second_address)
       ctl('dispatch', f'hl.dsp.window.resize({{ x = 500, y = 350, window = "address:{third_address}" }})')

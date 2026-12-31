@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# reynard:summary=Returns true if hyprsunset is running.
+# reynard:hidden=true
+
+pgrep -u "$USER" -x hyprsunset >/dev/null

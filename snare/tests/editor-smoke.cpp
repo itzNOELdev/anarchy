@@ -2788,7 +2788,7 @@ bool runPostCaptureChecks(QString &error, bool autosave) {
     qputenv("SNARE_NOTIFY", "1");
     const auto restoreNotify = qScopeGuard([] { qunsetenv("SNARE_NOTIFY"); });
     // Keep the wording English whatever this desktop's language is.
-    if (!executable(QStringLiteral("anarchy-i18n"),
+    if (!executable(QStringLiteral("reynard-i18n"),
                     QByteArrayLiteral("#!/bin/sh\nprintf '%s' \"$1\"\n")))
       return false;
     for (const bool fresh : {true, false}) {
@@ -2799,7 +2799,7 @@ bool runPostCaptureChecks(QString &error, bool autosave) {
       QStringList toast;
       editor.setProcessLauncherForTest([&](const QString &program,
                                            const QStringList &args) {
-        if (program == QStringLiteral("anarchy-notification-send"))
+        if (program == QStringLiteral("reynard-notification-send"))
           toast = args;
         else
           pin = args.last();
@@ -6536,7 +6536,7 @@ bool runRecentsShelfSmoke(QApplication &application, QString &error) {
 }
 
 /**
- * anarchy-notification-send treats everything after --exec as the click
+ * reynard-notification-send treats everything after --exec as the click
  * command's argv and runs it without shell parsing. The saved-capture
  * notification must therefore put --exec last and pass the program and the
  * file URL as separate words; a quoted single string or a trailing -t would
@@ -6623,9 +6623,9 @@ bool runNotificationArgvCheck(QString &error) {
                 .arg(toast.join(QStringLiteral(" | ")));
     return false;
   }
-  // Under --notify the wording comes from Anarchy's catalog, and an entry
-  // Anarchy lacks (anarchy-i18n echoes its key) stays English.
-  QFile i18n(directory.filePath(QStringLiteral("anarchy-i18n")));
+  // Under --notify the wording comes from Reynard's catalog, and an entry
+  // Reynard lacks (reynard-i18n echoes its key) stays English.
+  QFile i18n(directory.filePath(QStringLiteral("reynard-i18n")));
   if (!i18n.open(QIODevice::WriteOnly) ||
       i18n.write("#!/bin/sh\ncase \"$1\" in\n"
                  "  capture.screenshotSaved) printf 'Sk\303\246rmbillede gemt' ;;\n"
@@ -6650,7 +6650,7 @@ bool runNotificationArgvCheck(QString &error) {
   if (!worded.contains(QStringLiteral("Skærmbillede gemt")) ||
       !worded.contains(QStringLiteral("Åbn")) ||
       !worded.contains(QStringLiteral("Edit"))) {
-    error = QStringLiteral("--notify toast did not use Anarchy's wording: %1")
+    error = QStringLiteral("--notify toast did not use Reynard's wording: %1")
                 .arg(worded.join(QStringLiteral(" | ")));
     return false;
   }
@@ -12673,12 +12673,12 @@ int main(int argc, char **argv) {
   // The recents shelf is opt-in; the shelf tests run with it opted into.
   setStateMarker(QStringLiteral("recents-shown"), true);
   finishSavingStateMarkers();
-  // Outputs notify through anarchy-notification-send. Answer those with a
+  // Outputs notify through reynard-notification-send. Answer those with a
   // no-op so a run on a desktop does not post notifications for temporary
   // PNGs that are gone before the daemon loads them.
   QTemporaryDir quietCommands;
   QFile notifier(QDir(quietCommands.path())
-                     .filePath(QStringLiteral("anarchy-notification-send")));
+                     .filePath(QStringLiteral("reynard-notification-send")));
   if (!quietCommands.isValid() || !notifier.open(QIODevice::WriteOnly) ||
       notifier.write("#!/bin/sh\n") < 0 ||
       !notifier.setPermissions(QFileDevice::ReadOwner |
@@ -14243,18 +14243,18 @@ int main(int argc, char **argv) {
            .contains(QStringLiteral("OCR smoke test 42")))
     return 5;
   const QByteArray savedSnareLangs = qgetenv("SNARE_OCR_LANGS");
-  const QByteArray savedAnarchyLangs = qgetenv("ANARCHY_OCR_LANGS");
+  const QByteArray savedReynardLangs = qgetenv("REYNARD_OCR_LANGS");
   qputenv("SNARE_OCR_LANGS", "");
-  qputenv("ANARCHY_OCR_LANGS", "eng");
+  qputenv("REYNARD_OCR_LANGS", "eng");
   const QString fallbackOcr = recognizeText(ocrImage, ocrError);
   if (savedSnareLangs.isEmpty())
     qunsetenv("SNARE_OCR_LANGS");
   else
     qputenv("SNARE_OCR_LANGS", savedSnareLangs);
-  if (savedAnarchyLangs.isEmpty())
-    qunsetenv("ANARCHY_OCR_LANGS");
+  if (savedReynardLangs.isEmpty())
+    qunsetenv("REYNARD_OCR_LANGS");
   else
-    qputenv("ANARCHY_OCR_LANGS", savedAnarchyLangs);
+    qputenv("REYNARD_OCR_LANGS", savedReynardLangs);
   if (!fallbackOcr.contains(QStringLiteral("OCR smoke test 42")))
     return 65;
   // Tesseract's OpenMP pool spins on every core for no gain on a screenshot:

@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 
-// Formatting a drive, as Anarchy's format-drive does: the whole drive
+// Formatting a drive, as Reynard's format-drive does: the whole drive
 // erased to one partition under the name given here, exFAT (which Linux,
 // macOS and Windows all read) unless another filesystem is picked. The
 // drive is named the way it's known (its name, maker, model and size), and

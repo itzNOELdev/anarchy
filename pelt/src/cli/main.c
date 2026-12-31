@@ -190,7 +190,7 @@ static void usage(const char *argv0) {
             "  --version               Show the version\n"
             "\n"
             "Background:\n"
-            "  set <path>              Update the Anarchy background symlink\n"
+            "  set <path>              Update the Reynard background symlink\n"
             "  next                    Cycle to next theme background\n"
             "  current                 Show current background name\n"
             "  refresh                 Re-read the background symlink now\n"
@@ -224,11 +224,11 @@ static void usage(const char *argv0) {
 
 static int cmd_next(void) {
     pid_t pid;
-    char *argv[] = { "anarchy-theme-bg-next", NULL };
+    char *argv[] = { "reynard-theme-bg-next", NULL };
     extern char **environ;
     int status = 0;
-    if (posix_spawnp(&pid, "anarchy-theme-bg-next", NULL, NULL, argv, environ) != 0) {
-        fprintf(stderr, "pelt: anarchy-theme-bg-next failed\n");
+    if (posix_spawnp(&pid, "reynard-theme-bg-next", NULL, NULL, argv, environ) != 0) {
+        fprintf(stderr, "pelt: reynard-theme-bg-next failed\n");
         return 1;
     }
     while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {
@@ -241,7 +241,7 @@ static int cmd_current(void) {
     char target[PATH_MAX];
     ssize_t n;
     const char *base;
-    if (pelt_anarchy_background_link(link, sizeof(link)) != 0) {
+    if (pelt_reynard_background_link(link, sizeof(link)) != 0) {
         fprintf(stderr, "pelt: cannot resolve background link\n");
         return 1;
     }

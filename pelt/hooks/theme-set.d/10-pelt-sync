@@ -1,5 +1,5 @@
 #!/bin/bash
-# pelt theme-set hook. Install with: anarchy hook install theme-set hooks/theme-set.d/10-pelt-sync
+# pelt theme-set hook. Install with: reynard hook install theme-set hooks/theme-set.d/10-pelt-sync
 # $1 holds the theme slug. The hook only pings the daemon. It does no heavy work.
 set -u
 

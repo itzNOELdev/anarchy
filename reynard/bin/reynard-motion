@@ -1,0 +1,98 @@
+#!/bin/bash
+
+# reynard:summary=Show or set how fast panels, menus, dialogs and app windows open and close
+# reynard:args=[instant|fast|default|relaxed|open <ms>|close <ms>|size <percent>|window-open <ms>|window-close <ms>]
+# reynard:examples=reynard motion | reynard motion fast | reynard motion open 120 | reynard motion size 95 | reynard motion window-open 200 | reynard motion default
+
+# The defaults and the other speeds are in default/reynard/motion.toml. A choice
+# goes under [motion] in the user's shell.toml, over the theme's own. The shell
+# and Reynard's apps read all three, and so does Hyprland, which fades the
+# overlays and app windows (default/hypr/motion.lua). The limits match in all of
+# them.
+
+defaults="$REYNARD_PATH/default/reynard/motion.toml"
+theme_config="$HOME/.local/state/reynard/current/theme/shell.toml"
+shell_config="$HOME/.config/reynard/shell.toml"
+
+usage() {
+  echo "Usage: reynard-motion [instant|fast|default|relaxed|open <0-500 ms>|close <0-500 ms>|size <90-100 percent>|window-open <0-1000 ms>|window-close <0-1000 ms>]"
+}
+
+# "open close window-open window-close scale" from a section of the given files, a later one winning.
+values() {
+  local section="$1" file files=()
+  shift
+  for file in "$@"; do
+    [[ -f $file ]] && files+=("$file")
+  done
+  awk -v wanted="$section" '
+    function clamp(n, low, high) { return n < low ? low : n > high ? high : n }
+    FNR == 1 { section = "" }
+    /^[[:space:]]*\[/ { section = $0; sub(/^[[:space:]]*\[/, "", section); sub(/\].*/, "", section); next }
+    section == wanted && /^[[:space:]]*(open|close|window-open|window-close|scale)[[:space:]]*=[[:space:]]*[0-9]*\.?[0-9]+[[:space:]]*(#.*)?$/ {
+      key = $0; sub(/^[[:space:]]*/, "", key); sub(/[[:space:]]*=.*/, "", key)
+      value = $0; sub(/^[^=]*=[[:space:]]*/, "", value); value += 0
+      set[key] = key == "scale" ? clamp(value, 0.9, 1) : clamp(int(value + 0.5), 0, key ~ /^window/ ? 1000 : 500)
+    }
+    END { print set["open"], set["close"], set["window-open"], set["window-close"], set["scale"] }
+  ' "${files[@]}" </dev/null
+}
+
+save() {
+  reynard-config-shell motion "$@"
+}
+
+# A whole number between two limits, or the usage.
+number() {
+  if [[ ! $1 =~ ^[0-9]{1,4}$ ]] || (( 10#$1 < $2 || 10#$1 > $3 )); then
+    usage >&2
+    exit 1
+  fi
+  echo $((10#$1))
+}
+
+case ${1:-} in
+  "")
+    standard=$(values motion "$defaults" "$theme_config")
+    now=$(values motion "$defaults" "$theme_config" "$shell_config")
+    read -r open close window_open window_close scale <<<"$now"
+    speed="custom"
+    if [[ $now == "$standard" ]]; then
+      speed="default"
+    elif [[ $scale == "${standard##* }" ]]; then
+      for name in instant fast relaxed; do
+        [[ $(values "$name" "$defaults") == "$open $close $window_open $window_close " ]] && speed="$name"
+      done
+    fi
+    printf 'speed: %s\nopen: %s ms\nclose: %s ms\nsize: %s%%\nwindow-open: %s ms\nwindow-close: %s ms\n' \
+      "$speed" "$open" "$close" "$(awk -v s="$scale" 'BEGIN { print s * 100 }')" "$window_open" "$window_close"
+    exit 0
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  default) save "open" "close" "window-open" "window-close" "scale" ;;
+  instant | fast | relaxed)
+    read -r open close window_open window_close < <(values "$1" "$defaults")
+    save "open = $open" "close = $close" "window-open = $window_open" "window-close = $window_close" "scale"
+    ;;
+  open | close)
+    value=$(number "${2:-}" 0 500) || exit 1
+    save "$1 = $value"
+    ;;
+  window-open | window-close)
+    value=$(number "${2:-}" 0 1000) || exit 1
+    save "$1 = $value"
+    ;;
+  size)
+    value=$(number "${2:-}" 90 100) || exit 1
+    save "scale = $((value / 100)).$(printf '%02d' $((value % 100)))"
+    ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac || exit 1
+
+reynard-restart-hyprctl

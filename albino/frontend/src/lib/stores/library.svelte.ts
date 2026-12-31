@@ -2,7 +2,7 @@
 // dialog share them, so a save or a delete shows everywhere at once.
 import type {Blueprint} from '$lib/types/theme';
 import type * as base16 from '../../../bindings/albino/internal/base16/models';
-import type * as anarchy from '../../../bindings/albino/internal/anarchy/models';
+import type * as reynard from '../../../bindings/albino/internal/reynard/models';
 
 // The 3 lists load together at the start of the Library. They share 1 import
 // of the bindings.
@@ -17,7 +17,7 @@ let blueprints = $state.raw<Blueprint[]>([]);
 let blueprintsLoading = $state(true);
 let blueprintsLoaded = false;
 let blueprintsRequest: Promise<void> | null = null;
-let systemThemes = $state.raw<anarchy.Theme[]>([]);
+let systemThemes = $state.raw<reynard.Theme[]>([]);
 let systemThemesLoading = $state(true);
 let systemThemesLoaded = false;
 let systemThemesRequest: Promise<void> | null = null;
@@ -73,7 +73,7 @@ export function setFocusAfterSave(name: string): void {
     focusAfterSave = name;
 }
 
-export function getSystemThemes(): anarchy.Theme[] {
+export function getSystemThemes(): reynard.Theme[] {
     return systemThemes;
 }
 
@@ -91,8 +91,8 @@ export function loadSystemThemes(): Promise<void> {
 async function fetchSystemThemes(): Promise<void> {
     if (!systemThemesLoaded) systemThemesLoading = true;
     try {
-        const {LoadAnarchyThemes} = await loadApp();
-        const result = await LoadAnarchyThemes();
+        const {LoadReynardThemes} = await loadApp();
+        const result = await LoadReynardThemes();
         systemThemes = Array.isArray(result) ? result : [];
     } catch {
         systemThemes = [];

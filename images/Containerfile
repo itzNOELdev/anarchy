@@ -1,9 +1,9 @@
-# Anarchy's images, built from Fedora's bootc image. One recipe makes all six:
+# Reynard's images, built from Fedora's bootc image. One recipe makes all six:
 # IMAGE_NAME names the edition, and each script in build_files/ asks common.sh
 # whether that edition has its part.
 #
-#   podman build -f images/Containerfile --build-arg IMAGE_NAME=anarchy-sx \
-#     --build-arg SOURCE_SHA=$(git rev-parse HEAD) -t localhost/anarchy-sx .
+#   podman build -f images/Containerfile --build-arg IMAGE_NAME=reynard-sx \
+#     --build-arg SOURCE_SHA=$(git rev-parse HEAD) -t localhost/reynard-sx .
 
 ARG BASE_IMAGE=quay.io/fedora/fedora-bootc:latest
 
@@ -16,7 +16,7 @@ FROM scratch AS ctx
 COPY images/build_files /
 COPY images/system_files /system_files
 COPY LICENSE NOTICE /src/
-COPY anarchy /src/anarchy
+COPY reynard /src/reynard
 
 FROM ${BASE_IMAGE}
 
@@ -26,15 +26,15 @@ RUN rm -rf /opt && mkdir /opt
 
 # ── Every edition's packages ─────────────────────────────────
 RUN --mount=type=bind,from=packages,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/repos.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/system.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/packages.sh
 
@@ -42,23 +42,23 @@ RUN --mount=type=bind,from=packages,target=/ctx \
 ARG IMAGE_NAME
 ENV IMAGE_NAME=${IMAGE_NAME}
 RUN --mount=type=bind,from=packages,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/nvidia.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/gx.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/dx.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/vm.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/ai.sh
 
@@ -88,10 +88,10 @@ ARG BASE_IMAGE
 ARG BASE_DIGEST
 LABEL containers.bootc="1" \
       org.opencontainers.image.title="${IMAGE_NAME}" \
-      org.opencontainers.image.description="Anarchy: organised chaos by Ferret Linux" \
+      org.opencontainers.image.description="Reynard: organised chaos by Ferret Linux" \
       org.opencontainers.image.revision="${SOURCE_SHA}" \
       org.opencontainers.image.base.name="${BASE_IMAGE}" \
       org.opencontainers.image.base.digest="${BASE_DIGEST}" \
-      org.opencontainers.image.source="https://github.com/ferret-linux/anarchy"
+      org.opencontainers.image.source="https://github.com/ferret-linux/reynard"
 
 RUN bootc container lint

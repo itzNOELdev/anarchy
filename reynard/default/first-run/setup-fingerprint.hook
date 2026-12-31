@@ -1,0 +1,12 @@
+#!/bin/bash
+
+set -e
+
+# Only invite when there's a reader to use and it isn't set up yet (the lock
+# PAM file is the last thing the setup writes on success).
+if reynard-hw-fingerprint && [[ ! -f /etc/pam.d/reynard-lock-fingerprint ]] &&
+  reynard-done ensure fingerprint-setup-invitation; then
+  reynard-notification-send -u critical -g 󰈷 "$(reynard-i18n firstRun.fingerprintTitle)" \
+    "$(reynard-i18n firstRun.fingerprintBody)" \
+    --exec reynard-security-fingerprint
+fi

@@ -3,7 +3,7 @@ import QtQuick.Layouts
 
 // Face Unlock: the looks it knows, what a face may open, and Poker Face, which
 // lets an ordinary webcam open more than the lock screen. The helper behind
-// `anarchy security face` keeps all of it, and asks for the password before
+// `reynard security face` keeps all of it, and asks for the password before
 // anything new may be opened.
 SettingsPage {
     id: page
@@ -66,7 +66,7 @@ SettingsPage {
             label: qsTr("Your face")
             sublabel: qsTr("Look at the screen instead of typing your password")
             glyph: "\u{F205D}"
-            glyphFamily: "anarchy"
+            glyphFamily: "reynard"
             dimmed: !page.camera
             text: qsTr("Set Up")
             onClicked: if (page.camera) backend.act("face.setup", [], ["face"])
@@ -86,7 +86,7 @@ SettingsPage {
                 required property string modelData
                 label: modelData
                 glyph: "\u{F205D}"
-                glyphFamily: "anarchy"
+                glyphFamily: "reynard"
                 DenButton {
                     text: qsTr("Remove")
                     enabled: !page.working

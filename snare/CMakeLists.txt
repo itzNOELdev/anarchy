@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(snare LANGUAGES C CXX)
 
-# The VERSION file names the upstream release Anarchy's copy is at. Without it
+# The VERSION file names the upstream release Reynard's copy is at. Without it
 # the release tag is the version: git describe in a checkout, or the directory
 # name of a GitHub release tarball (snare-1.26.0). Pass -DSNARE_VERSION to
 # override it.

@@ -237,8 +237,8 @@ SettingsPage {
     SettingsGroup {
         visible: page.unknown.length > 0
         title: qsTr("Reopen these too")
-        footer: page.replays ? qsTr("Anarchy doesn't know these. Turn off the ones that shouldn't run again.")
-                             : qsTr("Anarchy doesn't know these, so they stay closed unless you turn them on. Only the program opens, never the command you typed.")
+        footer: page.replays ? qsTr("Reynard doesn't know these. Turn off the ones that shouldn't run again.")
+                             : qsTr("Reynard doesn't know these, so they stay closed unless you turn them on. Only the program opens, never the command you typed.")
         Repeater {
             model: page.unknown
             delegate: SettingRow {
@@ -356,7 +356,7 @@ SettingsPage {
         onAccepted: backend.set("startup.commands", "on")
         Said { text: qsTr("A server or a log viewer comes back just as you left it. But some commands do harm the second time:") }
         Repeater { model: page.dangers; delegate: Danger {} }
-        Said { text: qsTr("Anarchy leaves out anything run as root, commands known to delete, and any that look like they have a password in them. It can't know what a script does.") }
+        Said { text: qsTr("Reynard leaves out anything run as root, commands known to delete, and any that look like they have a password in them. It can't know what a script does.") }
         Said { text: qsTr("Your commands are kept in a file only you can read. Turning this off erases them.") }
     }
 

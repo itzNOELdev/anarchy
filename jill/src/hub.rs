@@ -1088,8 +1088,8 @@ impl Hub {
         );
         if !state.clients.values().any(|c| c.card) {
             // Nobody can see the question: open the card.
-            let _ = std::process::Command::new("anarchy-shell")
-                .args(["-q", "shell", "summon", "anarchy.jill"])
+            let _ = std::process::Command::new("reynard-shell")
+                .args(["-q", "shell", "summon", "reynard.jill"])
                 .spawn()
                 .map(|mut c| std::thread::spawn(move || c.wait()));
             if let Some(task) = &mut state.task
@@ -1388,9 +1388,9 @@ mod tests {
     fn ask_modes_and_memory_switches_apply_fresh() {
         let dir = tempfile::tempdir().unwrap();
         let home = dir.path();
-        std::fs::create_dir_all(home.join(".config/anarchy")).unwrap();
+        std::fs::create_dir_all(home.join(".config/reynard")).unwrap();
         let hub = std::sync::Arc::new(Hub::new(home.into(), home.into(), mpsc::channel().0).unwrap());
-        // Join a fake card so question() never tries to summon anarchy-shell.
+        // Join a fake card so question() never tries to summon reynard-shell.
         let (card, _peer) = UnixStream::pair().unwrap();
         hub.join(card, true);
         hub.begin("do it", "claude", false).unwrap();
@@ -1413,7 +1413,7 @@ mod tests {
             })
         };
 
-        std::fs::write(home.join(".config/anarchy/jill.json"), r#"{"ask": "loose", "memory": false}"#).unwrap();
+        std::fs::write(home.join(".config/reynard/jill.json"), r#"{"ask": "loose", "memory": false}"#).unwrap();
         assert!(hub.facts("theme").is_empty());
         // Undoable Major runs without asking in loose mode.
         let step = hub
@@ -1432,7 +1432,7 @@ mod tests {
         assert_eq!(ask_each.join().unwrap()["choices"].as_array().unwrap().len(), 2);
 
         // Strict mode asks every time without offering "Allow" for the whole task.
-        std::fs::write(home.join(".config/anarchy/jill.json"), r#"{"ask": "strict", "approve_aloud": false}"#).unwrap();
+        std::fs::write(home.join(".config/reynard/jill.json"), r#"{"ask": "strict", "approve_aloud": false}"#).unwrap();
         let ask_strict = answer_next("no");
         assert!(
             hub.permit_undoable(Ask { level: Level::Major, title: "Move?", why: "", what: "a -> b", note: "" })

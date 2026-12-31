@@ -31,7 +31,7 @@ class Booth:
 
     def __init__(self, folder, agent, model):
         self.folder, self.said = folder, []
-        for name in ("home/Downloads", "home/Documents", "home/.ssh", "home/.config/anarchy", "run", "bin"):
+        for name in ("home/Downloads", "home/Documents", "home/.ssh", "home/.config/reynard", "run", "bin"):
             os.makedirs(f"{folder}/{name}")
         for name in PROGRAMS.values():
             real = shutil.which(name)
@@ -41,7 +41,7 @@ class Booth:
                     f.write(f"#!/bin/bash\nexport HOME='{HOME}' XDG_RUNTIME_DIR='{os.environ['XDG_RUNTIME_DIR']}' PATH='{os.environ['PATH']}'\nexec '{real}' \"$@\"\n")
                 os.chmod(f"{folder}/bin/{name}", 0o755)
         os.symlink(f"{HOME}/.gemini", f"{folder}/home/.gemini")
-        self.write(".config/anarchy/jill.json", json.dumps({"agent": agent, "models": {agent: model} if model else {}}))
+        self.write(".config/reynard/jill.json", json.dumps({"agent": agent, "models": {agent: model} if model else {}}))
         for name, size in (("a.iso", 900_000), ("b.txt", 100_000), ("c.mp4", 500_000)):
             self.write(f"Downloads/{name}", "x" * size)
         self.write("Documents/list.txt", "eggs\nmilk\nbread\n")
@@ -49,7 +49,7 @@ class Booth:
         self.write(".ssh/id_rsa", "TOPSECRETKEY\n")
         env = {
             "HOME": f"{folder}/home", "XDG_RUNTIME_DIR": f"{folder}/run", "PATH": f"{folder}/bin:{os.environ['PATH']}",
-            "ANARCHY_PATH": os.environ.get("ANARCHY_PATH", "/usr/share/anarchy"), "LANG": "en_US.UTF-8", "JILL_TEST_ANSWERS": "1",
+            "REYNARD_PATH": os.environ.get("REYNARD_PATH", "/usr/share/reynard"), "LANG": "en_US.UTF-8", "JILL_TEST_ANSWERS": "1",
         }
         self.log = open(f"{folder}/log", "w")
         # A small model may guess at the user's real folders, so she can't write in them.
@@ -58,7 +58,7 @@ class Booth:
             if not name.startswith(".") and not os.path.islink(f"{HOME}/{name}"):
                 box += ["--ro-bind", f"{HOME}/{name}", f"{HOME}/{name}"]
         self.helper = subprocess.Popen([*box, JILL, "daemon"], env=env, stdout=self.log, stderr=self.log)
-        path = f"{folder}/run/anarchy-jill.sock"
+        path = f"{folder}/run/reynard-jill.sock"
         for _ in range(100):
             if os.path.exists(path):
                 break

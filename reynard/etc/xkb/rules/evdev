@@ -1,0 +1,6 @@
+// Reynard's own XKB option. libxkbcommon reads /etc/xkb before the system
+// rules, which supply everything else.
+! include %S/evdev
+
+! option = symbols
+  reynard:shift_caps_compose = +reynard(shift_caps_compose)

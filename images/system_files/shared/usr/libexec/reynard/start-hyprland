@@ -1,0 +1,14 @@
+#!/bin/bash
+
+if [[ -f $REYNARD_PATH/build-id && -x $REYNARD_PATH/bin/reynard-theme-ensure ]]; then
+  PATH="$REYNARD_PATH/bin:$PATH" "$REYNARD_PATH/bin/reynard-theme-ensure" || true
+fi
+
+user_config="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua"
+if [[ -e $user_config || -L $user_config ]]; then
+  config=$user_config
+else
+  config="$REYNARD_PATH/default/hypr/hyprland.lua"
+fi
+
+exec /usr/bin/start-hyprland -- --config "$config"

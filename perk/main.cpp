@@ -25,7 +25,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
   cursor = std::make_unique<Perk::Cursor>(handle);
   if (!HyprlandAPI::addLuaFunction(handle, "perk", "preview", ::preview))
     throw std::runtime_error("[perk] Failed to register perk.preview");
-  return {"perk", "Shake to find the cursor, and cursor effects", "Anarchy", "0.1"};
+  return {"perk", "Shake to find the cursor, and cursor effects", "Reynard", "0.1"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() { cursor.reset(); }

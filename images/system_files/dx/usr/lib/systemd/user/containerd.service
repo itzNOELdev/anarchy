@@ -18,7 +18,7 @@ Environment=PATH=/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
 # address for its own use, which breaks when the two daemons run in
 # different namespaces. Rootless docker spawns its own containerd (under
 # $XDG_RUNTIME_DIR/docker/containerd/); nerdctl clients find this one via
-# CONTAINERD_ADDRESS (user-environment-generators/90-anarchy-containerd).
+# CONTAINERD_ADDRESS (user-environment-generators/90-reynard-containerd).
 # Plain path, no unix:// prefix: containerd's --address does not strip it.
 ExecStart=/usr/bin/containerd-rootless.sh --address /run/containerd/containerd-nerdctl.sock
 ExecReload=/bin/kill -s HUP $MAINPID

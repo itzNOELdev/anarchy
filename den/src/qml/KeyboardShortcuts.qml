@@ -325,7 +325,7 @@ SettingsPage {
             id: command
             visible: kind.currentValue !== "launch"
             Layout.fillWidth: true
-            placeholderText: kind.currentValue === "webapp" ? "https://…" : qsTr("Command, e.g. anarchy-launch-browser")
+            placeholderText: kind.currentValue === "webapp" ? "https://…" : qsTr("Command, e.g. reynard-launch-browser")
         }
         DenField {
             id: description

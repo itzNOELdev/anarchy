@@ -81,7 +81,7 @@ file(GLOB stash_i18n_files CONFIGURE_DEPENDS src/i18n/*.json)
 qt_add_resources(stash_core "stash_assets"
   PREFIX "/"
   BASE src
-  FILES src/anarchy.svg ${stash_i18n_files}
+  FILES src/reynard.svg ${stash_i18n_files}
 )
 
 add_executable(stash src/main.cpp)
@@ -130,7 +130,7 @@ install(FILES share/stash.desktop share/stash-chooser.desktop DESTINATION ${CMAK
 install(FILES share/stash.portal DESTINATION ${CMAKE_INSTALL_DATADIR}/xdg-desktop-portal/portals)
 # D-Bus starts the chooser and FileManager1 by their full path, so it's the
 # one this install puts stash at, not the /usr/bin the source names.
-foreach(service org.freedesktop.impl.portal.desktop.stash.service org.anarchy.stash.FileManager1.service)
+foreach(service org.freedesktop.impl.portal.desktop.stash.service org.reynard.stash.FileManager1.service)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/share/${service}")
   file(READ "share/${service}" service_body)
   string(REPLACE "/usr/bin/stash" "${CMAKE_INSTALL_FULL_BINDIR}/stash" service_body "${service_body}")

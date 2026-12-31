@@ -10,7 +10,7 @@ import * as template$0 from "../template/models.js";
  */
 export interface ApplyResult {
     "success": boolean;
-    "isAnarchy": boolean;
+    "isReynard": boolean;
     "themePath": string;
 }
 

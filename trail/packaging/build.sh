@@ -1,9 +1,9 @@
 #!/bin/bash
 # =============================================================================
-#  trail/packaging/build.sh  —  the Anarchy manual's app
+#  trail/packaging/build.sh  —  the Reynard manual's app
 #
-#  Built from the trail folder of the Anarchy repo at the pinned commit. The
-#  manual itself comes with the desktop, in /usr/share/anarchy/manual.
+#  Built from the trail folder of the Reynard repo at the pinned commit. The
+#  manual itself comes with the desktop, in /usr/share/reynard/manual.
 # =============================================================================
 set -euo pipefail
 
@@ -22,7 +22,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # =============================================================================
 VERSION=$(sed -n 's/^const char version\[\] = "\(.*\)";$/\1/p' "$SRC/src/main.cpp")
 [[ -n $VERSION ]] || die "no version in src/main.cpp"
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 ok "trail ${VERSION} (${SNAPSHOT})"
 
 describe_rpm trail "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
@@ -57,14 +57,14 @@ cat > "$RPMBUILD/SPECS/trail.spec" <<SPEC
 Name:           trail
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
-Summary:        Reads and searches the Anarchy manual
+Summary:        Reads and searches the Reynard manual
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/anarchy/tree/main/trail
+URL:            https://github.com/ferret-linux/reynard/tree/main/trail
 # QML modules and image plugins load at runtime, unseen by the ELF scan.
 $(sed 's/^/Requires:       /' "$SRC/packaging/requires")
 
 %description
-trail shows the Anarchy manual in a window that follows the desktop's theme,
+trail shows the Reynard manual in a window that follows the desktop's theme,
 with search over every chapter.
 
 %install

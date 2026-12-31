@@ -94,14 +94,14 @@ QString Store::writeNightShift(const QJsonObject &night) {
                "profile {\n    time = " + end + "\n    identity = true\n}\n\n"
                "profile {\n    time = " + start + "\n    temperature = " + QString::number(temperature) + "\n}\n";
     } else {
-        // Off: Anarchy's own default, which leaves the screen alone.
-        text = readText(m_paths.anarchy + "/config/hypr/hyprsunset.conf");
+        // Off: Reynard's own default, which leaves the screen alone.
+        text = readText(m_paths.reynard + "/config/hypr/hyprsunset.conf");
         if (text.isEmpty())
             text = "profile {\n    time = 07:00\n    identity = true\n}\n";
     }
     if (QString error = saveText(conf, text); !error.isEmpty())
         return error;
-    run("anarchy-restart-hyprsunset", {}, 15000);
+    run("reynard-restart-hyprsunset", {}, 15000);
     return {};
 }
 
@@ -124,7 +124,7 @@ QString Store::setNightShift(const QString &key, const QVariant &value) {
     return {};
 }
 
-// Settings' own entry in the Anarchy menu: under Setup, or at the top level
+// Settings' own entry in the Reynard menu: under Setup, or at the top level
 // for people who hide Setup. Each is one line, so moving it between the two
 // leaves the rest of the file as it is.
 static const QRegularExpression menuEntryKey(R"re(^\s*"(setup\.)?den"\s*:)re");
@@ -144,7 +144,7 @@ static QString placeIn(const QStringList &lines) {
 }
 
 QString Store::menuPlace() {
-    return placeIn(readText(m_paths.config + "/anarchy/extensions/anarchy-menu.jsonc").split('\n'));
+    return placeIn(readText(m_paths.config + "/reynard/extensions/reynard-menu.jsonc").split('\n'));
 }
 
 QString Store::setMenuPlace(const QString &place) {
@@ -178,12 +178,12 @@ void Store::buildMore() {
         Setting s;
         s.id = "network.dns"; s.pane = "wifi"; s.type = "choice"; s.label = "DNS servers";
         s.choices = asVariants({"DHCP", "Cloudflare", "Google", "AliDNS", "Custom"});
-        s.read = [this] { return QVariant(output("anarchy-dns", {})); };
+        s.read = [this] { return QVariant(output("reynard-dns", {})); };
         s.write = [this](const QVariant &v) {
             // Its servers come through the dns.custom action.
             if (v.toString() == "Custom")
                 return tr("Enter your own servers in Settings > Wi-Fi");
-            return runOk("anarchy-dns", {v.toString()}, 120000);
+            return runOk("reynard-dns", {v.toString()}, 120000);
         };
         add(s);
     }
@@ -192,12 +192,12 @@ void Store::buildMore() {
         s.id = "wifi.band"; s.pane = "wifi"; s.type = "choice"; s.label = "Wi-Fi band";
         s.choices = asVariants({"auto", "2.4", "5", "6"});
         s.read = [this] {
-            for (const QString &line : output("anarchy-network-band", {}, 10000).split('\n'))
+            for (const QString &line : output("reynard-network-band", {}, 10000).split('\n'))
                 if (line.startsWith("selected\t"))
                     return QVariant(line.section('\t', 1).trimmed());
             return QVariant();
         };
-        s.write = [this](const QVariant &v) { return runOk("anarchy-network-band", {v.toString()}, 30000); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-network-band", {v.toString()}, 30000); };
         add(s);
     }
     for (const QString &source : {QStringLiteral("ac"), QStringLiteral("battery")}) {
@@ -205,8 +205,8 @@ void Store::buildMore() {
         s.id = source == "ac" ? "power.acProfile" : "power.batteryProfile"; s.pane = "power"; s.type = "choice";
         s.label = source == "ac" ? "Power mode on the adapter" : "Power mode on battery";
         s.choicesList = "powerProfiles";
-        s.read = [this, source] { return QVariant(readText(m_paths.state + "/anarchy/powerprofiles/" + source).trimmed()); };
-        s.write = [this, source](const QVariant &v) { return runOk("anarchy-powerprofiles-set", {source, v.toString()}, 15000); };
+        s.read = [this, source] { return QVariant(readText(m_paths.state + "/reynard/powerprofiles/" + source).trimmed()); };
+        s.write = [this, source](const QVariant &v) { return runOk("reynard-powerprofiles-set", {source, v.toString()}, 15000); };
         add(s);
     }
     {
@@ -214,14 +214,14 @@ void Store::buildMore() {
         s.id = "power.chargeLimit"; s.pane = "power"; s.type = "choice"; s.label = "Battery charge limit";
         s.choices = asVariants({"off", "on", "once"});
         s.read = [this] {
-            const QString state = output("anarchy-battery-limit", {"status"}, 5000);
+            const QString state = output("reynard-battery-limit", {"status"}, 5000);
             if (state == "on" || state == "mixed")
                 return QVariant(QStringLiteral("on"));
             if (state == "off" || state == "once")
                 return QVariant(state);
             return QVariant();
         };
-        s.write = [this](const QVariant &v) { return runOk("anarchy-battery-limit", {v.toString()}, 10000); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-battery-limit", {v.toString()}, 10000); };
         add(s);
     }
     {
@@ -280,7 +280,7 @@ void Store::buildMore() {
         s.label = kind == "touchpad" ? "Use the trackpad" : "Use the touchscreen";
         s.read = [this, kind] { return QVariant(!flag("hypr/" + kind + "-disabled-name")); };
         s.write = [this, kind](const QVariant &v) {
-            return runOk(kind == "touchpad" ? "anarchy-toggle-touchpad" : "anarchy-toggle-touchscreen", {v.toBool() ? "on" : "off"});
+            return runOk(kind == "touchpad" ? "reynard-toggle-touchpad" : "reynard-toggle-touchscreen", {v.toBool() ? "on" : "off"});
         };
         add(s);
     }
@@ -291,13 +291,13 @@ void Store::buildMore() {
         s.write = [this](const QVariant &v) {
             if (!flag("crash-capture-off") == v.toBool())
                 return QString();
-            return runOk("anarchy-toggle-crash-capture", {}, 15000);
+            return runOk("reynard-toggle-crash-capture", {}, 15000);
         };
         add(s);
     }
     {
         Setting s;
-        s.id = "integration.menuEntry"; s.pane = "general"; s.type = "bool"; s.label = "Show Settings in the Anarchy menu";
+        s.id = "integration.menuEntry"; s.pane = "general"; s.type = "bool"; s.label = "Show Settings in the Reynard menu";
         s.read = [this] { return QVariant(menuPlace() != "off"); };
         s.write = [this](const QVariant &v) {
             if (!v.toBool()) return setMenuPlace("off");
@@ -307,7 +307,7 @@ void Store::buildMore() {
     }
     {
         Setting s;
-        s.id = "integration.menuPlace"; s.pane = "menu"; s.type = "choice"; s.label = "Settings in the Anarchy menu";
+        s.id = "integration.menuPlace"; s.pane = "menu"; s.type = "choice"; s.label = "Settings in the Reynard menu";
         s.choices = asVariants({"off", "setup", "top"});
         s.read = [this] { return QVariant(menuPlace()); };
         s.write = [this](const QVariant &v) { return setMenuPlace(v.toString()); };
@@ -409,7 +409,7 @@ QString Store::normalizeKeys(const QString &keys) {
     return keysFor(mask, key);
 }
 
-// The window rules Anarchy and the user's own Hyprland files set up, read
+// The window rules Reynard and the user's own Hyprland files set up, read
 // by running those files in Hyprland's own Lua with an o.window that only
 // records what it's given: the files are code (locals, loops, helpers), so
 // reading them as text would miss rules. The chunks see nothing but that
@@ -456,10 +456,10 @@ QVariantList Store::otherWindowRules() const {
     if (!m_paths.hyprland)
         return {};
     struct File { QString path, label, source; };
-    QList<File> files{{m_paths.anarchy + "/default/hypr/windows.lua", "windows.lua", "anarchy"}};
-    const QDir appRules(m_paths.anarchy + "/default/hypr/apps");
+    QList<File> files{{m_paths.reynard + "/default/hypr/windows.lua", "windows.lua", "reynard"}};
+    const QDir appRules(m_paths.reynard + "/default/hypr/apps");
     for (const QString &name : appRules.entryList({"*.lua"}, QDir::Files, QDir::Name))
-        files << File{appRules.filePath(name), "apps/" + name, "anarchy"};
+        files << File{appRules.filePath(name), "apps/" + name, "reynard"};
     // The user's own files, but not the one Settings writes: its rules are
     // listed as Settings' own.
     const QDir own(m_paths.config + "/hypr");
@@ -474,7 +474,7 @@ QVariantList Store::otherWindowRules() const {
     code += "}\n" + QString::fromUtf8(ruleReader);
     const QJsonArray found = QJsonDocument::fromJson(run("hyprctl", {"repl", code}, 8000).out).array();
 
-    // What a tag stands for (Anarchy floats and sizes windows tagged
+    // What a tag stands for (Reynard floats and sizes windows tagged
     // floating-window), so a rule that only adds the tag reads as what it does.
     QHash<QString, QJsonObject> tagged;
     for (const QJsonValue &v : found) {
@@ -509,7 +509,7 @@ QVariantList Store::otherWindowRules() const {
             continue;
         const QString cls = match.value("class").toString(), title = match.value("title").toString();
         const QString file = r.value("file").toString();
-        // Anarchy sometimes sets one window's rules a line at a time.
+        // Reynard sometimes sets one window's rules a line at a time.
         if (!out.isEmpty()) {
             QVariantMap last = out.last().toMap();
             if (last.value("class") == cls && last.value("title") == title && last.value("file") == file) {
@@ -563,7 +563,7 @@ QString Store::iconFile(const QString &icon) const {
         return {};
     if (icon.startsWith('/'))
         return QFileInfo::exists(icon) ? icon : QString();
-    QStringList dirs{m_paths.state + "/anarchy/current/icons/"};
+    QStringList dirs{m_paths.state + "/reynard/current/icons/"};
     for (const QString &share : {m_paths.home + "/.local/share", m_paths.home + "/.local/share/flatpak/exports/share",
                                  QStringLiteral("/var/lib/flatpak/exports/share"), QStringLiteral("/usr/local/share"), QStringLiteral("/usr/share")}) {
         for (const char *size : {"scalable", "512x512", "256x256", "128x128", "64x64", "48x48"})
@@ -610,7 +610,7 @@ QVariant Store::listMore(const QString &name) {
         for (const QString &file : dir.entryList({"*.desktop"}, QDir::Files, QDir::Name)) {
             const QHash<QString, QString> desktop = desktopEntry(dir.filePath(file));
             const QString exec = desktop.value("Exec");
-            if (!exec.contains("anarchy-launch-webapp") && !exec.contains("anarchy-webapp-handler"))
+            if (!exec.contains("reynard-launch-webapp") && !exec.contains("reynard-webapp-handler"))
                 continue;
             out << QVariantMap{{"name", file.chopped(8)}, {"title", desktop.value("Name")},
                                {"url", url.match(exec).captured(1)}, {"icon", desktop.value("Icon")}};
@@ -622,7 +622,7 @@ QVariant Store::listMore(const QString &name) {
         for (const QVariant &a : apps())
             names.insert(a.toMap().value("id").toString(), a.toMap().value("name").toString());
         QVariantList out;
-        for (const QString &id : output("anarchy-dock", {"pinned"}).split('\n', Qt::SkipEmptyParts))
+        for (const QString &id : output("reynard-dock", {"pinned"}).split('\n', Qt::SkipEmptyParts))
             out << QVariantMap{{"id", id}, {"name", names.value(id, id)}};
         return out;
     }
@@ -630,7 +630,7 @@ QVariant Store::listMore(const QString &name) {
         QVariantList out;
         for (int n = 1; n <= 10; ++n) {
             const QString number = QString::number(n);
-            const QString layout = output("anarchy-workspace", {"layout", number});
+            const QString layout = output("reynard-workspace", {"layout", number});
             const QString wallpaper = shellGet("workspaces.wallpapers." + number, "default").toString("default");
             out << QVariantMap{{"number", n}, {"layout", layout.isEmpty() ? QStringLiteral("default") : layout},
                                {"wallpaper", wallpaper}, {"name", QFileInfo(wallpaper).fileName()},
@@ -639,10 +639,10 @@ QVariant Store::listMore(const QString &name) {
         return out;
     }
     if (name == "zoneSets")
-        return output("anarchy-hyprland-workspace-zones", {"--names"}).split('\n', Qt::SkipEmptyParts);
+        return output("reynard-hyprland-workspace-zones", {"--names"}).split('\n', Qt::SkipEmptyParts);
     if (name == "wifiBand") {
         QVariantMap out;
-        for (const QString &line : output("anarchy-network-band", {}, 10000).split('\n')) {
+        for (const QString &line : output("reynard-network-band", {}, 10000).split('\n')) {
             const QString key = line.section('\t', 0, 0), value = line.section('\t', 1).trimmed();
             if (key == "available")
                 out["available"] = value.split(' ', Qt::SkipEmptyParts);
@@ -653,10 +653,10 @@ QVariant Store::listMore(const QString &name) {
     }
     if (name == "power") {
         return QVariantMap{{"keyboardBacklight", !keyboardBacklight().isEmpty()},
-                           {"touchscreen", !output("anarchy-hw-touchscreen", {}).isEmpty()}};
+                           {"touchscreen", !output("reynard-hw-touchscreen", {}).isEmpty()}};
     }
     if (name == "crashMutes") {
-        const QString text = output("anarchy-crash-mute", {});
+        const QString text = output("reynard-crash-mute", {});
         QVariantList out;
         if (!text.startsWith("No programs"))
             for (const QString &p : text.split('\n', Qt::SkipEmptyParts))
@@ -681,10 +681,10 @@ QVariant Store::listMore(const QString &name) {
         return QVariantMap{{"bound", bound},
                            {"custom", state.value("bindings").toArray().toVariantList()},
                            {"disabled", state.value("unbinds").toArray().toVariantList()},
-                           {"listed", parseKeybindings(output("anarchy-menu-keybindings", {"--print"}, 10000))}};
+                           {"listed", parseKeybindings(output("reynard-menu-keybindings", {"--print"}, 10000))}};
     }
     if (name == "backstage") {
-        QVariantList rules = QJsonDocument::fromJson(output("anarchy-backstage", {"rules", "--json"}).toUtf8()).array().toVariantList();
+        QVariantList rules = QJsonDocument::fromJson(output("reynard-backstage", {"rules", "--json"}).toUtf8()).array().toVariantList();
         for (QVariant &v : rules) {
             QVariantMap rule = v.toMap();
             rule["iconFile"] = iconFile(rule.value("icon").toString());
@@ -694,7 +694,7 @@ QVariant Store::listMore(const QString &name) {
     }
     if (name == "sessions") {
         const auto read = [this](const QStringList &args) {
-            QVariantList out = QJsonDocument::fromJson(output("anarchy-session", args, 10000).toUtf8()).array().toVariantList();
+            QVariantList out = QJsonDocument::fromJson(output("reynard-session", args, 10000).toUtf8()).array().toVariantList();
             for (QVariant &v : out) {
                 QVariantMap item = v.toMap();
                 item["iconFile"] = iconFile(item.value("icon").toString());
@@ -890,10 +890,10 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
     if (action == "dock.pin" || action == "dock.unpin") {
         if (!validDockApp(a0))
             return tr("Unknown app %1").arg(a0);
-        return runOk("anarchy-dock", {action == "dock.pin" ? "pin" : "unpin", a0});
+        return runOk("reynard-dock", {action == "dock.pin" ? "pin" : "unpin", a0});
     }
     if (action == "dock.defaults")
-        return runOk("anarchy-dock", {"defaults"}, 15000);
+        return runOk("reynard-dock", {"defaults"}, 15000);
     if (action == "dock.order") {
         QStringList ids;
         for (const QVariant &v : args) {
@@ -901,44 +901,44 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
                 return tr("Unknown app %1").arg(v.toString());
             ids << v.toString();
         }
-        return runOk("anarchy-dock", QStringList{"pinned"} + ids);
+        return runOk("reynard-dock", QStringList{"pinned"} + ids);
     }
 
     if (action == "backstage.rule") {
         const QString how = args.value(1).toString();
         if (how == "leave" || how == "usual")
-            return runOk("anarchy-backstage", {how == "leave" ? "full" : "allow", a0});
-        return runOk("anarchy-backstage", {"limit", a0, "--hidden", how});
+            return runOk("reynard-backstage", {how == "leave" ? "full" : "allow", a0});
+        return runOk("reynard-backstage", {"limit", a0, "--hidden", how});
     }
     if (action == "backstage.reset")
-        return runOk("anarchy-backstage", {"reset", a0});
+        return runOk("reynard-backstage", {"reset", a0});
     if (action == "backstage.forget")
-        return runOk("anarchy-backstage", {"forget"});
+        return runOk("reynard-backstage", {"forget"});
 
     if (action.startsWith("session.")) {
         // Opening goes on for as long as the apps take.
         if (action == "session.open")
-            return launch("anarchy-session", {"open", a0});
+            return launch("reynard-session", {"open", a0});
         if (action == "session.openEarlier")
-            return launch("anarchy-session", {"open", "--earlier", a0});
+            return launch("reynard-session", {"open", "--earlier", a0});
         if (action == "session.save")
-            return a0.trimmed().isEmpty() ? tr("Enter a name") : runOk("anarchy-session", {"save", a0.trimmed()}, 15000);
+            return a0.trimmed().isEmpty() ? tr("Enter a name") : runOk("reynard-session", {"save", a0.trimmed()}, 15000);
         if (action == "session.remove")
-            return runOk("anarchy-session", {"remove", a0});
+            return runOk("reynard-session", {"remove", a0});
         if (action == "session.switch")
-            return launch("anarchy-session", {"switch", a0});
+            return launch("reynard-session", {"switch", a0});
         if (action == "session.follow")
-            return runOk("anarchy-session", {"follow", a0, args.value(1).toBool() ? "on" : "off"});
+            return runOk("reynard-session", {"follow", a0, args.value(1).toBool() ? "on" : "off"});
         if (action == "session.forget")
-            return runOk("anarchy-session", {"forget"});
+            return runOk("reynard-session", {"forget"});
         if (action == "session.pick")
-            return runOk("anarchy-session", {"pick", a0.isEmpty() ? QStringLiteral("--last") : a0});
+            return runOk("reynard-session", {"pick", a0.isEmpty() ? QStringLiteral("--last") : a0});
         if (action == "session.rule")
-            return runOk("anarchy-session", {"app", a0, args.value(1).toString()});
+            return runOk("reynard-session", {"app", a0, args.value(1).toString()});
     }
 
     if (action == "zones.edit")
-        return runOk("anarchy-hyprland-workspace-zones", {"--edit"});
+        return runOk("reynard-hyprland-workspace-zones", {"--edit"});
 
     if (action.startsWith("workspace.")) {
         const int number = args.value(0).toInt();
@@ -949,17 +949,17 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
             const QString layout = args.value(1).toString();
             if (!layouts.contains(layout))
                 return tr("Unknown layout %1").arg(layout);
-            return runOk("anarchy-workspace", {"layout", QString::number(number), layout}, 10000);
+            return runOk("reynard-workspace", {"layout", QString::number(number), layout}, 10000);
         }
         if (action == "workspace.wallpaper.clear")
-            return runOk("anarchy-workspace", {"wallpaper", QString::number(number), "default"});
+            return runOk("reynard-workspace", {"wallpaper", QString::number(number), "default"});
         if (action == "workspace.wallpaper") {
-            const ProcResult picked = run("anarchy-file-select", {"--title", tr("Choose a wallpaper"),
+            const ProcResult picked = run("reynard-file-select", {"--title", tr("Choose a wallpaper"),
                                                                    "--extensions", "jpg jpeg png webp bmp"}, 600000);
             const QString path = picked.text().section('\n', 0, 0);
             if (!picked.ok() || path.isEmpty())
                 return {}; // Nothing chosen is not an error.
-            return runOk("anarchy-workspace", {"wallpaper", QString::number(number), path});
+            return runOk("reynard-workspace", {"wallpaper", QString::number(number), path});
         }
     }
 
@@ -982,35 +982,35 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
             return tr("The address starts with https://");
         if (!icon.isEmpty() && !web.match(icon).hasMatch())
             return tr("The icon is a web address of a PNG, or empty");
-        return runOk("anarchy-webapp-install", {a0.trimmed(), url, icon.isEmpty() ? QStringLiteral("applications-internet") : icon}, 60000);
+        return runOk("reynard-webapp-install", {a0.trimmed(), url, icon.isEmpty() ? QStringLiteral("applications-internet") : icon}, 60000);
     }
     if (action == "webapp.remove") {
         if (a0.isEmpty() || a0.contains('/'))
             return tr("Unknown web app %1").arg(a0);
-        return runOk("anarchy-webapp-remove", {a0}, 15000);
+        return runOk("reynard-webapp-remove", {a0}, 15000);
     }
 
     if (action == "theme.install") {
         static const QRegularExpression url(R"(^(https://[^\s'"]+|git@[A-Za-z0-9.-]+:[^\s'"]+)$)");
         if (!url.match(a0).hasMatch())
-            return tr("Enter a git URL, like https://github.com/someone/anarchy-theme");
-        return runOk("anarchy-theme-install", {a0}, 300000);
+            return tr("Enter a git URL, like https://github.com/someone/reynard-theme");
+        return runOk("reynard-theme-install", {a0}, 300000);
     }
     if (action == "theme.remove") {
         static const QRegularExpression slug("^[a-z0-9_][a-z0-9._+-]*$");
-        if (!slug.match(a0).hasMatch() || !QFileInfo(m_paths.config + "/anarchy/themes/" + a0).isDir())
+        if (!slug.match(a0).hasMatch() || !QFileInfo(m_paths.config + "/reynard/themes/" + a0).isDir())
             return tr("Only themes you added can be removed");
-        return runOk("anarchy-theme-remove", {a0}, 15000);
+        return runOk("reynard-theme-remove", {a0}, 15000);
     }
     if (action == "wallpaper.add") {
-        const ProcResult picked = run("anarchy-file-select", {"--title", tr("Choose pictures"), "--multiple",
+        const ProcResult picked = run("reynard-file-select", {"--title", tr("Choose pictures"), "--multiple",
                                                                "--extensions", "jpg jpeg png webp gif bmp"}, 600000);
         if (!picked.ok())
             return {};
-        const QString theme = readText(m_paths.state + "/anarchy/current/theme.name").trimmed();
+        const QString theme = readText(m_paths.state + "/reynard/current/theme.name").trimmed();
         if (theme.isEmpty() || theme.contains('/'))
             return tr("No theme is set");
-        const QString dir = m_paths.config + "/anarchy/backgrounds/" + theme;
+        const QString dir = m_paths.config + "/reynard/backgrounds/" + theme;
         QDir().mkpath(dir);
         for (const QString &path : picked.text().split('\n', Qt::SkipEmptyParts)) {
             const QString target = dir + "/" + QFileInfo(path).fileName();
@@ -1020,12 +1020,12 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
         return {};
     }
     if (action == "wallpaper.openFolder")
-        return launch("anarchy-theme-bg-install", {});
+        return launch("reynard-theme-bg-install", {});
 
     if (action == "crash.unmute") {
         if (a0.isEmpty() || a0.contains('/'))
             return tr("Unknown program %1").arg(a0);
-        return runOk("anarchy-crash-mute", {"--", a0, "off"});
+        return runOk("reynard-crash-mute", {"--", a0, "off"});
     }
 
     if (action == "shortcut.add") {
@@ -1224,20 +1224,20 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
         // Into a folder the user picks, under a name with the date.
         QString dir = a0;
         if (dir.isEmpty()) {
-            const ProcResult picked = run("anarchy-file-select", {"--title", tr("Choose where to save your settings"), "--directory"}, 600000);
+            const ProcResult picked = run("reynard-file-select", {"--title", tr("Choose where to save your settings"), "--directory"}, 600000);
             if (!picked.ok())
                 return {};
             dir = picked.text().section('\n', 0, 0);
         }
         QString path = dir;
         if (QFileInfo(dir).isDir())
-            path = dir + "/anarchy-settings-" + QDateTime::currentDateTime().toString("yyyy-MM-dd") + ".json";
+            path = dir + "/reynard-settings-" + QDateTime::currentDateTime().toString("yyyy-MM-dd") + ".json";
         return saveText(path, QString::fromUtf8(QJsonDocument(exportSettings()).toJson(QJsonDocument::Indented)));
     }
     if (action == "settings.import") {
         QString path = a0;
         if (path.isEmpty()) {
-            const ProcResult picked = run("anarchy-file-select", {"--title", tr("Choose a settings file"), "--extensions", "json"}, 600000);
+            const ProcResult picked = run("reynard-file-select", {"--title", tr("Choose a settings file"), "--extensions", "json"}, 600000);
             if (!picked.ok())
                 return {};
             path = picked.text().section('\n', 0, 0);
@@ -1252,16 +1252,16 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
     if (action == "pane.reset")
         return resetPane(a0);
     if (action == "dns.custom") {
-        const ProcResult r = run("anarchy-dns", {"Custom", a0}, 120000);
+        const ProcResult r = run("reynard-dns", {"Custom", a0}, 120000);
         // 126 and 127 are pkexec's: the password prompt was closed.
-        return r.ok() || r.code == 126 || r.code == 127 ? QString() : r.failure("anarchy-dns");
+        return r.ok() || r.code == 126 || r.code == 127 ? QString() : r.failure("reynard-dns");
     }
     if (action == "config.reset") {
         // It says how it went, and offers to undo it, in a notification.
         static const QStringList configs{"dock", "herdr", "hyprland", "hyprsunset", "shell", "tmux"};
         if (!configs.contains(a0))
             return tr("Unknown config %1").arg(a0);
-        return launch("anarchy-config-reset-notify", {a0});
+        return launch("reynard-config-reset-notify", {a0});
     }
     if (action.startsWith("branding.") || action.startsWith("autologin.") || action.startsWith("haptics.") || action.startsWith("restart.")
         || action.startsWith("menu.") || action.startsWith("reminder.") || action.startsWith("jill.") || action.startsWith("face.") || action == "summon"

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Qwen Code
+Comment=Start Qwen Code in a terminal
+Exec=reynard-agent --agent qwen --app-id=org.reynard.qwen
+Icon=reynard-agent-qwen
+X-Reynard-Titlebar-Icon=reynard-agent-qwen-logo
+StartupWMClass=org.reynard.qwen
+Terminal=false
+Type=Application
+Categories=Development;
+X-Reynard-Dock-Click=new

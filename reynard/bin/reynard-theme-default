@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# reynard:summary=Print the theme a new user starts on
+# reynard:hidden=true
+
+# The region's choice (docs/regions.md).
+
+echo "$(<"$REYNARD_PATH/default/regions/$(reynard-region)/theme")"

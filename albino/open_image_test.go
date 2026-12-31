@@ -317,7 +317,7 @@ func TestHandOffToOlderWindow(t *testing.T) {
 func TestDesktopEntryOpensImages(t *testing.T) {
 	// The release package installs the first file. "make install" installs the
 	// second file.
-	for _, file := range []string{"build/linux/albino.desktop", "org.anarchy.albino.desktop"} {
+	for _, file := range []string{"build/linux/albino.desktop", "org.reynard.albino.desktop"} {
 		data, err := os.ReadFile(file)
 		if err != nil {
 			t.Fatal(err)

@@ -20,7 +20,7 @@ That's it. No JSON library (Qt's `QJsonDocument` handles `hyprctl -j`
 output), no HTTP,
 no logging framework, no CLI-parsing library beyond `QCommandLineParser`,
 no general config-file parser beyond `QSettings` (used for the one optional INI
-file — see below). The theme adapter reads a bounded scalar subset of Anarchy's
+file — see below). The theme adapter reads a bounded scalar subset of Reynard's
 TOML color files with Qt; it adds no parser library.
 
 `src/png.cpp` writes ordinary 8-bit RGB/RGBA PNGs using libdeflate at level 1.
@@ -37,9 +37,9 @@ is preserved on both paths. No quality or compression setting is exposed.
 
 ## Runtime: external processes, not libraries
 
-Snare shells out to a small number of existing Anarchy/Arch tools instead
+Snare shells out to a small number of existing Reynard/Arch tools instead
 of linking their libraries in-process. This is intentional: a `QProcess`
-call to a well-maintained CLI tool that's already on every Anarchy install
+call to a well-maintained CLI tool that's already on every Reynard install
 is a dependency Snare doesn't have to build, version, or debug — the
 alternative (vendoring an OCR engine, a clipboard protocol implementation,
 or a compositor IPC client) would be strictly more code and more risk for
@@ -52,7 +52,7 @@ no user-visible benefit.
 | `xdg-open` | Opening a screenshot's containing folder in the default file browser | For Show in folder |
 | `xdg-mime` / `busctl` | Resolve the default folder application and ask it to select the screenshot with `FileManager1.ShowItems` | Optional — falls back to `xdg-open` |
 | `tesseract` | OCR text recognition | Only if OCR is used; missing tesseract fails just that action |
-| `anarchy-notification-send` | Capture-finished notifications | No — falls back silently if absent (checked with `command -v` semantics via failed `QProcess::startDetached`) |
+| `reynard-notification-send` | Capture-finished notifications | No — falls back silently if absent (checked with `command -v` semantics via failed `QProcess::startDetached`) |
 
 These run through the small `QProcess` helpers in `src/capture.cpp` and
 `src/pin.cpp`, from a background worker (see [threading.md](threading.md)).
@@ -61,13 +61,13 @@ detached. None run inline on the UI thread.
 
 ## Not a dependency: external Qt platform themes
 
-Anarchy exports `QT_QPA_PLATFORMTHEME=qtengine` for the whole session so
+Reynard exports `QT_QPA_PLATFORMTHEME=qtengine` for the whole session so
 third-party Qt apps follow the theme. Snare overrides it to `generic` (Qt's
 built-in theme) for its own process in `main()` before `QApplication` is
 constructed, by name, since an empty value would let Qt pick a theme from
 `XDG_CURRENT_DESKTOP`: honouring the session value loads the qtengine plugin
 and its style, which bring in Qt Quick, KF6, the xdgdesktopportal theme and
-libproxy's network stack — 47 more libraries and ~12 MiB of RSS, measured in the editor on an Anarchy
+libproxy's network stack — 47 more libraries and ~12 MiB of RSS, measured in the editor on a Reynard
 worker — for hand-painted chrome and Qt's built-in file chooser. The only
 relevant values the external theme supplied were its general and fixed fonts;
 their chrome and application-default replacements
@@ -77,8 +77,8 @@ depend on an external desktop theme, `QStyle`- or palette-derived chrome, or
 icon-theme lookup: each is a startup cost with nothing in this codebase to
 spend it on.
 
-Chrome colors do follow Anarchy. `src/chrome-theme.cpp` reads `colors.toml` and
-the optional `shell.toml` from `~/.local/state/anarchy/current/theme` on a worker.
+Chrome colors do follow Reynard. `src/chrome-theme.cpp` reads `colors.toml` and
+the optional `shell.toml` from `~/.local/state/reynard/current/theme` on a worker.
 It resolves palette references, control fills, tooltip colors, and solid or
 gradient borders into explicit paint values. Missing or malformed data has
 readable defaults. A filesystem watcher reloads the palette after file or
@@ -88,7 +88,7 @@ palette, alter annotation/export colors, or change the pinned fonts.
 ## Save As dialog
 
 Save As uses the existing Qt Widgets file chooser asynchronously, with pinned
-chrome fonts and the active Anarchy theme, including live theme changes.
+chrome fonts and the active Reynard theme, including live theme changes.
 The overlay alone receives its layer-shell
 role through `LayerShellQt::Window::get`; the inherited global shell override
 is cleared so the chooser and overwrite prompts use ordinary xdg-shell windows.
@@ -112,7 +112,7 @@ Ask, in order:
    concurrency, text layout, SVG, image I/O). Check before reaching
    further.
 2. **Is this an OS-integration concern better solved by shelling out to an
-   existing Anarchy tool**, the way clipboard, OCR, and notifications are?
+   existing Reynard tool**, the way clipboard, OCR, and notifications are?
    A new external-process dependency is far cheaper than a new linked
    library: it doesn't grow the binary, doesn't add a build-time
    dependency, and fails gracefully (a missing/failed process is just an

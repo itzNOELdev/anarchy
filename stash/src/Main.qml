@@ -82,7 +82,7 @@ ApplicationWindow {
     readonly property bool typing: (!!activePane && activePane.typing) || chooserTyping
 
     // The process works in the folder the window used last shows, in the
-    // pane used last, for Anarchy's terminal key to open there.
+    // pane used last, for Reynard's terminal key to open there.
     onActiveChanged: if (active && activePane) activePane.paneBackend.keepWorkingDirectory()
     onActivePaneChanged: if (active && activePane) activePane.paneBackend.keepWorkingDirectory()
 

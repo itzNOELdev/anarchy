@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// The ASCII art Anarchy shows on the screensaver or the About screen, with
+// The ASCII art Reynard shows on the screensaver or the About screen, with
 // the ways to change it: edit the text, make it from a picture, or go back
-// to Anarchy's.
+// to Reynard's.
 SettingsGroup {
     id: group
     property string which: "screensaver"
@@ -57,7 +57,7 @@ SettingsGroup {
             onClicked: backend.act("branding.image", [group.which])
         }
         DenButton {
-            text: qsTr("Restore Anarchy's")
+            text: qsTr("Restore Reynard's")
             bordered: false
             onClicked: backend.act("branding.reset", [group.which], ["branding"])
         }

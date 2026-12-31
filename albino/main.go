@@ -257,7 +257,7 @@ func runGUI(app *App) error {
 			ProgramName: "albino",
 			// GTK4 uses this ID as the window's Wayland app_id. Keep it equal
 			// to StartupWMClass in the .desktop files.
-			ApplicationID: "org.anarchy.albino",
+			ApplicationID: "org.reynard.albino",
 		},
 	})
 	albinoevents.SetEmitter(func(name string, payload any) {

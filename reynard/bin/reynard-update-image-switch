@@ -1,0 +1,48 @@
+#!/bin/bash
+
+# reynard:summary=Switch to another Reynard edition
+# reynard:args=<sx|gx|dx>
+# reynard:requires-sudo=true
+
+set -euo pipefail
+
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+usage() { echo "Usage: reynard-update-image-switch <sx|gx|dx>"; }
+fail() { echo "Error: $*" >&2; exit 1; }
+
+run_as_root() {
+  if (( EUID == 0 )); then
+    "$@"
+  else
+    sudo "$@"
+  fi
+}
+
+(( $# == 1 )) || { usage; exit 1; }
+
+edition="$1"
+case "$edition" in
+  sx | gx | dx) ;;
+  *)
+    echo "Unknown edition: $edition" >&2
+    usage >&2
+    exit 1
+    ;;
+esac
+
+suffix="-$edition"
+if reynard-hw-nvidia; then
+  suffix+="-nvidia"
+fi
+
+ref="ghcr.io/ferret-linux/reynard${suffix}:latest"
+
+echo "Switching to $ref. Your files stay where they are, but a reboot is required."
+gum confirm --default=false "Switch image?" || { echo "Cancelled."; exit 0; }
+
+run_as_root bootc switch "$ref"
+reynard-state set reboot-required
+reynard-update-restart --reboot-only

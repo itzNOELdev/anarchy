@@ -8,7 +8,7 @@ use std::{
 
 use fs2::FileExt;
 
-const APP_ID: &[u8] = b"org.anarchy.screensaver";
+const APP_ID: &[u8] = b"org.reynard.screensaver";
 
 pub fn already_running() -> bool {
     let own_pid = std::process::id().to_string();
@@ -49,8 +49,8 @@ pub fn acquire_lock() -> Option<File> {
 }
 
 pub fn toggled_off() -> bool {
-    if command_exists("anarchy-toggle-enabled") {
-        return Command::new("anarchy-toggle-enabled")
+    if command_exists("reynard-toggle-enabled") {
+        return Command::new("reynard-toggle-enabled")
             .arg("screensaver-off")
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -58,22 +58,22 @@ pub fn toggled_off() -> bool {
             .is_ok_and(|status| status.success());
     }
     env::var_os("HOME").map(PathBuf::from).is_some_and(|home| {
-        home.join(".local/state/anarchy/toggles/screensaver-off")
+        home.join(".local/state/reynard/toggles/screensaver-off")
             .exists()
     })
 }
 
 pub fn session_locked() -> bool {
-    if !command_exists("anarchy-shell") {
+    if !command_exists("reynard-shell") {
         return false;
     }
     let output = if command_exists("timeout") {
         Command::new("timeout")
-            .args(["--kill-after=1s", "2s", "anarchy-shell", "lock", "isLocked"])
+            .args(["--kill-after=1s", "2s", "reynard-shell", "lock", "isLocked"])
             .stderr(Stdio::null())
             .output()
     } else {
-        Command::new("anarchy-shell")
+        Command::new("reynard-shell")
             .args(["lock", "isLocked"])
             .stderr(Stdio::null())
             .output()

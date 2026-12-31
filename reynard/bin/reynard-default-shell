@@ -1,0 +1,59 @@
+#!/bin/bash
+
+# reynard:summary=Get or set the shell your terminals open
+# reynard:args=[zsh|bash|fish|nushell]
+# reynard:examples=reynard default shell | reynard default shell fish
+
+# The login shell stays as it is: the desktop session and SSH start through it,
+# and neither fish nor Nushell can stand in for a POSIX shell there. Terminals
+# are told which shell to open instead, and tmux and Herdr follow the terminal.
+
+state_file="$HOME/.local/state/reynard/defaults/shell"
+
+login_shell=$(getent passwd "$UID" | cut -d: -f7)
+login_shell=${login_shell##*/}
+
+if (($# == 0)); then
+  shell=""
+  if [[ -f $state_file ]]; then
+    read -r shell <"$state_file"
+  fi
+  echo "${shell:-$login_shell}"
+  exit 0
+fi
+
+case "$1" in
+zsh) binary="zsh"; name="Zsh" ;;
+bash) binary="bash"; name="Bash" ;;
+fish) binary="fish"; name="Fish" ;;
+nushell) binary="nu"; name="Nushell" ;;
+*)
+  echo "Usage: reynard default shell [zsh|bash|fish|nushell]" >&2
+  exit 1
+  ;;
+esac
+
+if reynard-cmd-missing "$binary"; then
+  echo "$name is not packaged on this system." >&2
+  exit 2
+fi
+
+# The login shell is what terminals open when their config names none.
+path="/usr/bin/$binary"
+if [[ $1 == "$login_shell" ]]; then
+  path=""
+fi
+
+reynard-terminal-config shell "$path"
+reynard-restart-terminal
+
+# Nushell's first start asks whether to create these before showing a prompt.
+if [[ $1 == "nushell" ]]; then
+  mkdir -p "$HOME/.config/nushell"
+  touch "$HOME/.config/nushell/env.nu" "$HOME/.config/nushell/config.nu"
+fi
+
+mkdir -p "${state_file%/*}"
+printf '%s\n' "$1" >"$state_file"
+
+reynard-notification-send -u low -g 󰆍 "$(reynard-i18n default.shellSet "$name")" "$(reynard-i18n default.shellSetHint)"

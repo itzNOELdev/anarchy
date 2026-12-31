@@ -1,9 +1,9 @@
 #!/bin/bash
 # =============================================================================
-#  snare/packaging/build.sh  —  Anarchy's screenshot, annotation and text recognition tool
+#  snare/packaging/build.sh  —  Reynard's screenshot, annotation and text recognition tool
 #
-#  Built from the snare folder of the Anarchy repo at the pinned commit. snare
-#  is Anarchy's copy of omasnap; its text recognition needs Tesseract's English
+#  Built from the snare folder of the Reynard repo at the pinned commit. snare
+#  is Reynard's copy of omasnap; its text recognition needs Tesseract's English
 #  data at runtime.
 # =============================================================================
 set -euo pipefail
@@ -22,7 +22,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # 1 — Source and version
 # =============================================================================
 VERSION=$(< "$SRC/VERSION")
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 ok "snare ${VERSION} (${SNAPSHOT})"
 
 describe_rpm snare "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
@@ -63,9 +63,9 @@ cat > "$RPMBUILD/SPECS/snare.spec" <<SPEC
 Name:           snare
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
-Summary:        Screenshots, annotation and text recognition for Anarchy
+Summary:        Screenshots, annotation and text recognition for Reynard
 License:        GPL-3.0-only AND MIT AND OFL-1.1 AND ISC
-URL:            https://github.com/ferret-linux/anarchy/tree/main/snare
+URL:            https://github.com/ferret-linux/reynard/tree/main/snare
 Requires:       tesseract
 Requires:       tesseract-langpack-eng
 Requires:       wl-clipboard
@@ -73,7 +73,7 @@ Requires:       xdg-utils
 
 %description
 snare captures a region, window or screen on Hyprland, annotates it and
-recognises its text. It is Anarchy's copy of omasnap.
+recognises its text. It is Reynard's copy of omasnap.
 
 %install
 cp -a "$STAGE/." %{buildroot}/

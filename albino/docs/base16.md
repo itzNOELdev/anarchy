@@ -84,7 +84,7 @@ Albino maps Base16 keys to the 16 ANSI slots following `base16-shell`:
 
 ## Derived Extended Roles
 
-When generating Anarchy `colors.toml` from a Base16 scheme:
+When generating Reynard `colors.toml` from a Base16 scheme:
 
 | Role | Default Value |
 |------|---------------|

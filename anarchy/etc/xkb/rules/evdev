@@ -1,6 +1,0 @@
-// Anarchy's own XKB option. libxkbcommon reads /etc/xkb before the system
-// rules, which supply everything else.
-! include %S/evdev
-
-! option = symbols
-  anarchy:shift_caps_compose = +anarchy(shift_caps_compose)

@@ -13,17 +13,17 @@ SettingsPage {
 
     SettingsGroup {
         separated: false
-        footer: qsTr("Updates run in a terminal so you can follow along and answer any questions. Anarchy updates the system, its apps, and itself together.")
+        footer: qsTr("Updates run in a terminal so you can follow along and answer any questions. Reynard updates the system, its apps, and itself together.")
         InfoRow {
-            label: qsTr("Anarchy")
-            value: page.about.anarchy || ""
+            label: qsTr("Reynard")
+            value: page.about.reynard || ""
             sublabel: page.about.channel ? qsTr("%1 channel").arg(page.about.channel) : ""
         }
         ButtonRow {
             label: page.checking ? qsTr("Checking…")
                  : !page.updates.checked ? qsTr("Check whether an update is waiting")
                  : page.updates.available ? qsTr("An update is available")
-                 : qsTr("Anarchy is up to date")
+                 : qsTr("Reynard is up to date")
             sublabel: page.updates.checked && page.updates.available ? (page.updates.text || "") : ""
             text: qsTr("Check Now")
             busy: page.checking

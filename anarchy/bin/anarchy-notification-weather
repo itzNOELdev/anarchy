@@ -1,5 +1,0 @@
-#!/bin/bash
-
-# anarchy:summary=Toggle the current weather panel
-
-anarchy-shell shell toggle anarchy.weather

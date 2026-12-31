@@ -13,7 +13,7 @@ namespace {
 
 // Where the manual lives on the web, for links to files beside it that aren't
 // chapters.
-const char source[] = "https://github.com/ferret-linux/anarchy/blob/main/anarchy/manual/";
+const char source[] = "https://github.com/ferret-linux/reynard/blob/main/reynard/manual/";
 constexpr int mostResults = 40;
 
 QString readFile(const QString &path) {
@@ -59,7 +59,7 @@ QString snippet(const QString &text, const QStringList &words) {
 } // namespace
 
 QString Backend::defaultDirectory() {
-    return qEnvironmentVariable("ANARCHY_PATH", "/usr/share/anarchy") + "/manual";
+    return qEnvironmentVariable("REYNARD_PATH", "/usr/share/reynard") + "/manual";
 }
 
 Backend::Backend(const QString &directory, QObject *parent) : QObject(parent), m_directory(directory) {

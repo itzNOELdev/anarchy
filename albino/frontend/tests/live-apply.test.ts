@@ -9,12 +9,12 @@ import {
 } from '../src/lib/stores/ui.svelte';
 import {applyTheme, applyThemeLive} from '../src/lib/actions/themeActions';
 import {loadBlueprintIntoEditor} from '../src/lib/actions/blueprintActions';
-import {initAnarchyCapabilities} from '../src/lib/stores/anarchy.svelte';
+import {initReynardCapabilities} from '../src/lib/stores/reynard.svelte';
 import {ApplyTheme, GetInitialState} from '../bindings/albino/app';
 import type {StateSnapshot} from '../bindings/albino/internal/theme/models';
 import {deferred, render, settle} from './setup';
 
-const success = {success: true, isAnarchy: false, themePath: '/theme'};
+const success = {success: true, isReynard: false, themePath: '/theme'};
 
 // Keep the real App effects and stores; unrelated panels and all Wails IO are mocked.
 vi.mock(
@@ -65,9 +65,9 @@ vi.mock('../src/lib/utils/keyboard', () => ({
     initKeyboardShortcuts: vi.fn(),
     registerShortcut: vi.fn(),
 }));
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getAnarchyCapabilities: () => ({overrideApps: []}),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    getReynardCapabilities: () => ({overrideApps: []}),
 }));
 vi.mock('../bindings/albino/app', () => ({
     GetInitialState: vi.fn().mockResolvedValue({}),
@@ -94,7 +94,7 @@ beforeEach(() => {
     vi.mocked(GetInitialState)
         .mockReset()
         .mockResolvedValue({} as StateSnapshot);
-    vi.mocked(initAnarchyCapabilities).mockReset().mockResolvedValue();
+    vi.mocked(initReynardCapabilities).mockReset().mockResolvedValue();
 });
 
 async function queueLiveApply() {
@@ -144,7 +144,7 @@ test('destroying App cancels pending Live Apply', async () => {
 test('the live action itself refuses to apply when disabled', async () => {
     await applyThemeLive();
     expect(ApplyTheme).not.toHaveBeenCalled();
-    expect(initAnarchyCapabilities).not.toHaveBeenCalled();
+    expect(initReynardCapabilities).not.toHaveBeenCalled();
 });
 
 test('mounting with Live Apply already enabled records the hydrated state without applying', async () => {
@@ -191,7 +191,7 @@ test.each(['disable', 'load blueprint'] as const)(
     async change => {
         await queueLiveApply();
         const preflight = deferred<void>();
-        vi.mocked(initAnarchyCapabilities).mockReturnValueOnce(
+        vi.mocked(initReynardCapabilities).mockReturnValueOnce(
             preflight.promise
         );
         await vi.advanceTimersByTimeAsync(1500);
@@ -219,7 +219,7 @@ test.each(['disable', 'load blueprint'] as const)(
 test('OFF/ON during preflight rejects the old session but retries the unchanged edit', async () => {
     await queueLiveApply();
     const preflight = deferred<void>();
-    vi.mocked(initAnarchyCapabilities).mockReturnValueOnce(preflight.promise);
+    vi.mocked(initReynardCapabilities).mockReturnValueOnce(preflight.promise);
     await vi.advanceTimersByTimeAsync(1500);
     await settle();
     setLiveApply(false);
@@ -304,7 +304,7 @@ test('failed live applies do not loop, and OFF/ON explicitly retries the unsent 
 test('destroying App also invalidates live preflight without changing the saved toggle preference', async () => {
     const view = await queueLiveApply();
     const preflight = deferred<void>();
-    vi.mocked(initAnarchyCapabilities).mockReturnValueOnce(preflight.promise);
+    vi.mocked(initReynardCapabilities).mockReturnValueOnce(preflight.promise);
     await vi.advanceTimersByTimeAsync(1500);
     await settle();
     await view.destroy();

@@ -1,0 +1,21 @@
+source "$REYNARD_PATH/default/shell/common/envs"
+source "$REYNARD_PATH/default/shell/common/functions"
+source "$REYNARD_PATH/default/shell/common/aliases"
+
+# At a prompt, `reynard` is the one way in: `reynard <group> <command>`. The
+# session keeps Reynard's command directory on PATH for the desktop and the
+# commands themselves, and the router puts it back for whatever it runs, so an
+# interactive shell drops it rather than listing hundreds of reynard-* names.
+reynard_bin_dir="${REYNARD_PATH%/}/bin"
+reynard_rest="$PATH:"
+reynard_kept=""
+while [ -n "$reynard_rest" ]; do
+  reynard_entry=${reynard_rest%%:*}
+  reynard_rest=${reynard_rest#*:}
+  if [ "$reynard_entry" != "$reynard_bin_dir" ] && [ "$reynard_entry" != "$reynard_bin_dir/" ]; then
+    reynard_kept="${reynard_kept:+$reynard_kept:}$reynard_entry"
+  fi
+done
+PATH=$reynard_kept
+export PATH
+unset reynard_bin_dir reynard_rest reynard_kept reynard_entry

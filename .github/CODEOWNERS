@@ -2,6 +2,6 @@
 /.github/CODEOWNERS @itzNOELdev
 /.github/workflows/ @itzNOELdev
 /.github/dependabot.yml @itzNOELdev
-/anarchy/test/bootc-vm @itzNOELdev
-/anarchy/test/bootc-vm.d/ @itzNOELdev
-/anarchy/test/ci-failure-logs @itzNOELdev
+/reynard/test/bootc-vm @itzNOELdev
+/reynard/test/bootc-vm.d/ @itzNOELdev
+/reynard/test/ci-failure-logs @itzNOELdev

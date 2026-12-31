@@ -2904,7 +2904,7 @@ QString recognizeText(const QImage &image, QString &error) {
   QString languages = qEnvironmentVariable("SNARE_OCR_LANGS");
   if (languages.isEmpty())
     languages =
-        qEnvironmentVariable("ANARCHY_OCR_LANGS", QStringLiteral("eng"));
+        qEnvironmentVariable("REYNARD_OCR_LANGS", QStringLiteral("eng"));
   languages = languages.trimmed();
   // Tesseract's OpenMP build starts a thread per core and spins them; on a
   // screenshot that costs about three times the CPU and adds wall time
@@ -2937,23 +2937,23 @@ bool notifySavedCaptures() {
 
 namespace {
 
-// The --notify toast's wording lives in Anarchy's catalog under these keys.
-constexpr std::array<std::pair<const char *, const char *>, 4> kAnarchyText{{
+// The --notify toast's wording lives in Reynard's catalog under these keys.
+constexpr std::array<std::pair<const char *, const char *>, 4> kReynardText{{
     {"Screenshot saved", "capture.screenshotSaved"},
     {"Screenshot saved and copied", "capture.screenshotSavedCopied"},
     {"Open", "capture.screenshotOpen"},
     {"Edit", "capture.screenshotEdit"},
 }};
 
-/// Looks up the toast's wording with anarchy-i18n, all at once. English
-/// stays wherever a lookup fails or Anarchy has no entry and echoes the key.
-std::function<QString(const QString &)> anarchyText() {
-  std::array<QProcess, kAnarchyText.size()> lookups;
-  for (std::size_t index = 0; index < kAnarchyText.size(); ++index)
-    lookups[index].start(QStringLiteral("anarchy-i18n"),
-                         {QString::fromLatin1(kAnarchyText[index].second)});
+/// Looks up the toast's wording with reynard-i18n, all at once. English
+/// stays wherever a lookup fails or Reynard has no entry and echoes the key.
+std::function<QString(const QString &)> reynardText() {
+  std::array<QProcess, kReynardText.size()> lookups;
+  for (std::size_t index = 0; index < kReynardText.size(); ++index)
+    lookups[index].start(QStringLiteral("reynard-i18n"),
+                         {QString::fromLatin1(kReynardText[index].second)});
   QHash<QString, QString> words;
-  for (std::size_t index = 0; index < kAnarchyText.size(); ++index) {
+  for (std::size_t index = 0; index < kReynardText.size(); ++index) {
     QProcess &lookup = lookups[index];
     if (!lookup.waitForFinished(1000)) {
       lookup.kill();
@@ -2962,8 +2962,8 @@ std::function<QString(const QString &)> anarchyText() {
     }
     const QString word = QString::fromUtf8(lookup.readAllStandardOutput()).trimmed();
     if (lookup.exitCode() == 0 && !word.isEmpty() &&
-        word != QLatin1String(kAnarchyText[index].second))
-      words.insert(QString::fromLatin1(kAnarchyText[index].first), word);
+        word != QLatin1String(kReynardText[index].second))
+      words.insert(QString::fromLatin1(kReynardText[index].first), word);
   }
   return [words](const QString &english) { return words.value(english, english); };
 }
@@ -2990,7 +2990,7 @@ QStringList captureNotificationArguments(
     snare = QStringLiteral("snare");
   if (!toast) {
     // --exec consumes the rest of the command line as the click command's
-    // argv, which anarchy-notification-send runs without shell parsing. It
+    // argv, which reynard-notification-send runs without shell parsing. It
     // must come last and be given as separate words, never one quoted string.
     arguments << QStringLiteral("Click to edit") << QStringLiteral("--image")
               << imagePath << QStringLiteral("--exec") << snare
@@ -3026,11 +3026,11 @@ QStringList captureNotificationArguments(
 void sendCaptureNotification(
     const QString &message, const QString &imagePath, const QString &recentId,
     const std::function<bool(const QString &, const QStringList &)> &launcher) {
-  const QString program = QStringLiteral("anarchy-notification-send");
+  const QString program = QStringLiteral("reynard-notification-send");
   const bool toast = notifySavedCaptures() && !imagePath.isEmpty();
   const QStringList arguments = captureNotificationArguments(
       message, imagePath, recentId, toast,
-      toast ? anarchyText() : std::function<QString(const QString &)>{});
+      toast ? reynardText() : std::function<QString(const QString &)>{});
   if (!(launcher ? launcher(program, arguments)
                  : QProcess::startDetached(program, arguments)))
     qWarning("Could not start %s", qPrintable(program));

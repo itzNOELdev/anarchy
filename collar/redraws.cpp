@@ -12,12 +12,12 @@
 #include <format>
 #include <string>
 
-CAnarchyRedraws::~CAnarchyRedraws() {
+CReynardRedraws::~CReynardRedraws() {
   if (m_timer && g_pEventLoopManager)
     g_pEventLoopManager->removeTimer(m_timer);
 }
 
-void CAnarchyRedraws::watch(const std::vector<uintptr_t> &windows, std::chrono::milliseconds pause) {
+void CReynardRedraws::watch(const std::vector<uintptr_t> &windows, std::chrono::milliseconds pause) {
   m_pause = pause;
   m_commits.clear();
   // What the ones still watched drew just now is yet to be told.
@@ -41,7 +41,7 @@ void CAnarchyRedraws::watch(const std::vector<uintptr_t> &windows, std::chrono::
   }
 }
 
-void CAnarchyRedraws::drew(uintptr_t window, const WP<CWLSurfaceResource> &surface) {
+void CReynardRedraws::drew(uintptr_t window, const WP<CWLSurfaceResource> &surface) {
   const auto SURFACE = surface.lock();
   // Many apps commit without having drawn anything.
   if (!SURFACE || !(SURFACE->m_current.updated.bits.buffer || SURFACE->m_current.updated.bits.damage))
@@ -57,12 +57,12 @@ void CAnarchyRedraws::drew(uintptr_t window, const WP<CWLSurfaceResource> &surfa
   m_timer->updateTimeout(std::max(m_pause - SINCE, std::chrono::milliseconds(0)));
 }
 
-void CAnarchyRedraws::tell() {
+void CReynardRedraws::tell() {
   m_told = std::chrono::steady_clock::now();
   std::string list;
   for (const auto &window : m_drew)
     list += std::format("{}{:x}", list.empty() ? "" : ":", window);
   m_drew.clear();
   if (!list.empty())
-    IPC::Socket2::sock()->postEvent({.event = "custom", .data = "anarchy-redraws," + list});
+    IPC::Socket2::sock()->postEvent({.event = "custom", .data = "reynard-redraws," + list});
 }

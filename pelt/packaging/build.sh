@@ -1,9 +1,9 @@
 #!/bin/bash
 # =============================================================================
-#  pelt/packaging/build.sh  —  Anarchy's video wallpaper engine
+#  pelt/packaging/build.sh  —  Reynard's video wallpaper engine
 #
-#  Built from the pelt folder of the Anarchy repo at the pinned commit. pelt is
-#  Anarchy's copy of owe. It links mpv and ffmpeg from negativo17 multimedia,
+#  Built from the pelt folder of the Reynard repo at the pinned commit. pelt is
+#  Reynard's copy of owe. It links mpv and ffmpeg from negativo17 multimedia,
 #  the copies Mink ships, so the build enables that repo too.
 # =============================================================================
 set -euo pipefail
@@ -23,7 +23,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # =============================================================================
 VERSION=$(sed -n "s/^ *version *: *'\([^']*\)'.*/\1/p" "$SRC/meson.build" | head -1)
 [[ -n "$VERSION" ]] || die "Could not read pelt's version from meson.build"
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 ok "pelt ${VERSION} (${SNAPSHOT})"
 
 describe_rpm pelt "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
@@ -77,15 +77,15 @@ cat > "$RPMBUILD/SPECS/pelt.spec" <<SPEC
 Name:           pelt
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
-Summary:        Video wallpaper engine for Anarchy's Hyprland desktop
+Summary:        Video wallpaper engine for Reynard's Hyprland desktop
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/anarchy/tree/main/pelt
+URL:            https://github.com/ferret-linux/reynard/tree/main/pelt
 Requires:       socat
 
 %description
 pelt plays video and GIF backgrounds on Wayland, decoding once for every
-monitor, and hands the desktop to Anarchy's shell for theme intros and the
-lock screen. It is Anarchy's copy of owe.
+monitor, and hands the desktop to Reynard's shell for theme intros and the
+lock screen. It is Reynard's copy of owe.
 
 %install
 cp -a "$STAGE/." %{buildroot}/

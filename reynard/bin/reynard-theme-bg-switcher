@@ -1,0 +1,36 @@
+#!/bin/bash
+
+# reynard:summary=Open the Reynard background switcher
+# reynard:group=theme
+# reynard:name=bg-switcher
+# reynard:aliases=reynard background
+
+print_rows=false
+if [[ ${1:-} == "--print-rows" ]]; then
+  print_rows=true
+  shift
+fi
+
+theme_name=$(reynard-theme-current --folder 2>/dev/null)
+current_background=$(readlink -f "$HOME/.local/state/reynard/current/background" 2>/dev/null)
+
+if [[ $print_rows == "true" ]]; then
+  exec reynard-menu-images \
+    --lazy-thumbnails \
+    --print-rows \
+    --selected "$current_background" \
+    "$HOME/.local/state/reynard/current/theme/backgrounds" \
+    "$HOME/.config/reynard/backgrounds/$theme_name"
+else
+  reynard-menu-images \
+    --selected "$current_background" \
+    "$HOME/.local/state/reynard/current/theme/backgrounds" \
+    "$HOME/.config/reynard/backgrounds/$theme_name"
+  status=$?
+
+  if (( status == 3 )); then
+    reynard-notification-send -u low "$(reynard-i18n theme.noBackground)"
+  fi
+
+  exit "$status"
+fi

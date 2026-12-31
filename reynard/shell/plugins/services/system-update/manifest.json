@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "reynard.system-update",
+  "name": "Reynard update",
+  "version": "1.0.0",
+  "author": "Reynard",
+  "description": "Indicates available Reynard updates",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Reynard update",
+    "description": "Indicates available Reynard updates",
+    "category": "System",
+    "allowMultiple": false
+  }
+}

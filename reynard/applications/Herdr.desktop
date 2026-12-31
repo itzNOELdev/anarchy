@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Name=Herdr
+Comment=Open or reattach to your persistent terminal workspace
+Exec=reynard-launch-terminal-herdr
+Icon=herdr
+X-Reynard-Titlebar-Icon=herdr-app
+Terminal=false
+Type=Application
+StartupWMClass=org.reynard.herdr
+Categories=System;

@@ -18,9 +18,9 @@ import {
 } from '../bindings/albino/app';
 import {button, deferred, render, settle} from './setup';
 
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    getReynardCapabilities: () => ({overrideApps: ['kitty']}),
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../bindings/albino/app', () => ({
     ListGitHubImages: vi.fn(),

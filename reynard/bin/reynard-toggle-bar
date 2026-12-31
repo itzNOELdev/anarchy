@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# reynard:summary=Toggle bar visibility without killing the Reynard shell (on hides the bar, off shows it)
+# reynard:args=[toggle|on|off]
+# reynard:examples=reynard toggle bar | reynard toggle bar off | reynard toggle bar on
+
+reynard-toggle bar-off "${1:-toggle}"
+
+# The shell's watch on the toggles directory can miss flag changes that land in
+# quick succession, stranding the bar off screen until the shell restarts.
+# Nudge the bar to re-read the flag; quiet best-effort so the toggle still
+# works when the shell is not up.
+reynard-shell -q reynard.bar syncHidden

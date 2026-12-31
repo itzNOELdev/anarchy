@@ -3,7 +3,7 @@ package blueprint
 import (
 	"fmt"
 
-	"albino/internal/anarchy"
+	"albino/internal/reynard"
 	"albino/internal/color"
 )
 
@@ -27,7 +27,7 @@ func validateBlueprint(bp *Blueprint) error {
 			return fmt.Errorf("extended color %q is not a hex color", key)
 		}
 	}
-	if err := anarchy.ValidateNativeColors(bp.Palette.NativeColors); err != nil {
+	if err := reynard.ValidateNativeColors(bp.Palette.NativeColors); err != nil {
 		return err
 	}
 	for app, overrides := range bp.AppOverrides {

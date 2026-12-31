@@ -135,7 +135,7 @@
                 </p>
             {:else}
                 <p class="text-fg-secondary text-[12px] leading-relaxed">
-                    Albino saves this theme in an Anarchy folder and applies it
+                    Albino saves this theme in a Reynard folder and applies it
                     to your desktop.
                 </p>
             {/if}

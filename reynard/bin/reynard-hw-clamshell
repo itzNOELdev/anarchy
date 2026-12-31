@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# reynard:summary=Returns true when clamshell mode is active
+# reynard:hidden=true
+
+# Clamshell = lid closed while driving one or more external monitors.
+reynard-hw-laptop-closed && reynard-hw-external-monitors

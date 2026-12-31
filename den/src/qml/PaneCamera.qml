@@ -34,7 +34,7 @@ SettingsPage {
     SettingsGroup {
         visible: page.hasMatch
         title: qsTr("Laptop Camera Tuning")
-        footer: qsTr("Runs Anarchy's tuned webcam relay matched to %1.").arg(page.cam.tuningName || "")
+        footer: qsTr("Runs Reynard's tuned webcam relay matched to %1.").arg(page.cam.tuningName || "")
         ToggleRow {
             setting: "camera.tuning"
             label: qsTr("Use laptop camera tuning")
@@ -42,7 +42,7 @@ SettingsPage {
         ButtonRow {
             visible: page.cam.tuningActive === true
             label: qsTr("Reset tuning overrides")
-            sublabel: qsTr("Removes overrides in ~/.config/anarchy/camera.conf")
+            sublabel: qsTr("Removes overrides in ~/.config/reynard/camera.conf")
             text: qsTr("Reset")
             onClicked: backend.act("camera.tuningReset", [], ["camera"], "camera")
         }

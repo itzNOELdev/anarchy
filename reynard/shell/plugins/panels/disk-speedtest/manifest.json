@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "reynard.disk-speedtest",
+  "name": "Disk speed test",
+  "version": "1.0.0",
+  "author": "Reynard",
+  "description": "Live disk write and read speed dials. Summon with: reynard-shell shell summon reynard.disk-speedtest",
+  "kinds": [
+    "panel"
+  ],
+  "entryPoints": {
+    "panel": "Panel.qml"
+  }
+}

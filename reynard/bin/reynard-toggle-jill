@@ -1,0 +1,40 @@
+#!/bin/bash
+
+# reynard:summary=Turn Jill, the assistant, on or off (experimental)
+# reynard:args=[toggle|on|off]
+
+action=${1:-toggle}
+if (( $# > 1 )) || [[ $action != "toggle" && $action != "on" && $action != "off" ]]; then
+  echo "Usage: reynard-toggle-jill [toggle|on|off]" >&2
+  exit 1
+fi
+
+if [[ $action == "toggle" ]]; then
+  if systemctl --user is-enabled --quiet reynard-jill.socket; then
+    action=off
+  else
+    action=on
+  fi
+fi
+
+# The socket starts her helper when something asks for it, so nothing of hers
+# runs while she is off, or on and not in use.
+if [[ $action == "off" ]]; then
+  systemctl --user disable --quiet --now reynard-jill.socket reynard-jill.service
+else
+  was_on=0
+  if systemctl --user is-enabled --quiet reynard-jill.socket; then
+    was_on=1
+  fi
+  systemctl --user enable --quiet --now reynard-jill.socket
+  # A one-off task whose time passed while she was off would otherwise be lost.
+  if ((!was_on)); then
+    jill jobs missed >/dev/null
+  fi
+  if systemctl --user is-enabled --quiet reynard-jill-wake.service; then
+    systemctl --user start reynard-jill-wake.service
+  fi
+fi
+
+# The Copilot key is hers only while she is on.
+reynard-restart-hyprctl

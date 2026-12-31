@@ -358,13 +358,13 @@ namespace {
 // An app that would crash on new colors is named in theme-live.skips, and keeps the
 // ones it started with: "<toolkit> <app id> [program]"
 bool keepsColors() {
-	const QString anarchyPath = QString::fromLocal8Bit(qgetenv("ANARCHY_PATH"));
+	const QString reynardPath = QString::fromLocal8Bit(qgetenv("REYNARD_PATH"));
 	const QString configHome = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
 	const QString program = QFileInfo(QCoreApplication::applicationFilePath()).fileName();
 
 	for (const QString& path:
-	     {anarchyPath + QStringLiteral("/default/anarchy/theme-live.skips"),
-	      configHome + QStringLiteral("/anarchy/theme-live.skips")})
+	     {reynardPath + QStringLiteral("/default/reynard/theme-live.skips"),
+	      configHome + QStringLiteral("/reynard/theme-live.skips")})
 	{
 		QFile file(path);
 		if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) continue;

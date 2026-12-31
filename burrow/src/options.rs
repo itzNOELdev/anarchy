@@ -135,7 +135,7 @@ pub fn load_input(options: &Options) -> Result<String> {
         return Ok(value);
     }
     if let Some(home) = env::var_os("HOME") {
-        let path = PathBuf::from(home).join(".config/anarchy/branding/screensaver.txt");
+        let path = PathBuf::from(home).join(".config/reynard/branding/screensaver.txt");
         if let Ok(value) = fs::read_to_string(path)
             && !value.is_empty()
         {
@@ -147,7 +147,7 @@ pub fn load_input(options: &Options) -> Result<String> {
 
 pub fn print_help() {
     print!(
-        r#"burrow — Anarchy screensaver (Rust + Wayland + dook)
+        r#"burrow — Reynard screensaver (Rust + Wayland + dook)
 
 Usage:
   burrow [force] [options]
@@ -174,7 +174,7 @@ Frames are committed only after content invalidation and compositor readiness.
   --frames N              headless only (default 30)
   --cols N --rows N       headless canvas (default 80x24)
 
-Input file default: ~/.config/anarchy/branding/screensaver.txt
+Input file default: ~/.config/reynard/branding/screensaver.txt
 then the bundled assets/screensaver.txt.
 "#
     );

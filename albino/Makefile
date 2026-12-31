@@ -1,4 +1,4 @@
-.PHONY: build bindings frontend dev dev-binary dev-frontend test clean install install-anarchy-plugins
+.PHONY: build bindings frontend dev dev-binary dev-frontend test clean install install-reynard-plugins
 
 # Keep this version equal to the wails/v3 version in go.mod and to
 # @wailsio/runtime in frontend/package.json.
@@ -31,16 +31,16 @@ frontend/dist:
 install: build
 	sudo cp build/bin/albino /usr/bin/albino
 	mkdir -p $(HOME)/.local/share/applications
-	cp org.anarchy.albino.desktop $(HOME)/.local/share/applications/
-	cp org.anarchy.albino.url-handler.desktop $(HOME)/.local/share/applications/
+	cp org.reynard.albino.desktop $(HOME)/.local/share/applications/
+	cp org.reynard.albino.url-handler.desktop $(HOME)/.local/share/applications/
 	mkdir -p $(HOME)/.local/share/icons/hicolor/512x512/apps
 	cp assets/albino-icon-512.png $(HOME)/.local/share/icons/hicolor/512x512/apps/albino.png
 	-update-desktop-database $(HOME)/.local/share/applications 2>/dev/null
 	-gtk-update-icon-cache -f $(HOME)/.local/share/icons/hicolor 2>/dev/null
-	-xdg-mime default org.anarchy.albino.url-handler.desktop x-scheme-handler/albino 2>/dev/null
-	$(MAKE) install-anarchy-plugins
+	-xdg-mime default org.reynard.albino.url-handler.desktop x-scheme-handler/albino 2>/dev/null
+	$(MAKE) install-reynard-plugins
 
-install-anarchy-plugins:
+install-reynard-plugins:
 	ALBINO_PLUGIN_SOURCE_DIR="$(CURDIR)/contrib/quickshell" contrib/quickshell/install.sh
 
 dev: frontend/node_modules

@@ -7,9 +7,9 @@
 
 using namespace Render::GL;
 
-CAnarchyFloatingBarPassElement::CAnarchyFloatingBarPassElement(const CAnarchyFloatingBarPassElement::SBarData &data_) : data(data_) { ; }
+CReynardFloatingBarPassElement::CReynardFloatingBarPassElement(const CReynardFloatingBarPassElement::SBarData &data_) : data(data_) { ; }
 
-std::vector<UP<IPassElement>> CAnarchyFloatingBarPassElement::draw(Render::CRenderContext &ctx) {
+std::vector<UP<IPassElement>> CReynardFloatingBarPassElement::draw(Render::CRenderContext &ctx) {
   const auto deco = data.deco.lock();
   const auto monitor = ctx.m_data.pMonitor.lock();
   if (!deco || !monitor)
@@ -19,8 +19,8 @@ std::vector<UP<IPassElement>> CAnarchyFloatingBarPassElement::draw(Render::CRend
   return {};
 }
 
-bool CAnarchyFloatingBarPassElement::needsLiveBlur(Render::CRenderContext &ctx) {
-  if (ctx.m_renderingSnapshot || !g_pAnarchyFloatingGlobalState)
+bool CReynardFloatingBarPassElement::needsLiveBlur(Render::CRenderContext &ctx) {
+  if (ctx.m_renderingSnapshot || !g_pReynardFloatingGlobalState)
     return false;
 
   const auto deco = data.deco.lock();
@@ -32,14 +32,14 @@ bool CAnarchyFloatingBarPassElement::needsLiveBlur(Render::CRenderContext &ctx) 
   // The color the bar draws in (focus, forced color and its animation), so
   // this agrees with renderPass on whether the bar blurs.
   CHyprColor color = deco->m_cRealBarColor ? deco->m_cRealBarColor->value()
-                                           : deco->m_bForcedBarColor.value_or(CHyprColor{static_cast<uint64_t>(g_pAnarchyFloatingGlobalState->config.barColor->value())});
+                                           : deco->m_bForcedBarColor.value_or(CHyprColor{static_cast<uint64_t>(g_pReynardFloatingGlobalState->config.barColor->value())});
   color.a *= data.a;
-  const bool SHOULDBLUR = g_pAnarchyFloatingGlobalState->config.barBlur->value() && *PENABLEBLURGLOBAL && color.a < 1.F;
+  const bool SHOULDBLUR = g_pReynardFloatingGlobalState->config.barBlur->value() && *PENABLEBLURGLOBAL && color.a < 1.F;
 
   return SHOULDBLUR;
 }
 
-std::optional<CBox> CAnarchyFloatingBarPassElement::boundingBox(Render::CRenderContext &ctx) {
+std::optional<CBox> CReynardFloatingBarPassElement::boundingBox(Render::CRenderContext &ctx) {
   const auto deco = data.deco.lock();
   const auto monitor = ctx.m_data.pMonitor.lock();
   if (!deco || !monitor)
@@ -53,4 +53,4 @@ std::optional<CBox> CAnarchyFloatingBarPassElement::boundingBox(Render::CRenderC
   return box.translate(-monitor->m_position).expand(10);
 }
 
-bool CAnarchyFloatingBarPassElement::needsPrecomputeBlur(Render::CRenderContext &) { return false; }
+bool CReynardFloatingBarPassElement::needsPrecomputeBlur(Render::CRenderContext &) { return false; }

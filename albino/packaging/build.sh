@@ -1,12 +1,12 @@
 #!/bin/bash
 # =============================================================================
-#  albino/packaging/build.sh  —  Anarchy's theme maker
+#  albino/packaging/build.sh  —  Reynard's theme maker
 #
-#  Built from the albino folder of the Anarchy repo at the pinned commit.
-#  albino is Anarchy's copy of Omarchy's Aether: a Wails app, so a Go binary
+#  Built from the albino folder of the Reynard repo at the pinned commit.
+#  albino is Reynard's copy of Omarchy's Aether: a Wails app, so a Go binary
 #  with its Svelte frontend embedded. The image updates it; it has no updater
 #  of its own. Its two shell plugins ship under /usr/share/albino, and
-#  albino-install-anarchy-plugins adds them to a user's shell.
+#  albino-install-reynard-plugins adds them to a user's shell.
 # =============================================================================
 set -euo pipefail
 
@@ -24,7 +24,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # 1 — Source and version
 # =============================================================================
 VERSION=$(< "$SRC/VERSION")
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 ok "albino ${VERSION} (${SNAPSHOT})"
 
 describe_rpm albino "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
@@ -49,12 +49,12 @@ info "Building albino..."
     -o "$WORKDIR/albino" .)
 STAGE="$WORKDIR/stage"
 install -Dm755 "$WORKDIR/albino" "$STAGE/usr/bin/albino"
-install -Dm644 "$SRC/org.anarchy.albino.desktop" "$STAGE/usr/share/applications/org.anarchy.albino.desktop"
-install -Dm644 "$SRC/org.anarchy.albino.url-handler.desktop" "$STAGE/usr/share/applications/org.anarchy.albino.url-handler.desktop"
+install -Dm644 "$SRC/org.reynard.albino.desktop" "$STAGE/usr/share/applications/org.reynard.albino.desktop"
+install -Dm644 "$SRC/org.reynard.albino.url-handler.desktop" "$STAGE/usr/share/applications/org.reynard.albino.url-handler.desktop"
 install -Dm644 "$SRC/assets/albino-icon-512.png" "$STAGE/usr/share/icons/hicolor/512x512/apps/albino.png"
-install -d "$STAGE/usr/share/albino/anarchy-plugins"
-cp -a "$SRC/contrib/quickshell/wallpapers" "$SRC/contrib/quickshell/blueprints" "$STAGE/usr/share/albino/anarchy-plugins/"
-install -Dm755 "$SRC/contrib/quickshell/install.sh" "$STAGE/usr/bin/albino-install-anarchy-plugins"
+install -d "$STAGE/usr/share/albino/reynard-plugins"
+cp -a "$SRC/contrib/quickshell/wallpapers" "$SRC/contrib/quickshell/blueprints" "$STAGE/usr/share/albino/reynard-plugins/"
+install -Dm755 "$SRC/contrib/quickshell/install.sh" "$STAGE/usr/bin/albino-install-reynard-plugins"
 install -Dm644 "$SRC/LICENSE" "$STAGE/usr/share/licenses/albino/LICENSE"
 install -Dm644 "$SRC/NOTICE" "$STAGE/usr/share/licenses/albino/NOTICE"
 install -Dm644 "$SRC/README.md" "$STAGE/usr/share/doc/albino/README.md"
@@ -75,15 +75,15 @@ cat > "$RPMBUILD/SPECS/albino.spec" <<SPEC
 Name:           albino
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
-Summary:        Anarchy's theme maker
+Summary:        Reynard's theme maker
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/anarchy/tree/main/albino
+URL:            https://github.com/ferret-linux/reynard/tree/main/albino
 Requires:       hicolor-icon-theme
 Requires:       xdg-utils
 
 %description
-albino makes Anarchy themes: it pulls a palette from a wallpaper, lets
-you adjust every color and writes a complete theme. It is Anarchy's copy
+albino makes Reynard themes: it pulls a palette from a wallpaper, lets
+you adjust every color and writes a complete theme. It is Reynard's copy
 of Omarchy's Aether.
 
 %install

@@ -1,0 +1,128 @@
+#!/bin/bash
+
+# reynard:summary=Show which areas the Zones layout has on this screen, choose others for this workspace, or make your own
+# reynard:args=[name] [--default <name>] [--use <name>] [--when-full [share|float]] [--names] [--list] [--edit] [--save <name> <areas>] [--remove <name>]
+
+# A set of areas is a line: its name, then each area as x, y, width and height
+# in shares of the screen, with ",over" on one that lies on another.
+READY_MADE="$REYNARD_PATH/default/reynard/zones"
+OWN="${XDG_CONFIG_HOME:-$HOME/.config}/reynard/zones"
+CHOSEN="${XDG_STATE_HOME:-$HOME/.local/state}/reynard/zones"
+WHEN_FULL="${XDG_STATE_HOME:-$HOME/.local/state}/reynard/zones-when-full"
+MOST_AREAS=20
+
+# Names are matched as default/hypr/zones.lua does, whatever case A to Z are in.
+sets() {
+  LC_ALL=C awk -F'|' 'NF >= 2 && !seen[tolower($1)]++' "$READY_MADE" "$OWN" 2>/dev/null
+}
+
+has_set() {
+  LC_ALL=C awk -F'|' -v name="$1" 'tolower($1) == tolower(name) { found = 1 } END { exit !found }' "$2" 2>/dev/null
+}
+
+current() {
+  local monitor
+  monitor=$(hyprctl activeworkspace -j | jq -r '.monitor')
+  sets | LC_ALL=C awk -F'|' -v monitor="$monitor" -v chosen="$CHOSEN" '
+    BEGIN {
+      while ((getline line < chosen) > 0) {
+        split(line, part, "\t")
+        if (part[1] == monitor) wanted = part[2]
+      }
+    }
+    NR == 1 { name = $1 }
+    tolower($1) == wanted { name = $1 }
+    END { print name }'
+}
+
+without() {
+  [[ ! -e $OWN ]] || LC_ALL=C awk -F'|' -v name="$1" 'tolower($1) != tolower(name)' "$OWN"
+}
+
+write_own() {
+  mkdir -p "${OWN%/*}"
+  cat >"$OWN.new" && mv "$OWN.new" "$OWN"
+}
+
+valid_name() {
+  [[ $1 =~ ^[^[:space:]]([^[:cntrl:]]*[^[:space:]])?$ && ! $1 =~ [][\|,\;\"\\[:cntrl:]] ]] && (( ${#1} <= 24 ))
+}
+
+in_hyprland() {
+  hyprctl eval "assert(o.layouts.zones.$1)" >/dev/null
+}
+
+known() {
+  if ! valid_name "$1" || ! sets | has_set "$1" -; then
+    echo "Usage: reynard-hyprland-workspace-zones [$(sets | cut -d'|' -f1 | paste -sd'|')]" >&2
+    return 1
+  fi
+}
+
+# Uses a set on this workspace, or has every workspace without a layout of its own
+# use Zones.
+choose() {
+  known "$1" && in_hyprland "choose(\"$1\")" && "${@:2}" zones
+}
+
+case "${1:-}" in
+  "")
+    current
+    ;;
+  --default)
+    choose "${2:-}" reynard-hyprland-workspace-layout-default
+    ;;
+  --use)
+    # Only the set, whatever layout the workspaces have.
+    known "${2:-}" && in_hyprland "choose(\"$2\")"
+    ;;
+  --when-full)
+    # What a new window does when every area is taken.
+    if (( $# == 1 )); then
+      [[ $(cat "$WHEN_FULL" 2>/dev/null) == "float" ]] && echo float || echo share
+    elif [[ $2 == "share" || $2 == "float" ]]; then
+      mkdir -p "${WHEN_FULL%/*}" && printf '%s\n' "$2" >"$WHEN_FULL" && in_hyprland "when_full(\"$2\")"
+    else
+      echo "Usage: reynard-hyprland-workspace-zones --when-full [share|float]" >&2
+      exit 1
+    fi
+    ;;
+  --names)
+    sets | cut -d'|' -f1
+    ;;
+  --list)
+    # The menu's rows, for the default layout: label, value, the one in use, search words, picture, its
+    # font, page and explanation.
+    IN_USE=$([[ $(reynard-hyprland-workspace-layout-default) == "zones" ]] && current)
+    sets | awk -F'|' -v current="$IN_USE" '{ printf "%s\t%s\t%s\t\t%s\tareas\t\t%s\n", $1, $1, current, $2, $3 }'
+    ;;
+  --edit)
+    in_hyprland "edit()"
+    ;;
+  --save)
+    NUMBER='[0-9]*\.?[0-9]+'
+    AREA="$NUMBER,$NUMBER,$NUMBER,$NUMBER(,over)?"
+    if ! valid_name "${2:-}"; then
+      echo "A name has up to 24 characters, and none of | , ; [ ] \" \\" >&2
+      exit 1
+    elif has_set "$2" "$READY_MADE"; then
+      echo "$2 is one of the ready-made sets, so yours needs another name" >&2
+      exit 1
+    elif [[ ! ${3:-} =~ ^$AREA(\ $AREA)*$ ]] || (( $(wc -w <<<"$3") > MOST_AREAS )); then
+      echo "Areas are written as x,y,width,height in shares of the screen, up to $MOST_AREAS of them" >&2
+      exit 1
+    fi
+    { without "$2"; printf '%s|%s\n' "$2" "$3"; } | write_own || exit 1
+    in_hyprland "reload()" && choose "$2" reynard-hyprland-workspace-layout-toggle
+    ;;
+  --remove)
+    if ! has_set "${2:-}" "$OWN"; then
+      echo "You have no set of areas called '${2:-}'" >&2
+      exit 1
+    fi
+    without "$2" | write_own && in_hyprland "reload()"
+    ;;
+  *)
+    choose "$1" reynard-hyprland-workspace-layout-toggle
+    ;;
+esac

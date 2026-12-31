@@ -1,8 +1,8 @@
 #!/bin/bash
 # =============================================================================
-#  roam/packaging/build.sh  —  Anarchy's camera plugin for Hyprland
+#  roam/packaging/build.sh  —  Reynard's camera plugin for Hyprland
 #
-#  Built from the roam folder of the Anarchy repo at the pinned commit. A
+#  Built from the roam folder of the Reynard repo at the pinned commit. A
 #  Hyprland plugin loads only into the exact Hyprland it was compiled against,
 #  so roam is built against the hyprland-devel of the COPR that
 #  ferret-linux/packages republishes Hyprland from, requires that exact build,
@@ -32,7 +32,7 @@ ROAM_VERSION=$(< "$SRC/VERSION")
 HYPRLAND_EVR=$(dnf repoquery -q --latest-limit=1 --arch x86_64 --qf '%{version}-%{release}\n' hyprland | tail -1)
 [[ -n "$HYPRLAND_EVR" ]] || die "Could not resolve hyprland in the COPR"
 HYPRLAND_VR="${HYPRLAND_EVR%"$NVR_DIST"}"
-ROAM_INFO="hypr${HYPRLAND_VR//-/_}.${ANARCHY_SNAPSHOT}"
+ROAM_INFO="hypr${HYPRLAND_VR//-/_}.${REYNARD_SNAPSHOT}"
 ok "roam ${ROAM_VERSION} (${ROAM_INFO}) for hyprland ${HYPRLAND_EVR}"
 
 # 2 — Build dependencies
@@ -63,9 +63,9 @@ cat > "$RPMBUILD/SPECS/roam.spec" <<SPEC
 Name:           roam
 Version:        ${ROAM_VERSION}
 Release:        ${ROAM_RELEASE}%{?dist}
-Summary:        A camera over Anarchy's endless layouts
+Summary:        A camera over Reynard's endless layouts
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/anarchy/tree/main/roam
+URL:            https://github.com/ferret-linux/reynard/tree/main/roam
 Requires:       hyprland = ${HYPRLAND_EVR}
 
 %description

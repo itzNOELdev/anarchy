@@ -8,7 +8,7 @@ Override supported Albino templates or add templates for extra applications in `
 mkdir -p ~/.config/albino/custom
 ```
 
-Albino checks `~/.config/albino/custom/` before using its embedded templates. On Anarchy, custom template overrides affect the bundle only for the filenames listed in [Template overrides on Anarchy](custom-apps.md#template-overrides-on-anarchy).
+Albino checks `~/.config/albino/custom/` before using its embedded templates. On Reynard, custom template overrides affect the bundle only for the filenames listed in [Template overrides on Reynard](custom-apps.md#template-overrides-on-reynard).
 
 ## Template Variables
 
@@ -45,7 +45,7 @@ Albino checks `~/.config/albino/custom/` before using its embedded templates. On
 
 ## Custom App with Symlinking
 
-For apps that Anarchy does not theme directly, create a folder in `~/.config/albino/custom/`:
+For apps that Reynard does not theme directly, create a folder in `~/.config/albino/custom/`:
 
 ```text
 ~/.config/albino/custom/myapp/
@@ -67,7 +67,7 @@ Albino writes the rendered template to `~/.config/albino/theme/<app>-<template>`
 
 ### `post-apply.sh`
 
-Optional. Albino starts `post-apply.sh` with `bash` after `anarchy theme set` exits with code `0`. It does not run when the Anarchy apply fails.
+Optional. Albino starts `post-apply.sh` with `bash` after `reynard theme set` exits with code `0`. It does not run when the Reynard apply fails.
 
 ```bash
 #!/bin/bash

@@ -222,16 +222,16 @@ Every crate with `unsafe` documents the safety requirements at each block.
   The picture and pointer mapping share the same layout. In fullscreen the
   header leaves the layout and slides in over the picture at the top edge.
 
-- **Theme.** `theme.rs` reads Anarchy 4's `colors.toml` with the same lenient
-  line parser and fallback chain as `anarchy-theme-color`, and emits a `:root`
+- **Theme.** `theme.rs` reads Reynard 4's `colors.toml` with the same lenient
+  line parser and fallback chain as `reynard-theme-color`, and emits a `:root`
   block that overrides the libadwaita palette variables (`--window-bg-color`,
   `--accent-bg-color`, `--headerbar-bg-color`, ...). Adwaita derives the rest
   (standalone accent, borders, shades) from those, so every widget follows.
   The light/dark scheme is forced from the palette's `mode` rather than the
-  desktop setting, so the base stylesheet always matches the colours. Anarchy
+  desktop setting, so the base stylesheet always matches the colours. Reynard
   swaps the `current/theme` directory atomically on a switch, so a
   `GFileMonitor` on `current/` watches for that child and re-applies after a
-  short debounce. With no Anarchy state directory the module does nothing.
+  short debounce. With no Reynard state directory the module does nothing.
 
 - **Cursor.** The remote cursor is shown as the video widget's own cursor, so
   the local compositor draws it at the real pointer with no added latency; it is

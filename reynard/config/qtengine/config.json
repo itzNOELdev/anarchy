@@ -1,0 +1,20 @@
+{
+  "theme": {
+    "colorScheme": "~/.local/state/reynard/current/theme/qtengine.colors",
+    "iconTheme": "breeze",
+    "style": "Breeze",
+    "quickStyle": "org.kde.desktop",
+    "font": {
+      "family": "Adwaita Sans",
+      "size": 11
+    },
+    "fontFixed": {
+      "family": "monospace",
+      "size": 11
+    }
+  },
+  "misc": {
+    "singleClickActivate": false,
+    "dialogTheme": "xdgdesktopportal"
+  }
+}

@@ -36,7 +36,7 @@ SOURCES += \
     src/hyprconf.cpp \
     src/monitorlayout.cpp \
     src/nmsecrets.cpp \
-    src/anarchy.cpp \
+    src/reynard.cpp \
     src/proc.cpp \
     src/scroller.cpp \
     src/searchindex.cpp \

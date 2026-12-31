@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# reynard:summary=Open the Reynard manual
+# reynard:args=[chapter[#heading] | words to search for]
+# reynard:examples=reynard manual | reynard manual hotkeys | reynard manual "screen recording"
+# reynard:aliases=reynard manual
+
+# Trail takes one argument, so words typed without quotes are one search.
+exec setsid uwsm-app -- trail ${1+"$*"}

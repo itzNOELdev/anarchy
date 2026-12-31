@@ -46,7 +46,7 @@ const LINE: u64 = 4 << 20;
 
 fn socket_path() -> Result<PathBuf> {
     Ok(PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR").context("XDG_RUNTIME_DIR is not set")?)
-        .join("anarchy-jill.sock"))
+        .join("reynard-jill.sock"))
 }
 
 fn main() {
@@ -116,7 +116,7 @@ fn data() -> Result<PathBuf> {
     let data = std::env::var_os("XDG_DATA_HOME")
         .filter(|d| Path::new(d).is_absolute())
         .map_or_else(|| home.join(".local/share"), PathBuf::from);
-    Ok(data.join("anarchy/jill"))
+    Ok(data.join("reynard/jill"))
 }
 
 fn daemon() -> Result<()> {
@@ -259,7 +259,7 @@ fn first_line(command: &str, args: &[&str]) -> String {
 
 /// The request, after what Jill should know as she reads it.
 fn with_facts(hub: &Hub, agent: &Agent, story: &str, request: &str, is_job: bool) -> String {
-    let anarchy = std::env::var("ANARCHY_PATH").unwrap_or_else(|_| "/usr/share/anarchy".into());
+    let reynard = std::env::var("REYNARD_PATH").unwrap_or_else(|_| "/usr/share/reynard".into());
     let front = if is_job {
         None
     } else {
@@ -272,10 +272,10 @@ fn with_facts(hub: &Hub, agent: &Agent, story: &str, request: &str, is_job: bool
             .filter(|c| !c.is_empty())
     };
     let mut text = format!(
-        "<now>\nTime: {}\nAnarchy: {}\nTheme: {}\nApp in front: {}\nYou think with: {}\nHome folder: {}\nThe guide \"desktop\": {anarchy}/default/agents/skills/anarchy/SKILL.md\nThe user's manual: {anarchy}/manual\n</now>\n",
+        "<now>\nTime: {}\nReynard: {}\nTheme: {}\nApp in front: {}\nYou think with: {}\nHome folder: {}\nThe guide \"desktop\": {reynard}/default/agents/skills/reynard/SKILL.md\nThe user's manual: {reynard}/manual\n</now>\n",
         first_line("date", &["+%A %-d %B %Y, %H:%M"]),
-        first_line("anarchy-version", &[]),
-        first_line("anarchy-theme-current", &[]),
+        first_line("reynard-version", &[]),
+        first_line("reynard-theme-current", &[]),
         front.as_deref().unwrap_or("none"),
         agent.name,
         hub.home.display(),

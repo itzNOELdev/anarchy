@@ -1,0 +1,57 @@
+_reynard_prioritize_agent_accounts_path() {
+  local rc=$?
+  local dir="$HOME/.local/state/reynard/agent-accounts/bin"
+  if [[ $PATH != "$dir":* && $PATH != "$dir" ]]; then
+    local p=":$PATH:"
+    p="${p//":$dir:"/:}"
+    p="${p#:}"
+    p="${p%:}"
+    export PATH="$dir${p:+:$p}"
+  fi
+  return "$rc"
+}
+
+_reynard_transform_mise_init() {
+  local line
+  local -a lines=()
+
+  while IFS= read -r line; do
+    case "$line" in
+      *'eval "$('*'mise hook-env '* | *'eval "$(command '*' "$command" "$@")"'*)
+        lines+=("${line%;}; _reynard_prioritize_agent_accounts_path")
+        ;;
+      *) lines+=("$line") ;;
+    esac
+  done <<<"$1"
+
+  printf '%s\n' "${lines[@]}"
+}
+
+# The activation script also carries the PATH it was printed under, which must
+# not be kept: the env bootstrap has already ordered PATH. Outside a project,
+# Bash's first look at the tools moves to the first command, so the prompt
+# doesn't wait.
+_reynard_transform_cached_mise_init() {
+  local line
+  _reynard_transform_mise_init "$2" | while IFS= read -r line; do
+    case "$line" in
+      "export PATH='"* | "export __MISE_ORIG_PATH='"*) ;;
+      *[[:space:]]"_mise_hook --force"*) printf '%s\n' "if _reynard_in_mise_project; then _mise_hook --force; else _reynard_mise_waiting=1; fi" ;;
+      *) printf '%s\n' "$line" ;;
+    esac
+  done
+}
+
+# Keep account dispatchers ahead of tool paths after initial activation and
+# whenever Mise applies a project's environment. A shell started inside another
+# inherits that one's tools, which only a fresh activation can undo.
+if [[ -n ${_reynard_mise:-} ]]; then
+  if [[ -z ${__MISE_DIFF:-}${__MISE_ORIG_PATH:-} ]]; then
+    _reynard_source_cached_init mise "$_reynard_mise" "${_reynard_stamps[$_reynard_mise]:-}" _reynard_transform_cached_mise_init activate "$1"
+  elif _reynard_mise_init=$("$_reynard_mise" activate "$1" 2>/dev/null); then
+    eval "$(_reynard_transform_mise_init "$_reynard_mise_init")"
+  fi
+  _reynard_prioritize_agent_accounts_path
+  unset _reynard_mise_init
+fi
+unset -f _reynard_transform_mise_init _reynard_transform_cached_mise_init

@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
-	"albino/internal/anarchy"
+	"albino/internal/reynard"
 	"albino/internal/color"
 	"albino/internal/platform"
 	"albino/internal/template"
 )
 
 //go:embed testdata/v4
-var anarchyV4TestTemplates embed.FS
+var reynardV4TestTemplates embed.FS
 
 // TestPrepareThemeDirCopiesWallpaperVariants covers the blur pair: the
 // applied variant (WallpaperPath) and the unblurred source
@@ -84,12 +84,12 @@ func TestPrepareThemeDirCopiesWallpaperVariants(t *testing.T) {
 	}
 }
 
-func TestProcessAnarchyV4TemplatesWritesColorsOnly(t *testing.T) {
+func TestProcessReynardV4TemplatesWritesColorsOnly(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
-	writer.processAnarchyV4Templates(themeDir, map[string]string{
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer.processReynardV4Templates(themeDir, map[string]string{
 		"background": "#1e1e2e",
 		"magenta":    "#ff0000",
 		"mode":       "dark",
@@ -109,7 +109,7 @@ func TestProcessAnarchyV4TemplatesWritesColorsOnly(t *testing.T) {
 	}
 }
 
-func TestProcessAnarchyV4TemplatesDefaultsToColorsOnly(t *testing.T) {
+func TestProcessReynardV4TemplatesDefaultsToColorsOnly(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	for name, settings := range map[string]Settings{
@@ -118,8 +118,8 @@ func TestProcessAnarchyV4TemplatesDefaultsToColorsOnly(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			themeDir := t.TempDir()
-			writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
-			writer.processAnarchyV4Templates(themeDir, map[string]string{
+			writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+			writer.processReynardV4Templates(themeDir, map[string]string{
 				"background": "#1e1e2e",
 				"foreground": "#cdd6f4",
 				"magenta":    "#cba6f7",
@@ -138,12 +138,12 @@ func TestProcessAnarchyV4TemplatesDefaultsToColorsOnly(t *testing.T) {
 	}
 }
 
-func TestProcessAnarchyV4TemplatesIncludesColorOverrideApp(t *testing.T) {
+func TestProcessReynardV4TemplatesIncludesColorOverrideApp(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
-	writer.processAnarchyV4Templates(themeDir, map[string]string{
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer.processReynardV4Templates(themeDir, map[string]string{
 		"background": "#1e1e2e",
 		"foreground": "#cdd6f4",
 		"magenta":    "#cba6f7",
@@ -161,12 +161,12 @@ func TestProcessAnarchyV4TemplatesIncludesColorOverrideApp(t *testing.T) {
 	}
 }
 
-func TestProcessAnarchyV4TemplatesAppliesOverrideInsteadOfNeovimPreset(t *testing.T) {
+func TestProcessReynardV4TemplatesAppliesOverrideInsteadOfNeovimPreset(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
-	writer.processAnarchyV4Templates(themeDir, map[string]string{
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer.processReynardV4Templates(themeDir, map[string]string{
 		"background": "#1e1e2e",
 		"foreground": "#cdd6f4",
 		"magenta":    "#cba6f7",
@@ -187,12 +187,12 @@ func TestProcessAnarchyV4TemplatesAppliesOverrideInsteadOfNeovimPreset(t *testin
 	}
 }
 
-func TestProcessAnarchyV4TemplatesWritesVSCodeThemeOverride(t *testing.T) {
+func TestProcessReynardV4TemplatesWritesVSCodeThemeOverride(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
-	writer.processAnarchyV4Templates(themeDir, map[string]string{
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer.processReynardV4Templates(themeDir, map[string]string{
 		"background": "#1e1e2e",
 		"foreground": "#cdd6f4",
 		"magenta":    "#cba6f7",
@@ -292,7 +292,7 @@ func TestProcessTemplatesRemovesDisabledTarget(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 	writer.processTemplates(nil, themeDir, Settings{IncludedApps: map[string]bool{}}, nil, nil)
 
 	if _, err := os.Stat(stale); !os.IsNotExist(err) {
@@ -300,7 +300,7 @@ func TestProcessTemplatesRemovesDisabledTarget(t *testing.T) {
 	}
 }
 
-func TestGenerateAnarchyV4OnlyRemovesLegacyFiles(t *testing.T) {
+func TestGenerateReynardV4OnlyRemovesLegacyFiles(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
@@ -308,15 +308,15 @@ func TestGenerateAnarchyV4OnlyRemovesLegacyFiles(t *testing.T) {
 	if err := os.WriteFile(legacyFile, []byte("legacy"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := anarchy.MarkManagedTheme(themeDir); err != nil {
+	if err := reynard.MarkManagedTheme(themeDir); err != nil {
 		t.Fatal(err)
 	}
 
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 	state := NewThemeState()
 	state.ColorRoles.Background = "#1e1e2e"
 	state.ColorRoles.Magenta = "#ff0000"
-	if err := writer.GenerateAnarchyV4Only(state, Settings{}, themeDir); err != nil {
+	if err := writer.GenerateReynardV4Only(state, Settings{}, themeDir); err != nil {
 		t.Fatal(err)
 	}
 
@@ -330,17 +330,17 @@ func TestGenerateAnarchyV4OnlyRemovesLegacyFiles(t *testing.T) {
 	}
 }
 
-func TestGenerateAnarchyV4OnlyRefusesUnmanagedTheme(t *testing.T) {
+func TestGenerateReynardV4OnlyRefusesUnmanagedTheme(t *testing.T) {
 	themeDir := t.TempDir()
 	userFile := filepath.Join(themeDir, "notes.txt")
 	if err := os.WriteFile(userFile, []byte("keep me"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
-	err := writer.GenerateAnarchyV4Only(NewThemeState(), Settings{}, themeDir)
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	err := writer.GenerateReynardV4Only(NewThemeState(), Settings{}, themeDir)
 	if err == nil || !strings.Contains(err.Error(), "unmanaged") {
-		t.Fatalf("GenerateAnarchyV4Only() error = %v, want unmanaged-theme refusal", err)
+		t.Fatalf("GenerateReynardV4Only() error = %v, want unmanaged-theme refusal", err)
 	}
 	if data, err := os.ReadFile(userFile); err != nil || string(data) != "keep me" {
 		t.Fatalf("foreign theme content changed: data=%q err=%v", data, err)
@@ -378,7 +378,7 @@ func TestReplaceThemeDirRestoresTargetChangedDuringGeneration(t *testing.T) {
 	}
 }
 
-func TestGenerateAnarchyV4OnlyPreservesThemeWhenWallpaperCopyFails(t *testing.T) {
+func TestGenerateReynardV4OnlyPreservesThemeWhenWallpaperCopyFails(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	themeDir := t.TempDir()
 	background := filepath.Join(themeDir, "backgrounds", "current.jpg")
@@ -388,15 +388,15 @@ func TestGenerateAnarchyV4OnlyPreservesThemeWhenWallpaperCopyFails(t *testing.T)
 	if err := os.WriteFile(background, []byte("original"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := anarchy.MarkManagedTheme(themeDir); err != nil {
+	if err := reynard.MarkManagedTheme(themeDir); err != nil {
 		t.Fatal(err)
 	}
 
 	state := NewThemeState()
 	state.WallpaperPath = filepath.Join(t.TempDir(), "missing.jpg")
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
-	if err := writer.GenerateAnarchyV4Only(state, Settings{}, themeDir); err == nil {
-		t.Fatal("GenerateAnarchyV4Only() succeeded with a missing wallpaper")
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	if err := writer.GenerateReynardV4Only(state, Settings{}, themeDir); err == nil {
+		t.Fatal("GenerateReynardV4Only() succeeded with a missing wallpaper")
 	}
 	data, err := os.ReadFile(background)
 	if err != nil || string(data) != "original" {
@@ -404,20 +404,20 @@ func TestGenerateAnarchyV4OnlyPreservesThemeWhenWallpaperCopyFails(t *testing.T)
 	}
 }
 
-func TestGenerateAnarchyV4OnlyPreservesThemeWhenTemplatesFail(t *testing.T) {
+func TestGenerateReynardV4OnlyPreservesThemeWhenTemplatesFail(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	themeDir := t.TempDir()
 	colorsPath := filepath.Join(themeDir, "colors.toml")
 	if err := os.WriteFile(colorsPath, []byte("original"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := anarchy.MarkManagedTheme(themeDir); err != nil {
+	if err := reynard.MarkManagedTheme(themeDir); err != nil {
 		t.Fatal(err)
 	}
 
-	writer := NewWriter(anarchyV4TestTemplates, "missing")
-	if err := writer.GenerateAnarchyV4Only(NewThemeState(), Settings{}, themeDir); err == nil {
-		t.Fatal("GenerateAnarchyV4Only() succeeded without templates")
+	writer := NewWriter(reynardV4TestTemplates, "missing")
+	if err := writer.GenerateReynardV4Only(NewThemeState(), Settings{}, themeDir); err == nil {
+		t.Fatal("GenerateReynardV4Only() succeeded without templates")
 	}
 	data, err := os.ReadFile(colorsPath)
 	if err != nil || string(data) != "original" {
@@ -426,7 +426,7 @@ func TestGenerateAnarchyV4OnlyPreservesThemeWhenTemplatesFail(t *testing.T) {
 }
 
 func TestGenerateOnlyRejectsTemplateInjection(t *testing.T) {
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 	state := NewThemeState()
 	state.SetColor(1, `#ff0000"; os.execute("touch /tmp/pwned"); --`)
 
@@ -445,7 +445,7 @@ func setupWriterTestEnv(t *testing.T) string {
 		"XDG_STATE_HOME":  ".local/state",
 		"XDG_CACHE_HOME":  ".cache",
 		"XDG_RUNTIME_DIR": "run",
-		"ANARCHY_PATH":    "anarchy",
+		"REYNARD_PATH":    "reynard",
 		"PATH":            "bin",
 	} {
 		path := filepath.Join(home, dir)
@@ -454,7 +454,7 @@ func setupWriterTestEnv(t *testing.T) string {
 		}
 		t.Setenv(key, path)
 	}
-	t.Setenv("ANARCHY_THEME_SKIP_BACKGROUND", "")
+	t.Setenv("REYNARD_THEME_SKIP_BACKGROUND", "")
 	t.Setenv("ALBINO_EXTRA_THEME_DIRS", "")
 	return home
 }
@@ -643,7 +643,7 @@ func TestGenerateOnlyReturnsGenerationErrors(t *testing.T) {
 			if tc.block != "" {
 				writeWriterTestFile(t, filepath.Join(target, tc.block, "keep"), "blocked")
 			}
-			writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+			writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 			if tc.name == "missing templates" {
 				writer.templatesDir = "missing"
 			}
@@ -660,10 +660,10 @@ func TestGenerateOnlyReturnsGenerationErrors(t *testing.T) {
 // AC-O.28
 func TestApplyWritesNoEditorFilesAndNoAlbinoThemeFiles(t *testing.T) {
 	env := setupCustomAppEnv(t, false)
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 	settings := Settings{IncludeZed: true, IncludeVscode: true, IncludeNeovim: true}
 	result, err := writer.ApplyTheme(NewThemeState(), settings)
-	if err != nil || result == nil || !result.Success || !result.IsAnarchy {
+	if err != nil || result == nil || !result.Success || !result.IsReynard {
 		t.Fatalf("ApplyTheme() = %+v, %v", result, err)
 	}
 	for _, dir := range []string{
@@ -688,9 +688,9 @@ func TestApplyWritesNoEditorFilesAndNoAlbinoThemeFiles(t *testing.T) {
 func TestApplyThemeReturnsCustomAppError(t *testing.T) {
 	setupCustomAppEnv(t, false)
 	writeWriterTestFile(t, filepath.Join(platform.CustomDir(), "broken", "config.json"), "invalid json")
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 	result, err := writer.ApplyTheme(NewThemeState(), Settings{})
-	if err == nil || !strings.Contains(err.Error(), "process custom apps") || !strings.Contains(err.Error(), "broken") || result == nil || result.Success || !result.IsAnarchy {
+	if err == nil || !strings.Contains(err.Error(), "process custom apps") || !strings.Contains(err.Error(), "broken") || result == nil || result.Success || !result.IsReynard {
 		t.Fatalf("ApplyTheme() = %+v, %v; want custom app error", result, err)
 	}
 }
@@ -699,16 +699,16 @@ func TestGenerateOnlyReturnsVSCodeExportError(t *testing.T) {
 	setupWriterTestEnv(t)
 	target := platform.ThemeDir()
 	writeWriterTestFile(t, filepath.Join(target, "vscode-extension"), "not a directory")
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 	err := writer.GenerateOnly(NewThemeState(), Settings{IncludeVscode: true}, target)
 	if err == nil || !strings.Contains(err.Error(), "export VSCode extension") {
 		t.Fatalf("GenerateOnly() error = %v, want VSCode export error", err)
 	}
 }
 
-func TestGenerateAnarchyV4OnlyCopiesSelfSourceMedia(t *testing.T) {
+func TestGenerateReynardV4OnlyCopiesSelfSourceMedia(t *testing.T) {
 	setupWriterTestEnv(t)
-	target := platform.AnarchyThemeDir()
+	target := platform.ReynardThemeDir()
 	state := NewThemeState()
 	state.WallpaperPath = filepath.Join(target, "backgrounds", "wall.png")
 	state.AdditionalImages = []string{filepath.Join(target, "backgrounds", "extra.png")}
@@ -716,40 +716,40 @@ func TestGenerateAnarchyV4OnlyCopiesSelfSourceMedia(t *testing.T) {
 	writeWriterTestFile(t, state.AdditionalImages[0], "extra")
 	archive := filepath.Join(target, "backgrounds", "archive", "keep.jpg")
 	writeWriterTestFile(t, archive, "archived wallpaper")
-	if err := anarchy.MarkManagedTheme(target); err != nil {
+	if err := reynard.MarkManagedTheme(target); err != nil {
 		t.Fatal(err)
 	}
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
-	if err := writer.GenerateAnarchyV4Only(state, Settings{}, target); err != nil {
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	if err := writer.GenerateReynardV4Only(state, Settings{}, target); err != nil {
 		t.Fatal(err)
 	}
 	assertWriterTestFile(t, state.WallpaperPath, "wallpaper")
 	assertWriterTestFile(t, state.AdditionalImages[0], "extra")
 	assertWriterTestFile(t, filepath.Join(target, "preview.png"), "wallpaper")
 	assertWriterTestFile(t, archive, "archived wallpaper")
-	if err := writer.GenerateAnarchyV4Only(NewThemeState(), Settings{}, target); err != nil {
+	if err := writer.GenerateReynardV4Only(NewThemeState(), Settings{}, target); err != nil {
 		t.Fatal(err)
 	}
 	assertWriterTestFile(t, archive, "archived wallpaper")
 	assertWriterTestFile(t, state.WallpaperPath, "wallpaper")
 }
 
-func TestApplyAnarchyThemeKeepsBundleTransactionThroughActivation(t *testing.T) {
+func TestApplyReynardThemeKeepsBundleTransactionThroughActivation(t *testing.T) {
 	for _, basename := range []string{"wall.png", "different.png"} {
 		for _, failure := range []string{"success", "background", "theme", "color only"} {
 			t.Run(basename+"/"+failure, func(t *testing.T) {
 				home := setupWriterTestEnv(t)
-				target := platform.AnarchyThemeDir()
+				target := platform.ReynardThemeDir()
 				oldBackground := filepath.Join(target, "backgrounds", "wall.png")
 				writeWriterTestFile(t, oldBackground, "old wallpaper\n")
 				writeWriterTestFile(t, filepath.Join(target, "backgrounds", "extra.png"), "old extra\n")
 				writeWriterTestFile(t, filepath.Join(target, "colors.toml"), "old colors\n")
 				writeWriterTestFile(t, filepath.Join(target, "preview.png"), "old preview\n")
-				if err := anarchy.MarkManagedTheme(target); err != nil {
+				if err := reynard.MarkManagedTheme(target); err != nil {
 					t.Fatal(err)
 				}
-				writeWriterTestFile(t, filepath.Join(anarchy.CurrentStateDir(), "theme.name"), "albino\n")
-				backgroundLink := filepath.Join(anarchy.CurrentStateDir(), "background")
+				writeWriterTestFile(t, filepath.Join(reynard.CurrentStateDir(), "theme.name"), "albino\n")
+				backgroundLink := filepath.Join(reynard.CurrentStateDir(), "background")
 				if err := os.Symlink(oldBackground, backgroundLink); err != nil {
 					t.Fatal(err)
 				}
@@ -760,7 +760,7 @@ func TestApplyAnarchyThemeKeepsBundleTransactionThroughActivation(t *testing.T) 
 				t.Setenv("ALBINO_BACKGROUND_LINK", backgroundLink)
 				t.Setenv("ALBINO_TEST_FAILURE", failure)
 				script := `#!/bin/sh
-printf '%s|%s\n' "$ANARCHY_THEME_SKIP_BACKGROUND" "$*" >> "$ALBINO_COMMAND_LOG"
+printf '%s|%s\n' "$REYNARD_THEME_SKIP_BACKGROUND" "$*" >> "$ALBINO_COMMAND_LOG"
 if [ "$1 $2 $3" = "theme bg set" ]; then
     if [ ! -f "$4" ]; then
         printf 'missing background: %s\n' "$4" >&2
@@ -779,7 +779,7 @@ if [ "$1 $2" = "theme set" ] && [ "$ALBINO_TEST_FAILURE" != "success" ]; then
     exit 7
 fi
 `
-				if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "anarchy"), []byte(script), 0o755); err != nil {
+				if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "reynard"), []byte(script), 0o755); err != nil {
 					t.Fatal(err)
 				}
 				state := NewThemeState()
@@ -789,9 +789,9 @@ fi
 				if failure == "color only" {
 					state.WallpaperPath = ""
 				}
-				writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+				writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 				result, err := writer.ApplyTheme(state, DefaultApplySettings())
-				if result == nil || !result.IsAnarchy || result.ThemePath != target || result.Success != (failure == "success") {
+				if result == nil || !result.IsReynard || result.ThemePath != target || result.Success != (failure == "success") {
 					t.Fatalf("unexpected result: %+v, err = %v", result, err)
 				}
 				wantCommands := "|theme bg set " + wallpaperDest + "\n1|theme set albino\n"
@@ -849,23 +849,23 @@ fi
 	}
 }
 
-func TestApplyAnarchyThemeRestoresCopiedRuntimeBackground(t *testing.T) {
+func TestApplyReynardThemeRestoresCopiedRuntimeBackground(t *testing.T) {
 	for _, basename := range []string{"wall.png", "different.png"} {
 		for _, failure := range []string{"theme", "background", "color only"} {
 			t.Run(basename+"/"+failure, func(t *testing.T) {
 				home := setupWriterTestEnv(t)
-				target := platform.AnarchyThemeDir()
+				target := platform.ReynardThemeDir()
 				sourceBackground := filepath.Join(target, "backgrounds", "wall.png")
 				writeWriterTestFile(t, sourceBackground, "bundle wallpaper\n")
 				writeWriterTestFile(t, filepath.Join(target, "colors.toml"), "old colors\n")
-				if err := anarchy.MarkManagedTheme(target); err != nil {
+				if err := reynard.MarkManagedTheme(target); err != nil {
 					t.Fatal(err)
 				}
-				runtimeTheme := filepath.Join(anarchy.CurrentStateDir(), "theme")
+				runtimeTheme := filepath.Join(reynard.CurrentStateDir(), "theme")
 				runtimeBackground := filepath.Join(runtimeTheme, "backgrounds", "wall.png")
 				writeWriterTestFile(t, runtimeBackground, "runtime wallpaper\n")
-				writeWriterTestFile(t, filepath.Join(anarchy.CurrentStateDir(), "theme.name"), "albino\n")
-				backgroundLink := filepath.Join(anarchy.CurrentStateDir(), "background")
+				writeWriterTestFile(t, filepath.Join(reynard.CurrentStateDir(), "theme.name"), "albino\n")
+				backgroundLink := filepath.Join(reynard.CurrentStateDir(), "background")
 				if err := os.Symlink(runtimeBackground, backgroundLink); err != nil {
 					t.Fatal(err)
 				}
@@ -882,7 +882,7 @@ replace_runtime_theme() {
     /bin/mkdir -p "$ALBINO_RUNTIME_THEME/backgrounds" || exit 9
     printf 'replacement wallpaper\n' > "$ALBINO_RUNTIME_THEME/backgrounds/$ALBINO_RUNTIME_FILENAME"
 }
-printf '%s|%s\n' "$ANARCHY_THEME_SKIP_BACKGROUND" "$*" >> "$ALBINO_COMMAND_LOG"
+printf '%s|%s\n' "$REYNARD_THEME_SKIP_BACKGROUND" "$*" >> "$ALBINO_COMMAND_LOG"
 if [ "$1 $2" = "theme set" ]; then
     replace_runtime_theme
     printf 'activation failed\n' >&2
@@ -900,7 +900,7 @@ if [ "$1 $2 $3" = "theme bg set" ]; then
     fi
 fi
 `
-				if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "anarchy"), []byte(script), 0o755); err != nil {
+				if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "reynard"), []byte(script), 0o755); err != nil {
 					t.Fatal(err)
 				}
 				state := NewThemeState()
@@ -918,9 +918,9 @@ fi
 					wantCommands = "|theme bg set " + wallpaperDest + "\n"
 					wantError = "background failed"
 				}
-				writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+				writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 				result, err := writer.ApplyTheme(state, Settings{})
-				if result == nil || result.Success || !result.IsAnarchy || err == nil || !strings.Contains(err.Error(), wantError) {
+				if result == nil || result.Success || !result.IsReynard || err == nil || !strings.Contains(err.Error(), wantError) {
 					t.Fatalf("ApplyTheme() = %+v, %v; want %q", result, err, wantError)
 				}
 				if strings.Contains(err.Error(), "restore previous background") {
@@ -942,7 +942,7 @@ fi
 				assertWriterTestFile(t, filepath.Join(runtimeTheme, "backgrounds", basename), "replacement wallpaper\n")
 				if basename != "wall.png" {
 					if _, err := os.Stat(runtimeBackground); !os.IsNotExist(err) {
-						t.Fatalf("Albino wrote the old wallpaper into Anarchy runtime state: %v", err)
+						t.Fatalf("Albino wrote the old wallpaper into Reynard runtime state: %v", err)
 					}
 				}
 				entries, err := os.ReadDir(recoveryRoot)
@@ -954,26 +954,26 @@ fi
 	}
 }
 
-func TestApplyAnarchyThemeDoesNotActivateAfterGenerationFailure(t *testing.T) {
+func TestApplyReynardThemeDoesNotActivateAfterGenerationFailure(t *testing.T) {
 	home := setupWriterTestEnv(t)
 	commandLog := filepath.Join(home, "commands")
 	t.Setenv("ALBINO_COMMAND_LOG", commandLog)
-	if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "anarchy"), []byte("#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$ALBINO_COMMAND_LOG\"\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "reynard"), []byte("#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$ALBINO_COMMAND_LOG\"\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	target := platform.AnarchyThemeDir()
+	target := platform.ReynardThemeDir()
 	writeWriterTestFile(t, filepath.Join(target, "colors.toml"), "old colors")
-	if err := anarchy.MarkManagedTheme(target); err != nil {
+	if err := reynard.MarkManagedTheme(target); err != nil {
 		t.Fatal(err)
 	}
-	writer := NewWriter(anarchyV4TestTemplates, "missing")
+	writer := NewWriter(reynardV4TestTemplates, "missing")
 	result, err := writer.ApplyTheme(NewThemeState(), Settings{})
 	if err == nil || result == nil || result.Success {
 		t.Fatalf("ApplyTheme() = %+v, %v; want generation failure", result, err)
 	}
 	assertWriterTestFile(t, filepath.Join(target, "colors.toml"), "old colors")
 	if _, err := os.Stat(commandLog); !os.IsNotExist(err) {
-		t.Fatalf("Anarchy ran after generation failed: %v", err)
+		t.Fatalf("Reynard ran after generation failed: %v", err)
 	}
 }
 
@@ -983,14 +983,14 @@ func TestReplaceThemeDirRetainsBackupWhenRollbackFails(t *testing.T) {
 	staging := filepath.Join(root, ".albino-staging")
 	writeWriterTestFile(t, filepath.Join(target, "colors.toml"), "old colors")
 	writeWriterTestFile(t, filepath.Join(staging, "colors.toml"), "new colors")
-	if err := anarchy.MarkManagedTheme(target); err != nil {
+	if err := reynard.MarkManagedTheme(target); err != nil {
 		t.Fatal(err)
 	}
 	err := replaceThemeDir(staging, target, func() error {
 		writeWriterTestFile(t, filepath.Join(staging, "block"), "cannot move installed theme here")
 		return os.ErrPermission
 	})
-	if err == nil || !strings.Contains(err.Error(), "move failed Anarchy theme aside") {
+	if err == nil || !strings.Contains(err.Error(), "move failed Reynard theme aside") {
 		t.Fatalf("replaceThemeDir() error = %v, want rollback failure", err)
 	}
 	backups, globErr := filepath.Glob(filepath.Join(root, ".albino.backup-*"))
@@ -1007,7 +1007,7 @@ func TestReplaceThemeDirRetainsBackupWhenRollbackFails(t *testing.T) {
 // icons key in the settings.
 func TestApplyThemeWritesOnlyTheOverrideApps(t *testing.T) {
 	setupCustomAppEnv(t, false)
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 	// An old settings file can hold the icons key. The writer ignores it.
 	settings := Settings{IncludedApps: map[string]bool{"icons": true}}
 
@@ -1037,8 +1037,8 @@ func TestApplyThemeWritesOnlyTheOverrideApps(t *testing.T) {
 }
 
 // customAppEnv is a temp HOME with the test custom app of spec 004 and a fake
-// anarchy. The fake logs each call to order.log, copies the destination to
-// at-set when it gets "theme set", and writes anarchy-done when ANARCHY_FAIL
+// reynard. The fake logs each call to order.log, copies the destination to
+// at-set when it gets "theme set", and writes reynard-done when REYNARD_FAIL
 // is empty.
 type customAppEnv struct {
 	home, tmp, dest string
@@ -1053,29 +1053,29 @@ func setupCustomAppEnv(t *testing.T, withHook bool) customAppEnv {
 	env := customAppEnv{home: home, tmp: tmp, dest: filepath.Join(tmp, "demoapp", "colors.conf")}
 	t.Setenv("ALBINO_TEST_TMP", tmp)
 	t.Setenv("ALBINO_TEST_DEST", env.dest)
-	t.Setenv("ANARCHY_FAIL", "")
+	t.Setenv("REYNARD_FAIL", "")
 	fake := `#!/bin/sh
 if [ "$1 $2" = "theme set" ]; then
-    printf 'anarchy theme set %s dest=%s\n' "$3" "$(tr '\n' '|' < "$ALBINO_TEST_DEST" 2>/dev/null)" >> "$ALBINO_TEST_TMP/order.log"
+    printf 'reynard theme set %s dest=%s\n' "$3" "$(tr '\n' '|' < "$ALBINO_TEST_DEST" 2>/dev/null)" >> "$ALBINO_TEST_TMP/order.log"
     cp "$ALBINO_TEST_DEST" "$ALBINO_TEST_TMP/at-set" 2>/dev/null
-    if [ -n "$ANARCHY_FAIL" ]; then
+    if [ -n "$REYNARD_FAIL" ]; then
         exit 1
     fi
-    printf done > "$ALBINO_TEST_TMP/anarchy-done"
+    printf done > "$ALBINO_TEST_TMP/reynard-done"
 fi
 `
 	fakeBin := os.Getenv("PATH")
-	if err := os.WriteFile(filepath.Join(fakeBin, "anarchy"), []byte(fake), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(fakeBin, "reynard"), []byte(fake), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// The fake anarchy comes first. The scripts need bash, cp, tr and touch.
+	// The fake reynard comes first. The scripts need bash, cp, tr and touch.
 	t.Setenv("PATH", fakeBin+":/usr/bin:/bin")
 	app := filepath.Join(home, ".config", "albino", "custom", "demoapp")
 	writeWriterTestFile(t, filepath.Join(app, "theme.conf"), customAppTemplate)
 	writeWriterTestFile(t, filepath.Join(app, "config.json"),
 		`{"template": "theme.conf", "destination": "`+env.dest+`"}`)
 	if withHook {
-		hook := "#!/bin/bash\ntouch \"" + tmp + "/started\"\ncp \"" + tmp + "/anarchy-done\" \"" + tmp + "/ran\"\nprintf 'post-apply.sh\\n' >> \"" + tmp + "/order.log\"\n"
+		hook := "#!/bin/bash\ntouch \"" + tmp + "/started\"\ncp \"" + tmp + "/reynard-done\" \"" + tmp + "/ran\"\nprintf 'post-apply.sh\\n' >> \"" + tmp + "/order.log\"\n"
 		writeWriterTestFile(t, filepath.Join(app, "post-apply.sh"), hook)
 	}
 	return env
@@ -1123,9 +1123,9 @@ func assertNoFileAfter(t *testing.T, path string) {
 }
 
 // AC-O.35
-func TestApplyRendersCustomAppOnAnarchy(t *testing.T) {
+func TestApplyRendersCustomAppOnReynard(t *testing.T) {
 	env := setupCustomAppEnv(t, false)
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 	for _, palette := range [][16]string{customAppPaletteP, customAppPaletteQ} {
 		state := customAppState(palette)
 		if _, err := writer.ApplyTheme(state, Settings{}); err != nil {
@@ -1153,9 +1153,9 @@ func TestApplyRendersCustomAppOnAnarchy(t *testing.T) {
 }
 
 // AC-O.36
-func TestCustomAppFileExistsWhenAnarchyActivates(t *testing.T) {
+func TestCustomAppFileExistsWhenReynardActivates(t *testing.T) {
 	env := setupCustomAppEnv(t, false)
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 	state := customAppState(customAppPaletteP)
 	if _, err := writer.ApplyTheme(state, Settings{}); err != nil {
 		t.Fatal(err)
@@ -1167,7 +1167,7 @@ func TestCustomAppFileExistsWhenAnarchyActivates(t *testing.T) {
 func TestCustomAppInstallFailureStartsNoHook(t *testing.T) {
 	env := setupCustomAppEnv(t, true)
 	writeWriterTestFile(t, env.dest, "user config\n")
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 	result, err := writer.ApplyTheme(customAppState(customAppPaletteP), Settings{})
 	if err == nil || !strings.Contains(err.Error(), "demoapp") || !strings.Contains(err.Error(), env.dest) {
 		t.Fatalf("error = %v, want demoapp and %s", err, env.dest)
@@ -1177,8 +1177,8 @@ func TestCustomAppInstallFailureStartsNoHook(t *testing.T) {
 	}
 	assertWriterTestFile(t, env.dest, "user config\n")
 	log, _ := os.ReadFile(filepath.Join(env.tmp, "order.log"))
-	if !strings.Contains(string(log), "anarchy theme set albino") {
-		t.Fatalf("anarchy did not get theme set albino: %q", log)
+	if !strings.Contains(string(log), "reynard theme set albino") {
+		t.Fatalf("reynard did not get theme set albino: %q", log)
 	}
 	assertNoFileAfter(t, filepath.Join(env.tmp, "started"))
 }
@@ -1187,7 +1187,7 @@ func TestCustomAppInstallFailureStartsNoHook(t *testing.T) {
 func TestPostApplyStartsAfterActivation(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
 		env := setupCustomAppEnv(t, true)
-		writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+		writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 		if _, err := writer.ApplyTheme(customAppState(customAppPaletteP), Settings{}); err != nil {
 			t.Fatal(err)
 		}
@@ -1204,19 +1204,19 @@ func TestPostApplyStartsAfterActivation(t *testing.T) {
 		}
 		lines := strings.Split(strings.TrimSpace(string(log)), "\n")
 		t.Logf("order.log:\n%s", log)
-		if len(lines) != 2 || !strings.HasPrefix(lines[0], "anarchy theme set albino dest=bg=#0e1226|") || lines[1] != "post-apply.sh" {
-			t.Fatalf("order.log = %q; want the anarchy line with the rendered file, then post-apply.sh", log)
+		if len(lines) != 2 || !strings.HasPrefix(lines[0], "reynard theme set albino dest=bg=#0e1226|") || lines[1] != "post-apply.sh" {
+			t.Fatalf("order.log = %q; want the reynard line with the rendered file, then post-apply.sh", log)
 		}
 	})
 	t.Run("failed activation", func(t *testing.T) {
 		env := setupCustomAppEnv(t, true)
-		t.Setenv("ANARCHY_FAIL", "1")
-		writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+		t.Setenv("REYNARD_FAIL", "1")
+		writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 		if _, err := writer.ApplyTheme(customAppState(customAppPaletteP), Settings{}); err == nil {
-			t.Fatal("ApplyTheme() succeeded with a failing anarchy")
+			t.Fatal("ApplyTheme() succeeded with a failing reynard")
 		}
-		if _, err := os.Stat(filepath.Join(env.tmp, "anarchy-done")); !os.IsNotExist(err) {
-			t.Fatalf("anarchy-done exists: %v", err)
+		if _, err := os.Stat(filepath.Join(env.tmp, "reynard-done")); !os.IsNotExist(err) {
+			t.Fatalf("reynard-done exists: %v", err)
 		}
 		log, _ := os.ReadFile(filepath.Join(env.tmp, "order.log"))
 		t.Logf("order.log:\n%s", log)
@@ -1227,14 +1227,14 @@ func TestPostApplyStartsAfterActivation(t *testing.T) {
 // The other native apply paths run the custom app too.
 func TestSaveAndInstallRunCustomApp(t *testing.T) {
 	env := setupCustomAppEnv(t, true)
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
-	if _, err := writer.SaveAndApplyAnarchyTheme(customAppState(customAppPaletteP), Settings{}, "saved"); err != nil {
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	if _, err := writer.SaveAndApplyReynardTheme(customAppState(customAppPaletteP), Settings{}, "saved"); err != nil {
 		t.Fatal(err)
 	}
 	waitForFile(t, filepath.Join(env.tmp, "ran"))
 	os.Remove(filepath.Join(env.tmp, "ran"))
 	os.Remove(filepath.Join(env.tmp, "started"))
-	if err := writer.InstallAnarchyTheme(customAppState(customAppPaletteQ), Settings{}, "web"); err != nil {
+	if err := writer.InstallReynardTheme(customAppState(customAppPaletteQ), Settings{}, "web"); err != nil {
 		t.Fatal(err)
 	}
 	waitForFile(t, filepath.Join(env.tmp, "ran"))
@@ -1243,8 +1243,8 @@ func TestSaveAndInstallRunCustomApp(t *testing.T) {
 // An export writes the bundle only.
 func TestExportRunsNoCustomApp(t *testing.T) {
 	env := setupCustomAppEnv(t, true)
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
-	if err := writer.GenerateAnarchyV4Only(customAppState(customAppPaletteP), Settings{}, filepath.Join(env.tmp, "export")); err != nil {
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	if err := writer.GenerateReynardV4Only(customAppState(customAppPaletteP), Settings{}, filepath.Join(env.tmp, "export")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Lstat(env.dest); !os.IsNotExist(err) {
@@ -1258,11 +1258,11 @@ func TestCustomOverrideStillUsedForBundleAndGenerateOnly(t *testing.T) {
 	env := setupCustomAppEnv(t, false)
 	custom := filepath.Join(env.home, ".config", "albino", "custom")
 	writeWriterTestFile(t, filepath.Join(custom, "kitty.conf"), "custom fg {foreground}\nbg {background}\n")
-	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
 	state := customAppState(customAppPaletteP)
 	state.AppOverrides["kitty"] = map[string]string{"foreground": "#fab387"}
 	out := filepath.Join(env.tmp, "bundle")
-	if err := writer.GenerateAnarchyV4Only(state, Settings{}, out); err != nil {
+	if err := writer.GenerateReynardV4Only(state, Settings{}, out); err != nil {
 		t.Fatal(err)
 	}
 	assertWriterTestFile(t, filepath.Join(out, "kitty.conf"), "custom fg #fab387\nbg #0e1226\n")

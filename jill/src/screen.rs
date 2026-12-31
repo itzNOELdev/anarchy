@@ -202,7 +202,7 @@ fn view(hub: &Hub, whole: bool) -> Result<(Rect, f64, Value)> {
     if !minds::screen_tools(&hub.home).0 {
         bail!("Seeing the screen is turned off.");
     }
-    let mut lock = Command::new("anarchy-hyprland-session-locked");
+    let mut lock = Command::new("reynard-hyprland-session-locked");
     match tools::execute(hub, lock.stdout(Stdio::null()).stderr(Stdio::null()), 3)?.status.code() {
         Some(0) => bail!("I can't look while the screen is locked."),
         Some(1) => {}
@@ -224,7 +224,7 @@ fn capture(hub: &Hub, whole: bool) -> Result<(String, Option<String>)> {
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .context("no runtime folder")?
-        .join("anarchy-jill");
+        .join("reynard-jill");
     DirBuilder::new().recursive(true).mode(0o700).create(&folder)?;
     // No name, even for an instant. Closing the last copy deletes it.
     let mut picture = OpenOptions::new()
@@ -313,7 +313,7 @@ mod tests {
         let listed =
             || tools::list(false, &hub.home, false).as_array().unwrap().iter().any(|t| t["name"] == "look_at_screen");
         assert!(!listed());
-        let path = hub.home.join(".config/anarchy/jill.json");
+        let path = hub.home.join(".config/reynard/jill.json");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, r#"{"screen":true}"#).unwrap();
         assert!(listed());

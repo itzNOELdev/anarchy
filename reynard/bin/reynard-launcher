@@ -1,0 +1,117 @@
+#!/bin/bash
+
+# reynard:summary=Pick the look of the app launcher
+# reynard:group=launcher
+# reynard:subcommand=open — Open the launcher, or close it
+# reynard:subcommand=style [compact|grid|list|details|drawer] — Set the look: a small grid, a large one, a list, a list with the selected app's windows and actions, or a grid that rises from the dock; prints it when given none
+# reynard:subcommand=icon-size [50-200] — Set how large the icons are, in percent of the style's own size, or print it
+# reynard:subcommand=columns [3-10|auto] — Set how many apps a grid has in a row, auto being the style's own number, or print it
+# reynard:subcommand=recent [on|off|auto] — Start with the apps opened last, auto being as the style has it, or print whether it does
+# reynard:subcommand=categories [on|off|auto] — Offer Work, Media, Games and System to narrow the apps to, auto being as the style has it, or print whether it does
+# reynard:subcommand=names [on|off] — Show the apps' names under a grid's icons, or print whether it does
+# reynard:subcommand=defaults — Restore the default launcher
+# reynard:examples=reynard launcher style drawer | reynard launcher icon-size 125 | reynard launcher columns 6
+
+set -euo pipefail
+
+source reynard-shell-config
+
+usage() {
+  cat <<USAGE
+Usage: reynard launcher <command> [args...]
+
+  open                            Open the launcher, or close it
+  style [compact|grid|list|details|drawer]
+                                  compact, a small grid; grid, a large one;
+                                  list, one app to a line; details, a list with
+                                  the selected app's windows and actions beside
+                                  it; drawer, a grid that rises from the dock
+  icon-size [50-200]              Icon size, in percent of the style's own
+  columns [3-10|auto]             How many apps a grid has in a row
+  recent [on|off|auto]            Start with the apps opened last
+  categories [on|off|auto]        Offer Work, Media, Games and System; Tab goes
+                                  through them
+  names [on|off]                  The names under a grid's icons
+  defaults                        Restore the default launcher
+
+auto leaves a setting to the style. Without a value, a command prints what is
+set.
+USAGE
+}
+
+# get <key> <fallback>, set <key> <json>, clear <key>
+get() {
+  jq -r --arg key "$1" --arg fallback "$2" '.launcher[$key] | if . == null then $fallback elif . == true then "on" elif . == false then "off" else . end' "$(source_file)"
+}
+
+set_value() {
+  commit "$NORMALIZE | .launcher[\$key] = \$value" --arg key "$1" --argjson value "$2"
+}
+
+clear_value() {
+  commit "$NORMALIZE | del(.launcher[\$key])" --arg key "$1"
+}
+
+cmd_style() {
+  if (( $# == 0 )); then
+    get style compact
+    return
+  fi
+  (( $# == 1 )) && [[ $1 =~ ^(compact|grid|list|details|drawer)$ ]] || fail "style must be compact, grid, list, details, or drawer"
+  set_value style "\"$1\""
+}
+
+cmd_icon_size() {
+  if (( $# == 0 )); then
+    get iconSize 100
+    return
+  fi
+  (( $# == 1 )) && [[ $1 =~ ^[1-9][0-9]{1,2}$ ]] && (( $1 >= 50 && $1 <= 200 )) || fail "icon-size must be a number from 50 to 200"
+  set_value iconSize "$1"
+}
+
+cmd_columns() {
+  if (( $# == 0 )); then
+    get columns auto
+  elif [[ $# == 1 && $1 == "auto" ]]; then
+    clear_value columns
+  else
+    (( $# == 1 )) && [[ $1 =~ ^([3-9]|10)$ ]] || fail "columns must be a number from 3 to 10, or auto"
+    set_value columns "$1"
+  fi
+}
+
+# cmd_switch <key> <what it is until it is set> [value]
+cmd_switch() {
+  local name="$1" usual="$2"
+  shift 2
+  if (( $# == 0 )); then
+    get "$name" "$usual"
+    return
+  fi
+  (( $# == 1 )) || fail "$name takes a single value"
+  case "$1" in
+    on) set_value "$name" true ;;
+    off) set_value "$name" false ;;
+    "$usual") clear_value "$name" ;;
+    *) fail "$name must be on or off$([[ $usual != "auto" ]] || echo ", or auto")" ;;
+  esac
+}
+
+command="${1:-}"
+(( $# > 0 )) && shift
+
+case "$command" in
+  open) reynard-shell reynard.dock apps ;;
+  style) cmd_style "$@" ;;
+  icon-size) cmd_icon_size "$@" ;;
+  columns) cmd_columns "$@" ;;
+  recent | categories) cmd_switch "$command" auto "$@" ;;
+  names) cmd_switch names on "$@" ;;
+  defaults) commit "$NORMALIZE | .launcher = \$defaults[0].launcher" --slurpfile defaults "$DEFAULTS_FILE" ;;
+  -h | --help | help) usage ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac

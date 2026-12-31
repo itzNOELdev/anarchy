@@ -23,7 +23,7 @@ ApplicationWindow {
     Material.foreground: ui.fg
     Material.roundedScale: theme.radius
 
-    // Colors, type, and spacing, taken from the Anarchy shell's own design
+    // Colors, type, and spacing, taken from the Reynard shell's own design
     // tokens (shell/Commons/Style.qml) and the current theme, so the window
     // looks like the shell's Wi-Fi and Bluetooth panels.
     QtObject {
@@ -46,7 +46,7 @@ ApplicationWindow {
         readonly property string font: theme.fontFamily
         readonly property string iconFont: "JetBrainsMono Nerd Font"
         // The shell's type scale, anchored at its 12px base and following
-        // the text size picked in Anarchy.
+        // the text size picked in Reynard.
         readonly property real scale: theme.textSize / 12
         function s(px) { return Math.round(px * scale) }
         // Every animation runs for this long, so none do with animations off.
@@ -60,7 +60,7 @@ ApplicationWindow {
             return Qt.locale().toString(date, format.replace(/ww/g, String(week).padStart(2, "0")))
         }
         // How long dialogs and menus take to open and close, and the size they
-        // grow from, the same as in the shell and every Anarchy app.
+        // grow from, the same as in the shell and every Reynard app.
         readonly property int openDuration: theme.openDuration
         readonly property int closeDuration: theme.closeDuration
         readonly property real closedScale: theme.closedScale
@@ -104,11 +104,11 @@ ApplicationWindow {
           keywords: qsTr("default browser terminal shell zsh bash fish nushell editor coding agent file manager types open with") },
         { id: "startup", group: 1, title: qsTr("Startup"), glyph: "\u{F0459}", show: true,
           keywords: qsTr("startup autostart login items session restore reopen last apps commands windows continue") },
-        { id: "backstage", group: 1, title: qsTr("Backstage"), glyph: "\u{F205B}", glyphFamily: "anarchy", show: true,
+        { id: "backstage", group: 1, title: qsTr("Backstage"), glyph: "\u{F205B}", glyphFamily: "reynard", show: true,
           keywords: qsTr("backstage background apps hidden pause freeze suspend slow down app nap efficiency battery processor cpu cores memory ram limit priority park") },
         { id: "plugins", group: 1, title: qsTr("Plugins"), glyph: "\u{F0431}", show: true,
           keywords: qsTr("plugins extensions widgets enable disable update install") },
-        { id: "jill", group: 2, title: qsTr("Jill"), glyph: "\u{F2045}", glyphFamily: "anarchy", show: true,
+        { id: "jill", group: 2, title: qsTr("Jill"), glyph: "\u{F2045}", glyphFamily: "reynard", show: true,
           keywords: qsTr("jill assistant ai copilot voice screen supertonic hazel ivy juniper willow olive experimental") },
         { id: "dictation", group: 2, title: qsTr("Dictation"), glyph: "\u{F036C}", show: true,
           keywords: qsTr("dictation voice speech to text voxtype microphone talk type model language parakeet cohere whisper") },
@@ -124,8 +124,8 @@ ApplicationWindow {
           keywords: qsTr("dock app launcher pinned apps recent categories visibility background magnification badges trash") },
         { id: "bar", group: 4, title: qsTr("Bar"), glyph: "\u{F1513}", show: true,
           keywords: qsTr("bar menu top panel widgets arrange order clock tray position height opacity weather indicators") },
-        { id: "menu", group: 4, title: qsTr("Anarchy Menu"), glyph: "\u{F035C}", show: true,
-          keywords: qsTr("anarchy menu hide items sections launcher entries") },
+        { id: "menu", group: 4, title: qsTr("Reynard Menu"), glyph: "\u{F035C}", show: true,
+          keywords: qsTr("reynard menu hide items sections launcher entries") },
         { id: "desktop", group: 4, title: qsTr("Windows"), glyph: "\u{F05B2}", show: true,
           keywords: qsTr("windows workspaces gaps borders layout tiling floating focus pointer full screen resize columns desktop") },
         { id: "displays", group: 5, title: qsTr("Displays"), glyph: "\u{F0379}", show: true,
@@ -175,7 +175,7 @@ ApplicationWindow {
           keywords: qsTr("icons icon sets install update remove manage papercraft arcade original match recolor recolour theme experimental") },
         { pane: "appearance", page: "AppearanceCursors", title: qsTr("Mouse Cursors"), glyph: "\u{F01C0}",
           keywords: qsTr("mouse cursor cursors pointer kite adwaita shake find big enlarge tilt rotate stretch") },
-        { pane: "security", page: "SecurityFace", title: qsTr("Face"), glyph: "\u{F205D}", glyphFamily: "anarchy",
+        { pane: "security", page: "SecurityFace", title: qsTr("Face"), glyph: "\u{F205D}", glyphFamily: "reynard",
           keywords: qsTr("face unlock recognition camera webcam infrared poker face windows hello look") },
         { pane: "desktop", page: "DesktopRules", title: qsTr("Window Rules"), glyph: "\u{F05B2}",
           keywords: qsTr("window rules floating workspace size app") },

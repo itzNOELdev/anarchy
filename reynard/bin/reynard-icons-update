@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# reynard:summary=Update user-installed git icon sets
+
+status=0
+mapfile -t sets < <(reynard-icons-extras)
+
+for set in "${sets[@]}"; do
+  echo "Updating: $(basename "$set")"
+  git -C "$set" pull || status=1
+done
+
+# The set in use may be one of those pulled, so it is drawn again.
+reynard-theme-set-icons || status=1
+
+exit $status

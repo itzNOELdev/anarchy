@@ -1,7 +1,7 @@
 CC ?= gcc
 PKG_CONFIG ?= pkg-config
 PREFIX ?= /usr
-LIBDIR ?= $(PREFIX)/lib/anarchy-splash
+LIBDIR ?= $(PREFIX)/lib/reynard-splash
 
 DEPS := libdrm freetype2 libinput xkbcommon libudev
 CFLAGS ?= -O2 -Wall -Wextra -std=gnu11

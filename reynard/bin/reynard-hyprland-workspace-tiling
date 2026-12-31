@@ -1,0 +1,42 @@
+#!/bin/bash
+
+# reynard:summary=Show or set how the Tiling layout arranges windows on this workspace, or on every one without its own
+# reynard:args=[dwindle|master] [--default [dwindle|master]]
+# reynard:examples=reynard hyprland workspace tiling master | reynard hyprland workspace tiling --default master
+
+WAYS="${XDG_STATE_HOME:-$HOME/.local/state}/reynard/tiling"
+
+# With none chosen, it is the one a config of the user's own asks for.
+way_of() {
+  local way
+  way=$(awk -F'\t' -v id="$1" '$1 == id { own = $2 } $1 == "default" { rest = $2 } END { print own ? own : rest }' "$WAYS" 2>/dev/null)
+  if [[ -z $way && $(hyprctl getoption general.layout -j 2>/dev/null | jq -r '.str // empty') == "master" ]]; then
+    way=master
+  fi
+  echo "${way:-dwindle}"
+}
+
+usage() {
+  echo "Usage: reynard-hyprland-workspace-tiling [dwindle|master] [--default [dwindle|master]]" >&2
+  exit 1
+}
+
+if [[ ${1:-} == "--default" ]]; then
+  WORKSPACE=default
+  shift
+else
+  WORKSPACE=$(hyprctl activeworkspace -j | jq -r '.id')
+  [[ $WORKSPACE =~ ^[1-9][0-9]*$ ]] || exit 1
+fi
+
+case "${1:-}" in
+  "") way_of "$WORKSPACE" ;;
+  dwindle | master)
+    answer=$(hyprctl eval "o.tiling.choose(\"$WORKSPACE\", \"$1\")")
+    if [[ $answer != "ok" ]]; then
+      echo "$answer" >&2
+      exit 1
+    fi
+    ;;
+  *) usage ;;
+esac

@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, expect, test, vi} from 'vitest';
 import LibraryScreen from '../src/lib/components/screens/LibraryScreen.svelte';
-import AnarchyThemes from '../src/lib/components/blueprints/AnarchyThemes.svelte';
+import ReynardThemes from '../src/lib/components/blueprints/ReynardThemes.svelte';
 import EditorTopBar from '../src/lib/components/layout/EditorTopBar.svelte';
 import * as theme from '../src/lib/stores/theme.svelte';
 import * as ui from '../src/lib/stores/ui.svelte';
@@ -18,8 +18,8 @@ import {STORAGE_KEYS} from '../src/lib/constants/storage';
 import {
     ApplyTheme,
     ListBlueprints,
-    LoadAnarchyThemes,
-    ApplyAnarchyThemeByName,
+    LoadReynardThemes,
+    ApplyReynardThemeByName,
     DeleteBlueprint,
     ClearTheme,
 } from '../bindings/albino/app';
@@ -35,17 +35,17 @@ vi.mock('../bindings/albino/app', () => ({
     SaveAndApplyTheme: vi.fn(),
     ListBlueprints: vi.fn(),
     DeleteBlueprint: vi.fn(),
-    LoadAnarchyThemes: vi.fn(),
-    ApplyAnarchyThemeByName: vi.fn(),
+    LoadReynardThemes: vi.fn(),
+    ApplyReynardThemeByName: vi.fn(),
     ClearTheme: vi.fn(),
     BlueprintExists: vi.fn().mockResolvedValue(false),
     GetSettings: vi.fn().mockResolvedValue({}),
     SaveSettings: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    refreshAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getAnarchyCapabilities: () => ({overrideApps: [], themesDir: ''}),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    refreshReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    getReynardCapabilities: () => ({overrideApps: [], themesDir: ''}),
 }));
 
 function colors(seed: number): string[] {
@@ -136,11 +136,11 @@ beforeEach(async () => {
         .mockResolvedValue(BLUEPRINTS as never);
     vi.mocked(ApplyTheme).mockReset().mockResolvedValue({
         success: true,
-        isAnarchy: false,
+        isReynard: false,
         themePath: '/theme',
     });
-    vi.mocked(LoadAnarchyThemes).mockReset().mockResolvedValue([]);
-    vi.mocked(ApplyAnarchyThemeByName).mockReset().mockResolvedValue();
+    vi.mocked(LoadReynardThemes).mockReset().mockResolvedValue([]);
+    vi.mocked(ApplyReynardThemeByName).mockReset().mockResolvedValue();
     vi.mocked(ClearTheme).mockReset().mockResolvedValue();
     vi.mocked(DeleteBlueprint).mockReset().mockResolvedValue();
 });
@@ -196,7 +196,7 @@ test('a failed Apply shows the Apply only toast and marks no card', async () => 
 test('an apply that reports no success does not mark the card', async () => {
     vi.mocked(ApplyTheme).mockResolvedValue({
         success: false,
-        isAnarchy: false,
+        isReynard: false,
         themePath: '/theme',
     });
     const {target} = await openLibrary();
@@ -250,15 +250,15 @@ test('a system theme Apply clears the mark', async () => {
     await applyFromCard(target, 'Dusk Ridge');
     expect(badges(target)).toEqual(['Dusk Ridge']);
 
-    vi.mocked(LoadAnarchyThemes).mockResolvedValue([
+    vi.mocked(LoadReynardThemes).mockResolvedValue([
         {name: 'Tokyo Night', colors: colors(5), canApply: true},
     ] as never);
-    const system = render(AnarchyThemes, {});
+    const system = render(ReynardThemes, {});
     await settle();
     inCard(system.target, 'Tokyo Night', 'Apply').click();
     await settle();
 
-    expect(ApplyAnarchyThemeByName).toHaveBeenCalledWith('Tokyo Night');
+    expect(ApplyReynardThemeByName).toHaveBeenCalledWith('Tokyo Night');
     expect(badges(target)).toEqual([]);
 });
 

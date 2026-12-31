@@ -36,14 +36,14 @@ bool listedUnderHome(const QString &path, const QString &home, const QStringList
 }
 
 // Home's folders read capitalized there, as the XDG ones are: go as Go,
-// anarchy as Anarchy.
+// reynard as Reynard.
 QString homeName(const QString &name) {
     return name.isEmpty() ? name : name.left(1).toUpper() + name.mid(1);
 }
 
-// Anarchy's own folder reads as the name it goes by.
+// Reynard's own folder reads as the name it goes by.
 QString displayName(const QString &name) {
-    return name == "anarchy" ? QStringLiteral("Anarchy") : name;
+    return name == "reynard" ? QStringLiteral("Reynard") : name;
 }
 
 StashBookmark makeBookmark(const QString &uri, const QString &label) {
@@ -72,7 +72,7 @@ QVariantList parseBookmarks(const QList<StashBookmark> &bookmarks, const QString
     for (const StashBookmark &entry : bookmarks) {
         if (entry.localPath.isEmpty())
             continue;
-        // Home's visible folders are already under Home; Anarchy also seeds
+        // Home's visible folders are already under Home; Reynard also seeds
         // a few of those as bookmarks for the file dialogs.
         if (listedUnderHome(entry.localPath, home, hidden) || seen.contains(entry.localPath)
             || !QFileInfo(entry.localPath).isDir())
@@ -172,7 +172,7 @@ QString Places::userDirectory(int location, const QString &fallback) const {
 
 // The sidebar's Home section is every folder in home but the hidden ones,
 // the way they appear in the home folder itself, so whatever someone keeps
-// at the top of their home (Work, anarchy, Dropbox) is one click away
+// at the top of their home (Work, reynard, Dropbox) is one click away
 // without pinning it.
 void Places::refreshPlaces() {
     QVariantList places;
@@ -206,9 +206,9 @@ void Places::refreshPlaces() {
     for (const QString &name : names) {
         const QString path = m_home + "/" + name;
         const QString label = homeName(name);
-        // Anarchy's own folder shows Anarchy's mark.
+        // Reynard's own folder shows Reynard's mark.
         add(labelCounts.value(label) > 1 ? name : label, path,
-            icons.value(path, name == "anarchy" ? QStringLiteral(":/anarchy.svg") : QStringLiteral("folder")));
+            icons.value(path, name == "reynard" ? QStringLiteral(":/reynard.svg") : QStringLiteral("folder")));
     }
 
     m_places = places;

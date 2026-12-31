@@ -1,0 +1,11 @@
+[Unit]
+Description=Note whether the TPM unlocks the system drive, for Settings to show
+ConditionPathExists=/dev/tpmrm0
+
+[Service]
+Type=oneshot
+Environment=REYNARD_PATH=/usr/share/reynard
+ExecStart=/usr/share/reynard/bin/reynard-security-tpm-unlock --record
+
+[Install]
+WantedBy=multi-user.target

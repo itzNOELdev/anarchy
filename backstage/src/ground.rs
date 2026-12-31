@@ -219,7 +219,7 @@ impl Ground for Computer {
     }
 
     fn tell(&mut self, title: &str, text: &str, button: &str, command: &[&str]) {
-        let mut send = Command::new("anarchy-notification-send");
+        let mut send = Command::new("reynard-notification-send");
         send.args(["--app-name", "Backstage", "-g", "\u{f205b}", "--body-text", text, title]);
         if !button.is_empty() {
             send.args(["--action", button]).args(command);

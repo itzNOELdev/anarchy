@@ -1,6 +1,6 @@
 # Inventory: Mink bases and Omarchy runtime packages
 
-Recorded 2026-12-11 for Tasks 5 and 6. Package queries ran inside the standard base with `ferret-pkgs` (key imported) and negativo17 multimedia enabled, as the Anarchy build will have them.
+Recorded 2026-12-11 for Tasks 5 and 6. Package queries ran inside the standard base with `ferret-pkgs` (key imported) and negativo17 multimedia enabled, as the Reynard build will have them.
 
 ## Bases
 
@@ -12,9 +12,9 @@ Recorded 2026-12-11 for Tasks 5 and 6. Package queries ran inside the standard b
 - Fedora 45 (`VERSION_ID=45`, `NAME="MinkOS"`), kernel `7.3.8-300.fc45`, bootc 1.17.1.
 - 1343 packages in the standard image, 1377 in the NVIDIA image.
 - NVIDIA image adds: `kmod-nvidia` and `nvidia-driver` 620.85.02, `nvidia-driver-cuda(-libs)`, `nvidia-settings`, `nvidia-persistenced`, `nvidia-modprobe`, `nvidia-xconfig`, `libva-nvidia-driver`, `libnvidia-fbc`, `egl-gbm`, `egl-wayland2`, `egl-x11`, the container toolkit, `prime-run`, and an Xorg server (`xorg-x11-server-Xorg`, `xorg-x11-nvidia`, `xorg-x11-drv-libinput`). Nothing is only in the standard image.
-- `nvidia-drm` `modeset` defaults to 1 in driver 620 and no base file changes it, so `anarchy-nvidia` needs no modprobe file. Kernel arguments (both images): `modprobe.blacklist=nouveau,nova_core`, `rd.driver.blacklist=nouveau,nova_core`, plus Mink's latency set.
+- `nvidia-drm` `modeset` defaults to 1 in driver 620 and no base file changes it, so `reynard-nvidia` needs no modprobe file. Kernel arguments (both images): `modprobe.blacklist=nouveau,nova_core`, `rd.driver.blacklist=nouveau,nova_core`, plus Mink's latency set.
 - Plymouth theme `zomac`. Helium DRM 0.23.1.1 is already installed (`/opt` relocated via `99-optfix-helium.conf`).
-- `/etc/skel`: `.bash_logout`, `.bash_profile`, `.bashrc`, `.zprofile`, `.zshrc`, `.config/topgrade.toml`. Anarchy adds nothing.
+- `/etc/skel`: `.bash_logout`, `.bash_profile`, `.bashrc`, `.zprofile`, `.zshrc`, `.config/topgrade.toml`. Reynard adds nothing.
 - Enabled system units include `NetworkManager`, `bluetooth`, `firewalld`, `power-profiles-daemon`, `upower`, `udisks2`, `rtkit-daemon`, `systemd-resolved`, `systemd-oomd`, `systemd-homed`, `accounts-daemon`, `cups.socket`, `avahi-daemon`, `sshd`, `kmsconvt@`, the ZFS units and the `ferret-*` units. Enabled globally for users: `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service`. No display manager is enabled.
 - Vendor drop-ins already present that overlap Omarchy's: `/usr/lib/sysctl.d/70-ferret.conf`, `/usr/lib/tmpfiles.d/thp.conf`, `coredump.conf`, Mink's zram, journald and systemd limits. Task 6 keeps Mink's where both set the same thing and records any Omarchy value it keeps on top.
 
@@ -74,13 +74,13 @@ One new directory, `wm-hyprland`, downloads the COPR set the way `wm-noctalia` d
 
 #### Build from this repository (soft forks)
 
-Anarchy never patches an Omarchy project. Each one it depends on is soft-forked: upstream is mirrored untouched as `itzNOELdev/<upstream-name>-fork`, so GitHub shows how far behind Anarchy's copy is, and the code lives in this repository under its Anarchy name, renamed and built there. Each `build.sh` in `ferret-linux/packages` builds from its folder here, the way `zutils-rs` builds from the Otter monorepo. Every one was built and its tests run in a Fedora 45 container when it was imported.
+Reynard never patches an Omarchy project. Each one it depends on is soft-forked: upstream is mirrored untouched as `itzNOELdev/<upstream-name>-fork`, so GitHub shows how far behind Reynard's copy is, and the code lives in this repository under its Reynard name, renamed and built there. Each `build.sh` in `ferret-linux/packages` builds from its folder here, the way `zutils-rs` builds from the Otter monorepo. Every one was built and its tests run in a Fedora 45 container when it was imported.
 
 | Ferret package | Folder | Upstream (imported version), license | Build | Installs |
 | --- | --- | --- | --- | --- |
 | `collar` | `collar/` | `omacom/omarchy-hyprland-titlebars` 0.7.4, BSD-3-Clause/MIT | CMake against `hyprland-devel`. A Hyprland plugin must match its Hyprland build exactly, so it is built inside `wm-hyprland` and moves with it | `/usr/lib/collar/collar.so` |
-| `perk` | `perk/` | Anarchy's own; its effects are adapted from `VirtCode/hypr-dynamic-cursors`, MIT | CMake against `hyprland-devel`, built for one exact Hyprland and moved with it, as `collar` is | `/usr/lib/perk/perk.so` |
-| `roam` | `roam/` | Anarchy's own | CMake against `hyprland-devel`, built for one exact Hyprland and moved with it, as `collar` is |
+| `perk` | `perk/` | Reynard's own; its effects are adapted from `VirtCode/hypr-dynamic-cursors`, MIT | CMake against `hyprland-devel`, built for one exact Hyprland and moved with it, as `collar` is | `/usr/lib/perk/perk.so` |
+| `roam` | `roam/` | Reynard's own | CMake against `hyprland-devel`, built for one exact Hyprland and moved with it, as `collar` is |
 | `snare` | `snare/` | `omacom/omasnap` 1.27.0, MIT/OFL-1.1 | CMake, Qt 6, layer-shell-qt, libdeflate; runtime `tesseract` and `tesseract-langpack-eng` (its OCR check fails without the English data) | `/usr/bin/snare` |
 | `pelt` | `pelt/` | `omacom/owe` 0.2.21, MIT (declared in `meson.build`; upstream ships no license text) | Meson; mpv and ffmpeg (negativo17 multimedia in the build container); its QML plugin with CMake and Qt 6 | `pelt`, `peltd`, `pelt-render`; `peltd.service` as a user unit; the theme-set hook at `/usr/share/pelt/10-pelt-sync` |
 | Bundled in `burrow` | `dook/` | `omacom/ttfx` 0.5.1, MIT | Cargo, as a Burrow dependency | linked into the Burrow executable |
@@ -88,9 +88,9 @@ Anarchy never patches an Omarchy project. Each one it depends on is soft-forked:
 | `kit` (three RPMs) | `kit/background`, `kit/launcher`, `kit/status` | `omacom/omarchy-tiny-background` 0.1.0, `-launcher` 0.1.2, `-status` 0.1.2, MIT | make; wayland-protocols, freetype, pixman, fontconfig | `kit-background`, `kit-launcher`, `kit-status` |
 | `warren` | `warren/` | `omacom/gliff` 0.5.1, MIT/BSD-2-Clause | Cargo; gtk4, libadwaita, libva, libdrm, vulkan-loader, nasm | `warren`, `warren-server`, `warren-probe` |
 | `stash` | `stash/` | `omacom/folio` 0.8.7, MIT | CMake, Qt 6 | `/usr/bin/stash`, its desktop files, FileManager1 service and file-chooser portal backend |
-| `albino` | `albino/` | `omacom/aether` 4.33.0, MIT | Go with Wails (webkit2gtk-4.1) and an npm-built frontend; `packageUpdateCommand` set to `anarchy-update` | `/usr/bin/albino` |
+| `albino` | `albino/` | `omacom/aether` 4.33.0, MIT | Go with Wails (webkit2gtk-4.1) and an npm-built frontend; `packageUpdateCommand` set to `reynard-update` | `/usr/bin/albino` |
 | `den` | `den/` | `ipkalid/omarchy-settings` 1.7.0, MIT | qmake, Qt 6 | `/usr/bin/den` |
-| `rouse` | `rouse/` | `omacom/omarchy-splashd` 0.1.2, MIT | make; libdrm, freetype, libinput, libxkbcommon, libudev | `/usr/lib/anarchy-splash/rouse` |
+| `rouse` | `rouse/` | `omacom/omarchy-splashd` 0.1.2, MIT | make; libdrm, freetype, libinput, libxkbcommon, libudev | `/usr/lib/reynard-splash/rouse` |
 
 #### Build from upstream releases (not forked)
 
@@ -98,10 +98,10 @@ Software Omarchy doesn't own is packaged from its own releases, unforked.
 
 | Ferret package | Upstream (version), license | Build | Installs as |
 | --- | --- | --- | --- |
-| `lure` | Anarchy's `lure/`, soft fork of `WhySoBad/hyprland-preview-share-picker` 0.3.1, MIT | Cargo; gtk4, gtk4-layer-shell | `lure`, obsoleting `hyprland-preview-share-picker` |
-| `moult`, `moult-qt5` | Anarchy's `moult/`, soft fork of `kossLAN/qtengine` 0.2.4, BSD-2-Clause | CMake, Qt 5 and 6, KF5 and KF6 config/colorscheme/iconthemes | the `qtengine` platform theme and style, obsoleting `qtengine` and `qtengine-qt5` |
+| `lure` | Reynard's `lure/`, soft fork of `WhySoBad/hyprland-preview-share-picker` 0.3.1, MIT | Cargo; gtk4, gtk4-layer-shell | `lure`, obsoleting `hyprland-preview-share-picker` |
+| `moult`, `moult-qt5` | Reynard's `moult/`, soft fork of `kossLAN/qtengine` 0.2.4, BSD-2-Clause | CMake, Qt 5 and 6, KF5 and KF6 config/colorscheme/iconthemes | the `qtengine` platform theme and style, obsoleting `qtengine` and `qtengine-qt5` |
 | `herdr` | `herdrdev/herdr` 0.9.5, Apache-2.0 | Cargo plus Zig (Fedora has both) | upstream name |
-| `anarchy-nvim` | LazyVim starter, as Omarchy's `omarchy-nvim` 2026.9.21 does it | Fetch the starter and plugins at build time (nodejs, tree-sitter-cli), install under `/usr/share/anarchy-nvim` | see Task 5 Step 2 |
+| `reynard-nvim` | LazyVim starter, as Omarchy's `omarchy-nvim` 2026.9.21 does it | Fetch the starter and plugins at build time (nodejs, tree-sitter-cli), install under `/usr/share/reynard-nvim` | see Task 5 Step 2 |
 | `usage` | `jdx/usage`, latest release | Cargo (`usage-cli`) | `/usr/bin/usage` |
 | `playwright-cli` | npm `@playwright/cli` 0.1.26 | The npm package installed under `/usr/lib/node_modules` at build time, with a `/usr/bin` link; requires `nodejs` | `/usr/bin/playwright-cli` |
 | `disktree` | `tobi/disktree` 0.11.0 | Repackage the x86_64 release binary, checked against its checksum | `/usr/bin/disktree` |
@@ -116,7 +116,7 @@ A bootc image takes its software from RPMs only, so none of these goes through M
 
 | Packages | Reason |
 | --- | --- |
-| `omarchy-themes-intros` `omarchy-themes-loops` | Theme video assets. Anarchy ships the still wallpapers in each theme alongside its generated backgrounds. |
+| `omarchy-themes-intros` `omarchy-themes-loops` | Theme video assets. Reynard ships the still wallpapers in each theme alongside its generated backgrounds. |
 | `cliamp` `fantasi` `flowtunes` `hype` `monologue` `omacalc` `omacut` `omaview` `omawrite` `plain` `signed` `obsidian` `libreoffice-fresh` `pinta` `localsend` `google-chrome` `superwhisper-bin` `maplemono-nf-cn-basic` | Bundled or preinstalled apps; installable through Install where a route exists |
 | `pacman-contrib` `expac` `yay` `base-devel` `kernel-modules-hook` `omarchy-boot-secure` | Arch tooling, bootloader, Secure Boot (Mink has `secureboot-enroll`) |
 | `docker` `docker-buildx` `docker-compose` `ufw` `ufw-docker` | Podman and firewalld from Mink |
@@ -125,7 +125,7 @@ A bootc image takes its software from RPMs only, so none of these goes through M
 | `mise-bin` `nvim` | Mink has `mise` and `neovim` |
 | `dotnet-runtime` | Installed on demand through Mise |
 | `python-poetry-core` `qemu-user-static-binfmt` `tzupdate` `wlroots0.20` | Build or Arch-specific helpers; `wlroots` comes with `sway` |
-| `omarchy-nvim` | Replaced by `anarchy-nvim` |
+| `omarchy-nvim` | Replaced by `reynard-nvim` |
 
 ## Default apps
 
@@ -133,16 +133,16 @@ A bootc image takes its software from RPMs only, so none of these goes through M
 | --- | --- | --- |
 | Terminal | `ghostty` 1.4.0 (`ferret-pkgs`), desktop ID `com.mitchellh.ghostty.desktop` | Available |
 | Browser | `helium-drm` 0.23.1.1 | Already in Mink |
-| Files | `stash`, soft-forked from Omarchy's Folio. Desktop ID `stash.desktop`; also ships `org.anarchy.stash.FileManager1.service` and a file-chooser portal backend (`stash.portal`, `org.freedesktop.impl.portal.desktop.stash.service`) | Build in Task 5 |
-| Editor | `neovim` 0.12.7 in Mink; `anarchy-nvim` to be built | Build in Task 5 |
+| Files | `stash`, soft-forked from Omarchy's Folio. Desktop ID `stash.desktop`; also ships `org.reynard.stash.FileManager1.service` and a file-chooser portal backend (`stash.portal`, `org.freedesktop.impl.portal.desktop.stash.service`) | Build in Task 5 |
+| Editor | `neovim` 0.12.7 in Mink; `reynard-nvim` to be built | Build in Task 5 |
 
 ## Checks still to run with the packaged versions
 
 - Hyprland loads `default/hypr/hyprland.lua` with `--config` (Task 7, once the Ferret build exists).
 - Quickshell 0.3 provides every module the shell imports: `QtQuick`, `QtQuick.Controls`, `QtQuick.Effects`, `QtQuick.Layouts`, `QtQuick.Shapes`, `QtQuick.Window`, `QtQml.Models`, `Quickshell`, `Quickshell.Io`, `Quickshell.Wayland`, `Quickshell.Hyprland`, `Quickshell.I3`, `Quickshell.Networking`, `Quickshell.Bluetooth`, `Quickshell.Services.Pipewire`, `.UPower`, `.Mpris`, `.SystemTray`, `.Polkit`, `.Pam`, `.Notifications`, `.Greetd`.
 - Default-app gap check (Task 12):
-  - **Image preview**: `stash` renders Qt-supported formats (`qt6-qtimageformats`) and PDFs (`pdftoppm`) natively, and uses `ffmpegthumbnailer` for video; added `libheif-tools` (`heif-thumbnailer`) because `/usr/share/thumbnailers/heif.thumbnailer` lacked its binary, and added `vips-tools` (`vipsthumbnail`) because Fedora's `vips` ships only shared libraries (`anarchy-menu-images` calls `vipsthumbnail`). Direct `xdg-open` on images falls back to `helium.desktop` for PNG/JPEG/GIF/WebP when `omaview` is absent.
+  - **Image preview**: `stash` renders Qt-supported formats (`qt6-qtimageformats`) and PDFs (`pdftoppm`) natively, and uses `ffmpegthumbnailer` for video; added `libheif-tools` (`heif-thumbnailer`) because `/usr/share/thumbnailers/heif.thumbnailer` lacked its binary, and added `vips-tools` (`vipsthumbnail`) because Fedora's `vips` ships only shared libraries (`reynard-menu-images` calls `vipsthumbnail`). Direct `xdg-open` on images falls back to `helium.desktop` for PNG/JPEG/GIF/WebP when `omaview` is absent.
   - **Archives**: `stash` requires `bsdtar` to list, extract, and compress archives; Fedora separates `bsdtar` from `libarchive`, so `bsdtar` was added to `packages.sh`.
   - **Removable drives**: `udisks2` (`udisks2.service` enabled) and `gvfs` / `gvfs-mtp` / `gvfs-smb` / `gvfs-nfs` are present in the image and used directly by `stash`.
   - **Printing**: `cups` (`cups.socket` and `cups.path` enabled), `cups-filters`, `cups-pk-helper`, and `system-config-printer` are installed.
-  - **PDF / Helium**: `org.gnome.Papers.desktop` is not in the base image (installable later), so `xdg-open` on `.pdf` falls back to `helium.desktop`. Helium reads `/etc/chromium/policies/managed/` (populated with `anarchy.json`) and ignores `chromium-flags.conf`.
+  - **PDF / Helium**: `org.gnome.Papers.desktop` is not in the base image (installable later), so `xdg-open` on `.pdf` falls back to `helium.desktop`. Helium reads `/etc/chromium/policies/managed/` (populated with `reynard.json`) and ignores `chromium-flags.conf`.

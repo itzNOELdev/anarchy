@@ -202,7 +202,7 @@ SettingsPage {
         id: motionGroup
         readonly property bool off: backend.values["appearance.animations"] === false
         title: qsTr("Motion")
-        footer: qsTr("For app windows, and for the panels, menus, and dialogs of the bar and Anarchy's apps.")
+        footer: qsTr("For app windows, and for the panels, menus, and dialogs of the bar and Reynard's apps.")
         ChoiceRow {
             setting: "appearance.motion"
             label: qsTr("Speed")
@@ -265,7 +265,7 @@ SettingsPage {
         showReject: false
     }
 
-    // Anarchy themes these apps too when it can; each can keep its own.
+    // Reynard themes these apps too when it can; each can keep its own.
     SettingsGroup {
         title: qsTr("Other Apps")
         footer: qsTr("Turn one off to keep the theme you chose in that app. It takes effect the next time the theme changes.")

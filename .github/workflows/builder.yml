@@ -1,4 +1,4 @@
-name: Build Anarchy images
+name: Build Reynard images
 
 # A push to main is released: once its packages are there, everything is built,
 # tested and published, or nothing is.
@@ -8,9 +8,9 @@ on:
     branches: [main]
     # What an image is made from, and what makes and tests it.
     paths:
-      - 'anarchy/**'
-      - '!anarchy/docs/**'
-      - '!anarchy/agents/**'
+      - 'reynard/**'
+      - '!reynard/docs/**'
+      - '!reynard/agents/**'
       - 'images/**'
       - 'packaging/**'
       - 'LICENSE'
@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish verified Anarchy images from main
+        description: Publish verified Reynard images from main
         type: boolean
         default: true
 
@@ -54,14 +54,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [anarchy-sx, anarchy-gx, anarchy-dx, anarchy-sx-nvidia, anarchy-gx-nvidia, anarchy-dx-nvidia]
+        image: [reynard-sx, reynard-gx, reynard-dx, reynard-sx-nvidia, reynard-gx-nvidia, reynard-dx-nvidia]
     uses: ./.github/workflows/.build.yml
     permissions:
       contents: read
       packages: write
     with:
       image: ${{ matrix.image }}
-      session-test: ${{ matrix.image == 'anarchy-sx' }}
+      session-test: ${{ matrix.image == 'reynard-sx' }}
       upload: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
     secrets:
       SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}

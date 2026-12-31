@@ -1,25 +1,25 @@
 #!/bin/bash
-# Installs the Anarchy desktop from the repository's anarchy/ folder
-# (/ctx/src/anarchy) into the image: the desktop itself under
-# /usr/share/anarchy, Anarchy's vendor files under /usr, and only what software
+# Installs the Reynard desktop from the repository's reynard/ folder
+# (/ctx/src/reynard) into the image: the desktop itself under
+# /usr/share/reynard, Reynard's vendor files under /usr, and only what software
 # reads from a fixed path into /etc (docs/porting/configuration.md). Nothing
 # goes into /etc/skel.
 set -ouex pipefail
 source /ctx/date.sh
 
-SRC=/ctx/src/anarchy
-DEST=/usr/share/anarchy
+SRC=/ctx/src/reynard
+DEST=/usr/share/reynard
 
 # The desktop: commands, defaults, the shell, themes, icons, the example user
 # configs, launchers, the manual Trail shows and the artwork the commands read.
 install -d "$DEST"
 cp -a "$SRC"/{bin,default,shell,themes,icons,config,applications,manual} "$DEST/"
-install -m644 "$SRC"/{version,logo.txt,logo.svg,icon.txt,anarchy-logo.svg} "$DEST/"
-install -Dm644 -t /usr/share/licenses/anarchy "$SRC"/../{LICENSE,NOTICE}
+install -m644 "$SRC"/{version,logo.txt,logo.svg,icon.txt,reynard-logo.svg} "$DEST/"
+install -Dm644 -t /usr/share/licenses/reynard "$SRC"/../{LICENSE,NOTICE}
 # Qt draws compiled shaders only.
 shader="$DEST/shell/Ui/shaders/match-icon.frag"
 /usr/lib64/qt6/bin/qsb --glsl "300 es,330" -o "$shader.qsb" "$shader"
-# The /usr/bin/anarchy router stub ships in system_files (the overlay copy
+# The /usr/bin/reynard router stub ships in system_files (the overlay copy
 # in the Containerfile places it there, after this script runs): it starts
 # the router in its installed bin directory so it can discover its commands,
 # and also supports symlinks that deliberately select another directory.
@@ -63,23 +63,23 @@ for unit in "$SRC"/etc/systemd/system/plymouth-*.service; do
 done
 
 # Fixed /etc paths.
-install -Dm644 "$SRC/etc/profile.d/anarchy.sh" /etc/profile.d/anarchy.sh
+install -Dm644 "$SRC/etc/profile.d/reynard.sh" /etc/profile.d/reynard.sh
 # New terminals skip the profile.d scripts whose work the session has already done.
 for rc in /etc/bashrc /etc/zshrc; do
-  sed -i 's|^\( *\)for i in /etc/profile\.d/\*\.sh; do$|&\n\1    . /usr/share/anarchy/default/shell/profile-skip \&\& continue|' "$rc"
+  sed -i 's|^\( *\)for i in /etc/profile\.d/\*\.sh; do$|&\n\1    . /usr/share/reynard/default/shell/profile-skip \&\& continue|' "$rc"
   grep -Fq 'default/shell/profile-skip && continue' "$rc"
 done
 cat >>/etc/zshrc <<'EOF'
 
-# Anarchy's setup, for interactive zsh.
+# Reynard's setup, for interactive zsh.
 if [[ -o interactive ]]; then
-  source /usr/share/anarchy/default/shell/common/env-bootstrap
-  source "$ANARCHY_PATH/default/zsh/rc"
+  source /usr/share/reynard/default/shell/common/env-bootstrap
+  source "$REYNARD_PATH/default/zsh/rc"
 fi
 EOF
 # Keep Fedora's sshd PAM stack and add the environment rule at the end.
 [[ -f /etc/pam.d/sshd ]]
-ssh_pam_env="session    optional     pam_env.so conffile=/etc/security/anarchy-ssh-env.conf readenv=0"
+ssh_pam_env="session    optional     pam_env.so conffile=/etc/security/reynard-ssh-env.conf readenv=0"
 if ! grep -Fxq "$ssh_pam_env" /etc/pam.d/sshd; then
   printf '\n%s\n' "$ssh_pam_env" >>/etc/pam.d/sshd
 fi
@@ -90,7 +90,7 @@ install -m644 "$SRC"/etc/mise/conf.d/* /etc/mise/conf.d/
 install -m644 "$SRC/etc/xdg/kitty/kitty.conf" /etc/xdg/kitty/kitty.conf
 install -Dm644 "$SRC/config/foot/foot.ini" /etc/xdg/foot/foot.ini
 install -Dm644 "$SRC/config/tmux/tmux.conf" /etc/tmux.conf
-install -Dm644 "$SRC/etc/gitconfig.d/anarchy.conf" /etc/gitconfig.d/anarchy.conf
+install -Dm644 "$SRC/etc/gitconfig.d/reynard.conf" /etc/gitconfig.d/reynard.conf
 install -Dm644 "$SRC/config/lazygit/config.yml" /etc/xdg/lazygit/config.yml
 install -Dm644 "$SRC/config/hypr/hyprsunset.conf" /etc/xdg/hypr/hyprsunset.conf
 install -Dm644 "$SRC/config/qtengine/config.json" /etc/xdg/qtengine/config.json
@@ -110,7 +110,7 @@ for rule in "$SRC"/etc/sudoers.d/*; do
   visudo -c -q -f "/etc/sudoers.d/${rule##*/}"
 done
 
-# Voxtype's Anarchy-managed config: the tuned system-wide default (no
+# Voxtype's Reynard-managed config: the tuned system-wide default (no
 # per-transcription notifications, max duration 300s).
 install -Dm644 "$SRC/default/voxtype/config.toml" /etc/voxtype/config.toml
 
@@ -118,35 +118,35 @@ install -Dm644 "$SRC/default/voxtype/config.toml" /etc/voxtype/config.toml
 install -Dm644 -t /usr/share/polkit-1/actions "$SRC"/default/polkit/*.policy
 install -Dm644 -t /usr/share/polkit-1/rules.d "$SRC"/default/polkit/*.rules
 install -Dm644 -t /usr/lib/environment.d "$SRC"/default/environment.d/*.conf
-install -Dm644 "$SRC/default/fontconfig/conf.avail/50-anarchy.conf" /usr/share/fontconfig/conf.avail/50-anarchy.conf
-ln -sf /usr/share/fontconfig/conf.avail/50-anarchy.conf /etc/fonts/conf.d/50-anarchy.conf
+install -Dm644 "$SRC/default/fontconfig/conf.avail/50-reynard.conf" /usr/share/fontconfig/conf.avail/50-reynard.conf
+ln -sf /usr/share/fontconfig/conf.avail/50-reynard.conf /etc/fonts/conf.d/50-reynard.conf
 install -Dm644 -t /usr/share/xdg-terminal-exec "$SRC"/default/xdg-terminal-exec/*.list
 install -Dm644 "$SRC/default/applications/mimeapps.list" /usr/share/applications/mimeapps.list
-install -Dm644 -t /usr/share/fonts/anarchy "$SRC/default/fonts/anarchy/anarchy.ttf"
+install -Dm644 -t /usr/share/fonts/reynard "$SRC/default/fonts/reynard/reynard.ttf"
 # This font is copied after package transactions, so their fontconfig cache hooks
 # could not see it. Refresh the parent cache so Qt and Fontconfig resolve family
-# "anarchy" and its supplementary private-use glyphs in the built image.
+# "reynard" and its supplementary private-use glyphs in the built image.
 fc-cache -f /usr/share/fonts
-install -Dm644 -t /usr/share/plymouth/themes/anarchy "$SRC"/default/plymouth/*
-install -Dm644 -t /usr/share/wayland-sessions "$SRC/default/wayland-sessions/anarchy.desktop"
-install -Dm644 -t /usr/share/uwsm/env.d "$SRC/default/uwsm/env.d/10-anarchy"
+install -Dm644 -t /usr/share/plymouth/themes/reynard "$SRC"/default/plymouth/*
+install -Dm644 -t /usr/share/wayland-sessions "$SRC/default/wayland-sessions/reynard.desktop"
+install -Dm644 -t /usr/share/uwsm/env.d "$SRC/default/uwsm/env.d/10-reynard"
 place "$SRC/default/systemd/user" /usr/lib/systemd/user
 # systemd runs sleep hooks from /usr/lib only, never from /etc.
-install -Dm755 -t /usr/lib/systemd/system-sleep "$SRC"/default/systemd/system-sleep/{anarchy-sleep-stats,fprintd-resume,unmount-fuse}
+install -Dm755 -t /usr/lib/systemd/system-sleep "$SRC"/default/systemd/system-sleep/{reynard-sleep-stats,fprintd-resume,unmount-fuse}
 install -Dm644 -t /usr/lib/systemd/system/fprintd.service.d "$SRC/default/systemd/system/fprintd.service.d/10-stop-timeout.conf"
 
 # The browser extensions, packed, and the policies that install them.
 "$(dirname "$0")/browser-extensions/pack.py" "$SRC"
 
-# Anarchy's launchers and their icons.
+# Reynard's launchers and their icons.
 install -Dm644 -t /usr/share/applications "$SRC"/applications/*.desktop
 for icon in "$SRC"/applications/icons/*.png; do
   install -Dm644 "$icon" "/usr/share/icons/hicolor/256x256/apps/${icon##*/}"
 done
-install -Dm644 "$SRC/default/plymouth/logo.png" /usr/share/pixmaps/anarchy.png
+install -Dm644 "$SRC/default/plymouth/logo.png" /usr/share/pixmaps/reynard.png
 
 # Which catalog software this image's RPMs already satisfy, for
-# anarchy-software's installed-(image) status. Packages are installed by now.
+# reynard-software's installed-(image) status. Packages are installed by now.
 bash "$(dirname "$0")/generate-image-software.sh"
 
 # Dictation's Medium model, so it works before anything is downloaded. Its credit

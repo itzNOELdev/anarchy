@@ -1,0 +1,74 @@
+#!/bin/bash
+
+# reynard:summary=Set the default browser for Reynard and XDG handlers
+# reynard:args=[helium|chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird]
+# reynard:examples=reynard default browser firefox | reynard default browser brave
+
+installing=false
+if [[ ${1:-} == "--install" ]]; then
+  installing=true
+  shift
+fi
+
+if (($# == 0)); then
+  current_browser=$(reynard-cmd-default-browser)
+  case "$current_browser" in
+  helium.desktop) echo "helium" ;;
+  brave-origin.desktop | com.brave.Origin.desktop) echo "brave-origin" ;;
+  chromium.desktop | org.chromium.Chromium.desktop) echo "chromium" ;;
+  google-chrome.desktop | com.google.Chrome.desktop) echo "chrome" ;;
+  brave-browser.desktop | com.brave.Browser.desktop) echo "brave" ;;
+  microsoft-edge.desktop | com.microsoft.Edge.desktop) echo "edge" ;;
+  firefox.desktop | org.mozilla.firefox.desktop) echo "firefox" ;;
+  zen.desktop | app.zen_browser.zen.desktop) echo "zen" ;;
+  org.ladybird.Ladybird.desktop) echo "ladybird" ;;
+  *) echo "$current_browser" ;;
+  esac
+  exit 0
+fi
+
+flatpak_id=""
+image_browser=false
+case "$1" in
+helium) browser="helium"; command="helium"; desktop_id="helium.desktop"; name="Helium"; glyph=󲀩; image_browser=true ;;
+brave-origin) browser="brave-origin"; command="brave-origin"; flatpak_id="com.brave.Origin"; desktop_id="com.brave.Origin.desktop"; name="Brave Origin"; glyph=󲀨 ;;
+chromium) browser="chromium"; command="chromium"; flatpak_id="org.chromium.Chromium"; desktop_id="org.chromium.Chromium.desktop"; name="Chromium"; glyph= ;;
+chrome) browser="chrome"; command="google-chrome-stable"; flatpak_id="com.google.Chrome"; desktop_id="com.google.Chrome.desktop"; name="Google Chrome"; glyph=󰊯 ;;
+brave) browser="brave"; command="brave"; flatpak_id="com.brave.Browser"; desktop_id="com.brave.Browser.desktop"; name="Brave"; glyph=󲀧 ;;
+edge) browser="edge"; command="microsoft-edge-stable"; flatpak_id="com.microsoft.Edge"; desktop_id="com.microsoft.Edge.desktop"; name="Edge"; glyph=󰇩 ;;
+firefox) browser="firefox"; command="firefox"; flatpak_id="org.mozilla.firefox"; desktop_id="org.mozilla.firefox.desktop"; name="Firefox"; glyph=󰈹 ;;
+zen) browser="zen"; command="zen-browser"; flatpak_id="app.zen_browser.zen"; desktop_id="app.zen_browser.zen.desktop"; name="Zen"; glyph=󲀪 ;;
+ladybird) browser="ladybird"; command="ladybird"; flatpak_id="org.ladybird.Ladybird"; desktop_id="org.ladybird.Ladybird.desktop"; name="Ladybird"; glyph=󲀢 ;;
+*)
+  echo "Usage: reynard-default-browser <helium|chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird>"
+  exit 1
+  ;;
+esac
+
+browser_installed() {
+  if [[ -n $flatpak_id ]] && {
+    [[ -d ${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/app/$flatpak_id ]] ||
+      [[ -d /var/lib/flatpak/app/$flatpak_id ]]
+  }; then
+    return 0
+  fi
+  ! reynard-cmd-missing "$command"
+}
+
+if ! browser_installed; then
+  if [[ $image_browser == "true" ]]; then
+    echo "$name is not packaged on this system." >&2
+    exit 2
+  elif [[ $installing == "false" ]]; then
+    exec reynard-launch-floating-terminal-with-presentation reynard-default-browser --install "$browser"
+  else
+    reynard-software install "$browser" || exit 1
+  fi
+fi
+
+# xdg-settings checks what it set by reading the handler back, which the
+# desktop-specific list would answer with reynard-browser.desktop, so it must
+# only see mimeapps.list, where the browser itself is kept.
+env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser "$desktop_id" || exit 1
+
+reynard-notification-send -u low -g $glyph "$(reynard-i18n default.browserSet "$name")"

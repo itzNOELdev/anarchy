@@ -47,7 +47,7 @@ SettingsPage {
             readonly property var accounts: modelData.accounts || []
             Layout.fillWidth: true
             title: modelData.name || modelData.provider
-            footer: qsTr("Anarchy notifies you when an account nears its limit so you can switch cleanly.")
+            footer: qsTr("Reynard notifies you when an account nears its limit so you can switch cleanly.")
 
             Repeater {
                 model: provGroup.accounts
@@ -119,7 +119,7 @@ SettingsPage {
     SettingsGroup {
         visible: page.providers.length > 0
         ButtonRow {
-            label: qsTr("Copy accounts to another Anarchy machine")
+            label: qsTr("Copy accounts to another Reynard machine")
             sublabel: qsTr("Transfer signed-in agent subscriptions over SSH")
             glyph: "\u{F04E6}"
             text: qsTr("Copy")

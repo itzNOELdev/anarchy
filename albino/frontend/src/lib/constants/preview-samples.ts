@@ -19,7 +19,7 @@ const s = (text: string, role?: RoleName, style?: 'i' | 'b' | 'ib'): Seg => ({
 
 // ---------------------------------------------------------------------------
 // Terminal rows. Design sections 5.3 and 6.2. Colors follow the ANSI mapping
-// of the Anarchy Alacritty theme, the Starship prompt, git and eza.
+// of the Reynard Alacritty theme, the Starship prompt, git and eza.
 // ---------------------------------------------------------------------------
 
 export type TermRow =

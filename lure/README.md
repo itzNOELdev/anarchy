@@ -1,8 +1,8 @@
 # lure
 
-lure is Anarchy's screen-share picker. When an app asks to share your screen, xdg-desktop-portal-hyprland opens it to show a live preview of every window and monitor, and you pick what to share.
+lure is Reynard's screen-share picker. When an app asks to share your screen, xdg-desktop-portal-hyprland opens it to show a live preview of every window and monitor, and you pick what to share.
 
-It is a soft fork of [WhySoBad/hyprland-preview-share-picker](https://github.com/WhySoBad/hyprland-preview-share-picker), mirrored untouched as `itzNOELdev/hyprland-preview-share-picker-fork`. Anarchy builds it into the `lure` RPM from the commit `packaging/pins` names; its recipe is `packaging/build.sh`.
+It is a soft fork of [WhySoBad/hyprland-preview-share-picker](https://github.com/WhySoBad/hyprland-preview-share-picker), mirrored untouched as `itzNOELdev/hyprland-preview-share-picker-fork`. Reynard builds it into the `lure` RPM from the commit `packaging/pins` names; its recipe is `packaging/build.sh`.
 
 ## Building
 

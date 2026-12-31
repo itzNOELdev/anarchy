@@ -14,9 +14,9 @@
 
 #include "redraws.hpp"
 
-inline HANDLE ANARCHY_FLOATING_PHANDLE = nullptr;
+inline HANDLE REYNARD_FLOATING_PHANDLE = nullptr;
 
-struct SAnarchyFloatingHyprButton {
+struct SReynardFloatingHyprButton {
   std::string cmd = "";
   bool userfg = false;
   CHyprColor fgcol = CHyprColor(0, 0, 0, 0);
@@ -30,13 +30,13 @@ struct SAnarchyFloatingHyprButton {
   std::map<int, SP<Render::ITexture>> iconTex;
 };
 
-class CAnarchyFloatingHyprBar;
+class CReynardFloatingHyprBar;
 
-struct SAnarchyFloatingGlobalState {
-  std::vector<SAnarchyFloatingHyprButton> buttons;
-  std::vector<SAnarchyFloatingHyprButton> prevButtons;
+struct SReynardFloatingGlobalState {
+  std::vector<SReynardFloatingHyprButton> buttons;
+  std::vector<SReynardFloatingHyprButton> prevButtons;
   bool buttonsTouched = false;
-  std::vector<WP<CAnarchyFloatingHyprBar>> bars;
+  std::vector<WP<CReynardFloatingHyprBar>> bars;
   // The windows that share a place, in the order of their tabs, by the name the
   // layout gave the place.
   std::map<std::string, std::vector<uintptr_t>> tabs;
@@ -45,7 +45,7 @@ struct SAnarchyFloatingGlobalState {
   uint32_t titleColorRuleIdx = 0;
   // The bar whose top-edge resize cursor is showing. The cursor override is
   // global, so only the bar that set it clears it.
-  CAnarchyFloatingHyprBar *edgeCursorOwner = nullptr;
+  CReynardFloatingHyprBar *edgeCursorOwner = nullptr;
 
   struct {
     SP<Config::Values::CColorValue> barColor, textColor, inactiveBarColor, inactiveButtonColor, buttonBorderColor;
@@ -69,9 +69,9 @@ struct SAnarchyFloatingGlobalState {
     CHyprSignalListener configReloaded;
     CHyprSignalListener mouseMove, mouseButton, mouseAxis, touchDown, touchMotion;
   } listeners;
-  CAnarchyRedraws redraws;
+  CReynardRedraws redraws;
   UP<SEventLoopDoLaterLock> cardsBack;
   bool cardsPassed = false;
 };
 
-inline UP<SAnarchyFloatingGlobalState> g_pAnarchyFloatingGlobalState;
+inline UP<SReynardFloatingGlobalState> g_pReynardFloatingGlobalState;

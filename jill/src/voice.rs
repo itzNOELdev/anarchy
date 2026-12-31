@@ -63,7 +63,7 @@ impl Voice {
     }
 
     fn choice(&self, what: &str) -> String {
-        let choice = std::fs::read(self.home.join(".config/anarchy/jill.json")).unwrap_or_default();
+        let choice = std::fs::read(self.home.join(".config/reynard/jill.json")).unwrap_or_default();
         let choice: serde_json::Value = serde_json::from_slice(&choice).unwrap_or_default();
         choice[what].as_str().unwrap_or_default().to_owned()
     }

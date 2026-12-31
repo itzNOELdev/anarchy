@@ -160,7 +160,7 @@ override bypasses the automatic rules, but never manual pause, sleep or DPMS.
 
 ## Daemon
 
-`peltd` watches `~/.local/state/anarchy/current/` with `inotify` and
+`peltd` watches `~/.local/state/reynard/current/` with `inotify` and
 resolves `background` with `readlink -f`. It watches the directory
 because `ln -nsf` swaps the entry atomically.
 

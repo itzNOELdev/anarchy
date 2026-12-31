@@ -1,0 +1,80 @@
+#!/bin/bash
+
+# reynard:summary=Draw the icons and colors the theme picker shows under each theme
+# reynard:hidden=true
+
+# For every theme, a few icons of the current icon set and the palette, in that
+# theme's colors, so the picker can show them the moment a theme is highlighted.
+# They stay in ~/.cache/reynard/theme-selector/swatches until a theme's colors or
+# the icon set change, and index.json, which the picker reads, is written last: where
+# the drawings are, the icons there are, and each theme's colors.
+
+ICONS=(stash reynard-browser reynard-terminal den albino btop org.gimp.GIMP reynard-spotify)
+COLORS=(background lighter_background selection muted foreground accent red orange yellow green cyan blue magenta brown)
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/reynard/theme-selector/swatches"
+mkdir -p "$cache"
+exec 7>"$cache/.lock"
+flock 7
+
+icon_set=$(reynard-icons-current --id)
+templates=()
+for icon in "${ICONS[@]}"; do
+  # The user's drawing of an icon goes ahead of the built-in set's, unless a
+  # set cloned from a git repo links out of its folder.
+  for dir in "$HOME/.config/reynard/icons/$icon_set" "$REYNARD_PATH/icons/$icon_set"; do
+    if [[ -f $dir/$icon.svg.tpl && ! ( -L $dir/$icon.svg.tpl && -e $dir/.git ) ]]; then
+      templates+=("$dir/$icon.svg.tpl")
+      break
+    fi
+  done
+done
+
+declare -A palettes=()
+while IFS= read -r theme; do
+  for dir in "$HOME/.config/reynard/themes" "$REYNARD_PATH/themes"; do
+    if [[ -f $dir/$theme/colors.toml ]]; then
+      palettes[$theme]="$dir/$theme"
+      break
+    fi
+  done
+done < <(reynard-theme-list --folders)
+
+signature="v1"$'\n'$(stat -Lc '%n:%Y:%s' "${templates[@]}" "${palettes[@]/%//colors.toml}" 2>/dev/null | sort)
+if [[ -f $cache/index.json && -f $cache/signature && $(<"$cache/signature") == "$signature" ]]; then
+  exit 0
+fi
+
+work=$(mktemp -d "$cache/drawn.XXXXXX")
+mkdir "$work/.set"
+(( ${#templates[@]} > 0 )) && cp -L -t "$work/.set" -- "${templates[@]}"
+for color in "${COLORS[@]}"; do
+  printf '%s {{ %s }}\n' "$color" "$color"
+done >"$work/.set/reynard-palette.svg.tpl"
+
+for theme in "${!palettes[@]}"; do
+  mkdir "$work/$theme"
+  printf '%s\0' "${palettes[$theme]}" "$work/$theme" "$work/.set"
+done | xargs -0 -r -n 3 -P 4 reynard-theme-set-templates --icons
+
+icons=()
+for template in "${templates[@]}"; do
+  template=${template##*/}
+  icons+=("${template%.tpl}")
+done
+
+# Each theme's colors, a line apiece as "color #rrggbb", gathered in one pass.
+cd "$work" || exit 1
+palette_files=(*/reynard-palette.svg)
+jq -Rn --arg dir "$work" '
+  reduce inputs as $line ({dir: $dir, icons: $ARGS.positional, themes: {}};
+    .themes[input_filename | split("/")[0]] += [$line | split(" ")[1]])
+' "${palette_files[@]}" --args "${icons[@]}" >"$work/.index" || exit 1
+
+mv -f "$work/.index" "$cache/index.json"
+printf '%s' "$signature" >"$cache/signature"
+
+# The drawings the picker was showing until now.
+for old in "$cache"/drawn.*; do
+  [[ $old == "$work" ]] || rm -rf "$old"
+done

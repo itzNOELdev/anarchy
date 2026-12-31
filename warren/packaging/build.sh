@@ -1,9 +1,9 @@
 #!/bin/bash
 # =============================================================================
-#  warren/packaging/build.sh  —  Anarchy's remote desktop for Hyprland
+#  warren/packaging/build.sh  —  Reynard's remote desktop for Hyprland
 #
-#  Built from the warren folder of the Anarchy repo at the pinned commit.
-#  warren is Anarchy's copy of gliff: the viewer, the server it starts over SSH
+#  Built from the warren folder of the Reynard repo at the pinned commit.
+#  warren is Reynard's copy of gliff: the viewer, the server it starts over SSH
 #  on the remote machine, and the probe that reports a machine's GPU support.
 # =============================================================================
 set -euo pipefail
@@ -23,7 +23,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # =============================================================================
 VERSION=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version *= *"\(.*\)"/\1/p' "$SRC/Cargo.toml" | head -1)
 [[ -n "$VERSION" ]] || die "Could not read warren's version from Cargo.toml"
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 ok "warren ${VERSION} (${SNAPSHOT})"
 
 describe_rpm warren "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
@@ -57,14 +57,14 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Remote desktop for Hyprland over SSH
 License:        GPL-3.0-only AND MIT AND BSD-2-Clause
-URL:            https://github.com/ferret-linux/anarchy/tree/main/warren
+URL:            https://github.com/ferret-linux/reynard/tree/main/warren
 Requires:       openssh-clients
 Requires:       hicolor-icon-theme
 
 %description
 warren shows the Hyprland session of another machine in a window, needing
 nothing between the two but SSH. It encodes on the GPU where both ends can
-and falls back to the CPU where they cannot. It is Anarchy's copy of gliff.
+and falls back to the CPU where they cannot. It is Reynard's copy of gliff.
 
 %install
 for bin in warren warren-server warren-probe; do

@@ -25,10 +25,10 @@ pub struct Held {
 pub fn folder() -> Result<PathBuf> {
     let dir = std::env::var_os("XDG_RUNTIME_DIR").context("there is no session: XDG_RUNTIME_DIR is not set")?;
     // One that minds a slice of its own, as the tests' do, keeps out of the real one's way.
-    let own = std::env::var("ANARCHY_BACKSTAGE_SLICE")
+    let own = std::env::var("REYNARD_BACKSTAGE_SLICE")
         .map(|slice| format!("-{}", slice.rsplit('/').next().unwrap_or_default()))
         .unwrap_or_default();
-    let dir = PathBuf::from(dir).join(format!("anarchy-backstage{own}"));
+    let dir = PathBuf::from(dir).join(format!("reynard-backstage{own}"));
     fs::create_dir_all(&dir)?;
     Ok(dir)
 }

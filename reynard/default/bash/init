@@ -1,0 +1,137 @@
+_reynard_starship_now() {
+  local t="${EPOCHREALTIME/[.,]/}"
+  printf -v "$1" '%s' "${t%???}"
+}
+
+_reynard_starship_ps2_is_static() {
+  local cfg="$1"
+  if [[ -z $cfg || ! -r $cfg ]]; then
+    return 0
+  fi
+  local line
+  while IFS= read -r line || [[ -n $line ]]; do
+    line="${line%$'\r'}"
+    line="${line#"${line%%[![:space:]]*}"}"
+    [[ -z $line || $line == "#"* ]] && continue
+    # Bail conservatively on escaped TOML keys (e.g. "\u0063ontinuation_prompt")
+    if [[ $line == *\\*=* ]]; then
+      return 1
+    fi
+    if [[ $line == *continuation_prompt* ]]; then
+      if [[ $line =~ ^(\"continuation_prompt\"|\'continuation_prompt\'|continuation_prompt)[[:space:]]*=[[:space:]]*(\'[^\'\$]*\'|\"[^\"\$\\]*\")[[:space:]]*(#.*)?$ ]]; then
+        continue
+      fi
+      return 1
+    fi
+  done <"$cfg"
+  return 0
+}
+
+_reynard_transform_starship_init() {
+  local bin="$1" output="$2"
+  local bin_q ps2 ps2_assign
+
+  printf -v bin_q '%q' "$bin"
+  output="${output//"STARSHIP_START_TIME=\$($bin time)"/"_reynard_starship_now STARSHIP_START_TIME"}"
+  output="${output//"STARSHIP_START_TIME=\$('$bin' time)"/"_reynard_starship_now STARSHIP_START_TIME"}"
+  output="${output//"STARSHIP_START_TIME=\$($bin_q time)"/"_reynard_starship_now STARSHIP_START_TIME"}"
+  output="${output//"STARSHIP_END_TIME=\$($bin time)"/"_reynard_starship_now STARSHIP_END_TIME"}"
+  output="${output//"STARSHIP_END_TIME=\$('$bin' time)"/"_reynard_starship_now STARSHIP_END_TIME"}"
+  output="${output//"STARSHIP_END_TIME=\$($bin_q time)"/"_reynard_starship_now STARSHIP_END_TIME"}"
+  output="${output//'if [[ "${PS0-}" != *"starship_preexec_ps0"* ]]; then'/'if [[ "${PS0-}" != *"STARSHIP_START_TIME"* ]]; then'}"
+  output="${output//'STARSHIP_START_TIME="$(starship_preexec_ps0)"'/'STARSHIP_START_TIME=${EPOCHREALTIME/[.,]/},STARSHIP_START_TIME/=1000'}"
+
+  if _reynard_starship_ps2_is_static "${_reynard_starship_cfg:-}" && [[ $output == *"PS2=\"\$($bin prompt --continuation)\""* ||
+    $output == *"PS2=\"\$('$bin' prompt --continuation)\""* ||
+    $output == *"PS2=\"\$($bin_q prompt --continuation)\""* ]]; then
+    if ps2=$(STARSHIP_SHELL=bash "$bin" prompt --continuation 2>/dev/null); then
+      printf -v ps2_assign 'PS2=%q' "$ps2"
+      output="${output//"PS2=\"\$($bin prompt --continuation)\""/"$ps2_assign"}"
+      output="${output//"PS2=\"\$('$bin' prompt --continuation)\""/"$ps2_assign"}"
+      output="${output//"PS2=\"\$($bin_q prompt --continuation)\""/"$ps2_assign"}"
+    fi
+  fi
+
+  printf '%s\n' "$output"
+}
+
+_reynard_transform_zoxide_init() {
+  local output="$2"
+  output="${output//'\command zoxide add -- "${__zoxide_oldpwd}"'/'(\command zoxide add -- "${__zoxide_oldpwd}" </dev/null >/dev/null 2>&1 &)'}"
+  printf '%s\n' "$output"
+}
+
+source "$REYNARD_PATH/default/shell/common/init-cache"
+
+_reynard_starship=$(type -P starship)
+_reynard_starship_cfg="${STARSHIP_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml}"
+[[ -e $_reynard_starship_cfg ]] || _reynard_starship_cfg=""
+_reynard_zoxide=$(type -P zoxide)
+_reynard_mise=$(type -P mise)
+_reynard_dircolors=$(_reynard_dircolors_file)
+_reynard_stamp_files "$_reynard_starship" "$_reynard_starship_cfg" "$_reynard_zoxide" "$_reynard_mise" "$_reynard_dircolors"
+
+if [[ -n $_reynard_dircolors ]]; then
+  _reynard_source_cached_init dircolors /usr/bin/dircolors "${_reynard_stamps[$_reynard_dircolors]:-}" "" --sh "$_reynard_dircolors"
+fi
+
+# Outside a project, mise looks up its tools when the first command runs (PS0
+# below) rather than before the first prompt.
+source "$REYNARD_PATH/default/shell/common/mise" bash
+if [[ -n ${STARSHIP_CONFIG:-} && $STARSHIP_CONFIG != "$_reynard_starship_cfg" ]]; then
+  _reynard_starship_cfg=$STARSHIP_CONFIG
+  _reynard_stamp_files "$_reynard_starship_cfg"
+fi
+
+if [[ -n $_reynard_starship && ${TERM:-} != "dumb" ]]; then
+  _reynard_source_cached_init starship "$_reynard_starship" \
+    "${_reynard_stamps[$_reynard_starship]:-}:${_reynard_stamps[${_reynard_starship_cfg:-none}]:-none}:${NO_COLOR:+1}:${NO_COLOR+set}" \
+    _reynard_transform_starship_init init bash --print-full-init
+fi
+if [[ -n $_reynard_zoxide ]]; then
+  _reynard_source_cached_init zoxide "$_reynard_zoxide" "${_reynard_stamps[$_reynard_zoxide]:-}" _reynard_transform_zoxide_init init bash
+fi
+unset _reynard_starship _reynard_starship_cfg _reynard_zoxide _reynard_mise _reynard_dircolors _reynard_stamps
+unset -f _reynard_source_cached_init _reynard_in_mise_project _reynard_stamp_files _reynard_dircolors_file _reynard_transform_starship_init _reynard_transform_zoxide_init _reynard_starship_ps2_is_static
+
+if command -v try &> /dev/null; then
+  try() {
+    unset -f try
+    eval "$(SHELL=/bin/bash command try init "$(xdg-user-dir PROJECTS)/Experiments")"
+    try "$@"
+  }
+fi
+
+# Only the key bindings (Ctrl-R, Ctrl-T, Alt-C): fzf's completion.bash rewraps
+# ~76 commands' completions on every shell start, adding ~25ms before the prompt.
+if command -v fzf &> /dev/null; then
+  if [[ -f /usr/share/fzf/shell/key-bindings.bash ]]; then
+    source /usr/share/fzf/shell/key-bindings.bash
+  fi
+fi
+
+_reynard_set_title() {
+  local cmd=${ HISTTIMEFORMAT= history 1; }
+  cmd=${cmd#*[0-9]? }
+  cmd=${cmd%%[[:space:]]*}
+  REPLY=${cmd:+$'\033]2;'"${cmd##*/}"$'\007'}
+}
+
+if [[ $- == *i* && ${TERM:-} != "dumb" && ${TERM:-} != "linux" && ${PS0-} != *"_reynard_set_title"* ]]; then
+  PS0+='${| _reynard_set_title; }'
+fi
+
+_reynard_mise_first_look() {
+  REPLY=""
+  if [[ -n ${_reynard_mise_waiting:-} ]]; then
+    unset _reynard_mise_waiting
+    _mise_hook --force
+    _reynard_prioritize_agent_accounts_path
+  fi
+}
+
+if [[ -n ${_reynard_mise_waiting:-} ]]; then
+  PS0+='${| _reynard_mise_first_look; }'
+fi
+
+source "$REYNARD_PATH/default/bash/completions"

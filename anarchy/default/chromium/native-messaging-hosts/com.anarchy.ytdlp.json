@@ -1,9 +1,0 @@
-{
-  "name": "com.anarchy.ytdlp",
-  "description": "Anarchy yt-dlp download host",
-  "path": "__HOST_DIR__/anarchy-chromium-ytdlp-host",
-  "type": "stdio",
-  "allowed_origins": [
-    "chrome-extension://olpfefefaaiaaogfcaflgnmlnpdgjkne/"
-  ]
-}

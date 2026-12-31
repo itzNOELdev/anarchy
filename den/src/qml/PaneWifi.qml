@@ -146,7 +146,7 @@ SettingsPage {
             sublabel: qsTr("A QR code a phone can scan to join")
             glyph: "\u{F0432}"
             text: qsTr("Show Code")
-            onClicked: backend.act("summon", ["anarchy.wifiqr"])
+            onClicked: backend.act("summon", ["reynard.wifiqr"])
         }
         ChoiceRow {
             setting: "wifi.band"
@@ -166,7 +166,7 @@ SettingsPage {
             label: qsTr("Internet speed")
             glyph: "\u{F04C5}"
             text: qsTr("Test")
-            onClicked: backend.act("summon", ["anarchy.speedtest"])
+            onClicked: backend.act("summon", ["reynard.speedtest"])
         }
     }
 

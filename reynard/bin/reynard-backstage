@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# reynard:summary=What every app may use, and what happens to the ones nobody can see
+# reynard:subcommand=status [--json] — Every app: how it runs, why, and what it uses
+# reynard:subcommand=wake [app|all] — Bring it back, and leave it alone for five minutes
+# reynard:subcommand=now <app> — Pause it until it is looked at
+# reynard:subcommand=go <app> — Bring it back and show it
+# reynard:subcommand=full <app> — Always at full speed
+# reynard:subcommand=allow <app> — Not always at full speed any more
+# reynard:subcommand=limit <app> [options] — Its cores, priority, share of the processor and memory
+# reynard:subcommand=rules [--json] — Every app that was given something of its own
+# reynard:subcommand=reset <app> — Like every other app again
+# reynard:subcommand=park <fast|slow|0-7|none> — Cores no app may use
+# reynard:subcommand=pause [minutes] — Leave every app alone, for so long or until resume
+# reynard:subcommand=resume — Go on after a pause
+# reynard:subcommand=on — Slow down and pause what nobody can see
+# reynard:subcommand=off — Leave every app alone, from now on
+# reynard:subcommand=toggle — On if it is off, and off if it is on
+# reynard:subcommand=set [setting value] — Change a setting, or show them all
+# reynard:subcommand=forget [app] — What was learned about an app, or about all, and what was saved
+# reynard:subcommand=check — What works on this computer
+# reynard:subcommand=measure [seconds] — What every app really uses in that time
+# reynard:subcommand=recover — Let go of everything a helper that was killed left behind
+# reynard:subcommand=hold <name> [--app <app>] -- <command> — Make way for one app for as long as the command runs
+# reynard:subcommand=watch [--full] — A line of JSON whenever something changes
+# reynard:examples=reynard backstage status | reynard backstage limit steam --hidden none --cores fast | reynard backstage limit helium --memory 2G --once
+
+exec backstage "$@"

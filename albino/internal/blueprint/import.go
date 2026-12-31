@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"albino/internal/anarchy"
+	"albino/internal/reynard"
 	"albino/internal/color"
 	"albino/internal/platform"
 	"albino/internal/wallpaper"
@@ -209,12 +209,12 @@ func ImportColorsTomlFromURL(url string) (*Blueprint, error) {
 	return bp, nil
 }
 
-// ImportCurrentColorsToml loads the active Anarchy palette. It reads no other
+// ImportCurrentColorsToml loads the active Reynard palette. It reads no other
 // file.
 func ImportCurrentColorsToml() (*Blueprint, error) {
-	bp, err := ImportColorsToml(anarchy.CurrentThemeColorsPath())
+	bp, err := ImportColorsToml(reynard.CurrentThemeColorsPath())
 	if err != nil {
-		return nil, fmt.Errorf("load active Anarchy palette: %w", err)
+		return nil, fmt.Errorf("load active Reynard palette: %w", err)
 	}
 	return bp, nil
 }
@@ -226,7 +226,7 @@ func ImportColorsToml(filePath string) (*Blueprint, error) {
 		return nil, fmt.Errorf("read file: %w", err)
 	}
 
-	colors, bg, fg, parsedMode, extended := anarchy.ParseColorsTomlFull(string(data))
+	colors, bg, fg, parsedMode, extended := reynard.ParseColorsTomlFull(string(data))
 
 	// Fill empty slots: use bg for dark colors (0,8), fg for light colors (7,15)
 	if bg == "" {
@@ -269,7 +269,7 @@ func ImportColorsToml(filePath string) (*Blueprint, error) {
 		Palette: PaletteData{
 			Colors:         colors[:],
 			ExtendedColors: ext,
-			NativeColors:   anarchy.ParseNativeColors(string(data)),
+			NativeColors:   reynard.ParseNativeColors(string(data)),
 			LightMode:      parsedMode == "light",
 			Mode:           parsedMode,
 		},

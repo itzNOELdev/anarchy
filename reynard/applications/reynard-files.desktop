@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Name=Files
+Comment=Open the default file manager
+Exec=reynard-launch-files %f
+Icon=stash
+Terminal=false
+Type=Application
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+X-Reynard-Dock-Click=new

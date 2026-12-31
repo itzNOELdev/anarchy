@@ -1,9 +1,9 @@
 #!/bin/bash
 # =============================================================================
-#  jill/packaging/build.sh  —  Jill, Anarchy's assistant
+#  jill/packaging/build.sh  —  Jill, Reynard's assistant
 #
-#  Built from the jill folder of the Anarchy repo at the pinned commit: the
-#  helper behind her card in the shell, which `anarchy toggle jill` turns on.
+#  Built from the jill folder of the Reynard repo at the pinned commit: the
+#  helper behind her card in the shell, which `reynard toggle jill` turns on.
 # =============================================================================
 set -euo pipefail
 
@@ -22,7 +22,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # =============================================================================
 VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' "$SRC/Cargo.toml" | head -1)
 [[ -n "$VERSION" ]] || die "Could not read jill's version from Cargo.toml"
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 ok "jill ${VERSION} (${SNAPSHOT})"
 
 describe_rpm jill "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
@@ -49,9 +49,9 @@ cat > "$RPMBUILD/SPECS/jill.spec" <<SPEC
 Name:           jill
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
-Summary:        Anarchy's assistant
+Summary:        Reynard's assistant
 License:        GPL-3.0-only
-URL:            https://github.com/ferret-linux/anarchy/tree/main/jill
+URL:            https://github.com/ferret-linux/reynard/tree/main/jill
 Requires:       bubblewrap
 Requires:       glib2
 Requires:       grim
@@ -66,7 +66,7 @@ Requires:       wtype
 Requires:       xdg-utils
 
 %description
-Jill is the assistant of the Anarchy desktop. This is her helper: it runs what
+Jill is the assistant of the Reynard desktop. This is her helper: it runs what
 she wants to do, asks the user first through her card in the shell, keeps what
 undoing needs, and holds what she remembers. She thinks with the coding agent
 the user already has, such as Claude Code.

@@ -180,7 +180,7 @@ private slots:
     void placesListEveryFolderInHome()
     {
         QTemporaryDir home;
-        for (const char *dir : {"Work", "Documents", "anarchy", ".config", "project10", "project9"})
+        for (const char *dir : {"Work", "Documents", "reynard", ".config", "project10", "project9"})
             QDir(home.path()).mkpath(dir);
         write(home.filePath("notes.txt"), "not a folder");
         auto names = [](const Places &p) {
@@ -189,25 +189,25 @@ private slots:
             return list;
         };
         QCOMPARE(names(Places(home.path())),
-                 QStringList({"Anarchy", "Documents", "Project9", "Project10", "Work"}));
+                 QStringList({"Documents", "Project9", "Project10", "Reynard", "Work"}));
 
         // The XDG folders have glyphs of their own; Dropbox's mark comes
         // from its plugin.
         QDir(home.path()).mkpath("Dropbox");
         const Places withDropbox(home.path());
-        QCOMPARE(names(withDropbox).at(2), QString("Dropbox"));
-        QCOMPARE(withDropbox.places().at(2).toMap().value("icon").toString(), QString("folder"));
-        QCOMPARE(withDropbox.places().at(1).toMap().value("icon").toString(), QString("documents"));
-        // Anarchy's folder shows Anarchy's mark, from the app's resources.
-        QCOMPARE(withDropbox.places().at(0).toMap().value("name").toString(), QString("Anarchy"));
-        QCOMPARE(withDropbox.places().at(0).toMap().value("icon").toString(), QString(":/anarchy.svg"));
-        QVERIFY(QFile::exists(":/anarchy.svg"));
+        QCOMPARE(names(withDropbox).at(1), QString("Dropbox"));
+        QCOMPARE(withDropbox.places().at(1).toMap().value("icon").toString(), QString("folder"));
+        QCOMPARE(withDropbox.places().at(0).toMap().value("icon").toString(), QString("documents"));
+        // Reynard's folder shows Reynard's mark, from the app's resources.
+        QCOMPARE(withDropbox.places().at(4).toMap().value("name").toString(), QString("Reynard"));
+        QCOMPARE(withDropbox.places().at(4).toMap().value("icon").toString(), QString(":/reynard.svg"));
+        QVERIFY(QFile::exists(":/reynard.svg"));
     }
 
     void placesKeepExactNamesWhenCaseCollides()
     {
         QTemporaryDir home;
-        for (const char *dir : {"Work", "work", "go", "anarchy"})
+        for (const char *dir : {"Work", "work", "go", "reynard"})
             QDir(home.path()).mkpath(dir);
         auto names = [](const Places &p) {
             QStringList list;
@@ -223,20 +223,20 @@ private slots:
         // Unique lowercase folders still capitalize, while colliding
         // case-distinct folders keep their exact original names.
         Places places(home.path());
-        QCOMPARE(names(places), QStringList({"Anarchy", "Go", "Work", "work"}));
-        QCOMPARE(paths(places), QStringList({home.filePath("anarchy"), home.filePath("go"),
+        QCOMPARE(names(places), QStringList({"Go", "Reynard", "Work", "work"}));
+        QCOMPARE(paths(places), QStringList({home.filePath("go"), home.filePath("reynard"),
                                              home.filePath("Work"), home.filePath("work")}));
 
         // Hiding one of a colliding pair clears the collision for the
         // remaining visible folder.
         places.hideFromHome(home.filePath("Work"));
-        QCOMPARE(names(places), QStringList({"Anarchy", "Go", "Work"}));
-        QCOMPARE(paths(places), QStringList({home.filePath("anarchy"), home.filePath("go"),
+        QCOMPARE(names(places), QStringList({"Go", "Reynard", "Work"}));
+        QCOMPARE(paths(places), QStringList({home.filePath("go"), home.filePath("reynard"),
                                              home.filePath("work")}));
 
         // Showing it again restores the exact names for both.
         places.showInHome(home.filePath("Work"));
-        QCOMPARE(names(places), QStringList({"Anarchy", "Go", "Work", "work"}));
+        QCOMPARE(names(places), QStringList({"Go", "Reynard", "Work", "work"}));
     }
 
     void importingPinsReportsWhenStashCannotSaveThem()
@@ -347,7 +347,7 @@ private slots:
             QDir(home.path()).mkpath(dir);
         const QString bookmarks = home.filePath(".config/gtk-3.0/bookmarks");
         QDir().mkpath(QFileInfo(bookmarks).absolutePath());
-        // Anarchy's seeded home folders and a remote bookmark are kept in
+        // Reynard's seeded home folders and a remote bookmark are kept in
         // the file but not shown as pins.
         write(bookmarks, QUrl::fromLocalFile(home.filePath("Downloads")).toEncoded() + " Downloads\n"
                          "sftp://studio/srv Studio\n"
@@ -1479,15 +1479,15 @@ private slots:
         objects[at + "nvme0n1p2"] = {{"Block", {{"Device", "/dev/nvme0n1p2"}, {"Drive", nvme}, {"Size", 4'094'655'725'568LL}, {"IdUsage", "crypto"}, {"CryptoBackingDevice", "/"}}},
                                      {"Partition", {{"Table", at + "nvme0n1"}}},
                                      {"Encrypted", {}}};
-        objects[at + "dm_2d0"] = {{"Block", {{"Device", "/dev/dm-0"}, {"Drive", "/"}, {"Size", 4'094'638'948'352LL}, {"IdUsage", "filesystem"}, {"IdLabel", "anarchy-root"}, {"CryptoBackingDevice", at + "nvme0n1p2"}}},
+        objects[at + "dm_2d0"] = {{"Block", {{"Device", "/dev/dm-0"}, {"Drive", "/"}, {"Size", 4'094'638'948'352LL}, {"IdUsage", "filesystem"}, {"IdLabel", "reynard-root"}, {"CryptoBackingDevice", at + "nvme0n1p2"}}},
                                   {"Filesystem", {{"MountPoints", QStringList{"/", "/home", "/var/log"}}}}};
         objects[at + "loop0"] = {{"Block", {{"Device", "/dev/loop0"}, {"Drive", "/"}, {"Size", 0}}}, {"Loop", {}}};
         objects[at + "zram0"] = {{"Block", {{"Device", "/dev/zram0"}, {"Drive", "/"}, {"Size", 130'916'810'752LL}}}, {"Swapspace", {}}};
-        objects[at + "sda"] = {{"Block", {{"Device", "/dev/sda"}, {"Drive", usb}, {"Size", 250'148'290'560LL}, {"IdUsage", "filesystem"}, {"IdLabel", "ANARCHY_202611"}, {"CryptoBackingDevice", "/"}}},
+        objects[at + "sda"] = {{"Block", {{"Device", "/dev/sda"}, {"Drive", usb}, {"Size", 250'148'290'560LL}, {"IdUsage", "filesystem"}, {"IdLabel", "REYNARD_202611"}, {"CryptoBackingDevice", "/"}}},
                                {"PartitionTable", {{"Type", "gpt"}}}};
-        objects[at + "sda1"] = {{"Block", {{"Device", "/dev/sda1"}, {"Drive", usb}, {"Size", 6'701'465'600LL}, {"IdUsage", "filesystem"}, {"IdLabel", "ANARCHY_202611"}, {"CryptoBackingDevice", "/"}}},
+        objects[at + "sda1"] = {{"Block", {{"Device", "/dev/sda1"}, {"Drive", usb}, {"Size", 6'701'465'600LL}, {"IdUsage", "filesystem"}, {"IdLabel", "REYNARD_202611"}, {"CryptoBackingDevice", "/"}}},
                                 {"Partition", {{"Table", at + "sda"}}},
-                                {"Filesystem", {{"MountPoints", QStringList{"/run/media/me/ANARCHY_202611"}}}}};
+                                {"Filesystem", {{"MountPoints", QStringList{"/run/media/me/REYNARD_202611"}}}}};
         objects[at + "sda2"] = {{"Block", {{"Device", "/dev/sda2"}, {"Drive", usb}, {"Size", 16'777'216LL}, {"IdUsage", "filesystem"}, {"IdLabel", "ARCHISO_EFI"}, {"CryptoBackingDevice", "/"}}},
                                 {"Partition", {{"Table", at + "sda"}}},
                                 {"Filesystem", {{"MountPoints", QStringList()}}}};
@@ -1508,8 +1508,8 @@ private slots:
         QCOMPARE(system.partitions, (QStringList{at + "nvme0n1p1", at + "nvme0n1p2"}));
         const Disk &stick = disks.at(1);
         QCOMPARE(stick.device, QString("/dev/sda"));
-        QCOMPARE(stick.label, QString("ANARCHY_202611"));
-        QCOMPARE(stick.mounts, QStringList{"/run/media/me/ANARCHY_202611"});
+        QCOMPARE(stick.label, QString("REYNARD_202611"));
+        QCOMPARE(stick.mounts, QStringList{"/run/media/me/REYNARD_202611"});
         QCOMPARE(stick.filesystems, QStringList{at + "sda1"});
         QCOMPARE(stick.size, 250'148'290'560LL);
         QCOMPARE(stick.bus, QString("usb"));

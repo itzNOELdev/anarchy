@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# reynard:summary=Tell the user something as an install finishes, in its terminal or its notification
+# reynard:args=<text>
+# reynard:hidden=true
+
+echo "$1"
+
+# reynard-software-progress has no terminal, so it shows these when it is done.
+if [[ -n ${REYNARD_SOFTWARE_NOTE:-} ]]; then
+  echo "$1" >>"$REYNARD_SOFTWARE_NOTE"
+fi

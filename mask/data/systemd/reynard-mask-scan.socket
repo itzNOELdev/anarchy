@@ -1,0 +1,12 @@
+[Unit]
+Description=Face Unlock's camera
+
+[Socket]
+ListenStream=/run/reynard/mask-scan.sock
+# The helper alone may ask for the camera.
+SocketMode=0600
+Accept=yes
+MaxConnections=16
+
+[Install]
+WantedBy=sockets.target

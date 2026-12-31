@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# reynard:summary=Toggle a full screen desktop: hide the top bar and remove the window gaps together
+# reynard:args=[toggle|on|off]
+# reynard:examples=reynard toggle fullscreen desktop | reynard toggle fullscreen desktop off | reynard toggle fullscreen desktop on
+
+ACTION="${1:-toggle}"
+
+case $ACTION in
+  toggle|"")
+    # Only leave full screen when both halves are already in it, so a lone bar
+    # or a lone gap toggle is pulled into line rather than flipped away.
+    if reynard-toggle-enabled bar-off && reynard-hyprland-toggle-enabled window-no-gaps; then
+      ACTION="off"
+    else
+      ACTION="on"
+    fi
+    ;;
+  on|off) ;;
+  *)
+    echo "Usage: reynard-toggle-fullscreen-desktop [toggle|on|off]" >&2
+    exit 1
+    ;;
+esac
+
+reynard-toggle-bar "$ACTION"
+reynard-hyprland-toggle window-no-gaps "$ACTION"

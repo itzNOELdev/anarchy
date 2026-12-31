@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=MiniMax Code
+Comment=Start MiniMax Code in a terminal
+Exec=reynard-agent --agent mcode --app-id=org.reynard.mcode
+Icon=reynard-agent-mcode
+X-Reynard-Titlebar-Icon=reynard-agent-mcode-logo
+StartupWMClass=org.reynard.mcode
+Terminal=false
+Type=Application
+Categories=Development;
+X-Reynard-Dock-Click=new

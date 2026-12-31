@@ -1,6 +1,6 @@
 # Albino — agent notes
 
-Desktop theming app. **Wails 3** (Go backend, GTK4 + WebKitGTK 6.0) + **Svelte 5** frontend (TypeScript, Tailwind v4). Extracts color palettes from wallpapers and applies cohesive themes across an Anarchy desktop (Anarchy 4.5 or later only).
+Desktop theming app. **Wails 3** (Go backend, GTK4 + WebKitGTK 6.0) + **Svelte 5** frontend (TypeScript, Tailwind v4). Extracts color palettes from wallpapers and applies cohesive themes across a Reynard desktop (Reynard 4.5 or later only).
 
 ## Detailed project docs (outside the repo)
 
@@ -46,7 +46,7 @@ internal/
 ├── template/           # per-app template engine
 ├── wallhaven/          # wallhaven.cc API client
 ├── batch/              # batch palette generation
-├── favorites/, anarchy/, platform/
+├── favorites/, reynard/, platform/
 frontend/
 ├── src/
 │   ├── App.svelte              # top-level router

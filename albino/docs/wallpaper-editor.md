@@ -16,7 +16,7 @@ Blueprints store the original path and blur flag. Saved theme folders keep both 
 
 ## Wallpaper-only Changes
 
-To change only the desktop background without altering your active Anarchy colors, select a wallpaper on the **Wallpapers** screen and click **Set as wallpaper only** in the details panel.
+To change only the desktop background without altering your active Reynard colors, select a wallpaper on the **Wallpapers** screen and click **Set as wallpaper only** in the details panel.
 
 ## Workspace Layout
 
@@ -111,7 +111,7 @@ Pick up to 4 colors from the active theme palette to build a luminance tone ramp
 
 Switch the right panel to `Crop` to crop, rotate, flip, or resize:
 
-- Aspect ratios: `Free`, `1:1`, `16:9`, `21:9`, `4:3`, `3:2`, `9:16`, `3:4`, `2:3`, and `Match my monitor` when Anarchy reports your display size.
+- Aspect ratios: `Free`, `1:1`, `16:9`, `21:9`, `4:3`, `3:2`, `9:16`, `3:4`, `2:3`, and `Match my monitor` when Reynard reports your display size.
 - Rotate left or right, flip horizontally or vertically, and set target output dimensions.
 
 ## Compare and Save

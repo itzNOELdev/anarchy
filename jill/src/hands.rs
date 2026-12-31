@@ -208,7 +208,7 @@ fn combination(name: &str) -> Result<(u32, u32)> {
 }
 
 fn terminal(name: &str) -> bool {
-    name.starts_with("org.anarchy.")
+    name.starts_with("org.reynard.")
         || name.starts_with("tui.")
         || matches!(name, "foot" | "footclient" | "org.codeberg.dnkl.foot" | "st" | "kgx" | "rio")
         || [
@@ -264,8 +264,8 @@ fn refused(window: &Value) -> bool {
             return true;
         }
         [
-            "anarchy-jill",
-            "anarchy.jill",
+            "reynard-jill",
+            "reynard.jill",
             "polkit",
             "policykit",
             "pinentry",
@@ -373,7 +373,7 @@ fn target(
         let levels = &layers[name]["levels"];
         for level in ["2", "3"] {
             for layer in levels[level].as_array().context("I couldn't check the panels.")? {
-                if !(layer["namespace"] == "anarchy-jill" || layer["namespace"] == "anarchy-jill-border")
+                if !(layer["namespace"] == "reynard-jill" || layer["namespace"] == "reynard-jill-border")
                     && refused(layer)
                 {
                     bail!("An authentication panel may be open.");
@@ -396,7 +396,7 @@ fn target(
         let mut found: Option<(u8, Rect, &Value)> = None;
         for c in clients.as_array().context("I couldn't check the open windows.")? {
             let owner = monitors.iter().find(|m| m["id"] == c["monitor"]).unwrap_or(&Value::Null);
-            if c["visible"] == false || !screen::visible(c, owner) || has_tag(c, "anarchy-tab-behind") {
+            if c["visible"] == false || !screen::visible(c, owner) || has_tag(c, "reynard-tab-behind") {
                 continue;
             }
             let rect = Rect::window(c).context("I couldn't tell where a window is.")?;
@@ -455,21 +455,21 @@ fn request(command: &str) -> Result<String> {
 // goes through the same event, once per key down. The timer removes the
 // listener even if the helper dies in the middle of an action.
 const WATCH: &str = r#"/eval local watch = { presses = 0 }
-if anarchy_jill_input then anarchy_jill_input.finish() end
+if reynard_jill_input then reynard_jill_input.finish() end
 function watch.finish()
   watch.listener:remove()
-  if anarchy_jill_input == watch then anarchy_jill_input = nil end
+  if reynard_jill_input == watch then reynard_jill_input = nil end
 end
 hl.timer(watch.finish, { type = "oneshot", timeout = 30000 })
 watch.listener = hl.on("input.keyboard.key", function(_, _, state)
   if state == 1 then watch.presses = watch.presses + 1 end
 end)
-anarchy_jill_input = watch
-if not anarchy_jill_escape then
-  anarchy_jill_escape = hl.bind("escape", function()
+reynard_jill_input = watch
+if not reynard_jill_escape then
+  reynard_jill_escape = hl.bind("escape", function()
     -- During an action any key stops it, and this may be her own.
-    if not anarchy_jill_input then
-      hl.exec_cmd([[anarchy-shell -q shell summon anarchy.jill '{"stop":true}']])
+    if not reynard_jill_input then
+      hl.exec_cmd([[reynard-shell -q shell summon reynard.jill '{"stop":true}']])
     end
   end, { non_consuming = true, ignore_mods = true })
 end
@@ -477,14 +477,14 @@ end
 
 /// Escape is the user's alone again, once a task that used these ends.
 pub fn let_go() {
-    let _ = request("/eval if anarchy_jill_escape then anarchy_jill_escape:remove() anarchy_jill_escape = nil end");
+    let _ = request("/eval if reynard_jill_escape then reynard_jill_escape:remove() reynard_jill_escape = nil end");
 }
 
 struct Watching;
 
 impl Drop for Watching {
     fn drop(&mut self) {
-        let _ = request("/eval if anarchy_jill_input then anarchy_jill_input.finish() end");
+        let _ = request("/eval if reynard_jill_input then reynard_jill_input.finish() end");
     }
 }
 
@@ -494,14 +494,14 @@ impl Drop for Watching {
 const CHECK: &str = r#"[[BATCH]]j/locked;j/monitors;j/clients;j/layers;j/cursorpos;j/activewindow;/repl local panel = false
 for _, layer in ipairs(hl.get_layers()) do
   if layer.mapped and layer.keyboard_interactivity ~= 0 then
-    if layer.namespace ~= "anarchy-jill" then return "blocked" end
+    if layer.namespace ~= "reynard-jill" then return "blocked" end
     panel = true
   end
 end
 for _, key in ipairs({"Super_L", "Super_R", "Alt_L", "Alt_R", "Control_L", "Control_R", "Shift_L", "Shift_R"}) do
   if hl.is_key_down(key) then return "held" end
 end
-local presses = anarchy_jill_input and anarchy_jill_input.presses or -1
+local presses = reynard_jill_input and reynard_jill_input.presses or -1
 return (panel and "card " or "clear ") .. presses
 "#;
 
@@ -547,7 +547,7 @@ impl Drop for Free<'_> {
 
 fn free_input<'a>(hub: &'a Hub, id: i64) -> Result<Free<'a>> {
     const HAS: &str = r#"/repl for _, layer in ipairs(hl.get_layers()) do
-  if layer.mapped and layer.namespace == "anarchy-jill" and layer.keyboard_interactivity ~= 0 then return "card" end
+  if layer.mapped and layer.namespace == "reynard-jill" and layer.keyboard_interactivity ~= 0 then return "card" end
 end
 return "free""#;
     hub.tell_card(&json!({"type": "hands", "on": true}));
@@ -841,7 +841,7 @@ mod tests {
     fn both_switches_must_still_be_on() {
         let home = tempfile::tempdir().unwrap();
         let hub = Hub::new(home.path().into(), home.path().into(), std::sync::mpsc::channel().0).unwrap();
-        let path = hub.home.join(".config/anarchy/jill.json");
+        let path = hub.home.join(".config/reynard/jill.json");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         let name = "use_mouse_and_keyboard";
         for (screen, hands) in [(true, true), (true, false), (false, true), (false, false)] {
@@ -865,7 +865,7 @@ mod tests {
             json!({"class": "com.mitchellh.ghostty"}),
             json!({"initialClass": "kitty"}),
             json!({"class": "custom", "tags": ["terminal*"]}),
-            json!({"namespace": "anarchy-jill"}),
+            json!({"namespace": "reynard-jill"}),
         ] {
             assert!(refused(&window), "{window}");
         }
@@ -883,14 +883,14 @@ mod tests {
         other["stableId"] = "b".into();
         other["at"] = json!([-400, 0]);
         let layers = json!({"DP-1": {"levels": {"2": [], "3": [
-            {"namespace": "anarchy-jill", "x": 10, "y": 10, "w": 600, "h": 100}
+            {"namespace": "reynard-jill", "x": 10, "y": 10, "w": 600, "h": 100}
         ]}}});
         let see = |window: &Value, y, areas| {
             target(&front, &monitors, &json!([front, window]), &layers, Action::Move((-300, y)).area(), Some(&areas))
         };
         let at = |window: &Value, y| see(window, y, Value::Null);
         assert!(at(&other, 40).is_err());
-        let hers = |x: i64| json!([{"monitor": "DP-1", "namespace": "anarchy-jill", "areas": [[x, 0, 100, 100]]}]);
+        let hers = |x: i64| json!([{"monitor": "DP-1", "namespace": "reynard-jill", "areas": [[x, 0, 100, 100]]}]);
         assert!(see(&other, 40, hers(450)).is_err());
         assert!(see(&other, 40, hers(0)).is_ok());
         let before = at(&other, 300).unwrap();

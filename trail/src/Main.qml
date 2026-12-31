@@ -11,7 +11,7 @@ ApplicationWindow {
     minimumWidth: 380
     minimumHeight: 320
     visible: true
-    title: chapter ? qsTr("%1 - Anarchy Manual").arg(chapter.title) : qsTr("Anarchy Manual")
+    title: chapter ? qsTr("%1 - Reynard Manual").arg(chapter.title) : qsTr("Reynard Manual")
     color: theme.background
     font.family: theme.fontFamily
     font.pixelSize: theme.textSize + 1
@@ -46,7 +46,7 @@ ApplicationWindow {
     // The shell's own motion (Style.qml): out of the way, and off with it.
     readonly property var easeOut: [0.23, 1, 0.32, 1, 1, 1]
     // How long dialogs and menus take to open and close, and the size they
-    // grow from, the same as in the shell and every Anarchy app.
+    // grow from, the same as in the shell and every Reynard app.
     readonly property int openDuration: theme.openDuration
     readonly property int closeDuration: theme.closeDuration
     readonly property real closedScale: theme.closedScale

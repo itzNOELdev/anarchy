@@ -1,4 +1,4 @@
-// stash — Anarchy's file manager: airy, keyboard-first, and following the theme.
+// stash — Reynard's file manager: airy, keyboard-first, and following the theme.
 
 #include <QDir>
 #include <QEventLoopLocker>
@@ -239,14 +239,14 @@ static int preview(QGuiApplication &app) {
         if (!qEnvironmentVariableIsSet(name))
             qputenv(name, "none");
 
-    // Its own app id, so window rules can float it the way Anarchy floats
+    // Its own app id, so window rules can float it the way Reynard floats
     // Sushi's previewer.
     app.setDesktopFileName("stash-preview");
 
     Translator translator;
     app.installTranslator(&translator);
     Theme theme;
-    // The system's fixed-width font (Anarchy's pick) and its size, followed
+    // The system's fixed-width font (Reynard's pick) and its size, followed
     // live: Stash's own font.
     theme.followSystemFont();
     Thumbnails thumbnails;
@@ -294,14 +294,14 @@ int main(int argc, char *argv[]) {
     // Handle `-h`/`--help` before constructing QGuiApplication (so help works
     // without a display server) and detect `stash chooser`: xdg-desktop-portal
     // waits for it as the portal starts, so it mustn't wait on the portal, as
-    // Anarchy's platform theme does. Strip its explicit `-platformtheme` flags
+    // Reynard's platform theme does. Strip its explicit `-platformtheme` flags
     // too, since CLI flags override `QT_QPA_PLATFORMTHEME`.
     PreQtArgs preQt = parsePreQtArgs(argc, argv);
     if (preQt.helpExit >= 0)
         return preQt.helpExit;
 
     // Stash sets its own style, fonts and colors; the session's platform theme
-    // (qtengine on Anarchy) would only add KF6 libraries and a portal read.
+    // (qtengine on Reynard) would only add KF6 libraries and a portal read.
     const bool sessionThemeSet = qEnvironmentVariableIsSet("QT_QPA_PLATFORMTHEME");
     const QByteArray sessionTheme = qgetenv("QT_QPA_PLATFORMTHEME");
     qputenv("QT_QPA_PLATFORMTHEME", "generic");

@@ -1,0 +1,11 @@
+[Unit]
+Description=Prepare Reynard Boot Splash Handoff Across Switch Root
+DefaultDependencies=no
+ConditionPathExists=/etc/initrd-release
+Before=initrd-switch-root.service
+After=reynard-splash.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/reynard-splash/switch-root-handoff

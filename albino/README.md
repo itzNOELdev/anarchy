@@ -6,7 +6,7 @@ https://github.com/user-attachments/assets/58bb3de6-d425-4f8e-a01c-79da7a26a9f0
 
 # Albino
 
-Albino is a desktop theming application for [Anarchy](https://github.com/ferret-linux/anarchy). Extract 16-color palettes from wallpapers, preview them on an Anarchy desktop, and apply cohesive themes across your system.
+Albino is a desktop theming application for [Reynard](https://github.com/ferret-linux/reynard). Extract 16-color palettes from wallpapers, preview them on a Reynard desktop, and apply cohesive themes across your system.
 
 ## Features
 
@@ -18,7 +18,7 @@ Albino is a desktop theming application for [Anarchy](https://github.com/ferret-
 - `Found in wallpaper` dominant-color strip and multi-image palette blending
 - 16 ANSI colors and 14 theme colors, including the selection fill, selected text, and muted text
 - Color inspector with OKLCH, HSL, and RGB sliders, a shade ramp, WCAG contrast checks, color locks, and a wallpaper eyedropper
-- 12 non-destructive palette adjustment sliders, palette tone curve, 50-step undo and redo history, and live `Desktop`, `Terminal`, and `Neovim` previews styled after Anarchy
+- 12 non-destructive palette adjustment sliders, palette tone curve, 50-step undo and redo history, and live `Desktop`, `Terminal`, and `Neovim` previews styled after Reynard
 
 ### Wallpapers and Image Editor
 
@@ -28,18 +28,18 @@ Albino is a desktop theming application for [Anarchy](https://github.com/ferret-
 - Heavy-blur wallpaper toggle that keeps color extraction on the original image
 - Export filtered favorites as a `.zip` archive with a `favorites.json` manifest
 
-### Library and Anarchy Integration
+### Library and Reynard Integration
 
 - **Library** screen with `My blueprints`, `System themes`, and 374 bundled Base16 presets, plus search, direct `Apply` and `Edit`, and last-applied sorting
 - 40 built-in color presets in the `Presets` tab of the Editor
-- Native Anarchy theme bundles in `~/.config/anarchy/themes/` activated through `anarchy theme set`
-- Per-app color overrides for supported Anarchy theme files, custom template overrides in `~/.config/albino/custom/`, and custom app folders with `post-apply.sh` scripts
-- Export themes as Anarchy theme folders with optional direct install
-- Headless CLI, Unix socket IPC remote control, `albino://` web links, and native Anarchy shell plugins
+- Native Reynard theme bundles in `~/.config/reynard/themes/` activated through `reynard theme set`
+- Per-app color overrides for supported Reynard theme files, custom template overrides in `~/.config/albino/custom/`, and custom app folders with `post-apply.sh` scripts
+- Export themes as Reynard theme folders with optional direct install
+- Headless CLI, Unix socket IPC remote control, `albino://` web links, and native Reynard shell plugins
 
 ## Quick Start
 
-Albino is included preinstalled on Anarchy.
+Albino is included preinstalled on Reynard.
 
 ### Build from Source
 
@@ -47,8 +47,8 @@ Albino is included preinstalled on Anarchy.
 # Fedora
 sudo dnf install golang gcc pkgconf-pkg-config nodejs-npm gtk4-devel webkitgtk6.0-devel
 
-git clone https://github.com/ferret-linux/anarchy.git
-cd anarchy/albino && make build
+git clone https://github.com/ferret-linux/reynard.git
+cd reynard/albino && make build
 ```
 
 ### Basic Usage
@@ -64,7 +64,7 @@ When you drop an image on the open editor, Albino keeps the current palette. To 
 
 To choose a Neovim colorscheme, open **Editor → App color overrides → Neovim**. Custom Neovim colors take priority. To use a colorscheme again, choose **Reset Neovim**.
 
-Albino does not set the icon theme. Pick one in Anarchy's Settings.
+Albino does not set the icon theme. Pick one in Reynard's Settings.
 
 ## CLI
 
@@ -79,8 +79,8 @@ Run `albino --help` to list all commands and flags.
 ## Local Development
 
 ```bash
-git clone https://github.com/ferret-linux/anarchy.git
-cd anarchy/albino
+git clone https://github.com/ferret-linux/reynard.git
+cd reynard/albino
 
 cd frontend && npm ci && cd ..
 make dev
@@ -112,16 +112,16 @@ After you change an exported method of `App`, run `make bindings` and commit `fr
 | [Blueprints](docs/blueprints.md) | Save, load, sort, and share full theme snapshots |
 | [Custom Templates](docs/custom-templates.md) | Template syntax, variables, and format modifiers |
 | [Custom Apps](docs/custom-apps.md) | Custom app folders, template overrides, and `post-apply.sh` |
-| [File System](docs/filesystem.md) | XDG paths, caches, and Anarchy bundle layout |
+| [File System](docs/filesystem.md) | XDG paths, caches, and Reynard bundle layout |
 | [Remote Control](docs/remote-control.md) | Unix socket IPC commands and AI tool integration |
 | [Protocol Handler](docs/protocol-handler.md) | Register the `albino://` URL handler |
 | [Web Handler](docs/web-handler.md) | `albino://apply` link parameters and security rules |
-| [Anarchy Shell Plugins](docs/quickshell.md) | Native Anarchy wallpaper and blueprint selectors |
+| [Reynard Shell Plugins](docs/quickshell.md) | Native Reynard wallpaper and blueprint selectors |
 | [Troubleshooting](docs/troubleshooting.md) | Common setup and runtime fixes |
 
 ## Complementary Projects
 
-- [thpm](https://github.com/OldJobobo/thpm) extends Anarchy themes to extra applications.
+- [thpm](https://github.com/OldJobobo/thpm) extends Reynard themes to extra applications.
 - [waybar-themes](https://github.com/HANCORE-linux/waybar-themes) provides Waybar theme collections.
 
 ## Contributing

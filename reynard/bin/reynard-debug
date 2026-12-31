@@ -1,0 +1,110 @@
+#!/bin/bash
+
+# reynard:summary=Print debugging information
+# reynard:args=[--no-sudo] [--print]
+# reynard:examples=reynard-debug --print --no-sudo
+# reynard:requires-sudo=true
+
+NO_SUDO=false
+PRINT_ONLY=false
+
+while (( $# > 0 )); do
+  case "$1" in
+    --no-sudo)
+      NO_SUDO=true
+      shift
+      ;;
+    --print)
+      PRINT_ONLY=true
+      shift
+      ;;
+    *)
+      echo "Unknown option: $1"
+      echo "Usage: reynard-debug [--no-sudo] [--print]"
+      exit 1
+      ;;
+  esac
+done
+
+LOG_FILE=$(mktemp /tmp/reynard-debug.XXXXXX.log)
+trap 'rm -f "$LOG_FILE"' EXIT
+
+if [[ $NO_SUDO = "true" ]]; then
+  DMESG_OUTPUT="(skipped - --no-sudo flag used)"
+else
+  DMESG_OUTPUT="$(sudo dmesg)"
+fi
+
+cat > "$LOG_FILE" <<EOF
+Date: $(date)
+Hostname: $(hostname)
+Reynard Version: $(reynard-version 2>/dev/null || echo "unknown")
+Reynard Build: $(cat "${REYNARD_PATH:-/usr/share/reynard}/build-id" 2>/dev/null || echo "unknown")
+
+=========================================
+SYSTEM INFORMATION
+=========================================
+$(inxi -Farz)
+
+=========================================
+SLEEP & BATTERY
+=========================================
+Sleep mode: $(cat /sys/power/mem_sleep 2>/dev/null || echo "unknown")
+$(reynard-battery-status --shell 2>/dev/null || true)
+$(if [[ -r /var/lib/reynard/sleep-history.tsv ]]; then echo "Recent sleeps (ts mode dur_s ac delta_pct delta_wh pct_hr w s0ix):"; tail -n 10 /var/lib/reynard/sleep-history.tsv; fi)
+
+=========================================
+DMESG
+=========================================
+$DMESG_OUTPUT
+
+=========================================
+JOURNALCTL (CURRENT BOOT, WARNINGS+ERRORS)
+=========================================
+$(journalctl -b -p 4..1)
+
+=========================================
+INSTALLED PACKAGES
+=========================================
+$(rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE}\n' 2>/dev/null | sort)
+EOF
+
+# Kept for each user, readable by them alone, for the next report to pick up.
+saved="$HOME/.local/state/reynard/debug.log"
+mkdir -p "${saved%/*}" && install -m 600 "$LOG_FILE" "$saved"
+
+if [[ $PRINT_ONLY = "true" ]]; then
+  cat "$LOG_FILE"
+  exit 0
+fi
+
+# Uploading makes a secret GitHub gist: unlisted, readable by anyone holding
+# its link. It needs gh logged in, so the option shows only then.
+OPTIONS=("View log" "Save in current directory")
+if reynard-cmd-present gh && gh auth status >/dev/null 2>&1; then
+  OPTIONS=("Upload log" "${OPTIONS[@]}")
+fi
+
+ACTION=$(gum choose "${OPTIONS[@]}")
+
+case "$ACTION" in
+  "Upload log")
+    echo "Uploading debug log as a secret GitHub gist..."
+    if URL=$(gh gist create --filename reynard-debug.log --desc "Reynard debug log" - <"$LOG_FILE" 2>/dev/null) && [[ -n $URL ]]; then
+      echo "✓ Log uploaded successfully!"
+      echo "Share this URL, and delete the gist with gh gist delete once it is no longer needed:"
+      echo ""
+      echo "  $URL"
+    else
+      echo "Error: Failed to upload log file"
+      exit 1
+    fi
+    ;;
+  "View log")
+    less "$LOG_FILE"
+    ;;
+  "Save in current directory")
+    cp "$LOG_FILE" "./reynard-debug.log"
+    echo "✓ Log saved to $(pwd)/reynard-debug.log"
+    ;;
+esac

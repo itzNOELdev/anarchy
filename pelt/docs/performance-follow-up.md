@@ -9,7 +9,7 @@ Related documents:
 
 - [Performance budgets and benchmark method](benchmarks.md)
 - [Renderer and daemon architecture](architecture.md)
-- [Anarchy integration contracts](theme-contract.md)
+- [Reynard integration contracts](theme-contract.md)
 
 ## Review fixes, 2026-09-22
 
@@ -333,7 +333,7 @@ Reference: `bench/bench.py`.
 Measure battery power or energy directly under controlled conditions.
 Low CPU usage alone does not establish low power consumption.
 
-For the comparison with the Anarchy shell, use the same source, output configuration, and system state.
+For the comparison with the Reynard shell, use the same source, output configuration, and system state.
 Keep only the tested background renderer active during each comparison sample.
 
 ## Performance follow-up work

@@ -8,7 +8,7 @@ Requires=dbus.socket
 Type=notify-reload
 ReloadSignal=SIGUSR2
 BusName=com.mitchellh.ghostty
-ExecStart=/usr/libexec/anarchy/launch-ghostty --gtk-single-instance=true --initial-window=false
+ExecStart=/usr/libexec/reynard/launch-ghostty --gtk-single-instance=true --initial-window=false
 
 [Install]
 WantedBy=graphical-session.target

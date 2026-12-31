@@ -116,7 +116,7 @@ mod tests {
             // Asked about twice, and done once.
             assert!(edits.allow("1", &paths, "").is_ok());
             assert!(edits.allow("1", &paths, "").is_ok());
-            assert!(edits.allow("2", &[home.join(".config/anarchy/jill.json").display().to_string()], "").is_err());
+            assert!(edits.allow("2", &[home.join(".config/reynard/jill.json").display().to_string()], "").is_err());
             std::fs::write(&file, "after").unwrap();
             edits.ended("1", true);
         }

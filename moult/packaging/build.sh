@@ -2,8 +2,8 @@
 # =============================================================================
 #  moult/packaging/build.sh  —  moult and moult-qt5
 #
-#  The Qt platform theme that colours Qt apps on Anarchy, built from the moult
-#  folder of the Anarchy repo at the pinned commit: moult for Qt 6 and moult-qt5
+#  The Qt platform theme that colours Qt apps on Reynard, built from the moult
+#  folder of the Reynard repo at the pinned commit: moult for Qt 6 and moult-qt5
 #  for Qt 5, each into Fedora's plugin directory for its Qt. It uses Qt's
 #  private headers, so it is rebuilt whenever the linked Qt moves.
 # =============================================================================
@@ -29,10 +29,10 @@ build_deps rpm-build cmake gcc-c++ extra-cmake-modules \
     kf6-kcolorscheme-devel kf6-kconfig-devel kf6-kiconthemes-devel \
     qt5-qtbase-devel qt5-qtbase-private-devel qt5-qtbase-static qt5-qtquickcontrols2-devel \
     kf5-kconfig-devel kf5-kconfigwidgets-devel kf5-kiconthemes-devel
-describe_rpm moult "$VERSION" "$NVR_ARCH" "$ANARCHY_SNAPSHOT"
-describe_rpm moult-qt5 "$VERSION" "$NVR_ARCH" "$ANARCHY_SNAPSHOT"
+describe_rpm moult "$VERSION" "$NVR_ARCH" "$REYNARD_SNAPSHOT"
+describe_rpm moult-qt5 "$VERSION" "$NVR_ARCH" "$REYNARD_SNAPSHOT"
 describe_done
-RELEASE=$(mink_release "$ANARCHY_SNAPSHOT")
+RELEASE=$(mink_release "$REYNARD_SNAPSHOT")
 
 # 2 — Build both, requiring Qt Quick Controls (the theme.quickStyle option),
 #     which CMake otherwise drops silently when the module is missing
@@ -63,16 +63,16 @@ build_rpm() {
 Name:           ${name}
 Version:        ${VERSION}
 Release:        ${RELEASE}%{?dist}
-Summary:        Anarchy's Qt ${qt} platform theme, coloured by KDE colour schemes
+Summary:        Reynard's Qt ${qt} platform theme, coloured by KDE colour schemes
 License:        GPL-3.0-only AND BSD-2-Clause
-URL:            https://github.com/ferret-linux/anarchy/tree/main/moult
+URL:            https://github.com/ferret-linux/reynard/tree/main/moult
 Provides:       ${replaces} = %{version}
 Obsoletes:      ${replaces} <= ${VERSION}
 
 %description
 moult is a Qt platform theme and style configured from one JSON file, taking
 its colours from KDE colour schemes and recolouring open apps when they change.
-It is Anarchy's copy of qtengine.
+It is Reynard's copy of qtengine.
 
 %install
 cp -a "$stage/." %{buildroot}/

@@ -1,4 +1,4 @@
-// Albino wallpaper selector for the Anarchy shell overlay.
+// Albino wallpaper selector for the Reynard shell overlay.
 // Horizontal ListView, cards sheared -5deg on the X-axis; each card un-shears
 // its image by +5deg (with a 1.15x scale to fill the parallelogram) so
 // wallpaper content stays upright while the silhouette leans. Cards farther

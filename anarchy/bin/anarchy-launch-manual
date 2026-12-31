@@ -1,9 +1,0 @@
-#!/bin/bash
-
-# anarchy:summary=Open the Anarchy manual
-# anarchy:args=[chapter[#heading] | words to search for]
-# anarchy:examples=anarchy manual | anarchy manual hotkeys | anarchy manual "screen recording"
-# anarchy:aliases=anarchy manual
-
-# Trail takes one argument, so words typed without quotes are one search.
-exec setsid uwsm-app -- trail ${1+"$*"}

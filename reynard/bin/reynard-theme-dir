@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# reynard:summary=Print the directory holding a theme, preferring a user-installed copy
+# reynard:args=<theme-name>
+# reynard:examples=reynard theme dir tokyo-night
+
+theme="${1:-}"
+
+if [[ -z $theme ]]; then
+  echo "Usage: reynard-theme-dir <theme-name>" >&2
+  exit 1
+fi
+
+if [[ $theme == .* || $theme == */* ]]; then
+  echo "Invalid theme name: $1" >&2
+  exit 1
+fi
+
+# A folder of exactly the given name wins, so a hand-made "My Theme" or "Gruvbox" is reachable;
+# otherwise the name reynard-theme-list shows (Tokyo Night) is turned back into its folder (tokyo-night).
+if [[ ! -d $HOME/.config/reynard/themes/$theme && ! -d $REYNARD_PATH/themes/$theme ]]; then
+  theme=$(tr '[:upper:]' '[:lower:]' <<< "$theme" | tr ' ' '-')
+fi
+
+if [[ -d $HOME/.config/reynard/themes/$theme ]]; then
+  echo "$HOME/.config/reynard/themes/$theme"
+elif [[ -d $REYNARD_PATH/themes/$theme ]]; then
+  echo "$REYNARD_PATH/themes/$theme"
+else
+  echo "Theme '$theme' does not exist" >&2
+  exit 1
+fi

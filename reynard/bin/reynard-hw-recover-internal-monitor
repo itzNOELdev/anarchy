@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# reynard:summary=Clear the internal-monitor-disable toggle if no external display is connected.
+
+TOGGLE="$HOME/.local/state/reynard/toggles/hypr/internal-monitor-disable.lua"
+
+if [[ -f $TOGGLE ]] && ! reynard-hw-external-monitors; then
+  rm -f "$TOGGLE"
+fi

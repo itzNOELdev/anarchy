@@ -1,6 +1,0 @@
-#!/bin/bash
-
-# anarchy:summary=Draw the selected cursor set in the current theme's colors
-# anarchy:hidden=true
-
-anarchy-cursors refresh

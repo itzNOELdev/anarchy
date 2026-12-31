@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Freebuff
+Comment=Start Freebuff in a terminal
+Exec=reynard-agent --agent freebuff --app-id=org.reynard.freebuff
+Icon=reynard-agent-freebuff
+X-Reynard-Titlebar-Icon=reynard-agent-freebuff-logo
+StartupWMClass=org.reynard.freebuff
+Terminal=false
+Type=Application
+Categories=Development;
+X-Reynard-Dock-Click=new

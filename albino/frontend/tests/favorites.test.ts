@@ -21,9 +21,9 @@ vi.mock('../bindings/albino/app', () => ({
     GetThumbnail: vi.fn().mockResolvedValue('/thumbnail.png'),
     ReadImageAsDataURL: vi.fn().mockResolvedValue('data:image/png;base64,AA=='),
 }));
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    getAnarchyCapabilities: () => ({overrideApps: []}),
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    getReynardCapabilities: () => ({overrideApps: []}),
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
 }));
 
 const remote = 'https://example.com/wallpaper.png';

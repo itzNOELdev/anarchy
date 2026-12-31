@@ -84,9 +84,9 @@ export function buildCommands(): Command[] {
         },
         {
             id: 'nav.system',
-            label: 'Go to Anarchy',
+            label: 'Go to Reynard',
             category: 'Navigate',
-            keywords: 'themes anarchy',
+            keywords: 'themes reynard',
             run: () => setActiveTab('system'),
         },
         {

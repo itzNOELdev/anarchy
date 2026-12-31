@@ -1,0 +1,24 @@
+#!/bin/bash
+
+# reynard:summary=Show current theme
+# reynard:examples=reynard theme current
+
+THEME_NAME_PATH="$HOME/.local/state/reynard/current/theme.name"
+CURRENT_THEME_PATH="$HOME/.local/state/reynard/current/theme"
+
+if [[ ${1:-} == "--folder" ]]; then
+  if [[ -s $THEME_NAME_PATH ]]; then
+    cat "$THEME_NAME_PATH"
+  elif [[ -d $CURRENT_THEME_PATH ]]; then
+    reynard-theme-default | tr '[:upper:]' '[:lower:]' | tr ' ' '-'
+  fi
+  exit 0
+fi
+
+if [[ -s $THEME_NAME_PATH ]]; then
+  sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g' "$THEME_NAME_PATH"
+elif [[ -d $CURRENT_THEME_PATH ]]; then
+  reynard-theme-default
+else
+  echo "Unknown"
+fi

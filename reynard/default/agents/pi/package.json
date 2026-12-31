@@ -1,0 +1,16 @@
+{
+  "name": "reynard",
+  "private": true,
+  "type": "module",
+  "description": "Reynard's defaults for pi: web_fetch, web_search, the Reynard mark behind a new session, the folder in the editor border and a one-line footer",
+  "pi": {
+    "extensions": [
+      "./extensions/web-fetch.ts",
+      "./extensions/web-search.ts",
+      "./extensions/backdrop.ts",
+      "./extensions/footer.ts",
+      "./extensions/chat.ts"
+    ],
+    "changelogPath": ""
+  }
+}

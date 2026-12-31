@@ -1,7 +1,0 @@
-[[ -o interactive && -z ${_ANARCHY_ZSH_RC_LOADED:-} ]] || return 0
-_ANARCHY_ZSH_RC_LOADED=1
-
-source "$ANARCHY_PATH/default/shell/common/rc"
-source "$ANARCHY_PATH/default/zsh/shell"
-source "$ANARCHY_PATH/default/zsh/init"
-source "$ANARCHY_PATH/default/zsh/keys"

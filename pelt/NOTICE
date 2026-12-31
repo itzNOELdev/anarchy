@@ -1,14 +1,14 @@
 Pelt is free software: you can redistribute it and change it under the terms of
 version 3 of the GNU General Public License, in LICENSE.
 
-Copyright (c) 2026 itzNOELdev and Anarchy's contributors
+Copyright (c) 2026 itzNOELdev and Reynard's contributors
 
 It includes work that was given under the terms below. They still hold for that work, and
 their notices are kept here as they ask.
 
 ------------------------------------------------------------------------------
 
-pelt is Anarchy's renamed copy of owe (https://github.com/omacom/owe), imported
+pelt is Reynard's renamed copy of owe (https://github.com/omacom/owe), imported
 at v0.2.22.
 
 omacom licenses owe under the MIT License, as its meson.build and Arch package

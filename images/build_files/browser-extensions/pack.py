@@ -1,10 +1,10 @@
 #!/usr/bin/python3 -I
 """Pack the desktop's browser extensions, and have browser policy install them.
 
-    pack.py <anarchy-dir> [root]
+    pack.py <reynard-dir> [root]
 
 A policy installs only a packed, signed extension from an update feed, so this
-writes both to /etc/anarchy/browser-extensions, where a Flatpak browser that
+writes both to /etc/reynard/browser-extensions, where a Flatpak browser that
 reads the system's policies can reach them too. Browsers know an extension by
 its key, so keys/ keeps the ids the same in every image. The keys protect
 nothing: what counts is that only root can write these files.
@@ -20,13 +20,13 @@ import sys
 import zipfile
 from pathlib import Path
 
-ANARCHY = Path(sys.argv[1])
+REYNARD = Path(sys.argv[1])
 ROOT = Path(sys.argv[2] if len(sys.argv) > 2 else "/")
 KEYS = Path(__file__).resolve().parent / "keys"
-PACKED = "etc/anarchy/browser-extensions"
+PACKED = "etc/reynard/browser-extensions"
 
 # Brave's and Edge's Flatpaks see the system's /etc under /run/host. The same
-# path leads to it outside of them (tmpfiles.d/anarchy-browser.conf), so one
+# path leads to it outside of them (tmpfiles.d/reynard-browser.conf), so one
 # policy does for the Flatpaks and the packages.
 POLICIES = {
     "etc/chromium": f"file:///{PACKED}",
@@ -76,7 +76,7 @@ def pack(source):
 
 
 extensions = {}
-for manifest in sorted(ANARCHY.glob("default/chromium/extensions/*/manifest.json")):
+for manifest in sorted(REYNARD.glob("default/chromium/extensions/*/manifest.json")):
     source = manifest.parent
     id, crx = pack(source)
     extensions[id] = (source.name, json.loads(manifest.read_text())["version"])
@@ -93,7 +93,7 @@ for config, url in POLICIES.items():
     settings = {id: {"installation_mode": "normal_installed", "update_url": f"{url}/{feed.rsplit('/', 1)[-1]}"} for id in extensions}
     write(f"{config}/policies/managed/extensions.json", json.dumps({"ExtensionSettings": settings}, indent=2).encode() + b"\n")
 
-for template in ANARCHY.glob("default/chromium/native-messaging-hosts/*.json"):
-    host = template.read_text().replace("__HOST_DIR__", "/usr/share/anarchy/bin")
+for template in REYNARD.glob("default/chromium/native-messaging-hosts/*.json"):
+    host = template.read_text().replace("__HOST_DIR__", "/usr/share/reynard/bin")
     for config in NATIVE_HOSTS:
         write(f"{config}/native-messaging-hosts/{template.name}", host.encode())

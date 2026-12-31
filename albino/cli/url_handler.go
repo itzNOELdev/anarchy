@@ -69,12 +69,12 @@ func runHandleURL(args []string, templatesFS embed.FS) int {
 	if v := strings.ToLower(q.Get("edit")); v == "true" || v == "1" || v == "yes" {
 		imp.Edit = true
 	}
-	if v := q.Get("as_anarchy_theme"); v != "" {
-		if !theme.ValidAnarchyThemeName(v) {
-			fmt.Fprintf(os.Stderr, "Error: as_anarchy_theme must match [A-Za-z0-9][A-Za-z0-9_.-]* (got %q)\n", v)
+	if v := q.Get("as_reynard_theme"); v != "" {
+		if !theme.ValidReynardThemeName(v) {
+			fmt.Fprintf(os.Stderr, "Error: as_reynard_theme must match [A-Za-z0-9][A-Za-z0-9_.-]* (got %q)\n", v)
 			return 1
 		}
-		imp.AnarchyThemeName = strings.ToLower(v)
+		imp.ReynardThemeName = strings.ToLower(v)
 	}
 	if q.Get("external_theme") != "" && q.Get("colors") != "" {
 		fmt.Fprintln(os.Stderr, "Error: external_theme and colors cannot be combined")
@@ -174,12 +174,12 @@ func runSilentURLApply(imp *pending.Import, templatesFS embed.FS) int {
 	}
 
 	writer := theme.NewWriter(templatesFS, "templates")
-	if imp.AnarchyThemeName != "" {
-		if err := writer.InstallAnarchyTheme(state, theme.DefaultApplySettings(), imp.AnarchyThemeName); err != nil {
-			fmt.Fprintf(os.Stderr, "Error: install Anarchy theme: %v\n", err)
+	if imp.ReynardThemeName != "" {
+		if err := writer.InstallReynardTheme(state, theme.DefaultApplySettings(), imp.ReynardThemeName); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: install Reynard theme: %v\n", err)
 			return 1
 		}
-		fmt.Printf("Installed and activated Anarchy theme %q\n", imp.AnarchyThemeName)
+		fmt.Printf("Installed and activated Reynard theme %q\n", imp.ReynardThemeName)
 		return 0
 	}
 

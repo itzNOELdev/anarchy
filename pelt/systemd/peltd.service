@@ -5,8 +5,8 @@ After=graphical-session.target
 
 [Service]
 Type=simple
-# A missing Anarchy helper leaves ordinary daemon startup unchanged.
-ExecStart=/bin/bash -c 'exec /usr/bin/peltd --prepare-intro "$("$$ANARCHY_PATH/bin/anarchy-theme-bg-boot-intro" --resolve-startup 2>/dev/null)"'
+# A missing Reynard helper leaves ordinary daemon startup unchanged.
+ExecStart=/bin/bash -c 'exec /usr/bin/peltd --prepare-intro "$("$$REYNARD_PATH/bin/reynard-theme-bg-boot-intro" --resolve-startup 2>/dev/null)"'
 # Only the daemon gets the stop signal, so it can hand the background back to
 # the shell before it stops the renderer itself.
 KillMode=mixed

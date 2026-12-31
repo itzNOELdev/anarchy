@@ -22,7 +22,7 @@ type Import struct {
 	Wallpaper        string `json:"wallpaper,omitempty"`
 	Mode             string `json:"mode,omitempty"`               // "light" | "dark" — empty leaves the current setting alone
 	Edit             bool   `json:"edit,omitempty"`               // load colors + wallpaper into the editor without applying
-	AnarchyThemeName string `json:"anarchy_theme_name,omitempty"` // install as ~/.config/anarchy/themes/<name>/ after confirmation
+	ReynardThemeName string `json:"reynard_theme_name,omitempty"` // install as ~/.config/reynard/themes/<name>/ after confirmation
 	SourceURL        string `json:"source_url,omitempty"`
 	Timestamp        int64  `json:"ts,omitempty"`
 }

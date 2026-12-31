@@ -1,9 +1,0 @@
-[Unit]
-Description=Requests to Jill, the assistant
-
-[Socket]
-ListenStream=%t/anarchy-jill.sock
-SocketMode=0600
-
-[Install]
-WantedBy=sockets.target

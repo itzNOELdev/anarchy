@@ -1,9 +1,9 @@
 #!/bin/bash
 # =============================================================================
-#  den/packaging/build.sh  —  Anarchy's Settings app
+#  den/packaging/build.sh  —  Reynard's Settings app
 #
-#  Built from the den folder of the Anarchy repo at the pinned commit. den is
-#  Anarchy's copy of ipkalid's Settings app for Omarchy.
+#  Built from the den folder of the Reynard repo at the pinned commit. den is
+#  Reynard's copy of ipkalid's Settings app for Omarchy.
 # =============================================================================
 set -euo pipefail
 
@@ -22,7 +22,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # =============================================================================
 VERSION=$(sed -n 's/^#define DEN_VERSION "\(.*\)"$/\1/p' "$SRC/src/version.h")
 [[ -n $VERSION ]] || die "no DEN_VERSION in src/version.h"
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 ok "den ${VERSION} (${SNAPSHOT})"
 
 describe_rpm den "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
@@ -62,9 +62,9 @@ cat > "$RPMBUILD/SPECS/den.spec" <<SPEC
 Name:           den
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
-Summary:        Anarchy's Settings app
+Summary:        Reynard's Settings app
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/anarchy/tree/main/den
+URL:            https://github.com/ferret-linux/reynard/tree/main/den
 # QML modules and image plugins load at runtime, unseen by the ELF scan.
 Requires:       qt6-qtdeclarative
 Requires:       qt6-qtimageformats
@@ -81,7 +81,7 @@ Recommends:     jetbrainsmono-nerd-fonts
 
 %description
 den changes Wi-Fi, sound, displays, keyboard, appearance and the rest of
-Anarchy's settings without editing config files. It is Anarchy's copy of
+Reynard's settings without editing config files. It is Reynard's copy of
 ipkalid's Settings app for Omarchy.
 
 %install

@@ -1,0 +1,46 @@
+#!/bin/bash
+
+# reynard:summary=Remove a screensaver from ~/.config/reynard/screensavers
+# reynard:args=[screensaver]
+# reynard:examples=reynard screensaver remove night-drive
+
+SCREENSAVERS="$HOME/.config/reynard/screensavers"
+
+if [[ -z $1 ]]; then
+  screensavers=()
+  for scene in "$SCREENSAVERS"/*/Screensaver.qml; do
+    [[ -f $scene ]] || continue
+    screensaver=${scene%/Screensaver.qml}
+    screensavers+=("${screensaver##*/}")
+  done
+
+  if (( ${#screensavers[@]} > 0 )); then
+    NAME=$(reynard-menu-select "$(reynard-i18n screensaver.removeTitle)" "${screensavers[@]}" -- --width 520 --maxheight 520)
+  else
+    echo "No screensavers of your own to remove."
+    exit 1
+  fi
+else
+  NAME="$1"
+fi
+
+# Ensure a screensaver was picked, and that the name cannot climb out of
+# ~/.config/reynard/screensavers on its way into the rm below.
+if [[ ! $NAME =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+  exit 1
+fi
+
+if [[ ! -d $SCREENSAVERS/$NAME ]]; then
+  if [[ $NAME == "terminal-effects" || -d $REYNARD_PATH/default/screensavers/$NAME ]]; then
+    echo "Error: $NAME comes with Reynard and cannot be removed."
+  else
+    echo "Error: No screensaver called $NAME in ~/.config/reynard/screensavers."
+  fi
+  exit 1
+fi
+
+# Once it is gone, reynard-screensaver-current answers Terminal Effects, or the
+# shipped screensaver this one stood in for.
+rm -rf "${SCREENSAVERS:?}/$NAME"
+reynard-notification-send "$(reynard-i18n screensaver.removed)" "$NAME" || true
+echo "Removed $NAME"

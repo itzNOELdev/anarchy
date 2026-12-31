@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# reynard:summary=Draw the selected cursor set in the current theme's colors
+# reynard:hidden=true
+
+reynard-cursors refresh

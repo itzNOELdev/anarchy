@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# reynard:summary=Print the active Reynard dev-link git branch
+# reynard:hidden=true
+
+reynard_path=${REYNARD_PATH:-/usr/share/reynard}
+reynard_path=${reynard_path%/}
+
+[[ $reynard_path != "/usr/share/reynard" ]] || exit 1
+
+branch=$(git -C "$reynard_path" branch --show-current 2>/dev/null || true)
+if [[ -z $branch ]]; then
+  hash=$(git -C "$reynard_path" rev-parse --short HEAD 2>/dev/null || true)
+  [[ -n $hash ]] || exit 1
+  branch="detached@$hash"
+fi
+
+echo "$branch"

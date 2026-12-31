@@ -1,0 +1,2 @@
+# Existing ~/.bashrc files source this path, including for noninteractive SSH.
+. /usr/share/reynard/default/shell/common/env-bootstrap

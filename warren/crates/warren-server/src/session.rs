@@ -1845,7 +1845,7 @@ fn setup_output_with_locks(
 
 /// The lowest `warren-N` no screen uses and no other session holds. A session
 /// started alone always gets the same name, so a monitor rule can name the
-/// output, and a desktop that remembers screens by name, such as Anarchy
+/// output, and a desktop that remembers screens by name, such as Reynard
 /// giving each one its own workspaces, sees the same screen come back rather
 /// than a new one each time. The lock on `<signature>-warren-N.lock` holds the
 /// name until the session ends, even one that crashes, so a session whose

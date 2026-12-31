@@ -1,0 +1,42 @@
+[Unit]
+Description=Face Unlock's helper
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=/usr/libexec/mask serve
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+RuntimeMaxSec=120
+MemoryMax=256M
+
+# It checks passwords, seals faces with the security chip and edits the login
+# files, and can do nothing else.
+StateDirectory=reynard/mask
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+# The second is where systemd keeps the key it seals with, made when first used.
+ReadWritePaths=/etc/pam.d -/var/lib/systemd
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+DevicePolicy=closed
+DeviceAllow=/dev/tpmrm0 rw
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_CHOWN CAP_FOWNER CAP_SETUID CAP_SETGID CAP_SYS_PTRACE CAP_AUDIT_WRITE
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM

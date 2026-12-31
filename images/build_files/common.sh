@@ -9,7 +9,7 @@ source /ctx/date.sh
 has() {
   case "$1" in
   nvidia) [[ $IMAGE_NAME == *-nvidia ]] ;;
-  *) [[ ${IMAGE_NAME%-nvidia} == "anarchy-$1" ]] ;;
+  *) [[ ${IMAGE_NAME%-nvidia} == "reynard-$1" ]] ;;
   esac
 }
 

@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# reynard:summary=Overwrite all the user Hyprland Lua configs in ~/.config/hypr with the Reynard defaults.
+# reynard:hidden=true
+
+if [[ -f $REYNARD_PATH/build-id ]]; then
+  reynard-config-reset hyprland
+else
+  reynard-refresh-config hypr/.luarc.json
+  reynard-refresh-config hypr/autostart.lua
+  reynard-refresh-config hypr/bindings.lua
+  reynard-refresh-config hypr/input.lua
+  reynard-refresh-config hypr/looknfeel.lua
+  reynard-refresh-config hypr/hyprland.lua
+  reynard-refresh-config hypr/monitors.lua
+
+  mkdir -p ~/.local/state/reynard/toggles/hypr
+  cp "$REYNARD_PATH/default/hypr/toggles/flags.lua" ~/.local/state/reynard/toggles/hypr/
+fi

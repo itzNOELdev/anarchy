@@ -8,7 +8,7 @@ Browse public GitHub repositories for wallpapers directly from the **Wallpapers*
 2. Enter a repository URL and click `Fetch`, or pick a repository from the `Saved repos` chip.
 3. Open subfolders or use the parent-directory button to navigate.
 4. Click a wallpaper card to inspect its palette preview in the right details panel.
-5. Click **Use and extract palette** to download it and open **Editor**, or click **Set as wallpaper only** to change only your Anarchy background.
+5. Click **Use and extract palette** to download it and open **Editor**, or click **Set as wallpaper only** to change only your Reynard background.
 
 Additional controls:
 

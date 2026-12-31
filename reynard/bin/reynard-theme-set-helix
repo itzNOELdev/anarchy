@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# reynard:summary=Point Helix at the current Reynard theme
+# reynard:hidden=true
+
+set -euo pipefail
+
+# The theme is a link to the current one, so a theme switch only has to reload
+# Helix (reynard-restart-helix). Installing Helix runs this once.
+theme="$HOME/.local/state/reynard/current/theme/helix.toml"
+config_dir="$HOME/.config/helix"
+
+mkdir -p "$config_dir/themes"
+ln -sf "$theme" "$config_dir/themes/reynard.toml"
+if [[ ! -f $config_dir/config.toml ]]; then
+  printf 'theme = "reynard"\n' >"$config_dir/config.toml"
+fi
+[[ -e $theme ]] || reynard-theme-refresh || true

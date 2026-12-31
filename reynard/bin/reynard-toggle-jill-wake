@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# reynard:summary=Have Jill answer to "Hey Jill", or not (experimental)
+# reynard:args=[toggle|on|off]
+
+action=${1:-toggle}
+if (( $# > 1 )) || [[ $action != "toggle" && $action != "on" && $action != "off" ]]; then
+  echo "Usage: reynard-toggle-jill-wake [toggle|on|off]" >&2
+  exit 1
+fi
+
+if [[ $action == "toggle" ]]; then
+  if systemctl --user is-enabled --quiet reynard-jill-wake.service; then
+    action=off
+  else
+    action=on
+  fi
+fi
+
+if [[ $action == "off" ]]; then
+  systemctl --user disable --quiet --now reynard-jill-wake.service
+else
+  systemctl --user enable --quiet reynard-jill-wake.service
+  # While Jill is off she does not listen, and starts to when she is turned on.
+  if systemctl --user is-active --quiet reynard-jill.socket; then
+    systemctl --user start reynard-jill-wake.service
+  fi
+fi

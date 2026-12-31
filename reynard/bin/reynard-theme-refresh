@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# reynard:summary=Refresh the current theme from its templates.
+
+THEME_NAME_PATH="$HOME/.local/state/reynard/current/theme.name"
+CURRENT_THEME_PATH="$HOME/.local/state/reynard/current/theme"
+
+# Installers refresh the theme and then read the app configs it writes, so
+# this waits for every retint rather than leaving some running.
+if [[ -s $THEME_NAME_PATH ]]; then
+  REYNARD_THEME_WAIT=1 REYNARD_THEME_SKIP_BACKGROUND=1 reynard-theme-set "$(cat "$THEME_NAME_PATH")"
+elif [[ -d $CURRENT_THEME_PATH ]]; then
+  REYNARD_THEME_NO_RECORD=1 REYNARD_THEME_WAIT=1 REYNARD_THEME_SKIP_BACKGROUND=1 reynard-theme-set "$(reynard-theme-default)"
+fi

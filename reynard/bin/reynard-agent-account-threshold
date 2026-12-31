@@ -1,0 +1,25 @@
+#!/bin/bash
+
+# reynard:summary=Set how full a Claude, Codex, Grok, or Gemini account gets before Reynard offers to switch
+# reynard:args=[claude|codex|grok|agy] [percent]
+# reynard:examples=reynard agent account threshold | reynard agent account threshold 90 | reynard agent account threshold codex 90
+
+set -uo pipefail
+
+# The provider can be left out when it's your default agent:
+# `reynard agent account threshold 90`.
+if [[ ${1:-} != "claude" && ${1:-} != "codex" && ${1:-} != "grok" && ${1:-} != "agy" ]]; then
+  default=$(reynard-default-agent)
+  [[ $default == "claude" || $default == "codex" || $default == "grok" || $default == "agy" ]] && set -- "$default" "$@"
+fi
+
+if [[ ${1:-} != "claude" && ${1:-} != "codex" && ${1:-} != "grok" && ${1:-} != "agy" ]]; then
+  echo "Usage: reynard-agent-account-threshold [claude|codex|grok|agy] [percent]" >&2
+  exit 1
+fi
+
+if [[ -n ${2:-} ]]; then
+  reynard-agent-account-state threshold "$@" || exit 1
+fi
+
+reynard-agent-account-state registry "$1" | jq -r '"\(.name) notifies at \(.threshold)% and switches when you say so."'

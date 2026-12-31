@@ -3,7 +3,7 @@
 set -euo pipefail
 
 PREFIX="${HOME}/.local"
-SHELL_JSON="${HOME}/.config/anarchy/shell.json"
+SHELL_JSON="${HOME}/.config/reynard/shell.json"
 
 echo "==> stop peltd.service"
 systemctl --user disable --now peltd.service 2>/dev/null || true
@@ -20,20 +20,20 @@ try:
 except FileNotFoundError:
     sys.exit(0)
 disabled = data.get("disabledPlugins", [])
-if "anarchy.background" in disabled:
-    disabled.remove("anarchy.background")
+if "reynard.background" in disabled:
+    disabled.remove("reynard.background")
     data["disabledPlugins"] = disabled
     fd, temporary = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".pelt-uninstall-")
     with os.fdopen(fd, "w") as f:
         json.dump(data, f, indent=2)
         f.write("\n")
     os.replace(temporary, path)
-print("    anarchy.background re-enabled")
+print("    reynard.background re-enabled")
 EOF
-anarchy restart shell 2>/dev/null || true
+reynard restart shell 2>/dev/null || true
 
 echo "==> remove theme-set hook"
-rm -f "${HOME}/.config/anarchy/hooks/theme-set.d/10-pelt-sync"
+rm -f "${HOME}/.config/reynard/hooks/theme-set.d/10-pelt-sync"
 
 echo "==> remove binaries"
 rm -f "${PREFIX}/bin/pelt" "${PREFIX}/bin/peltd" "${PREFIX}/bin/pelt-render" "${PREFIX}/bin/pelt-idle"

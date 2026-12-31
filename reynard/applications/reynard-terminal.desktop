@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Terminal
+Comment=Open the default terminal
+Exec=reynard-launch-terminal
+Icon=reynard-terminal
+Terminal=false
+Type=Application
+Categories=System;
+X-Reynard-Dock-Click=new

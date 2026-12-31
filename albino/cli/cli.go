@@ -156,7 +156,7 @@ Import commands:
                                               albino://apply?colors=URL
                                               albino://apply?wallpaper=URL
                                               albino://apply?mode=light|dark
-                                              albino://apply?as_anarchy_theme=NAME
+                                              albino://apply?as_reynard_theme=NAME
 
 Color utilities:
   albino --color-info <hex>                 Show all color representations

@@ -20,7 +20,7 @@ Environment=PATH=/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
 Environment="CONTAINERD_ROOTLESS_ROOTLESSKIT_STATE_DIR=%t/dockerd-rootless-no-containerd"
 ExecStart=/usr/bin/dockerd-rootless.sh
 # Create the "rootless" CLI context on first start and make it current.
-ExecStartPost=-/usr/libexec/anarchy/docker-rootless-context
+ExecStartPost=-/usr/libexec/reynard/docker-rootless-context
 ExecReload=/bin/kill -s HUP $MAINPID
 TimeoutSec=0
 RestartSec=2

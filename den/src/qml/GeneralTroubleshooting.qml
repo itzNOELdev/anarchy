@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 
 // When something misbehaves: restart a part of the desktop, or put a config
-// back to Anarchy's.
+// back to Reynard's.
 SettingsPage {
     id: page
     pane: ""
@@ -60,8 +60,8 @@ SettingsPage {
     }
 
     SettingsGroup {
-        title: qsTr("Reset to Anarchy's Defaults")
-        footer: qsTr("Puts a config back the way Anarchy ships it, after saving yours as a backup beside it. Settings' own changes come back on their own.")
+        title: qsTr("Reset to Reynard's Defaults")
+        footer: qsTr("Puts a config back the way Reynard ships it, after saving yours as a backup beside it. Settings' own changes come back on their own.")
         Repeater {
             model: [
                 { label: qsTr("Hyprland"), detail: qsTr("Keybindings, monitors, input, and look in ~/.config/hypr"), config: "hyprland", show: true },
@@ -104,7 +104,7 @@ SettingsPage {
     DenDialog {
         id: reset
         property var item: ({ label: "", config: "" })
-        title: qsTr("Reset %1 to Anarchy's defaults?").arg(item.label)
+        title: qsTr("Reset %1 to Reynard's defaults?").arg(item.label)
         acceptText: qsTr("Reset")
         onAccepted: backend.act("config.reset", [item.config])
         Text {

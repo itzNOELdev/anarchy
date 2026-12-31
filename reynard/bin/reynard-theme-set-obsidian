@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# reynard:summary=Sync Reynard theme to all Obsidian vaults
+# reynard:hidden=true
+
+CURRENT_THEME_DIR="$HOME/.local/state/reynard/current/theme"
+
+[[ -f $CURRENT_THEME_DIR/obsidian.css ]] || exit 0
+
+for config in ~/.config ~/.var/app/md.obsidian.Obsidian/config; do
+  jq -r '.vaults | values[].path' "$config/obsidian/obsidian.json" 2>/dev/null
+done | while read -r vault_path; do
+  [[ -d $vault_path/.obsidian ]] || continue
+
+  theme_dir="$vault_path/.obsidian/themes/Reynard"
+  mkdir -p "$theme_dir"
+
+  [[ -f $theme_dir/manifest.json ]] || cat >"$theme_dir/manifest.json" <<'EOF'
+{
+  "name": "Reynard",
+  "version": "1.0.0",
+  "minAppVersion": "0.16.0",
+  "description": "Automatically syncs with your current Reynard system theme colors and fonts",
+  "author": "Reynard",
+  "authorUrl": "https://github.com/ferret-linux/reynard"
+}
+EOF
+
+  cp "$CURRENT_THEME_DIR/obsidian.css" "$theme_dir/theme.css"
+done

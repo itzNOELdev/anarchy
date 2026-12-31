@@ -2,7 +2,7 @@
 # What is left once everything is installed.
 source /ctx/common.sh
 
-sed -i 's/^NAME=.*/NAME="Anarchy"/; s/^PRETTY_NAME=.*/PRETTY_NAME="Anarchy Linux"/' /usr/lib/os-release
+sed -i 's/^NAME=.*/NAME="Reynard"/; s/^PRETTY_NAME=.*/PRETTY_NAME="Reynard Linux"/' /usr/lib/os-release
 
 # Flathub, for everyone. Flatpak adds it by itself, and leaves it out again for
 # somebody who removes it.
@@ -10,7 +10,7 @@ install -d /usr/share/flatpak/remotes.d
 curl -fsSL --retry 3 https://dl.flathub.org/repo/flathub.flatpakrepo -o /usr/share/flatpak/remotes.d/flathub.flatpakrepo
 grep -q '^GPGKey=' /usr/share/flatpak/remotes.d/flathub.flatpakrepo
 
-plymouth-set-default-theme anarchy
+plymouth-set-default-theme reynard
 rm -rf /usr/share/plymouth/themes/{charge,details,spinner,text,tribar}
 
 # Launchers for what is a command, or part of something else.
@@ -24,7 +24,7 @@ for program in /opt/*; do
   name=${program##*/}
   mv "$program" /usr/lib/opt/
   if [[ -d /usr/lib/opt/$name ]]; then
-    echo "L+?  \"/var/opt/$name\"  -  -  -  -  /usr/lib/opt/$name" >"/usr/lib/tmpfiles.d/anarchy-opt-$name.conf"
+    echo "L+?  \"/var/opt/$name\"  -  -  -  -  /usr/lib/opt/$name" >"/usr/lib/tmpfiles.d/reynard-opt-$name.conf"
   fi
 done
 shopt -u nullglob dotglob

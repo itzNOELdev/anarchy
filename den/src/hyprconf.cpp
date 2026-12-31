@@ -15,7 +15,7 @@ bool validOption(const QString &option) {
 }
 
 bool validMonitorName(const QString &name) {
-    // The same rule Anarchy's own monitor toggles use before writing Lua.
+    // The same rule Reynard's own monitor toggles use before writing Lua.
     static const QRegularExpression valid("^[A-Za-z0-9._-]+$");
     return valid.match(name).hasMatch();
 }
@@ -124,7 +124,7 @@ QString renderLua(const QJsonObject &state) {
     // Hyprland's Lua tables spell option names with underscores where
     // hyprctl uses hyphens (tap-to-click is tap_to_click).
     Node root;
-    // Options an Anarchy toggle also sets give way while it is on: this file
+    // Options a Reynard toggle also sets give way while it is on: this file
     // loads after the toggles, so it would otherwise always win, and turning
     // off gaps would seem to do nothing.
     QMap<QString, Node> yielding;
@@ -154,10 +154,10 @@ QString renderLua(const QJsonObject &state) {
         out += "})\n";
     }
     if (!yielding.isEmpty()) {
-        out += "\n-- Whether one of Anarchy's Hyprland toggles is on.\n";
+        out += "\n-- Whether one of Reynard's Hyprland toggles is on.\n";
         out += "local den_ok, den_paths = pcall(require, \"default.hypr.paths\")\n";
         out += "local den_toggles = (den_ok and den_paths.state_home\n";
-        out += "  or ((os.getenv(\"HOME\") or \"\") .. \"/.local/state\")) .. \"/anarchy/toggles/hypr/\"\n";
+        out += "  or ((os.getenv(\"HOME\") or \"\") .. \"/.local/state\")) .. \"/reynard/toggles/hypr/\"\n";
         out += "local function den_toggle(name)\n";
         out += "  local file = io.open(den_toggles .. name .. \".lua\", \"r\")\n";
         out += "  if file then file:close() return true end\n";
@@ -250,7 +250,7 @@ QString renderLua(const QJsonObject &state) {
         out += "\n" + workspaceRules;
 
     if (state.value("gestures").toObject().value("disableDefaults").toBool()) {
-        out += "\n-- Turn off Anarchy's default touchpad gestures.\n";
+        out += "\n-- Turn off Reynard's default touchpad gestures.\n";
         for (const char *dir : {"left", "right", "up", "down"})
             out += QStringLiteral("hl.gesture({ fingers = 3, direction = \"%1\", action = \"unset\" })\n").arg(QLatin1String(dir));
         for (const char *dir : {"left", "right", "up", "down"})
@@ -293,7 +293,7 @@ QString renderLua(const QJsonObject &state) {
     if (!startup.isEmpty())
         out += "\n" + startup;
 
-    // Window rules, through Anarchy's o.window so floating workspaces know
+    // Window rules, through Reynard's o.window so floating workspaces know
     // about the windows they float.
     QString rules;
     for (const QJsonValue &v : state.value("windowRules").toArray()) {

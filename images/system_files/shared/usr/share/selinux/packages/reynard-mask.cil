@@ -1,0 +1,10 @@
+; Face Unlock's socket. The login screen and the approval prompt run confined,
+; and may ask it whether somebody is there; everything else is as it was.
+(type reynard_mask_var_run_t)
+(roletype object_r reynard_mask_var_run_t)
+(typeattributeset file_type (reynard_mask_var_run_t))
+(typeattributeset pidfile (reynard_mask_var_run_t))
+(filecon "/run/reynard/mask\.sock" socket (system_u object_r reynard_mask_var_run_t ((s0) (s0))))
+(allow xdm_t reynard_mask_var_run_t (sock_file (getattr write)))
+(allow policykit_auth_t reynard_mask_var_run_t (sock_file (getattr write)))
+(allow policykit_auth_t unconfined_service_t (unix_stream_socket (connectto)))

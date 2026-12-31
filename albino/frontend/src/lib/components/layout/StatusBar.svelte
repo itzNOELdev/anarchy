@@ -2,9 +2,9 @@
     import {getPalette} from '$lib/stores/theme.svelte';
     import {getNativeAppOverrides} from '$lib/actions/themeActions';
     import {countPassingAA} from '$lib/utils/color';
-    import {initAnarchyCapabilities} from '$lib/stores/anarchy.svelte';
+    import {initReynardCapabilities} from '$lib/stores/reynard.svelte';
 
-    void initAnarchyCapabilities();
+    void initReynardCapabilities();
 
     let aaCount = $derived(countPassingAA(getPalette()));
     let overrideCount = $derived(

@@ -24,7 +24,7 @@ use crate::views::outputs::OutputsView;
 use crate::views::region::RegionView;
 use crate::views::windows::WindowsView;
 
-const APP_ID: &str = "org.anarchy.lure";
+const APP_ID: &str = "org.reynard.lure";
 
 pub struct App {
     gtk_app: Application,

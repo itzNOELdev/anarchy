@@ -71,7 +71,7 @@ is app@3, all of them there are @3, and the one in use is active.
 
 /// Everything the user starts is under it, and nothing the desktop is made of.
 fn slice() -> String {
-    std::env::var("ANARCHY_BACKSTAGE_SLICE").unwrap_or_else(|_| {
+    std::env::var("REYNARD_BACKSTAGE_SLICE").unwrap_or_else(|_| {
         let uid = unsafe { libc::getuid() };
         format!("user.slice/user-{uid}.slice/user@{uid}.service/app.slice")
     })
@@ -113,7 +113,7 @@ fn run() -> Result<()> {
     watch::stopping(tell.clone());
     let _lock = only_one()?;
     let mut engine = engine()?;
-    engine.hurry = std::env::var("ANARCHY_BACKSTAGE_HURRY").ok().and_then(|text| text.parse().ok()).unwrap_or(1.0);
+    engine.hurry = std::env::var("REYNARD_BACKSTAGE_HURRY").ok().and_then(|text| text.parse().ok()).unwrap_or(1.0);
     for path in engine.recover()? {
         eprintln!("still held from before: {path}");
     }

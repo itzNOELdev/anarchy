@@ -1,0 +1,29 @@
+#!/bin/bash
+
+# reynard:summary=Type custom DNS servers into the menu
+# reynard:hidden=true
+
+set -euo pipefail
+
+glyph=$'\U000f01d6'
+value=$(reynard-dns --servers)
+note=$(reynard-i18n dns.serversHint)
+
+while value=$(reynard-menu-input "$(reynard-i18n dns.servers)" --value "$value" --note "$note" --width 420); do
+  status=0
+  error=$(reynard-dns Custom "$value" 2>&1 >/dev/null) || status=$?
+  case $status in
+    0)
+      reynard-notification-send -g "$glyph" "$(reynard-i18n dns.changed)" --body-text "$(reynard-dns --servers)"
+      exit 0
+      ;;
+    # Something that isn't an address: ask again, with what was typed.
+    2) note=$error ;;
+    # The password prompt was closed.
+    126 | 127) exit 0 ;;
+    *)
+      reynard-notification-send -g "$glyph" "$(reynard-i18n dns.failed)" --body-text "$error"
+      exit "$status"
+      ;;
+  esac
+done

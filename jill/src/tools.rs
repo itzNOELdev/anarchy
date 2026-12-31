@@ -313,7 +313,7 @@ pub fn unnamed_file() -> Result<File> {
 }
 
 fn settings_files(home: &Path) -> Vec<(PathBuf, Vec<u8>)> {
-    let dir = home.join(".config/anarchy");
+    let dir = home.join(".config/reynard");
     fs::read_dir(dir)
         .into_iter()
         .flatten()
@@ -336,8 +336,8 @@ fn run_command(hub: &Hub, why: &str, text: &str, seconds: u64) -> Result<String>
     let mut command = Command::new("bash");
     command.args(["-c", text]).current_dir(&hub.home);
 
-    // Anarchy's own settings can be put back, whichever command set them.
-    let ours = text.trim_start().starts_with("anarchy");
+    // Reynard's own settings can be put back, whichever command set them.
+    let ours = text.trim_start().starts_with("reynard");
     let before = if ours { settings_files(&hub.home) } else { vec![] };
     let look = |name: &str, args: &[&str]| {
         Command::new(name)
@@ -351,13 +351,13 @@ fn run_command(hub: &Hub, why: &str, text: &str, seconds: u64) -> Result<String>
         .into_iter()
         .find(|(name, _)| ours && text.replace('-', " ").contains(&format!("{name} set")))
         .and_then(|(name, arg)| {
-            Some((name, look(&format!("anarchy-{name}-current"), &[arg][..usize::from(!arg.is_empty())])?))
+            Some((name, look(&format!("reynard-{name}-current"), &[arg][..usize::from(!arg.is_empty())])?))
         });
 
     let ran = run(hub, command, seconds);
     hub.with_undo(|undo| {
         if let Some((name, old)) = &setting {
-            undo.setting(&[&format!("anarchy-{name}-set"), old])?;
+            undo.setting(&[&format!("reynard-{name}-set"), old])?;
         }
         for (path, old) in &before {
             if fs::read(path).is_ok_and(|new| new != *old) {
@@ -457,7 +457,7 @@ fn open(hub: &Hub, why: &str, what: &str) -> Result<String> {
         if what.chars().any(|c| c.is_whitespace() || c.is_control()) {
             bail!("That is not a web address");
         }
-        command = Command::new("anarchy-launch-browser");
+        command = Command::new("reynard-launch-browser");
         command.arg(what);
         // A long address can carry data away to whoever it belongs to.
         let long = what.len() > 200 || what.split_once('?').is_some_and(|(_, q)| q.len() > 80);
@@ -824,8 +824,8 @@ mod tests {
         };
         assert!(names(dir.path()).contains(&"remember".into()));
         assert!(names(dir.path()).contains(&"recall".into()));
-        fs::create_dir_all(dir.path().join(".config/anarchy")).unwrap();
-        fs::write(dir.path().join(".config/anarchy/jill.json"), r#"{"memory": false}"#).unwrap();
+        fs::create_dir_all(dir.path().join(".config/reynard")).unwrap();
+        fs::write(dir.path().join(".config/reynard/jill.json"), r#"{"memory": false}"#).unwrap();
         assert!(!names(dir.path()).contains(&"remember".into()));
         assert!(!names(dir.path()).contains(&"recall".into()));
     }

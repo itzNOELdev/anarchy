@@ -1,0 +1,25 @@
+[Unit]
+Description=Backstage: slow down and pause the apps nobody can see
+After=graphical-session.target
+PartOf=graphical-session.target
+ConditionEnvironment=HYPRLAND_INSTANCE_SIGNATURE
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/backstage run
+# The shell doesn't look for it again and again.
+ExecStartPost=-/usr/share/reynard/bin/reynard-shell -q backstage refresh
+# However it ends, killed included, no app is left paused or held back.
+ExecStopPost=/usr/bin/backstage recover
+Restart=always
+RestartSec=2
+# While something is paused, the helper asks to be killed if it hangs.
+WatchdogSignal=SIGKILL
+TimeoutStopSec=10
+# Not among the apps, whose cores can be parked.
+Slice=session.slice
+
+[Install]
+WantedBy=graphical-session.target

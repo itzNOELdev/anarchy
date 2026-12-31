@@ -154,7 +154,7 @@ def main():
         mock = root / "pelt-render"
         mock.write_text(MOCK)
         mock.chmod(0o755)
-        current = root / "anarchy/current"
+        current = root / "reynard/current"
         current.mkdir(parents=True)
         (root / "good.mp4").write_bytes(b"test")
         (root / "reject.mp4").write_bytes(b"not a video")
@@ -164,9 +164,9 @@ def main():
         (current / "background").symlink_to(root / "good.mp4")
         bin_dir = root / "bin"
         bin_dir.mkdir()
-        shell_stub = bin_dir / "anarchy-shell"
+        shell_stub = bin_dir / "reynard-shell"
         shell_stub.write_text(
-            "#!/bin/sh\nprintf '%s timeout=%s\\n' \"$*\" \"$ANARCHY_SHELL_IPC_TIMEOUT\" >>\"$PELT_TEST_SHELL_LOG\"\n"
+            "#!/bin/sh\nprintf '%s timeout=%s\\n' \"$*\" \"$REYNARD_SHELL_IPC_TIMEOUT\" >>\"$PELT_TEST_SHELL_LOG\"\n"
             "if [ -e \"$PELT_TEST_SHELL_FAIL\" ] && { [ \"$4\" = true ] || { [ \"$2\" = setSuspended ] && [ \"$3\" = false ]; }; }; then exit 1; fi\n"
             "exit 0\n")
         shell_stub.chmod(0o755)
@@ -212,7 +212,7 @@ def main():
                     time.sleep(0.1)
                 check(disable, "daemon disabled the shell background for the video")
                 check("setSuspended true timeout=4s" in text,
-                      "the shell gets longer than anarchy-shell's default to answer", text)
+                      "the shell gets longer than reynard-shell's default to answer", text)
                 result = subprocess.run(cli + ["status"], env=env, capture_output=True, text=True, timeout=5)
                 check(result.returncode == 0 and json.loads(result.stdout)["status"] == "ok",
                       "the CLI reaches a custom daemon socket", result.stderr)
@@ -464,7 +464,7 @@ def main():
                       "the daemon reveals the intro over its still and brackets both transitions",
                       json.dumps(intro_commands))
 
-                # Anarchy's theme-set hook refreshes the background. While an
+                # Reynard's theme-set hook refreshes the background. While an
                 # intro plays it names the intro's own still, so the intro
                 # plays on to its end.
                 intro = subprocess.Popen(cli + ["intro", "good.mp4"], env=env, cwd=root,

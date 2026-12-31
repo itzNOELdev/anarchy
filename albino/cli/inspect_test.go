@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"albino/internal/anarchy"
+	"albino/internal/reynard"
 )
 
 func captureStdout(t *testing.T, run func()) string {
@@ -44,12 +44,12 @@ func writeCurrentColors(t *testing.T, path, background string) {
 }
 
 // AC-O.29
-func TestCurrentThemeReadsOnlyAnarchyState(t *testing.T) {
+func TestCurrentThemeReadsOnlyReynardState(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Setenv("XDG_STATE_HOME", filepath.Join(home, ".local", "state"))
-	statePath := anarchy.CurrentThemeColorsPath()
+	statePath := reynard.CurrentThemeColorsPath()
 	writeCurrentColors(t, statePath, "#111111")
 	writeCurrentColors(t, filepath.Join(home, ".config", "albino", "theme", "colors.toml"), "#eeeeee")
 
@@ -73,7 +73,7 @@ func TestCurrentThemeReadsOnlyAnarchyState(t *testing.T) {
 	}
 }
 
-func TestCurrentThemeFailsWithoutAnarchyState(t *testing.T) {
+func TestCurrentThemeFailsWithoutReynardState(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
@@ -83,6 +83,6 @@ func TestCurrentThemeFailsWithoutAnarchyState(t *testing.T) {
 	var code int
 	captureStdout(t, func() { code = runCurrentTheme([]string{"--json"}) })
 	if code == 0 {
-		t.Fatal("runCurrentTheme() succeeded with no Anarchy state file")
+		t.Fatal("runCurrentTheme() succeeded with no Reynard state file")
 	}
 }

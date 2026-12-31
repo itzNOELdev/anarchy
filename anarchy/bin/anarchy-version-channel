@@ -1,5 +1,0 @@
-#!/bin/bash
-
-# anarchy:summary=Print the active Anarchy channel
-
-exec "${ANARCHY_PATH:-/usr/share/anarchy}/bin/anarchy-channel-current"

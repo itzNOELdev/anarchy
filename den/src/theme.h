@@ -15,9 +15,9 @@ class Theme : public QObject {
     // Off with Hyprland's own animations, as Appearance turns them off.
     Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY changed)
     // How long dialogs and menus take to open and close, in milliseconds, and
-    // the size they grow from: [motion] in Anarchy's motion.toml, then in the
-    // theme's shell.toml and the user's, which `anarchy motion` sets. Nothing
-    // moves without Anarchy.
+    // the size they grow from: [motion] in Reynard's motion.toml, then in the
+    // theme's shell.toml and the user's, which `reynard motion` sets. Nothing
+    // moves without Reynard.
     Q_PROPERTY(int openDuration READ openDuration NOTIFY changed)
     Q_PROPERTY(int closeDuration READ closeDuration NOTIFY changed)
     Q_PROPERTY(double closedScale READ closedScale NOTIFY changed)
@@ -40,7 +40,7 @@ public:
     QVariantMap colors() const { return m_colors; }
     bool dark() const { return m_dark; }
     int textSize() const { return m_textSize; }
-    // The desktop's monospace font, which the Anarchy shell draws everything in.
+    // The desktop's monospace font, which the Reynard shell draws everything in.
     QString fontFamily() const { return m_fontFamily; }
 
     static QString readAccent(const QString &path);
@@ -75,7 +75,7 @@ private:
     QString m_hyprctl;
     int m_radius = 0;
     bool m_reduceMotion = false;
-    // Where Anarchy keeps its own motion.
+    // Where Reynard keeps its own motion.
     QString m_motionDefaults;
     Motion m_motion;
     QProcess m_roundingProcess;

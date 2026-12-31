@@ -50,7 +50,7 @@ void configureCaptureCommandLine(QCommandLineParser &parser, bool beforeQt) {
   }
   parser.setApplicationDescription(QStringLiteral(
       "Native Wayland screenshot and annotation overlay for Hyprland and "
-      "Anarchy.\n"
+      "Reynard.\n"
       "\n"
       "With no target, drag for a region, click a window, or click open "
       "space for\nthe full focused monitor. Captures save, copy to the clipboard, "
@@ -94,7 +94,7 @@ void configureCaptureCommandLine(QCommandLineParser &parser, bool beforeQt) {
       QStringLiteral("notify"),
       QStringLiteral("Announce saved captures in a notification with Open and "
                      "Edit buttons instead of a preview. Needs an "
-                     "anarchy-notification-send that takes --action."));
+                     "reynard-notification-send that takes --action."));
   parser.addOption(notifyOption);
   QCommandLineOption recentOption(QStringLiteral("recent"), QString(),
                                   QStringLiteral("id"));

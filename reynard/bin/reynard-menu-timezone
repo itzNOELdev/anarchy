@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# reynard:summary=Select and set the system timezone
+# reynard:group=menu
+# reynard:name=timezone
+
+set -e
+
+timezone=$(timedatectl list-timezones | reynard-menu-select "$(reynard-i18n timezone.setTitle)" -- --width 520 --maxheight 520) || exit 1
+timedatectl set-timezone "$timezone"
+reynard-shell -q reynard.clock refresh
+reynard-notification-send -u low "$(reynard-i18n timezone.changed "$timezone")"

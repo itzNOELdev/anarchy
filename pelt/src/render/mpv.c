@@ -191,7 +191,7 @@ static void log_cuda_perf_boost(const char *vendor, const char *hwdec) {
     PELT_INFO("CUDA_DISABLE_PERF_BOOST=1 is active on NVIDIA GL so a CUDA context does not pin the GPU in P2");
 }
 
-/* Anarchy's NVIDIA setup sets LIBVA_DRIVER_NAME=nvidia for the session. When
+/* Reynard's NVIDIA setup sets LIBVA_DRIVER_NAME=nvidia for the session. When
  * GL renders on the Intel or AMD GPU of a hybrid laptop, that name sends
  * VA-API to the NVIDIA GPU. Without it, libva loads the driver of the GPU
  * that renders. */

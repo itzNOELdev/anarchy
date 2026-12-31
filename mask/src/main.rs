@@ -8,8 +8,8 @@ use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-const HELPER: &str = "/run/anarchy/mask.sock";
-const HELP: &str = "Face Unlock's helper. Use `anarchy security face`.
+const HELPER: &str = "/run/reynard/mask.sock";
+const HELP: &str = "Face Unlock's helper. Use `reynard security face`.
 
   mask ask     Sends the line on its input to the helper and prints what it says
   mask serve   The helper, for the one connection systemd hands it
@@ -67,7 +67,7 @@ fn run() -> Result<ExitCode> {
             let stream = connection()?;
             let peer = peer(&stream)?;
             let place = Place {
-                store: "/var/lib/anarchy/mask".into(),
+                store: "/var/lib/reynard/mask".into(),
                 pam: pamfile::Dirs { etc: "/etc/pam.d".into(), vendor: "/usr/lib/pam.d".into() },
             };
             Broker { place: &place, outside: &system::System }.serve(stream, peer)?;

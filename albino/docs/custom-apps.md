@@ -1,6 +1,6 @@
 # Custom Apps and Template Variables
 
-Albino uses a template engine to render Anarchy overrides and user-defined custom app configs in `~/.config/albino/custom/`.
+Albino uses a template engine to render Reynard overrides and user-defined custom app configs in `~/.config/albino/custom/`.
 
 ## Basic Syntax
 
@@ -104,11 +104,11 @@ mkdir -p ~/.config/albino/custom
 cp /path/to/albino/templates/colors.v4.toml ~/.config/albino/custom/
 ```
 
-### Template overrides on Anarchy
+### Template overrides on Reynard
 
-Albino writes the Anarchy theme bundle to `~/.config/anarchy/themes/albino/`. A custom file changes the bundle only for the names in this table.
+Albino writes the Reynard theme bundle to `~/.config/reynard/themes/albino/`. A custom file changes the bundle only for the names in this table.
 
-| File in `~/.config/albino/custom/` | Changes the Anarchy bundle | Note |
+| File in `~/.config/albino/custom/` | Changes the Reynard bundle | Note |
 |---|---|---|
 | `colors.v4.toml` | Yes, `colors.toml` | The bundle `colors.toml` comes from `colors.v4.toml`. A file named `colors.toml` changes only the output of `albino --generate --no-apply`. |
 | `alacritty.toml`, `btop.theme`, `chromium.theme`, `foot.ini`, `ghostty.conf`, `kitty.conf` | Yes, when the app has an override in the editor | Albino writes these files only for an app with an override. |
@@ -118,7 +118,7 @@ Albino writes the Anarchy theme bundle to `~/.config/anarchy/themes/albino/`. A 
 
 ## Custom App Folders
 
-For apps not handled directly by Anarchy, create a subfolder inside `~/.config/albino/custom/` with a `config.json` file:
+For apps not handled directly by Reynard, create a subfolder inside `~/.config/albino/custom/` with a `config.json` file:
 
 ```json
 {
@@ -134,16 +134,16 @@ For apps not handled directly by Anarchy, create a subfolder inside `~/.config/a
 
 ### `post-apply.sh`
 
-Optional script. Albino starts it with `bash` after Anarchy applies the theme. It does not run when the Anarchy apply fails. Albino does not wait for it to end.
+Optional script. Albino starts it with `bash` after Reynard applies the theme. It does not run when the Reynard apply fails. Albino does not wait for it to end.
 
 ### How It Works
 
-Albino runs the custom app folders in each apply of an Albino theme on Anarchy. This includes `Apply theme`, `Apply only`, `Save as new folder…`, live apply, `Apply` on a card in `My blueprints` or `Base16 presets`, the CLI and remote control commands that apply a theme, and each `albino://apply` link that applies a theme. With live apply on, Albino runs them and starts `post-apply.sh` after each change. `Export theme`, `albino --generate --no-apply` and `Apply` on a card in `System themes` do not run them.
+Albino runs the custom app folders in each apply of an Albino theme on Reynard. This includes `Apply theme`, `Apply only`, `Save as new folder…`, live apply, `Apply` on a card in `My blueprints` or `Base16 presets`, the CLI and remote control commands that apply a theme, and each `albino://apply` link that applies a theme. With live apply on, Albino runs them and starts `post-apply.sh` after each change. `Export theme`, `albino --generate --no-apply` and `Apply` on a card in `System themes` do not run them.
 
 1. Albino processes the template with the color variables.
 2. Albino writes the result to `~/.config/albino/theme/{appname}-{template}`.
 3. Albino creates a symlink from that file to your destination, refusing to overwrite an existing regular file.
-4. Albino runs `anarchy theme set albino`.
+4. Albino runs `reynard theme set albino`.
 5. Albino starts `post-apply.sh` if it exists.
 
 ### Example: Cava Theme
@@ -205,4 +205,4 @@ cp -r examples/custom/apps/cava ~/.config/albino/custom/
 
 ## See Also
 
-- [thpm](https://github.com/OldJobobo/thpm) extends Anarchy themes to extra applications.
+- [thpm](https://github.com/OldJobobo/thpm) extends Reynard themes to extra applications.

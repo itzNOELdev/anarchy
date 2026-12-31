@@ -177,7 +177,7 @@ SettingsPage {
             label: qsTr("Style")
             sublabel: ({ compact: qsTr("A small grid that starts with your recent apps"),
                          grid: qsTr("A large grid of every app"),
-                         list: qsTr("One app to a line, like the Anarchy menu"),
+                         list: qsTr("One app to a line, like the Reynard menu"),
                          details: qsTr("A list, with the app's windows and actions beside it"),
                          drawer: qsTr("A grid that rises from the dock, with categories") })[launcher.style] || ""
             options: [

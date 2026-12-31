@@ -17,7 +17,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"albino/internal/anarchy"
+	"albino/internal/reynard"
 	"albino/internal/base16"
 	"albino/internal/batch"
 	"albino/internal/blueprint"
@@ -178,7 +178,7 @@ func (a *App) focusWindow() {
 	}
 	// Hyprland gives no focus to a window that asks for it, so use hyprctl. The
 	// Lua form comes first and the classic form second, as in
-	// anarchy-launch-or-focus.
+	// reynard-launch-or-focus.
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	window := fmt.Sprintf("pid:%d", os.Getpid())
@@ -515,9 +515,9 @@ func (a *App) SaveAndApplyTheme(req SaveAndApplyThemeRequest) (*theme.ApplyResul
 		state.AppOverrides = make(map[string]map[string]string)
 	}
 
-	targetDir := filepath.Join(anarchy.UserThemesDir(), name)
-	if !req.UpdateExisting && anarchy.ThemeExists(name) {
-		return nil, fmt.Errorf("Anarchy theme %q already exists", name)
+	targetDir := filepath.Join(reynard.UserThemesDir(), name)
+	if !req.UpdateExisting && reynard.ThemeExists(name) {
+		return nil, fmt.Errorf("Reynard theme %q already exists", name)
 	}
 	if _, err := os.Stat(targetDir); err == nil {
 		if !req.UpdateExisting {
@@ -526,16 +526,16 @@ func (a *App) SaveAndApplyTheme(req SaveAndApplyThemeRequest) (*theme.ApplyResul
 	} else if !os.IsNotExist(err) {
 		return nil, fmt.Errorf("check theme folder: %w", err)
 	}
-	return a.writer.SaveAndApplyAnarchyTheme(state, req.Settings, name)
+	return a.writer.SaveAndApplyReynardTheme(state, req.Settings, name)
 }
 
-// ThemeFolderExists checks the Anarchy themes folder for a saved theme.
+// ThemeFolderExists checks the Reynard themes folder for a saved theme.
 func (a *App) ThemeFolderExists(name string) bool {
 	name = strings.ToLower(strings.TrimSpace(name))
-	if !theme.ValidAnarchyThemeName(name) {
+	if !theme.ValidReynardThemeName(name) {
 		return false
 	}
-	info, err := os.Stat(filepath.Join(anarchy.UserThemesDir(), name))
+	info, err := os.Stat(filepath.Join(reynard.UserThemesDir(), name))
 	return err == nil && info.IsDir()
 }
 
@@ -563,7 +563,7 @@ func (a *App) ApplyWallpaperOnly(path string) error {
 	if err := wallpaper.ValidateImageFile(path); err != nil {
 		return err
 	}
-	return anarchy.SetBackground(path)
+	return reynard.SetBackground(path)
 }
 
 // ClearTheme removes the Albino theme and reverts to the default.
@@ -1073,26 +1073,26 @@ func (a *App) IsPreviewCached(path string) bool {
 }
 
 // ---------------------------------------------------------------------------
-// Anarchy Themes
+// Reynard Themes
 // ---------------------------------------------------------------------------
 
-// LoadAnarchyThemes discovers all installed Anarchy themes.
-func (a *App) LoadAnarchyThemes() ([]anarchy.Theme, error) {
-	return anarchy.LoadAllThemes()
+// LoadReynardThemes discovers all installed Reynard themes.
+func (a *App) LoadReynardThemes() ([]reynard.Theme, error) {
+	return reynard.LoadAllThemes()
 }
 
-// ApplyAnarchyThemeByName activates an existing theme through Anarchy without
+// ApplyReynardThemeByName activates an existing theme through Reynard without
 // processing it through Albino templates.
-func (a *App) ApplyAnarchyThemeByName(name string) error {
-	if !anarchy.ThemeExists(name) {
-		return fmt.Errorf("Anarchy theme %q is available for editing only", name)
+func (a *App) ApplyReynardThemeByName(name string) error {
+	if !reynard.ThemeExists(name) {
+		return fmt.Errorf("Reynard theme %q is available for editing only", name)
 	}
-	return anarchy.ActivateTheme(name, "")
+	return reynard.ActivateTheme(name, "")
 }
 
-// GetAnarchyCapabilities returns native Anarchy availability and state.
-func (a *App) GetAnarchyCapabilities() anarchy.Capabilities {
-	return anarchy.DetectCapabilities()
+// GetReynardCapabilities returns native Reynard availability and state.
+func (a *App) GetReynardCapabilities() reynard.Capabilities {
+	return reynard.DetectCapabilities()
 }
 
 // ---------------------------------------------------------------------------
@@ -1285,17 +1285,17 @@ type ExportThemeRequest struct {
 	AdditionalImages []string                     `json:"additionalImages"`
 	ExtendedColors   map[string]string            `json:"extendedColors"`
 	NativeColors     map[string]string            `json:"nativeColors"`
-	InstallToAnarchy bool                         `json:"installToAnarchy"`
+	InstallToReynard bool                         `json:"installToReynard"`
 	AppOverrides     map[string]map[string]string `json:"appOverrides"`
 }
 
 // ExportTheme exports the current theme to a user-chosen directory.
 func (a *App) ExportTheme(req ExportThemeRequest) (string, error) {
-	// Sanitize the user-typed name. Anarchy's menu chokes on spaces and
+	// Sanitize the user-typed name. Reynard's menu chokes on spaces and
 	// punctuation when selecting an entry, so the directory and symlink
-	// names need to be a slug regardless of installToAnarchy — the
+	// names need to be a slug regardless of installToReynard — the
 	// resulting export folder is also more portable that way.
-	slug := anarchy.SlugifyThemeName(req.Name)
+	slug := reynard.SlugifyThemeName(req.Name)
 	if slug == "" {
 		return "", fmt.Errorf("theme name must contain letters or digits")
 	}
@@ -1312,20 +1312,20 @@ func (a *App) ExportTheme(req ExportThemeRequest) (string, error) {
 // exportThemeTo writes the export to dir. It runs no custom app and starts no
 // post-apply.sh script.
 func (a *App) exportThemeTo(req ExportThemeRequest, dir string) (string, error) {
-	slug := anarchy.SlugifyThemeName(req.Name)
+	slug := reynard.SlugifyThemeName(req.Name)
 	if slug == "" {
 		return "", fmt.Errorf("theme name must contain letters or digits")
 	}
 	linkPath := ""
-	if req.InstallToAnarchy {
-		if anarchy.ThemeExists(slug) {
-			return "", fmt.Errorf("Anarchy theme %q already exists", slug)
+	if req.InstallToReynard {
+		if reynard.ThemeExists(slug) {
+			return "", fmt.Errorf("Reynard theme %q already exists", slug)
 		}
-		linkPath = filepath.Join(platform.AnarchyThemesDir(), slug)
+		linkPath = filepath.Join(platform.ReynardThemesDir(), slug)
 		if _, err := os.Lstat(linkPath); err == nil {
-			return "", fmt.Errorf("Anarchy theme %q already exists", slug)
+			return "", fmt.Errorf("Reynard theme %q already exists", slug)
 		} else if !os.IsNotExist(err) {
-			return "", fmt.Errorf("inspect Anarchy theme %q: %w", slug, err)
+			return "", fmt.Errorf("inspect Reynard theme %q: %w", slug, err)
 		}
 	}
 
@@ -1352,19 +1352,19 @@ func (a *App) exportThemeTo(req ExportThemeRequest, dir string) (string, error) 
 	// An export holds every app that the bundle can carry.
 	settings := theme.DefaultApplySettings()
 
-	exportDir := filepath.Join(dir, "anarchy-"+slug+"-theme")
-	if err := a.writer.GenerateAnarchyV4Only(state, settings, exportDir); err != nil {
+	exportDir := filepath.Join(dir, "reynard-"+slug+"-theme")
+	if err := a.writer.GenerateReynardV4Only(state, settings, exportDir); err != nil {
 		return "", fmt.Errorf("export failed: %w", err)
 	}
 
-	if req.InstallToAnarchy {
+	if req.InstallToReynard {
 		if err := platform.EnsureDir(filepath.Dir(linkPath)); err != nil {
-			return "", fmt.Errorf("create Anarchy themes directory: %w", err)
+			return "", fmt.Errorf("create Reynard themes directory: %w", err)
 		}
 		if err := os.Symlink(exportDir, linkPath); err != nil {
-			return "", fmt.Errorf("install Anarchy theme: %w", err)
+			return "", fmt.Errorf("install Reynard theme: %w", err)
 		}
-		log.Printf("Installed as Anarchy theme: %s -> %s", linkPath, exportDir)
+		log.Printf("Installed as Reynard theme: %s -> %s", linkPath, exportDir)
 	}
 
 	return exportDir, nil
@@ -1508,7 +1508,7 @@ func (a *App) GetTemplateColors() map[string][]string {
 
 	for _, f := range files {
 		appName := theme.GetAppNameFromFileName(f)
-		if !theme.SupportsAnarchyOverride(appName) {
+		if !theme.SupportsReynardOverride(appName) {
 			continue
 		}
 		content, err := template.ReadTemplate(EmbeddedTemplates, "templates", f)

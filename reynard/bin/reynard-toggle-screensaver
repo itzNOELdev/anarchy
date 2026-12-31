@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# reynard:summary=Toggle screensaver availability
+
+if (( $# == 1 )) && [[ $1 == "-h" || $1 == "--help" ]]; then
+  echo "Usage: reynard-toggle-screensaver"
+  exit 0
+fi
+
+if (( $# > 0 )); then
+  echo "Usage: reynard-toggle-screensaver" >&2
+  exit 1
+fi
+
+reynard-toggle screensaver-off
+
+if reynard-toggle-enabled screensaver-off; then
+  reynard-notification-send -u low -g 󲁁 "$(reynard-i18n screensaver.disabled)"
+else
+  reynard-notification-send -u low -g 󱄄 "$(reynard-i18n screensaver.enabled)"
+fi

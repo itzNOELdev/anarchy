@@ -2,9 +2,9 @@
 # =============================================================================
 #  backstage/packaging/build.sh  —  Backstage, what every app may use
 #
-#  Built from the backstage folder of the Anarchy repo at the pinned commit: the
+#  Built from the backstage folder of the Reynard repo at the pinned commit: the
 #  helper that slows and pauses the apps nobody can see, run by
-#  anarchy-backstage.service.
+#  reynard-backstage.service.
 # =============================================================================
 set -euo pipefail
 
@@ -23,7 +23,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # =============================================================================
 VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' "$SRC/Cargo.toml" | head -1)
 [[ -n "$VERSION" ]] || die "Could not read backstage's version from Cargo.toml"
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 ok "backstage ${VERSION} (${SNAPSHOT})"
 
 describe_rpm backstage "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
@@ -52,7 +52,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        The helper that slows and pauses hidden apps
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/anarchy/tree/main/backstage
+URL:            https://github.com/ferret-linux/reynard/tree/main/backstage
 Requires:       hyprland
 Requires:       iproute
 Requires:       pipewire-utils
@@ -60,7 +60,7 @@ Requires:       pulseaudio-utils
 Requires:       systemd-libs
 
 %description
-Backstage decides what every app on the Anarchy desktop may use. The apps nobody
+Backstage decides what every app on the Reynard desktop may use. The apps nobody
 can see are slowed down or paused, and are back the moment they are looked at,
 and any app can have cores and limits of its own.
 

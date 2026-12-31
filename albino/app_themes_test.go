@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"albino/internal/anarchy"
+	"albino/internal/reynard"
 	"albino/internal/platform"
 	"albino/internal/theme"
 )
@@ -28,9 +28,9 @@ func TestThemeFolderExists(t *testing.T) {
 		t.Fatal(err)
 	}
 	if app.ThemeFolderExists("midnight") {
-		t.Fatal("old Albino saved themes folder counts as an Anarchy theme")
+		t.Fatal("old Albino saved themes folder counts as a Reynard theme")
 	}
-	if err := os.MkdirAll(filepath.Join(anarchy.UserThemesDir(), "midnight"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(reynard.UserThemesDir(), "midnight"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if !app.ThemeFolderExists(" Midnight ") {
@@ -47,7 +47,7 @@ func TestExportIgnoresOldIncludedAppsField(t *testing.T) {
 	env := setupCustomAppsEnv(t)
 	app := NewApp()
 	var req ExportThemeRequest
-	payload := `{"name":"old-export","includedApps":["icons","kitty"],"installToAnarchy":false}`
+	payload := `{"name":"old-export","includedApps":["icons","kitty"],"installToReynard":false}`
 	if err := json.Unmarshal([]byte(payload), &req); err != nil {
 		t.Fatal(err)
 	}
@@ -98,10 +98,10 @@ func TestWallpaperOnlyPreservesActiveTheme(t *testing.T) {
 	log := filepath.Join(t.TempDir(), "commands")
 	t.Setenv("ALBINO_COMMAND_LOG", log)
 	script := "#!/bin/sh\nprintf '%s|%s\\n' \"$#\" \"$*\" >> \"$ALBINO_COMMAND_LOG\"\n"
-	if err := os.WriteFile(filepath.Join(bin, "anarchy"), []byte(script), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(bin, "reynard"), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	active := filepath.Join(anarchy.CurrentStateDir(), "theme.name")
+	active := filepath.Join(reynard.CurrentStateDir(), "theme.name")
 	if err := os.MkdirAll(filepath.Dir(active), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -125,7 +125,7 @@ func TestWallpaperOnlyPreservesActiveTheme(t *testing.T) {
 	if err != nil || string(current) != "existing-theme\n" || app.state.Palette != before {
 		t.Fatal("wallpaper-only operation changes the theme")
 	}
-	if _, err := os.Stat(platform.AnarchyThemeDir()); !os.IsNotExist(err) {
+	if _, err := os.Stat(platform.ReynardThemeDir()); !os.IsNotExist(err) {
 		t.Fatalf("wallpaper-only operation creates a theme: %v", err)
 	}
 }
@@ -139,8 +139,8 @@ func TestSaveAndApplyThemeActivatesTheRenderedVariant(t *testing.T) {
 	t.Setenv("PATH", bin)
 	log := filepath.Join(t.TempDir(), "commands")
 	t.Setenv("ALBINO_COMMAND_LOG", log)
-	script := "#!/bin/sh\nprintf '%s|%s\\n' \"$ANARCHY_THEME_SKIP_BACKGROUND\" \"$*\" >> \"$ALBINO_COMMAND_LOG\"\n"
-	if err := os.WriteFile(filepath.Join(bin, "anarchy"), []byte(script), 0o755); err != nil {
+	script := "#!/bin/sh\nprintf '%s|%s\\n' \"$REYNARD_THEME_SKIP_BACKGROUND\" \"$*\" >> \"$ALBINO_COMMAND_LOG\"\n"
+	if err := os.WriteFile(filepath.Join(bin, "reynard"), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	source := writeTestImage(t, t.TempDir(), "source.png", 16, 16)

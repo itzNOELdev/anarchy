@@ -2745,8 +2745,8 @@ private slots:
         QDir(home.path()).mkpath("files/sub");
         write(home.filePath("files/sub/leaf.txt"), "x");
         const auto configEnv = envGuard("XDG_CONFIG_HOME", cfgDir.path());
-        QDir(cfgDir.path()).mkpath("anarchy");
-        write(cfgDir.filePath("anarchy/shell.toml"), "[font]\nbase-size = 24\n");
+        QDir(cfgDir.path()).mkpath("reynard");
+        write(cfgDir.filePath("reynard/shell.toml"), "[font]\nbase-size = 24\n");
 
         Backend backend(home.path());
         backend.navigate(home.filePath("files"));
@@ -3736,8 +3736,8 @@ private slots:
     {
         QTemporaryDir dir;
         const auto configEnv = envGuard("XDG_CONFIG_HOME", dir.path());
-        QDir(dir.path()).mkpath("anarchy");
-        const QString shellPath = dir.filePath("anarchy/shell.toml");
+        QDir(dir.path()).mkpath("reynard");
+        const QString shellPath = dir.filePath("reynard/shell.toml");
         write(shellPath, "[font]\nbase-size = 12\n");
 
         Theme theme(dir.filePath("theme"));
@@ -3807,7 +3807,7 @@ private slots:
         // At 1280x800 (Stash's default size), two balanced columns expand past
         // the old 400 px column cap with no horizontal overflow; when the window
         // is wide enough for the installed font's natural two-column width
-        // (<= 1280 on Anarchy's monospace font; wider on bare container fallback
+        // (<= 1280 on Reynard's monospace font; wider on bare container fallback
         // fonts), no shortcut description truncates.
         QTRY_COMPARE(overlay->property("columnCount").toInt(), 2);
         QCoreApplication::processEvents();
@@ -5768,8 +5768,8 @@ private slots:
         QTemporaryDir configDir;
         QVERIFY(configDir.isValid());
         const auto configEnv = envGuard("XDG_CONFIG_HOME", configDir.path());
-        QVERIFY(QDir(configDir.path()).mkpath("anarchy"));
-        write(configDir.filePath("anarchy/shell.toml"), "[font]\nbase-size = 24\n");
+        QVERIFY(QDir(configDir.path()).mkpath("reynard"));
+        write(configDir.filePath("reynard/shell.toml"), "[font]\nbase-size = 24\n");
         f.theme.followSystemFont();
         QTRY_COMPARE_WITH_TIMEOUT(f.theme.textScale(), 2.0, 2000);
         // Wait for the widened sidebar to squeeze the split pane narrower.
@@ -7030,8 +7030,8 @@ private slots:
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const auto configEnv = envGuard("XDG_CONFIG_HOME", dir.path());
-        QVERIFY(QDir(dir.path()).mkpath("anarchy"));
-        const QString shellPath = dir.filePath("anarchy/shell.toml");
+        QVERIFY(QDir(dir.path()).mkpath("reynard"));
+        const QString shellPath = dir.filePath("reynard/shell.toml");
         write(shellPath, "[font]\nbase-size = 12\n");
 
         Theme theme(dir.filePath("theme"));
@@ -7150,8 +7150,8 @@ private slots:
             QTemporaryDir home;
             QVERIFY(QDir(home.path()).mkpath("one/two"));
             const auto configEnv = envGuard("XDG_CONFIG_HOME", home.path());
-            QVERIFY(QDir(home.path()).mkpath("anarchy"));
-            const QString shellPath = home.filePath("anarchy/shell.toml");
+            QVERIFY(QDir(home.path()).mkpath("reynard"));
+            const QString shellPath = home.filePath("reynard/shell.toml");
             write(shellPath, "[font]\nbase-size = 12\n");
             Backend backend(home.path());
             Theme theme(home.filePath("theme"));
@@ -7216,7 +7216,7 @@ private slots:
             bar->setProperty("closable", true);
             bar->setProperty("width", 200);
             QTRY_VERIFY(back->isVisible());
-            const QString tmpShell = home.filePath("anarchy/shell.tmp");
+            const QString tmpShell = home.filePath("reynard/shell.tmp");
             write(tmpShell, "[font]\nbase-size = 24\n");
             QCOMPARE(::rename(QFile::encodeName(tmpShell).constData(), QFile::encodeName(shellPath).constData()), 0);
             QTRY_COMPARE_WITH_TIMEOUT(theme.textScale(), 2.0, 2000);
@@ -7392,8 +7392,8 @@ private slots:
 
         QTemporaryDir cfgDir;
         const auto configEnv = envGuard("XDG_CONFIG_HOME", cfgDir.path());
-        QDir(cfgDir.path()).mkpath("anarchy");
-        const QString shellPath = cfgDir.filePath("anarchy/shell.toml");
+        QDir(cfgDir.path()).mkpath("reynard");
+        const QString shellPath = cfgDir.filePath("reynard/shell.toml");
         write(shellPath, "[font]\nbase-size = 12\n");
         Theme theme(home.filePath("theme"));
         theme.followSystemFont();

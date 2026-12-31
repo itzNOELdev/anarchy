@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"albino/internal/anarchy"
+	"albino/internal/reynard"
 	"albino/internal/extraction"
 	"albino/internal/template"
 	"albino/internal/theme"
@@ -175,7 +175,7 @@ func runShowVariables(args []string, templatesFS embed.FS) int {
 func runCurrentTheme(args []string) int {
 	jsonOut, _ := stripJSON(args)
 
-	colorsPath := anarchy.CurrentThemeColorsPath()
+	colorsPath := reynard.CurrentThemeColorsPath()
 	data, err := os.ReadFile(colorsPath)
 	if err != nil {
 		msg := "No theme currently applied (colors.toml not found)"
@@ -186,7 +186,7 @@ func runCurrentTheme(args []string) int {
 		return 1
 	}
 
-	colors, bg, fg, _ := anarchy.ParseColorsToml(string(data))
+	colors, bg, fg, _ := reynard.ParseColorsToml(string(data))
 
 	if jsonOut {
 		colorSlice := colors[:]

@@ -13,7 +13,7 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as anarchy$0 from "./internal/anarchy/models.js";
+import * as reynard$0 from "./internal/reynard/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as base16$0 from "./internal/base16/models.js";
@@ -58,10 +58,10 @@ export function AdjustPaletteColors(palette: string[] | null, adj: color$0.Adjus
 }
 
 /**
- * ApplyAnarchyThemeByName activates an existing theme through Anarchy without
+ * ApplyReynardThemeByName activates an existing theme through Reynard without
  * processing it through Albino templates.
  */
-export function ApplyAnarchyThemeByName(name: string): $CancellablePromise<void> {
+export function ApplyReynardThemeByName(name: string): $CancellablePromise<void> {
     return $Call.ByID(1931074506, name);
 }
 
@@ -162,7 +162,7 @@ export function ComputeVariables(paletteSlice: string[] | null, extendedColors: 
 
 /**
  * ConfirmExternalImport stages the pending assets, then applies them or installs
- * the requested named Anarchy theme. Used by the confirmation dialog.
+ * the requested named Reynard theme. Used by the confirmation dialog.
  */
 export function ConfirmExternalImport(expectedSourceURL: string): $CancellablePromise<void> {
     return $Call.ByID(379332305, expectedSourceURL);
@@ -239,9 +239,9 @@ export function GeneratePaletteFromColor(baseColor: string): $CancellablePromise
 }
 
 /**
- * GetAnarchyCapabilities returns native Anarchy availability and state.
+ * GetReynardCapabilities returns native Reynard availability and state.
  */
-export function GetAnarchyCapabilities(): $CancellablePromise<anarchy$0.Capabilities> {
+export function GetReynardCapabilities(): $CancellablePromise<reynard$0.Capabilities> {
     return $Call.ByID(1374737021);
 }
 
@@ -430,9 +430,9 @@ export function ListGitHubImages(rawURL: string): $CancellablePromise<githubsour
 }
 
 /**
- * LoadAnarchyThemes discovers all installed Anarchy themes.
+ * LoadReynardThemes discovers all installed Reynard themes.
  */
-export function LoadAnarchyThemes(): $CancellablePromise<anarchy$0.Theme[] | null> {
+export function LoadReynardThemes(): $CancellablePromise<reynard$0.Theme[] | null> {
     return $Call.ByID(1852924831);
 }
 
@@ -616,7 +616,7 @@ export function TakeOpenImage(): $CancellablePromise<string> {
 }
 
 /**
- * ThemeFolderExists checks the Anarchy themes folder for a saved theme.
+ * ThemeFolderExists checks the Reynard themes folder for a saved theme.
  */
 export function ThemeFolderExists(name: string): $CancellablePromise<boolean> {
     return $Call.ByID(3620554394, name);

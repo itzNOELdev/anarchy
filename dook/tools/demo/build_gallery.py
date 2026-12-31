@@ -44,11 +44,11 @@ for name in effects:
     desc = helps.get(name, "")
     cmd = f"dook {name}" + (f" {extra_args[name]}" if name in extra_args else "")
     cards.append(f"""      <figure class="card">
-        <div class="screen"><img src="data:image/gif;base64,{b64}" alt="{name} effect animating the Anarchy logo" loading="lazy" width="588" height="169" /></div>
+        <div class="screen"><img src="data:image/gif;base64,{b64}" alt="{name} effect animating the Reynard logo" loading="lazy" width="588" height="169" /></div>
         <figcaption>
           <h2>{name}</h2>
           <p class="desc">{desc}</p>
-          <code class="cmd"><span class="prompt">$</span> anarchy-show-logo | {cmd}</code>
+          <code class="cmd"><span class="prompt">$</span> reynard-show-logo | {cmd}</code>
         </figcaption>
       </figure>""")
 
@@ -259,8 +259,8 @@ html = f"""<title>dook — all 37 effects</title>
   <header>
     <p class="eyebrow">dook · rust port of terminaltexteffects</p>
     <h1>All 37 effects<span class="caret">_</span></h1>
-    <p class="lede">Every effect in the library, animating the <strong>Anarchy</strong> logo straight
-      from <code class="inline">/usr/share/anarchy/logo.txt</code>. These frames come out of the Rust
+    <p class="lede">Every effect in the library, animating the <strong>Reynard</strong> logo straight
+      from <code class="inline">/usr/share/reynard/logo.txt</code>. These frames come out of the Rust
       binary — and each one is <strong>byte-identical</strong> to what the original Python produces
       from the same input and seed.</p>
     <div class="stats">

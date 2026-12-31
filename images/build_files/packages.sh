@@ -15,17 +15,17 @@ DESKTOP=(
 
 # Login: greetd runs the greeter in Hyprland and the Plymouth theme uses
 # the script plugin. Secret Service uses oo7 for password logins and GNOME
-# Keyring for autologin. anarchy-security-fido2 sets security keys up, and the
+# Keyring for autologin. reynard-security-fido2 sets security keys up, and the
 # accounts service keeps everyone's name and picture.
 LOGIN=(
   greetd accountsservice plymouth-plugin-script oo7-daemon oo7-portal pam_oo7 gcr
   gnome-keyring pam-u2f pamu2fcfg fido2-tools
 )
 
-# Anarchy's own programs (soft forks in this repository) and the editor.
-ANARCHY=(
+# Reynard's own programs (soft forks in this repository) and the editor.
+REYNARD=(
   snare pelt burrow kit-background kit-launcher kit-status warren stash albino den rouse
-  trail jill backstage mask anarchy-nvim
+  trail jill backstage mask reynard-nvim
 )
 
 # Default apps from ferret-pkgs, vendor repos and Fedora: imv shows images,
@@ -55,5 +55,5 @@ FONTS=(
   fontawesome-fonts-all
 )
 
-install_rpms "${DESKTOP[@]}" "${LOGIN[@]}" "${ANARCHY[@]}" "${APPS[@]}" \
+install_rpms "${DESKTOP[@]}" "${LOGIN[@]}" "${REYNARD[@]}" "${APPS[@]}" \
   "${TOOLS[@]}" "${INPUT_METHODS[@]}" "${FONTS[@]}"

@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-const urlHandlerDesktopFile = "org.anarchy.albino.url-handler.desktop"
+const urlHandlerDesktopFile = "org.reynard.albino.url-handler.desktop"
 
 // EnsureURLHandler makes Albino the current user's handler for albino:// URLs.
 func EnsureURLHandler(ctx context.Context) error {

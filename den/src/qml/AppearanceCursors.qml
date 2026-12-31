@@ -7,7 +7,7 @@ SetGallery {
     setting: "appearance.cursors"
     sets: backend.lists.cursorSets || []
     glyph: "\u{F01C0}"
-    about: qsTr("Anarchy's sets follow the theme's colors. Cursors installed by other means keep their own.")
+    about: qsTr("Reynard's sets follow the theme's colors. Cursors installed by other means keep their own.")
     applying: qsTr("Applying the “%1” cursor…").arg(page.current)
 
     SettingsGroup {
@@ -73,6 +73,6 @@ SetGallery {
         items: page.sets.filter(s => s.custom)
         action: "cursors.remove"
         refresh: ["cursorSets"]
-        message: qsTr("Its folder in ~/.config/anarchy/cursors is deleted. If it is in use, Kite takes its place.")
+        message: qsTr("Its folder in ~/.config/reynard/cursors is deleted. If it is in use, Kite takes its place.")
     }
 }

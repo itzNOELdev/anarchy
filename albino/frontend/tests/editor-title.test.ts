@@ -14,9 +14,9 @@ vi.mock(
     '../src/lib/components/editor/ThemeEditor.svelte',
     () => import('./Empty.svelte')
 );
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getAnarchyCapabilities: () => ({overrideApps: []}),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    getReynardCapabilities: () => ({overrideApps: []}),
 }));
 vi.mock('../bindings/albino/app', () => ({}));
 

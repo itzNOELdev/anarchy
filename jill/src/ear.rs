@@ -268,7 +268,7 @@ fn turn(hub: &Hub, mic: &mut Microphone, loud: &mut Loudness, session: &Session,
 }
 
 pub fn runtime() -> Result<PathBuf> {
-    Ok(PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR").context("no runtime folder")?).join("anarchy-jill"))
+    Ok(PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR").context("no runtime folder")?).join("reynard-jill"))
 }
 
 /// Hears the user without her for as long as it is there.
@@ -407,7 +407,7 @@ pub fn text(sound: &[i16], name: &str) -> Result<String> {
     std::fs::create_dir_all(&folder)?;
     let file = folder.join(name);
     std::fs::write(&file, wav(&louder(sound)))?;
-    let out = Command::new("anarchy-dictation-daemon").arg("--read").arg(&file).stderr(Stdio::null()).output();
+    let out = Command::new("reynard-dictation-daemon").arg("--read").arg(&file).stderr(Stdio::null()).output();
     std::fs::remove_file(&file)?;
     let out = out.context("Speech recognition didn't start")?;
     if !out.status.success() {

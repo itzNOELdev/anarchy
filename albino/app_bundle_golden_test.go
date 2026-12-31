@@ -14,9 +14,9 @@ import (
 	"albino/internal/theme"
 )
 
-// The golden bundles pin the Anarchy theme output. Set ALBINO_UPDATE_GOLDEN=1
+// The golden bundles pin the Reynard theme output. Set ALBINO_UPDATE_GOLDEN=1
 // to write them. This switch exists for tests only.
-const goldenDir = "testdata/anarchy-bundle"
+const goldenDir = "testdata/reynard-bundle"
 
 var goldenPalette = [16]string{
 	"#0e1226", "#f2557a", "#8ee07a", "#f5c451", "#5b8cff", "#c070f0", "#40d0d0", "#d9def0",
@@ -100,7 +100,7 @@ func readBundle(t *testing.T, root string) map[string][]byte {
 	return files
 }
 
-func TestAnarchyBundleGolden(t *testing.T) {
+func TestReynardBundleGolden(t *testing.T) {
 	update := os.Getenv("ALBINO_UPDATE_GOLDEN") == "1"
 	for name, build := range goldenCases(t) {
 		t.Run(name, func(t *testing.T) {
@@ -111,7 +111,7 @@ func TestAnarchyBundleGolden(t *testing.T) {
 			state, settings := build()
 			out := filepath.Join(t.TempDir(), "themes", "golden")
 			writer := theme.NewWriter(EmbeddedTemplates, "templates")
-			if err := writer.GenerateAnarchyV4Only(state, settings, out); err != nil {
+			if err := writer.GenerateReynardV4Only(state, settings, out); err != nil {
 				t.Fatal(err)
 			}
 			want := filepath.Join(goldenDir, name)

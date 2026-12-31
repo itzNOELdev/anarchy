@@ -1,0 +1,47 @@
+#!/bin/bash
+
+# reynard:summary=Put a config back to its defaults, with a notification that can undo it
+# reynard:args=<dock|herdr|hyprland|hyprsunset|shell|tmux>
+# reynard:hidden=true
+
+set -euo pipefail
+
+glyph=$'\U000f099b'
+item=${1:-}
+apply=()
+case "$item" in
+  dock) name=$(reynard-i18n reset.dock) command=(reynard-refresh-dock) ;;
+  herdr) name=Herdr command=(reynard-refresh-herdr) ;;
+  hyprland) name=Hyprland command=(reynard-config-reset hyprland) ;;
+  hyprsunset) name=$(reynard-i18n reset.hyprsunset) command=(reynard-config-reset hypr/hyprsunset.conf) apply=(reynard-restart-hyprsunset) ;;
+  shell) name=$(reynard-i18n reset.shell) command=(reynard-config-reset reynard/shell.json) apply=(reynard-restart-shell) ;;
+  tmux) name=Tmux command=(reynard-config-reset tmux/tmux.conf) ;;
+  *)
+    echo "Usage: reynard-config-reset-notify <dock|herdr|hyprland|hyprsunset|shell|tmux>" >&2
+    exit 2
+    ;;
+esac
+
+if ! output=$("${command[@]}" 2>&1); then
+  reynard-notification-send -g "$glyph" "$(reynard-i18n reset.failed "$name")" --body-text "${output##*$'\n'}"
+  exit 1
+fi
+
+mapfile -t backups < <(sed -nE 's/^Saved override to //p; s/^Saved backup as (.*)\.$/\1/p' <<<"$output")
+if (( ${#backups[@]} == 0 )); then
+  reynard-notification-send -g "$glyph" "$(reynard-i18n reset.already "$name")"
+  exit 0
+fi
+
+if (( ${#apply[@]} > 0 )); then
+  "${apply[@]}"
+fi
+
+folder=${backups[0]%/*}
+detail=$(reynard-i18n reset.saved "${folder/#"$HOME"/\~}")
+actions=(--action "$(reynard-i18n reset.undo)" reynard-config-undo "$item" "${backups[@]}")
+if [[ $item == "hyprland" ]]; then
+  detail+=" $(reynard-i18n reset.logOutHint)"
+  actions+=(--action "$(reynard-i18n reset.logOut)" reynard-system logout)
+fi
+reynard-notification-send -g "$glyph" -t 30000 "$(reynard-i18n reset.done "$name")" --body-text "$detail" "${actions[@]}"

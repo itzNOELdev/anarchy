@@ -15,18 +15,18 @@ class QPainter;
 /// The typeface for overlay chrome text (toolbar labels, hotkey legend,
 /// tooltips): pinned in code, never the platform theme's system font, so
 /// startup does not depend on a theme plugin and the look is the same on
-/// every install. Adwaita Sans is the stock Anarchy UI font; Noto Sans is
+/// every install. Adwaita Sans is the stock Reynard UI font; Noto Sans is
 /// the bundled fallback.
 [[nodiscard]] QFont chromeFont(int pixelSize, bool bold = false);
 /// The application-wide default font, installed by main() before any widget
-/// exists: the same face and 11 pt size Anarchy's platform theme would
+/// exists: the same face and 11 pt size Reynard's platform theme would
 /// supply, so text drawn with a painter's or widget's default font (such as
 /// scroll-panel buttons) does not shrink or change family now that
 /// the external desktop theme is bypassed.
 [[nodiscard]] QFont chromeDefaultFont();
 /// Monospace counterpart for numeric readouts: fontconfig's `monospace`
 /// alias, which is what the fixed-font lookup resolved to under every theme
-/// (on Anarchy, the face `anarchy-font-set` chose).
+/// (on Reynard, the face `reynard-font-set` chose).
 [[nodiscard]] QFont chromeMonoFont(int pixelSize, bool bold = false);
 
 /// The badge naming what the overlay is doing, centered at the top, with the ×

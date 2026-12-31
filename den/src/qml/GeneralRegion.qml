@@ -11,7 +11,7 @@ SettingsPage {
     SettingsGroup {
         separated: false
         title: qsTr("Region")
-        footer: qsTr("Formats change how dates, times, numbers, and units are written. Switching editions updates Anarchy's mirrors and region-specific apps in a terminal.")
+        footer: qsTr("Formats change how dates, times, numbers, and units are written. Switching editions updates Reynard's mirrors and region-specific apps in a terminal.")
         ChoiceRow {
             setting: "general.formats"
             label: qsTr("Number and date formats")
@@ -21,7 +21,7 @@ SettingsPage {
                     value: f.code, text: f.sample ? f.name + " · " + f.sample : f.name })))
         }
         SettingRow {
-            label: qsTr("Anarchy edition")
+            label: qsTr("Reynard edition")
             ChoiceBox {
                 maxWidth: Math.round(220 * ui.scale)
                 model: [
@@ -38,7 +38,7 @@ SettingsPage {
                     }
                     currentIndex = Qt.binding(() => ["global", "cn"].indexOf(page.region))
                 }
-                Accessible.name: qsTr("Anarchy edition")
+                Accessible.name: qsTr("Reynard edition")
             }
         }
     }
@@ -66,7 +66,7 @@ SettingsPage {
         onAccepted: backend.act("launch", ["region:" + target], ["system"])
         Text {
             Layout.fillWidth: true
-            text: qsTr("A terminal opens to switch mirrors, region apps, and hotkeys, then updates Anarchy. It asks for your password.")
+            text: qsTr("A terminal opens to switch mirrors, region apps, and hotkeys, then updates Reynard. It asks for your password.")
             horizontalAlignment: Text.AlignLeft
             color: ui.muted
             font.family: ui.font

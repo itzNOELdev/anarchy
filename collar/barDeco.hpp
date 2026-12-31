@@ -22,10 +22,10 @@ namespace Event {
 struct SCallbackInfo;
 }
 
-class CAnarchyFloatingHyprBar : public IHyprWindowDecoration {
+class CReynardFloatingHyprBar : public IHyprWindowDecoration {
 public:
-  CAnarchyFloatingHyprBar(PHLWINDOW);
-  virtual ~CAnarchyFloatingHyprBar();
+  CReynardFloatingHyprBar(PHLWINDOW);
+  virtual ~CReynardFloatingHyprBar();
 
   virtual SDecorationPositioningInfo getPositioningInfo();
 
@@ -55,7 +55,7 @@ public:
   bool isBehind() const { return m_behind; }
   void onIconsChanged();
 
-  WP<CAnarchyFloatingHyprBar> m_self;
+  WP<CReynardFloatingHyprBar> m_self;
 
 private:
   SBoxExtents m_seExtents;
@@ -113,16 +113,16 @@ private:
   void renderBarTitle(const Vector2D &bufferSize, const float scale);
   SP<Render::ITexture> iconTexture(const float scale);
   bool refreshIcon();
-  std::vector<SP<CAnarchyFloatingHyprBar>> coveredCards();
-  void renderMore(Render::CRenderContext &ctx, const std::vector<SP<CAnarchyFloatingHyprBar>> &hidden, const CBox &barBox, const float scale, const float a);
-  std::vector<SP<CAnarchyFloatingHyprBar>> tabs();
+  std::vector<SP<CReynardFloatingHyprBar>> coveredCards();
+  void renderMore(Render::CRenderContext &ctx, const std::vector<SP<CReynardFloatingHyprBar>> &hidden, const CBox &barBox, const float scale, const float a);
+  std::vector<SP<CReynardFloatingHyprBar>> tabs();
   // Moves the ones there is no room for out of the first list into the second.
-  void fitTabs(std::vector<SP<CAnarchyFloatingHyprBar>> &shown, std::vector<SP<CAnarchyFloatingHyprBar>> &hidden);
+  void fitTabs(std::vector<SP<CReynardFloatingHyprBar>> &shown, std::vector<SP<CReynardFloatingHyprBar>> &hidden);
   void renderTabs(Render::CRenderContext &ctx, const CBox &barBox, const float scale, const float a);
   std::string appName();
   float iconSize();
   Config::INTEGER barHeight() const;
-  std::vector<SAnarchyFloatingHyprButton> &buttons() const;
+  std::vector<SReynardFloatingHyprButton> &buttons() const;
   float iconSpace();
   void renderBarButtons(Render::CRenderContext &ctx, CBox *barBox, const float scale, const float a);
   void renderBarButtonsText(Render::CRenderContext &ctx, CBox *barBox, const float scale, const float a);
@@ -171,5 +171,5 @@ private:
 
   size_t getVisibleButtonCount(Config::INTEGER barButtonPadding, Config::INTEGER barPadding, const Vector2D &bufferSize, const float scale);
 
-  friend class CAnarchyFloatingBarPassElement;
+  friend class CReynardFloatingBarPassElement;
 };

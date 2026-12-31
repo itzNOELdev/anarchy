@@ -3,7 +3,7 @@
 # satisfy the entry in this image. Runs at image build time from
 # install-desktop.sh, after packages.sh has installed the RPMs, so the RPM
 # database and the shipped desktop files are the complete truth for this
-# edition. anarchy-software reads the manifest at runtime and confirms each
+# edition. reynard-software reads the manifest at runtime and confirms each
 # listed name with rpm -q. Also runnable standalone on a live system.
 #
 # Matching signals, strongest first: a desktop file in /usr/share/applications
@@ -18,8 +18,8 @@
 
 set -euo pipefail
 
-DEST=${IMAGE_SOFTWARE_DEST:-/usr/share/anarchy}
-catalog=${IMAGE_SOFTWARE_CATALOG:-$DEST/default/anarchy/software.json}
+DEST=${IMAGE_SOFTWARE_DEST:-/usr/share/reynard}
+catalog=${IMAGE_SOFTWARE_CATALOG:-$DEST/default/reynard/software.json}
 desktop_dir=${IMAGE_SOFTWARE_DESKTOP_DIR:-/usr/share/applications}
 out="$DEST/image-software.json"
 

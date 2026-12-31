@@ -1,9 +1,9 @@
 #!/bin/bash
 # =============================================================================
-#  stash/packaging/build.sh  —  Anarchy's file manager
+#  stash/packaging/build.sh  —  Reynard's file manager
 #
-#  Built from the stash folder of the Anarchy repo at the pinned commit. stash
-#  is Anarchy's copy of Omarchy's Folio, with its file-chooser portal backend
+#  Built from the stash folder of the Reynard repo at the pinned commit. stash
+#  is Reynard's copy of Omarchy's Folio, with its file-chooser portal backend
 #  and FileManager1 service.
 # =============================================================================
 set -euo pipefail
@@ -22,7 +22,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # 1 — Source and version
 # =============================================================================
 VERSION=$(< "$SRC/VERSION")
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 ok "stash ${VERSION} (${SNAPSHOT})"
 
 describe_rpm stash "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
@@ -60,9 +60,9 @@ cat > "$RPMBUILD/SPECS/stash.spec" <<SPEC
 Name:           stash
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
-Summary:        Anarchy's file manager
+Summary:        Reynard's file manager
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/anarchy/tree/main/stash
+URL:            https://github.com/ferret-linux/reynard/tree/main/stash
 # QML modules and image plugins load at runtime, unseen by the ELF scan.
 Requires:       qt6-qtdeclarative
 Requires:       qt6-qtimageformats
@@ -78,8 +78,8 @@ Recommends:     gvfs
 Recommends:     jq
 
 %description
-stash is a keyboard-first file manager that follows the Anarchy theme
-and language, with a file-chooser portal backend. It is Anarchy's copy of
+stash is a keyboard-first file manager that follows the Reynard theme
+and language, with a file-chooser portal backend. It is Reynard's copy of
 Omarchy's Folio.
 
 %install

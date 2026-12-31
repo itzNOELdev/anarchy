@@ -13,7 +13,7 @@
 
 namespace {
 
-// Without Anarchy: a dark surface and Anarchy's fallback yellow.
+// Without Reynard: a dark surface and Reynard's fallback yellow.
 const QHash<QString, QColor> &fallbackColors() {
     static const QHash<QString, QColor> colors{
         {"accent", QColor("#FFD60A")},  {"background", QColor("#0e0e10")}, {"foreground", QColor("#e6e6e9")},
@@ -25,8 +25,8 @@ const QHash<QString, QColor> &fallbackColors() {
 }
 
 // Older and hand-made themes name some colors differently. Each key takes the
-// first of its other names the theme has, in the order anarchy-theme-color
-// (Anarchy's full resolver) tries them.
+// first of its other names the theme has, in the order reynard-theme-color
+// (Reynard's full resolver) tries them.
 const QList<QStringList> &aliases() {
     static const QList<QStringList> aliases{
         {"background", "bg", "color0"}, {"foreground", "fg", "color7"}, {"red", "color1"},
@@ -46,10 +46,10 @@ double luminance(const QColor &c) {
 
 Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl, const QString &hyprlandEvents)
     : QObject(parent),
-      m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/anarchy/current" : directory),
-      m_shellConfig(directory.isEmpty() ? QDir::homePath() + "/.config/anarchy/shell.toml" : directory + "/user-shell.toml") {
+      m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/reynard/current" : directory),
+      m_shellConfig(directory.isEmpty() ? QDir::homePath() + "/.config/reynard/shell.toml" : directory + "/user-shell.toml") {
     m_motionDefaults = directory.isEmpty()
-        ? qEnvironmentVariable("ANARCHY_PATH", "/usr/share/anarchy") + "/default/anarchy/motion.toml"
+        ? qEnvironmentVariable("REYNARD_PATH", "/usr/share/reynard") + "/default/reynard/motion.toml"
         : directory + "/motion.toml";
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(80);
@@ -59,7 +59,7 @@ Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl, 
 
     // Corners follow Hyprland's effective rounding, which themes and personal
     // overrides can both set, so ask hyprctl rather than reading its config.
-    // Without Hyprland the corners stay sharp, like Anarchy's default.
+    // Without Hyprland the corners stay sharp, like Reynard's default.
     const bool hyprland = directory.isEmpty() && !qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE");
     m_hyprctl = !hyprctl.isEmpty() ? hyprctl : hyprland ? QStandardPaths::findExecutable("hyprctl") : QString();
     m_roundingTimeout.setSingleShot(true);
@@ -150,7 +150,7 @@ void Theme::refreshRounding() {
 
 // Every `key = "#rrggbb"` in a colors.toml, quoted or bare, with or without a
 // trailing comment, and whether the theme is light: its `mode`, a light.mode
-// file beside it, or failing both a light background, as Anarchy decides it.
+// file beside it, or failing both a light background, as Reynard decides it.
 Theme::Palette Theme::readThemeColors(const QString &path) {
     Palette palette;
     QFile file(path);
@@ -252,7 +252,7 @@ void Theme::reload() {
 
     // A theme switch replaces symlinks and files, so watch the parents too and
     // re-arm after every change. Watching the nearest existing ancestor means
-    // installing Anarchy later works without restarting the app.
+    // installing Reynard later works without restarting the app.
     QString ancestor = m_directory;
     while (!QFileInfo::exists(ancestor) && ancestor != "/")
         ancestor = QFileInfo(ancestor).absolutePath();

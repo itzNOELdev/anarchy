@@ -1,0 +1,164 @@
+#!/bin/bash
+
+# reynard:summary=Look at the screen instead of typing the password
+# reynard:subcommand=setup — Learn your face, in place of any learned before
+# reynard:subcommand=add [name] — Learn another look, such as with glasses
+# reynard:subcommand=try — Look once, and say whether it knows you
+# reynard:subcommand=check — Show what is set up and what it may open
+# reynard:subcommand=on <lock|prompts|sudo|login> — Let your face open something
+# reynard:subcommand=off <lock|prompts|sudo|login> — Ask for the password there again
+# reynard:subcommand=poker <on|off> — Let an ordinary webcam open more than the lock screen
+# reynard:subcommand=remove [name] — Forget one look, or everything
+
+set -e
+
+helper=/usr/libexec/mask
+
+usage() {
+  echo "Usage: reynard security face <setup|add|try|check|on|off|poker|remove>" >&2
+  exit 1
+}
+
+# The last thing Face Unlock's helper says to a question in JSON.
+ask() {
+  printf '%s\n' "$1" | "$helper" ask 2>/dev/null | tail -n 1
+}
+
+field() {
+  jq -r "$2 // empty" <<<"$1"
+}
+
+reason() {
+  case $1 in
+  off) echo "Your face isn't set up. Run: reynard security face setup" ;;
+  lid-closed) echo "The lid is closed." ;;
+  not-here) echo "This only works at the computer itself." ;;
+  locked-out) echo "Too many tries. Type your password on the lock screen, or wait a few minutes." ;;
+  password-due) echo "Your password hasn't been typed for a week. Type it on the lock screen once." ;;
+  wrong-password) echo "Wrong password." ;;
+  camera-busy | busy) echo "Something else is using the camera." ;;
+  camera-missing) echo "There is no camera." ;;
+  needs-poker) echo "With an ordinary webcam this needs Poker Face. Run: reynard security face poker on" ;;
+  refused) echo "Face Unlock doesn't know that one." ;;
+  not-recognized) echo "It didn't recognize you." ;;
+  eyes-closed) echo "Your eyes were closed." ;;
+  look-here) echo "You weren't looking at the screen." ;;
+  too-dark) echo "It is too dark." ;;
+  too-far) echo "You were too far away." ;;
+  no-face) echo "It saw nobody." ;;
+  more-than-one) echo "It saw more than one person." ;;
+  *) echo "Face Unlock isn't working. See: journalctl -b -u 'reynard-mask*'" ;;
+  esac
+}
+
+# Asks, and ends here with the reason if it is turned down.
+ask_or_say() {
+  local answer
+  answer=$(ask "$1")
+  case $(field "$answer" .state) in
+  done | found | is) printf '%s' "$answer" ;;
+  *)
+    reason "$(field "$answer" .why)" >&2
+    return 1
+    ;;
+  esac
+}
+
+open_setup() {
+  if [[ $(reynard-shell shell summon reynard.face "$1" 2>/dev/null) != "ok" ]]; then
+    echo "Face setup needs the desktop: it shows you which way to turn." >&2
+    exit 1
+  fi
+}
+
+change() {
+  local password
+  password=$(gum input --password --header "Your password") || exit 1
+  ask_or_say "$(jq -nc --argjson what "$1" --arg password "$password" '$what + {password: $password}')" >/dev/null
+}
+
+use_name() {
+  case $1 in
+  lock | sudo | login) echo "$1" ;;
+  prompts) echo prompt ;;
+  *) usage ;;
+  esac
+}
+
+show() {
+  local state
+  state=$(ask_or_say '{"do":"state"}')
+  jq -r '
+    def yes: if . then "on" else "off" end;
+    if (.looks | length) == 0 then
+      "Your face isn\u0027t set up. Run: reynard security face setup"
+    else
+      "Looks:        \(.looks | join(", "))",
+      "Camera:       \(.camera.name)\(if .camera.infrared then ", infrared" else "" end)",
+      "Lock screen:  \(.lock | yes)",
+      "Prompts:      \(.prompt | yes)",
+      "sudo:         \(.sudo | yes)",
+      "Login:        \(.login | yes)",
+      (if .camera.infrared then empty else "Poker Face:   \(.poker | yes)" end),
+      (if .locked_for > 0 then "Too many tries: type your password, or wait \((.locked_for / 60) | ceil) minutes" else empty end),
+      (if .password_due then "Your password is due: type it on the lock screen once" else empty end)
+    end' <<<"$state"
+}
+
+case ${1:-} in
+setup)
+  open_setup '{}'
+  ;;
+add)
+  open_setup "$(jq -nc --arg name "${*:2}" '{add: true, name: $name}')"
+  ;;
+try)
+  echo "Look at the camera…"
+  ask_or_say '{"do":"look","for":"try"}' >/dev/null
+  echo "That's you."
+  ;;
+check)
+  show
+  ;;
+on)
+  use=$(use_name "${2:-}")
+  change "{\"do\":\"switch\",\"for\":\"$use\",\"on\":true}"
+  ;;
+off)
+  use=$(use_name "${2:-}")
+  ask_or_say "{\"do\":\"switch\",\"for\":\"$use\",\"on\":false}" >/dev/null
+  ;;
+poker)
+  case ${2:-} in
+  on)
+    cat <<'EOF'
+Poker Face lets an ordinary webcam approve prompts and sudo, and log you in.
+A webcam sees only a picture. A good photo, video or mask of you can fool it,
+and a program running as you could ask for sudo while you sit there.
+It is at your own risk. Your password keeps working everywhere.
+
+EOF
+    gum confirm --default=false --affirmative "Turn it on" --negative "Keep it off" "Turn on Poker Face?" || exit 1
+    change '{"do":"poker","on":true}'
+    ;;
+  off) ask_or_say '{"do":"poker","on":false}' >/dev/null ;;
+  *) usage ;;
+  esac
+  ;;
+remove)
+  ask_or_say "$(jq -nc --arg name "${*:2}" '{do: "forget"} + if $name == "" then {} else {name: $name} end')" >/dev/null
+  ;;
+--ask)
+  # For Settings: a question in JSON on standard input, and the answer.
+  ask_or_say "$(cat)"
+  ;;
+--active)
+  # Whether a face is learned, without starting the camera: what passes, such
+  # as a closed lid, still means there is one.
+  answer=$(ask '{"do":"ready","for":"try"}') || exit 1
+  [[ $(field "$answer" .state) == "ready" || $(field "$answer" .why) =~ ^(lid-closed|not-here|locked-out|password-due|camera-busy|camera-missing|busy)$ ]]
+  ;;
+*)
+  usage
+  ;;
+esac

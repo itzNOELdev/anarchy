@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"albino/internal/anarchy"
+	"albino/internal/reynard"
 	"albino/internal/platform"
 	"albino/internal/wallpaper"
 )
@@ -46,7 +46,7 @@ func IsImageFile(path string) bool {
 }
 
 // ClearTheme removes Albino's override stylesheet and restores the last native
-// Anarchy theme that was active before an Albino-managed theme.
+// Reynard theme that was active before an Albino-managed theme.
 func ClearTheme() error {
 	// Delete Albino override CSS file in theme dir (cross-platform)
 	overrideCss := filepath.Join(platform.ThemeDir(), "albino.override.css")
@@ -54,8 +54,8 @@ func ClearTheme() error {
 		log.Printf("Warning: could not delete theme override CSS: %v", err)
 	}
 
-	if !anarchy.IsInstalled() {
+	if !reynard.IsInstalled() {
 		return nil
 	}
-	return anarchy.RevertTheme()
+	return reynard.RevertTheme()
 }

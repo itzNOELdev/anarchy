@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# reynard:summary=Cache background switcher thumbnails for the current theme
+
+theme_name=$(reynard-theme-current --folder 2>/dev/null)
+
+reynard-menu-images \
+  --cache-only \
+  "$HOME/.local/state/reynard/current/theme/backgrounds" \
+  "$HOME/.config/reynard/backgrounds/$theme_name"

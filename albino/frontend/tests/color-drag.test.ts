@@ -17,9 +17,9 @@ vi.mock('../bindings/albino/app', () => ({
         .fn()
         .mockResolvedValue({background: '#000000', foreground: '#ffffff'}),
 }));
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    getReynardCapabilities: () => ({overrideApps: ['kitty']}),
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
 }));
 
 beforeEach(() => {
@@ -89,7 +89,7 @@ test('a subthreshold movement remains a normal picker click', () => {
     expect(source.onclick).toHaveBeenCalledTimes(1);
 });
 
-test('a drop creates one reversible Anarchy app override', async () => {
+test('a drop creates one reversible Reynard app override', async () => {
     theme.setAppOverride('kitty', 'background', '#abcdef');
     const before = theme.getHistorySnapshot();
     const source = swatch();

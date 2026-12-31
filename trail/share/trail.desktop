@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Anarchy Manual
+Name=Reynard Manual
 GenericName=Manual
-Comment=Read and search the Anarchy manual
+Comment=Read and search the Reynard manual
 Exec=trail
 Icon=trail
 Terminal=false

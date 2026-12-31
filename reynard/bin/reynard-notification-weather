@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# reynard:summary=Toggle the current weather panel
+
+reynard-shell shell toggle reynard.weather

@@ -10,7 +10,7 @@
 #include <QTimer>
 #include <QVariantMap>
 
-// Follows the Anarchy theme live: its whole palette, whether it is light or
+// Follows the Reynard theme live: its whole palette, whether it is light or
 // dark, and Hyprland's window rounding as radius.
 class Theme : public QObject {
     Q_OBJECT
@@ -21,12 +21,12 @@ class Theme : public QObject {
     Q_PROPERTY(QVariantMap colors READ colors NOTIFY changed)
     Q_PROPERTY(bool light READ light NOTIFY changed)
     Q_PROPERTY(int radius READ radius NOTIFY changed)
-    // Off with Hyprland's own animations, as `anarchy toggle animations` turns them.
+    // Off with Hyprland's own animations, as `reynard toggle animations` turns them.
     Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY changed)
     // How long dialogs and menus take to open and close, in milliseconds, and
-    // the size they grow from: [motion] in Anarchy's motion.toml, then in the
-    // theme's shell.toml and the user's, which `anarchy motion` sets. Nothing
-    // moves without Anarchy.
+    // the size they grow from: [motion] in Reynard's motion.toml, then in the
+    // theme's shell.toml and the user's, which `reynard motion` sets. Nothing
+    // moves without Reynard.
     Q_PROPERTY(int openDuration READ openDuration NOTIFY changed)
     Q_PROPERTY(int closeDuration READ closeDuration NOTIFY changed)
     Q_PROPERTY(double closedScale READ closedScale NOTIFY changed)
@@ -89,7 +89,7 @@ private:
     QString m_hyprctl;
     int m_radius = 0;
     bool m_reduceMotion = false;
-    // Where Anarchy keeps its own motion.
+    // Where Reynard keeps its own motion.
     QString m_motionDefaults;
     Motion m_motion;
     bool m_roundingAgain = false;

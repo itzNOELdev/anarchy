@@ -369,7 +369,7 @@ impl LoopState for State {
                     let (dep, lat, lock, group) =
                         ks.carry_over(&self.keys, self.pressed_keys.iter().copied());
                     // A new keyboard rather than a new keymap on this one: with
-                    // an input method active (fcitx5 on Anarchy) Hyprland routes
+                    // an input method active (fcitx5 on Reynard) Hyprland routes
                     // keys through its keyboard grab, which keeps the first
                     // keymap it saw from a keyboard and so ignores a re-upload.
                     let keyboard =

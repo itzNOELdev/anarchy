@@ -9,7 +9,7 @@
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
-/* Exact 84x18 pixel grid of the Anarchy wordmark from default/splash/ui/Logo.qml */
+/* Exact 84x18 pixel grid of the Reynard wordmark from default/splash/ui/Logo.qml */
 static const char *const LOGO_GRID[18] = {
   "....########.###...........########.....########...########.....#....#......##......",
   "...#########.#######......#########....#########..#########....##....##....###...#..",
@@ -304,7 +304,7 @@ static int logo_band(int row) {
   return 4;
 }
 
-/* Draw Anarchy 5-band wordmark matching Logo.qml. Its bars roll down over it, a row a step, coming
+/* Draw Reynard 5-band wordmark matching Logo.qml. Its bars roll down over it, a row a step, coming
  * back in at the top, and roll_level fades between that and the bars at rest. */
 static void draw_logo(Canvas *cv, double x, double y, double w, double h, const SplashState *state) {
   Color bands[5];

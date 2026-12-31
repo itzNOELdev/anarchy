@@ -721,10 +721,10 @@ private slots:
         QCOMPARE(model.get(0).value("path").toString(), b.filePath("report.txt"));
     }
 
-    void fileOpsKnowsTheEditorAnarchyOpens()
+    void fileOpsKnowsTheEditorReynardOpens()
     {
         // The editor picked under Setup > Default > Editor, read the way
-        // anarchy-launch-editor reads it: Plain on a fresh install when
+        // reynard-launch-editor reads it: Plain on a fresh install when
         // installed, falling back to Neovim when Plain or the picked editor
         // isn't installed.
         QTemporaryDir home, bin;
@@ -736,32 +736,32 @@ private slots:
             QVERIFY(QFile::setPermissions(bin.filePath(name), QFile::ReadOwner | QFile::ExeOwner));
         }
         // Without defaults/editor and without plain on PATH, falls back to nvim.
-        QCOMPARE(FileOps::anarchyEditor(), QString("nvim"));
+        QCOMPARE(FileOps::reynardEditor(), QString("nvim"));
         // With plain installed and no defaults/editor file (fresh install), picks plain.
         write(bin.filePath("plain"), "#!/bin/sh\n");
         QVERIFY(QFile::setPermissions(bin.filePath("plain"), QFile::ReadOwner | QFile::ExeOwner));
-        QCOMPARE(FileOps::anarchyEditor(), QString("plain"));
-        const QString setting = home.filePath(".local/state/anarchy/defaults/editor");
+        QCOMPARE(FileOps::reynardEditor(), QString("plain"));
+        const QString setting = home.filePath(".local/state/reynard/defaults/editor");
         QVERIFY(QDir().mkpath(QFileInfo(setting).path()));
         write(setting, "\n");
-        QCOMPARE(FileOps::anarchyEditor(), QString("nvim"));
+        QCOMPARE(FileOps::reynardEditor(), QString("nvim"));
         write(setting, "code\n");
-        QCOMPARE(FileOps::anarchyEditor(), QString("code"));
+        QCOMPARE(FileOps::reynardEditor(), QString("code"));
         write(setting, "sublime\n");
-        QCOMPARE(FileOps::anarchyEditor(), QString("subl"));
+        QCOMPARE(FileOps::reynardEditor(), QString("subl"));
         write(setting, "zed\n");
-        QCOMPARE(FileOps::anarchyEditor(), QString("nvim"));
+        QCOMPARE(FileOps::reynardEditor(), QString("nvim"));
 
         // Zed as a Flatpak has no command. Cursor's Flatpak comes before a
         // cursor command, which can be its agent's.
         QVERIFY(QDir().mkpath(home.filePath("data/flatpak/app/dev.zed.Zed")));
-        QCOMPARE(FileOps::anarchyEditor(), QString("dev.zed.Zed"));
+        QCOMPARE(FileOps::reynardEditor(), QString("dev.zed.Zed"));
         QCOMPARE(FileOps::editorAppName({QVariantMap{{"id", "dev.zed.Zed.desktop"}, {"executable", "/usr/bin/flatpak"}, {"name", "Zed"}}}),
                  QString("Zed"));
         write(setting, "cursor\n");
-        QCOMPARE(FileOps::anarchyEditor(), QString("cursor"));
+        QCOMPARE(FileOps::reynardEditor(), QString("cursor"));
         QVERIFY(QDir().mkpath(home.filePath("data/flatpak/app/co.anysphere.cursor")));
-        QCOMPARE(FileOps::anarchyEditor(), QString("co.anysphere.cursor"));
+        QCOMPARE(FileOps::reynardEditor(), QString("co.anysphere.cursor"));
 
         // The handler is named after the app that runs the picked editor,
         // by its executable's name wherever it lives; with none, nothing,
@@ -784,7 +784,7 @@ private slots:
         // Named after Neovim, the handler and Neovim's own entry would be two
         // of one name: the handler, the default that follows the picked
         // editor, stands for both. Apps that share a name otherwise stay.
-        const QVariantMap handler{{"id", "anarchy-launch-editor.desktop"}, {"name", "Neovim"}, {"isDefault", true}};
+        const QVariantMap handler{{"id", "reynard-launch-editor.desktop"}, {"name", "Neovim"}, {"isDefault", true}};
         const QVariantMap writer{{"id", "libreoffice-writer.desktop"}, {"name", "LibreOffice Writer"}, {"isDefault", false}};
         const QVariantMap neovim{{"id", "nvim.desktop"}, {"name", "Neovim"}, {"isDefault", false}};
         QCOMPARE(FileOps::foldHandlerRepeats({handler, writer, neovim}), QVariantList({handler, writer}));
@@ -808,7 +808,7 @@ private slots:
             const QString dataHome = dir.filePath("data-home");
             const QString dataSys = dir.filePath("data-sys");
             const QString bin = dir.filePath("bin");
-            for (const QString &sub : {home + "/.local/state/anarchy/defaults", config,
+            for (const QString &sub : {home + "/.local/state/reynard/defaults", config,
                                        dataHome + "/applications", dataSys + "/applications", bin})
                 QVERIFY(QDir().mkpath(sub));
             for (const char *exe : {"tool", "nvim"}) {
@@ -816,7 +816,7 @@ private slots:
                 write(p, "#!/bin/sh\n");
                 QVERIFY(QFile::setPermissions(p, QFile::ReadOwner | QFile::ExeOwner));
             }
-            write(home + "/.local/state/anarchy/defaults/editor", "nvim\n");
+            write(home + "/.local/state/reynard/defaults/editor", "nvim\n");
             write(dir.filePath("note.txt"), "hello\n");
 
             const QString tool = bin + "/tool";
@@ -824,7 +824,7 @@ private slots:
             const auto desktop = [&](const QString &base, const QString &id, const QString &body) {
                 write(base + "/applications/" + id, "[Desktop Entry]\nType=Application\n" + body.toUtf8());
             };
-            desktop(dataSys, "anarchy-launch-editor.desktop",
+            desktop(dataSys, "reynard-launch-editor.desktop",
                     "Name=Editor\nNoDisplay=true\nExec=" + tool + " %F\nMimeType=text/plain;\n");
             desktop(dataSys, "nvim.desktop",
                     "Name=Neovim\nExec=" + nvim + " %F\nMimeType=text/plain;\n");
@@ -845,11 +845,11 @@ private slots:
             // order before claimed-mid.desktop) so the configured default in
             // mimeapps.list differs from the fallback and sorting is exercised.
             write(dataSys + "/applications/mimeinfo.cache",
-                  "[MIME Cache]\ntext/plain=claimed.desktop;claimed-mid.desktop;anarchy-launch-editor.desktop;nvim.desktop;\n");
+                  "[MIME Cache]\ntext/plain=claimed.desktop;claimed-mid.desktop;reynard-launch-editor.desktop;nvim.desktop;\n");
             // StashTestBase::init() replaces XDG_CONFIG_HOME per slot, so place
             // mimeapps.list under XDG_DATA_HOME/applications/ where GIO reads it.
             write(dataHome + "/applications/mimeapps.list",
-                  "[Default Applications]\ntext/plain=anarchy-launch-editor.desktop;\n");
+                  "[Default Applications]\ntext/plain=reynard-launch-editor.desktop;\n");
 
             QProcess proc;
             QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
@@ -895,12 +895,12 @@ private slots:
 
         // Combined allApps(path, mime): default on top, then other apps claiming
         // the type sorted by name, followed by remaining apps by name, folding
-        // Neovim into Anarchy's default editor handler instead of listing it twice.
+        // Neovim into Reynard's default editor handler instead of listing it twice.
         const QString note = QDir(isolatedDir).filePath("note.txt");
         const QVariantList forText = ops.allApps(note, "text/plain");
         QCOMPARE(namesOf(forText), QStringList({"Neovim", "Middle Claimed", "Zeta Claimed", "Alpha File",
                                                 "Beta Files", "Delta URIs", "Gamma URI", "User Dupe"}));
-        QCOMPARE(idsOf(forText), QStringList({"anarchy-launch-editor.desktop", "claimed-mid.desktop",
+        QCOMPARE(idsOf(forText), QStringList({"reynard-launch-editor.desktop", "claimed-mid.desktop",
                                               "claimed.desktop", "file-one.desktop", "files-many.desktop",
                                               "uris-many.desktop", "uri-one.desktop", "dupe.desktop"}));
         QVERIFY(forText.first().toMap().value("isDefault").toBool());
@@ -5348,7 +5348,7 @@ private slots:
     {
         // "Show in folder" must work before Stash is already running too:
         // D-Bus starts it and holds ShowItems until it owns the service name.
-        const QString path = sourceFolder() + "/../share/org.anarchy.stash.FileManager1.service";
+        const QString path = sourceFolder() + "/../share/org.reynard.stash.FileManager1.service";
         QVERIFY2(QFileInfo::exists(path), qPrintable(path + " is missing"));
         QVERIFY2(!QFileInfo::exists(sourceFolder() + "/../share/org.freedesktop.FileManager1.service"),
                  "FileManager1 service file must be app-prefixed so it does not collide with nautilus");
@@ -5514,7 +5514,7 @@ private slots:
     {
         // D-Bus activation file must exist so cold "Show in folder" activates
         // Stash and delivers ShowItems with the target filename intact (#127).
-        QFile service(QFileInfo(sourceFolder()).absolutePath() + "/share/org.anarchy.stash.FileManager1.service");
+        QFile service(QFileInfo(sourceFolder()).absolutePath() + "/share/org.reynard.stash.FileManager1.service");
         QVERIFY(service.open(QIODevice::ReadOnly));
         const QString body = QString::fromUtf8(service.readAll());
         QVERIFY(body.contains("Name=org.freedesktop.FileManager1"));

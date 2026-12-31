@@ -1,0 +1,24 @@
+#!/bin/bash
+
+# reynard:summary=Disable a shell plugin
+# reynard:group=plugin
+# reynard:args=<id>
+
+set -euo pipefail
+
+fail() {
+  echo "reynard-plugin-disable: $*" >&2
+  exit 1
+}
+
+if [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
+  echo "Usage: reynard plugin disable <id>"
+  exit 0
+fi
+
+id="${1:-}"
+[[ -n $id ]] || fail "plugin id is required"
+
+result=$(reynard-shell shell setPluginEnabled "$id" false)
+[[ $result == "ok" ]] ||
+  fail "plugin '$id' is not known; run: reynard-shell shell rescanPlugins"

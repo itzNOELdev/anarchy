@@ -165,10 +165,10 @@ private slots:
         QCOMPARE(passing.folderFill(), QColor("#c0c0c0"));
     }
 
-    // Stash's font is the system's fixed-width one, Anarchy's pick, followed
-    // live: anarchy-font-set rewrites fontconfig's monospace in
+    // Stash's font is the system's fixed-width one, Reynard's pick, followed
+    // live: reynard-font-set rewrites fontconfig's monospace in
     // ~/.config/fontconfig/fonts.conf, and the window takes it without a
-    // restart. Its size scales Stash's text from Anarchy's default, 11pt.
+    // restart. Its size scales Stash's text from Reynard's default, 11pt.
     void themeFollowsTheSystemFont()
     {
         QCOMPARE(Theme::textScaleFor(11), 1.0);
@@ -205,7 +205,7 @@ private slots:
         QCOMPARE(QGuiApplication::font().family(), theme.fontFamily());
         QVERIFY(theme.fontFamily() != other);
 
-        // As anarchy-font-set writes it.
+        // As reynard-font-set writes it.
         QDir(config.path()).mkpath("fontconfig");
         write(config.filePath("fontconfig/fonts.conf"),
               "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig>\n"
@@ -218,16 +218,16 @@ private slots:
 
         // A text size change afterwards keeps that font, rather than
         // resolving monospace again as fontconfig had it at startup.
-        QDir(config.path()).mkpath("anarchy");
-        write(config.filePath("anarchy/shell.toml"), "[font]\nbase-size = 15\n");
+        QDir(config.path()).mkpath("reynard");
+        write(config.filePath("reynard/shell.toml"), "[font]\nbase-size = 15\n");
         QTRY_COMPARE_WITH_TIMEOUT(theme.textScale(), 1.25, 3000);
         QCOMPARE(theme.fontFamily(), other);
     }
 
-    // `anarchy display text size` writes `[font] base-size` to
-    // ~/.config/anarchy/shell.toml (12px = 1.0) via atomic rename without
+    // `reynard display text size` writes `[font] base-size` to
+    // ~/.config/reynard/shell.toml (12px = 1.0) via atomic rename without
     // changing the platform's font size. Stash follows that file live.
-    void themeFollowsAnarchyTextSize()
+    void themeFollowsReynardTextSize()
     {
         QTemporaryDir config;
         const auto configEnv = envGuard("XDG_CONFIG_HOME", config.path());
@@ -237,11 +237,11 @@ private slots:
         const QString probe = config.filePath("probe.toml");
         write(probe, "[bar]\nbase-size = 18\n");
         QCOMPARE(Theme::shellTextScale(probe), 0.0);
-        write(probe, "[font] # anarchy\n# base-size = 20\nbase-size = 15 # bigger\n");
+        write(probe, "[font] # reynard\n# base-size = 20\nbase-size = 15 # bigger\n");
         QCOMPARE(Theme::shellTextScale(probe), 1.25);
         write(probe, "[font]\nbase-size = 9\n");
         QCOMPARE(Theme::shellTextScale(probe), 0.75);
-        // Anarchy's top stop (20px) is not clipped, and larger sizes clamp at 2.0x.
+        // Reynard's top stop (20px) is not clipped, and larger sizes clamp at 2.0x.
         write(probe, "[font]\nbase-size = 20\n");
         QVERIFY(qFuzzyCompare(Theme::shellTextScale(probe), 20.0 / 12.0));
         write(probe, "[font]\nbase-size = 24\n");
@@ -265,15 +265,15 @@ private slots:
         QVERIFY(qFuzzyCompare(theme.textScale(), 14.0 / 12.0));
         QCOMPARE(QGuiApplication::font().pixelSize(), qRound(13 * (14.0 / 12.0)));
 
-        // Creating ~/.config/anarchy/shell.toml overrides the theme live.
-        QDir(config.path()).mkpath("anarchy");
-        const QString shellPath = config.filePath("anarchy/shell.toml");
+        // Creating ~/.config/reynard/shell.toml overrides the theme live.
+        QDir(config.path()).mkpath("reynard");
+        const QString shellPath = config.filePath("reynard/shell.toml");
         write(shellPath, "[font]\nbase-size = 15\n");
         QTRY_COMPARE_WITH_TIMEOUT(theme.textScale(), 1.25, 2000);
         QCOMPARE(QGuiApplication::font().pixelSize(), qRound(13 * 1.25));
         QVERIFY(changed.count() >= 1);
 
-        // Atomic rename (mktemp + mv), matching anarchy-display-text-size.
+        // Atomic rename (mktemp + mv), matching reynard-display-text-size.
         const QString tmp = config.filePath("shell.tmp");
         write(tmp, "[font]\nbase-size = 9\n");
         QCOMPARE(::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(shellPath).constData()), 0);
@@ -304,7 +304,7 @@ private slots:
         QCOMPARE(glyph->implicitHeight(), 27.0);
         QCOMPARE(fixedGlyph->implicitWidth(), 76.0);
 
-        // Anarchy's 20px stop and 2.0x cap (24px) both scale live.
+        // Reynard's 20px stop and 2.0x cap (24px) both scale live.
         write(tmp, "[font]\nbase-size = 20\n");
         QCOMPARE(::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(shellPath).constData()), 0);
         QTRY_VERIFY_WITH_TIMEOUT(qFuzzyCompare(theme.textScale(), 20.0 / 12.0), 2000);
@@ -1185,8 +1185,8 @@ private slots:
         write(dir.filePath("Parent/Current/Notes.txt"), "notes");
 
         const QString configHome = QString::fromLocal8Bit(qgetenv("XDG_CONFIG_HOME"));
-        QVERIFY(QDir(configHome).mkpath("anarchy"));
-        write(configHome + "/anarchy/shell.toml", "[font]\nbase-size = " + QByteArray::number(textPixels) + '\n');
+        QVERIFY(QDir(configHome).mkpath("reynard"));
+        write(configHome + "/reynard/shell.toml", "[font]\nbase-size = " + QByteArray::number(textPixels) + '\n');
 
         Translator translator;
         Theme theme(dir.filePath("theme"));
@@ -1288,8 +1288,8 @@ private slots:
         QVERIFY(img.save(imgPath, "PNG"));
 
         const auto configEnv = envGuard("XDG_CONFIG_HOME", config.path());
-        QVERIFY(QDir(config.path()).mkpath("anarchy"));
-        write(config.filePath("anarchy/shell.toml"), "[font]\nbase-size = 16\n");
+        QVERIFY(QDir(config.path()).mkpath("reynard"));
+        write(config.filePath("reynard/shell.toml"), "[font]\nbase-size = 16\n");
 
         Theme theme(config.filePath("theme"));
         theme.followSystemFont();
@@ -1407,7 +1407,7 @@ private slots:
                  qPrintable(QString("openButton bottom %1 exceeds pane height %2")
                                 .arg(bottomRight.y()).arg(detailsItem()->height())));
         // Container fallback fonts (e.g. a bare CI container) can have much wider
-        // glyphs than Anarchy's monospace font; widen details to accommodate
+        // glyphs than Reynard's monospace font; widen details to accommodate
         // the installed font's label widths before asserting zero elision.
         const int neededDetails = qMax(expectedMinDetails,
                                        qMax(qCeil(opensWithBtn->implicitWidth() * 2.5),
@@ -2130,8 +2130,8 @@ private slots:
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const auto configEnv = envGuard("XDG_CONFIG_HOME", dir.path());
-        QVERIFY(QDir(dir.path()).mkpath("anarchy"));
-        const QString shellPath = dir.filePath("anarchy/shell.toml");
+        QVERIFY(QDir(dir.path()).mkpath("reynard"));
+        const QString shellPath = dir.filePath("reynard/shell.toml");
         write(shellPath, "[font]\nbase-size = 12\n");
 
         Theme theme(dir.filePath("theme"));
@@ -2419,8 +2419,8 @@ private slots:
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const auto configEnv = envGuard("XDG_CONFIG_HOME", dir.path());
-        QVERIFY(QDir(dir.path()).mkpath("anarchy"));
-        const QString shellPath = dir.filePath("anarchy/shell.toml");
+        QVERIFY(QDir(dir.path()).mkpath("reynard"));
+        const QString shellPath = dir.filePath("reynard/shell.toml");
         write(shellPath, "[font]\nbase-size = 12\n");
         QVERIFY(QDir(dir.path()).mkpath("folder"));
         write(dir.filePath("folder/sample.txt"), "hello\n");

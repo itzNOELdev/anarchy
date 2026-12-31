@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# reynard:summary=Enable, disable, or toggle the touchpad
+# reynard:args=[on|off|toggle]
+
+exec reynard-toggle-input-device touchpad "${1:-toggle}"

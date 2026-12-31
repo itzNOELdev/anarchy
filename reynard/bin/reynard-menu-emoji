@@ -1,0 +1,6 @@
+#!/bin/bash
+# reynard:summary=Launch emojis
+# reynard:group=menu
+# reynard:examples=reynard menu emoji
+
+reynard-shell shell toggle reynard.emojis

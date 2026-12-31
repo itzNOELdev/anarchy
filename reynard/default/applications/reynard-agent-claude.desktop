@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Claude Code
+Comment=Start Claude Code in a terminal
+Exec=reynard-agent --agent claude --app-id=org.reynard.claude
+Icon=reynard-agent-claude
+X-Reynard-Titlebar-Icon=reynard-agent-claude-logo
+StartupWMClass=org.reynard.claude
+Terminal=false
+Type=Application
+Categories=Development;
+X-Reynard-Dock-Click=new

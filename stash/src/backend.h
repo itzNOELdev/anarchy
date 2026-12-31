@@ -155,7 +155,7 @@ public:
     bool choosing() const { return m_choosing; }
     // Keeps an open preview on the item selected in the grid.
     Q_INVOKABLE void followSelection(const QString &path);
-    // Anarchy's Super+Return opens a terminal in the focused window's working
+    // Reynard's Super+Return opens a terminal in the focused window's working
     // directory, so the process works in the folder this pane shows, from
     // now on as it moves, until another pane asks for it. Views and servers
     // aren't local folders and leave it where it was.

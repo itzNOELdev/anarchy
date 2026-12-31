@@ -19,7 +19,7 @@ dependencies.
   substituted.
 - Single static binary (musl), no runtime deps, fast startup.
 - All 37 effects.
-- Linux only, targeted exclusively at Anarchy (Arch). No macOS/Windows/BSD support.
+- Linux only, targeted exclusively at Reynard (Arch). No macOS/Windows/BSD support.
 
 **Non-goals**
 
@@ -371,9 +371,9 @@ checkout is the letter.
   clap model, mirroring upstream's completion behavior), `--version`, `--random-effect`
   filtering, error paths/exit codes, README.
 - **M7 — release engineering.** `x86_64-unknown-linux-musl` static build (add
-  `aarch64-unknown-linux-musl` only if Anarchy grows an ARM target), LTO + strip, CI running
+  `aarch64-unknown-linux-musl` only if Reynard grows an ARM target), LTO + strip, CI running
   the full parity suite against the pinned checkout, benchmark vs Python (startup + big-input
-  throughput), release artifacts + Arch packaging (PKGBUILD) for Anarchy.
+  throughput), release artifacts + Arch packaging (PKGBUILD) for Reynard.
 
 Each effect PR ships: the ported effect, its clap config struct, and its parity-suite entry.
 

@@ -20,7 +20,7 @@
 static QString tr(const char *text) { return QCoreApplication::translate("Store", text); }
 
 static bool validId(const QString &id) {
-    // The same rule anarchy plugin update applies to plugin ids.
+    // The same rule reynard plugin update applies to plugin ids.
     static const QRegularExpression valid("^[A-Za-z0-9][A-Za-z0-9._-]*$");
     return valid.match(id).hasMatch() && !id.contains("..");
 }
@@ -91,7 +91,7 @@ QString Store::actTailscale(const QString &action, const QVariantList &args) {
     if (action == "tailscale.admin")
         return launch("xdg-open", {"https://login.tailscale.com/admin/machines"});
     if (action == "tailscale.panel")
-        return runOk("anarchy-shell", {"shell", "summon", "anarchy.tailscale"}, 5000);
+        return runOk("reynard-shell", {"shell", "summon", "reynard.tailscale"}, 5000);
     return tr("Unknown action %1").arg(action);
 }
 
@@ -103,9 +103,9 @@ static bool validEthTarget(const QString &s) {
 
 QVariant Store::listEthernet() {
     const QJsonObject status = QJsonDocument::fromJson(
-        run("anarchy-network-ethernet", {"status", "--json"}, 10000).out).object();
+        run("reynard-network-ethernet", {"status", "--json"}, 10000).out).object();
     const QJsonDocument profilesDoc = QJsonDocument::fromJson(
-        run("anarchy-network-ethernet", {"list", "--json"}, 10000).out);
+        run("reynard-network-ethernet", {"list", "--json"}, 10000).out);
     QVariantList profiles;
     if (profilesDoc.isArray())
         profiles = profilesDoc.array().toVariantList();
@@ -124,7 +124,7 @@ QString Store::actEthernet(const QString &action, const QVariantList &args) {
                 return tr("Unknown Ethernet interface %1").arg(a0);
             cmd << a0;
         }
-        return runOk("anarchy-network-ethernet", cmd, 30000);
+        return runOk("reynard-network-ethernet", cmd, 30000);
     }
     if (action == "ethernet.disconnect") {
         QStringList cmd{"disconnect"};
@@ -133,7 +133,7 @@ QString Store::actEthernet(const QString &action, const QVariantList &args) {
                 return tr("Unknown Ethernet interface %1").arg(a0);
             cmd << a0;
         }
-        return runOk("anarchy-network-ethernet", cmd, 15000);
+        return runOk("reynard-network-ethernet", cmd, 15000);
     }
     if (action == "ethernet.dhcp") {
         QStringList cmd{"dhcp"};
@@ -142,7 +142,7 @@ QString Store::actEthernet(const QString &action, const QVariantList &args) {
                 return tr("Unknown Ethernet interface %1").arg(a0);
             cmd << a0;
         }
-        return runOk("anarchy-network-ethernet", cmd, 30000);
+        return runOk("reynard-network-ethernet", cmd, 30000);
     }
     if (action == "ethernet.static") {
         // args: ip/prefix, gateway, dns (comma-separated, optional), interface/profile (optional)
@@ -166,12 +166,12 @@ QString Store::actEthernet(const QString &action, const QVariantList &args) {
                 return tr("Unknown Ethernet interface %1").arg(target);
             cmd << target;
         }
-        return runOk("anarchy-network-ethernet", cmd, 30000);
+        return runOk("reynard-network-ethernet", cmd, 30000);
     }
     if (action == "ethernet.forget") {
         if (!validEthTarget(a0))
             return tr("Unknown Ethernet profile %1").arg(a0);
-        return runOk("anarchy-network-ethernet", {"forget", a0}, 15000);
+        return runOk("reynard-network-ethernet", {"forget", a0}, 15000);
     }
     return tr("Unknown action %1").arg(action);
 }
@@ -182,9 +182,9 @@ QString Store::actVpn(const QString &action, const QVariantList &args) {
         const QString kind = a0;
         if (kind != "wireguard" && kind != "openvpn")
             return tr("Unknown VPN type %1").arg(kind);
-        // The desktop's file chooser, through the portal, as Anarchy picks
+        // The desktop's file chooser, through the portal, as Reynard picks
         // files everywhere else.
-        const ProcResult picked = run("anarchy-file-select",
+        const ProcResult picked = run("reynard-file-select",
                                       {"--title", tr("Choose a VPN configuration"),
                                        "--extensions", kind == "wireguard" ? "conf" : "ovpn conf"}, 600000);
         const QString path = picked.text().section('\n', 0, 0);
@@ -225,13 +225,13 @@ QString Store::actVpn(const QString &action, const QVariantList &args) {
 // --- Plugins ------------------------------------------------------------------------
 
 QString Store::pluginDir(const QString &id) const {
-    return m_paths.config + "/anarchy/plugins/" + id;
+    return m_paths.config + "/reynard/plugins/" + id;
 }
 
-// Every manifest.json under Anarchy's plugins and the user's, by plugin id.
+// Every manifest.json under Reynard's plugins and the user's, by plugin id.
 QHash<QString, QJsonObject> Store::manifests() const {
     QHash<QString, QJsonObject> out;
-    for (const QString &root : {m_paths.anarchy + "/shell/plugins", m_paths.config + "/anarchy/plugins"}) {
+    for (const QString &root : {m_paths.reynard + "/shell/plugins", m_paths.config + "/reynard/plugins"}) {
         // Bar widgets built into the bar plugin keep theirs as
         // <Name>.manifest.json beside their QML (bar/widgets).
         QDirIterator it(root, {"manifest.json", "*.manifest.json"}, QDir::Files, QDirIterator::Subdirectories);
@@ -255,7 +255,7 @@ QHash<QString, QJsonObject> Store::manifests() const {
 QVariant Store::listPlugins() {
     const QHash<QString, QJsonObject> found = manifests();
     QVariantList out;
-    for (const QJsonValue &v : QJsonDocument::fromJson(run("anarchy-plugin-list", {"--json"}, 15000).out).array()) {
+    for (const QJsonValue &v : QJsonDocument::fromJson(run("reynard-plugin-list", {"--json"}, 15000).out).array()) {
         QVariantMap p = v.toObject().toVariantMap();
         const QString id = p.value("id").toString();
         const QJsonObject m = found.value(id);
@@ -273,11 +273,11 @@ QVariant Store::listPlugins() {
 }
 
 // Which git-managed plugins have new commits upstream. Fetching is what
-// anarchy plugin update does first, so this leaves nothing behind it would
+// reynard plugin update does first, so this leaves nothing behind it would
 // not.
 QVariant Store::listPluginUpdates() {
     QVariantMap out;
-    QDir dir(m_paths.config + "/anarchy/plugins");
+    QDir dir(m_paths.config + "/reynard/plugins");
     for (const QString &id : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
         if (!validId(id) || !QFileInfo::exists(pluginDir(id) + "/.git"))
             continue;
@@ -299,20 +299,20 @@ QString Store::actPlugin(const QString &action, const QVariantList &args) {
         static const QRegularExpression url(R"(^(https://[^\s'"]+|git@[A-Za-z0-9.-]+:[^\s'"]+)$)");
         if (!url.match(id).hasMatch())
             return tr("Enter a git URL, like https://github.com/someone/plugin");
-        return runOk("anarchy-plugin-add", {id, "--enable", "--yes"}, 180000);
+        return runOk("reynard-plugin-add", {id, "--enable", "--yes"}, 180000);
     }
     if (action == "plugin.updateAll")
-        return runOk("anarchy-plugin-update", {"--yes"}, 300000);
+        return runOk("reynard-plugin-update", {"--yes"}, 300000);
     if (!validId(id))
         return tr("Unknown plugin %1").arg(id);
     if (action == "plugin.enable")
-        return runOk("anarchy-plugin-enable", {id}, 15000);
+        return runOk("reynard-plugin-enable", {id}, 15000);
     if (action == "plugin.disable")
-        return runOk("anarchy-plugin-disable", {id}, 15000);
+        return runOk("reynard-plugin-disable", {id}, 15000);
     if (action == "plugin.update")
-        return runOk("anarchy-plugin-update", {id, "--yes"}, 120000);
+        return runOk("reynard-plugin-update", {id, "--yes"}, 120000);
     if (action == "plugin.remove")
-        return runOk("anarchy-plugin-remove", {id, "--yes"}, 30000);
+        return runOk("reynard-plugin-remove", {id, "--yes"}, 30000);
     return tr("Unknown action %1").arg(action);
 }
 
@@ -365,7 +365,7 @@ QVariant Store::listBar() {
     std::sort(available.begin(), available.end(), [](const QVariant &a, const QVariant &b) {
         return a.toMap().value("name").toString().compare(b.toMap().value("name").toString(), Qt::CaseInsensitive) < 0;
     });
-    // Custom bar plugins (kind "bar" or "bar-option"), besides Anarchy's own.
+    // Custom bar plugins (kind "bar" or "bar-option"), besides Reynard's own.
     QVariantList bars;
     for (const QVariantMap &p : plugins) {
         const QStringList kinds = p.value("kinds").toStringList();
@@ -375,10 +375,10 @@ QVariant Store::listBar() {
     std::sort(bars.begin(), bars.end(), [](const QVariant &a, const QVariant &b) {
         return a.toMap().value("name").toString().compare(b.toMap().value("name").toString(), Qt::CaseInsensitive) < 0;
     });
-    QString activeBar = QStringLiteral("anarchy.bar");
+    QString activeBar = QStringLiteral("reynard.bar");
     for (const QVariant &v : bars) {
         const QVariantMap b = v.toMap();
-        if (b.value("enabled").toBool() && b.value("id").toString() != "anarchy.bar") {
+        if (b.value("enabled").toBool() && b.value("id").toString() != "reynard.bar") {
             activeBar = b.value("id").toString();
             break;
         }
@@ -389,22 +389,22 @@ QVariant Store::listBar() {
 // The shell saves shell.json a moment after it changes the layout; wait for
 // that so the pane reads back what is really there.
 void Store::waitForShellWrite(const QDateTime &before) {
-    const QString file = m_paths.config + "/anarchy/shell.json";
+    const QString file = m_paths.config + "/reynard/shell.json";
     for (int i = 0; i < 20 && QFileInfo(file).lastModified() == before; ++i)
         QThread::msleep(50);
 }
 
 QString Store::actBar(const QString &action, const QVariantList &args) {
-    const QDateTime before = QFileInfo(m_paths.config + "/anarchy/shell.json").lastModified();
+    const QDateTime before = QFileInfo(m_paths.config + "/reynard/shell.json").lastModified();
     QString error;
     if (action == "bar.defaults") {
-        error = runOk("anarchy-bar", {"defaults"}, 15000);
+        error = runOk("reynard-bar", {"defaults"}, 15000);
         if (error.isEmpty())
             waitForShellWrite(before);
         return error;
     }
     if (action == "bar.resetBar") {
-        error = runOk("anarchy-bar", {"reset"}, 15000);
+        error = runOk("reynard-bar", {"reset"}, 15000);
         if (error.isEmpty())
             waitForShellWrite(before);
         return error;
@@ -413,23 +413,23 @@ QString Store::actBar(const QString &action, const QVariantList &args) {
     if (!validId(id))
         return tr("Unknown widget %1").arg(id);
     if (action == "bar.use") {
-        error = runOk("anarchy-bar", {"use", id}, 15000);
+        error = runOk("reynard-bar", {"use", id}, 15000);
     } else if (action == "bar.move") {
         // args: id, from section, from index, to section, to index
         const QString from = args.value(1).toString(), to = args.value(3).toString();
         if (!barSections.contains(from) || !barSections.contains(to))
             return tr("Unknown bar section");
-        error = runOk("anarchy-bar", {"move", id, "--from-section", from, "--from-index", QString::number(args.value(2).toInt()),
+        error = runOk("reynard-bar", {"move", id, "--from-section", from, "--from-index", QString::number(args.value(2).toInt()),
                                       "--section", to, "--index", QString::number(qMax(0, args.value(4).toInt()))}, 15000);
     } else if (action == "bar.add") {
         const QString section = args.value(1).toString();
         if (!barSections.contains(section))
             return tr("Unknown bar section");
-        error = runOk("anarchy-plugin-enable", {id, "--section", section}, 15000);
+        error = runOk("reynard-plugin-enable", {id, "--section", section}, 15000);
     } else if (action == "bar.remove") {
         // The shell takes a widget off the bar by disabling it; enabling it
         // again puts it back.
-        error = runOk("anarchy-plugin-disable", {id}, 15000);
+        error = runOk("reynard-plugin-disable", {id}, 15000);
     } else {
         return tr("Unknown action %1").arg(action);
     }

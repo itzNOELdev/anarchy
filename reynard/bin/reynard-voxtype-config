@@ -1,0 +1,36 @@
+#!/bin/bash
+
+# reynard:summary=Open Voxtype's own settings and models
+# reynard:args=[--here]
+
+# --here is this command again, inside the terminal it opened.
+if [[ ${1:-} != "--here" ]]; then
+  exec reynard-launch-floating-terminal-with-presentation "reynard-voxtype-config --here"
+fi
+
+# Voxtype can't write Reynard's config in /etc, so it edits a personal copy.
+# Reynard's later defaults don't reach a copy, so one left as it was goes again.
+config="${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml"
+if [[ ! -e $config ]]; then
+  mkdir -p "${config%/*}"
+  cp /etc/voxtype/config.toml "$config"
+fi
+
+chosen_model() {
+  local engine
+  engine=$(voxtype -c "$config" config get engine)
+  echo "$engine $(voxtype -c "$config" config get "$engine.model" 2>/dev/null)"
+}
+
+before=$(chosen_model)
+voxtype configure
+after=$(chosen_model)
+
+if cmp -s /etc/voxtype/config.toml "$config"; then
+  rm "$config"
+elif [[ $after != "$before" ]]; then
+  # A model picked here replaces Light, High or Max.
+  reynard-dictation-model custom
+else
+  systemctl --user try-restart voxtype.service
+fi

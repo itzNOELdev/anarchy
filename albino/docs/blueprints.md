@@ -5,7 +5,7 @@ Blueprints save full Albino themes so you can reopen, edit, and apply them later
 ## What a Blueprint Stores
 
 - 16-color ANSI palette
-- Extended and preserved native Anarchy colors
+- Extended and preserved native Reynard colors
 - Wallpaper path or remote URL, blur toggle, and additional images
 - Adjustment slider values
 - Per-app color overrides
@@ -31,7 +31,7 @@ To delete 1 of the duplicates, use the delete button on its card in **Library**.
 
 1. Open the **Library** screen and select `My blueprints`, or press `Ctrl+P` to search by name in the command palette.
 2. Click **Edit** on a card to load the blueprint into the **Editor** without changing your desktop. Loading turns off **Live apply** so browsing never alters your running theme.
-3. Click **Apply** on a card to load and apply the blueprint directly to Anarchy.
+3. Click **Apply** on a card to load and apply the blueprint directly to Reynard.
 
 `My blueprints` sorts cards by most recently applied first, then by save time. Each card shows its save age, light-mode marker when set, and override count when overrides exist.
 
@@ -39,10 +39,10 @@ Saved palettes store the final adjusted colors. On load, the editor treats those
 
 ## System Themes in Library
 
-Open the `System themes` tab in **Library** to browse installed Anarchy themes from `~/.config/anarchy/themes`, `/usr/share/anarchy/themes`, `~/.config/themes`, and `ALBINO_EXTRA_THEME_DIRS`.
+Open the `System themes` tab in **Library** to browse installed Reynard themes from `~/.config/reynard/themes`, `/usr/share/reynard/themes`, `~/.config/themes`, and `ALBINO_EXTRA_THEME_DIRS`.
 
 - Click **Edit** to copy a theme's colors and wallpapers into the **Editor**. Albino never modifies foreign theme folders.
-- Click **Apply** to activate an installed Anarchy theme directly through `anarchy theme set`.
+- Click **Apply** to activate an installed Reynard theme directly through `reynard theme set`.
 
 ## Storage Location
 

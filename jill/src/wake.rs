@@ -111,7 +111,7 @@ pub fn run() -> Result<()> {
             continue;
         }
         // Whoever is at a locked screen may not be the user. 1 is unlocked.
-        let locked = Command::new("anarchy-hyprland-session-locked").status();
+        let locked = Command::new("reynard-hyprland-session-locked").status();
         if locked.is_ok_and(|s| s.code() == Some(1)) {
             // The score can be high before her name is quite over.
             for _ in 0..3 {
@@ -139,7 +139,7 @@ fn hand_over(mic: &mut Microphone, heard: &[i16]) -> Result<()> {
     let _ = std::fs::remove_file(&path);
     let listener = UnixListener::bind(&path)?;
     listener.set_nonblocking(true)?;
-    let mut open = Command::new("anarchy-jill-open").arg("--wake").spawn()?;
+    let mut open = Command::new("reynard-jill-open").arg("--wake").spawn()?;
     let bytes = |sound: &[i16]| sound.iter().flat_map(|s| s.to_le_bytes()).collect::<Vec<_>>();
     let (mut waiting, since) = (bytes(heard), Instant::now());
     let mut ear = None;

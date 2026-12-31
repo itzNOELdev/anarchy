@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# reynard:summary=Launch Files
+
+# The default file manager (reynard-default-file-manager reports the one
+# that will launch): Yazi in the default terminal, or Stash, the shipped
+# fallback whose absence of choice needs no configuration.
+if [[ $(reynard-default-file-manager) == "yazi" ]]; then
+  if (($# > 0)); then
+    exec reynard-launch-tui --app-id=org.reynard.yazi yazi "$1"
+  fi
+  exec reynard-launch-tui --app-id=org.reynard.yazi yazi
+fi
+
+if (($# > 0)); then
+  exec setsid uwsm-app -- stash "$1"
+fi
+exec setsid uwsm-app -- stash

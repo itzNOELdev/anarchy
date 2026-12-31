@@ -10,7 +10,7 @@
 #include "pelt_spawn.h"
 #include "strutil.h"
 
-/* Prefer the first anarchy-shell on PATH, then the session Anarchy tree. */
+/* Prefer the first reynard-shell on PATH, then the session Reynard tree. */
 static const char *shell_command(void) {
     static char resolved[PATH_MAX];
     const char *path = getenv("PATH");
@@ -21,7 +21,7 @@ static const char *shell_command(void) {
             size_t len = end ? (size_t)(end - cursor) : strlen(cursor);
             char candidate[PATH_MAX];
             if (len > 0 && len < sizeof(candidate)) {
-                snprintf(candidate, sizeof(candidate), "%.*s/anarchy-shell", (int)len, cursor);
+                snprintf(candidate, sizeof(candidate), "%.*s/reynard-shell", (int)len, cursor);
                 if (access(candidate, X_OK) == 0) {
                     snprintf(resolved, sizeof(resolved), "%s", candidate);
                     return resolved;
@@ -31,15 +31,15 @@ static const char *shell_command(void) {
         }
     }
     {
-        const char *anarchy = getenv("ANARCHY_PATH");
-        if (anarchy && *anarchy) {
-            snprintf(resolved, sizeof(resolved), "%s/bin/anarchy-shell", anarchy);
+        const char *reynard = getenv("REYNARD_PATH");
+        if (reynard && *reynard) {
+            snprintf(resolved, sizeof(resolved), "%s/bin/reynard-shell", reynard);
             if (access(resolved, X_OK) == 0) {
                 return resolved;
             }
         }
     }
-    return "anarchy-shell";
+    return "reynard-shell";
 }
 
 static bool is_ascii_space(char c) {
@@ -68,14 +68,14 @@ bool peltd_shell_reply_accepted(const char *reply) {
 int peltd_shell_plugin_set(bool enabled) {
     char log[4096];
     const char *command = shell_command();
-    char *argv[] = { (char *)command, "shell", "setPluginEnabled", "anarchy.background",
+    char *argv[] = { (char *)command, "shell", "setPluginEnabled", "reynard.background",
                      (char *)(enabled ? "true" : "false"), NULL };
     char *suspend[] = { (char *)command, "background", "setSuspended",
                         (char *)(enabled ? "false" : "true"), NULL };
-    /* anarchy-shell gives the shell 2 seconds to answer by default. A shell
+    /* reynard-shell gives the shell 2 seconds to answer by default. A shell
      * that is still starting, as at login, can take longer to switch a
      * plugin, so let it use most of the time this call waits for it. */
-    setenv("ANARCHY_SHELL_IPC_TIMEOUT", "4s", 0);
+    setenv("REYNARD_SHELL_IPC_TIMEOUT", "4s", 0);
     /* Prevent any fallback to qs ipc from blocking on qtengine/xdg-desktop-portal. */
     setenv("QT_QPA_PLATFORMTHEME", "", 1);
     setenv("QT_NO_XDG_DESKTOP_PORTAL", "1", 1);
@@ -84,7 +84,7 @@ int peltd_shell_plugin_set(bool enabled) {
         return 0;
     }
     /* setPluginEnabled prints "unknown" and exits 0 if the shell's plugin scan
-     * has not registered anarchy.background yet, so check stdout too. */
+     * has not registered reynard.background yet, so check stdout too. */
     if (pelt_spawn_capture(command, argv, log, sizeof(log), 5000) != 0 ||
         !peltd_shell_reply_accepted(log)) {
         pelt_trim(log);

@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# reynard:summary=Prompt for confirmation before starting an update
+
+gum style --border normal --padding "1 2" \
+  "$(reynard-i18n update.ready)" \
+  "" \
+  "• $(reynard-i18n update.cannotStop)" \
+  "• $(reynard-i18n update.connectPower)" \
+  "" \
+  "$(reynard-i18n update.whatsNew "https://github.com/ferret-linux/reynard/releases/latest")"
+
+echo
+
+if ! gum confirm --affirmative "$(reynard-i18n common.yes)" --negative "$(reynard-i18n common.no)" "$(reynard-i18n update.continue)"; then
+  echo "$(reynard-i18n update.cancelled)"
+  exit 1
+fi

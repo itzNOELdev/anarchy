@@ -21,15 +21,15 @@ vi.mock('../bindings/albino/app', () => ({
     ImportFileDialog: vi.fn(),
     ListBlueprints: vi.fn(),
     ListBase16Presets: vi.fn(),
-    LoadAnarchyThemes: vi.fn().mockResolvedValue([]),
+    LoadReynardThemes: vi.fn().mockResolvedValue([]),
     BlueprintExists: vi.fn().mockResolvedValue(false),
     GetSettings: vi.fn().mockResolvedValue({}),
     SaveSettings: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    refreshAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getAnarchyCapabilities: () => ({overrideApps: [], themesDir: ''}),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    refreshReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    getReynardCapabilities: () => ({overrideApps: [], themesDir: ''}),
 }));
 
 function colors(seed: number): string[] {
@@ -106,7 +106,7 @@ beforeEach(async () => {
     vi.mocked(ImportFileDialog).mockReset();
     vi.mocked(ApplyTheme).mockReset().mockResolvedValue({
         success: true,
-        isAnarchy: false,
+        isReynard: false,
         themePath: '/theme',
     });
 });

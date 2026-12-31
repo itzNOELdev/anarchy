@@ -38,5 +38,5 @@ Get your key from [wallhaven.cc/settings/account](https://wallhaven.cc/settings/
 1. Browse or filter Wallhaven cards. Each card shows 16 colors from the cached thumbnail.
 2. Click a card to inspect its resolution, tags, and 16-color palette preview in the details panel.
 3. Click **Use and extract palette** to download the full image to `~/.local/share/albino/wallpapers/`, open **Editor**, and extract colors.
-4. Click **Set as wallpaper only** to download and change only the Anarchy desktop background.
+4. Click **Set as wallpaper only** to download and change only the Reynard desktop background.
 5. Click the heart icon on a card to save it in **Favorites**, or click **Open source page** in the details panel to open the wallpaper on wallhaven.cc.

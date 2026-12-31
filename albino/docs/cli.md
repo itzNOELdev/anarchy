@@ -37,14 +37,14 @@ The window opens on the Editor with that image as the wallpaper, the same as aft
 - Albino opens `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, and `.webp` files, 1 image at a time.
 - For a missing file, a file that you cannot read, a folder, or another file type, the command prints the reason and exits with code `1`.
 - A command word such as `status` is always a command, also when a file has the same name.
-- A file manager offers Albino in `Open With` for the 5 file types. The default app does not change on a standard Anarchy system.
+- A file manager offers Albino in `Open With` for the 5 file types. The default app does not change on a standard Reynard system.
 - `albino` with no argument gives the focus to the open window.
 
 ## Theme Generation
 
 ### Generate Theme
 
-Extract colors from an image and apply the theme through Anarchy:
+Extract colors from an image and apply the theme through Reynard:
 
 ```bash
 albino --generate /path/to/wallpaper.jpg
@@ -136,7 +136,7 @@ See [Base16 Schemes](base16.md) for the bundled 374 presets, YAML format, and co
 ### Import colors.toml
 
 ```bash
-albino --import-colors-toml /usr/share/anarchy/themes/tokyo-night/colors.toml
+albino --import-colors-toml /usr/share/reynard/themes/tokyo-night/colors.toml
 albino --import-colors-toml ~/themes/colors.toml --wallpaper ~/wallpaper.jpg --light-mode
 ```
 
@@ -220,7 +220,7 @@ albino --current-theme --json
 albino --preview-template kitty ~/wallpaper.jpg
 ```
 
-`--current-theme` reads the active Anarchy theme at `~/.local/state/anarchy/current/theme/colors.toml`.
+`--current-theme` reads the active Reynard theme at `~/.local/state/reynard/current/theme/colors.toml`.
 
 ## Wallpapers and Favorites
 
@@ -287,9 +287,9 @@ See [Remote Control](remote-control.md) for the full IPC protocol.
 Add to `~/.config/hypr/bindings.conf`:
 
 ```conf
-bind = SUPER ALT, W, exec, anarchy-shell shell toggle albino.wallpapers '{}'
-bind = SUPER ALT, B, exec, anarchy-shell shell toggle albino.blueprints '{}'
-bind = SUPER ALT, T, exec, albino --generate "$(readlink -f ~/.local/state/anarchy/current/background)"
+bind = SUPER ALT, W, exec, reynard-shell shell toggle albino.wallpapers '{}'
+bind = SUPER ALT, B, exec, reynard-shell shell toggle albino.blueprints '{}'
+bind = SUPER ALT, T, exec, albino --generate "$(readlink -f ~/.local/state/reynard/current/background)"
 ```
 
 ### Random Wallpaper Theme
@@ -305,14 +305,14 @@ albino --generate "$wallpaper"
 | Code | Meaning |
 |------|---------|
 | `0` | Success |
-| `1` | Error or unsupported Anarchy version |
+| `1` | Error or unsupported Reynard version |
 
 ## Environment Variables
 
 - `XDG_CONFIG_HOME` controls `~/.config/albino/`.
 - `XDG_CACHE_HOME` controls `~/.cache/albino/`.
 - `XDG_DATA_HOME` controls `~/.local/share/albino/`.
-- `ALBINO_EXTRA_THEME_DIRS` is a colon-separated list of extra theme roots scanned before `~/.config/anarchy/themes`, `$ANARCHY_PATH/themes`, and `~/.config/themes` for the `System themes` tab in **Library**.
+- `ALBINO_EXTRA_THEME_DIRS` is a colon-separated list of extra theme roots scanned before `~/.config/reynard/themes`, `$REYNARD_PATH/themes`, and `~/.config/themes` for the `System themes` tab in **Library**.
 
 ```bash
 ALBINO_EXTRA_THEME_DIRS="$HOME/dotfiles/themes:$HOME/work/themes" albino

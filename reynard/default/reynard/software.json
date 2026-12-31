@@ -1,0 +1,933 @@
+[
+  {
+    "id": "chromium",
+    "name": "Chromium",
+    "manager": "flatpak",
+    "ref": "org.chromium.Chromium",
+    "setup": ["reynard-provision-flatpak-browsers", "chromium"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "chrome",
+    "name": "Google Chrome",
+    "manager": "flatpak",
+    "ref": "com.google.Chrome",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "brave",
+    "name": "Brave",
+    "manager": "flatpak",
+    "ref": "com.brave.Browser",
+    "setup": ["reynard-provision-flatpak-browsers", "brave"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "brave-origin",
+    "name": "Brave Origin",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.brave.Origin",
+    "setup": ["reynard-provision-flatpak-browsers", "brave-origin"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "edge",
+    "name": "Edge",
+    "manager": "flatpak",
+    "ref": "com.microsoft.Edge",
+    "setup": ["reynard-provision-flatpak-browsers", "edge"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "firefox",
+    "name": "Firefox",
+    "manager": "flatpak",
+    "ref": "org.mozilla.firefox",
+    "setup": ["reynard-theme-set-firefox"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "zen",
+    "name": "Zen Browser",
+    "manager": "flatpak",
+    "ref": "app.zen_browser.zen",
+    "setup": ["reynard-theme-set-firefox"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "ladybird",
+    "name": "Ladybird",
+    "manager": "installer",
+    "ref": "browser-ladybird",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "helix",
+    "name": "Helix",
+    "manager": "mise",
+    "ref": "helix@latest",
+    "setup": ["reynard-theme-set-helix"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "vscode",
+    "name": "VSCode",
+    "manager": "flatpak",
+    "ref": "com.visualstudio.code",
+    "setup": ["reynard-provision-flatpak-editors", "vscode"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "vscodium",
+    "name": "VSCodium",
+    "manager": "flatpak",
+    "ref": "com.vscodium.codium",
+    "setup": ["reynard-provision-flatpak-editors", "vscodium"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "cursor",
+    "name": "Grok Build",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "co.anysphere.cursor",
+    "setup": ["reynard-provision-flatpak-editors", "cursor"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "rscode",
+    "name": "RSCode",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.rokartur.rscode",
+    "setup": ["reynard-provision-flatpak-editors", "rscode"],
+    "data": [".rscode", ".vscode-gpui-shared"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "zed",
+    "name": "Zed",
+    "manager": "flatpak",
+    "ref": "dev.zed.Zed",
+    "setup": ["reynard-theme-set-zed"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "sublime",
+    "name": "Sublime Text",
+    "manager": "flatpak",
+    "ref": "com.sublimehq.SublimeText",
+    "setup": ["reynard-provision-flatpak-editors", "sublime"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "vim",
+    "name": "Vim",
+    "manager": "mise",
+    "ref": "vim@latest",
+    "setup": ["reynard-theme-set-vim"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "emacs",
+    "name": "Emacs",
+    "manager": "flatpak",
+    "ref": "org.gnu.emacs",
+    "setup": ["reynard-provision-flatpak-editors", "emacs"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "yazi",
+    "name": "Yazi",
+    "manager": "installer",
+    "ref": "file-manager-yazi",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "go",
+    "name": "Go",
+    "manager": "mise",
+    "ref": ["go@latest", "golangci-lint@latest", "go:golang.org/x/tools/gopls@latest"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-cascadia",
+    "name": "Cascadia Mono",
+    "family": "CaskaydiaMono Nerd Font",
+    "manager": "installer",
+    "ref": "font-cascadia",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-meslo",
+    "name": "Meslo LG Mono",
+    "family": "MesloLGL Nerd Font",
+    "manager": "installer",
+    "ref": "font-meslo",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-fira",
+    "name": "Fira Code",
+    "family": "FiraCode Nerd Font",
+    "manager": "installer",
+    "ref": "font-fira",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-victor",
+    "name": "Victor Code",
+    "family": "VictorMono Nerd Font",
+    "manager": "installer",
+    "ref": "font-victor",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-bitstream",
+    "name": "Bitstream Vera Mono",
+    "family": "BitstromWera Nerd Font",
+    "manager": "installer",
+    "ref": "font-bitstream",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-iosevka",
+    "name": "Iosevka",
+    "family": "Iosevka Nerd Font Mono",
+    "manager": "installer",
+    "ref": "font-iosevka",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-maple",
+    "name": "Maple Mono CN",
+    "family": "Maple Mono NF CN",
+    "manager": "installer",
+    "ref": "font-maple",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "ruby",
+    "name": "Ruby on Rails",
+    "manager": "installer",
+    "ref": "dev-ruby",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "docker-dbs",
+    "name": "Docker DB",
+    "manager": "installer",
+    "ref": "dev-dbs",
+    "terminal": true,
+    "operations": ["install", "remove"]
+  },
+  {
+    "id": "node",
+    "name": "Node.js",
+    "manager": "mise",
+    "ref": ["node@latest", "pnpm@latest"],
+    "setup": ["reynard-setup-pnpm"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "bun",
+    "name": "Bun",
+    "manager": "mise",
+    "ref": "bun@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "deno",
+    "name": "Deno",
+    "manager": "mise",
+    "ref": "deno@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "python",
+    "name": "Python",
+    "manager": "mise",
+    "ref": ["python@latest", "uv@latest"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "zig",
+    "name": "Zig",
+    "manager": "mise",
+    "ref": ["zig@latest", "zls@latest"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "rust",
+    "name": "Rust",
+    "manager": "mise",
+    "ref": "rust[components=rust-analyzer]@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "java",
+    "name": "Java",
+    "manager": "mise",
+    "ref": ["java@latest", "maven@latest", "gradle@latest"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "dotnet",
+    "name": ".NET",
+    "manager": "mise",
+    "ref": "dotnet@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "ocaml",
+    "name": "OCaml",
+    "manager": "mise",
+    "ref": "opam@latest",
+    "setup": ["mise", "x", "opam", "--", "opam", "init", "--yes", "--shell-setup"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "clojure",
+    "name": "Clojure",
+    "manager": "mise",
+    "ref": "clojure@latest",
+    "requires": ["java@latest"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "scala",
+    "name": "Scala",
+    "manager": "mise",
+    "ref": ["scala@latest", "scala-cli@latest", "sbt@latest"],
+    "requires": ["java@latest"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "php",
+    "name": "PHP",
+    "manager": "installer",
+    "ref": "dev-php",
+    "terminal": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "laravel",
+    "name": "Laravel",
+    "manager": "installer",
+    "ref": "dev-laravel",
+    "terminal": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "symfony",
+    "name": "Symfony",
+    "manager": "mise",
+    "ref": "github:symfony-cli/symfony-cli@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "elixir",
+    "name": "Elixir",
+    "manager": "brew",
+    "ref": "elixir",
+    "setup": ["mix", "do", "local.hex", "--force", "+", "local.rebar", "--force"],
+    "terminal": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "phoenix",
+    "name": "Phoenix",
+    "manager": "installer",
+    "ref": "dev-phoenix",
+    "terminal": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "claude",
+    "name": "Claude Code",
+    "manager": "mise",
+    "ref": "claude@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "codex",
+    "name": "Codex",
+    "manager": "mise",
+    "ref": "codex@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "opencode",
+    "name": "OpenCode",
+    "manager": "mise",
+    "ref": "opencode@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "amp",
+    "name": "Amp",
+    "manager": "mise",
+    "ref": "amp[prerelease=true]@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "agy",
+    "name": "Antigravity CLI",
+    "manager": "mise",
+    "ref": "agy@latest",
+    "agent": true,
+    "setup": ["reynard-agent-settings-agy"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "copilot",
+    "name": "GitHub Copilot",
+    "manager": "mise",
+    "ref": "copilot@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "crush",
+    "name": "Crush",
+    "manager": "mise",
+    "ref": "crush@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "cursor-agent",
+    "name": "Cursor CLI",
+    "manager": "mise",
+    "ref": "cursor-agent@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "dsh",
+    "name": "DeepSeek Harness",
+    "manager": "mise",
+    "ref": "npm:@deepseek-ai/dsh[prerelease=true]@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "devin",
+    "name": "Devin",
+    "manager": "installer",
+    "ref": "ai-devin",
+    "agent": true,
+    "terminal": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "freebuff",
+    "name": "Freebuff",
+    "manager": "mise",
+    "ref": "npm:freebuff",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "grok",
+    "name": "Grok Build CLI",
+    "manager": "mise",
+    "ref": "grok@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "kilo",
+    "name": "Kilo",
+    "manager": "mise",
+    "ref": "npm:@kilocode/cli",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi Code",
+    "manager": "mise",
+    "ref": "npm:@moonshot-ai/kimi-code",
+    "requires": ["node@latest"],
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "mcode",
+    "name": "MiniMax Code",
+    "manager": "mise",
+    "ref": "npm:@minimax-ai/code",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "muse",
+    "name": "Muse Code",
+    "manager": "mise",
+    "ref": "muse@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "omp",
+    "name": "Oh My Pi",
+    "manager": "mise",
+    "ref": "oh-my-pi@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "ori",
+    "name": "Ori",
+    "manager": "mise",
+    "ref": "ori@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "qwen",
+    "name": "Qwen Code",
+    "manager": "mise",
+    "ref": "qwen-code@latest",
+    "agent": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "ollama",
+    "name": "Ollama",
+    "manager": "installer",
+    "ref": "ai-ollama",
+    "edition": "dx",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "herdr",
+    "name": "Herdr Desktop",
+    "manager": "installer",
+    "ref": "ai-herdr",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "muse-web",
+    "name": "Muse",
+    "manager": "installer",
+    "ref": "ai-muse",
+    "operations": [
+      "install",
+      "remove"
+    ]
+  },
+  {
+    "id": "t3-code",
+    "name": "T3 Code",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.t3tools.t3code",
+    "setup": ["reynard-provision-flatpak-editors", "t3-code"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "opencode-desktop",
+    "name": "OpenCode Desktop",
+    "manager": "flatpak",
+    "ref": "ai.opencode.opencode",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "claude-desktop",
+    "name": "Claude Desktop",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.anthropic.ClaudeDesktop",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "chatgpt",
+    "name": "ChatGPT",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.openai.ChatGPT",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "antigravity-desktop",
+    "name": "Antigravity",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.google.Antigravity",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "grok-bot",
+    "name": "Grok Bot",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "ai.x.GrokBot",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "open-webui",
+    "name": "Open WebUI",
+    "manager": "installer",
+    "ref": "ai-open-webui",
+    "with": "ollama",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "lm-studio",
+    "name": "LM Studio",
+    "manager": "installer",
+    "ref": "ai-lm-studio",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "openclaw",
+    "name": "OpenClaw",
+    "manager": "installer",
+    "ref": "ai-openclaw",
+    "terminal": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "hermes",
+    "name": "Hermes CLI",
+    "manager": "installer",
+    "ref": "ai-hermes",
+    "terminal": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "1password",
+    "name": "1Password",
+    "manager": "flatpak",
+    "ref": "com.onepassword.OnePassword",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "bitwarden",
+    "name": "Bitwarden",
+    "manager": "flatpak",
+    "ref": "com.bitwarden.desktop",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "dropbox",
+    "name": "Dropbox",
+    "manager": "installer",
+    "ref": "service-dropbox",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "dingtalk",
+    "name": "DingTalk",
+    "manager": "flatpak",
+    "ref": "com.dingtalk.DingTalk",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "microsoft",
+    "name": "Microsoft",
+    "manager": "installer",
+    "ref": "service-microsoft",
+    "operations": ["install", "remove"]
+  },
+  {
+    "id": "notion",
+    "name": "Notion",
+    "manager": "installer",
+    "ref": "service-notion",
+    "operations": ["install", "remove"]
+  },
+  {
+    "id": "localsend",
+    "name": "LocalSend",
+    "manager": "flatpak",
+    "ref": "org.localsend.localsend_app",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "signal",
+    "name": "Signal",
+    "manager": "flatpak",
+    "ref": "org.signal.Signal",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "slack",
+    "name": "Slack",
+    "manager": "flatpak",
+    "ref": "com.slack.Slack",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "sunshine",
+    "name": "Sunshine",
+    "manager": "installer",
+    "ref": "service-sunshine",
+    "terminal": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "tailscale",
+    "name": "Tailscale",
+    "manager": "installer",
+    "ref": "service-tailscale",
+    "terminal": true,
+    "operations": ["install", "remove"]
+  },
+  {
+    "id": "wechat",
+    "name": "WeChat",
+    "manager": "flatpak",
+    "ref": "com.tencent.WeChat",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "cloudflared",
+    "name": "Cloudflare",
+    "manager": "mise",
+    "ref": "cloudflared@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "gh",
+    "name": "GitHub",
+    "manager": "mise",
+    "ref": ["gh@latest", "act@latest", "actionlint@latest", "zizmor@latest"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "hunk",
+    "name": "Hunk",
+    "manager": "mise",
+    "ref": "hunk@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "gitui",
+    "name": "GitUI",
+    "manager": "mise",
+    "ref": "gitui@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "linters",
+    "name": "Linters",
+    "manager": "mise",
+    "requires": ["uv@latest"],
+    "ref": ["shellcheck@latest", "shfmt@latest", "yamllint@latest", "markdownlint-cli2@latest", "hadolint@latest", "typos@latest"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "git-tools",
+    "name": "Git tools",
+    "manager": "mise",
+    "ref": ["delta@latest", "difftastic@latest", "gitleaks@latest"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "lazydocker",
+    "name": "Lazydocker",
+    "manager": "mise",
+    "ref": "lazydocker@latest",
+    "setup": ["reynard-restart-hyprctl"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "lazygit",
+    "name": "Lazygit",
+    "manager": "mise",
+    "ref": "lazygit@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "podman-tui",
+    "name": "Podman TUI",
+    "manager": "mise",
+    "ref": "podman-tui@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "steam",
+    "name": "Steam",
+    "manager": "installer",
+    "ref": "gaming-steam",
+    "edition": "gx",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "heroic",
+    "name": "Heroic Launcher",
+    "manager": "flatpak",
+    "ref": "com.heroicgameslauncher.hgl",
+    "setup": ["reynard-theme-set-heroic"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "lutris",
+    "name": "Lutris",
+    "manager": "flatpak",
+    "ref": "net.lutris.Lutris",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "battlenet",
+    "name": "Battle.net",
+    "manager": "installer",
+    "ref": "gaming-battlenet",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "retroarch",
+    "name": "RetroArch",
+    "manager": "installer",
+    "ref": "gaming-retroarch",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "minecraft",
+    "name": "Minecraft",
+    "manager": "flatpak",
+    "ref": "com.mojang.Minecraft",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "moonlight",
+    "name": "Moonlight",
+    "manager": "flatpak",
+    "ref": "com.moonlight_stream.Moonlight",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "geforce-now",
+    "name": "NVIDIA GeForce NOW",
+    "manager": "installer",
+    "ref": "gaming-geforce-now",
+    "terminal": true,
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "xbox-cloud",
+    "name": "Xbox Cloud Gaming",
+    "manager": "installer",
+    "ref": "gaming-xbox-cloud",
+    "operations": ["install", "remove"]
+  },
+  {
+    "id": "audacity",
+    "name": "Audacity",
+    "manager": "flatpak",
+    "ref": "org.audacityteam.Audacity",
+    "scope": "user",
+    "operations": [
+      "install",
+      "remove",
+      "update"
+    ]
+  },
+  {
+    "id": "blender",
+    "name": "Blender",
+    "manager": "flatpak",
+    "ref": "org.blender.Blender",
+    "scope": "user",
+    "operations": [
+      "install",
+      "remove",
+      "update"
+    ]
+  },
+  {
+    "id": "kdenlive",
+    "name": "Kdenlive",
+    "manager": "flatpak",
+    "ref": "org.kde.kdenlive",
+    "setup": ["reynard-theme-set-qt"],
+    "scope": "user",
+    "operations": [
+      "install",
+      "remove",
+      "update"
+    ]
+  },
+  {
+    "id": "davinci-resolve",
+    "name": "DaVinci Resolve",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.blackmagic.Resolve",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "davinci-resolve-studio",
+    "name": "DaVinci Resolve Studio",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.blackmagic.ResolveStudio",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "obs",
+    "name": "OBS Studio",
+    "manager": "flatpak",
+    "ref": "com.obsproject.Studio",
+    "setup": ["reynard-theme-set-obs"],
+    "scope": "user",
+    "operations": [
+      "install",
+      "remove",
+      "update"
+    ]
+  },
+  {
+    "id": "pinta",
+    "name": "Pinta",
+    "manager": "flatpak",
+    "ref": "com.github.PintaProject.Pinta",
+    "scope": "user",
+    "operations": [
+      "install",
+      "remove",
+      "update"
+    ]
+  }
+]

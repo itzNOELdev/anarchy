@@ -103,22 +103,22 @@ pub fn file() -> PathBuf {
     let home = std::env::var("HOME").unwrap_or_default();
     let config =
         std::env::var("XDG_CONFIG_HOME").ok().filter(|dir| !dir.is_empty()).unwrap_or(format!("{home}/.config"));
-    PathBuf::from(config).join("anarchy/backstage.json")
+    PathBuf::from(config).join("reynard/backstage.json")
 }
 
 pub fn state() -> PathBuf {
     let home = std::env::var("HOME").unwrap_or_default();
     let state =
         std::env::var("XDG_STATE_HOME").ok().filter(|dir| !dir.is_empty()).unwrap_or(format!("{home}/.local/state"));
-    PathBuf::from(state).join("anarchy/backstage")
+    PathBuf::from(state).join("reynard/backstage")
 }
 
 impl Settings {
     pub fn read() -> Self {
-        let anarchy = std::env::var("ANARCHY_PATH").unwrap_or("/usr/share/anarchy".into());
+        let reynard = std::env::var("REYNARD_PATH").unwrap_or("/usr/share/reynard".into());
         let read =
             |file: PathBuf| fs::read_to_string(file).ok().and_then(|text| serde_json::from_str::<Value>(&text).ok());
-        let lists = read(PathBuf::from(anarchy).join("default/anarchy/backstage.json")).unwrap_or_default();
+        let lists = read(PathBuf::from(reynard).join("default/reynard/backstage.json")).unwrap_or_default();
         Self::from(file(), read(file()).unwrap_or_default(), lists)
     }
 
@@ -371,7 +371,7 @@ pub mod tests {
     use super::*;
 
     pub fn settings(own: Value) -> Settings {
-        let lists = serde_json::from_str(include_str!("../../anarchy/default/anarchy/backstage.json")).unwrap();
+        let lists = serde_json::from_str(include_str!("../../reynard/default/reynard/backstage.json")).unwrap();
         Settings::from("/nowhere/backstage.json".into(), own, lists)
     }
 
@@ -412,7 +412,7 @@ pub mod tests {
     #[test]
     fn what_is_set_is_checked_and_kept() {
         let dir = tempfile::tempdir().unwrap();
-        let file = dir.path().join("anarchy/backstage.json");
+        let file = dir.path().join("reynard/backstage.json");
         let mut mine = Settings::from(file.clone(), json!({ "later": [1] }), json!({}));
         mine.set("learn", "off").unwrap();
         mine.set("pauseAfter", "12").unwrap();

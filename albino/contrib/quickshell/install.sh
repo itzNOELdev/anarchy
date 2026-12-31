@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-source_dir="${ALBINO_PLUGIN_SOURCE_DIR:-/usr/share/albino/anarchy-plugins}"
-plugins_dir="${HOME}/.config/anarchy/plugins"
+source_dir="${ALBINO_PLUGIN_SOURCE_DIR:-/usr/share/albino/reynard-plugins}"
+plugins_dir="${HOME}/.config/reynard/plugins"
 plugin_ids=(albino.wallpapers albino.blueprints)
 plugin_sources=(wallpapers blueprints)
 staging_path=""
@@ -28,8 +28,8 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-command -v anarchy >/dev/null 2>&1 || {
-    echo "Albino shell plugins require Anarchy." >&2
+command -v reynard >/dev/null 2>&1 || {
+    echo "Albino shell plugins require Reynard." >&2
     exit 1
 }
 command -v albino >/dev/null 2>&1 || {
@@ -41,7 +41,7 @@ for i in "${!plugin_ids[@]}"; do
     source_path="${source_dir}/${plugin_sources[$i]}"
     target_path="${plugins_dir}/${plugin_ids[$i]}"
 
-    anarchy plugin validate "$source_path"
+    reynard plugin validate "$source_path"
     if [[ -L "$target_path" || ( -e "$target_path" && ! -f "$target_path/.albino-managed" ) ]]; then
         echo "Refusing to replace unmanaged plugin directory: $target_path" >&2
         exit 1
@@ -77,22 +77,22 @@ for i in "${!plugin_ids[@]}"; do
     rollback_target=""
 done
 
-if anarchy-shell shell ping >/dev/null 2>&1; then
-    anarchy-shell shell rescanPlugins >/dev/null
+if reynard-shell shell ping >/dev/null 2>&1; then
+    reynard-shell shell rescanPlugins >/dev/null
     for attempt in 1 2 3 4 5; do
-        if anarchy plugin enable albino.wallpapers >/dev/null 2>&1 \
-            && anarchy plugin enable albino.blueprints >/dev/null 2>&1; then
+        if reynard plugin enable albino.wallpapers >/dev/null 2>&1 \
+            && reynard plugin enable albino.blueprints >/dev/null 2>&1; then
             echo "Installed and enabled Albino shell plugins."
             exit 0
         fi
         sleep 0.2
     done
 
-    echo "Plugins installed, but Anarchy did not enable them. Run:" >&2
+    echo "Plugins installed, but Reynard did not enable them. Run:" >&2
 else
-    echo "Plugins installed. Start anarchy-shell, then run:"
+    echo "Plugins installed. Start reynard-shell, then run:"
 fi
 
-echo "  anarchy-shell shell rescanPlugins"
-echo "  anarchy plugin enable albino.wallpapers"
-echo "  anarchy plugin enable albino.blueprints"
+echo "  reynard-shell shell rescanPlugins"
+echo "  reynard plugin enable albino.wallpapers"
+echo "  reynard plugin enable albino.blueprints"

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Devin CLI
+Comment=Start Devin CLI in a terminal
+Exec=reynard-agent --agent devin --app-id=org.reynard.devin
+Icon=reynard-agent-devin
+X-Reynard-Titlebar-Icon=reynard-agent-devin-logo
+StartupWMClass=org.reynard.devin
+Terminal=false
+Type=Application
+Categories=Development;
+X-Reynard-Dock-Click=new

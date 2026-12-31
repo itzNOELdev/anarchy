@@ -18,7 +18,7 @@ const CONV: c_int = 5;
 const AUTHTOK: c_int = 6;
 const HIDDEN: c_int = 1;
 const INFO: c_int = 4;
-const HELPER: &str = "/run/anarchy/mask.sock";
+const HELPER: &str = "/run/reynard/mask.sock";
 
 #[repr(C)]
 struct Message {

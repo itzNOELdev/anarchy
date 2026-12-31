@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# reynard:summary=Launch a floating terminal with the Reynard presentation wrapper
+# reynard:args=<command>
+
+cmd="$*"
+# Cancellation (130) closes the window without a Done/Failed prompt.
+presentation_script="reynard-show-logo; $cmd; code=\$?; if (( code != 130 )); then reynard-show-done \$code; fi"
+
+exec setsid uwsm-app -p OOMPolicy=continue -- xdg-terminal-exec --app-id=org.reynard.terminal --title=Reynard -e bash -c "$presentation_script"

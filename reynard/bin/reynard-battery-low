@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# reynard:summary=Send the low battery warning notification and run battery-low hooks.
+# reynard:args=<percentage>
+# reynard:hidden=true
+
+set -euo pipefail
+
+if (($# != 1)); then
+  echo "Usage: reynard-battery-low <percentage>" >&2
+  exit 1
+fi
+
+level=$1
+
+reynard-notification-send -g 󱐋 "$(reynard-i18n battery.lowTitle)" "$(reynard-i18n battery.lowBody "$level")" -i battery-caution
+reynard-hook battery-low "$level"

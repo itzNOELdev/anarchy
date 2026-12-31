@@ -17,7 +17,7 @@ both ends, and falls back to the CPU on machines where it cannot.
 - A shared clipboard in both directions: text, images, and copied files.
 - Quality that adapts to the link, giving up frame rate before sharpness.
 - Reconnection when the link drops.
-- A window that follows your Anarchy theme.
+- A window that follows your Reynard theme.
 
 ## Requirements
 
@@ -33,7 +33,7 @@ both ends, and falls back to the CPU on machines where it cannot.
 Install warren on both machines: your machine runs `warren`, the remote one
 runs `warren-server`.
 
-Warren is part of every Anarchy image. Open **Remote Anarchy** from the app launcher, or run `warren` in a terminal.
+Warren is part of every Reynard image. Open **Remote Reynard** from the app launcher, or run `warren` in a terminal.
 
 To build from source, see [docs/development.md](docs/development.md).
 

@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# reynard:summary=Overwrite the user config for hyprsunset with the Reynard default and restart the service.
+# reynard:hidden=true
+
+if [[ -f $REYNARD_PATH/build-id ]]; then
+  reynard-config-reset hypr/hyprsunset.conf || exit
+else
+  reynard-refresh-config hypr/hyprsunset.conf || exit
+fi
+reynard-restart-hyprsunset

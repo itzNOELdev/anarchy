@@ -1,5 +1,5 @@
-//! Follow the Anarchy theme. Anarchy 4 keeps the active theme in
-//! `~/.local/state/anarchy/current/theme/`, a directory it swaps atomically
+//! Follow the Reynard theme. Reynard 4 keeps the active theme in
+//! `~/.local/state/reynard/current/theme/`, a directory it swaps atomically
 //! on every theme change, and describes the palette in `colors.toml` there.
 //! When that file exists, its colours are mapped onto the CSS variables that
 //! libadwaita styles every widget from, and the light/dark scheme is forced
@@ -19,17 +19,17 @@ use gtk::prelude::*;
 use gtk4 as gtk;
 use libadwaita as adw;
 
-/// Directory whose `theme` child Anarchy replaces on a theme change.
-fn anarchy_current_dir() -> Option<PathBuf> {
-    std::env::var_os("HOME").map(|h| Path::new(&h).join(".local/state/anarchy/current"))
+/// Directory whose `theme` child Reynard replaces on a theme change.
+fn reynard_current_dir() -> Option<PathBuf> {
+    std::env::var_os("HOME").map(|h| Path::new(&h).join(".local/state/reynard/current"))
 }
 
-/// Start following the Anarchy theme, if this machine has one. The returned
+/// Start following the Reynard theme, if this machine has one. The returned
 /// monitor must be kept alive for change detection to keep working.
-pub fn follow_anarchy_theme() -> Option<gio::FileMonitor> {
-    let current = anarchy_current_dir()?;
+pub fn follow_reynard_theme() -> Option<gio::FileMonitor> {
+    let current = reynard_current_dir()?;
     if !current.is_dir() {
-        tracing::debug!("no Anarchy theme state; using stock Adwaita");
+        tracing::debug!("no Reynard theme state; using stock Adwaita");
         return None;
     }
     let display = gtk::gdk::Display::default()?;
@@ -43,7 +43,7 @@ pub fn follow_anarchy_theme() -> Option<gio::FileMonitor> {
 
     let monitor = gio::File::for_path(&current)
         .monitor_directory(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE)
-        .map_err(|e| tracing::warn!(error = %e, "cannot watch Anarchy theme directory"))
+        .map_err(|e| tracing::warn!(error = %e, "cannot watch Reynard theme directory"))
         .ok()?;
     let pending: Rc<RefCell<Option<glib::SourceId>>> = Rc::new(RefCell::new(None));
     let theme_dir = current.join("theme");
@@ -74,7 +74,7 @@ fn apply(provider: &gtk::CssProvider, theme_dir: &Path) {
     let style = adw::StyleManager::default();
     match Palette::load(theme_dir) {
         Some(palette) => {
-            tracing::info!(mode = ?palette.mode, "applying Anarchy theme colours");
+            tracing::info!(mode = ?palette.mode, "applying Reynard theme colours");
             style.set_color_scheme(match palette.mode {
                 Mode::Dark => adw::ColorScheme::ForceDark,
                 Mode::Light => adw::ColorScheme::ForceLight,
@@ -82,7 +82,7 @@ fn apply(provider: &gtk::CssProvider, theme_dir: &Path) {
             provider.load_from_string(&palette.css());
         }
         None => {
-            tracing::info!("no Anarchy palette; using stock Adwaita");
+            tracing::info!("no Reynard palette; using stock Adwaita");
             style.set_color_scheme(adw::ColorScheme::Default);
             provider.load_from_string("");
         }
@@ -99,7 +99,7 @@ pub enum Mode {
 pub struct Rgb(pub u8, pub u8, pub u8);
 
 impl Rgb {
-    /// Accepts `#rrggbb` only, the form Anarchy's own colour maths requires.
+    /// Accepts `#rrggbb` only, the form Reynard's own colour maths requires.
     fn parse(s: &str) -> Option<Rgb> {
         let hex = s.strip_prefix('#')?.as_bytes();
         if hex.len() != 6 || !hex.iter().all(u8::is_ascii_hexdigit) {
@@ -114,7 +114,7 @@ impl Rgb {
         format!("#{:02x}{:02x}{:02x}", self.0, self.1, self.2)
     }
 
-    /// Blend towards `other` by `amount` in 0..=1, like Anarchy's mix_color.
+    /// Blend towards `other` by `amount` in 0..=1, like Reynard's mix_color.
     fn mix(self, other: Rgb, amount: f32) -> Rgb {
         let ch = |a: u8, b: u8| (a as f32 * (1.0 - amount) + b as f32 * amount + 0.5) as u8;
         Rgb(
@@ -158,8 +158,8 @@ impl Rgb {
 const BLACK: Rgb = Rgb(0, 0, 0);
 const WHITE: Rgb = Rgb(255, 255, 255);
 
-/// The colours the client needs, resolved from an Anarchy `colors.toml` with
-/// the same fallbacks Anarchy's own `anarchy-theme-color` applies.
+/// The colours the client needs, resolved from a Reynard `colors.toml` with
+/// the same fallbacks Reynard's own `reynard-theme-color` applies.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Palette {
     pub mode: Mode,
@@ -174,7 +174,7 @@ pub struct Palette {
 }
 
 impl Palette {
-    /// Read `colors.toml` from an Anarchy theme directory. `None` when there
+    /// Read `colors.toml` from a Reynard theme directory. `None` when there
     /// is no readable palette or it lacks a usable background.
     pub fn load(theme_dir: &Path) -> Option<Palette> {
         let text = fs::read_to_string(theme_dir.join("colors.toml")).ok()?;
@@ -290,9 +290,9 @@ impl Palette {
     }
 }
 
-/// Parse Anarchy's `colors.toml` the way `anarchy-theme-color` does: one
+/// Parse Reynard's `colors.toml` the way `reynard-theme-color` does: one
 /// `key = value` per line, quotes stripped, anything after the closing quote
-/// (an inline comment) dropped. Keys and values that Anarchy would reject are
+/// (an inline comment) dropped. Keys and values that Reynard would reject are
 /// skipped too.
 fn parse_colors(text: &str) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();

@@ -84,7 +84,7 @@ func rolesMap(roles ColorRoles) map[string]string {
 // alignSelection gives an untouched theme a readable selection pair while
 // keeping any explicit selection fill from overrides. The default pair paints
 // the background color onto a fill that is only slightly lighter or darker,
-// which Anarchy keeps because selection_foreground is set. Write a readable text
+// which Reynard keeps because selection_foreground is set. Write a readable text
 // color and point selection_background at the active fill so the panel and file
 // agree. A custom pair is left alone.
 func alignSelection(vars map[string]string, lightMode bool, explicitSelection bool) {
@@ -108,7 +108,7 @@ func alignSelectionWith(vars map[string]string, lightMode bool, set func(key, va
 		if fill == "" {
 			fill = derivedFill
 		}
-		// Stock Anarchy themes use bright_fg. On a light theme that is the
+		// Stock Reynard themes use bright_fg. On a light theme that is the
 		// paler text color.
 		text := vars["bright_fg"]
 		if lightMode {
@@ -176,7 +176,7 @@ func setEditorSelection(vars map[string]string) {
 }
 
 func selectionColor(vars map[string]string, lightMode bool) string {
-	// The default is an inverted selection pair. Anarchy v4 only has a
+	// The default is an inverted selection pair. Reynard v4 only has a
 	// selection background token and supplies its own foreground, so derive a
 	// nearby surface color instead of exporting the normal foreground as a fill.
 	if vars["selection_foreground"] == vars["background"] &&
@@ -220,7 +220,7 @@ func BuildVariables(roles ColorRoles, lightMode bool, overrides map[string]strin
 		vars[fmt.Sprintf("color%d", i)] = vars[name]
 	}
 
-	// Theme type for VSCode and other templates. `mode` is the name anarchy's
+	// Theme type for VSCode and other templates. `mode` is the name reynard's
 	// colors.toml uses; `theme_type` is its alias in templates.
 	if lightMode {
 		vars["theme_type"] = "light"
@@ -229,7 +229,7 @@ func BuildVariables(roles ColorRoles, lightMode bool, overrides map[string]strin
 	}
 	vars["mode"] = vars["theme_type"]
 
-	// Derived shade variables (matches anarchy-theme-set-templates)
+	// Derived shade variables (matches reynard-theme-set-templates)
 	vars["bg"] = vars["background"]
 	vars["fg"] = vars["foreground"]
 	vars["dark_bg"] = color.DarkenRGB(vars["background"], 75)

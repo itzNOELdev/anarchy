@@ -1,0 +1,73 @@
+#!/bin/bash
+
+# reynard:summary=Switch GPU mode with cardwire (integrated, hybrid or smart)
+# reynard:args=[--notify] [integrated|hybrid|smart]
+# reynard:subcommand=integrated — Block the dedicated GPU, integrated only
+# reynard:subcommand=hybrid — Unblock every GPU
+# reynard:subcommand=smart — Block the dedicated GPU unless an app is allowed to use it
+
+# cardwire's daemon takes the mode from any user, and a switch is undone by
+# another, so this neither asks for a password nor to confirm.
+
+# --notify says how it went in a notification, for callers with no terminal.
+notify=false
+if [[ ${1:-} == "--notify" ]]; then
+  notify=true
+  shift
+fi
+
+failed() {
+  echo "$1" >&2
+  if $notify; then
+    reynard-notification-send -g "$glyph" "$(reynard-i18n gpu.failed)" --body-text "$1"
+  fi
+  exit 1
+}
+
+glyph=$'\U000f08ae'
+
+if ! reynard-hw-hybrid-gpu; then
+  failed "No hybrid GPU configuration found on this machine."
+fi
+
+if reynard-cmd-missing cardwire; then
+  failed "cardwire is not installed in this image."
+fi
+
+current=$(reynard-hw-hybrid-gpu --mode)
+
+target=${1:-}
+if [[ -z $target ]]; then
+  if [[ $current == "integrated" ]]; then
+    target="hybrid"
+  else
+    target="integrated"
+  fi
+fi
+
+case "$target" in
+  integrated|hybrid|smart) ;;
+  *)
+    echo "Usage: reynard-device-gpu-hybrid [--notify] [integrated|hybrid|smart]" >&2
+    exit 2
+    ;;
+esac
+
+if [[ $target == "$current" ]]; then
+  echo "Already in $target mode."
+  exit 0
+fi
+
+if ! output=$(cardwire set "$target" 2>&1); then
+  failed "${output:-cardwire could not switch to $target mode.}"
+fi
+
+echo "Switched to $target mode."
+if $notify; then
+  case "$target" in
+    integrated) headline=$(reynard-i18n gpu.integrated); detail=$(reynard-i18n gpu.integratedDetail) ;;
+    hybrid) headline=$(reynard-i18n gpu.hybrid); detail=$(reynard-i18n gpu.hybridDetail) ;;
+    smart) headline=$(reynard-i18n gpu.smart); detail=$(reynard-i18n gpu.smartDetail) ;;
+  esac
+  reynard-notification-send -g "$glyph" "$headline" --body-text "$detail"
+fi

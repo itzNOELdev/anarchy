@@ -1,0 +1,56 @@
+#!/bin/bash
+
+# reynard:summary=Sync Reynard theme to Zed
+# reynard:hidden=true
+
+GENERATED_THEME="$HOME/.local/state/reynard/current/theme/zed.json"
+COLORS_FILE="$HOME/.local/state/reynard/current/theme/colors.toml"
+
+source "$REYNARD_PATH/default/reynard/installers/flatpak-common.sh"
+
+set_theme() {
+  local config_dir="$1"
+  local mode settings
+
+  mkdir -p "$config_dir/themes"
+
+  # The template ships one appearance; the palette's own mode decides
+  # whether Zed reads the theme as its light or dark theme.
+  mode=$(reynard-theme-color --file "$COLORS_FILE" mode 2>/dev/null)
+  case "$mode" in
+  light | dark) ;;
+  *) mode="dark" ;;
+  esac
+  jq --arg mode "$mode" '.themes[0].appearance = $mode' \
+    "$GENERATED_THEME" >"$config_dir/themes/reynard.json"
+
+  settings="$config_dir/settings.json"
+  [[ -f $settings ]] || printf '{\n}\n' >"$settings"
+  # Settings are JSONC, in either string or object form for "theme":
+  # rewrite the first occurrence either way, or insert it after the
+  # opening brace.
+  /usr/bin/python3 - "$settings" <<'PY'
+import pathlib
+import re
+import sys
+
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
+new, found = re.subn(r'"theme"\s*:\s*(\{[^{}]*\}|"[^"]*")', '"theme": "Reynard"', text, count=1)
+if not found:
+    new = re.sub(r'\{', '{ "theme": "Reynard",', text, count=1)
+path.write_text(new)
+PY
+  # An editor without a font of its own starts out with the desktop's.
+  grep -q '"buffer_font_family"' "$settings" || reynard-font-set-editors --missing "$settings"
+}
+
+if ! reynard-toggle-enabled skip-zed-theme-changes && [[ -f $GENERATED_THEME ]]; then
+  # A native Zed's command is zeditor: a bare `zed` is the ZFS daemon.
+  if reynard-cmd-present zeditor; then
+    set_theme "$HOME/.config/zed"
+  fi
+  if flatpak_installed dev.zed.Zed; then
+    set_theme "$HOME/.var/app/dev.zed.Zed/config/zed"
+  fi
+fi

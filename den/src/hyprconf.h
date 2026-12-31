@@ -16,7 +16,7 @@ namespace Hypr {
 // "gestures": {"workspaceSwipe": true}}.
 QString renderLua(const QJsonObject &state);
 
-// The Anarchy toggle (in ~/.local/state/anarchy/toggles/hypr) an option gives
+// The Reynard toggle (in ~/.local/state/reynard/toggles/hypr) an option gives
 // way to while it is on, or "" when none sets it.
 QString yieldsTo(const QString &option);
 

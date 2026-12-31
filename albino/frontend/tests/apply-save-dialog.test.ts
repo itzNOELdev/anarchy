@@ -12,9 +12,9 @@ vi.mock('../bindings/albino/app', () => ({
     GetSettings: vi.fn().mockResolvedValue({}),
     SaveSettings: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    getReynardCapabilities: () => ({overrideApps: ['kitty']}),
 }));
 
 beforeEach(() => {
@@ -24,7 +24,7 @@ beforeEach(() => {
     vi.mocked(ThemeFolderExists).mockReset().mockResolvedValue(false);
     vi.mocked(SaveAndApplyTheme).mockReset().mockResolvedValue({
         success: true,
-        isAnarchy: true,
+        isReynard: true,
         themePath: '/theme',
     });
 });

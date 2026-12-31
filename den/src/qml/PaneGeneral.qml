@@ -22,7 +22,7 @@ SettingsPage {
         NavRow {
             label: qsTr("Software Update")
             glyph: "\u{F06B0}"
-            detail: page.about.anarchy ? qsTr("Anarchy %1").arg(page.about.anarchy) : ""
+            detail: page.about.reynard ? qsTr("Reynard %1").arg(page.about.reynard) : ""
             onOpen: win.openSub("GeneralUpdate", qsTr("Software Update"))
         }
     }

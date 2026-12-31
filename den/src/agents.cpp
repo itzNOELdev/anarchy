@@ -57,8 +57,8 @@ QString Store::deviceSet(const QString &command, const QStringList &args) {
 void Store::buildAgents() {
     struct TuningSetting { const char *id; const char *pane; const char *label; const char *command; };
     for (const TuningSetting &t : {
-             TuningSetting{"camera.tuning", "camera", QT_TRANSLATE_NOOP("Setting", "Laptop camera tuning"), "anarchy-camera-tuning"},
-             TuningSetting{"sound.speakerTuning", "sound", QT_TRANSLATE_NOOP("Setting", "Laptop speaker tuning"), "anarchy-audio-tuning"}}) {
+             TuningSetting{"camera.tuning", "camera", QT_TRANSLATE_NOOP("Setting", "Laptop camera tuning"), "reynard-camera-tuning"},
+             TuningSetting{"sound.speakerTuning", "sound", QT_TRANSLATE_NOOP("Setting", "Laptop speaker tuning"), "reynard-audio-tuning"}}) {
         Setting s;
         s.id = t.id; s.pane = t.pane; s.type = "bool"; s.label = t.label;
         const QString command = t.command;
@@ -83,12 +83,12 @@ void Store::buildAgents() {
         s.id = "camera." + key; s.pane = "camera"; s.type = "real"; s.label = c.label;
         s.min = c.min; s.max = c.max; s.step = 0.05;
         s.read = [this, key] {
-            const QJsonObject o = deviceStatus("anarchy-camera");
+            const QJsonObject o = deviceStatus("reynard-camera");
             const QJsonValue v = o.value("values").toObject().value(key);
             return o.value("installed").toBool() && v.isDouble() ? QVariant(v.toDouble()) : QVariant();
         };
         s.write = [this, key](const QVariant &v) {
-            return deviceSet("anarchy-camera", {key, "--", QString::number(v.toDouble(), 'f', 2)});
+            return deviceSet("reynard-camera", {key, "--", QString::number(v.toDouble(), 'f', 2)});
         };
         add(s);
     }
@@ -118,7 +118,7 @@ void Store::buildAgents() {
             s.min = c.min; s.max = c.max; s.step = c.step;
         }
         s.read = [this, key, choices, number] {
-            const QJsonValue v = deviceStatus("anarchy-audio-mv7plus").value("state").toObject().value(key);
+            const QJsonValue v = deviceStatus("reynard-audio-mv7plus").value("state").toObject().value(key);
             if (!v.isDouble())
                 return QVariant();
             const int n = qRound(v.toDouble());
@@ -129,7 +129,7 @@ void Store::buildAgents() {
         s.write = [this, command, choices, number](const QVariant &v) {
             const QString value = number ? QString::number(v.toInt())
                                 : choices.isEmpty() ? QString(v.toBool() ? "on" : "off") : v.toString();
-            return deviceSet("anarchy-audio-mv7plus", {command, "--", value});
+            return deviceSet("reynard-audio-mv7plus", {command, "--", value});
         };
         add(s);
     }
@@ -137,22 +137,22 @@ void Store::buildAgents() {
 
 QVariant Store::listAgents(const QString &name) {
     if (name == "agentAccounts")
-        return QJsonDocument::fromJson(run("anarchy-agent-account-list", {"--json"}, 10000).out).array().toVariantList();
+        return QJsonDocument::fromJson(run("reynard-agent-account-list", {"--json"}, 10000).out).array().toVariantList();
     if (name == "agentInfo")
         return QVariantMap{{"instructionsExists", QFileInfo(m_paths.home + "/.agents/AGENTS.md").isFile()}};
     if (name == "camera") {
-        const Tuning tuning = parseTuning(output("anarchy-camera-tuning", {"status"}, 5000));
+        const Tuning tuning = parseTuning(output("reynard-camera-tuning", {"status"}, 5000));
         return QVariantMap{
-            {"webcam", run("anarchy-hw-webcam", {}).ok()},
+            {"webcam", run("reynard-hw-webcam", {}).ok()},
             {"tuningName", tuning.name},
             {"tuningActive", tuning.active},
-            {"privacy", output("anarchy-camera-privacy", {"status"}, 5000)},
-            {"hasControls", deviceStatus("anarchy-camera").value("installed").toBool()}};
+            {"privacy", output("reynard-camera-privacy", {"status"}, 5000)},
+            {"hasControls", deviceStatus("reynard-camera").value("installed").toBool()}};
     }
     if (name == "audioExtras")
         return QVariantMap{
-            {"tuningName", parseTuning(output("anarchy-audio-tuning", {"status"}, 5000)).name},
-            {"mv7Connected", deviceStatus("anarchy-audio-mv7plus").contains("state")}};
+            {"tuningName", parseTuning(output("reynard-audio-tuning", {"status"}, 5000)).name},
+            {"mv7Connected", deviceStatus("reynard-audio-mv7plus").contains("state")}};
     return {};
 }
 
@@ -164,39 +164,39 @@ QString Store::actAgents(const QString &action, const QVariantList &args) {
         static const QRegularExpression host("^[A-Za-z0-9_][A-Za-z0-9_.@:%-]{0,252}$");
         if (!host.match(a0).hasMatch())
             return tr("Enter a computer to copy to, like name@host");
-        return launchTerminal({"anarchy-agent-account-copy", a0});
+        return launchTerminal({"reynard-agent-account-copy", a0});
     }
     if (action == "agent.instructionsEdit")
-        return launch("anarchy-launch-editor", {m_paths.home + "/.agents/AGENTS.md"});
+        return launch("reynard-launch-editor", {m_paths.home + "/.agents/AGENTS.md"});
     if (action == "agent.instructionsLink")
-        return runOk("anarchy-agent-instructions", {}, 15000);
+        return runOk("reynard-agent-instructions", {}, 15000);
     if (action.startsWith("agent.")) {
         if (!validAgentProvider(a0))
             return tr("Unknown provider %1").arg(a0);
         if (action == "agent.accountAdd")
-            return launchTerminal({"anarchy-agent-account-add", a0});
+            return launchTerminal({"reynard-agent-account-add", a0});
         if (action == "agent.accountThreshold") {
             const int pct = args.value(1).toInt();
             if (pct < 50 || pct > 100)
                 return tr("Choose a percentage between 50 and 100");
-            return runOk("anarchy-agent-account-threshold", {a0, QString::number(pct)}, 15000);
+            return runOk("reynard-agent-account-threshold", {a0, QString::number(pct)}, 15000);
         }
         if (!validSimpleId(a1))
             return tr("Unknown account %1").arg(a1);
         if (action == "agent.accountUse")
-            return runOk("anarchy-agent-account-use", {a0, a1}, 15000);
+            return runOk("reynard-agent-account-use", {a0, a1}, 15000);
         if (action == "agent.accountRename") {
             const QString label = args.value(2).toString().trimmed();
             if (label.isEmpty() || label.size() > 64 || label.contains('\n'))
                 return tr("Enter a short name for this account");
-            return runOk("anarchy-agent-account-rename", {a0, a1, label}, 15000);
+            return runOk("reynard-agent-account-rename", {a0, a1, label}, 15000);
         }
         if (action == "agent.accountRemove")
-            return launchTerminal({"anarchy-agent-account-remove", a0, a1});
+            return launchTerminal({"reynard-agent-account-remove", a0, a1});
     }
     if (action == "camera.reset")
-        return deviceSet("anarchy-camera", {"reset"});
+        return deviceSet("reynard-camera", {"reset"});
     if (action == "camera.tuningReset")
-        return runOk("anarchy-camera-tuning", {"reset"}, 15000);
+        return runOk("reynard-camera-tuning", {"reset"}, 15000);
     return tr("Unknown action %1").arg(action);
 }

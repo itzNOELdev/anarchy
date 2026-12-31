@@ -187,7 +187,7 @@ public:
     // Every app that shows in a launcher and takes files: {id, name}, by
     // name. When `path` (or `knownMime`) is given, the apps that claim its
     // type come first (the default on top), followed by every other app by
-    // name, without duplicating the Anarchy default editor handler.
+    // name, without duplicating the Reynard default editor handler.
     Q_INVOKABLE QVariantList allApps(const QString &path = {}, const QString &knownMime = {}) const;
     Q_INVOKABLE void openWith(const QString &path, const QString &appId);
     // Makes the app what the file's type opens with from now on.
@@ -211,7 +211,7 @@ public:
     // detail, labelLimit}, exFAT first.
     Q_INVOKABLE QVariantList formatChoices() const;
     // Erases the disk to one partition of `type` (exFAT by default, as
-    // Anarchy's format-drive makes) named `label`, and mounts it again.
+    // Reynard's format-drive makes) named `label`, and mounts it again.
     Q_INVOKABLE void format(const QString &id, const QString &label, const QString &type = QStringLiteral("exfat"));
     // Whether `path` is a disk image to burn onto a drive: an .iso, or a
     // raw .img such as a Raspberry Pi's.
@@ -219,7 +219,7 @@ public:
     // The drives it can be burned onto: {id, title, text, enabled}, where
     // those too small for it say so and aren't enabled.
     Q_INVOKABLE QVariantList burnTargets(const QString &image) const;
-    // Writes the image over the whole disk, then ejects it, as Anarchy's
+    // Writes the image over the whole disk, then ejects it, as Reynard's
     // iso2sd does.
     Q_INVOKABLE void burn(const QString &image, const QString &id);
 
@@ -282,12 +282,12 @@ public:
     // "Open with Plain"; empty when none is set up. By the type the listing
     // already knows, so a slow drive is never read for it.
     Q_INVOKABLE static QString defaultAppName(const QString &mime);
-    // The editor Anarchy opens text files in (the command, such as code,
+    // The editor Reynard opens text files in (the command, such as code,
     // or the id of its Flatpak),
-    // read as anarchy-launch-editor reads it.
-    static QString anarchyEditor();
+    // read as reynard-launch-editor reads it.
+    static QString reynardEditor();
     // Among visible apps ({id, executable, name}), the name of the one that runs
-    // anarchyEditor(), or empty.
+    // reynardEditor(), or empty.
     static QString editorAppName(const QVariantList &apps);
     // An Opens with list without the entries named like the editor handler,
     // when that's its default and first entry.

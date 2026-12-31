@@ -1,2 +1,0 @@
-# Existing ~/.bashrc files source this path, including for noninteractive SSH.
-. /usr/share/anarchy/default/shell/common/env-bootstrap

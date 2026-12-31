@@ -36,7 +36,7 @@
           '';
           meta = with pkgs.lib; {
             description = "Terminal text effects — a Rust port of terminaltexteffects (TTE)";
-            homepage = "https://github.com/ferret-linux/anarchy/tree/main/dook";
+            homepage = "https://github.com/ferret-linux/reynard/tree/main/dook";
             license = licenses.mit;
             mainProgram = "dook";
           };

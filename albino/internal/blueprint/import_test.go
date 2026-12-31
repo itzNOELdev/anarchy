@@ -24,17 +24,17 @@ func TestValidateBlueprintRejectsReservedNativeColor(t *testing.T) {
 	}
 }
 
-func TestImportCurrentColorsTomlReadsOnlyActiveAnarchyTheme(t *testing.T) {
+func TestImportCurrentColorsTomlReadsOnlyActiveReynardTheme(t *testing.T) {
 	home := t.TempDir()
 	binDir := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Setenv("PATH", binDir)
-	if err := os.WriteFile(filepath.Join(binDir, "anarchy"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(binDir, "reynard"), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 
-	writeTestColorsToml(t, filepath.Join(home, ".local", "state", "anarchy", "current", "theme", "colors.toml"), "#111111")
+	writeTestColorsToml(t, filepath.Join(home, ".local", "state", "reynard", "current", "theme", "colors.toml"), "#111111")
 	writeTestColorsToml(t, filepath.Join(home, ".config", "albino", "theme", "colors.toml"), "#eeeeee")
 
 	bp, err := ImportCurrentColorsToml()

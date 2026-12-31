@@ -114,7 +114,7 @@ impl Look {
         let dark =
             !monitors.is_empty() && monitors.iter().all(|monitor| monitor["dpmsStatus"].as_bool() == Some(false));
         // The screensaver is a window over everything.
-        let saver = windows.iter().any(|window| window.shown && window.class == "org.anarchy.screensaver");
+        let saver = windows.iter().any(|window| window.shown && window.class == "org.reynard.screensaver");
         let doubted = windows.iter().any(|w| w.class.contains("hyprland-dialog") && w.title.contains("Not Responding"));
         Some(Self {
             doubted,

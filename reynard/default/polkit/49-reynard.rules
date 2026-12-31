@@ -1,0 +1,79 @@
+// What the desktop does as root without asking for a password: small fixed
+// things a click or a theme switch sets off, with no terminal to ask in. Each
+// is spelled out whole, arguments included, since an entry that is too wide
+// lets any program the user runs do more as root. Anything not here asks.
+//
+// Read before Fedora's 50-default.rules. A person's own rules go in
+// /etc/polkit-1/rules.d, where a lower number is read first.
+
+(function () {
+  var bin = "/usr/share/reynard/bin/reynard-";
+  var color = "[0-9a-f]{6}";
+
+  // For whoever sits at the computer, administrator or not. From elsewhere, or
+  // while someone else has the screen, the answer is no rather than a prompt.
+  var anyone = [
+    // Opening the network panel starts a scan that would spoil a speed test.
+    "/usr/bin/iw dev [A-Za-z0-9_][A-Za-z0-9_.-]* scan abort",
+    // The clock asks the servers it is set up with again, and takes their time.
+    "/usr/bin/chronyc burst 4/4",
+    "/usr/bin/chronyc makestep",
+    // A stuck trackpad gets its own driver back.
+    bin + "restart-trackpad-driver",
+    // Chromium's and Edge's colors are set by policy files, only root's to write.
+    bin + "theme-set-browser-policy " + color,
+    bin + "theme-set-edge-policy " + color + " " + color,
+    // The login screen's looks while this person is chosen on it.
+    bin + "theme-set-login-colors " + [color, color, color, color].join(" ") +
+      " (theme|square|rounded|squircle|circle) [0-9]{1,2}"
+  ];
+
+  // For administrators, wherever they are: these are the computer's, not the
+  // person's.
+  var administrators = [
+    // Custom servers are missing on purpose, as the caller would name them.
+    bin + "dns (Cloudflare|Google|AliDNS|DHCP)",
+    bin + "theme-set-splash-colors " + [color, color, color, color].join(" "),
+    bin + "theme-set-splash-scale"
+  ];
+
+  function matches(list, line) {
+    return list.some(function (entry) {
+      return new RegExp("^" + entry + "$").test(line);
+    });
+  }
+
+  polkit.addRule(function (action, subject) {
+    var administrator = subject.isInGroup("wheel");
+    var here = subject.active && subject.local;
+
+    if (action.id == "org.freedesktop.policykit.exec" && action.lookup("user") == "root") {
+      var line = String(action.lookup("command_line"));
+      if (matches(anyone, line)) {
+        return administrator || here ? polkit.Result.YES : polkit.Result.NO;
+      }
+      if (administrator && matches(administrators, line)) {
+        return polkit.Result.YES;
+      }
+    }
+
+    // Tiny mode stops Bluetooth at login, and `reynard bluetooth` turns it on
+    // and off when asked.
+    if (action.id == "org.freedesktop.systemd1.manage-units" && (administrator || here) &&
+        action.lookup("unit") == "bluetooth.service" &&
+        (action.lookup("verb") == "start" || action.lookup("verb") == "stop")) {
+      return polkit.Result.YES;
+    }
+
+    // A second login screen, over a desktop reynard-system-switch-user locked.
+    if (action.id == "org.freedesktop.systemd1.manage-units" && here &&
+        /^reynard-switch-user@([7-9]|1[0-2])\.service$/.test(action.lookup("unit")) &&
+        action.lookup("verb") == "start") {
+      return polkit.Result.YES;
+    }
+
+    if (action.id == "org.freedesktop.timedate1.set-timezone" && administrator) {
+      return polkit.Result.YES;
+    }
+  });
+})();

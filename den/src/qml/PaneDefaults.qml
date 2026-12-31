@@ -72,7 +72,7 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("Tools")
-        footer: qsTr("The coding agent opens with Anarchy's agent shortcut.")
+        footer: qsTr("The coding agent opens with Reynard's agent shortcut.")
         ChoiceRow {
             setting: "general.agent"
             label: qsTr("Coding agent")
@@ -133,7 +133,7 @@ SettingsPage {
         }
     }
 
-    // Where Anarchy's screenshot and recording tools save.
+    // Where Reynard's screenshot and recording tools save.
     SettingsGroup {
         title: qsTr("Folders")
         footer: qsTr("Takes effect the next time you log in.")
@@ -147,7 +147,7 @@ SettingsPage {
                 required property var modelData
                 readonly property string value: backend.values[modelData.setting] || ""
                 label: modelData.label
-                sublabel: value.length > 0 ? value : qsTr("%1, as Anarchy picks").arg(modelData.fallback)
+                sublabel: value.length > 0 ? value : qsTr("%1, as Reynard picks").arg(modelData.fallback)
                 glyph: "\u{F024B}"
                 busy: backend.busy.indexOf(modelData.setting) >= 0 || backend.busy.indexOf("folder.choose") >= 0
                 DenButton {
@@ -159,7 +159,7 @@ SettingsPage {
                     visible: folderRow.value.length > 0
                     glyph: "\u{F0156}"
                     bordered: false
-                    tooltip: qsTr("Use Anarchy's")
+                    tooltip: qsTr("Use Reynard's")
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: backend.set(folderRow.modelData.setting, "")
                 }

@@ -20,7 +20,7 @@ ScrollView {
     // Settings from other panes this page also shows.
     property var settings: []
     property int pollMs: 0
-    // The pane whose settings Restore Defaults puts back to Anarchy's.
+    // The pane whose settings Restore Defaults puts back to Reynard's.
     property string resetPane: ""
     // The config files this page's settings live in, by their key in the
     // backend's table, the main one first. They are offered at the bottom
@@ -287,8 +287,8 @@ ScrollView {
       SettingsGroup {
         visible: page.resetPane.length > 0
         ButtonRow {
-          label: qsTr("Restore Anarchy's defaults")
-          sublabel: qsTr("Puts this page's settings back the way Anarchy ships them")
+          label: qsTr("Restore Reynard's defaults")
+          sublabel: qsTr("Puts this page's settings back the way Reynard ships them")
           glyph: "\u{F099B}"
           text: qsTr("Restore Defaults")
           onClicked: { backend.load("defaults:" + page.resetPane); restoreDialog.open() }
@@ -301,7 +301,7 @@ ScrollView {
         objectName: "restoreDialog"
         readonly property var changes: backend.lists["defaults:" + page.resetPane] || []
         readonly property bool loading: backend.busy.indexOf("list:defaults:" + page.resetPane) >= 0
-        title: qsTr("Restore Anarchy's defaults?")
+        title: qsTr("Restore Reynard's defaults?")
         acceptText: qsTr("Restore")
         canAccept: !loading && changes.length > 0
         onAccepted: backend.act("pane.reset", [page.resetPane],
@@ -317,7 +317,7 @@ ScrollView {
             BusyDots {
                 id: restoreDots
                 message: restoreDialog.loading ? qsTr("Checking…")
-                    : restoreDialog.changes.length === 0 ? qsTr("Everything here is already as Anarchy ships it.")
+                    : restoreDialog.changes.length === 0 ? qsTr("Everything here is already as Reynard ships it.")
                     : qsTr("These change back:")
             }
             horizontalAlignment: Text.AlignLeft

@@ -1,0 +1,33 @@
+#!/bin/bash
+
+# reynard:summary=Add this computer's SSH public key to your GitHub account
+
+set -e
+
+# Pasted by hand on purpose: adding it through gh would need a token that may
+# manage the account's SSH keys, and any program on this machine could then use
+# that token to add a key of its own.
+URL="https://github.com/settings/ssh/new"
+
+if (( $# > 0 )); then
+  echo "Usage: reynard-security-ssh-publish"
+  echo
+  echo "Creates this computer's TPM-bound SSH key if needed, copies it, and opens"
+  echo "GitHub's page for adding it."
+  [[ $1 == "-h" || $1 == "--help" ]] && exit 0
+  exit 2
+fi
+
+key=$(reynard-security-ssh-key)
+
+# Always print the URL: opening a browser is best effort, and signing in to
+# GitHub on the way can replace the clipboard.
+echo "Add this key at $URL:"
+if [[ -n ${WAYLAND_DISPLAY:-} ]] && reynard-cmd-default-browser >/dev/null 2>&1 && wl-copy <<<"$key"; then
+  reynard-launch-browser "$URL" >/dev/null 2>&1 || true
+  echo "Your public key is also on the clipboard; paste it into the page that opened."
+fi
+echo
+echo "$key"
+echo
+echo "Title it $(uname -n), so you can tell your computers apart."

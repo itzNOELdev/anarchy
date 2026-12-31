@@ -2566,8 +2566,8 @@ static QString mimeFor(const QString &path) {
     return QMimeDatabase().mimeTypeForFile(info).name();
 }
 
-QString FileOps::anarchyEditor() {
-    const QString path = QDir::homePath() + "/.local/state/anarchy/defaults/editor";
+QString FileOps::reynardEditor() {
+    const QString path = QDir::homePath() + "/.local/state/reynard/defaults/editor";
     QString editor;
     if (QFileInfo(path).isFile()) {
         QFile setting(path);
@@ -2582,7 +2582,7 @@ QString FileOps::anarchyEditor() {
         editor = "zeditor";
     else if (editor == "sublime")
         editor = "subl";
-    // The editors anarchy-launch-editor also opens as Flatpaks: Cursor's comes
+    // The editors reynard-launch-editor also opens as Flatpaks: Cursor's comes
     // before a command of that name, the others when there is no command.
     static const QHash<QString, QString> flatpaks{{"code", "com.visualstudio.code"},
                                                   {"cursor", "co.anysphere.cursor"},
@@ -2605,7 +2605,7 @@ QString FileOps::anarchyEditor() {
 }
 
 QString FileOps::editorAppName(const QVariantList &apps) {
-    const QString editor = anarchyEditor();
+    const QString editor = reynardEditor();
     for (const QVariant &app : apps)
         if (QFileInfo(app.toMap().value("executable").toString()).fileName() == editor
             || app.toMap().value("id").toString() == editor + ".desktop")
@@ -2614,7 +2614,7 @@ QString FileOps::editorAppName(const QVariantList &apps) {
 }
 
 QVariantList FileOps::foldHandlerRepeats(QVariantList apps) {
-    if (apps.isEmpty() || apps.first().toMap().value("id") != "anarchy-launch-editor.desktop"
+    if (apps.isEmpty() || apps.first().toMap().value("id") != "reynard-launch-editor.desktop"
         || !apps.first().toMap().value("isDefault").toBool())
         return apps;
     const QString name = apps.first().toMap().value("name").toString();
@@ -2670,7 +2670,7 @@ static AppCache &appCache() {
     stamp += '|';
     stamp += qgetenv("XDG_DATA_DIRS");
     stamp += '|';
-    appendStatStamp(stamp, home + "/.local/state/anarchy/defaults/editor");
+    appendStatStamp(stamp, home + "/.local/state/reynard/defaults/editor");
     for (const QString &dir : QStandardPaths::standardLocations(QStandardPaths::GenericConfigLocation))
         appendStatStamp(stamp, dir + "/mimeapps.list");
     for (const QString &dir : QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation)) {
@@ -2689,13 +2689,13 @@ static AppCache &appCache() {
     return cache;
 }
 
-// An app's name, except Anarchy's editor handler, which opens text files in
+// An app's name, except Reynard's editor handler, which opens text files in
 // the editor picked under Setup > Default > Editor: it's named after that
 // editor (Visual Studio Code, Neovim), found as the app that runs it, rather
 // than its own "Editor".
 static QString appName(GAppInfo *app) {
     const QString own = QString::fromUtf8(g_app_info_get_name(app));
-    if (qstrcmp(g_app_info_get_id(app), "anarchy-launch-editor.desktop") != 0)
+    if (qstrcmp(g_app_info_get_id(app), "reynard-launch-editor.desktop") != 0)
         return own;
     AppCache &cache = appCache();
     if (!cache.hasEditorName) {
@@ -2807,7 +2807,7 @@ QVariantList FileOps::appsFor(const QString &path, const QString &knownMime) con
         auto *info = G_APP_INFO(l->data);
         const QString id = QString::fromUtf8(g_app_info_get_id(info));
         // Hidden apps aren't offered, but the default is always listed,
-        // even a hidden one (Anarchy's editor handler), so it can be named.
+        // even a hidden one (Reynard's editor handler), so it can be named.
         if (!g_app_info_should_show(info) && id != defaultId)
             continue;
         const QVariantMap app{{"id", id}, {"name", appName(info)}, {"isDefault", id == defaultId}};
@@ -2837,7 +2837,7 @@ QVariantList FileOps::allApps(const QString &path, const QString &knownMime) con
             // An app that takes a file or a URL: a calculator has nothing to do
             // with either. %u and %U are URIs to GIO, so an app that only names
             // those (a browser, say) is offered too. Hidden apps are left out:
-            // they stand for another, like Anarchy's editor handler, which its
+            // they stand for another, like Reynard's editor handler, which its
             // type's apps already name.
             if (!g_app_info_should_show(info))
                 continue;
@@ -2907,7 +2907,7 @@ void FileOps::setDefaultApp(const QString &path, const QString &appId) {
 }
 
 void FileOps::openTerminal(const QString &folder) {
-    // xdg-terminal-exec starts the terminal Anarchy is set up with.
+    // xdg-terminal-exec starts the terminal Reynard is set up with.
     if (!QProcess::startDetached("xdg-terminal-exec", {"--dir=" + folder}, folder))
         emit failed(tr("Couldn't start a terminal: xdg-terminal-exec isn't installed."));
 }

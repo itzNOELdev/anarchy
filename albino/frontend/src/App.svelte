@@ -103,12 +103,12 @@
     import {motionDuration, setMotion} from '$lib/stores/motion.svelte';
     import {buildCommands} from '$lib/commands/commands.svelte';
     import type * as main from '../bindings/albino/models';
-    import {initAnarchyCapabilities} from '$lib/stores/anarchy.svelte';
+    import {initReynardCapabilities} from '$lib/stores/reynard.svelte';
 
     let screen = $derived(getScreen());
     let commands = $derived(buildCommands());
 
-    void initAnarchyCapabilities();
+    void initReynardCapabilities();
 
     const TAB_FADE_DURATION = 100;
 
@@ -283,7 +283,7 @@
             await Window.Show();
         } catch {}
 
-        await initAnarchyCapabilities();
+        await initReynardCapabilities();
 
         // Focus a specific tab if requested via --tab flag
         try {

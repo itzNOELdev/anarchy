@@ -12,7 +12,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-const PREFIX: &str = "anarchy-jill-job-";
+const PREFIX: &str = "reynard-jill-job-";
 /// How long after a repeating timer's last trigger a non-unit caller is accepted.
 const TRIGGER_WINDOW: i64 = 120;
 
@@ -84,7 +84,7 @@ pub struct DueCheck {
     pub once_at: Option<i64>,
     /// Epoch seconds when the job's systemd timer last triggered, if known.
     pub last_trigger: Option<i64>,
-    /// Whether the socket peer is inside `anarchy-jill-job-<id>.service`.
+    /// Whether the socket peer is inside `reynard-jill-job-<id>.service`.
     pub from_unit: bool,
 }
 
@@ -123,7 +123,7 @@ pub fn timer_unit(id: &str, calendar: &str, once: bool) -> String {
 /// Service unit text. Skips cleanly while Jill's socket is not enabled.
 pub fn service_unit(id: &str) -> String {
     format!(
-        "[Unit]\nDescription=Jill scheduled job {id}\nConditionPathExists=%E/systemd/user/sockets.target.wants/anarchy-jill.socket\n\n[Service]\nType=oneshot\nExecStart=/usr/bin/jill job {id}\n"
+        "[Unit]\nDescription=Jill scheduled job {id}\nConditionPathExists=%E/systemd/user/sockets.target.wants/reynard-jill.socket\n\n[Service]\nType=oneshot\nExecStart=/usr/bin/jill job {id}\n"
     )
 }
 
@@ -317,8 +317,8 @@ pub fn notify(headline: &str, body: &str, job: Option<&str>) {
     }
     let headline = tools::one_line(headline, 120);
     let body = tools::one_line(body, 240);
-    let _ = Command::new("anarchy-notification-send")
-        .args(["--app-name", "anarchy-jill", "--body-text", &body, &headline, "--exec", "anarchy-jill-open"])
+    let _ = Command::new("reynard-notification-send")
+        .args(["--app-name", "reynard-jill", "--body-text", &body, &headline, "--exec", "reynard-jill-open"])
         .args(job.map(|id| ["--job", id]).into_iter().flatten())
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -337,9 +337,9 @@ fn missed(job: &Job, at: Option<i64>, now: i64) -> bool {
 /// it does not run by itself.
 fn ask_about(job: &Job) -> Result<()> {
     let body = format!("{}, {}", tools::one_line(&job.title, 160), in_words(&job.calendar));
-    let sent = Command::new("anarchy-notification-send")
-        .args(["--app-name", "anarchy-jill", "--sticky", "--body-text", &body, "Missed while Jill was off"])
-        .args(["--action", "Run now", "anarchy-jill-open", "--job"])
+    let sent = Command::new("reynard-notification-send")
+        .args(["--app-name", "reynard-jill", "--sticky", "--body-text", &body, "Missed while Jill was off"])
+        .args(["--action", "Run now", "reynard-jill-open", "--job"])
         .args(["--action", "Delete", "jill", "jobs", "delete", "--with", &job.id])
         .stdin(Stdio::null())
         .status()?;
@@ -613,7 +613,7 @@ Normalized form: 2030-05-01 14:30:00
         let repeat = timer_unit("a1b2c3d4e5f6", "*-*-* 09:00:00", false);
         assert!(!repeat.contains("Persistent=true"));
         let service = service_unit("a1b2c3d4e5f6");
-        assert!(service.contains("ConditionPathExists=%E/systemd/user/sockets.target.wants/anarchy-jill.socket"));
+        assert!(service.contains("ConditionPathExists=%E/systemd/user/sockets.target.wants/reynard-jill.socket"));
         assert!(service.contains("ExecStart=/usr/bin/jill job a1b2c3d4e5f6"));
     }
 
@@ -632,14 +632,14 @@ Normalized form: 2030-05-01 14:30:00
         assert!(!is_due(&DueCheck { last_trigger: Some(1000 - TRIGGER_WINDOW - 1), ..base }));
         assert!(!is_due(&DueCheck { last_trigger: Some(1001), ..base }));
         assert!(from_job_unit(
-            "0::/user.slice/user-1000.slice/user@1000.service/app.slice/anarchy-jill-job-abc123.service\n",
+            "0::/user.slice/user-1000.slice/user@1000.service/app.slice/reynard-jill-job-abc123.service\n",
             "abc123"
         ));
         assert!(!from_job_unit(
-            "0::/user.slice/user-1000.slice/user@1000.service/app.slice/anarchy-jill.service\n",
+            "0::/user.slice/user-1000.slice/user@1000.service/app.slice/reynard-jill.service\n",
             "abc123"
         ));
-        assert!(!from_job_unit("0::/user.slice/anarchy-jill-job-abc1234.service\n", "abc123"));
+        assert!(!from_job_unit("0::/user.slice/reynard-jill-job-abc1234.service\n", "abc123"));
     }
 
     #[test]

@@ -706,7 +706,7 @@ export function setExtendedColor(key: string, hex: string): void {
             baseExtendedColors,
             lightMode
         );
-        // Anarchy uses the actual selection fill for the text.
+        // Reynard uses the actual selection fill for the text.
         const companion =
             other === 'selection_background' && !extendedColors.selection
                 ? 'selection'

@@ -672,7 +672,7 @@ protected:
     // Where the tests' folders keep their orders and baseline config, away from the real ones.
     QTemporaryDir settings;
     // Per-slot XDG_CONFIG_HOME / QSettings directory so slots never read real
-    // ~/.config/anarchy or leak QSettings between slots.
+    // ~/.config/reynard or leak QSettings between slots.
     std::unique_ptr<QTemporaryDir> slotConfig;
     // Process-global state captured once in initTestCase() and restored in cleanupTestCase().
     QByteArray initialXdgConfigHome;

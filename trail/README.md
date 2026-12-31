@@ -2,15 +2,15 @@
 
 ![Trail showing the hotkeys chapter, with every chapter listed beside it](docs/trail.png)
 
-Trail is where you read the Anarchy manual. It's one window with the chapters on the left and the page on the right, and it follows your Anarchy theme, font and text size as they change. Everything is on your computer, so it works offline and always matches the version you have installed.
+Trail is where you read the Reynard manual. It's one window with the chapters on the left and the page on the right, and it follows your Reynard theme, font and text size as they change. Everything is on your computer, so it works offline and always matches the version you have installed.
 
-Open it from _Learn > Anarchy_ in the Anarchy menu, or from a terminal:
+Open it from _Learn > Reynard_ in the Reynard menu, or from a terminal:
 
 ```bash
-anarchy manual                     # the first page
-anarchy manual hotkeys             # a chapter
-anarchy manual terminal#tmux       # a heading in one
-anarchy manual screen recording    # anything else is searched for
+reynard manual                     # the first page
+reynard manual hotkeys             # a chapter
+reynard manual terminal#tmux       # a heading in one
+reynard manual screen recording    # anything else is searched for
 ```
 
 ## Keys
@@ -30,7 +30,7 @@ anarchy manual screen recording    # anything else is searched for
 
 ## The manual
 
-Trail shows the Markdown in `$ANARCHY_PATH/manual`. Its `README.md` is the table of contents: a chapter shows up once it has a line there. `bin/test` fails when a chapter is missing from it, or when a link or picture in the manual leads nowhere.
+Trail shows the Markdown in `$REYNARD_PATH/manual`. Its `README.md` is the table of contents: a chapter shows up once it has a line there. `bin/test` fails when a chapter is missing from it, or when a link or picture in the manual leads nowhere.
 
 Pictures follow the theme too. They're taken in the colors listed in the manual's `images/palette.toml`, and Trail turns those into the current theme's as it loads them. A picture named under `own_colors` there keeps its own. SVG symbols go through the same step, and can stand between words or in a table.
 

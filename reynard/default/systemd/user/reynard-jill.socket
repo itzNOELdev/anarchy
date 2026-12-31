@@ -1,0 +1,9 @@
+[Unit]
+Description=Requests to Jill, the assistant
+
+[Socket]
+ListenStream=%t/reynard-jill.sock
+SocketMode=0600
+
+[Install]
+WantedBy=sockets.target

@@ -2,7 +2,7 @@
 
 ![Files showing a folder of photos in the grid](docs/grid.png)
 
-Files (`stash`) is Anarchy's file manager. It's one quiet window that follows your Anarchy theme, works from the keyboard, and never crawls your home folder in the background: folders are read when you open them, and thumbnails are made when a tile needs one, shared with every other app through `~/.cache/thumbnails`.
+Files (`stash`) is Reynard's file manager. It's one quiet window that follows your Reynard theme, works from the keyboard, and never crawls your home folder in the background: folders are read when you open them, and thumbnails are made when a tile needs one, shared with every other app through `~/.cache/thumbnails`.
 
 - **Three views**: Finder-style columns, a list that opens folders in place as a tree, and a grid with real previews. Ctrl+1/2/3 switches.
 - **Space previews** pictures, video, audio, PDFs, text and Markdown at full size, and the names inside archives, in their own window.
@@ -45,7 +45,7 @@ org.freedesktop.impl.portal.FileChooser=stash
 
 Then `systemctl --user restart xdg-desktop-portal`. A dialog is then a Files window, with a bar along the bottom for the name to save under, Cancel and the button that answers. When the app offers a choice of filters (Images, All files), they're under the funnel beside the view buttons, or Ctrl+F. ⏎ on a file or a double click picks it, Ctrl+⏎ answers from anywhere, and Escape or closing the window cancels.
 
-Its windows have their own app id, `stash-chooser`, and open at 875×600, the size Anarchy gives its floating windows. To float and center them the way Anarchy does GTK's dialogs, add this to `~/.config/hypr/hyprland.lua`:
+Its windows have their own app id, `stash-chooser`, and open at 875×600, the size Reynard gives its floating windows. To float and center them the way Reynard does GTK's dialogs, add this to `~/.config/hypr/hyprland.lua`:
 
 ```lua
 o.window("stash-chooser", { tag = "+floating-window" })
@@ -58,7 +58,7 @@ o.window("stash-chooser", { tag = "+floating-window" })
 Two things it leaves out. Some apps add their own choices to a dialog (an encoding, say); those aren't shown, and the app keeps its defaults. And the dialog isn't attached to the app's window: it opens as a window of its own, not over the app.
 
 
-Stash is C++ and Qt Quick. `bin/build` compiles it into `build/stash`, and `bin/test` runs the tests. Every Anarchy image ships it, packaged by `stash/build.sh` in [ferret-linux/packages](https://github.com/ferret-linux/packages).
+Stash is C++ and Qt Quick. `bin/build` compiles it into `build/stash`, and `bin/test` runs the tests. Every Reynard image ships it, packaged by `stash/build.sh` in [ferret-linux/packages](https://github.com/ferret-linux/packages).
 
 ## License
 

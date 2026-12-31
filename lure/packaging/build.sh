@@ -2,9 +2,9 @@
 # =============================================================================
 #  lure/packaging/build.sh  —  the screen-share picker
 #
-#  The picker xdg-desktop-portal-hyprland opens in Anarchy, showing a preview
-#  of each window and monitor. Built from the lure folder of the Anarchy repo
-#  at the pinned commit; lure is Anarchy's copy of hyprland-preview-share-picker
+#  The picker xdg-desktop-portal-hyprland opens in Reynard, showing a preview
+#  of each window and monitor. Built from the lure folder of the Reynard repo
+#  at the pinned commit; lure is Reynard's copy of hyprland-preview-share-picker
 #  and replaces that package where it is installed.
 # =============================================================================
 set -euo pipefail
@@ -26,14 +26,14 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # =============================================================================
 VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' "$SRC/Cargo.toml" | head -1)
 [[ -n "$VERSION" ]] || die "Could not read lure's version from Cargo.toml"
-ok "lure ${VERSION} (${ANARCHY_SNAPSHOT})"
+ok "lure ${VERSION} (${REYNARD_SNAPSHOT})"
 
 info "Installing build dependencies..."
 build_deps rpm-build cargo rust gcc pkgconf-pkg-config \
     gtk4-devel gtk4-layer-shell-devel wayland-devel
-describe_rpm "$NAME" "$VERSION" "$NVR_ARCH" "$ANARCHY_SNAPSHOT"
+describe_rpm "$NAME" "$VERSION" "$NVR_ARCH" "$REYNARD_SNAPSHOT"
 describe_done
-RELEASE=$(mink_release "$ANARCHY_SNAPSHOT")
+RELEASE=$(mink_release "$REYNARD_SNAPSHOT")
 
 # 2 — Build
 # =============================================================================
@@ -56,9 +56,9 @@ Version:        ${VERSION}
 Release:        ${RELEASE}%{?dist}
 Summary:        Screen-share picker with window previews for Hyprland
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/anarchy/tree/main/lure
+URL:            https://github.com/ferret-linux/reynard/tree/main/lure
 Requires:       xdg-desktop-portal-hyprland
-# Its name before Anarchy renamed it; no other release of that name follows.
+# Its name before Reynard renamed it; no other release of that name follows.
 Obsoletes:      hyprland-preview-share-picker <= ${VERSION}
 
 %description

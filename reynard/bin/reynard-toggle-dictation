@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# reynard:summary=Turn dictation and its keys on or off
+# reynard:args=[toggle|on|off]
+
+action=${1:-toggle}
+if (( $# > 1 )) || [[ $action != "toggle" && $action != "on" && $action != "off" ]]; then
+  echo "Usage: reynard-toggle-dictation [toggle|on|off]" >&2
+  exit 1
+fi
+
+if [[ $action == "toggle" ]]; then
+  if reynard-toggle-enabled dictation-off; then
+    action=on
+  else
+    action=off
+  fi
+fi
+
+# voxtype.service does not start while the flag exists, and the reload binds or
+# frees the keys (default/hypr/bindings/dictation.lua).
+if [[ $action == "off" ]]; then
+  reynard-toggle dictation-off on
+  voxtype record cancel >/dev/null 2>&1 || true
+  systemctl --user stop voxtype.service
+  reynard-notification-send -u low -g 󰍭 "$(reynard-i18n dictation.disabled)"
+else
+  reynard-toggle dictation-off off
+  systemctl --user start voxtype.service
+  reynard-notification-send -u low -g 󰍬 "$(reynard-i18n dictation.enabled)"
+fi
+reynard-restart-hyprctl

@@ -1,11 +1,11 @@
 #!/bin/bash
 # =============================================================================
-#  rouse/packaging/build.sh  —  Anarchy's native boot splash and disk unlock
+#  rouse/packaging/build.sh  —  Reynard's native boot splash and disk unlock
 #
-#  Built from the rouse folder of the Anarchy repo at the pinned commit. rouse
-#  is Anarchy's copy of omarchy-splashd: it draws the boot splash and the disk
+#  Built from the rouse folder of the Reynard repo at the pinned commit. rouse
+#  is Reynard's copy of omarchy-splashd: it draws the boot splash and the disk
 #  unlock prompt on DRM/KMS. The initramfs module that runs it comes with the
-#  image; the helpers it calls (/usr/lib/anarchy-splash/answer, power-button)
+#  image; the helpers it calls (/usr/lib/reynard-splash/answer, power-button)
 #  come with the desktop's splash scripts.
 # =============================================================================
 set -euo pipefail
@@ -24,7 +24,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # 1 — Source and version
 # =============================================================================
 VERSION=$(< "$SRC/VERSION")
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 ok "rouse ${VERSION} (${SNAPSHOT})"
 
 describe_rpm rouse "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
@@ -45,7 +45,7 @@ make -C "$SRC" DESTDIR="$STAGE" PREFIX=/usr install
 install -Dm644 "$SRC/LICENSE" "$STAGE/usr/share/licenses/rouse/LICENSE"
 install -Dm644 "$SRC/NOTICE" "$STAGE/usr/share/licenses/rouse/NOTICE"
 install -Dm644 "$SRC/README.md" "$STAGE/usr/share/doc/rouse/README.md"
-[[ -x "$STAGE/usr/lib/anarchy-splash/rouse" ]] || die "rouse was not installed"
+[[ -x "$STAGE/usr/lib/reynard-splash/rouse" ]] || die "rouse was not installed"
 
 # Every staged file, and the directories no installed package already owns.
 FILES=$(cd "$STAGE" && find . \( -type f -o -type l \) | sed 's|^\.||' | sort)
@@ -62,14 +62,14 @@ cat > "$RPMBUILD/SPECS/rouse.spec" <<SPEC
 Name:           rouse
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
-Summary:        Anarchy's native boot splash and disk unlock
+Summary:        Reynard's native boot splash and disk unlock
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/anarchy/tree/main/rouse
+URL:            https://github.com/ferret-linux/reynard/tree/main/rouse
 Requires:       google-noto-sans-mono-fonts
 
 %description
-rouse draws Anarchy's boot splash and disk unlock prompt straight on
-DRM/KMS, without Plymouth, and hands off to the greeter. It is Anarchy's
+rouse draws Reynard's boot splash and disk unlock prompt straight on
+DRM/KMS, without Plymouth, and hands off to the greeter. It is Reynard's
 copy of omarchy-splashd.
 
 %install

@@ -99,7 +99,7 @@ printf '%s\n' "$good" > packaging/pins
 export PACKAGES_MANIFEST=$WORK/manifest.json
 publish() {
   jq -n --arg a "$1" --arg b "$2" \
-    '{packages: {a: {source: ["anarchy:" + $a]}, b: {source: ["anarchy:" + $b]}, other: {source: [["git:x"]]}}}' \
+    '{packages: {a: {source: ["reynard:" + $a]}, b: {source: ["reynard:" + $b]}, other: {source: [["git:x"]]}}}' \
     > "$PACKAGES_MANIFEST"
 }
 a_tree=$(git rev-parse "$head:a")
@@ -147,7 +147,7 @@ EOF
 chmod +x "$WORK"/bin/*
 export WORK PATH="$WORK/bin:$PATH" READY_INTERVAL=0 READY_SETTLE=2
 manifest() {
-  jq -n --arg a "$1" --arg b "$b_tree" '{packages: {a: {source: ["anarchy:a=" + $a]}, b: {source: ["anarchy:b=" + $b]}}}'
+  jq -n --arg a "$1" --arg b "$b_tree" '{packages: {a: {source: ["reynard:a=" + $a]}, b: {source: ["reynard:b=" + $b]}}}'
 }
 # scene <manifest> <modules> <script line>…
 scene() {

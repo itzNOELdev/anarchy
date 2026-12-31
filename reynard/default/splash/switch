@@ -1,0 +1,24 @@
+#!/bin/bash
+# Around a second login screen (reynard-switch-user@.service), as root:
+#   before <vt>    remember whose desktop it opens over, and leave it
+#   after <vt>     go back there, if the login screen ended with nobody in
+
+vt=$2
+from=/run/reynard-switch-user-$vt/from
+
+case $1 in
+  before)
+    loginctl show-seat seat0 -p ActiveSession --value >"$from"
+    chvt "$vt"
+    ;;
+  after)
+    # Someone going back to their own desktop has left this console already.
+    [[ $(</sys/class/tty/tty0/active) == "tty$vt" ]] || exit 0
+    session=$(cat "$from" 2>/dev/null)
+    if [[ -n $session ]] && loginctl activate "$session" 2>/dev/null; then
+      exit 0
+    fi
+    # That desktop is gone, so the computer's own login screen.
+    chvt 1
+    ;;
+esac

@@ -249,7 +249,7 @@ static void test_display_state(void) {
 
 static void test_symlink(void) {
     char input[PATH_MAX], resolved[PATH_MAX];
-    directory("anarchy/current");
+    directory("reynard/current");
     put("file\"\\\n.png", "image");
     path_for(input, sizeof(input), "file\"\\\n.png");
     CHECK(peltd_watch_set_current(input) == 0);
@@ -260,7 +260,7 @@ static void test_symlink(void) {
     CHECK(strcmp(input, resolved) == 0);
     CHECK(peltd_watch_set_current(root) < 0);
     char link[PATH_MAX];
-    CHECK(pelt_anarchy_background_link(link, sizeof(link)) == 0);
+    CHECK(pelt_reynard_background_link(link, sizeof(link)) == 0);
     CHECK(unlink(link) == 0);
     CHECK(symlink("../../missing.png", link) == 0);
     CHECK(peltd_watch_resolve_current(resolved, sizeof(resolved)) < 0);

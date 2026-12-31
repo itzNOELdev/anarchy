@@ -1,0 +1,114 @@
+#!/bin/bash
+
+# reynard:summary=Update Reynard and user software
+# reynard:alias=reynard up
+# reynard:args=[-y]
+# reynard:examples=reynard update | reynard update -y
+
+set -e
+
+update_stay_awake_stopped=0
+sudo_keepalive_pid=""
+
+# The update itself needs no password, but the user's post-update hooks may.
+# Ask before the downloads, not after them, and keep the answer good until the
+# hooks run. Without an answer the update goes on, and the hook asks for itself.
+authorize_hooks() {
+  local hook="$HOME/.config/reynard/hooks/post-update"
+  grep -qsE -d skip --exclude='*.sample' '^[^#]*\bsudo\b' "$hook" "$hook.d"/* || return 0
+
+  sudo -n true 2>/dev/null || reynard-i18n update.hooksNeedPassword
+  sudo true || return 0
+  (
+    [[ -z ${REYNARD_UPDATE_LOCK_FD:-} ]] || exec {REYNARD_UPDATE_LOCK_FD}>&-
+    while sleep 60 && sudo -n true; do :; done
+  ) </dev/null &>/dev/null &
+  sudo_keepalive_pid=$!
+}
+
+cleanup_update() {
+  local status=$?
+  trap - EXIT HUP INT TERM
+  [[ -z $sudo_keepalive_pid ]] || kill "$sudo_keepalive_pid" 2>/dev/null || true
+  if (( update_stay_awake_stopped == 0 )); then
+    reynard-update-stay-awake stop || status=1
+  fi
+  exit "$status"
+}
+
+if [[ -z ${REYNARD_UPDATE_LOGGED:-} ]]; then
+  # Keep an untrapped shell as the PTY session leader. If script disappears,
+  # its hangup must reach the foreground prompt, not wait on our signal traps.
+  if [[ ${SHELL@a} == *x* ]]; then
+    printf -v script_command 'export SHELL=%q; ' "$SHELL"
+  else
+    script_command='unset SHELL; '
+  fi
+  script_command+="$(printf '%q ' "$0" "$@"); exit \$?"
+  update_log="$HOME/.local/state/reynard/update.log"
+  mkdir -p "${update_log%/*}"
+  exec env REYNARD_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "$update_log"
+fi
+
+if ! reynard-update-lock held; then
+  exec reynard-update-lock run "$0" "$@"
+fi
+
+trap cleanup_update EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# -y skips the start confirmation and, unless the caller set
+# REYNARD_UPDATE_UNATTENDED itself, suppresses Reynard confirmation prompts.
+[[ ${1:-} != "-y" ]] || export REYNARD_UPDATE_UNATTENDED=${REYNARD_UPDATE_UNATTENDED:-1}
+
+if [[ ${1:-} == "-y" ]] || reynard-update-confirm; then
+  authorize_hooks
+
+  # Not allowed over SSH without a password; the update runs all the same.
+  reynard-update-stay-awake start || true
+
+  any_failed=0
+
+  # Each step prints its own outcome on the terminal; nothing here re-reports
+  # it. A failed step never stops the later ones.
+  image_rc=0
+  reynard-update-image || image_rc=$?
+
+  if (( image_rc == 0 )); then
+    reynard-done mark first-update
+    reynard-shell -q reynard.system-update clear
+    # Anything that changed what is installed, or which tree is linked, is
+    # re-synced into the account dispatchers here; never fail the update on it.
+    reynard-agent-account-dispatch || true
+  else
+    any_failed=1
+  fi
+
+  reynard-update-flatpak || any_failed=1
+  reynard-update-brew || any_failed=1
+  reynard-update-mise || any_failed=1
+  reynard-update-containers || any_failed=1
+
+  set +e
+  reynard-hook post-update
+  (( $? == 0 )) || any_failed=1
+  reynard-restart-browser --quiet || true
+
+  reynard-update-restart --services-only
+  set -e
+
+  # Release Stay Awake before offering a reboot so an accepted reboot cannot
+  # exit before cleanup removes the indicator.
+  reynard-update-stay-awake stop
+  update_stay_awake_stopped=1
+
+  if (( any_failed )); then
+    echo -e "\n\033[0;31m$(reynard-i18n update.failed)\n\n$(reynard-i18n update.failedReview)\n\n$(reynard-i18n update.failedHelp https://github.com/ferret-linux/reynard/issues)\033[0m" >&2
+  fi
+
+  "$REYNARD_PATH/bin/reynard-update-restart" --reboot-only
+
+  (( any_failed == 0 )) || exit 1
+fi

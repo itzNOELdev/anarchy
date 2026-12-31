@@ -1,0 +1,33 @@
+#!/bin/bash
+
+# reynard:summary=Edit, set, or reset screensaver branding
+# reynard:group=branding
+# reynard:name=screensaver
+# reynard:args=<image|text|reset>
+# reynard:examples=reynard branding screensaver image | reynard branding screensaver text | reynard branding screensaver reset
+
+set -euo pipefail
+
+# Terminal Effects is what draws the branding, whichever screensaver is picked.
+preview() {
+  /usr/bin/burrow force >/dev/null 2>&1
+}
+
+case "${1:-}" in
+image)
+  image=$(reynard-file-select --title "$(reynard-i18n branding.pickScreensaverImage)" --extensions "png svg")
+  if reynard-transcode-ascii "$image" ~/.config/reynard/branding/screensaver.txt; then
+    preview
+  fi
+  ;;
+text)
+  reynard-launch-editor ~/.config/reynard/branding/screensaver.txt >/dev/null 2>&1 && preview
+  ;;
+reset)
+  cp "$REYNARD_PATH/logo.txt" ~/.config/reynard/branding/screensaver.txt && preview
+  ;;
+*)
+  echo "Usage: reynard-branding-screensaver <image|text|reset>" >&2
+  exit 1
+  ;;
+esac

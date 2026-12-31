@@ -53,7 +53,7 @@ static std::string windowCommand(std::string command, const PHLWINDOW &window) {
   return command;
 }
 
-CAnarchyFloatingHyprBar::CAnarchyFloatingHyprBar(PHLWINDOW pWindow) : IHyprWindowDecoration(pWindow) {
+CReynardFloatingHyprBar::CReynardFloatingHyprBar(PHLWINDOW pWindow) : IHyprWindowDecoration(pWindow) {
   m_pWindow = pWindow;
 
   if (const auto PMONITOR = pWindow->m_monitor.lock())
@@ -69,31 +69,31 @@ CAnarchyFloatingHyprBar::CAnarchyFloatingHyprBar(PHLWINDOW pWindow) : IHyprWindo
   m_pTouchMoveCallback = Event::bus()->m_events.input.touch.motion.listen([&](ITouch::SMotionEvent e, Event::SCallbackInfo &info) { onTouchMove(info, e); });
   m_pMouseMoveCallback = Event::bus()->m_events.input.mouse.move.listen([&](Vector2D c, Event::SCallbackInfo &info) { onMouseMove(c); });
 
-  Animation::mgr()->createAnimation(configColor(g_pAnarchyFloatingGlobalState->config.barColor->value()), m_cRealBarColor,
+  Animation::mgr()->createAnimation(configColor(g_pReynardFloatingGlobalState->config.barColor->value()), m_cRealBarColor,
                                     Config::animationTree()->getAnimationPropertyConfig("border"), pWindow, AVARDAMAGE_NONE);
   m_cRealBarColor->setUpdateCallback([&](auto) { damageEntire(); });
 }
 
-CAnarchyFloatingHyprBar::~CAnarchyFloatingHyprBar() {
+CReynardFloatingHyprBar::~CReynardFloatingHyprBar() {
   clearEdgeCursor();
-  if (g_pAnarchyFloatingGlobalState)
-    std::erase(g_pAnarchyFloatingGlobalState->bars, m_self);
+  if (g_pReynardFloatingGlobalState)
+    std::erase(g_pReynardFloatingGlobalState->bars, m_self);
 }
 
-Config::INTEGER CAnarchyFloatingHyprBar::barHeight() const {
-  const auto &CONFIG = g_pAnarchyFloatingGlobalState->config;
+Config::INTEGER CReynardFloatingHyprBar::barHeight() const {
+  const auto &CONFIG = g_pReynardFloatingGlobalState->config;
   return m_card ? CONFIG.cardHeight->value() : CONFIG.barHeight->value();
 }
 
-std::vector<SAnarchyFloatingHyprButton> &CAnarchyFloatingHyprBar::buttons() const {
-  static std::vector<SAnarchyFloatingHyprButton> NONE;
-  return m_card ? NONE : g_pAnarchyFloatingGlobalState->buttons;
+std::vector<SReynardFloatingHyprButton> &CReynardFloatingHyprBar::buttons() const {
+  static std::vector<SReynardFloatingHyprButton> NONE;
+  return m_card ? NONE : g_pReynardFloatingGlobalState->buttons;
 }
 
-SDecorationPositioningInfo CAnarchyFloatingHyprBar::getPositioningInfo() {
+SDecorationPositioningInfo CReynardFloatingHyprBar::getPositioningInfo() {
   const auto HEIGHT = std::max<Config::INTEGER>(0, barHeight());
-  const auto ENABLED = g_pAnarchyFloatingGlobalState->config.enabled->value();
-  const auto PRECEDENCE = g_pAnarchyFloatingGlobalState->config.barPrecedenceOverBorder->value();
+  const auto ENABLED = g_pReynardFloatingGlobalState->config.enabled->value();
+  const auto PRECEDENCE = g_pReynardFloatingGlobalState->config.barPrecedenceOverBorder->value();
 
   SDecorationPositioningInfo info;
   info.policy = m_hidden ? DECORATION_POSITION_ABSOLUTE : DECORATION_POSITION_STICKY;
@@ -104,16 +104,16 @@ SDecorationPositioningInfo CAnarchyFloatingHyprBar::getPositioningInfo() {
   return info;
 }
 
-void CAnarchyFloatingHyprBar::onPositioningReply(const SDecorationPositioningReply &reply) {
+void CReynardFloatingHyprBar::onPositioningReply(const SDecorationPositioningReply &reply) {
   if (reply.assignedGeometry.size() != m_bAssignedBox.size())
     m_bWindowSizeChanged = true;
 
   m_bAssignedBox = reply.assignedGeometry;
 }
 
-std::string CAnarchyFloatingHyprBar::getDisplayName() { return "Hyprbar"; }
+std::string CReynardFloatingHyprBar::getDisplayName() { return "Hyprbar"; }
 
-void CAnarchyFloatingHyprBar::letPointerPass(const bool pass) {
+void CReynardFloatingHyprBar::letPointerPass(const bool pass) {
   const auto PWINDOW = m_pWindow.lock();
   if (!PWINDOW || pass == m_passed || (pass && !m_behind))
     return;
@@ -125,9 +125,9 @@ void CAnarchyFloatingHyprBar::letPointerPass(const bool pass) {
     noFocus.unset(Desktop::Types::PRIORITY_SET_PROP);
 }
 
-bool CAnarchyFloatingHyprBar::inputIsValid(const bool forCard) {
+bool CReynardFloatingHyprBar::inputIsValid(const bool forCard) {
   const auto PWINDOW = m_pWindow.lock();
-  if (m_hidden || m_card != forCard || !validMapped(PWINDOW) || !g_pAnarchyFloatingGlobalState->config.enabled->value())
+  if (m_hidden || m_card != forCard || !validMapped(PWINDOW) || !g_pReynardFloatingGlobalState->config.enabled->value())
     return false;
 
   if (g_pSeatManager->m_seatGrab && (!PWINDOW->wlSurface() || !g_pSeatManager->m_seatGrab->accepts(PWINDOW->wlSurface()->resource())))
@@ -175,7 +175,7 @@ bool CAnarchyFloatingHyprBar::inputIsValid(const bool forCard) {
   return true;
 }
 
-void CAnarchyFloatingHyprBar::onMouseButton(Event::SCallbackInfo &info, IPointer::SButtonEvent e) {
+void CReynardFloatingHyprBar::onMouseButton(Event::SCallbackInfo &info, IPointer::SButtonEvent e) {
   if (e.button != BTN_LEFT && !(e.button == BTN_MIDDLE && m_tab))
     return;
 
@@ -205,11 +205,11 @@ void CAnarchyFloatingHyprBar::onMouseButton(Event::SCallbackInfo &info, IPointer
     if (auto shown = tabs(); !shown.empty()) {
       const auto FRONT = std::ranges::find_if(shown, [](const auto &bar) { return !bar->m_behind; });
       const auto BAR   = FRONT == shown.end() ? m_self.lock() : *FRONT;
-      std::vector<SP<CAnarchyFloatingHyprBar>> hidden;
+      std::vector<SP<CReynardFloatingHyprBar>> hidden;
       BAR->fitTabs(shown, hidden);
       const auto ROOM = WIDTH - (hidden.empty() ? 0 : BAR->m_moreWidth);
       if (COORDS.x >= ROOM) {
-        if (const auto MORE = g_pAnarchyFloatingGlobalState->config.onMoreClick->value(); !MORE.empty() && e.button == BTN_LEFT)
+        if (const auto MORE = g_pReynardFloatingGlobalState->config.onMoreClick->value(); !MORE.empty() && e.button == BTN_LEFT)
           Config::Supplementary::executor()->spawn(MORE);
         return;
       }
@@ -222,7 +222,7 @@ void CAnarchyFloatingHyprBar::onMouseButton(Event::SCallbackInfo &info, IPointer
       }
       return;
     }
-    const auto COMMAND = g_pAnarchyFloatingGlobalState->config.onMoreClick->value();
+    const auto COMMAND = g_pReynardFloatingGlobalState->config.onMoreClick->value();
     if (COORDS.x >= WIDTH - m_moreWidth && !COMMAND.empty())
       Config::Supplementary::executor()->spawn(COMMAND);
     else {
@@ -235,7 +235,7 @@ void CAnarchyFloatingHyprBar::onMouseButton(Event::SCallbackInfo &info, IPointer
   handleDownEvent(info, std::nullopt);
 }
 
-void CAnarchyFloatingHyprBar::onTouchDown(Event::SCallbackInfo &info, ITouch::SDownEvent e) {
+void CReynardFloatingHyprBar::onTouchDown(Event::SCallbackInfo &info, ITouch::SDownEvent e) {
   // Don't do anything if you're already grabbed a window with another finger
   if (!inputIsValid() || e.touchID != 0)
     return;
@@ -243,7 +243,7 @@ void CAnarchyFloatingHyprBar::onTouchDown(Event::SCallbackInfo &info, ITouch::SD
   handleDownEvent(info, e);
 }
 
-void CAnarchyFloatingHyprBar::onTouchUp(Event::SCallbackInfo &info, ITouch::SUpEvent e) {
+void CReynardFloatingHyprBar::onTouchUp(Event::SCallbackInfo &info, ITouch::SUpEvent e) {
   // A tap on a button, or a double tap, leaves no drag pending, and its press
   // was taken all the same: left armed, the bar would swallow the release of
   // the next mouse click in the window.
@@ -253,7 +253,7 @@ void CAnarchyFloatingHyprBar::onTouchUp(Event::SCallbackInfo &info, ITouch::SUpE
   handleUpEvent(info);
 }
 
-void CAnarchyFloatingHyprBar::onMouseMove(Vector2D coords) {
+void CReynardFloatingHyprBar::onMouseMove(Vector2D coords) {
   // Hovered buttons are highlighted, so redraw when the pointer moves between
   // them, also with hardware cursors.
   damageOnButtonHover();
@@ -266,7 +266,7 @@ void CAnarchyFloatingHyprBar::onMouseMove(Vector2D coords) {
   handleMovement();
 }
 
-void CAnarchyFloatingHyprBar::onTouchMove(Event::SCallbackInfo &info, ITouch::SMotionEvent e) {
+void CReynardFloatingHyprBar::onTouchMove(Event::SCallbackInfo &info, ITouch::SMotionEvent e) {
   if (!m_bDragPending || !m_bTouchEv || !validMapped(m_pWindow) || e.touchID != m_touchId)
     return;
 
@@ -276,7 +276,7 @@ void CAnarchyFloatingHyprBar::onTouchMove(Event::SCallbackInfo &info, ITouch::SM
   }
 }
 
-void CAnarchyFloatingHyprBar::handleDownEvent(Event::SCallbackInfo &info, std::optional<ITouch::SDownEvent> touchEvent) {
+void CReynardFloatingHyprBar::handleDownEvent(Event::SCallbackInfo &info, std::optional<ITouch::SDownEvent> touchEvent) {
   m_bTouchEv = touchEvent.has_value();
   if (m_bTouchEv)
     m_touchId = touchEvent.value().touchID;
@@ -298,10 +298,10 @@ void CAnarchyFloatingHyprBar::handleDownEvent(Event::SCallbackInfo &info, std::o
   }
 
   const auto HEIGHT = barHeight();
-  const auto BARBUTTONPADDING = g_pAnarchyFloatingGlobalState->config.barButtonPadding->value();
-  const auto BARPADDING = g_pAnarchyFloatingGlobalState->config.barPadding->value();
-  const auto ALIGNBUTTONS = g_pAnarchyFloatingGlobalState->config.barButtonsAlignment->value();
-  const auto ON_DOUBLE_CLICK = g_pAnarchyFloatingGlobalState->config.onDoubleClick->value();
+  const auto BARBUTTONPADDING = g_pReynardFloatingGlobalState->config.barButtonPadding->value();
+  const auto BARPADDING = g_pReynardFloatingGlobalState->config.barPadding->value();
+  const auto ALIGNBUTTONS = g_pReynardFloatingGlobalState->config.barButtonsAlignment->value();
+  const auto ON_DOUBLE_CLICK = g_pReynardFloatingGlobalState->config.onDoubleClick->value();
 
   const bool BUTTONSRIGHT = ALIGNBUTTONS != "left";
 
@@ -353,7 +353,7 @@ void CAnarchyFloatingHyprBar::handleDownEvent(Event::SCallbackInfo &info, std::o
 // grab area at its corners. The part above the bar alone is as thin as the
 // border and grab area, which is hard to find with nothing pointing it out.
 // Beside the bar, that area resizes from the side, as it does further down.
-std::string CAnarchyFloatingHyprBar::edgeShapeAt(PHLWINDOW window, const Vector2D &coords) {
+std::string CReynardFloatingHyprBar::edgeShapeAt(PHLWINDOW window, const Vector2D &coords) {
   static const auto RESIZEONBORDER = CConfigValue<Config::INTEGER>("general:resize_on_border");
   static const auto EXTENDGRAB = CConfigValue<Config::INTEGER>("general:extend_border_grab_area");
   constexpr double INSET = 4;
@@ -385,13 +385,13 @@ std::string CAnarchyFloatingHyprBar::edgeShapeAt(PHLWINDOW window, const Vector2
 // Hyprland points out the border it resizes from, but it measures that border
 // from the window's content, under the bar, so it never shows over the band
 // this bar resizes from. Show it there instead.
-void CAnarchyFloatingHyprBar::updateEdgeCursor() {
+void CReynardFloatingHyprBar::updateEdgeCursor() {
   if (m_bDraggingThis)
     return;
 
   const auto window = m_pWindow.lock();
   auto shape = edgeShapeAt(window, cursorRelativeToBar());
-  if (!shape.empty() && (!g_pAnarchyFloatingGlobalState->config.enabled->value() || !inputIsValid()))
+  if (!shape.empty() && (!g_pReynardFloatingGlobalState->config.enabled->value() || !inputIsValid()))
     shape.clear();
 
   if (shape.empty()) {
@@ -399,7 +399,7 @@ void CAnarchyFloatingHyprBar::updateEdgeCursor() {
     return;
   }
 
-  auto &owner = g_pAnarchyFloatingGlobalState->edgeCursorOwner;
+  auto &owner = g_pReynardFloatingGlobalState->edgeCursorOwner;
   if (owner == this && shape == m_edgeShape)
     return;
   if (owner && owner != this)
@@ -410,10 +410,10 @@ void CAnarchyFloatingHyprBar::updateEdgeCursor() {
   Pointer::Cursor::overrideController->setOverride(shape, Pointer::Cursor::CURSOR_OVERRIDE_UNKNOWN);
 }
 
-void CAnarchyFloatingHyprBar::clearEdgeCursor() {
-  if (!g_pAnarchyFloatingGlobalState)
+void CReynardFloatingHyprBar::clearEdgeCursor() {
+  if (!g_pReynardFloatingGlobalState)
     return;
-  auto &owner = g_pAnarchyFloatingGlobalState->edgeCursorOwner;
+  auto &owner = g_pReynardFloatingGlobalState->edgeCursorOwner;
   if (owner != this)
     return;
 
@@ -422,7 +422,7 @@ void CAnarchyFloatingHyprBar::clearEdgeCursor() {
   Pointer::Cursor::overrideController->unsetOverride(Pointer::Cursor::CURSOR_OVERRIDE_UNKNOWN);
 }
 
-bool CAnarchyFloatingHyprBar::startEdgeResize(Event::SCallbackInfo &info, PHLWINDOW window, const Vector2D &coords) {
+bool CReynardFloatingHyprBar::startEdgeResize(Event::SCallbackInfo &info, PHLWINDOW window, const Vector2D &coords) {
   const auto shape = edgeShapeAt(window, coords);
   if (shape.empty())
     return false;
@@ -449,7 +449,7 @@ bool CAnarchyFloatingHyprBar::startEdgeResize(Event::SCallbackInfo &info, PHLWIN
   return true;
 }
 
-void CAnarchyFloatingHyprBar::handleUpEvent(Event::SCallbackInfo &info) {
+void CReynardFloatingHyprBar::handleUpEvent(Event::SCallbackInfo &info) {
   // Only the bar that took the press gets here, and its window can have lost
   // focus by the release, as one minimized from its own button has. The
   // release is still this bar's: left armed, it would swallow the release of
@@ -478,7 +478,7 @@ void CAnarchyFloatingHyprBar::handleUpEvent(Event::SCallbackInfo &info) {
   updateEdgeCursor();
 }
 
-void CAnarchyFloatingHyprBar::handleMovement() {
+void CReynardFloatingHyprBar::handleMovement() {
   m_lastMouseDown = {};
   const auto window = m_pWindow.lock();
   const auto cursor = g_pInputManager->getMouseCoordsInternal();
@@ -504,7 +504,7 @@ void CAnarchyFloatingHyprBar::handleMovement() {
   return;
 }
 
-void CAnarchyFloatingHyprBar::keepTitlebarReachable() {
+void CReynardFloatingHyprBar::keepTitlebarReachable() {
   // A window dropped with its titlebar under a top bar or off the screen
   // can't be dragged back, so keep the reserved top (border and titlebar)
   // between the top and bottom of the work area.
@@ -513,7 +513,7 @@ void CAnarchyFloatingHyprBar::keepTitlebarReachable() {
     return;
 
   // There is no edge to be lost behind where the view goes to the window.
-  const auto endlessTag = g_pAnarchyFloatingGlobalState->config.endlessTag->value();
+  const auto endlessTag = g_pReynardFloatingGlobalState->config.endlessTag->value();
   if (!endlessTag.empty() && window->m_ruleApplicator->m_tagKeeper.isTagged(endlessTag))
     return;
 
@@ -535,7 +535,7 @@ void CAnarchyFloatingHyprBar::keepTitlebarReachable() {
   LOG(Log::DEBUG, "[hyprbars] Moved {:x} to keep its titlebar reachable", (uintptr_t)window.get());
 }
 
-bool CAnarchyFloatingHyprBar::doButtonPress(Config::INTEGER barPadding, Config::INTEGER barButtonPadding, Config::INTEGER barHeight, Vector2D COORDS,
+bool CReynardFloatingHyprBar::doButtonPress(Config::INTEGER barPadding, Config::INTEGER barButtonPadding, Config::INTEGER barHeight, Vector2D COORDS,
                                             const bool BUTTONSRIGHT) {
   // check if on a button
   const auto BARBUF = Vector2D{(int)assignedBoxGlobal().w, barHeight};
@@ -557,14 +557,14 @@ bool CAnarchyFloatingHyprBar::doButtonPress(Config::INTEGER barPadding, Config::
   return false;
 }
 
-void CAnarchyFloatingHyprBar::renderBarTitle(const Vector2D &bufferSize, const float scale) {
-  const auto COLORVAL = g_pAnarchyFloatingGlobalState->config.textColor->value();
-  const auto SIZE = g_pAnarchyFloatingGlobalState->config.barTextSize->value();
-  const auto WEIGHT = g_pAnarchyFloatingGlobalState->config.barTextWeight->value();
-  const auto FONT = g_pAnarchyFloatingGlobalState->config.barTextFont->value();
-  const auto ALIGN = g_pAnarchyFloatingGlobalState->config.barTextAlign->value();
-  const auto BARPADDING = g_pAnarchyFloatingGlobalState->config.barPadding->value();
-  const auto BARBUTTONPADDING = g_pAnarchyFloatingGlobalState->config.barButtonPadding->value();
+void CReynardFloatingHyprBar::renderBarTitle(const Vector2D &bufferSize, const float scale) {
+  const auto COLORVAL = g_pReynardFloatingGlobalState->config.textColor->value();
+  const auto SIZE = g_pReynardFloatingGlobalState->config.barTextSize->value();
+  const auto WEIGHT = g_pReynardFloatingGlobalState->config.barTextWeight->value();
+  const auto FONT = g_pReynardFloatingGlobalState->config.barTextFont->value();
+  const auto ALIGN = g_pReynardFloatingGlobalState->config.barTextAlign->value();
+  const auto BARPADDING = g_pReynardFloatingGlobalState->config.barPadding->value();
+  const auto BARBUTTONPADDING = g_pReynardFloatingGlobalState->config.barButtonPadding->value();
 
   float buttonSizes = BARBUTTONPADDING;
   for (auto &b : buttons()) {
@@ -588,16 +588,16 @@ void CAnarchyFloatingHyprBar::renderBarTitle(const Vector2D &bufferSize, const f
 
 // The icon is a little taller than the title's letters and sits a short way
 // before them. Both are in logical pixels, and nothing when there is no icon.
-float CAnarchyFloatingHyprBar::iconSize() {
+float CReynardFloatingHyprBar::iconSize() {
   if (m_szIcon.empty())
     return 0;
   const auto HEIGHT = barHeight();
   return std::clamp<float>(HEIGHT - 12, 12, 20);
 }
 
-float CAnarchyFloatingHyprBar::iconSpace() {
+float CReynardFloatingHyprBar::iconSpace() {
   const auto SIZE = iconSize();
-  return SIZE > 0 ? SIZE + std::round(g_pAnarchyFloatingGlobalState->config.barPadding->value() * 0.6) : 0;
+  return SIZE > 0 ? SIZE + std::round(g_pReynardFloatingGlobalState->config.barPadding->value() * 0.6) : 0;
 }
 
 // An image as cairo has it, scaled to fit a square of `size` pixels. One that
@@ -669,12 +669,12 @@ static cairo_surface_t *matchedIcon(const std::string &file, const IconMatch::ST
 }
 
 // Finds the app's icon again, and answers whether it is another one now.
-bool CAnarchyFloatingHyprBar::refreshIcon() {
+bool CReynardFloatingHyprBar::refreshIcon() {
   const auto PWINDOW = m_pWindow.lock();
   if (!PWINDOW)
     return false;
   const std::string CLASS = PWINDOW->metadata().appID();
-  const std::string ICON  = g_pAnarchyFloatingGlobalState->config.barAppIcon->value() ? anarchyAppIcon(CLASS) : "";
+  const std::string ICON  = g_pReynardFloatingGlobalState->config.barAppIcon->value() ? reynardAppIcon(CLASS) : "";
   if (ICON == m_szIcon && CLASS == m_szIconClass)
     return false;
   m_szIcon      = ICON;
@@ -685,22 +685,22 @@ bool CAnarchyFloatingHyprBar::refreshIcon() {
 
 // The app's name is steadier than a window title, which for a web app is often
 // just its domain or the page it is on. Windows no launcher claims keep theirs.
-std::string CAnarchyFloatingHyprBar::appName() {
+std::string CReynardFloatingHyprBar::appName() {
   const auto  PWINDOW = m_pWindow.lock();
-  std::string name    = PWINDOW ? anarchyAppName(PWINDOW->metadata().appID()) : "";
+  std::string name    = PWINDOW ? reynardAppName(PWINDOW->metadata().appID()) : "";
   return name.empty() && PWINDOW ? PWINDOW->metadata().title() : name;
 }
 
-std::vector<SP<CAnarchyFloatingHyprBar>> CAnarchyFloatingHyprBar::tabs() {
-  std::vector<SP<CAnarchyFloatingHyprBar>> found;
+std::vector<SP<CReynardFloatingHyprBar>> CReynardFloatingHyprBar::tabs() {
+  std::vector<SP<CReynardFloatingHyprBar>> found;
   if (!m_tab)
     return found;
   const auto SELF = reinterpret_cast<uintptr_t>(m_pWindow.get());
-  for (const auto &[place, windows] : g_pAnarchyFloatingGlobalState->tabs) {
+  for (const auto &[place, windows] : g_pReynardFloatingGlobalState->tabs) {
     if (!std::ranges::contains(windows, SELF))
       continue;
     for (const auto WINDOW : windows)
-      for (const auto &weak : g_pAnarchyFloatingGlobalState->bars)
+      for (const auto &weak : g_pReynardFloatingGlobalState->bars)
         if (const auto BAR = weak.lock(); BAR && reinterpret_cast<uintptr_t>(BAR->m_pWindow.get()) == WINDOW && validMapped(BAR->m_pWindow))
           found.push_back(BAR);
     break;
@@ -710,7 +710,7 @@ std::vector<SP<CAnarchyFloatingHyprBar>> CAnarchyFloatingHyprBar::tabs() {
 
 // The first few stay put, so a tab is where it was. The one in use takes the last
 // spot if it isn't among them.
-void CAnarchyFloatingHyprBar::fitTabs(std::vector<SP<CAnarchyFloatingHyprBar>> &shown, std::vector<SP<CAnarchyFloatingHyprBar>> &hidden) {
+void CReynardFloatingHyprBar::fitTabs(std::vector<SP<CReynardFloatingHyprBar>> &shown, std::vector<SP<CReynardFloatingHyprBar>> &hidden) {
   constexpr size_t MOST_TABS = 4;
   if (shown.size() <= MOST_TABS)
     return;
@@ -724,15 +724,15 @@ void CAnarchyFloatingHyprBar::fitTabs(std::vector<SP<CAnarchyFloatingHyprBar>> &
 // A tab for each window that shares this one's place, all as wide, with this
 // one's raised, and a count of those there is no room for. Two of the same app
 // go by their titles instead of its name.
-void CAnarchyFloatingHyprBar::renderTabs(Render::CRenderContext &ctx, const CBox &barBox, const float scale, const float a) {
+void CReynardFloatingHyprBar::renderTabs(Render::CRenderContext &ctx, const CBox &barBox, const float scale, const float a) {
   auto TABS = tabs();
   if (TABS.empty())
     return;
-  std::vector<SP<CAnarchyFloatingHyprBar>> hidden;
+  std::vector<SP<CReynardFloatingHyprBar>> hidden;
   fitTabs(TABS, hidden);
   renderMore(ctx, hidden, barBox, scale, a);
 
-  const auto  &CONFIG  = g_pAnarchyFloatingGlobalState->config;
+  const auto  &CONFIG  = g_pReynardFloatingGlobalState->config;
   const auto   COLOR   = m_bForcedTitleColor.value_or(configColor(CONFIG.textColor->value()));
   const int    SIZE    = std::round(CONFIG.barTextSize->value() * scale);
   const double PADDING = std::round(CONFIG.barPadding->value() * scale);
@@ -785,12 +785,12 @@ void CAnarchyFloatingHyprBar::renderTabs(Render::CRenderContext &ctx, const CBox
 }
 
 // The cards behind the last one in sight.
-std::vector<SP<CAnarchyFloatingHyprBar>> CAnarchyFloatingHyprBar::coveredCards() {
-  std::vector<SP<CAnarchyFloatingHyprBar>> covered;
+std::vector<SP<CReynardFloatingHyprBar>> CReynardFloatingHyprBar::coveredCards() {
+  std::vector<SP<CReynardFloatingHyprBar>> covered;
   const auto PWINDOW = m_pWindow.lock();
   if (!m_more || !PWINDOW)
     return covered;
-  for (const auto &weak : g_pAnarchyFloatingGlobalState->bars) {
+  for (const auto &weak : g_pReynardFloatingGlobalState->bars) {
     const auto BAR = weak.lock();
     if (BAR && BAR->m_covered && validMapped(BAR->m_pWindow) && BAR->m_pWindow->m_workspace == PWINDOW->m_workspace)
       covered.push_back(BAR);
@@ -800,7 +800,7 @@ std::vector<SP<CAnarchyFloatingHyprBar>> CAnarchyFloatingHyprBar::coveredCards()
 
 // At the end of the bar: the icons of the apps with no bar or tab in sight, each
 // app once, and how many windows they are.
-void CAnarchyFloatingHyprBar::renderMore(Render::CRenderContext &ctx, const std::vector<SP<CAnarchyFloatingHyprBar>> &hidden, const CBox &barBox, const float scale, const float a) {
+void CReynardFloatingHyprBar::renderMore(Render::CRenderContext &ctx, const std::vector<SP<CReynardFloatingHyprBar>> &hidden, const CBox &barBox, const float scale, const float a) {
   constexpr size_t MOST_ICONS = 6;
 
   m_moreWidth = 0;
@@ -818,7 +818,7 @@ void CAnarchyFloatingHyprBar::renderMore(Render::CRenderContext &ctx, const std:
   if (count == 0)
     return;
 
-  const auto &CONFIG = g_pAnarchyFloatingGlobalState->config;
+  const auto &CONFIG = g_pReynardFloatingGlobalState->config;
   const int   SIZE   = std::round(CONFIG.barTextSize->value() * scale);
   if (!m_moreTex || m_moreTex->m_texID == 0 || m_moreCount != count || m_moreSize != SIZE || m_bTitleColorChanged) {
     m_moreTex   = g_pHyprRenderer->renderText(std::format("{} more", count), m_bForcedTitleColor.value_or(configColor(CONFIG.textColor->value())), SIZE, false,
@@ -842,7 +842,7 @@ void CAnarchyFloatingHyprBar::renderMore(Render::CRenderContext &ctx, const std:
   m_moreWidth = (barBox.x + barBox.w - x + PADDING) / scale;
 }
 
-SP<Render::ITexture> CAnarchyFloatingHyprBar::iconTexture(const float scale) {
+SP<Render::ITexture> CReynardFloatingHyprBar::iconTexture(const float scale) {
   if (m_szIcon.empty())
     return nullptr;
 
@@ -857,7 +857,7 @@ SP<Render::ITexture> CAnarchyFloatingHyprBar::iconTexture(const float scale) {
   const double PX = std::round(iconSize() * scale);
   if (PX < 1)
     return nullptr;
-  if (const auto THEME = anarchyAppIconTheme(m_szIconClass)) {
+  if (const auto THEME = reynardAppIconTheme(m_szIconClass)) {
     if (const auto MATCHED = matchedIcon(m_szIcon, *THEME, PX)) {
       slot->second = g_pHyprRenderer->createTexture(MATCHED);
       cairo_surface_destroy(MATCHED);
@@ -935,7 +935,7 @@ static SP<Render::ITexture> drawButtonShape(const std::string &shape, const CHyp
   return TEXTURE;
 }
 
-size_t CAnarchyFloatingHyprBar::getVisibleButtonCount(Config::INTEGER barButtonPadding, Config::INTEGER barPadding, const Vector2D &bufferSize,
+size_t CReynardFloatingHyprBar::getVisibleButtonCount(Config::INTEGER barButtonPadding, Config::INTEGER barPadding, const Vector2D &bufferSize,
                                                       const float scale) {
   float availableSpace = bufferSize.x - barPadding * scale * 2;
   size_t count = 0;
@@ -952,14 +952,14 @@ size_t CAnarchyFloatingHyprBar::getVisibleButtonCount(Config::INTEGER barButtonP
   return count;
 }
 
-void CAnarchyFloatingHyprBar::renderBarButtons(Render::CRenderContext &ctx, CBox *barBox, const float scale, const float a) {
-  const auto BARBUTTONPADDING = g_pAnarchyFloatingGlobalState->config.barButtonPadding->value();
-  const auto BARPADDING = g_pAnarchyFloatingGlobalState->config.barPadding->value();
-  const auto ALIGNBUTTONS = g_pAnarchyFloatingGlobalState->config.barButtonsAlignment->value();
-  const auto INACTIVECOLOR = g_pAnarchyFloatingGlobalState->config.inactiveButtonColor->value();
-  const auto BUTTONROUNDING = g_pAnarchyFloatingGlobalState->config.buttonRounding->value();
-  const auto BUTTONBORDERSIZE = g_pAnarchyFloatingGlobalState->config.buttonBorderSize->value();
-  const auto BUTTONBORDERCOLOR = g_pAnarchyFloatingGlobalState->config.buttonBorderColor->value();
+void CReynardFloatingHyprBar::renderBarButtons(Render::CRenderContext &ctx, CBox *barBox, const float scale, const float a) {
+  const auto BARBUTTONPADDING = g_pReynardFloatingGlobalState->config.barButtonPadding->value();
+  const auto BARPADDING = g_pReynardFloatingGlobalState->config.barPadding->value();
+  const auto ALIGNBUTTONS = g_pReynardFloatingGlobalState->config.barButtonsAlignment->value();
+  const auto INACTIVECOLOR = g_pReynardFloatingGlobalState->config.inactiveButtonColor->value();
+  const auto BUTTONROUNDING = g_pReynardFloatingGlobalState->config.buttonRounding->value();
+  const auto BUTTONBORDERSIZE = g_pReynardFloatingGlobalState->config.buttonBorderSize->value();
+  const auto BUTTONBORDERCOLOR = g_pReynardFloatingGlobalState->config.buttonBorderColor->value();
 
   const bool BUTTONSRIGHT = ALIGNBUTTONS != "left";
   const auto visibleCount = getVisibleButtonCount(BARBUTTONPADDING, BARPADDING, Vector2D{(int)assignedBoxGlobal().w, 0}, 1.0f);
@@ -1011,12 +1011,12 @@ void CAnarchyFloatingHyprBar::renderBarButtons(Render::CRenderContext &ctx, CBox
   }
 }
 
-void CAnarchyFloatingHyprBar::renderBarButtonsText(Render::CRenderContext &ctx, CBox *barBox, const float scale, const float a) {
+void CReynardFloatingHyprBar::renderBarButtonsText(Render::CRenderContext &ctx, CBox *barBox, const float scale, const float a) {
   const auto HEIGHT = barHeight();
-  const auto BARBUTTONPADDING = g_pAnarchyFloatingGlobalState->config.barButtonPadding->value();
-  const auto BARPADDING = g_pAnarchyFloatingGlobalState->config.barPadding->value();
-  const auto ALIGNBUTTONS = g_pAnarchyFloatingGlobalState->config.barButtonsAlignment->value();
-  const auto ICONONHOVER = g_pAnarchyFloatingGlobalState->config.iconOnHover->value();
+  const auto BARBUTTONPADDING = g_pReynardFloatingGlobalState->config.barButtonPadding->value();
+  const auto BARPADDING = g_pReynardFloatingGlobalState->config.barPadding->value();
+  const auto ALIGNBUTTONS = g_pReynardFloatingGlobalState->config.barButtonsAlignment->value();
+  const auto ICONONHOVER = g_pReynardFloatingGlobalState->config.iconOnHover->value();
 
   const bool BUTTONSRIGHT = ALIGNBUTTONS != "left";
   const auto BARBUF = Vector2D{(int)assignedBoxGlobal().w, HEIGHT};
@@ -1072,8 +1072,8 @@ void CAnarchyFloatingHyprBar::renderBarButtonsText(Render::CRenderContext &ctx, 
   }
 }
 
-void CAnarchyFloatingHyprBar::draw(Render::CRenderContext &ctx, PHLMONITOR pMonitor, const float &a, const Render::SWindowRenderPresentation &presentation) {
-  const auto ENABLED = g_pAnarchyFloatingGlobalState->config.enabled->value();
+void CReynardFloatingHyprBar::draw(Render::CRenderContext &ctx, PHLMONITOR pMonitor, const float &a, const Render::SWindowRenderPresentation &presentation) {
+  const auto ENABLED = g_pReynardFloatingGlobalState->config.enabled->value();
 
   if (m_bLastEnabledState != ENABLED) {
     m_bLastEnabledState = ENABLED;
@@ -1084,7 +1084,7 @@ void CAnarchyFloatingHyprBar::draw(Render::CRenderContext &ctx, PHLMONITOR pMoni
 
   // A window changes its mind about decorations without telling the rules,
   // as a browser does when its title bar setting is flipped.
-  if (m_bFollowsDecorationMode && validMapped(m_pWindow) && anarchyWantsServerDecorations(m_pWindow.lock()) != m_bWantsServerDecorations) {
+  if (m_bFollowsDecorationMode && validMapped(m_pWindow) && reynardWantsServerDecorations(m_pWindow.lock()) != m_bWantsServerDecorations) {
     updateRules();
     damageEntire();
   }
@@ -1097,30 +1097,30 @@ void CAnarchyFloatingHyprBar::draw(Render::CRenderContext &ctx, PHLMONITOR pMoni
   if (!PWINDOW->m_ruleApplicator->decorate().valueOrDefault())
     return;
 
-  auto data = CAnarchyFloatingBarPassElement::SBarData{m_self, a};
-  Render::IHyprRenderer::addPassElement(ctx, makeUnique<CAnarchyFloatingBarPassElement>(data));
+  auto data = CReynardFloatingBarPassElement::SBarData{m_self, a};
+  Render::IHyprRenderer::addPassElement(ctx, makeUnique<CReynardFloatingBarPassElement>(data));
 }
 
-void CAnarchyFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR pMonitor, const float &a) {
+void CReynardFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR pMonitor, const float &a) {
   const auto PWINDOW = m_pWindow.lock();
   if (!PWINDOW || !pMonitor)
     return;
 
   static auto PENABLEBLURGLOBAL = CConfigValue<Config::BOOL>("decoration:blur:enabled");
-  const auto BARCOLOR = g_pAnarchyFloatingGlobalState->config.barColor->value();
+  const auto BARCOLOR = g_pReynardFloatingGlobalState->config.barColor->value();
   const auto HEIGHT = barHeight();
-  const auto PRECEDENCE = g_pAnarchyFloatingGlobalState->config.barPrecedenceOverBorder->value();
-  const auto ALIGNBUTTONS = g_pAnarchyFloatingGlobalState->config.barButtonsAlignment->value();
-  const bool ENABLETITLE = m_card || g_pAnarchyFloatingGlobalState->config.barTitleEnabled->value();
-  const auto ENABLEBLUR = g_pAnarchyFloatingGlobalState->config.barBlur->value();
-  const auto INACTIVECOLOR = g_pAnarchyFloatingGlobalState->config.inactiveButtonColor->value();
+  const auto PRECEDENCE = g_pReynardFloatingGlobalState->config.barPrecedenceOverBorder->value();
+  const auto ALIGNBUTTONS = g_pReynardFloatingGlobalState->config.barButtonsAlignment->value();
+  const bool ENABLETITLE = m_card || g_pReynardFloatingGlobalState->config.barTitleEnabled->value();
+  const auto ENABLEBLUR = g_pReynardFloatingGlobalState->config.barBlur->value();
+  const auto INACTIVECOLOR = g_pReynardFloatingGlobalState->config.inactiveButtonColor->value();
 
   if (INACTIVECOLOR > 0) {
     bool currentWindowFocus = PWINDOW == Desktop::focusState()->window();
     m_bWindowHasFocus = currentWindowFocus;
   }
 
-  const auto INACTIVEBAR = g_pAnarchyFloatingGlobalState->config.inactiveBarColor->value();
+  const auto INACTIVEBAR = g_pReynardFloatingGlobalState->config.inactiveBarColor->value();
   const auto baseColor = PWINDOW != Desktop::focusState()->window() && INACTIVEBAR != 0 ? INACTIVEBAR : BARCOLOR;
   const CHyprColor DEST_COLOR = m_bForcedBarColor.value_or(configColor(baseColor));
   if (DEST_COLOR != m_cRealBarColor->goal())
@@ -1284,9 +1284,9 @@ void CAnarchyFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR
   if (SHOWTABS)
     renderTabs(ctx, textBox, pMonitor->m_scale, a);
   else if (SHOWTITLE || ICONTEX) {
-    const auto BARPADDING = g_pAnarchyFloatingGlobalState->config.barPadding->value();
-    const auto BARBUTTONPADDING = g_pAnarchyFloatingGlobalState->config.barButtonPadding->value();
-    const auto ALIGN = g_pAnarchyFloatingGlobalState->config.barTextAlign->value();
+    const auto BARPADDING = g_pReynardFloatingGlobalState->config.barPadding->value();
+    const auto BARBUTTONPADDING = g_pReynardFloatingGlobalState->config.barButtonPadding->value();
+    const auto ALIGN = g_pReynardFloatingGlobalState->config.barTextAlign->value();
 
     float buttonSizes = BARBUTTONPADDING;
     for (auto &b : buttons()) {
@@ -1343,20 +1343,20 @@ void CAnarchyFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR
   }
 }
 
-eDecorationType CAnarchyFloatingHyprBar::getDecorationType() { return DECORATION_CUSTOM; }
+eDecorationType CReynardFloatingHyprBar::getDecorationType() { return DECORATION_CUSTOM; }
 
-void CAnarchyFloatingHyprBar::updateWindow(PHLWINDOW pWindow) {
+void CReynardFloatingHyprBar::updateWindow(PHLWINDOW pWindow) {
   updateRules();
   damageEntire();
 }
 
-void CAnarchyFloatingHyprBar::onIconsChanged() {
+void CReynardFloatingHyprBar::onIconsChanged() {
   m_iconTexByScale.clear();
   if (!m_hidden)
     damageEntire();
 }
 
-void CAnarchyFloatingHyprBar::onConfigReloaded() {
+void CReynardFloatingHyprBar::onConfigReloaded() {
   m_bTitleColorChanged = true;
   m_pTextTex = nullptr;
   m_titleTexByScale.clear();
@@ -1366,7 +1366,7 @@ void CAnarchyFloatingHyprBar::onConfigReloaded() {
 
   // Bars start disabled, so the reload that enables them has to make room for
   // them, as a change in m_hidden does.
-  const auto ENABLED = g_pAnarchyFloatingGlobalState->config.enabled->value();
+  const auto ENABLED = g_pReynardFloatingGlobalState->config.enabled->value();
   if (!ENABLED)
     clearEdgeCursor();
   if (m_bLastEnabledState != ENABLED) {
@@ -1379,17 +1379,17 @@ void CAnarchyFloatingHyprBar::onConfigReloaded() {
   damageEntire();
 }
 
-void CAnarchyFloatingHyprBar::damageEntire() { g_pHyprRenderer->damageBox(assignedBoxGlobal()); }
+void CReynardFloatingHyprBar::damageEntire() { g_pHyprRenderer->damageBox(assignedBoxGlobal()); }
 
-Vector2D CAnarchyFloatingHyprBar::cursorRelativeToBar() { return g_pInputManager->getMouseCoordsInternal() - assignedBoxGlobal().pos(); }
+Vector2D CReynardFloatingHyprBar::cursorRelativeToBar() { return g_pInputManager->getMouseCoordsInternal() - assignedBoxGlobal().pos(); }
 
-eDecorationLayer CAnarchyFloatingHyprBar::getDecorationLayer() { return DECORATION_LAYER_UNDER; }
+eDecorationLayer CReynardFloatingHyprBar::getDecorationLayer() { return DECORATION_LAYER_UNDER; }
 
-uint64_t CAnarchyFloatingHyprBar::getDecorationFlags() {
-  return DECORATION_ALLOWS_MOUSE_INPUT | (g_pAnarchyFloatingGlobalState->config.barPartOfWindow->value() ? DECORATION_PART_OF_MAIN_WINDOW : 0);
+uint64_t CReynardFloatingHyprBar::getDecorationFlags() {
+  return DECORATION_ALLOWS_MOUSE_INPUT | (g_pReynardFloatingGlobalState->config.barPartOfWindow->value() ? DECORATION_PART_OF_MAIN_WINDOW : 0);
 }
 
-CBox CAnarchyFloatingHyprBar::assignedBoxGlobal() {
+CBox CReynardFloatingHyprBar::assignedBoxGlobal() {
   if (!validMapped(m_pWindow))
     return {};
 
@@ -1402,9 +1402,9 @@ CBox CAnarchyFloatingHyprBar::assignedBoxGlobal() {
   return box.translate(WORKSPACEOFFSET);
 }
 
-PHLWINDOW CAnarchyFloatingHyprBar::getOwner() { return m_pWindow.lock(); }
+PHLWINDOW CReynardFloatingHyprBar::getOwner() { return m_pWindow.lock(); }
 
-void CAnarchyFloatingHyprBar::updateRules() {
+void CReynardFloatingHyprBar::updateRules() {
   const auto PWINDOW = m_pWindow.lock();
   if (!PWINDOW)
     return;
@@ -1419,17 +1419,17 @@ void CAnarchyFloatingHyprBar::updateRules() {
   // no_bar hides the bar outright, or with "csd" only while the window draws
   // its own decorations, so one that asks to be decorated gets a bar.
   m_bFollowsDecorationMode = false;
-  if (PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pAnarchyFloatingGlobalState->nobarRuleIdx)) {
-    const auto &NOBAR = PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pAnarchyFloatingGlobalState->nobarRuleIdx)->effect;
+  if (PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pReynardFloatingGlobalState->nobarRuleIdx)) {
+    const auto &NOBAR = PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pReynardFloatingGlobalState->nobarRuleIdx)->effect;
     m_bFollowsDecorationMode = NOBAR == "csd";
-    m_bWantsServerDecorations = m_bFollowsDecorationMode && anarchyWantsServerDecorations(PWINDOW);
+    m_bWantsServerDecorations = m_bFollowsDecorationMode && reynardWantsServerDecorations(PWINDOW);
     m_hidden = m_bFollowsDecorationMode ? !m_bWantsServerDecorations : truthy(NOBAR);
   }
-  const auto workspaceTag = g_pAnarchyFloatingGlobalState->config.workspaceTag->value();
+  const auto workspaceTag = g_pReynardFloatingGlobalState->config.workspaceTag->value();
   if (!workspaceTag.empty())
     m_hidden = m_hidden || !PWINDOW->isFloating() || !PWINDOW->m_ruleApplicator->m_tagKeeper.isTagged(workspaceTag);
-  const auto cardTag = g_pAnarchyFloatingGlobalState->config.cardTag->value();
-  const auto tabTag = g_pAnarchyFloatingGlobalState->config.tabTag->value();
+  const auto cardTag = g_pReynardFloatingGlobalState->config.cardTag->value();
+  const auto tabTag = g_pReynardFloatingGlobalState->config.tabTag->value();
   const auto tiledWith = [&](const std::string &tag) { return !tag.empty() && !PWINDOW->isFloating() && PWINDOW->m_ruleApplicator->m_tagKeeper.isTagged(tag); };
   m_behind = tiledWith(cardTag);
   m_tab = tiledWith(tabTag);
@@ -1437,23 +1437,23 @@ void CAnarchyFloatingHyprBar::updateRules() {
   if (m_card)
     m_hidden = m_bFollowsDecorationMode = false;
   const auto isTagged = [&](const std::string &tag) { return m_card && !tag.empty() && PWINDOW->m_ruleApplicator->m_tagKeeper.isTagged(tag); };
-  m_more = isTagged(g_pAnarchyFloatingGlobalState->config.moreTag->value());
-  if (const bool COVERED = isTagged(g_pAnarchyFloatingGlobalState->config.coveredTag->value()); COVERED != m_covered) {
+  m_more = isTagged(g_pReynardFloatingGlobalState->config.moreTag->value());
+  if (const bool COVERED = isTagged(g_pReynardFloatingGlobalState->config.coveredTag->value()); COVERED != m_covered) {
     m_covered = COVERED;
-    for (const auto &weak : g_pAnarchyFloatingGlobalState->bars)
+    for (const auto &weak : g_pReynardFloatingGlobalState->bars)
       if (const auto BAR = weak.lock(); BAR && BAR->m_more)
         BAR->damageEntire();
   }
-  if (PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pAnarchyFloatingGlobalState->barColorRuleIdx))
+  if (PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pReynardFloatingGlobalState->barColorRuleIdx))
     m_bForcedBarColor = CHyprColor(
-        Config::ParserUtils::parseColor(PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pAnarchyFloatingGlobalState->barColorRuleIdx)->effect).value_or(0));
-  if (PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pAnarchyFloatingGlobalState->titleColorRuleIdx))
+        Config::ParserUtils::parseColor(PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pReynardFloatingGlobalState->barColorRuleIdx)->effect).value_or(0));
+  if (PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pReynardFloatingGlobalState->titleColorRuleIdx))
     m_bForcedTitleColor =
-        CHyprColor(Config::ParserUtils::parseColor(PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pAnarchyFloatingGlobalState->titleColorRuleIdx)->effect)
+        CHyprColor(Config::ParserUtils::parseColor(PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pReynardFloatingGlobalState->titleColorRuleIdx)->effect)
                        .value_or(0));
 
   // Focus changes in the middle of a pointer event, and the cards with it.
-  if (g_pAnarchyFloatingGlobalState->cardsPassed)
+  if (g_pReynardFloatingGlobalState->cardsPassed)
     letPointerPass(m_behind);
   if (prevCard != m_card) {
     m_bWindowSizeChanged = true;
@@ -1470,8 +1470,8 @@ void CAnarchyFloatingHyprBar::updateRules() {
     m_bTitleColorChanged = true;
 }
 
-void CAnarchyFloatingHyprBar::damageOnButtonHover() {
-  if (m_hidden || !g_pAnarchyFloatingGlobalState->config.enabled->value() || !inputIsValid()) {
+void CReynardFloatingHyprBar::damageOnButtonHover() {
+  if (m_hidden || !g_pReynardFloatingGlobalState->config.enabled->value() || !inputIsValid()) {
     if (m_iButtonHoverState != 0) {
       m_iButtonHoverState = 0;
       damageEntire();
@@ -1479,10 +1479,10 @@ void CAnarchyFloatingHyprBar::damageOnButtonHover() {
     return;
   }
 
-  const auto BARPADDING = g_pAnarchyFloatingGlobalState->config.barPadding->value();
-  const auto BARBUTTONPADDING = g_pAnarchyFloatingGlobalState->config.barButtonPadding->value();
+  const auto BARPADDING = g_pReynardFloatingGlobalState->config.barPadding->value();
+  const auto BARBUTTONPADDING = g_pReynardFloatingGlobalState->config.barButtonPadding->value();
   const auto HEIGHT = barHeight();
-  const auto ALIGNBUTTONS = g_pAnarchyFloatingGlobalState->config.barButtonsAlignment->value();
+  const auto ALIGNBUTTONS = g_pReynardFloatingGlobalState->config.barButtonsAlignment->value();
   const bool BUTTONSRIGHT = ALIGNBUTTONS != "left";
 
   const auto BARBUF = Vector2D{(int)assignedBoxGlobal().w, HEIGHT};

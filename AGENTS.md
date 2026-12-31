@@ -1,39 +1,39 @@
 # Repository Layout
 
-The repository holds the desktop and, beside it, the projects Anarchy carries as soft forks, one folder each, Otter-style:
+The repository holds the desktop and, beside it, the projects Reynard carries as soft forks, one folder each, Otter-style:
 
 | Path | What it holds |
 | --- | --- |
-| `anarchy/` | The desktop: commands (`bin/`), configs, the Quickshell shell, themes, icons, the manual and its tests, soft fork of `omacom/omarchy`. It is what `$ANARCHY_PATH` points at |
+| `reynard/` | The desktop: commands (`bin/`), configs, the Quickshell shell, themes, icons, the manual and its tests, soft fork of `omacom/omarchy`. It is what `$REYNARD_PATH` points at |
 | `albino/` | The theme maker (Go, Wails), soft fork of `omacom/aether` |
-| `backstage/` | The helper behind Backstage (Rust), Anarchy's own: it slows and pauses hidden apps and gives apps cores and limits of their own; its panel is `anarchy/shell/plugins/backstage/` |
+| `backstage/` | The helper behind Backstage (Rust), Reynard's own: it slows and pauses hidden apps and gives apps cores and limits of their own; its panel is `reynard/shell/plugins/backstage/` |
 | `burrow/` | The screensaver (Rust), soft fork of `omacom/omarchy-screensaver` |
 | `collar/` | The Hyprland plugin that draws floating windows' titlebars (C++), soft fork of `omacom/omarchy-hyprland-titlebars` |
 | `den/` | The Settings app (C++/Qt), soft fork of `ipkalid/omarchy-settings` |
 | `dook/` | Terminal text effects (Rust) that burrow draws with, soft fork of `omacom/ttfx` |
-| `jill/` | The helper behind Jill, the assistant (Rust), Anarchy's own: it asks before she changes anything, runs it, undoes it and remembers; her card is `anarchy/shell/plugins/jill/` |
+| `jill/` | The helper behind Jill, the assistant (Rust), Reynard's own: it asks before she changes anything, runs it, undoes it and remembers; her card is `reynard/shell/plugins/jill/` |
 | `kit/` | Tiny mode's background, launcher and status bar (C), soft forks of `omacom/omarchy-tiny-*` |
 | `lure/` | The screen-share picker (Rust), soft fork of `WhySoBad/hyprland-preview-share-picker` |
-| `mask/` | Face Unlock (Rust), Anarchy's own after `palprateek/omafaze`: the helper that keeps the faces and decides, the scanner that reads the camera, and the PAM module; what is seen of it is in `anarchy/shell/plugins/lock/` and `anarchy/shell/plugins/panels/face/` |
+| `mask/` | Face Unlock (Rust), Reynard's own after `palprateek/omafaze`: the helper that keeps the faces and decides, the scanner that reads the camera, and the PAM module; what is seen of it is in `reynard/shell/plugins/lock/` and `reynard/shell/plugins/panels/face/` |
 | `moult/` | The Qt platform theme that colors Qt apps and recolors open ones (C++/Qt), soft fork of `kossLAN/qtengine` |
 | `pelt/` | The video wallpaper engine (C), soft fork of `omacom/owe` |
-| `perk/` | The Hyprland plugin that enlarges the cursor when the mouse is shaken and lets it lean as it moves (C++), Anarchy's own, with its effects adapted from `VirtCode/hypr-dynamic-cursors` |
-| `roam/` | The Hyprland plugin that zooms and pans the endless layouts, Atlas and Canvas (C++), Anarchy's own |
+| `perk/` | The Hyprland plugin that enlarges the cursor when the mouse is shaken and lets it lean as it moves (C++), Reynard's own, with its effects adapted from `VirtCode/hypr-dynamic-cursors` |
+| `roam/` | The Hyprland plugin that zooms and pans the endless layouts, Atlas and Canvas (C++), Reynard's own |
 | `rouse/` | The native boot splash and disk unlock (C), soft fork of `omacom/omarchy-splashd` |
 | `snare/` | Screenshots, annotation and text recognition (C++/Qt), soft fork of `omacom/omasnap` |
 | `stash/` | The file manager (C++/Qt), soft fork of `omacom/folio` |
-| `trail/` | The manual's app (C++/Qt), Anarchy's own: it shows `anarchy/manual/`, whose `README.md` sets the chapters and their order |
+| `trail/` | The manual's app (C++/Qt), Reynard's own: it shows `reynard/manual/`, whose `README.md` sets the chapters and their order |
 | `warren/` | Remote desktop for Hyprland (Rust), soft fork of `omacom/gliff` |
-| `nvim/` | Anarchy's Neovim setup (LazyVim), built into the `anarchy-nvim` RPM |
+| `nvim/` | Reynard's Neovim setup (LazyVim), built into the `reynard-nvim` RPM |
 | `packaging/` | The commit each app is packaged from (`pins`), and the `pin` and `check` commands for it |
 | `docs/` | Repository-wide documents: the plans and specs under `docs/superpowers/` and the Omarchy porting inventory |
 | `.github/` | CI |
 
-Every path in the rest of this guide is relative to `anarchy/` unless it starts at the repository root. Run the tests from there (`cd anarchy && ./test/all`).
+Every path in the rest of this guide is relative to `reynard/` unless it starts at the repository root. Run the tests from there (`cd reynard && ./test/all`).
 
-Each forked project's upstream is mirrored, untouched, as `itzNOELdev/<upstream-name>-fork` on GitHub, so its page shows how far Anarchy's copy is behind; the mirrors are never committed to. Changes are made in the project's folder here.
+Each forked project's upstream is mirrored, untouched, as `itzNOELdev/<upstream-name>-fork` on GitHub, so its page shows how far Reynard's copy is behind; the mirrors are never committed to. Changes are made in the project's folder here.
 
-The desktop is tracked differently: this repository is itself a GitHub fork of `omacom/omarchy`, whose root maps to `anarchy/`. Its new commits are ported one by one as "Ported from Omarchy" commits, and once all of them up to a commit have been reviewed, `git merge -s ours <commit>` records them as taken without changing any file, with what was left out listed in the merge message. GitHub's "behind omacom/omarchy" count is then the commits nobody has reviewed yet. Each app's package recipe sits beside its code as `<folder>/packaging/build.sh`, and `ferret-linux/packages` builds the RPM from the commit `packaging/pins` names for that folder.
+The desktop is tracked differently: this repository is itself a GitHub fork of `omacom/omarchy`, whose root maps to `reynard/`. Its new commits are ported one by one as "Ported from Omarchy" commits, and once all of them up to a commit have been reviewed, `git merge -s ours <commit>` records them as taken without changing any file, with what was left out listed in the merge message. GitHub's "behind omacom/omarchy" count is then the commits nobody has reviewed yet. Each app's package recipe sits beside its code as `<folder>/packaging/build.sh`, and `ferret-linux/packages` builds the RPM from the commit `packaging/pins` names for that folder.
 
 To ship an app, commit the change, run `packaging/pin <folder>`, then commit `packaging/pins` and push. The image build then finds the app missing and has it built, which rebuilds only apps whose folder changed since the last pin.
 
@@ -44,14 +44,14 @@ An image is only built once everything it takes is published: every app as `pack
 Deeper instructions for specific kinds of work live in `agents/skills/`. Read the
 matching guide before starting:
 
-- [`agents/skills/command-metadata.md`](anarchy/agents/skills/command-metadata.md) - adding or changing commands in `bin/`
-- [`agents/skills/mise-tools.md`](anarchy/agents/skills/mise-tools.md) - adding a tool to Anarchy, and what Anarchy still uses mise for
-- [`agents/skills/shell-dev.md`](anarchy/agents/skills/shell-dev.md) - editing the Quickshell desktop under `shell/`
-- [`agents/skills/icon-font.md`](anarchy/agents/skills/icon-font.md) - adding branded glyphs to `default/fonts/anarchy/anarchy.ttf`
-- [`agents/skills/acceptance-tests.md`](anarchy/agents/skills/acceptance-tests.md) - writing or running graphical acceptance tests under `test/acceptance.d/`
-- [`agents/skills/motion.md`](anarchy/agents/skills/motion.md) - adding or changing any animation or transition in `shell/`
-- [`agents/skills/visual-verification.md`](anarchy/agents/skills/visual-verification.md) - verifying any change with a visual effect in the running UI
-- [`agents/skills/audio-tuning.md`](anarchy/agents/skills/audio-tuning.md) - authoring, measuring, and verifying laptop speaker tunings under `default/audio/tunings/`
+- [`agents/skills/command-metadata.md`](reynard/agents/skills/command-metadata.md) - adding or changing commands in `bin/`
+- [`agents/skills/mise-tools.md`](reynard/agents/skills/mise-tools.md) - adding a tool to Reynard, and what Reynard still uses mise for
+- [`agents/skills/shell-dev.md`](reynard/agents/skills/shell-dev.md) - editing the Quickshell desktop under `shell/`
+- [`agents/skills/icon-font.md`](reynard/agents/skills/icon-font.md) - adding branded glyphs to `default/fonts/reynard/reynard.ttf`
+- [`agents/skills/acceptance-tests.md`](reynard/agents/skills/acceptance-tests.md) - writing or running graphical acceptance tests under `test/acceptance.d/`
+- [`agents/skills/motion.md`](reynard/agents/skills/motion.md) - adding or changing any animation or transition in `shell/`
+- [`agents/skills/visual-verification.md`](reynard/agents/skills/visual-verification.md) - verifying any change with a visual effect in the running UI
+- [`agents/skills/audio-tuning.md`](reynard/agents/skills/audio-tuning.md) - authoring, measuring, and verifying laptop speaker tunings under `default/audio/tunings/`
 
 # Documentation Layout
 
@@ -59,7 +59,7 @@ Three documentation trees, split by genre and audience:
 
 - `agents/skills/` - task procedure ("do this when doing X"), for anyone working on the codebase
 - `docs/` - reference on how the system is shaped (file layout, update pipeline, theming, shell architecture), for anyone working on the codebase; skills link here for depth
-- `manual/` - end-user documentation for using Anarchy, published; never codebase internals
+- `manual/` - end-user documentation for using Reynard, published; never codebase internals
 
 # Style
 
@@ -74,11 +74,11 @@ Three documentation trees, split by genre and audience:
 
 # Command Naming
 
-All commands start with `anarchy-`. Prefixes indicate purpose.
+All commands start with `reynard-`. Prefixes indicate purpose.
 
-The authoritative list of user-facing command groups lives in `bin/anarchy` in `GROUP_DESCRIPTIONS`. Keep `GROUP_DESCRIPTIONS` updated when adding a new command prefix users are meant to browse to.
+The authoritative list of user-facing command groups lives in `bin/reynard` in `GROUP_DESCRIPTIONS`. Keep `GROUP_DESCRIPTIONS` updated when adding a new command prefix users are meant to browse to.
 
-A group whose commands are all `# anarchy:hidden=true` gets no entry. That table drives the top-level group listing on its own, so an entry there advertises the group even when every command in it is hidden. `apply-` and `provision-` are deliberately absent for that reason; both still route, and `anarchy <group>` still prints a group header without one.
+A group whose commands are all `# reynard:hidden=true` gets no entry. That table drives the top-level group listing on its own, so an entry there advertises the group even when every command in it is hidden. `apply-` and `provision-` are deliberately absent for that reason; both still route, and `reynard <group>` still prints a group header without one.
 
 Common prefixes include:
 
@@ -100,27 +100,27 @@ guidance does not drift from the router.
 
 # Runtime Environment
 
-- `$ANARCHY_PATH` is set at the top level by the uwsm session environment and is always available to Anarchy runtime code.
-- Commands in `bin/` and Quickshell QML should rely on `$ANARCHY_PATH` / `Quickshell.env("ANARCHY_PATH")`; do not derive fallback paths from `HOME`, `Quickshell.shellDir`, or re-export/default `ANARCHY_PATH` manually.
+- `$REYNARD_PATH` is set at the top level by the uwsm session environment and is always available to Reynard runtime code.
+- Commands in `bin/` and Quickshell QML should rely on `$REYNARD_PATH` / `Quickshell.env("REYNARD_PATH")`; do not derive fallback paths from `HOME`, `Quickshell.shellDir`, or re-export/default `REYNARD_PATH` manually.
 
 # Platforms
 
-Anarchy is x86_64 only. It ships in three editions, each also as a `-nvidia` build: six bootc images, all built by `images/Containerfile` straight from Fedora's bootc image. `anarchy-sx` (standard) is complete for everyday use, `anarchy-gx` adds gaming, and `anarchy-dx` adds development, local AI models and virtual machines. Neither fills a hole in SX: something everyone may need goes in SX.
+Reynard is x86_64 only. It ships in three editions, each also as a `-nvidia` build: six bootc images, all built by `images/Containerfile` straight from Fedora's bootc image. `reynard-sx` (standard) is complete for everyday use, `reynard-gx` adds gaming, and `reynard-dx` adds development, local AI models and virtual machines. Neither fills a hole in SX: something everyone may need goes in SX.
 
 - In `images/build_files/`, `system.sh` (hardware, media, network, shells) and `packages.sh` (the desktop) are in every image; `gx.sh` is GX's, `dx.sh`, `vm.sh` and `ai.sh` are DX's, and `nvidia.sh` is the `-nvidia` builds'. A package goes in one list only.
 - An image carries drivers, system services, what the desktop needs, and tools clearly better built in. Anything else optional is an entry in `software.json`.
-- `images/system_files/` mirrors that: `shared/`, and a folder each for `gx`, `dx` and `nvidia`. Kernel, memory, network and systemd settings for every image are in `anarchy/etc/` instead. A setting is made in one place, never in a second file that overrules the first.
+- `images/system_files/` mirrors that: `shared/`, and a folder each for `gx`, `dx` and `nvidia`. Kernel, memory, network and systemd settings for every image are in `reynard/etc/` instead. A setting is made in one place, never in a second file that overrules the first.
 - `images/build_files/services.sh` is where services are turned on or off, whatever they came with.
 - Kernel modules Fedora lacks come from `ferret-linux/kernel-modules`, built for one exact kernel, so the build fails until they exist for the kernel in Fedora's image.
 
-- A single model's quirk in one of Anarchy's own features stays behind `anarchy-hw-match` on its DMI name.
+- A single model's quirk in one of Reynard's own features stays behind `reynard-hw-match` on its DMI name.
 - NVIDIA configuration lives in the `*-nvidia` images' overlay and keeps the guards that leave hybrid laptops on their integrated GPU.
 
 When a package or feature is missing or broken, the default is to get it fixed upstream (Fedora or the maintainer) and leave the gap visible meanwhile, not to paper over it. When asked for a workaround, say so and propose the upstream fix first.
 
 # Privileged Commands
 
-- Follow the "Privilege Escalation" section of `default/agents/skills/anarchy/SKILL.md`. It draws the
+- Follow the "Privilege Escalation" section of `default/agents/skills/reynard/SKILL.md`. It draws the
   `sudo`/`pkexec` line by whether the caller has a terminal to enter a password in, and the repo's
   own scripts follow it.
 
@@ -135,30 +135,30 @@ When a package or feature is missing or broken, the default is to get it fixed u
 
 Use these instead of raw shell commands:
 
-- `anarchy-cmd-missing` / `anarchy-cmd-present` - check for commands
-- `anarchy-software` - install and remove optional software through the catalog in `default/anarchy/software.json` (Flatpak, Homebrew, mise or an installer, as each entry says); the image's own packages are changed in `images/`, never at runtime
-- `anarchy-notification-send` - send desktop notifications; do not call `notify-send` directly
-- `anarchy-hw-laptop` - detect a laptop (and similar `hw-*` commands)
+- `reynard-cmd-missing` / `reynard-cmd-present` - check for commands
+- `reynard-software` - install and remove optional software through the catalog in `default/reynard/software.json` (Flatpak, Homebrew, mise or an installer, as each entry says); the image's own packages are changed in `images/`, never at runtime
+- `reynard-notification-send` - send desktop notifications; do not call `notify-send` directly
+- `reynard-hw-laptop` - detect a laptop (and similar `hw-*` commands)
 
-Commands installed by Anarchy's default package set are runtime invariants. Invoke them directly; do not add defensive `anarchy-cmd-present` / `anarchy-cmd-missing` checks around them. Use command-presence helpers only for genuinely optional dependencies or code that can run before the default package set is installed.
+Commands installed by Reynard's default package set are runtime invariants. Invoke them directly; do not add defensive `reynard-cmd-present` / `reynard-cmd-missing` checks around them. Use command-presence helpers only for genuinely optional dependencies or code that can run before the default package set is installed.
 
 Exceptions are allowed where the helper itself is being implemented.
 
 # Background Work
 
-- Long-running code (the shell, daemons, watchers) reacts to events instead of polling with a timer. Polling is the last resort, for state with no change signal; [`agents/skills/shell-dev.md`](anarchy/agents/skills/shell-dev.md) lists the event sources and the push-refresh pattern.
-- `test/shell.d/shell-idle-spawn-test.sh` fails when an idle shell starts any process, and other tests hold the router, menu guards and theme switch to budgets; see "Performance guards" in [`docs/testing.md`](anarchy/docs/testing.md).
+- Long-running code (the shell, daemons, watchers) reacts to events instead of polling with a timer. Polling is the last resort, for state with no change signal; [`agents/skills/shell-dev.md`](reynard/agents/skills/shell-dev.md) lists the event sources and the push-refresh pattern.
+- `test/shell.d/shell-idle-spawn-test.sh` fails when an idle shell starts any process, and other tests hold the router, menu guards and theme switch to budgets; see "Performance guards" in [`docs/testing.md`](reynard/docs/testing.md).
 
 # Menu
 
-- The menu definition lives in `default/anarchy/anarchy-menu.jsonc`;
-  [`docs/menu.md`](anarchy/docs/menu.md) covers the schema, guards, and providers.
+- The menu definition lives in `default/reynard/reynard-menu.jsonc`;
+  [`docs/menu.md`](reynard/docs/menu.md) covers the schema, guards, and providers.
 - Do not add `aliases` to new menu entries. Aliases are reserved for
   established alternate names users already type, kept for compatibility.
 
 # Keybindings
 
-- Default hotkeys follow the planes in [`manual/10-hotkeys.md`](anarchy/manual/10-hotkeys.md#how-hotkeys-are-laid-out). Pick the plane from what the binding does, never move an existing binding to make room for a new one, and use `Alt` only for a variant of the same binding without it. Hold new and changed bindings in review to the same rules.
+- Default hotkeys follow the planes in [`manual/10-hotkeys.md`](reynard/manual/10-hotkeys.md#how-hotkeys-are-laid-out). Pick the plane from what the binding does, never move an existing binding to make room for a new one, and use `Alt` only for a variant of the same binding without it. Hold new and changed bindings in review to the same rules.
 
 # Config Structure
 
@@ -169,23 +169,23 @@ Exceptions are allowed where the helper itself is being implemented.
 # Tests
 
 Run focused automated tests for the area you changed;
-[`docs/testing.md`](anarchy/docs/testing.md) covers how the suites are shaped. Current
+[`docs/testing.md`](reynard/docs/testing.md) covers how the suites are shaped. Current
 test entry points:
 
 - `./test/all` - aggregate runner for CLI and shell tests; it intentionally does not run graphical acceptance tests
 - `./test/cli` - CLI routing, command metadata, theme helpers, and safe dispatch coverage
-- `./test/shell` - all Anarchy shell tests under `test/shell.d/`
+- `./test/shell` - all Reynard shell tests under `test/shell.d/`
 
-The tests run on Anarchy only, and always test this checkout: the runners and `base-test.sh` refuse to start anywhere else. On another machine, run them in the Anarchy image or in an Anarchy VM:
+The tests run on Reynard only, and always test this checkout: the runners and `base-test.sh` refuse to start anywhere else. On another machine, run them in the Reynard image or in a Reynard VM:
 
-- `test/in-image <command>` runs a command inside the Anarchy image with podman, e.g. `test/in-image test/all` or `test/in-image bash test/shell.d/<area>-test.sh`. There is no desktop session there, so the tests that need one skip.
-- `test/bootc-vm <image> <out-dir> suites` runs `./test/all` in a booted Anarchy desktop, the tests that need a compositor included. CI runs it on every release and pull request.
+- `test/in-image <command>` runs a command inside the Reynard image with podman, e.g. `test/in-image test/all` or `test/in-image bash test/shell.d/<area>-test.sh`. There is no desktop session there, so the tests that need one skip.
+- `test/bootc-vm <image> <out-dir> suites` runs `./test/all` in a booted Reynard desktop, the tests that need a compositor included. CI runs it on every release and pull request.
 
 Tests must never open windows on, or take focus from, the desktop someone is using. On a desktop session, everything that needs a compositor runs in a hidden nested Hyprland:
 
 - `./test/all`, `./test/shell` and a test file run directly all do this by themselves.
 - Run anything else that opens windows, such as a one-off `quickshell -p` or a command you are trying out, with `./test/headless <command>`.
-- Never set `ANARCHY_TEST_USE_LIVE_COMPOSITOR=1` outside a disposable VM. If the nested Hyprland does not start, report that instead of running on the live desktop.
+- Never set `REYNARD_TEST_USE_LIVE_COMPOSITOR=1` outside a disposable VM. If the nested Hyprland does not start, report that instead of running on the live desktop.
 
 How to run them without wasting runs:
 
@@ -207,20 +207,20 @@ When to add a test. A test earns its place only by catching a regression nothing
 - Keep tests in proportion to the change. A few lines of change rarely justify more than a few lines of test, and usually none.
 - Do test real logic: parsing, routing, a guard on hardware without the feature, the edge case a fix handles. A bug fix with logic in it gets the one test that fails on the base branch and passes with the fix.
 
-New Anarchy shell tests should live in `test/shell.d/*-test.sh` so `./test/shell` picks them up automatically. Source `test/shell.d/base-test.sh` for shared root-path discovery, assertions, and Node test helpers.
+New Reynard shell tests should live in `test/shell.d/*-test.sh` so `./test/shell` picks them up automatically. Source `test/shell.d/base-test.sh` for shared root-path discovery, assertions, and Node test helpers.
 
 The graphical acceptance suite runs in a disposable VM, not in the active
-development session; see [`agents/skills/acceptance-tests.md`](anarchy/agents/skills/acceptance-tests.md).
+development session; see [`agents/skills/acceptance-tests.md`](reynard/agents/skills/acceptance-tests.md).
 
 Visual changes must be verified in the running UI in addition to automated
-tests; follow [`agents/skills/visual-verification.md`](anarchy/agents/skills/visual-verification.md).
+tests; follow [`agents/skills/visual-verification.md`](reynard/agents/skills/visual-verification.md).
 
 # Refresh Pattern
 
 To copy a default config to user config with automatic backup:
 
 ```bash
-anarchy-refresh-config hypr/hyprland.lua
+reynard-refresh-config hypr/hyprland.lua
 ```
 
-This copies `$ANARCHY_PATH/config/hypr/hyprland.lua` to `~/.config/hypr/hyprland.lua`. The argument must be a plain relative path: an absolute path or any `..` segment is rejected before anything is copied. That check is lexical, so a symlink under `~/.config` is still followed and its target rewritten — which is what keeps symlink-managed dotfiles working.
+This copies `$REYNARD_PATH/config/hypr/hyprland.lua` to `~/.config/hypr/hyprland.lua`. The argument must be a plain relative path: an absolute path or any `..` segment is rejected before anything is copied. That check is lexical, so a symlink under `~/.config` is still followed and its target rewritten — which is what keeps symlink-managed dotfiles working.

@@ -1,0 +1,12 @@
+[Unit]
+Description=Publish the monitors' scales to the ESP for the boot splash
+# The passwordless polkit rule covers administrators only; for anyone else this
+# would fail at every login.
+ConditionGroup=wheel
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/pkexec /usr/share/reynard/bin/reynard-theme-set-splash-scale
+
+[Install]
+WantedBy=graphical-session.target

@@ -7,9 +7,9 @@ import {DEFAULT_ADJUSTMENTS} from '../src/lib/types/theme';
 import {button, render, settle} from './setup';
 
 vi.mock('../bindings/albino/app', () => ({}));
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getAnarchyCapabilities: () => ({overrideApps: []}),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    getReynardCapabilities: () => ({overrideApps: []}),
 }));
 
 beforeEach(() => {

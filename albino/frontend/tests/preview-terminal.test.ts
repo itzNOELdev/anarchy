@@ -127,7 +127,7 @@ test('AC-O.62: no warning or error text, and the cursor uses bright_fg', async (
     expect(cursor[0].style.backgroundColor).toBe(rgb('#e3e6f4'));
 });
 
-test('AC-O.62: eza and git colors follow the Anarchy ANSI mapping', async () => {
+test('AC-O.62: eza and git colors follow the Reynard ANSI mapping', async () => {
     const t = await open();
     const rows = all(t, 'term-row');
     expect(span(rows[2], 'user').style.color).toBe(rgb(P[3]));

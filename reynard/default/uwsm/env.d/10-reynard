@@ -1,0 +1,66 @@
+# Changes require a restart to take effect.
+
+# UWSM doesn't source /etc/profile.d, so pull the env bootstrap in directly.
+[ -r /usr/share/reynard/default/shell/common/env-bootstrap ] && . /usr/share/reynard/default/shell/common/env-bootstrap
+
+# The image installs its commands under REYNARD_PATH and exposes the router
+# from /usr/bin. User services need the commands before Hyprland starts.
+case ":${PATH:-}:" in
+  *":${REYNARD_PATH%/}/bin:"*) ;;
+  *)
+    PATH="${REYNARD_PATH%/}/bin${PATH:+:$PATH}"
+    export PATH
+    ;;
+esac
+
+# Reynard session defaults. Users can override these in ~/.config/uwsm/default
+# or, preferably, ~/.config/uwsm/env.d/*.
+if [ -f "${REYNARD_PATH%/}/default/uwsm/default" ]; then
+  . "${REYNARD_PATH%/}/default/uwsm/default"
+else
+  export TERMINAL=xdg-terminal-exec
+  export EDITOR="reynard-launch-editor --inline"
+fi
+
+# Optional user overrides kept for compatibility with older installs.
+[ -f "$HOME/.config/uwsm/default" ] && . "$HOME/.config/uwsm/default"
+
+# Raise Mesa and NVIDIA shader cache caps from their 1 GiB defaults to avoid
+# shader eviction and recompile stutters across browsers, games, and desktop apps.
+export MESA_SHADER_CACHE_MAX_SIZE="${MESA_SHADER_CACHE_MAX_SIZE:-4G}"
+export __GL_SHADER_DISK_CACHE_SIZE="${__GL_SHADER_DISK_CACHE_SIZE:-4294967296}"
+
+# aquamarine keeps whatever a display shows rather than set its mode, which is
+# the boot splash's picture only for the first compositor after it
+# (default/splash/hold); after the login screen it is the console.
+if [ -e /run/reynard-splash-hold/adopt ]; then
+  export AQ_SPLASH_ADOPT=1
+else
+  unset AQ_SPLASH_ADOPT
+fi
+
+# Put mise shims ahead of system binaries, behind the account dispatchers the
+# env bootstrap put first, without spawning mise on every graphical login.
+if command -v mise >/dev/null 2>&1; then
+  reynard_mise_data_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
+  reynard_mise_wrappers_dir="$HOME/.local/state/reynard/agent-accounts/bin"
+  reynard_mise_shims_dir="${MISE_SHIMS_DIR:-$reynard_mise_data_dir/shims}"
+  reynard_mise_path="$reynard_mise_wrappers_dir:$reynard_mise_shims_dir"
+  if [ -n "${PATH:-}" ]; then
+    reynard_remaining_path=$PATH
+    while :; do
+      reynard_path_entry=${reynard_remaining_path%%:*}
+      if [ "$reynard_path_entry" != "$reynard_mise_wrappers_dir" ] &&
+         [ "$reynard_path_entry" != "$reynard_mise_shims_dir" ]; then
+        reynard_mise_path="$reynard_mise_path:$reynard_path_entry"
+      fi
+      case "$reynard_remaining_path" in
+        *:*) reynard_remaining_path=${reynard_remaining_path#*:} ;;
+        *) break ;;
+      esac
+    done
+  fi
+  PATH=$reynard_mise_path
+  export PATH
+  unset reynard_mise_data_dir reynard_mise_wrappers_dir reynard_mise_shims_dir reynard_mise_path reynard_remaining_path reynard_path_entry
+fi

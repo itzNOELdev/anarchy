@@ -1,8 +1,8 @@
 # roam
 
-A Hyprland plugin for Anarchy's two endless layouts, Atlas and Canvas. It is a camera over the windows: it zooms out to show them all and moves about, while every window keeps its size and place and stays usable.
+A Hyprland plugin for Reynard's two endless layouts, Atlas and Canvas. It is a camera over the windows: it zooms out to show them all and moves about, while every window keeps its size and place and stays usable.
 
-Hyprland loads a plugin only if it was built for that exact Hyprland, so roam ships as its own RPM package, `roam`, rebuilt by [ferret-linux/packages](https://github.com/ferret-linux/packages) whenever Hyprland moves. Anarchy's `default/hypr/camera.lua` loads it from a fixed path, `/usr/lib/roam/roam.so`. Without it, Atlas still tiles and Canvas is a floating workspace.
+Hyprland loads a plugin only if it was built for that exact Hyprland, so roam ships as its own RPM package, `roam`, rebuilt by [ferret-linux/packages](https://github.com/ferret-linux/packages) whenever Hyprland moves. Reynard's `default/hypr/camera.lua` loads it from a fixed path, `/usr/lib/roam/roam.so`. Without it, Atlas still tiles and Canvas is a floating workspace.
 
 ## From the touchpad and mouse
 
@@ -42,7 +42,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-It needs the development files of the Hyprland it is to run in. Try a build in a nested Hyprland (`test/headless` in `anarchy/`), never in the desktop you are using: a crash in a plugin takes Hyprland with it.
+It needs the development files of the Hyprland it is to run in. Try a build in a nested Hyprland (`test/headless` in `reynard/`), never in the desktop you are using: a crash in a plugin takes Hyprland with it.
 
 ## License
 

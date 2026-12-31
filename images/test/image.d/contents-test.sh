@@ -1,5 +1,5 @@
 #!/bin/bash
-# What every Anarchy image must hold, whatever its edition.
+# What every Reynard image must hold, whatever its edition.
 set -uo pipefail
 
 failures=0
@@ -10,27 +10,27 @@ in_image() { podman run --pull=never --rm --entrypoint /bin/bash "$IMAGE" -o pip
 image_name=$(in_image 'printf %s "$IMAGE_NAME"') || exit 1
 source_sha=$(podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' "$IMAGE") || exit 1
 
-test_os_release_names_anarchy() {
-  if in_image 'grep -qx "NAME=\"Anarchy\"" /usr/lib/os-release'; then pass "os-release names Anarchy"; else fail "os-release names Anarchy"; fi
+test_os_release_names_reynard() {
+  if in_image 'grep -qx "NAME=\"Reynard\"" /usr/lib/os-release'; then pass "os-release names Reynard"; else fail "os-release names Reynard"; fi
 }
 
 test_desktop_installed() {
-  if in_image 'test -x /usr/share/anarchy/bin/anarchy &&
-               test -f /usr/share/anarchy/default/hypr/anarchy.lua &&
-               test -f /usr/share/anarchy/shell/shell.qml'; then
-    pass "the desktop is installed under /usr/share/anarchy"
+  if in_image 'test -x /usr/share/reynard/bin/reynard &&
+               test -f /usr/share/reynard/default/hypr/reynard.lua &&
+               test -f /usr/share/reynard/shell/shell.qml'; then
+    pass "the desktop is installed under /usr/share/reynard"
   else
-    fail "the desktop is installed under /usr/share/anarchy"
+    fail "the desktop is installed under /usr/share/reynard"
   fi
 }
 
-test_anarchy_icon_font_registered() {
+test_reynard_icon_font_registered() {
   local resolved
-  if resolved=$(in_image "fc-match --format='%{file}' 'anarchy:charset=f2000'") &&
-    [[ $resolved == "/usr/share/fonts/anarchy/anarchy.ttf" ]]; then
-    pass "Fontconfig resolves Anarchy's U+F2000 glyph to its installed icon font"
+  if resolved=$(in_image "fc-match --format='%{file}' 'reynard:charset=f2000'") &&
+    [[ $resolved == "/usr/share/fonts/reynard/reynard.ttf" ]]; then
+    pass "Fontconfig resolves Reynard's U+F2000 glyph to its installed icon font"
   else
-    fail "Fontconfig resolves Anarchy's U+F2000 glyph to its installed icon font" "resolved '$resolved'"
+    fail "Fontconfig resolves Reynard's U+F2000 glyph to its installed icon font" "resolved '$resolved'"
   fi
 }
 
@@ -66,7 +66,7 @@ test_container_ports_stay_behind_the_firewall() {
 }
 
 test_router_runs() {
-  if in_image 'anarchy --help >/dev/null && anarchy system --help >/dev/null'; then
+  if in_image 'reynard --help >/dev/null && reynard system --help >/dev/null'; then
     pass "the public router finds the installed commands"
   else
     fail "the public router finds the installed commands"
@@ -75,7 +75,7 @@ test_router_runs() {
 
 test_build_id_matches_source() {
   local id
-  id=$(in_image 'cat /usr/share/anarchy/build-id')
+  id=$(in_image 'cat /usr/share/reynard/build-id')
   if [[ -n $source_sha && $id == "$source_sha "* ]]; then pass "build-id starts with the source commit"; else fail "build-id starts with the source commit" "build-id '$id', revision '$source_sha'"; fi
 }
 
@@ -90,7 +90,7 @@ test_core_rpms_present() {
 
 test_image_software_manifest() {
   if in_image 'set -e
-manifest=/usr/share/anarchy/image-software.json
+manifest=/usr/share/reynard/image-software.json
 jq -e . "$manifest" >/dev/null
 while IFS= read -r pkg; do
   rpm -q --quiet "$pkg" || { echo "manifest lists uninstalled $pkg" >&2; exit 1; }
@@ -115,9 +115,9 @@ test_voxtype_config_installed() {
   if found=$(in_image 'grep -q "^max_duration_secs = 300$" /etc/voxtype/config.toml &&
                        grep -q "^on_transcription = false$" /etc/voxtype/config.toml &&
                        grep -q "/usr/share/voxtype/models/parakeet-tdt_ctc-110m-Q8_0.gguf" /etc/voxtype/config.toml'); then
-    pass "the image installs Anarchy's Voxtype config at /etc/voxtype/config.toml"
+    pass "the image installs Reynard's Voxtype config at /etc/voxtype/config.toml"
   else
-    fail "the image installs Anarchy's Voxtype config at /etc/voxtype/config.toml" "missing or wrong defaults in /etc/voxtype/config.toml"
+    fail "the image installs Reynard's Voxtype config at /etc/voxtype/config.toml" "missing or wrong defaults in /etc/voxtype/config.toml"
   fi
 }
 
@@ -126,7 +126,7 @@ test_voxtype_runs_every_model() {
   local found
   if found=$(in_image 'set -e
 have=$(voxtype --version | cut -d" " -f2)
-models=$(jq -r "to_entries[] | select(.value.voxtype) | \"\(.key) \(.value.voxtype)\"" /usr/share/anarchy/default/voxtype/tiers.json)
+models=$(jq -r "to_entries[] | select(.value.voxtype) | \"\(.key) \(.value.voxtype)\"" /usr/share/reynard/default/voxtype/tiers.json)
 [[ -n $have && -n $models ]]
 while read -r tier needed; do
   [[ $(printf "%s\n" "$needed" "$have" | sort -V | head -n 1) == "$needed" ]] ||
@@ -138,7 +138,7 @@ done <<<"$models"'); then
   fi
 }
 
-# What Anarchy sets up for everyone is outside the home folder.
+# What Reynard sets up for everyone is outside the home folder.
 test_skel_is_the_packages() {
   local extra
   if extra=$(in_image 'find /etc/skel -type f -exec rpm -qf {} + | grep "not owned"; true') && [[ -z $extra ]]; then
@@ -148,21 +148,21 @@ test_skel_is_the_packages() {
   fi
 }
 
-test_interactive_shells_load_anarchy() {
+test_interactive_shells_load_reynard() {
   local startup
   startup=$(cat <<'SHELL'
 HOME=$(mktemp -d) || exit 1
 export HOME TERM=xterm-256color
-unset ANARCHY_PATH STARSHIP_CONFIG XDG_CONFIG_HOME
+unset REYNARD_PATH STARSHIP_CONFIG XDG_CONFIG_HOME
 cp /etc/skel/.bashrc /etc/skel/.zshrc "$HOME/" || exit 1
 cd "$HOME" || exit 1
-printf '[env]\nANARCHY_TEST_MISE = "project"\n' >mise.toml
+printf '[env]\nREYNARD_TEST_MISE = "project"\n' >mise.toml
 mise trust -q "$HOME/mise.toml" || exit 1
 
 check='alias o >/dev/null && typeset -f ga >/dev/null &&
-  [[ $STARSHIP_CONFIG == /usr/share/anarchy/config/starship.toml &&
-     $ANARCHY_TEST_MISE == "project" &&
-     :$PATH: == *":$HOME/.local/state/anarchy/agent-accounts/bin:"*":/usr/bin:"* ]]'
+  [[ $STARSHIP_CONFIG == /usr/share/reynard/config/starship.toml &&
+     $REYNARD_TEST_MISE == "project" &&
+     :$PATH: == *":$HOME/.local/state/reynard/agent-accounts/bin:"*":/usr/bin:"* ]]'
 # Run each interactive shell under a pty (util-linux script, as in the
 # shell tests): without a controlling terminal bash warns that it cannot
 # set the terminal process group, and the prompt noise that follows is
@@ -170,16 +170,16 @@ check='alias o >/dev/null && typeset -f ga >/dev/null &&
 # strings travel through the environment so the shell script runs between
 # them cannot expand their $VARS before the interactive shell's own rc
 # has set them; -e propagates each check's exit status.
-export BASH_CHECK="$check && complete -p anarchy >/dev/null"
-export ZSH_CHECK="$check && "'[[ ${_comps[anarchy]} == _anarchy ]]'
+export BASH_CHECK="$check && complete -p reynard >/dev/null"
+export ZSH_CHECK="$check && "'[[ ${_comps[reynard]} == _reynard ]]'
 script -qec 'bash -ic "$BASH_CHECK"' /dev/null >/dev/null &&
   script -qec 'zsh -ic "$ZSH_CHECK"' /dev/null >/dev/null
 SHELL
 )
   if in_image "$startup"; then
-    pass "interactive Bash and zsh load the installed Anarchy defaults"
+    pass "interactive Bash and zsh load the installed Reynard defaults"
   else
-    fail "interactive Bash and zsh load the installed Anarchy defaults"
+    fail "interactive Bash and zsh load the installed Reynard defaults"
   fi
 }
 
@@ -192,25 +192,25 @@ test_no_build_repos_left() {
   fi
 }
 
-test_plymouth_theme_is_anarchy() {
+test_plymouth_theme_is_reynard() {
   local theme
   theme=$(in_image 'plymouth-set-default-theme')
-  if [[ $theme == "anarchy" ]]; then pass "the Plymouth theme is anarchy"; else fail "the Plymouth theme is anarchy" "got '$theme'"; fi
+  if [[ $theme == "reynard" ]]; then pass "the Plymouth theme is reynard"; else fail "the Plymouth theme is reynard" "got '$theme'"; fi
 }
 
-test_initramfs_has_anarchy_splash() {
+test_initramfs_has_reynard_splash() {
   local listing
   listing=$(in_image 'lsinitrd /usr/lib/modules/*/initramfs.img') || {
-    fail "initramfs carries the Anarchy splash module" "lsinitrd failed"
+    fail "initramfs carries the Reynard splash module" "lsinitrd failed"
     return
   }
-  if grep -q 'usr/lib/anarchy-splash/rouse' <<<"$listing" &&
-     grep -q 'usr/lib/systemd/system/anarchy-splash.service' <<<"$listing" &&
+  if grep -q 'usr/lib/reynard-splash/rouse' <<<"$listing" &&
+     grep -q 'usr/lib/systemd/system/reynard-splash.service' <<<"$listing" &&
      grep -q 'NotoSansMono-Regular.ttf' <<<"$listing" &&
      grep -q 'usr/bin/mount' <<<"$listing" &&
      grep -q 'kernel/fs/fat/fat\.ko' <<<"$listing" &&
      grep -q 'kernel/fs/fat/vfat\.ko' <<<"$listing" &&
-     grep -q 'usr/lib/anarchy-splash/start' <<<"$listing" &&
+     grep -q 'usr/lib/reynard-splash/start' <<<"$listing" &&
      ! grep -q 'usr/bin/plymouthd' <<<"$listing"; then
     pass "initramfs carries rouse, mount, the vfat driver and the start script, and omits plymouth"
   else
@@ -231,7 +231,7 @@ test_vendor_boot_units_present() {
 
 test_no_arch_tooling() {
   local found
-  if found=$(in_image 'for f in /usr/bin/{pacman,makepkg,mkinitcpio,limine,snapper} /usr/share/anarchy/{default/pacman,default/libalpm,etc}; do
+  if found=$(in_image 'for f in /usr/bin/{pacman,makepkg,mkinitcpio,limine,snapper} /usr/share/reynard/{default/pacman,default/libalpm,etc}; do
                          if [[ -e $f || -L $f ]]; then echo "$f"; fi
                        done') && [[ -z $found ]]; then
     pass "no Arch tooling or its configs"
@@ -255,33 +255,33 @@ test_cups_filters_run_as_lp() {
   fi
 }
 
-# udev and NetworkManager run Anarchy's hooks as root with no PATH of
-# Anarchy's, and the hooks skip quietly when their command is missing.
+# udev and NetworkManager run Reynard's hooks as root with no PATH of
+# Reynard's, and the hooks skip quietly when their command is missing.
 test_root_hooks_name_installed_commands() {
   local missing
-  if missing=$(in_image 'grep -ohE "/usr/[A-Za-z0-9_./-]+" /usr/lib/udev/rules.d/*anarchy* /usr/lib/NetworkManager/dispatcher.d/*anarchy* |
+  if missing=$(in_image 'grep -ohE "/usr/[A-Za-z0-9_./-]+" /usr/lib/udev/rules.d/*reynard* /usr/lib/NetworkManager/dispatcher.d/*reynard* |
                            sort -u | while read -r path; do
                              [[ -e $path ]] || echo "$path"
                            done') && [[ -z $missing ]]; then
-    pass "Anarchy's udev and NetworkManager hooks name installed commands"
+    pass "Reynard's udev and NetworkManager hooks name installed commands"
   else
-    fail "Anarchy's udev and NetworkManager hooks name installed commands" "$missing"
+    fail "Reynard's udev and NetworkManager hooks name installed commands" "$missing"
   fi
 }
 
 # A Wants= or Requires= on a unit the image lacks is skipped without a word,
 # so a feature pulled in that way just never runs.
-test_anarchy_unit_dependencies_installed() {
+test_reynard_unit_dependencies_installed() {
   local missing
   if missing=$(in_image 'cd /usr/lib/systemd &&
                          grep -rhoE "^(Wants|Requires|BindsTo|Upholds)=.*" system user |
-                           grep -oE "anarchy-[A-Za-z0-9@_.-]+\.(service|socket|timer|path|target)" | sort -u |
+                           grep -oE "reynard-[A-Za-z0-9@_.-]+\.(service|socket|timer|path|target)" | sort -u |
                            while read -r unit; do
                              [[ -e system/$unit || -e user/$unit ]] || echo "$unit"
                            done') && [[ -z $missing ]]; then
-    pass "every Anarchy unit another unit pulls in is installed"
+    pass "every Reynard unit another unit pulls in is installed"
   else
-    fail "every Anarchy unit another unit pulls in is installed" "$missing"
+    fail "every Reynard unit another unit pulls in is installed" "$missing"
   fi
 }
 
@@ -302,10 +302,10 @@ test_default_apps_installed() {
 test_redundant_application_entries_hidden() {
   local result
   if result=$(in_image '
-    hides=/usr/share/anarchy/default/anarchy/launcher.hides
+    hides=/usr/share/reynard/default/reynard/launcher.hides
     for id in helium voxtype-configure voxtype-meetings \
               foot footclient foot-server com.mitchellh.ghostty kitty kitty-open \
-              stash anarchy-yazi; do
+              stash reynard-yazi; do
       grep -Fxq "$id" "$hides" || { echo "not hidden: $id"; exit 1; }
     done
     visible() {
@@ -321,14 +321,14 @@ test_redundant_application_entries_hidden() {
         return 1
       fi
     }
-    visible anarchy-browser.desktop || exit 1
-    visible anarchy-terminal.desktop || exit 1
-    visible anarchy-files.desktop || exit 1
+    visible reynard-browser.desktop || exit 1
+    visible reynard-terminal.desktop || exit 1
+    visible reynard-files.desktop || exit 1
     grep -qx "x-scheme-handler/http=helium.desktop" /usr/share/applications/mimeapps.list || {
       echo "default browser MIME handler changed"
       exit 1
     }
-    grep -qx "inode/directory=anarchy-files.desktop" /usr/share/applications/mimeapps.list || {
+    grep -qx "inode/directory=reynard-files.desktop" /usr/share/applications/mimeapps.list || {
       echo "default file manager MIME handler changed"
       exit 1
     }
@@ -346,13 +346,13 @@ test_redundant_application_entries_hidden() {
 test_steam_only_in_gx() {
   local has_steam=0 want_steam=0
   in_image 'rpm -q steam >/dev/null' && has_steam=1
-  case "$image_name" in anarchy-gx*) want_steam=1 ;; esac
+  case "$image_name" in reynard-gx*) want_steam=1 ;; esac
   if (( has_steam == want_steam )); then pass "Steam is installed exactly in gx ($image_name)"; else fail "Steam is installed exactly in gx" "$image_name has steam=$has_steam"; fi
 }
 
 test_nvidia_overlay_only_in_nvidia_image() {
   local has_overlay=0 want_overlay=0
-  in_image '[[ -f /usr/share/anarchy/default/hypr/nvidia.lua && -x /usr/libexec/anarchy/hw-nvidia-display ]]' && has_overlay=1
+  in_image '[[ -f /usr/share/reynard/default/hypr/nvidia.lua && -x /usr/libexec/reynard/hw-nvidia-display ]]' && has_overlay=1
   case "$image_name" in *-nvidia) want_overlay=1 ;; esac
   if (( has_overlay == want_overlay )); then
     pass "NVIDIA session overlay matches the edition ($image_name)"
@@ -363,7 +363,7 @@ test_nvidia_overlay_only_in_nvidia_image() {
 
 test_menu_commands_exist() {
   local missing
-  if missing=$(in_image 'PATH=/usr/share/anarchy/bin:$PATH python3 - <<'\''PY'\''
+  if missing=$(in_image 'PATH=/usr/share/reynard/bin:$PATH python3 - <<'\''PY'\''
 import glob, json, os, re, shutil, sys
 
 def strip_jsonc(text):
@@ -412,7 +412,7 @@ def missing_cmds(cmd_str):
         head = words[0].strip("\x27\"")
         if not shutil.which(head):
             missing.append(head)
-        if head in ("uwsm-app", "anarchy-launch-tui", "anarchy-launch-or-focus-tui", "anarchy-launch-floating-terminal-with-presentation"):
+        if head in ("uwsm-app", "reynard-launch-tui", "reynard-launch-or-focus-tui", "reynard-launch-floating-terminal-with-presentation"):
             rest = seg[len(words[0]):].strip()
             if rest.startswith("-- "):
                 rest = rest[3:].strip()
@@ -425,16 +425,16 @@ def missing_cmds(cmd_str):
     return missing
 
 failures = []
-menu = json.loads(strip_jsonc(open("/usr/share/anarchy/default/anarchy/anarchy-menu.jsonc").read()))
+menu = json.loads(strip_jsonc(open("/usr/share/reynard/default/reynard/reynard-menu.jsonc").read()))
 for key, entry in menu.items():
     if not isinstance(entry, dict) or "action" not in entry:
         continue
-    gated = set(re.findall(r"anarchy-cmd-present\s+([A-Za-z0-9._-]+)", entry.get("when", "")))
+    gated = set(re.findall(r"reynard-cmd-present\s+([A-Za-z0-9._-]+)", entry.get("when", "")))
     for cmd in missing_cmds(entry["action"]):
         if cmd not in gated:
             failures.append(f"menu:{key}:{cmd}")
 
-for path in sorted(glob.glob("/usr/share/anarchy/default/hypr/bindings/*.lua")):
+for path in sorted(glob.glob("/usr/share/reynard/default/hypr/bindings/*.lua")):
     txt = re.sub(r"--[^\n]*", "", open(path).read())
     i = 0
     while True:
@@ -473,7 +473,7 @@ for path in sorted(glob.glob("/usr/share/anarchy/default/hypr/bindings/*.lua")):
         elif fn == "o.bind_toggle" and len(args) >= 3:
             val = args[2].strip()
             if val.startswith("\"") and val.endswith("\""):
-                cmd = "anarchy-toggle-" + val[1:-1]
+                cmd = "reynard-toggle-" + val[1:-1]
                 if not shutil.which(cmd):
                     failures.append(f"bind:{os.path.basename(path)}:{cmd}")
         elif fn == "o.bind_hold" and len(args) >= 5:
@@ -486,16 +486,16 @@ for path in sorted(glob.glob("/usr/share/anarchy/default/hypr/bindings/*.lua")):
                 for cmd in missing_cmds(target[1:-1]):
                     failures.append(f"bind:{os.path.basename(path)}:{cmd}")
             elif target.startswith("{"):
-                for kind, val in re.findall(r"\b(anarchy|tui|panel|panel_at|menu|audio|brightness|ipc)\s*=\s*\"([^\"]+)\"", target):
+                for kind, val in re.findall(r"\b(reynard|tui|panel|panel_at|menu|audio|brightness|ipc)\s*=\s*\"([^\"]+)\"", target):
                     cmds = {
-                        "anarchy": ["anarchy-launch-" + val.split()[0]],
-                        "tui": ["anarchy-launch-tui", val.split()[0]],
-                        "panel": ["anarchy-shell"],
-                        "panel_at": ["anarchy-shell"],
-                        "menu": ["anarchy-menu"],
-                        "audio": ["anarchy-audio-output-volume"],
-                        "brightness": ["anarchy-brightness-display"],
-                        "ipc": ["anarchy-shell"],
+                        "reynard": ["reynard-launch-" + val.split()[0]],
+                        "tui": ["reynard-launch-tui", val.split()[0]],
+                        "panel": ["reynard-shell"],
+                        "panel_at": ["reynard-shell"],
+                        "menu": ["reynard-menu"],
+                        "audio": ["reynard-audio-output-volume"],
+                        "brightness": ["reynard-brightness-display"],
+                        "ipc": ["reynard-shell"],
                     }[kind]
                     for cmd in cmds:
                         if not shutil.which(cmd):
@@ -511,9 +511,9 @@ PY'); then
   fi
 }
 
-test_os_release_names_anarchy
+test_os_release_names_reynard
 test_desktop_installed
-test_anarchy_icon_font_registered
+test_reynard_icon_font_registered
 test_router_runs
 test_localsend_can_receive
 test_ssh_is_off
@@ -524,15 +524,15 @@ test_image_software_manifest
 test_voxtype_config_installed
 test_voxtype_runs_every_model
 test_skel_is_the_packages
-test_interactive_shells_load_anarchy
+test_interactive_shells_load_reynard
 test_no_build_repos_left
-test_plymouth_theme_is_anarchy
-test_initramfs_has_anarchy_splash
+test_plymouth_theme_is_reynard
+test_initramfs_has_reynard_splash
 test_vendor_boot_units_present
 test_no_arch_tooling
 test_cups_filters_run_as_lp
 test_root_hooks_name_installed_commands
-test_anarchy_unit_dependencies_installed
+test_reynard_unit_dependencies_installed
 test_default_apps_installed
 test_redundant_application_entries_hidden
 test_steam_only_in_gx

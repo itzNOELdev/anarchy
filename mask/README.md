@@ -1,6 +1,6 @@
 # Face Unlock
 
-What opens the Anarchy desktop when it sees its owner. The folder is called `mask`, after the mask on a ferret's face; to the user it is only ever "Face Unlock", and `anarchy security face` is how to use it. It is off until it is set up, and the password always works.
+What opens the Reynard desktop when it sees its owner. The folder is called `mask`, after the mask on a ferret's face; to the user it is only ever "Face Unlock", and `reynard security face` is how to use it. It is off until it is set up, and the password always works.
 
 How it is meant to work is in [its spec](../docs/superpowers/specs/2026-12-31-face-unlock-design.md). It follows [`palprateek/omafaze`](https://github.com/palprateek/omafaze) (MIT), itself a port of [`L0adn9/omaFace`](https://github.com/L0adn9/omaFace) (MIT): what is looked at, in which order, and the limits are theirs. The code is written anew and far shorter, on the ONNX runtime that is in the image already.
 
@@ -9,7 +9,7 @@ How it is meant to work is in [its spec](../docs/superpowers/specs/2026-12-31-fa
 | Part | Runs as | What it does |
 | --- | --- | --- |
 | `mask serve`, the helper | root, once for each who asks | Keeps the faces and switches, decides, locks out, checks the password, edits the login files. Never opens a camera or a model |
-| `mask scan`, the scanner | `anarchy-mask`, for the helper alone | Opens the camera, runs the models and says what they see. No network, no files, and never told who is stored |
+| `mask scan`, the scanner | `reynard-mask`, for the helper alone | Opens the camera, runs the models and says what they see. No network, no files, and never told who is stored |
 | `pam_mask.so` | Whoever asks for a password | Asks for a face in `sudo`, prompts and the login, before the password's own lines. Whatever goes wrong in it, the password is asked for |
 | `mask ask` | The user | Sends one question to the helper, for the lock screen, Settings and commands |
 
@@ -19,7 +19,7 @@ What is said between them is in [`src/wire.rs`](src/wire.rs), every rule on whom
 
 ## What it keeps
 
-Numbers, 128 for each of about twenty views of a face, sealed by systemd with the computer's security chip and its own key, in `/var/lib/anarchy/mask`. No picture is ever written down or leaves the scanner.
+Numbers, 128 for each of about twenty views of a face, sealed by systemd with the computer's security chip and its own key, in `/var/lib/reynard/mask`. No picture is ever written down or leaves the scanner.
 
 ## How sure it is
 

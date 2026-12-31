@@ -1,0 +1,13 @@
+[Unit]
+Description=Restart the bar clock after the system clock jumped
+# The same environment reynard-sleep-lock waits for: the IPC call finds the
+# running shell through REYNARD_PATH and WAYLAND_DISPLAY. -q makes a shell that
+# is not running, or still starting, a success rather than a failed unit.
+ConditionEnvironment=REYNARD_PATH
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=oneshot
+ExecStart=/usr/share/reynard/bin/reynard-shell -q reynard.clock resync
+# The lock screen has a clock of its own.
+ExecStart=/usr/share/reynard/bin/reynard-shell -q lock resync

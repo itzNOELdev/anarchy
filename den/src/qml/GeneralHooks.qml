@@ -1,7 +1,7 @@
 import QtQuick
 
-// Scripts Anarchy runs when something happens, from
-// ~/.config/anarchy/hooks/<when>.d: your own, and Anarchy's examples, which
+// Scripts Reynard runs when something happens, from
+// ~/.config/reynard/hooks/<when>.d: your own, and Reynard's examples, which
 // run once turned on (a copy without .sample).
 SettingsPage {
     id: page
@@ -10,7 +10,7 @@ SettingsPage {
 
     readonly property var whens: ({
         "post-boot": qsTr("After the computer starts"),
-        "post-update": qsTr("After Anarchy updates"),
+        "post-update": qsTr("After Reynard updates"),
         "theme-set": qsTr("After the theme changes"),
         "font-set": qsTr("After the font changes"),
         "battery-low": qsTr("When the battery runs low")
@@ -38,7 +38,7 @@ SettingsPage {
                     id: hrow
                     required property var modelData
                     label: modelData.title
-                    sublabel: modelData.sample ? qsTr("An example from Anarchy") : ""
+                    sublabel: modelData.sample ? qsTr("An example from Reynard") : ""
                     glyph: "\u{F0BA3}"
                     DenToggle {
                         visible: hrow.modelData.sample

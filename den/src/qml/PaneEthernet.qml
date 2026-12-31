@@ -128,7 +128,7 @@ SettingsPage {
             label: qsTr("Internet speed")
             glyph: "\u{F04C5}"
             text: qsTr("Test")
-            onClicked: backend.act("summon", ["anarchy.speedtest"])
+            onClicked: backend.act("summon", ["reynard.speedtest"])
         }
     }
 

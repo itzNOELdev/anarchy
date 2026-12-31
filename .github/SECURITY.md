@@ -1,8 +1,8 @@
-# Security at Anarchy
+# Security at Reynard
 
 ## Report a vulnerability
 
-If you believe you’ve found a security vulnerability in Anarchy, please [report it privately on GitHub](https://github.com/ferret-linux/anarchy/security/advisories/new) so we have an opportunity to investigate and fix it before it is made public.
+If you believe you’ve found a security vulnerability in Reynard, please [report it privately on GitHub](https://github.com/ferret-linux/reynard/security/advisories/new) so we have an opportunity to investigate and fix it before it is made public.
 
 Please don’t report potential vulnerabilities publicly in GitHub Issues or social media before they’ve been resolved.
 
@@ -18,7 +18,7 @@ Eligibility for credit in the published advisory depends on whether a report ide
 
 Give us enough information to understand and reproduce the issue:
 
-- The affected component and Anarchy version.
+- The affected component and Reynard version.
 - An explanation of what an attacker can do before and after exploitation.
 - Steps to reproduce the issue and any proof of concept.
 - Your preferred contact details for follow-up.
@@ -42,4 +42,4 @@ For duplicate reports, only the first reporter is eligible for credit.
 
 ## Regular bugs and support
 
-For anything that isn’t a security vulnerability, please use the [Anarchy issue tracker](https://github.com/ferret-linux/anarchy/issues).
+For anything that isn’t a security vulnerability, please use the [Reynard issue tracker](https://github.com/ferret-linux/reynard/issues).

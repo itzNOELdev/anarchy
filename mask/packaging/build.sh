@@ -2,7 +2,7 @@
 # =============================================================================
 #  mask/packaging/build.sh  —  Face Unlock's helper, scanner and PAM module
 #
-#  Built from the mask folder of the Anarchy repo at the pinned commit, with
+#  Built from the mask folder of the Reynard repo at the pinned commit, with
 #  the models it runs, which are fetched here and checked against their sums.
 # =============================================================================
 set -euo pipefail
@@ -22,7 +22,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # =============================================================================
 VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' "$SRC/Cargo.toml" | head -1)
 [[ -n "$VERSION" ]] || die "Could not read mask's version from Cargo.toml"
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 ok "mask ${VERSION} (${SNAPSHOT})"
 
 describe_rpm mask "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
@@ -57,9 +57,9 @@ cat > "$RPMBUILD/SPECS/mask.spec" <<SPEC
 Name:           mask
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
-Summary:        Face Unlock for the Anarchy desktop
+Summary:        Face Unlock for the Reynard desktop
 License:        GPL-3.0-only AND MIT AND Apache-2.0
-URL:            https://github.com/ferret-linux/anarchy/tree/main/mask
+URL:            https://github.com/ferret-linux/reynard/tree/main/mask
 BuildRequires:  systemd-rpm-macros
 Requires:       onnxruntime
 Requires:       pam
@@ -67,18 +67,18 @@ Requires:       systemd
 Requires:       systemd-udev
 
 %description
-Unlocks the Anarchy desktop when it sees its owner's face. This is the helper
+Unlocks the Reynard desktop when it sees its owner's face. This is the helper
 that keeps the faces and decides, the scanner that reads the camera and runs
 the models, and the PAM module for sudo, prompts and the login. It does nothing
-until it is set up with \`anarchy security face setup\`.
+until it is set up with \`reynard security face setup\`.
 
 %install
 install -Dm755 "$CARGO_TARGET_DIR/release/mask" %{buildroot}/usr/libexec/mask
 install -Dm755 "$CARGO_TARGET_DIR/release/libpam_mask.so" %{buildroot}/usr/lib64/security/pam_mask.so
 install -Dm644 -t %{buildroot}/usr/share/mask/models "$MODELS"/*.onnx
 install -Dm644 -t %{buildroot}/usr/lib/systemd/system "$SRC"/data/systemd/*
-install -Dm644 "$SRC/data/sysusers.conf" %{buildroot}/usr/lib/sysusers.d/anarchy-mask.conf
-install -Dm644 "$SRC/data/anarchy-mask-password" %{buildroot}/etc/pam.d/anarchy-mask-password
+install -Dm644 "$SRC/data/sysusers.conf" %{buildroot}/usr/lib/sysusers.d/reynard-mask.conf
+install -Dm644 "$SRC/data/reynard-mask-password" %{buildroot}/etc/pam.d/reynard-mask-password
 install -Dm644 -t %{buildroot}/usr/share/licenses/mask "$SRC/LICENSE" "$SRC/NOTICE"
 install -Dm644 -t %{buildroot}/usr/share/licenses/mask/models "$SRC"/data/models/{SOURCES,YUNET-LICENSE,APACHE-2.0}
 install -Dm644 "$SRC/README.md" %{buildroot}/usr/share/doc/mask/README.md
@@ -87,9 +87,9 @@ install -Dm644 "$SRC/README.md" %{buildroot}/usr/share/doc/mask/README.md
 /usr/libexec/mask
 /usr/lib64/security/pam_mask.so
 /usr/share/mask
-/usr/lib/systemd/system/anarchy-mask*
-/usr/lib/sysusers.d/anarchy-mask.conf
-%config /etc/pam.d/anarchy-mask-password
+/usr/lib/systemd/system/reynard-mask*
+/usr/lib/sysusers.d/reynard-mask.conf
+%config /etc/pam.d/reynard-mask-password
 %license /usr/share/licenses/mask
 %doc /usr/share/doc/mask/README.md
 

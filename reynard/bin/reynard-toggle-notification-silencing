@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# reynard:summary=Toggle notification do-not-disturb mode
+
+if (( $# == 1 )) && [[ $1 == "-h" || $1 == "--help" ]]; then
+  echo "Usage: reynard-toggle-notification-silencing"
+  exit 0
+fi
+
+if (( $# > 0 )); then
+  echo "Usage: reynard-toggle-notification-silencing" >&2
+  exit 1
+fi
+
+state=$(reynard-shell notifications toggleDnd 2>/dev/null || echo "")
+reynard-shell -q reynard.indicators refresh

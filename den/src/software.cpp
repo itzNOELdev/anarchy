@@ -1,5 +1,5 @@
-// The apps and tools Anarchy's Install and Remove menus offer, read from
-// the menu as Anarchy ships it, so they stay reachable when those menus are
+// The apps and tools Reynard's Install and Remove menus offer, read from
+// the menu as Reynard ships it, so they stay reachable when those menus are
 // hidden and new ones show up without a change here. What is installed is
 // decided by the menu's own conditions (an install item's "disabled", a
 // remove item's "when"), and installing or removing runs the menu's own
@@ -28,7 +28,7 @@ const QStringList categories{"browser", "ai", "agent", "cli", "service", "editor
 // Leaves at the top of Install and Remove that open a picker or a tool.
 const QStringList tools{"tui", "windows", "preinstalls"};
 
-// Maps a menu name under install.ai.cli.<name> to anarchy-default-agent's id.
+// Maps a menu name under install.ai.cli.<name> to reynard-default-agent's id.
 QString agentId(const QString &menuName) {
     static const QHash<QString, QString> names{
         {"antigravity", "agy"}, {"cursor", "cursor-agent"}, {"deepseek", "dsh"},
@@ -213,7 +213,7 @@ const QHash<QString, QString> kBrowserFlatpaks{
     {"brave-origin", "com.brave.Origin"},
     {"edge", "com.microsoft.Edge"}, {"firefox", "org.mozilla.firefox"}, {"zen", "app.zen_browser.zen"},
     {"ladybird", "org.ladybird.Ladybird"}};
-// Editors anarchy-launch-editor also finds as Flatpaks when no native
+// Editors reynard-launch-editor also finds as Flatpaks when no native
 // command is there.
 const QHash<QString, QString> kEditorFlatpaks{
     {"code", "com.visualstudio.code"}, {"codium", "com.vscodium.codium"}, {"cursor", "co.anysphere.cursor"}, {"rscode", "com.rokartur.rscode"}, {"zed", "dev.zed.Zed"},
@@ -230,7 +230,7 @@ bool Store::flatpakInstalled(const QString &id) {
 }
 
 QVariant Store::listDefaultApps() {
-    // Each choice and the command anarchy-default-browser, -terminal, and
+    // Each choice and the command reynard-default-browser, -terminal, and
     // -editor look for to decide whether it's installed. Browsers and the
     // Flatpak editors also count when their Flatpak is installed, as the
     // default and launcher commands check.
@@ -254,13 +254,13 @@ QVariant Store::listDefaultApps() {
         out.insert(kind, installed);
     }
     // Coding agents include built-in ones (local, pi) and runtimes/packages;
-    // anarchy-default-agent --installed knows every one of them.
+    // reynard-default-agent --installed knows every one of them.
     static const QStringList agentOrder{"local", "pi", "omp", "opencode", "ori", "claude", "codex", "grok", "openclaw",
                                         "agy", "hermes", "copilot", "crush", "cursor-agent", "muse", "kimi", "qwen",
                                         "dsh", "mcode", "freebuff", "kilo", "devin", "amp"};
     QStringList checks;
     for (const QString &a : agentOrder)
-        checks << QStringLiteral("{ anarchy-default-agent --installed %1 >/dev/null 2>&1 && echo %1; } &").arg(shellQuote(a));
+        checks << QStringLiteral("{ reynard-default-agent --installed %1 >/dev/null 2>&1 && echo %1; } &").arg(shellQuote(a));
     QSet<QString> present;
     for (const QString &line : run("bash", {"-c", checks.join('\n') + "\nwait\n"}, 15000).text().split('\n'))
         if (!line.trimmed().isEmpty())
@@ -275,7 +275,7 @@ QVariant Store::listDefaultApps() {
 
 QString Store::softwareCommand(const QString &action, const QString &arg, QStringList &command) {
     if (action == "software.run") {
-        // Only an action from Anarchy's shipped menu, under Install or Remove.
+        // Only an action from Reynard's shipped menu, under Install or Remove.
         if (!arg.startsWith("install.") && !arg.startsWith("remove."))
             return tr("Unknown menu item %1").arg(arg);
         const QString run = defaultMenuItems().value(arg).toObject().value("action").toString();
@@ -285,7 +285,7 @@ QString Store::softwareCommand(const QString &action, const QString &arg, QStrin
         return {};
     }
     if (action == "software.drop") {
-        // Apps Anarchy installs but has no removal for: never the terminal
+        // Apps Reynard installs but has no removal for: never the terminal
         // or editor in use.
         for (const QVariantMap &item : softwareItems(false)) {
             if (item.value("key") != arg)

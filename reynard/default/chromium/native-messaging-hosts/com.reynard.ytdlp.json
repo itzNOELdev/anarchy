@@ -1,0 +1,9 @@
+{
+  "name": "com.reynard.ytdlp",
+  "description": "Reynard yt-dlp download host",
+  "path": "__HOST_DIR__/reynard-chromium-ytdlp-host",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://olpfefefaaiaaogfcaflgnmlnpdgjkne/"
+  ]
+}

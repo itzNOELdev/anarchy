@@ -22,9 +22,9 @@ rm -rf ~/.cache/albino/wallhaven-thumbs
 
 ## Theme Does Not Apply
 
-1. Check `~/.config/anarchy/themes/albino/` for `.albino-managed` and `colors.toml`.
-2. Check the active Anarchy theme with `cat ~/.local/state/anarchy/current/theme.name`.
-3. Run `anarchy theme set albino` directly in a terminal and inspect any error output.
+1. Check `~/.config/reynard/themes/albino/` for `.albino-managed` and `colors.toml`.
+2. Check the active Reynard theme with `cat ~/.local/state/reynard/current/theme.name`.
+3. Run `reynard theme set albino` directly in a terminal and inspect any error output.
 
 ## Custom App Symlink Error
 
@@ -33,13 +33,13 @@ Albino refuses to replace an existing regular file at a custom app `destination`
 ## Shell Selector Does Not Open
 
 ```bash
-anarchy plugin list
-anarchy-shell shell rescanPlugins
-anarchy plugin enable albino.wallpapers
-anarchy plugin enable albino.blueprints
+reynard plugin list
+reynard-shell shell rescanPlugins
+reynard plugin enable albino.wallpapers
+reynard plugin enable albino.blueprints
 ```
 
-Reinstall missing plugins with `albino-install-anarchy-plugins`.
+Reinstall missing plugins with `albino-install-reynard-plugins`.
 
 ## Extracted Colors Look Off
 

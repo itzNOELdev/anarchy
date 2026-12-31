@@ -3,7 +3,7 @@
 #  kit/packaging/build.sh  —  tiny mode's background, launcher and status bar
 #
 #  Builds kit-background, kit-launcher and kit-status from the kit folder of
-#  the Anarchy repo at the pinned commit, one RPM each. They are Anarchy's
+#  the Reynard repo at the pinned commit, one RPM each. They are Reynard's
 #  copies of omarchy-tiny-background, -launcher and -status.
 # =============================================================================
 set -euo pipefail
@@ -23,7 +23,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 
 # 1 — Source and versions
 # =============================================================================
-SNAPSHOT=$ANARCHY_SNAPSHOT
+SNAPSHOT=$REYNARD_SNAPSHOT
 
 declare -A VERSION
 for program in "${PROGRAMS[@]}"; do
@@ -41,9 +41,9 @@ describe_done
 FULL_RELEASE=$(mink_release "$SNAPSHOT")
 
 declare -A SUMMARY=(
-    [background]="Solid-colour background for Anarchy's tiny mode"
-    [launcher]="Application launcher for Anarchy's tiny mode"
-    [status]="Status bar for Anarchy's tiny mode"
+    [background]="Solid-colour background for Reynard's tiny mode"
+    [launcher]="Application launcher for Reynard's tiny mode"
+    [status]="Status bar for Reynard's tiny mode"
 )
 # The launcher and the status bar draw text in JetBrains Mono Nerd Font.
 declare -A REQUIRES=(
@@ -69,12 +69,12 @@ Version:        ${VERSION[$program]}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        ${SUMMARY[$program]}
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/ferret-linux/anarchy/tree/main/kit/${program}
+URL:            https://github.com/ferret-linux/reynard/tree/main/kit/${program}
 ${REQUIRES[$program]}
 
 %description
-${name} is part of tiny mode, Anarchy's minimal desktop for low-memory
-machines. It is Anarchy's copy of omarchy-tiny-${program}.
+${name} is part of tiny mode, Reynard's minimal desktop for low-memory
+machines. It is Reynard's copy of omarchy-tiny-${program}.
 
 %install
 install -Dm755 "$src/$name" %{buildroot}/usr/bin/${name}

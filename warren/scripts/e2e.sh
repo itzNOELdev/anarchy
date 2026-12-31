@@ -321,7 +321,7 @@ rm -f "$keyf" "$kout"
 echo "   client keymap PASS"
 
 echo "== 11. keymap change mid-session reaches clients behind an input method =="
-# Anarchy runs fcitx5: with an input method active, Hyprland routes keys
+# Reynard runs fcitx5: with an input method active, Hyprland routes keys
 # through its keyboard grab, which kept the first keymap of a virtual
 # keyboard. The probe types evdev 16 under us ("q") then under fr ("a").
 if command -v fcitx5 >/dev/null && command -v foot >/dev/null && command -v dbus-run-session >/dev/null; then

@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# reynard:summary=Open the screen-share picker with the user's configuration.
+# reynard:hidden=true
+
+if [[ -v REYNARD_XDPH_CONFIG_HOME ]]; then
+  export XDG_CONFIG_HOME=$REYNARD_XDPH_CONFIG_HOME
+  unset REYNARD_XDPH_CONFIG_HOME
+fi
+# lure reads the user's own config. A user without one gets the image's, so
+# the picker follows the theme from the first login.
+config="${XDG_CONFIG_HOME:-$HOME/.config}/lure/config.yaml"
+if [[ -f $config ]]; then
+  args=()
+else
+  args=(--config "$REYNARD_PATH/config/lure/config.yaml")
+fi
+exec lure "${args[@]}" "$@"

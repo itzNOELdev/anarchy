@@ -1,0 +1,52 @@
+#!/bin/bash
+
+# reynard:summary=Draw a theme's backgrounds from its colors and the Reynard wordmark
+# reynard:args=<theme-dir>
+# reynard:hidden=true
+
+# A theme with no backgrounds of its own gets these stills when it is set. Each
+# centers the wordmark from logo.svg on a 3840x2160 canvas:
+#
+#   1-reynard.webp          the banded wordmark on the theme's background color
+#   2-reynard.webp          the banded wordmark on striped background
+#
+# The canvas and wordmark each have five equal bands. The wordmark's pixels
+# are doubled exactly, so its 10px grid stays crisp at 20px.
+
+theme=${1:?Usage: reynard-theme-bg-generate <theme-dir>}
+
+background=$(reynard-theme-color --file "$theme/colors.toml" background 2>/dev/null)
+accent=$(reynard-theme-color --file "$theme/colors.toml" accent 2>/dev/null)
+if [[ -z $background || -z $accent ]]; then
+  echo "reynard-theme-bg-generate: $theme/colors.toml names no background and accent" >&2
+  exit 1
+fi
+
+mapfile -t colors < <(reynard-theme-logo-colors --wallpaper "$accent" "$background")
+if (( ${#colors[@]} != 11 )); then
+  exit 1
+fi
+
+mask=( \( +size -background none -density 96 "$REYNARD_PATH/logo.svg" -trim +repage -alpha extract -threshold 50% \) )
+
+banded_mark=( \( )
+for color in "${colors[@]:1:5}"; do
+  banded_mark+=(-size 840x36 "xc:$color")
+done
+banded_mark+=(-append +repage "${mask[@]}" -alpha off -compose CopyOpacity -composite -sample 200% \))
+
+striped=( \( )
+for color in "${colors[@]:6:5}"; do
+  striped+=(-size 3840x432 "xc:$color")
+done
+striped+=(-append +repage \))
+
+draw() {
+  local out=$1
+  shift
+  magick "$@" -gravity center -compose over -composite -define webp:lossless=true "$theme/backgrounds/$out"
+}
+
+mkdir -p "$theme/backgrounds"
+draw 1-reynard.webp -size 3840x2160 "xc:$background" "${banded_mark[@]}" &&
+  draw 2-reynard.webp "${striped[@]}" "${banded_mark[@]}"

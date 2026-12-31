@@ -28,7 +28,7 @@ func TestEnsureURLHandlerRegistersMissingDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := string(args), "default\norg.anarchy.albino.url-handler.desktop\nx-scheme-handler/albino\n"; got != want {
+	if got, want := string(args), "default\norg.reynard.albino.url-handler.desktop\nx-scheme-handler/albino\n"; got != want {
 		t.Errorf("xdg-mime arguments = %q; want %q", got, want)
 	}
 	entry, err := os.ReadFile(filepath.Join(dir, "data", "applications", urlHandlerDesktopFile))

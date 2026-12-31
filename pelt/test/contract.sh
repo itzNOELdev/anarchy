@@ -1,5 +1,5 @@
 #!/bin/bash
-# pelt contract tests. Assert Anarchy integration contracts hold.
+# pelt contract tests. Assert Reynard integration contracts hold.
 # Usage: test/contract.sh
 set -u
 
@@ -9,7 +9,7 @@ FAIL=0
 ok() { PASS=$((PASS + 1)); echo "PASS: $1"; }
 bad() { FAIL=$((FAIL + 1)); echo "FAIL: $1"; }
 
-LINK="$HOME/.local/state/anarchy/current/background"
+LINK="$HOME/.local/state/reynard/current/background"
 
 if [[ -L $LINK ]]; then
   ok "background symlink exists"
@@ -37,7 +37,7 @@ else
 fi
 
 if printf '%s' "$STATUS" | grep -q '"engine":"shell"'; then
-  if hyprctl layers 2>/dev/null | grep -q "anarchy-background"; then
+  if hyprctl layers 2>/dev/null | grep -q "reynard-background"; then
     ok "shell background layer present (still)"
   else
     bad "shell background layer present (still)"

@@ -5,22 +5,22 @@ import {setLibraryQuery} from '../src/lib/stores/library.svelte';
 import {
     ListBase16Presets,
     ListBlueprints,
-    LoadAnarchyThemes,
+    LoadReynardThemes,
 } from '../bindings/albino/app';
 import {render, settle} from './setup';
 
 vi.mock('../bindings/albino/app', () => ({
     ListBlueprints: vi.fn(),
-    LoadAnarchyThemes: vi.fn(),
+    LoadReynardThemes: vi.fn(),
     ListBase16Presets: vi.fn(),
     DeleteBlueprint: vi.fn(),
     BlueprintExists: vi.fn().mockResolvedValue(false),
     GetSettings: vi.fn().mockResolvedValue({}),
 }));
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    refreshAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getAnarchyCapabilities: () => ({overrideApps: [], themesDir: ''}),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    refreshReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    getReynardCapabilities: () => ({overrideApps: [], themesDir: ''}),
 }));
 
 function colors(seed: number): string[] {
@@ -88,7 +88,7 @@ beforeEach(() => {
     vi.mocked(ListBlueprints)
         .mockReset()
         .mockResolvedValue(BLUEPRINTS as never);
-    vi.mocked(LoadAnarchyThemes)
+    vi.mocked(LoadReynardThemes)
         .mockReset()
         .mockResolvedValue(SYSTEM as never);
     vi.mocked(ListBase16Presets)
@@ -189,7 +189,7 @@ test('each tab shows its description', async () => {
     tabs(target)[1].click();
     await settleAll();
     expect(target.textContent).toContain(
-        'Themes installed by Anarchy. Apply one directly, or open it in the editor to remix.'
+        'Themes installed by Reynard. Apply one directly, or open it in the editor to remix.'
     );
     tabs(target)[2].click();
     await settleAll();

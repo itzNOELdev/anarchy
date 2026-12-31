@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=OpenCode
+Comment=Start OpenCode in a terminal
+Exec=reynard-agent --agent opencode --app-id=org.reynard.opencode
+Icon=reynard-agent-opencode
+X-Reynard-Titlebar-Icon=reynard-agent-opencode-logo
+StartupWMClass=org.reynard.opencode
+Terminal=false
+Type=Application
+Categories=Development;
+X-Reynard-Dock-Click=new

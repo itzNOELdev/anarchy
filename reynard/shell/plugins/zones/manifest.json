@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "reynard.zones",
+  "name": "Zones",
+  "version": "1.0.0",
+  "author": "Reynard",
+  "description": "The areas of a Zones workspace while a window is dragged",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Zones.qml"
+  }
+}

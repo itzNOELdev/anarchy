@@ -1,4 +1,4 @@
-// den: System Settings for Anarchy. One window that changes what you
+// den: System Settings for Reynard. One window that changes what you
 // would otherwise change by hand in config files.
 
 #include <QCoreApplication>
@@ -114,7 +114,7 @@ int main(int argc, char *argv[]) {
 
     QQuickStyle::setStyle("Material");
 
-    // The Anarchy shell draws everything in the desktop's monospace font, so
+    // The Reynard shell draws everything in the desktop's monospace font, so
     // the window does too, down to text that sets no font of its own.
     app.setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
 
@@ -124,7 +124,7 @@ int main(int argc, char *argv[]) {
 
     Theme theme;
     auto store = std::make_shared<Store>();
-    // The app icon follows the theme, like Anarchy's own menu entries: draw
+    // The app icon follows the theme, like Reynard's own menu entries: draw
     // it now, before naming the window's icon, and make sure theme switches
     // redraw it while we are closed.
     store->writeThemedIcon();

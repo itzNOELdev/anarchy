@@ -22,19 +22,19 @@ type Motion struct {
 }
 
 // ReadMotion reads the desktop's motion: whether its animations are off, and
-// [motion] in Anarchy's motion.toml, then in the theme's shell.toml and the
-// user's, as `anarchy motion` sets it. Nothing moves without Anarchy.
+// [motion] in Reynard's motion.toml, then in the theme's shell.toml and the
+// user's, as `reynard motion` sets it. Nothing moves without Reynard.
 func ReadMotion() Motion {
 	home, _ := os.UserHomeDir()
 	motion := Motion{Off: AnimationsOff(), Scale: 1}
-	root := os.Getenv("ANARCHY_PATH")
+	root := os.Getenv("REYNARD_PATH")
 	if root == "" {
-		root = "/usr/share/anarchy"
+		root = "/usr/share/reynard"
 	}
 	for _, path := range []string{
-		filepath.Join(root, "default/anarchy/motion.toml"),
-		filepath.Join(home, ".local/state/anarchy/current/theme/shell.toml"),
-		filepath.Join(home, ".config/anarchy/shell.toml"),
+		filepath.Join(root, "default/reynard/motion.toml"),
+		filepath.Join(home, ".local/state/reynard/current/theme/shell.toml"),
+		filepath.Join(home, ".config/reynard/shell.toml"),
 	} {
 		if data, err := os.ReadFile(path); err == nil {
 			parseMotion(string(data), &motion)
@@ -68,7 +68,7 @@ func parseMotion(toml string, motion *Motion) {
 	}
 }
 
-// AnimationsOff reports whether Hyprland's animations are off, as `anarchy
+// AnimationsOff reports whether Hyprland's animations are off, as `reynard
 // toggle animations` turns them off. False when Hyprland does not answer.
 func AnimationsOff() bool {
 	if os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "" {
@@ -96,7 +96,7 @@ var motionRetry = 5 * time.Second
 
 // WatchMotion calls changed each time the motion changes, until ctx ends.
 // Hyprland says on its event socket when it has read its config again, which
-// `anarchy motion` has it do too.
+// `reynard motion` has it do too.
 func WatchMotion(ctx context.Context, changed func(Motion)) {
 	signature := os.Getenv("HYPRLAND_INSTANCE_SIGNATURE")
 	if signature == "" {

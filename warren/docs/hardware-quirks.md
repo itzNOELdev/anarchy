@@ -256,7 +256,7 @@ images arrive.
   Hyprland can handle the remove first. The capture thread therefore ends
   with a roundtrip, which blocks until Hyprland has processed the destroys.
 
-## Hyprland with the Lua config (Anarchy)
+## Hyprland with the Lua config (Reynard)
 
 `hyprctl keyword` is rejected (`keyword can't work with non-legacy parsers`;
 Hyprland 0.57 answers `unknown request`).

@@ -1,0 +1,121 @@
+source "$REYNARD_PATH/default/shell/common/init-cache"
+autoload -Uz add-zsh-hook
+
+# The generated script asks Starship for the continuation prompt in every shell.
+_reynard_transform_starship_init() {
+  local continuation
+  continuation=$("$1" prompt --continuation 2>/dev/null)
+  print -r -- "${2/PROMPT2=*prompt --continuation)\"/PROMPT2=${(qq)continuation}}"
+}
+
+_reynard_starship=${commands[starship]:-}
+_reynard_starship_cfg=${STARSHIP_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml}
+_reynard_zoxide=${commands[zoxide]:-}
+_reynard_mise=${commands[mise]:-}
+_reynard_dircolors=$(_reynard_dircolors_file)
+_reynard_stamp_files "$_reynard_starship" "$_reynard_starship_cfg" "$_reynard_zoxide" "$_reynard_mise" "$_reynard_dircolors"
+
+# What Homebrew's software completes.
+fpath+=(/home/linuxbrew/.linuxbrew/share/zsh/site-functions(N))
+if [[ -n $_reynard_dircolors ]]; then
+  _reynard_source_cached_init dircolors /usr/bin/dircolors "${_reynard_stamps[$_reynard_dircolors]:-}" "" --sh "$_reynard_dircolors"
+  zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+fi
+
+# compinit reads every completion file to build its dump, and checks them all
+# again on each start. The dump is good until a completion folder changes. An
+# image update keeps the folders' mtimes, so the build is part of the stamp.
+_reynard_compinit() {
+  emulate -L zsh
+  local dir dump="${XDG_CACHE_HOME:-$HOME/.cache}/reynard/zsh/compdump" stamp="" saved=""
+  local -a info
+  zmodload -F zsh/stat b:zstat
+  for dir in "${fpath[@]}"; do
+    zstat -A info +inode "$dir" 2>/dev/null && stamp+="$dir:$info[1]"
+    zstat -A info +mtime "$dir" 2>/dev/null && stamp+=":$info[1] "
+  done
+  [[ -r $REYNARD_PATH/build-id ]] && stamp+=$(<"$REYNARD_PATH/build-id")
+
+  autoload -Uz compinit
+  [[ -r $dump.stamp ]] && saved=$(<"$dump.stamp")
+  if [[ -s $dump && $saved == "$stamp" ]]; then
+    compinit -C -d "$dump"
+  else
+    mkdir -p "${dump:h}"
+    rm -f "$dump" "$dump.zwc"
+    compinit -i -d "$dump"
+    zcompile "$dump" 2>/dev/null
+    print -r -- "$stamp" >"$dump.stamp"
+  fi
+}
+fpath=("$REYNARD_PATH/default/zsh/completions" "${fpath[@]}")
+_reynard_compinit
+unset -f _reynard_compinit
+
+if _reynard_in_mise_project; then
+  source "$REYNARD_PATH/default/shell/common/mise" zsh
+  _reynard_mise=""
+  if [[ -n ${STARSHIP_CONFIG:-} && $STARSHIP_CONFIG != "$_reynard_starship_cfg" ]]; then
+    _reynard_starship_cfg=$STARSHIP_CONFIG
+    _reynard_stamp_files "$_reynard_starship_cfg"
+  fi
+fi
+
+if [[ -n $_reynard_starship && ${TERM:-dumb} != "dumb" ]]; then
+  _reynard_source_cached_init starship "$_reynard_starship" \
+    "${_reynard_stamps[$_reynard_starship]:-}:${_reynard_stamps[$_reynard_starship_cfg]:-none}:${NO_COLOR:+1}:${NO_COLOR+set}" \
+    _reynard_transform_starship_init init zsh --print-full-init
+fi
+if [[ -n $_reynard_zoxide ]]; then
+  _reynard_source_cached_init zoxide "$_reynard_zoxide" "${_reynard_stamps[$_reynard_zoxide]:-}" "" init zsh
+  compdef _cd zd
+fi
+
+if (( $+commands[try] )); then
+  try() {
+    unfunction try
+    eval "$(SHELL=/bin/zsh command try init "$(xdg-user-dir PROJECTS)/Experiments")"
+    try "$@"
+  }
+fi
+
+# The window is named after the running command, then after the folder.
+if [[ ${TERM:-dumb} != (dumb|linux) ]]; then
+  _reynard_title_command() { print -n "\e]2;${${1%%[[:space:]]*}:t}\a" }
+  _reynard_title_folder() { print -Pn '\e]2;%n@%m:%~\a' }
+  add-zsh-hook preexec _reynard_title_command
+  add-zsh-hook precmd _reynard_title_folder
+fi
+
+# Suggestions, syntax colors and mise load as soon as the first prompt is on
+# screen, or before the first command if that comes sooner.
+_reynard_finish_init() {
+  (( $+functions[_reynard_finish_init] )) || return 0
+  add-zsh-hook -d preexec _reynard_finish_init
+  unfunction _reynard_finish_init
+  [[ -n $_reynard_mise ]] && source "$REYNARD_PATH/default/shell/common/mise" zsh
+  [[ -r /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+    source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+  [[ -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
+    source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+  unset _reynard_mise _reynard_stamps
+  unfunction _reynard_source_cached_init _reynard_stamp_files
+}
+_reynard_finish_init_at_prompt() {
+  zle -F "$1"
+  exec {1}<&-
+  (( $+functions[_reynard_finish_init] )) && _reynard_finish_init
+  zle -R
+}
+_reynard_first_prompt() {
+  add-zsh-hook -d precmd _reynard_first_prompt
+  unfunction _reynard_first_prompt
+  local fd
+  exec {fd}</dev/null
+  zle -F "$fd" _reynard_finish_init_at_prompt
+}
+add-zsh-hook precmd _reynard_first_prompt
+add-zsh-hook preexec _reynard_finish_init
+
+unset _reynard_starship _reynard_starship_cfg _reynard_zoxide _reynard_dircolors
+unfunction _reynard_transform_starship_init _reynard_dircolors_file _reynard_in_mise_project

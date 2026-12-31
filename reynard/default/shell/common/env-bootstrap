@@ -1,0 +1,87 @@
+# Single source of truth for REYNARD_PATH + PATH adjustments. Sourced by:
+#   /etc/profile.d/reynard.sh                 (Fedora Bash and login shells)
+#   /etc/zshrc                                (interactive zsh)
+#   /usr/share/uwsm/env.d/10-reynard          (Hyprland session via uwsm)
+#   legacy ~/.bashrc                          (via default/bash/env-bootstrap)
+
+# /etc/reynard.conf is written by reynard-dev-link and reset by
+# reynard-dev-unlink. When absent, force the packaged default instead of
+# preserving a stale inherited value.
+if [ -f /etc/reynard.conf ]; then
+  . /etc/reynard.conf
+  : "${REYNARD_PATH:=/usr/share/reynard}"
+else
+  REYNARD_PATH=/usr/share/reynard
+fi
+export REYNARD_PATH
+
+# The image and dev checkout keep their commands under REYNARD_PATH.
+if [ "$REYNARD_PATH" != /usr/share/reynard ] || [ -r "$REYNARD_PATH/build-id" ]; then
+  case ":$PATH:" in
+    *":${REYNARD_PATH%/}/bin:"*) ;;
+    *) PATH="${REYNARD_PATH%/}/bin${PATH:+:$PATH}" ;;
+  esac
+fi
+
+# The subscription account dispatchers for claude, codex and grok must precede
+# real tool directories inherited from a parent shell, so scripts follow account
+# switches without Bash functions. mise's command wrappers did this once; that
+# directory is dropped wherever an older session left it. mise's shims go just
+# ahead of the system directories, as in the uwsm session, so a version pinned
+# with mise wins in login shells too while anything a parent put first stays first.
+# ~/.local/bin follows the shims, so what a user installs for themselves wins over
+# the machine's copy in /usr/local/bin or /usr/bin. Keep this order in sync with the
+# PAM PATH line in /etc/security/reynard-ssh-env.conf, which covers SSH commands
+# that run no shell setup at all.
+reynard_wrapper_dir="$HOME/.local/state/reynard/agent-accounts/bin"
+reynard_old_wrapper_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/command-wrappers/bin"
+reynard_shims_dir="$HOME/.local/share/mise/shims"
+reynard_local_dir="$HOME/.local/bin"
+reynard_wrapper_path=$reynard_wrapper_dir
+reynard_shims_placed=0
+if [ -n "${PATH:-}" ]; then
+  reynard_remaining_path=$PATH
+  while :; do
+    reynard_path_entry=${reynard_remaining_path%%:*}
+    case "$reynard_path_entry" in
+      "$reynard_wrapper_dir" | "$reynard_old_wrapper_dir" | "$reynard_shims_dir" | "$reynard_local_dir") ;;
+      /usr/local/sbin | /usr/local/bin | /usr/sbin | /usr/bin | /sbin | /bin)
+        if [ "$reynard_shims_placed" = 0 ]; then
+          reynard_wrapper_path="$reynard_wrapper_path:$reynard_shims_dir:$reynard_local_dir"
+          reynard_shims_placed=1
+        fi
+        reynard_wrapper_path="$reynard_wrapper_path:$reynard_path_entry"
+        ;;
+      *) reynard_wrapper_path="$reynard_wrapper_path:$reynard_path_entry" ;;
+    esac
+    case "$reynard_remaining_path" in
+      *:*) reynard_remaining_path=${reynard_remaining_path#*:} ;;
+      *) break ;;
+    esac
+  done
+fi
+if [ "$reynard_shims_placed" = 0 ]; then
+  reynard_wrapper_path="$reynard_wrapper_path:$reynard_shims_dir:$reynard_local_dir"
+fi
+PATH=$reynard_wrapper_path
+unset reynard_wrapper_dir reynard_old_wrapper_dir reynard_shims_dir reynard_local_dir reynard_wrapper_path reynard_shims_placed reynard_remaining_path reynard_path_entry
+
+# ROCm installs that keep their commands in /opt/rocm/bin add it only for
+# login shells.
+if [ -d /opt/rocm/bin ]; then
+  export ROCM_PATH="${ROCM_PATH:-/opt/rocm}"
+  case ":$PATH:" in
+    *":/opt/rocm/bin:"*) ;;
+    *) PATH="${PATH:+$PATH:}/opt/rocm/bin" ;;
+  esac
+fi
+
+export PATH
+
+# SSH_AUTH_SOCK comes from ~/.config/environment.d, which only the graphical
+# session reads. Point SSH logins at the TPM agent too, unless they forwarded
+# an agent of their own.
+if [ -z "${SSH_AUTH_SOCK:-}" ] && [ -S "${XDG_RUNTIME_DIR:-}/ssh-tpm-agent.sock" ]; then
+  export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-tpm-agent.sock"
+fi
+_REYNARD_ENV_BOOTSTRAPPED=1

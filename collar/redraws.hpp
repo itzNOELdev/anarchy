@@ -11,9 +11,9 @@
 
 // Tells which of the windows someone is showing pictures of have drawn something
 // new, so that one that rests needs no new picture.
-class CAnarchyRedraws {
+class CReynardRedraws {
 public:
-  ~CAnarchyRedraws();
+  ~CReynardRedraws();
 
   // Instead of those from before. None at all stops it. `pause` is how long to
   // gather before each telling.

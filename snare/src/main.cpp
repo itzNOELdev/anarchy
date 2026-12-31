@@ -130,7 +130,7 @@ int main(int argc, char **argv) {
   startupTimingMark("entered main");
   QCoreApplication::setApplicationName(QStringLiteral("snare"));
   QCoreApplication::setApplicationVersion(QString::fromLatin1(SNARE_VERSION));
-  QCoreApplication::setOrganizationName(QStringLiteral("Anarchy"));
+  QCoreApplication::setOrganizationName(QStringLiteral("Reynard"));
   // Resolve editor presentation before Qt consumes its own command-line flags.
   QStringList rawArguments;
   for (int index = 0; index < argc; ++index)
@@ -144,7 +144,7 @@ int main(int argc, char **argv) {
   // Dialogs and pinned windows keep Qt's normal xdg-shell integration.
   qunsetenv("QT_WAYLAND_SHELL_INTEGRATION");
   // Snare sets its own fonts and colors; the session's platform theme
-  // (qtengine on Anarchy) would load Qt Quick and KF6 for nothing.
+  // (qtengine on Reynard) would load Qt Quick and KF6 for nothing.
   qputenv("QT_QPA_PLATFORMTHEME", "generic");
   QGuiApplication::setDesktopFileName(QStringLiteral("snare"));
   QApplication application(argc, argv);

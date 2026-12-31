@@ -1,10 +1,10 @@
 # Upstream reports
 
-Problems found while porting that belong to Fedora, Mink or another upstream, with what to file. Anarchy carries no workaround for them; the VM session test stays red on the SELinux ones until the fix arrives.
+Problems found while porting that belong to Fedora, Mink or another upstream, with what to file. Reynard carries no workaround for them; the VM session test stays red on the SELinux ones until the fix arrives.
 
 ## Fedora: systemd-hostnamed denials on every boot
 
-Every Anarchy image, and an unmodified Fedora 45 bootc image (`quay.io/fedora/fedora-bootc:latest`, `selinux-policy-targeted-45.28-1.fc45`, `systemd-262.2-1.fc45`), logs two enforcing denials for `systemd-hostnamed` at boot:
+Every Reynard image, and an unmodified Fedora 45 bootc image (`quay.io/fedora/fedora-bootc:latest`, `selinux-policy-targeted-45.28-1.fc45`, `systemd-262.2-1.fc45`), logs two enforcing denials for `systemd-hostnamed` at boot:
 
 ```
 avc: denied { read } for comm="systemd-hostnam" name="dbus" dev="tmpfs" scontext=system_u:system_r:systemd_hostnamed_t:s0 tcontext=system_u:object_r:system_dbusd_var_run_t:s0 tclass=dir permissive=0
@@ -21,4 +21,4 @@ File at [fedora-selinux/selinux-policy](https://github.com/fedora-selinux/selinu
 
 ## Mink: sudoers drop-in mode (fixed)
 
-`system_files/mx/etc/sudoers.d/70-path-fix` shipped as 0644, so `visudo -c` failed on every image, though sudo still applied the rule. Fixed in ferret-linux/mink-os 859c750, which installs the drop-ins as 0440 and fails the build when `visudo -c` does. Anarchy's build still checks only its own drop-ins (`visudo -c -q -f`) and can check the whole configuration once its base includes that commit.
+`system_files/mx/etc/sudoers.d/70-path-fix` shipped as 0644, so `visudo -c` failed on every image, though sudo still applied the rule. Fixed in ferret-linux/mink-os 859c750, which installs the drop-ins as 0440 and fails the build when `visudo -c` does. Reynard's build still checks only its own drop-ins (`visudo -c -q -f`) and can check the whole configuration once its base includes that commit.

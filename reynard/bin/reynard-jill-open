@@ -1,0 +1,34 @@
+#!/bin/bash
+
+# reynard:summary=Open Jill, the assistant
+# reynard:args=[--toggle|--if-on|--wake|--job <id>]
+# reynard:examples=reynard jill open
+
+case ${1:-} in
+--toggle)
+  reynard-shell -q shell summon reynard.jill '{"toggle":true}'
+  ;;
+--wake)
+  # Her name was heard.
+  reynard-shell -q shell summon reynard.jill '{"talk":"name"}'
+  ;;
+--job)
+  # What a scheduled job waits to do, now that the user is here to be asked.
+  if [[ ! ${2:-} =~ ^[a-z0-9]+$ ]]; then
+    echo "Usage: reynard-jill-open --job <id>" >&2
+    exit 1
+  fi
+  reynard-shell -q shell summon reynard.jill "{\"job\":\"$2\"}"
+  ;;
+--if-on)
+  # For the Copilot key, which is hers whether or not she is on.
+  if systemctl --user is-active --quiet reynard-jill.socket; then
+    reynard-shell -q shell summon reynard.jill '{"toggle":true}'
+  else
+    reynard-notification-send "$(reynard-i18n jill.isOff)" "$(reynard-i18n jill.isOffHint)" --action "$(reynard-i18n jill.turnOn)" reynard-toggle-jill on
+  fi
+  ;;
+*)
+  reynard-shell -q shell summon reynard.jill '{}'
+  ;;
+esac

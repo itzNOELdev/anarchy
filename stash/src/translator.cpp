@@ -53,7 +53,7 @@ Translator::Translator(const QString &catalogDirectory, QObject *parent) : QTran
     // name() drops nondefault scripts (sr_Latn_RS becomes sr_RS). Keep the
     // script when QML reparses it, and preserve the explicit C locale.
     m_dateLocale = dates.language() == QLocale::C ? QString("C") : dates.bcp47Name();
-    // Numbers aren't grouped, as in Anarchy.
+    // Numbers aren't grouped, as in Reynard.
     locale.setNumberOptions(QLocale::OmitGroupSeparator);
     QLocale::setDefault(locale);
 }

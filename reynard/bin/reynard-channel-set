@@ -1,0 +1,75 @@
+#!/bin/bash
+
+# reynard:summary=Set the Reynard channel.
+# reynard:args=<stable|dev>
+# reynard:requires-sudo=true
+
+set -euo pipefail
+
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+usage() { echo "Usage: reynard-channel-set <stable|dev>"; }
+fail() { echo "Error: $*" >&2; exit 1; }
+
+confirm_dev() {
+  cat <<'WARNING'
+
+The dev channel links Reynard to the desktop source tree at ~/reynard/reynard
+inside a checkout of the Reynard monorepo. It's exclusively intended for
+developers working on Reynard itself.
+
+WARNING
+
+  gum confirm --default=false "Switch to dev channel?"
+}
+
+validate_dev_checkout() {
+  local checkout="$1"
+  local source="$checkout/reynard"
+
+  if [[ -e $checkout && ! -d $checkout/.git ]]; then
+    fail "$checkout already exists and is not a git checkout."
+  fi
+
+  if [[ -d $checkout/.git && ( ! -d $source/bin || ! -d $source/default || ! -d $source/shell ) ]]; then
+    fail "$checkout is not a current Reynard monorepo checkout; expected the desktop source tree at $source."
+  fi
+}
+
+(( $# == 1 )) || { usage; exit 1; }
+
+channel="$1"
+channel_file=${REYNARD_CHANNEL_FILE:-/etc/reynard/channel}
+
+case "$channel" in
+  stable | dev) ;;
+  rc | edge)
+    fail "Reynard images have no '$channel' channel; use stable or dev."
+    ;;
+  *)
+    echo "Unknown channel: $channel" >&2
+    usage >&2
+    exit 1
+    ;;
+esac
+
+if [[ $channel == "dev" ]]; then
+  confirm_dev || { echo "Cancelled."; exit 0; }
+  dev_checkout="$HOME/reynard"
+  validate_dev_checkout "$dev_checkout"
+  [[ -d $dev_checkout/.git ]] || git clone --filter=blob:none https://github.com/ferret-linux/reynard.git "$dev_checkout"
+  validate_dev_checkout "$dev_checkout"
+  reynard-dev-link "$dev_checkout/reynard" --no-reboot
+  reynard-state set reboot-required
+  printf 'dev\n' | sudo install -D -m 644 /dev/stdin "$channel_file"
+  reynard-update-restart --reboot-only
+else
+  reynard-dev-unlink --no-reboot
+  printf '%s\n' "$channel" | sudo install -D -m 644 /dev/stdin "$channel_file"
+  if [[ -n ${REYNARD_PATH:-} && $REYNARD_PATH != "/usr/share/reynard" ]]; then
+    reynard-state set reboot-required
+    reynard-update-restart --reboot-only
+  fi
+fi

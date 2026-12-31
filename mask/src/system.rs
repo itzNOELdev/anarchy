@@ -14,11 +14,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 pub struct System;
 
-const SCANNER: &str = "/run/anarchy/mask-scan.sock";
+const SCANNER: &str = "/run/reynard/mask-scan.sock";
 /// Asks for the password and nothing else.
-const PASSWORD: &str = "anarchy-mask-password";
+const PASSWORD: &str = "reynard-mask-password";
 /// Where new login lines are tried before they are put in place.
-const TRIED: &str = "anarchy-mask-try";
+const TRIED: &str = "reynard-mask-try";
 
 /// The session a program was started in, from its control group.
 fn session_of(cgroup: &str) -> Option<&str> {
@@ -132,7 +132,7 @@ impl Outside for System {
         let chip = Path::new("/sys/class/tpm/tpm0").exists();
         // Not bound to what was started, or every update would forget the faces.
         let args = [
-            &format!("--name=anarchy-mask-{uid}"),
+            &format!("--name=reynard-mask-{uid}"),
             "--with-key=auto",
             "--tpm2-pcrs=",
             "--tpm2-public-key=",
@@ -145,7 +145,7 @@ impl Outside for System {
     }
 
     fn unseal(&self, uid: u32, sealed: &[u8]) -> Result<Vec<u8>> {
-        says("systemd-creds", &[&format!("--name=anarchy-mask-{uid}"), "decrypt", "-", "-"], Some(sealed))
+        says("systemd-creds", &[&format!("--name=reynard-mask-{uid}"), "decrypt", "-", "-"], Some(sealed))
             .context("opening the faces")
     }
 

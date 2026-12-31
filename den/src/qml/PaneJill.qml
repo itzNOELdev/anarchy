@@ -8,7 +8,7 @@ SettingsPage {
     pane: "jill"
     title: qsTr("Jill")
     glyph: "\u{F2045}"
-    glyphFamily: "anarchy"
+    glyphFamily: "reynard"
     heroSetting: "jill.enabled"
     tagline: backend.values["jill.enabled"] === false ? qsTr("Off")
            : page.installed && page.names[page.current] ? page.names[page.current]

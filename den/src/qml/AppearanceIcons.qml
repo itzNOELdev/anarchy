@@ -93,7 +93,7 @@ SetGallery {
         refresh: ["iconSets"]
         stockDetail: qsTr("Your changes to a built-in icon set")
         stockMessage: qsTr("The built-in icon set stays; only your changes to it are deleted.")
-        message: qsTr("Its folder in ~/.config/anarchy/icons is deleted.")
+        message: qsTr("Its folder in ~/.config/reynard/icons is deleted.")
         currentHint: qsTr("Switch to another icon set first")
     }
 }

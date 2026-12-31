@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Reynard (Hyprland uwsm)
+Comment=Reynard Hyprland session managed by uwsm
+Exec=/usr/share/reynard/default/splash/login-session
+TryExec=uwsm
+Type=Application

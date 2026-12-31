@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# reynard:summary=Show or set whether snapping a window offers the others for the space left
+# reynard:args=[on|off]
+# reynard:examples=reynard hyprland window snap offer off
+
+OFFER="${XDG_STATE_HOME:-$HOME/.local/state}/reynard/snap-offer"
+
+if (( $# == 0 )); then
+  [[ $(cat "$OFFER" 2>/dev/null) == "off" ]] && echo off || echo on
+elif [[ $1 == "on" || $1 == "off" ]]; then
+  mkdir -p "${OFFER%/*}" && printf '%s\n' "$1" >"$OFFER" && hyprctl eval "assert(o.snap.offers(\"$1\"))" >/dev/null
+else
+  echo "Usage: reynard-hyprland-window-snap-offer [on|off]" >&2
+  exit 1
+fi

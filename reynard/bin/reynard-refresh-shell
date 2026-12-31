@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# reynard:summary=Reset shell.json to Reynard defaults
+# reynard:hidden=true
+
+set -euo pipefail
+
+if [[ -f $REYNARD_PATH/build-id ]]; then
+  reynard-config-reset reynard/shell.json
+else
+  reynard-refresh-config reynard/shell.json
+  reynard-bar defaults
+fi
+
+reynard-restart-shell

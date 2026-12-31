@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# reynard:summary=Show the current battery status notification
+
+reynard-notification-send -g 󰁹 -u low "$(reynard-battery-status)"

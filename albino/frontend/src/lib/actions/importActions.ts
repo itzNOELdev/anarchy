@@ -3,7 +3,7 @@ import {noteLoaded} from '$lib/stores/activeTheme.svelte';
 import {applyTheme} from '$lib/actions/themeActions';
 import {isValidHex} from '$lib/utils/color';
 import type * as base16 from '../../../bindings/albino/internal/base16/models';
-import type * as anarchy from '../../../bindings/albino/internal/anarchy/models';
+import type * as reynard from '../../../bindings/albino/internal/reynard/models';
 import {
     setPalette,
     setExtendedColors,
@@ -75,7 +75,7 @@ function showImportResult(message: string, colors: string[]) {
 // The `Edit` button of a system theme card. It copies the colors and the
 // wallpapers into the editor. It writes no file in the theme folder.
 // Returns true when the editor received the colors.
-export function loadSystemThemeIntoEditor(theme: anarchy.Theme): boolean {
+export function loadSystemThemeIntoEditor(theme: reynard.Theme): boolean {
     if (!theme.colors?.some(isValidHex)) {
         showToast('This theme has no editable colors.');
         return false;

@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# reynard:summary=Overwrite the user tmux config with the Reynard default and reload tmux.
+# reynard:hidden=true
+
+if [[ -f $REYNARD_PATH/build-id ]]; then
+  reynard-config-reset tmux/tmux.conf
+else
+  reynard-refresh-config tmux/tmux.conf && reynard-restart-tmux
+fi

@@ -71,8 +71,8 @@ static bool is_aspect_ratio_placeholder(uint32_t mm_w, uint32_t mm_h) {
   return false;
 }
 
-/* Per-mode scale overrides from /run/anarchy-splash/scale (published by the
- * initramfs start script from the ESP's anarchy/splash-scale file). Each
+/* Per-mode scale overrides from /run/reynard-splash/scale (published by the
+ * initramfs start script from the ESP's reynard/splash-scale file). Each
  * line is "<mode> <scale>", with mode in "WxH" form, or "*" for a monitor
  * with a saved scale but no chosen mode: the wildcard matches any mode,
  * so such a monitor keeps its scale at resolutions chosen elsewhere. */

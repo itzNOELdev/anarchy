@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# reynard:summary=Cycle to the next media source and transfer playback when the current source is playing
+# reynard:args=[next|previous]
+# reynard:examples=reynard audio source switch | reynard-audio-source-switch previous
+
+direction="${1:-next}"
+
+case "$direction" in
+  next)
+    reynard-shell media sourceSwitch
+    ;;
+  previous)
+    reynard-shell media sourceSwitchPrevious
+    ;;
+  *)
+    echo "Usage: reynard-audio-source-switch [next|previous]" >&2
+    exit 1
+    ;;
+esac

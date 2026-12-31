@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Amp
+Comment=Start Amp in a terminal
+Exec=reynard-agent --agent amp --app-id=org.reynard.amp
+Icon=reynard-agent-amp
+X-Reynard-Titlebar-Icon=reynard-agent-amp-logo
+StartupWMClass=org.reynard.amp
+Terminal=false
+Type=Application
+Categories=Development;
+X-Reynard-Dock-Click=new

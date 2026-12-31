@@ -42,7 +42,7 @@ Item {
     signal activated()
 
     // Pictures and drawings round their corners with the theme: square on
-    // Anarchy's default, softly rounded on themes that round windows.
+    // Reynard's default, softly rounded on themes that round windows.
     readonly property real iconRadius: Math.min(10, theme.radius)
 
     // The badge and stand-in color for each kind, from the theme's palette.

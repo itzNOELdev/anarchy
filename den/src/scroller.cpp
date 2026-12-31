@@ -5,7 +5,7 @@
 
 namespace {
 
-// Anarchy's Hyprland settings slow every touchpad down to 0.4. This undoes it,
+// Reynard's Hyprland settings slow every touchpad down to 0.4. This undoes it,
 // so the page keeps up with the fingers; the shell does the same for its own.
 constexpr double touchpadGain = 2.5;
 constexpr double notch = 120;

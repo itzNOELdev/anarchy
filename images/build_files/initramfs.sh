@@ -31,7 +31,7 @@ initramfs=/usr/lib/modules/$kernel/initramfs.img
 "$dracut" --force --strip --aggressive-strip --reproducible \
   --nolvmconf --nomdadmconf \
   --no-hostonly --no-hostonly-i18n --no-hostonly-cmdline --no-hostonly-default-device \
-  "${omit[@]}" --add 'ostree anarchy-splash' --filesystems overlay \
+  "${omit[@]}" --add 'ostree reynard-splash' --filesystems overlay \
   --compress "zstd -22 --ultra -T0" --kver "$kernel" "$initramfs"
 chmod 0600 "$initramfs"
 rm "$quiet" /etc/hostid

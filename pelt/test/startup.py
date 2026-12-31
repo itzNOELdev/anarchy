@@ -18,20 +18,20 @@ def stage(directory, selected, shell):
     shutil.copy2(binary, root / 'peltd')
     (root / 'pelt-render').write_text(MOCK)
     (root / 'pelt-render').chmod(0o755)
-    current = root / 'anarchy/current'
+    current = root / 'reynard/current'
     current.mkdir(parents=True)
     for name in ('still.png', 'other.png', 'video.mp4', 'intro.mp4'):
         (root / name).write_bytes(b'clip')
     (current / 'background').symlink_to(root / selected)
     (root / 'bin').mkdir()
-    helper = root / 'bin/anarchy-shell'
+    helper = root / 'bin/reynard-shell'
     helper.write_text(shell)
     helper.chmod(0o755)
     env = os.environ.copy()
     env.update(XDG_RUNTIME_DIR=str(root), XDG_STATE_HOME=str(root), XDG_CONFIG_HOME=str(root), XDG_CACHE_HOME=str(root),
                DBUS_SYSTEM_BUS_ADDRESS=f'unix:path={root}/no-system-bus', PELT_DRM_DPMS='0', PATH=str(root / 'bin') + ':' + env['PATH'])
     env.pop('HYPRLAND_INSTANCE_SIGNATURE', None)
-    env.pop('ANARCHY_PATH', None)
+    env.pop('REYNARD_PATH', None)
     return root, env
 
 
@@ -53,7 +53,7 @@ for selected, intro, then in cases:
         root, env = stage(directory, selected,
                           '#!/bin/bash\necho "$*" >>"$XDG_RUNTIME_DIR/shell.log"\ntouch "$XDG_RUNTIME_DIR/handoff"\n'
                           'while [[ ! -e $XDG_RUNTIME_DIR/release ]]; do sleep 0.01; done\n')
-        current = root / 'anarchy/current'
+        current = root / 'reynard/current'
         log_path = root / 'daemon.log'
         commands = root / 'commands.jsonl'
         shell_log = root / 'shell.log'
@@ -175,9 +175,9 @@ for selected, intro, then in cases:
 with tempfile.TemporaryDirectory(prefix='pelt-start-') as directory:
     root, env = stage(directory, 'still.png', '''#!/bin/bash
 echo "$*" >> "$XDG_RUNTIME_DIR/shell-calls"
-if [[ ! -e $XDG_RUNTIME_DIR/shell-up ]]; then echo 'anarchy-shell is not running' >&2; exit 1; fi
+if [[ ! -e $XDG_RUNTIME_DIR/shell-up ]]; then echo 'reynard-shell is not running' >&2; exit 1; fi
 echo "$*" >> "$XDG_RUNTIME_DIR/shell-busy"
-if (( $(wc -l < "$XDG_RUNTIME_DIR/shell-busy") <= 2 )); then sleep 0.2; echo 'anarchy-shell is not responding' >&2; exit 1; fi
+if (( $(wc -l < "$XDG_RUNTIME_DIR/shell-busy") <= 2 )); then sleep 0.2; echo 'reynard-shell is not responding' >&2; exit 1; fi
 ''')
     with (root / 'daemon.log').open('w') as log:
         process = subprocess.Popen([str(root / 'peltd'), '--prepare-intro', ''], env=env, stdout=log, stderr=log)
@@ -197,7 +197,7 @@ if (( $(wc -l < "$XDG_RUNTIME_DIR/shell-busy") <= 2 )); then sleep 0.2; echo 'an
             busy = (root / 'shell-busy').read_text().splitlines()
             assert len(busy) >= 3 and busy[-1] == 'background setSuspended false', busy
             assert 'background setSuspended true' not in sent, sent
-            assert 'shell setPluginEnabled anarchy.background false' not in sent, sent
+            assert 'shell setPluginEnabled reynard.background false' not in sent, sent
             print('a still waits for a starting shell instead of suspending it')
         finally:
             process.terminate()
@@ -210,7 +210,7 @@ if (( $(wc -l < "$XDG_RUNTIME_DIR/shell-busy") <= 2 )); then sleep 0.2; echo 'an
 with tempfile.TemporaryDirectory(prefix='pelt-start-') as directory:
     root, env = stage(directory, 'video.mp4', '''#!/bin/bash
 echo "$*" >> "$XDG_RUNTIME_DIR/shell-calls"
-if [[ ! -e $XDG_RUNTIME_DIR/shell-up ]]; then echo 'anarchy-shell is not running' >&2; exit 1; fi
+if [[ ! -e $XDG_RUNTIME_DIR/shell-up ]]; then echo 'reynard-shell is not running' >&2; exit 1; fi
 ''')
     with (root / 'daemon.log').open('w') as log:
         process = subprocess.Popen([str(root / 'peltd'), '--prepare-intro', ''], env=env, stdout=log, stderr=log)
@@ -244,12 +244,12 @@ case "$*" in
     echo 'Target not found.' >&2
     exit 1
     ;;
-  "shell setPluginEnabled anarchy.background false")
+  "shell setPluginEnabled reynard.background false")
     echo disabled > "$XDG_RUNTIME_DIR/bg-plugin"
     echo ok
     exit 0
     ;;
-  "shell setPluginEnabled anarchy.background true")
+  "shell setPluginEnabled reynard.background true")
     n=0
     [[ -f $XDG_RUNTIME_DIR/enable-tries ]] && n=$(<"$XDG_RUNTIME_DIR/enable-tries")
     n=$((n + 1))

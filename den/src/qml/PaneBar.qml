@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 
-// What sits on the bar and where. Moves go through `anarchy bar move` and
-// adding and removing through `anarchy plugin enable/disable`, so the shell
+// What sits on the bar and where. Moves go through `reynard bar move` and
+// adding and removing through `reynard plugin enable/disable`, so the shell
 // stays the one that writes its layout.
 SettingsPage {
     id: page
@@ -19,7 +19,7 @@ SettingsPage {
     readonly property var sections: bar.sections || ({})
     readonly property var available: bar.available || []
     readonly property var bars: bar.bars || []
-    readonly property string activeBar: bar.activeBar || "anarchy.bar"
+    readonly property string activeBar: bar.activeBar || "reynard.bar"
     readonly property bool working: ["bar.move", "bar.add", "bar.remove", "bar.use", "bar.resetBar", "bar.defaults"].some(a => backend.busy.indexOf(a) >= 0)
     readonly property var order: ["left", "centerBegin", "center", "centerEnd", "right", "tray"]
     readonly property var sectionNames: ({
@@ -60,7 +60,7 @@ SettingsPage {
         SettingRow {
             visible: page.bars.length > 1
             label: qsTr("Active bar")
-            sublabel: qsTr("Switch between Anarchy's built-in bar and custom bar plugins")
+            sublabel: qsTr("Switch between Reynard's built-in bar and custom bar plugins")
             ChoiceBox {
                 maxWidth: ui.s(220)
                 model: page.bars
@@ -69,7 +69,7 @@ SettingsPage {
                 enabled: !page.working
                 currentIndex: Math.max(0, page.bars.findIndex(b => b.id === page.activeBar))
                 onActivated: {
-                    if (currentValue === "anarchy.bar")
+                    if (currentValue === "reynard.bar")
                         backend.act("bar.resetBar", [], ["bar", "plugins"])
                     else if (currentValue)
                         backend.act("bar.use", [currentValue], ["bar", "plugins"])
@@ -209,7 +209,7 @@ SettingsPage {
         }
         ButtonRow {
             label: qsTr("Restore default bar layout")
-            sublabel: qsTr("Puts Anarchy's default widgets back on the bar")
+            sublabel: qsTr("Puts Reynard's default widgets back on the bar")
             text: qsTr("Restore Defaults")
             enabled: !page.working
             onClicked: backend.act("bar.defaults", [], ["bar", "plugins"])

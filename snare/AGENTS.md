@@ -1,7 +1,7 @@
 # Snare — Agent Guide
 
 Snare is a super fast, native Wayland screenshot and annotation overlay,
-built for [Anarchy](https://anarchy.org) on Hyprland. It captures region,
+built for [Reynard](https://reynard.org) on Hyprland. It captures region,
 window, or full monitor (plus a scrolling-region mode that stitches a taller
 page into one image), then copies it and opens a floating compositor preview.
 The preview fades after 7 seconds of idle time unless kept with its pin button,
@@ -38,7 +38,7 @@ change that touches the principle, not just this summary.
   render time so nothing recoverable leaks into an export, while remaining
   a normal, undoable log entry until you export. See
   [docs/editing-model.md](docs/editing-model.md).
-- **Minimally configurable — pre-configured to be right, like Anarchy.**
+- **Minimally configurable — pre-configured to be right, like Reynard.**
   No settings UI, no wizards, no onboarding. The defaults are the product;
   a config key is a narrow escape hatch for a real divergent need (where to
   save, what to name it, preset colors), never a general mechanism. Adding
@@ -57,8 +57,8 @@ change that touches the principle, not just this summary.
   instead. No X11, no macOS/Windows. See
   [docs/platform-scope.md](docs/platform-scope.md).
 - **Lean, learned dependencies.** The dependency set is Qt6 + LayerShellQt +
-  wayland-client + libdeflate, plus shelling out to a few existing Anarchy tools
-  (`hyprctl`, `wl-copy`/`wl-paste`, `tesseract`, `anarchy-notification-send`)
+  wayland-client + libdeflate, plus shelling out to a few existing Reynard tools
+  (`hyprctl`, `wl-copy`/`wl-paste`, `tesseract`, `reynard-notification-send`)
   instead of linking their equivalents in-process. Know this list before
   proposing an addition to it. See [docs/dependencies.md](docs/dependencies.md).
 - **Single small binary.** Everything (capture, editor, pin mode, scroll
@@ -68,8 +68,8 @@ change that touches the principle, not just this summary.
   formats, or internals whenever it keeps the code simpler or the tool
   faster. Do not add compatibility shims, deprecation aliases, or migration
   code.
-- **Anarchy aesthetics.** `anarchy-notification-send` when available,
-  `SNARE_OCR_LANGS`/`ANARCHY_OCR_LANGS` fallback for OCR languages,
+- **Reynard aesthetics.** `reynard-notification-send` when available,
+  `SNARE_OCR_LANGS`/`REYNARD_OCR_LANGS` fallback for OCR languages,
   minimal vector-drawn icons (no icon-theme dependency), the bundled Neucha
   font. Chrome text uses `chromeFont()`/`chromeMonoFont()`
   (`src/overlay-chrome.cpp`), pinned in code, and `main()` installs
@@ -121,11 +121,11 @@ screenshots and other debugging artifacts out of the repository root.
 
 Always run `bin/test` after behavioral changes.
 
-Dependencies (Fedora) are the packages `snare/build.sh` in ferret-linux/packages installs, which packages Snare for the Anarchy image. See [docs/dependencies.md](docs/dependencies.md) before adding to that list.
+Dependencies (Fedora) are the packages `snare/build.sh` in ferret-linux/packages installs, which packages Snare for the Reynard image. See [docs/dependencies.md](docs/dependencies.md) before adding to that list.
 
 ## Release process
 
-`VERSION` names the upstream Omasnap release this copy is at, and CMake reports it. To ship a change, commit it, then move `ANARCHY_COMMIT` in `snare/build.sh` in ferret-linux/packages to that commit; the next image carries it. When merging a newer upstream release, set `VERSION` to it.
+`VERSION` names the upstream Omasnap release this copy is at, and CMake reports it. To ship a change, commit it, then move `REYNARD_COMMIT` in `snare/build.sh` in ferret-linux/packages to that commit; the next image carries it. When merging a newer upstream release, set `VERSION` to it.
 
 See `README.md` for user-facing features, keybindings, and install
 instructions — keep it in sync when behavior changes.

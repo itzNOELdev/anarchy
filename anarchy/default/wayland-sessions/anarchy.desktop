@@ -1,6 +1,0 @@
-[Desktop Entry]
-Name=Anarchy (Hyprland uwsm)
-Comment=Anarchy Hyprland session managed by uwsm
-Exec=/usr/share/anarchy/default/splash/login-session
-TryExec=uwsm
-Type=Application

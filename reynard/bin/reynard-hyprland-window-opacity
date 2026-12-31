@@ -1,0 +1,51 @@
+#!/bin/bash
+
+# reynard:summary=Show or set how solid Glassy and Transparent windows are, in percent
+# reynard:args=[glassy <percent>|active <percent>|inactive <percent>|default]
+# reynard:examples=reynard hyprland window opacity | reynard hyprland window opacity glassy 60 | reynard hyprland window opacity default
+
+# The defaults are in default/reynard/opacity.toml. A choice goes under
+# [opacity] in the user's shell.toml, over the theme's own, and Hyprland reads
+# all three (default/hypr/helpers.lua). The limits match there.
+
+usage() {
+  echo "Usage: reynard-hyprland-window-opacity [glassy|active|inactive <20-100 percent>|default]"
+}
+
+case ${1:-} in
+  "")
+    files=()
+    for file in "$REYNARD_PATH/default/reynard/opacity.toml" "$HOME/.local/state/reynard/current/theme/shell.toml" "$HOME/.config/reynard/shell.toml"; do
+      [[ -f $file ]] && files+=("$file")
+    done
+    awk '
+      FNR == 1 { section = "" }
+      /^[[:space:]]*\[/ { section = $0; sub(/^[[:space:]]*\[/, "", section); sub(/\].*/, "", section); next }
+      section == "opacity" && /^[[:space:]]*(glassy|active|inactive)[[:space:]]*=[[:space:]]*[0-9]*\.?[0-9]+[[:space:]]*(#.*)?$/ {
+        key = $0; sub(/^[[:space:]]*/, "", key); sub(/[[:space:]]*=.*/, "", key)
+        value = $0; sub(/^[^=]*=[[:space:]]*/, "", value); value += 0
+        set[key] = value < 20 ? 20 : value > 100 ? 100 : value
+      }
+      END { printf "glassy: %s%%\nactive: %s%%\ninactive: %s%%\n", set["glassy"], set["active"], set["inactive"] }
+    ' "${files[@]}"
+    exit
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  default) reynard-config-shell opacity glassy active inactive || exit 1 ;;
+  glassy | active | inactive)
+    if [[ ! ${2:-} =~ ^([2-9][0-9](\.[0-9])?|100(\.0)?)$ ]]; then
+      usage >&2
+      exit 1
+    fi
+    reynard-config-shell opacity "$1 = $2" || exit 1
+    ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac
+
+reynard-restart-hyprctl

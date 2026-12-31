@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Copy URL",
+  "version": "1.5",
+  "description": "Copy current URL to clipboard, this extension is installed by Reynard",
+  "action": { "default_title": "Copy URL" },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArYf08K5xP53FxOFmNYGZxkHOQt25oPE04gyF2zjNOyc+eIsidX9lkLJCo+8MGgQKBpY/c60Dtj4aZnbGQYG5ZJzKfo0utD8dadEuJSQNEsFRA+uI7sKbFaRrVqOuOJzNVaCblUY3ZkMlMjh3S6sV4TXKptDr9Nc4HEG0U+hG855dQsx7K/1ECElU3ZZvF0Nev5Xkt8oR6mySMkD4btEpuHcj5Uj2LqDywcXcdhZ4n21ruaJYtRBiyoessIFmJY5TlxL8Bx0kGFGqO0eIwu40ro4/lobIixT6ASPK7N2heu1xJJHpVj2FLOBjxMP2j+YhpY8Hr9her2Ekw5VrfEZHrQIDAQAB",
+  "permissions": ["activeTab", "nativeMessaging"],
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "commands": {
+    "copy-url": {
+      "suggested_key": {"default": "Alt+Shift+L"},
+      "description": "Copy URL"
+    }
+  },
+  "background": {"service_worker": "background-4.js"}
+}

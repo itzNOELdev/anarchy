@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"albino/cli"
-	"albino/internal/anarchy"
+	"albino/internal/reynard"
 	"albino/internal/blueprint"
 	"albino/internal/pending"
 )
@@ -30,7 +30,7 @@ func setupCustomAppsEnv(t *testing.T) customAppsEnv {
 		"XDG_STATE_HOME":  ".local/state",
 		"XDG_CACHE_HOME":  ".cache",
 		"XDG_RUNTIME_DIR": "run",
-		"ANARCHY_PATH":    "anarchy",
+		"REYNARD_PATH":    "reynard",
 	} {
 		path := filepath.Join(home, dir)
 		if err := os.MkdirAll(path, 0o755); err != nil {
@@ -39,7 +39,7 @@ func setupCustomAppsEnv(t *testing.T) customAppsEnv {
 		t.Setenv(key, path)
 	}
 	t.Setenv("ALBINO_EXTRA_THEME_DIRS", "")
-	t.Setenv("ANARCHY_THEME_SKIP_BACKGROUND", "")
+	t.Setenv("REYNARD_THEME_SKIP_BACKGROUND", "")
 
 	tmp := t.TempDir()
 	env := customAppsEnv{home: home, tmp: tmp, dest: filepath.Join(tmp, "demoapp", "colors.conf")}
@@ -47,8 +47,8 @@ func setupCustomAppsEnv(t *testing.T) customAppsEnv {
 	if err := os.MkdirAll(fakeBin, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	fake := "#!/bin/sh\nif [ \"$1 $2\" = \"theme set\" ]; then\n  printf done > \"" + tmp + "/anarchy-done\"\nfi\n"
-	if err := os.WriteFile(filepath.Join(fakeBin, "anarchy"), []byte(fake), 0o755); err != nil {
+	fake := "#!/bin/sh\nif [ \"$1 $2\" = \"theme set\" ]; then\n  printf done > \"" + tmp + "/reynard-done\"\nfi\n"
+	if err := os.WriteFile(filepath.Join(fakeBin, "reynard"), []byte(fake), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", fakeBin+":/usr/bin:/bin")
@@ -57,7 +57,7 @@ func setupCustomAppsEnv(t *testing.T) customAppsEnv {
 	files := map[string]string{
 		"theme.conf":    "bg={background}\nred={red}\n",
 		"config.json":   `{"template": "theme.conf", "destination": "` + env.dest + `"}`,
-		"post-apply.sh": "#!/bin/bash\ntouch \"" + tmp + "/started\"\ncp \"" + tmp + "/anarchy-done\" \"" + tmp + "/ran\"\n",
+		"post-apply.sh": "#!/bin/bash\ntouch \"" + tmp + "/started\"\ncp \"" + tmp + "/reynard-done\" \"" + tmp + "/ran\"\n",
 	}
 	for name, content := range files {
 		if err := os.MkdirAll(app, 0o755); err != nil {
@@ -73,7 +73,7 @@ func setupCustomAppsEnv(t *testing.T) customAppsEnv {
 // reset deletes the files in tmp and the destination before each run.
 func (e customAppsEnv) reset(t *testing.T) {
 	t.Helper()
-	for _, name := range []string{"started", "ran", "anarchy-done"} {
+	for _, name := range []string{"started", "ran", "reynard-done"} {
 		os.Remove(filepath.Join(e.tmp, name))
 	}
 	os.Remove(e.dest)
@@ -141,7 +141,7 @@ func TestCustomAppsRunOnAppApplyMethods(t *testing.T) {
 		}
 		env.expectRan(t)
 	})
-	t.Run("ConfirmExternalImport as_anarchy_theme", func(t *testing.T) {
+	t.Run("ConfirmExternalImport as_reynard_theme", func(t *testing.T) {
 		env.reset(t)
 		colors := filepath.Join(env.tmp, "colors.toml")
 		var content strings.Builder
@@ -151,8 +151,8 @@ func TestCustomAppsRunOnAppApplyMethods(t *testing.T) {
 		if err := os.WriteFile(colors, []byte(content.String()), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		const url = "albino://apply?as_anarchy_theme=demo"
-		app.pending.curr = &pending.Import{SourceURL: url, ColorsToml: colors, AnarchyThemeName: "demo"}
+		const url = "albino://apply?as_reynard_theme=demo"
+		app.pending.curr = &pending.Import{SourceURL: url, ColorsToml: colors, ReynardThemeName: "demo"}
 		if err := app.ConfirmExternalImport(url); err != nil {
 			t.Fatal(err)
 		}
@@ -171,16 +171,16 @@ func TestCustomAppsDoNotRunOnExportOrSystemThemeApply(t *testing.T) {
 		}
 		env.expectNotRun(t)
 	})
-	t.Run("ApplyAnarchyThemeByName", func(t *testing.T) {
+	t.Run("ApplyReynardThemeByName", func(t *testing.T) {
 		env.reset(t)
-		if err := os.MkdirAll(filepath.Join(anarchy.UserThemesDir(), "sys"), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Join(reynard.UserThemesDir(), "sys"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := app.ApplyAnarchyThemeByName("sys"); err != nil {
+		if err := app.ApplyReynardThemeByName("sys"); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := os.Stat(filepath.Join(env.tmp, "anarchy-done")); err != nil {
-			t.Fatalf("anarchy did not get theme set: %v", err)
+		if _, err := os.Stat(filepath.Join(env.tmp, "reynard-done")); err != nil {
+			t.Fatalf("reynard did not get theme set: %v", err)
 		}
 		env.expectNotRun(t)
 	})

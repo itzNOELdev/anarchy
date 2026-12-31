@@ -1,0 +1,57 @@
+# Editor used by CLI. The session names Reynard's launcher by bare name, which
+# an interactive shell's PATH no longer finds (common/rc), so it is spelled out.
+case ${EDITOR:-} in
+  "" | "reynard-launch-editor --inline") EDITOR="$REYNARD_PATH/bin/reynard-launch-editor --inline" ;;
+esac
+export EDITOR
+export SUDO_EDITOR="$EDITOR"
+
+# Used by terminal programs (like gh) to open URLs detached from the terminal
+# process tree. Shell-scoped on purpose: exporting BROWSER session-wide makes
+# xdg-settings refuse to change the default browser.
+case ${BROWSER:-} in
+  "" | reynard-launch-browser) BROWSER="$REYNARD_PATH/bin/reynard-launch-browser" ;;
+esac
+export BROWSER
+export BAT_THEME=ansi
+
+# Color man pages with bat
+export MANROFFOPT="-c"
+export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+
+# Recheck XDG in child shells when Reynard supplied the inherited value.
+if [[ -n ${_REYNARD_STARSHIP_DEFAULT:-} && ${STARSHIP_CONFIG-} == "$_REYNARD_STARSHIP_DEFAULT" ]]; then
+  unset STARSHIP_CONFIG
+fi
+unset _REYNARD_STARSHIP_DEFAULT
+if [[ ! ${STARSHIP_CONFIG+x} && ! -e ${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml ]]; then
+  export _REYNARD_STARSHIP_DEFAULT="$REYNARD_PATH/config/starship.toml"
+  export STARSHIP_CONFIG="$_REYNARD_STARSHIP_DEFAULT"
+fi
+
+# /etc/profile.d/locale.sh is what puts /etc/locale.conf into the environment,
+# and it only runs for login shells. Bash started by SSH or herdr's remote
+# bridge misses it and lands in the C locale, where printf emits \u/\U escapes
+# literally instead of the character. Mirror locale.sh for those sessions.
+if [ -z "${LANG:-}" ]; then
+  [ -r /etc/locale.conf ] && . /etc/locale.conf
+  LANG="${LANG:-C.UTF-8}"
+  export LANG LANGUAGE LC_CTYPE LC_NUMERIC LC_TIME LC_COLLATE LC_MONETARY \
+    LC_MESSAGES LC_PAPER LC_NAME LC_ADDRESS LC_TELEPHONE LC_MEASUREMENT \
+    LC_IDENTIFICATION
+fi
+
+# A herdr server started over SSH has no WAYLAND_DISPLAY, so its panes can't
+# read the desktop clipboard once you attach locally. Inherit the live graphical
+# session's Wayland display inside herdr panes without exporting it to plain
+# SSH sessions (where reynard-launch-editor falls back to vi).
+if [[ ${HERDR_ENV:-} == 1 && -z ${WAYLAND_DISPLAY:-} ]]; then
+  _reynard_wayland=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^WAYLAND_DISPLAY=//p')
+  [[ -n $_reynard_wayland && -S ${XDG_RUNTIME_DIR:-/run/user/$UID}/$_reynard_wayland ]] && export WAYLAND_DISPLAY=$_reynard_wayland
+  unset _reynard_wayland
+fi
+
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$PATH:$HOME/.local/bin" ;;
+esac

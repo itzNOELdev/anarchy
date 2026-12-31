@@ -13,9 +13,9 @@ vi.mock('../bindings/albino/app', () => ({
     AdjustPaletteColors: vi.fn(),
     GetWallhavenConfig: vi.fn().mockResolvedValue({}),
 }));
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getAnarchyCapabilities: () => ({overrideApps: []}),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    getReynardCapabilities: () => ({overrideApps: []}),
 }));
 
 const base = Array(16).fill('#123456');

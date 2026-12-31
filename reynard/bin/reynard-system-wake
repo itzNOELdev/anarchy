@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# reynard:summary=Wake displays and restore brightness after idle
+# reynard:group=system
+# reynard:name=wake
+# reynard:examples=reynard system wake
+
+reynard-brightness-display on
+reynard-brightness-keyboard restore
+reynard-hyprland-monitor-clamshell >/dev/null 2>&1 || true

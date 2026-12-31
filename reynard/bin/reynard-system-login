@@ -1,0 +1,122 @@
+#!/bin/bash
+
+# reynard:summary=Set who the login screen signs in, and whether boot signs them in by itself
+# reynard:args=[--root <dir>] (<user> [--autologin] | --no-autologin | --reset)
+# reynard:examples=reynard system login alice --autologin | reynard system login --no-autologin
+# reynard:requires-sudo=true
+# reynard:hidden=true
+
+set -euo pipefail
+
+# greetd shows the login screen (default/splash/greeter) for one user, and with
+# autologin starts that user's session once a boot without asking: on an
+# encrypted install the LUKS prompt is where the owner signs in. This writes
+# greetd's whole configuration, so nothing else needs to edit it.
+#
+#   <user> [--autologin]  the user the login screen signs in, and autologin
+#   --no-autologin        keep the user, stop signing them in by itself
+#   --reset               nobody in particular, as before setup creates a user
+#
+# --root writes the configuration of the system tree at <dir> (a test's)
+# instead of this one.
+
+root=""
+if [[ ${1:-} == "--root" ]]; then
+  root=${2:?reynard-system-login: --root needs a directory}
+  shift 2
+elif (( EUID != 0 )); then
+  echo "reynard-system-login: run this as root (with sudo)" >&2
+  exit 1
+fi
+
+config=$root/etc/greetd/config.toml
+splash=/usr/share/reynard/default/splash
+username_pattern='^[a-z_][a-z0-9_-]*[$]?$'
+
+usage() {
+  echo "Usage: reynard-system-login [--root <dir>] (<user> [--autologin] | --no-autologin | --reset)" >&2
+  exit 1
+}
+
+# The user the current configuration's login screen names, if any.
+configured_user() {
+  [[ -f $config ]] || return 0
+  sed -n "s|^command = \"$splash/greeter \\([^\"]*\\)\"\$|\\1|p" "$config" | head -n 1
+}
+
+user_exists() {
+  if [[ -n $root ]]; then
+    grep -q "^$1:" "$root/etc/passwd" 2>/dev/null
+  else
+    getent passwd "$1" >/dev/null
+  fi
+}
+
+user="" autologin=false carried=false
+case ${1:-} in
+  --no-autologin)
+    (( $# == 1 )) || usage
+    user=$(configured_user)
+    carried=true
+    ;;
+  --reset)
+    (( $# == 1 )) || usage
+    ;;
+  "" | -*)
+    usage
+    ;;
+  *)
+    user=$1
+    case $# in
+      1) ;;
+      2) [[ $2 == "--autologin" ]] || usage; autologin=true ;;
+      *) usage ;;
+    esac
+    ;;
+esac
+
+if [[ -n $user ]] && { [[ ! $user =~ $username_pattern ]] || ! user_exists "$user"; }; then
+  if $carried; then
+    # A name carried over from an older configuration whose account is gone:
+    # show the login screen for nobody in particular instead.
+    user="" autologin=false
+  else
+    echo "reynard-system-login: no such user: $user" >&2
+    exit 1
+  fi
+fi
+
+mkdir -p "${config%/*}"
+# text_mode = false: Reynard's greetd leaves the console in the graphics mode
+# the boot splash left it in, for the greeter and every session ("The handoff
+# to the desktop" in docs/boot-splash.md). Sessions run under greetd's own PAM
+# service, which the image extends with the session type. The login screen
+# runs as Fedora's greetd account.
+# switch = false: a login screen that starts again while somebody is at another
+# console, as when they went back to their desktop there, leaves them at it.
+{
+  echo "# The login screen and autologin, written by reynard-system-login: run it"
+  echo "# again to change them rather than editing this file."
+  echo
+  echo "[terminal]"
+  echo "vt = 1"
+  echo "switch = false"
+  echo "text_mode = false"
+  echo
+  echo "[default_session]"
+  if [[ -n $user ]]; then
+    echo "command = \"$splash/greeter $user\""
+  else
+    echo "command = \"$splash/greeter\""
+  fi
+  echo "user = \"greetd\""
+  if $autologin && [[ -n $user ]]; then
+    echo
+    echo "[initial_session]"
+    echo "command = \"$splash/login-session --passwordless\""
+    echo "user = \"$user\""
+  fi
+} >"$config.new"
+
+chmod 0644 "$config.new"
+mv -f "$config.new" "$config"

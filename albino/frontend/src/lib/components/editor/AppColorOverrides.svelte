@@ -226,7 +226,7 @@
                             value={scheme?.name ?? (config ? 'custom' : '')}
                             onchange={e => chooseScheme(e.currentTarget.value)}
                         >
-                            <option value="">Anarchy default</option>
+                            <option value="">Reynard default</option>
                             {#if config && !scheme}
                                 <option value="custom" disabled
                                     >Custom configuration</option

@@ -1,0 +1,120 @@
+#!/bin/bash
+
+# reynard:summary=Set the default editor used by reynard-launch-editor
+# reynard:args=[code|codium|cursor|rscode|zed|sublime|helix|vim|emacs|nvim]
+# reynard:examples=reynard default editor | reynard default editor nvim | reynard default editor helix
+
+installing=false
+if [[ ${1:-} == "--install" ]]; then
+  installing=true
+  shift
+fi
+
+editor_file="$HOME/.local/state/reynard/defaults/editor"
+
+if (($# == 0)); then
+  if [[ -f $editor_file ]]; then
+    read -r editor <"$editor_file"
+  fi
+
+  # Report the editor that will actually launch, as reynard-launch-editor
+  # falls back: the stored choice while it is installed (native binary, or
+  # Flatpak detection for the editors that ship that way), nvim once it has
+  # been removed. The stored choice itself is left alone.
+  selection="${editor:-nvim}"
+  case "$selection" in
+  code) binary="code"; software_id="vscode" ;;
+  codium) binary="codium"; software_id="vscodium" ;;
+  sublime) binary="subl"; software_id="sublime" ;;
+  emacs) binary="emacs"; software_id="emacs" ;;
+  cursor) binary="cursor"; software_id="cursor" ;;
+  rscode) binary="rscode"; software_id="rscode" ;;
+  zed) binary="zeditor"; software_id="zed" ;;
+  helix) binary="helix" ;;
+  vim) binary="vim" ;;
+  *) binary="nvim" ;;
+  esac
+  if reynard-cmd-missing "$binary"; then
+    if [[ -z ${software_id:-} ]] || ! reynard-software detect "$software_id" >/dev/null 2>&1; then
+      echo "nvim"
+      exit 0
+    fi
+  fi
+  echo "$selection"
+  exit 0
+fi
+
+case "$1" in
+code) selection="code"; editor="code"; software_id="vscode"; name="VSCode"; glyph= ;;
+codium) selection="codium"; editor="codium"; software_id="vscodium"; name="VSCodium"; glyph= ;;
+cursor) selection="cursor"; editor="cursor"; software_id="cursor"; name="Grok Build"; glyph=󲀄 ;;
+rscode) selection="rscode"; editor="rscode"; software_id="rscode"; name="RSCode"; glyph=󲀥 ;;
+zed) selection="zed"; editor="zed"; software_id="zed"; name="Zed"; glyph=󲀶 ;;
+sublime) selection="sublime"; editor="sublime"; software_id="sublime"; name="Sublime Text"; glyph= ;;
+helix) selection="helix"; editor="helix"; software_id="helix"; name="Helix"; glyph=󲀷 ;;
+vim) selection="vim"; editor="vim"; software_id="vim"; name="Vim"; glyph= ;;
+emacs) selection="emacs"; editor="emacs"; software_id="emacs"; name="Emacs"; glyph= ;;
+nvim) selection="nvim"; editor="nvim"; software_id="nvim"; name="Neovim"; glyph= ;;
+*)
+  echo "Usage: reynard-default-editor <code|codium|cursor|rscode|zed|sublime|helix|vim|emacs|nvim>"
+  exit 1
+  ;;
+esac
+
+# The editor file stores canonical names (zed, sublime); the binaries are
+# zeditor and subl.
+case "$editor" in
+zed) binary="zeditor" ;;
+sublime) binary="subl" ;;
+*) binary="$editor" ;;
+esac
+
+editor_installed() {
+  if ! reynard-cmd-missing "$binary"; then
+    return 0
+  fi
+
+  case "$selection" in
+  code | codium | cursor | rscode | zed | sublime | emacs)
+    reynard-software detect "$software_id" >/dev/null 2>&1
+    ;;
+  *)
+    return 1
+    ;;
+  esac
+}
+
+if ! editor_installed; then
+  if [[ $installing == "false" ]]; then
+    exec reynard-launch-floating-terminal-with-presentation reynard-default-editor --install "$selection"
+  else
+    case "$selection" in
+    nvim)
+      echo "$name ships in the base image and is not installed on this system." >&2
+      exit 1
+      ;;
+    *)
+      reynard-software install "$software_id" || exit 1
+      ;;
+    esac
+  fi
+fi
+
+mkdir -p "$(dirname "$editor_file")"
+printf '%s\n' "$editor" >"$editor_file"
+
+# Files and other apps open a text file with what mimeapps.list names for
+# its type, not Reynard's own default. Point every text type at the editor
+# handler, which opens the editor recorded above, so the choice made here is
+# the one every app follows.
+reynard-cmd-editor-mimetypes
+
+# Theme the editor just picked now, not at the next theme switch: the
+# sync scripts skip themselves when their editor is not installed.
+case "$selection" in
+code | codium | cursor | rscode) reynard-theme-set-vscode ;;
+sublime) reynard-theme-set-sublime ;;
+zed) reynard-theme-set-zed ;;
+esac
+
+reynard-notification-send -u low -g $glyph "$(reynard-i18n default.editorSet "$name")"

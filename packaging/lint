@@ -14,7 +14,7 @@ while IFS= read -r file; do
   first=""
   IFS= read -r first <"$file" 2>/dev/null || true
   [[ $first == "#!/bin/bash"* ]] && scripts+=("$file")
-done < <(git ls-files anarchy images packaging)
+done < <(git ls-files reynard images packaging)
 ((${#scripts[@]} > 0)) || {
   echo "packaging/lint: no scripts found" >&2
   exit 1

@@ -1,0 +1,34 @@
+#!/bin/bash
+
+# reynard:summary=Enable or disable background intros
+# reynard:args=<enable|disable|toggle|status>
+# reynard:examples=reynard theme bg intro toggle | reynard theme bg intro disable
+
+set -euo pipefail
+
+toggle="$HOME/.local/state/reynard/toggles/background-intros-off"
+case ${1:-} in
+  enable)
+    rm -f "$toggle"
+    reynard-notification-send -u low "$(reynard-i18n theme.backgroundIntros)" "$(reynard-i18n common.enabled)"
+    ;;
+  disable)
+    mkdir -p "$(dirname "$toggle")"
+    touch "$toggle"
+    reynard-notification-send -u low "$(reynard-i18n theme.backgroundIntros)" "$(reynard-i18n common.disabled)"
+    ;;
+  toggle)
+    if [[ -f $toggle ]]; then
+      reynard-theme-bg-intro enable
+    else
+      reynard-theme-bg-intro disable
+    fi
+    ;;
+  status)
+    [[ ! -f $toggle ]]
+    ;;
+  *)
+    echo "Usage: reynard-theme-bg-intro <enable|disable|toggle|status>" >&2
+    exit 1
+    ;;
+esac

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "reynard.remote-session",
+  "name": "Remote Session",
+  "version": "1.0.0",
+  "author": "Reynard",
+  "description": "Detects a warren remote-desktop session on this machine for the bar indicator.",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}

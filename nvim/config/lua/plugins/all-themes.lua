@@ -1,7 +1,7 @@
 return {
-	-- Every colorscheme an Anarchy theme names, installed but not applied, so a
+	-- Every colorscheme a Reynard theme names, installed but not applied, so a
 	-- theme switch reloads Neovim's colors without a network clone. Themes
-	-- without a neovim.lua of their own get anarchy/default/themed/neovim.lua.tpl,
+	-- without a neovim.lua of their own get reynard/default/themed/neovim.lua.tpl,
 	-- which draws on aether.
 	--
 	-- Name and branch must match that template's spec: lazy merges specs by url

@@ -28,7 +28,7 @@ In `normal` mode, Albino detects whether the wallpaper is monochrome or chromati
 
 Select `Dark` or `Light` under **Base** in the `Extract` tab to swap light and dark anchors:
 
-| Slot | Role | Anarchy `colors.toml` Key |
+| Slot | Role | Reynard `colors.toml` Key |
 |------|------|---------------------------|
 | 0 | Background | `background` |
 | 1 to 6 | Red, Green, Yellow, Blue, Magenta, Cyan | `red` to `cyan` |

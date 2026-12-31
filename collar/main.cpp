@@ -40,51 +40,51 @@ extern "C" {
 // Do NOT change this function.
 APICALL EXPORT std::string PLUGIN_API_VERSION() { return HYPRLAND_API_VERSION; }
 
-static void exitAnarchyFloating();
+static void exitReynardFloating();
 
 static void onNewWindow(PHLWINDOW window) {
-  if (!g_pAnarchyFloatingGlobalState)
+  if (!g_pReynardFloatingGlobalState)
     return;
 
   if (std::ranges::any_of(window->presentation().decorations(), [](const auto &d) { return d->getDisplayName() == "Hyprbar"; }))
     return;
 
-  auto bar = makeShared<CAnarchyFloatingHyprBar>(window);
-  g_pAnarchyFloatingGlobalState->bars.emplace_back(bar);
+  auto bar = makeShared<CReynardFloatingHyprBar>(window);
+  g_pReynardFloatingGlobalState->bars.emplace_back(bar);
   bar->m_self = bar;
-  HyprlandAPI::addWindowDecoration(ANARCHY_FLOATING_PHANDLE, window, std::move(bar));
+  HyprlandAPI::addWindowDecoration(REYNARD_FLOATING_PHANDLE, window, std::move(bar));
 }
 
 static void onPreConfigReload() {
-  if (!g_pAnarchyFloatingGlobalState)
+  if (!g_pReynardFloatingGlobalState)
     return;
 
-  g_pAnarchyFloatingGlobalState->prevButtons = std::move(g_pAnarchyFloatingGlobalState->buttons);
-  g_pAnarchyFloatingGlobalState->buttons.clear();
-  g_pAnarchyFloatingGlobalState->buttonsTouched = false;
-  anarchyAppCacheInvalidate();
+  g_pReynardFloatingGlobalState->prevButtons = std::move(g_pReynardFloatingGlobalState->buttons);
+  g_pReynardFloatingGlobalState->buttons.clear();
+  g_pReynardFloatingGlobalState->buttonsTouched = false;
+  reynardAppCacheInvalidate();
 }
 
 static void onConfigReloaded() {
-  if (!g_pAnarchyFloatingGlobalState)
+  if (!g_pReynardFloatingGlobalState)
     return;
 
-  if (Config::mgr() && !Config::mgr()->configVerifPassed() && !g_pAnarchyFloatingGlobalState->buttonsTouched && g_pAnarchyFloatingGlobalState->buttons.empty())
-    g_pAnarchyFloatingGlobalState->buttons = std::move(g_pAnarchyFloatingGlobalState->prevButtons);
-  g_pAnarchyFloatingGlobalState->prevButtons.clear();
-  g_pAnarchyFloatingGlobalState->buttonsTouched = false;
+  if (Config::mgr() && !Config::mgr()->configVerifPassed() && !g_pReynardFloatingGlobalState->buttonsTouched && g_pReynardFloatingGlobalState->buttons.empty())
+    g_pReynardFloatingGlobalState->buttons = std::move(g_pReynardFloatingGlobalState->prevButtons);
+  g_pReynardFloatingGlobalState->prevButtons.clear();
+  g_pReynardFloatingGlobalState->buttonsTouched = false;
 
-  for (auto &b : g_pAnarchyFloatingGlobalState->bars) {
+  for (auto &b : g_pReynardFloatingGlobalState->bars) {
     if (const auto bar = b.lock())
       bar->onConfigReloaded();
   }
 }
 
 static void onUpdateWindowRules(PHLWINDOW window) {
-  if (!g_pAnarchyFloatingGlobalState)
+  if (!g_pReynardFloatingGlobalState)
     return;
 
-  for (auto &b : g_pAnarchyFloatingGlobalState->bars) {
+  for (auto &b : g_pReynardFloatingGlobalState->bars) {
     const auto bar = b.lock();
     if (!bar || bar->getOwner() != window)
       continue;
@@ -95,16 +95,16 @@ static void onUpdateWindowRules(PHLWINDOW window) {
   }
 }
 
-int newAnarchyFloatingLuaButton(lua_State *L) {
-  if (!g_pAnarchyFloatingGlobalState)
+int newReynardFloatingLuaButton(lua_State *L) {
+  if (!g_pReynardFloatingGlobalState)
     return Config::Lua::Bindings::Internal::configError(L, "add_button: plugin is not initialized");
 
-  g_pAnarchyFloatingGlobalState->buttonsTouched = true;
+  g_pReynardFloatingGlobalState->buttonsTouched = true;
 
   if (!lua_istable(L, 1))
     return Config::Lua::Bindings::Internal::configError(L, "add_button: expected a table { bg_color, fg_color, size, icon, shape, action }");
 
-  SAnarchyFloatingHyprButton button;
+  SReynardFloatingHyprButton button;
 
   {
     Hyprutils::Utils::CScopeGuard x([L] { lua_pop(L, 1); });
@@ -180,18 +180,18 @@ int newAnarchyFloatingLuaButton(lua_State *L) {
     button.cmd = lua_tostring(L, -1);
   }
 
-  g_pAnarchyFloatingGlobalState->buttons.push_back(std::move(button));
+  g_pReynardFloatingGlobalState->buttons.push_back(std::move(button));
 
   return 0;
 }
 
 // Called once the icon set, its colors or the apps matched to it have changed.
-int refreshAnarchyFloatingIcons(lua_State *L) {
-  if (!g_pAnarchyFloatingGlobalState)
+int refreshReynardFloatingIcons(lua_State *L) {
+  if (!g_pReynardFloatingGlobalState)
     return 0;
 
-  anarchyAppCacheInvalidate();
-  for (auto &b : g_pAnarchyFloatingGlobalState->bars) {
+  reynardAppCacheInvalidate();
+  for (auto &b : g_pReynardFloatingGlobalState->bars) {
     if (const auto bar = b.lock())
       bar->onIconsChanged();
   }
@@ -199,8 +199,8 @@ int refreshAnarchyFloatingIcons(lua_State *L) {
 }
 
 // set_tabs(place, { address, ... }): the windows that share a place, in order.
-int setAnarchyFloatingTabs(lua_State *L) {
-  if (!g_pAnarchyFloatingGlobalState)
+int setReynardFloatingTabs(lua_State *L) {
+  if (!g_pReynardFloatingGlobalState)
     return 0;
   if (lua_type(L, 1) != LUA_TSTRING || !lua_istable(L, 2))
     return Config::Lua::Bindings::Internal::configError(L, "set_tabs: expected a name and a table of window addresses");
@@ -215,11 +215,11 @@ int setAnarchyFloatingTabs(lua_State *L) {
   }
   const std::string PLACE = lua_tostring(L, 1);
   if (windows.empty())
-    g_pAnarchyFloatingGlobalState->tabs.erase(PLACE);
+    g_pReynardFloatingGlobalState->tabs.erase(PLACE);
   else
-    g_pAnarchyFloatingGlobalState->tabs[PLACE] = std::move(windows);
+    g_pReynardFloatingGlobalState->tabs[PLACE] = std::move(windows);
 
-  for (const auto &weak : g_pAnarchyFloatingGlobalState->bars)
+  for (const auto &weak : g_pReynardFloatingGlobalState->bars)
     if (const auto BAR = weak.lock())
       BAR->damageEntire();
   return 0;
@@ -232,7 +232,7 @@ static PHLWINDOW draggedWindow() {
 }
 
 // dragged(): the address of the window being dragged, if one is.
-int draggedAnarchyFloatingWindow(lua_State *L) {
+int draggedReynardFloatingWindow(lua_State *L) {
   const auto WINDOW = draggedWindow();
   if (!WINDOW)
     return 0;
@@ -243,7 +243,7 @@ int draggedAnarchyFloatingWindow(lua_State *L) {
 // resize_dragged(width, height): another size for the window being dragged, which
 // stays under the pointer where it was taken hold of. Hyprland places a dragged
 // window from where the drag began, so the drag begins again.
-int resizeDraggedAnarchyFloatingWindow(lua_State *L) {
+int resizeDraggedReynardFloatingWindow(lua_State *L) {
   const auto WINDOW = draggedWindow();
   if (!WINDOW || !WINDOW->isFloating() || lua_type(L, 1) != LUA_TNUMBER || lua_type(L, 2) != LUA_TNUMBER)
     return 0;
@@ -267,11 +267,11 @@ int resizeDraggedAnarchyFloatingWindow(lua_State *L) {
 
 // frame(address): how much the border and titlebar take around a window, on the
 // left, top, right and bottom.
-int frameOfAnarchyFloatingWindow(lua_State *L) {
-  if (!g_pAnarchyFloatingGlobalState || lua_type(L, 1) != LUA_TSTRING)
+int frameOfReynardFloatingWindow(lua_State *L) {
+  if (!g_pReynardFloatingGlobalState || lua_type(L, 1) != LUA_TSTRING)
     return 0;
   const auto ADDRESS = std::strtoull(lua_tostring(L, 1), nullptr, 16);
-  for (const auto &weak : g_pAnarchyFloatingGlobalState->bars) {
+  for (const auto &weak : g_pReynardFloatingGlobalState->bars) {
     const auto BAR    = weak.lock();
     const auto WINDOW = BAR ? BAR->getOwner() : nullptr;
     if (!WINDOW || (uintptr_t)WINDOW.get() != ADDRESS)
@@ -287,11 +287,11 @@ int frameOfAnarchyFloatingWindow(lua_State *L) {
 }
 
 // least(address): the smallest an app lets its window be.
-int leastOfAnarchyFloatingWindow(lua_State *L) {
+int leastOfReynardFloatingWindow(lua_State *L) {
   if (lua_type(L, 1) != LUA_TSTRING)
     return 0;
   const auto ADDRESS = std::strtoull(lua_tostring(L, 1), nullptr, 16);
-  for (const auto &weak : g_pAnarchyFloatingGlobalState->bars) {
+  for (const auto &weak : g_pReynardFloatingGlobalState->bars) {
     const auto BAR    = weak.lock();
     const auto WINDOW = BAR ? BAR->getOwner() : nullptr;
     if (!WINDOW || (uintptr_t)WINDOW.get() != ADDRESS)
@@ -308,9 +308,9 @@ int leastOfAnarchyFloatingWindow(lua_State *L) {
 
 // watch({ addresses }, ms): from now on, say at most that often which of these
 // windows have drawn something new, as the event
-// "anarchy-redraws,address:address". An empty list ends it.
-int watchAnarchyWindows(lua_State *L) {
-  if (!g_pAnarchyFloatingGlobalState || !lua_istable(L, 1))
+// "reynard-redraws,address:address". An empty list ends it.
+int watchReynardWindows(lua_State *L) {
+  if (!g_pReynardFloatingGlobalState || !lua_istable(L, 1))
     return 0;
   std::vector<uintptr_t> windows;
   for (lua_Integer i = 1;; i++) {
@@ -320,14 +320,14 @@ int watchAnarchyWindows(lua_State *L) {
       break;
     windows.push_back(std::strtoull(lua_tostring(L, -1), nullptr, 16));
   }
-  g_pAnarchyFloatingGlobalState->redraws.watch(windows, std::chrono::milliseconds(std::clamp((int)luaL_optnumber(L, 2, 33), 4, 1000)));
+  g_pReynardFloatingGlobalState->redraws.watch(windows, std::chrono::milliseconds(std::clamp((int)luaL_optnumber(L, 2, 33), 4, 1000)));
   return 0;
 }
 
 // wake(): layers out of sight under a fullscreen window get no frames, so what
 // they ask for, such as to be above it, waits until they are seen again. This
 // gives each a frame.
-int wakeAnarchyLayers(lua_State *) {
+int wakeReynardLayers(lua_State *) {
   for (const auto &monitor : State::monitorState()->monitors())
     for (const auto &weak : monitor->m_layerSurfaceLayers[ZWLR_LAYER_SHELL_V1_LAYER_TOP])
       if (const auto LAYER = weak.lock(); LAYER && LAYER->mapped() && LAYER->isHiddenByFullscreen(monitor) && LAYER->wlSurface() && LAYER->wlSurface()->resource())
@@ -336,17 +336,17 @@ int wakeAnarchyLayers(lua_State *) {
 }
 
 static void bringCardsBack() {
-  for (const auto &weak : g_pAnarchyFloatingGlobalState->bars)
+  for (const auto &weak : g_pReynardFloatingGlobalState->bars)
     if (const auto BAR = weak.lock())
       BAR->letPointerPass(false);
-  g_pAnarchyFloatingGlobalState->cardsPassed = false;
+  g_pReynardFloatingGlobalState->cardsPassed = false;
 }
 
 // Of tiled windows that overlap, Hyprland gives the pointer to the one at the
 // back. Cards are therefore out of its reach while it handles a pointer event,
 // and only then, as nothing could focus them otherwise.
 static void passCards() {
-  auto &state = *g_pAnarchyFloatingGlobalState;
+  auto &state = *g_pReynardFloatingGlobalState;
   if (state.cardsPassed)
     return;
   auto &any = state.cardsPassed;
@@ -360,25 +360,25 @@ static void passCards() {
     state.cardsBack = g_pEventLoopManager->doLaterLock([] { bringCardsBack(); });
 }
 
-static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
-  if (g_pAnarchyFloatingGlobalState) {
-    exitAnarchyFloating();
+static PLUGIN_DESCRIPTION_INFO initializeReynardFloating(HANDLE handle) {
+  if (g_pReynardFloatingGlobalState) {
+    exitReynardFloating();
     throw std::runtime_error("[hb] Plugin already loaded");
   }
 
-  ANARCHY_FLOATING_PHANDLE = handle;
+  REYNARD_FLOATING_PHANDLE = handle;
 
   const std::string HASH = __hyprland_api_get_hash();
   const std::string CLIENT_HASH = __hyprland_api_get_client_hash();
 
   if (HASH != CLIENT_HASH) {
-    HyprlandAPI::addNotification(ANARCHY_FLOATING_PHANDLE,
+    HyprlandAPI::addNotification(REYNARD_FLOATING_PHANDLE,
                                  "[hyprbars] Failure in initialization: Version mismatch (headers ver is not equal to running hyprland ver)",
                                  CHyprColor{1.0, 0.2, 0.2, 1.0}, 5000);
     throw std::runtime_error("[hb] Version mismatch");
   }
 
-  auto state = makeUnique<SAnarchyFloatingGlobalState>();
+  auto state = makeUnique<SReynardFloatingGlobalState>();
 
   state->config.barColor = makeShared<Config::Values::CColorValue>("plugin:hyprbars:bar_color", "Change the bar color", 0x88333333);
   state->config.textColor = makeShared<Config::Values::CColorValue>("plugin:hyprbars:col.text", "Change the text color", 0xffffffff);
@@ -466,33 +466,33 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
   };
 
   for (const auto &value : configValues) {
-    if (!HyprlandAPI::addConfigValueV2(ANARCHY_FLOATING_PHANDLE, value))
+    if (!HyprlandAPI::addConfigValueV2(REYNARD_FLOATING_PHANDLE, value))
       throw std::runtime_error(std::string("[hb] Failed to register config value ") + value->name());
   }
 
-  if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", "add_button", ::newAnarchyFloatingLuaButton))
+  if (!HyprlandAPI::addLuaFunction(REYNARD_FLOATING_PHANDLE, "hyprbars", "add_button", ::newReynardFloatingLuaButton))
     throw std::runtime_error("[hb] Failed to register hyprbars.add_button");
-  if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", "refresh_icons", ::refreshAnarchyFloatingIcons))
+  if (!HyprlandAPI::addLuaFunction(REYNARD_FLOATING_PHANDLE, "hyprbars", "refresh_icons", ::refreshReynardFloatingIcons))
     throw std::runtime_error("[hb] Failed to register hyprbars.refresh_icons");
 
-  if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", "set_tabs", ::setAnarchyFloatingTabs))
+  if (!HyprlandAPI::addLuaFunction(REYNARD_FLOATING_PHANDLE, "hyprbars", "set_tabs", ::setReynardFloatingTabs))
     throw std::runtime_error("[hb] Failed to register hyprbars.set_tabs");
-  for (const auto &[name, function] : {std::pair{"dragged", ::draggedAnarchyFloatingWindow}, std::pair{"resize_dragged", ::resizeDraggedAnarchyFloatingWindow}, std::pair{"frame", ::frameOfAnarchyFloatingWindow}, std::pair{"least", ::leastOfAnarchyFloatingWindow}, std::pair{"watch", ::watchAnarchyWindows}, std::pair{"wake", ::wakeAnarchyLayers}})
-    if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", name, function))
+  for (const auto &[name, function] : {std::pair{"dragged", ::draggedReynardFloatingWindow}, std::pair{"resize_dragged", ::resizeDraggedReynardFloatingWindow}, std::pair{"frame", ::frameOfReynardFloatingWindow}, std::pair{"least", ::leastOfReynardFloatingWindow}, std::pair{"watch", ::watchReynardWindows}, std::pair{"wake", ::wakeReynardLayers}})
+    if (!HyprlandAPI::addLuaFunction(REYNARD_FLOATING_PHANDLE, "hyprbars", name, function))
       throw std::runtime_error(std::string("[hb] Failed to register hyprbars.") + name);
 
-  g_pAnarchyFloatingGlobalState = std::move(state);
-  g_pAnarchyFloatingGlobalState->nobarRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:no_bar");
-  g_pAnarchyFloatingGlobalState->barColorRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:bar_color");
-  g_pAnarchyFloatingGlobalState->titleColorRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:title_color");
+  g_pReynardFloatingGlobalState = std::move(state);
+  g_pReynardFloatingGlobalState->nobarRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:no_bar");
+  g_pReynardFloatingGlobalState->barColorRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:bar_color");
+  g_pReynardFloatingGlobalState->titleColorRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:title_color");
 
-  g_pAnarchyFloatingGlobalState->listeners.windowOpen = Event::bus()->m_events.window.open.listen([](PHLWINDOW w) { onNewWindow(w); });
-  g_pAnarchyFloatingGlobalState->listeners.windowUpdateRules = Event::bus()->m_events.window.updateRules.listen([](PHLWINDOW w) { onUpdateWindowRules(w); });
-  g_pAnarchyFloatingGlobalState->listeners.preConfigReload = Event::bus()->m_events.config.preReload.listen([] { onPreConfigReload(); });
-  g_pAnarchyFloatingGlobalState->listeners.configReloaded = Event::bus()->m_events.config.reloaded.listen([] { onConfigReloaded(); });
+  g_pReynardFloatingGlobalState->listeners.windowOpen = Event::bus()->m_events.window.open.listen([](PHLWINDOW w) { onNewWindow(w); });
+  g_pReynardFloatingGlobalState->listeners.windowUpdateRules = Event::bus()->m_events.window.updateRules.listen([](PHLWINDOW w) { onUpdateWindowRules(w); });
+  g_pReynardFloatingGlobalState->listeners.preConfigReload = Event::bus()->m_events.config.preReload.listen([] { onPreConfigReload(); });
+  g_pReynardFloatingGlobalState->listeners.configReloaded = Event::bus()->m_events.config.reloaded.listen([] { onConfigReloaded(); });
 
   // Before any bar listens, so these run first.
-  auto &listeners         = g_pAnarchyFloatingGlobalState->listeners;
+  auto &listeners         = g_pReynardFloatingGlobalState->listeners;
   auto &mouse             = Event::bus()->m_events.input.mouse;
   auto &touch             = Event::bus()->m_events.input.touch;
   listeners.mouseMove     = mouse.move.listen([](Vector2D, Event::SCallbackInfo &) { passCards(); });
@@ -512,35 +512,35 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
   return {"hyprbars", "A plugin to add title bars to windows.", "Vaxry", "1.0"};
 }
 
-static void exitAnarchyFloating() {
-  if (!g_pAnarchyFloatingGlobalState)
+static void exitReynardFloating() {
+  if (!g_pReynardFloatingGlobalState)
     return;
 
-  g_pAnarchyFloatingGlobalState->listeners = {};
+  g_pReynardFloatingGlobalState->listeners = {};
   bringCardsBack();
 
-  if (g_pAnarchyFloatingGlobalState->edgeCursorOwner) {
-    g_pAnarchyFloatingGlobalState->edgeCursorOwner = nullptr;
+  if (g_pReynardFloatingGlobalState->edgeCursorOwner) {
+    g_pReynardFloatingGlobalState->edgeCursorOwner = nullptr;
     Pointer::Cursor::overrideController->unsetOverride(Pointer::Cursor::CURSOR_OVERRIDE_UNKNOWN);
   }
 
-  const auto existingBars = g_pAnarchyFloatingGlobalState->bars;
+  const auto existingBars = g_pReynardFloatingGlobalState->bars;
   for (auto &b : existingBars) {
     if (const auto bar = b.lock())
-      HyprlandAPI::removeWindowDecoration(ANARCHY_FLOATING_PHANDLE, bar.get());
+      HyprlandAPI::removeWindowDecoration(REYNARD_FLOATING_PHANDLE, bar.get());
   }
 
   for (auto &m : State::monitorState()->monitors())
     m->m_scheduledRecalc = true;
 
   if (g_pHyprRenderer)
-    g_pHyprRenderer->context().m_pass.removeAllOfType("CAnarchyFloatingBarPassElement");
+    g_pHyprRenderer->context().m_pass.removeAllOfType("CReynardFloatingBarPassElement");
 
-  Desktop::Rule::windowEffects()->unregisterEffect(g_pAnarchyFloatingGlobalState->barColorRuleIdx);
-  Desktop::Rule::windowEffects()->unregisterEffect(g_pAnarchyFloatingGlobalState->titleColorRuleIdx);
-  Desktop::Rule::windowEffects()->unregisterEffect(g_pAnarchyFloatingGlobalState->nobarRuleIdx);
-  g_pAnarchyFloatingGlobalState.reset();
+  Desktop::Rule::windowEffects()->unregisterEffect(g_pReynardFloatingGlobalState->barColorRuleIdx);
+  Desktop::Rule::windowEffects()->unregisterEffect(g_pReynardFloatingGlobalState->titleColorRuleIdx);
+  Desktop::Rule::windowEffects()->unregisterEffect(g_pReynardFloatingGlobalState->nobarRuleIdx);
+  g_pReynardFloatingGlobalState.reset();
 }
 
-APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) { return initializeAnarchyFloating(handle); }
-APICALL EXPORT void PLUGIN_EXIT() { exitAnarchyFloating(); }
+APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) { return initializeReynardFloating(handle); }
+APICALL EXPORT void PLUGIN_EXIT() { exitReynardFloating(); }

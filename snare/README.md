@@ -1,6 +1,6 @@
 # Snare
 
-A native Wayland screenshot and annotation overlay designed for Anarchy and Hyprland.
+A native Wayland screenshot and annotation overlay designed for Reynard and Hyprland.
 It captures the focused monitor before mapping an exclusive layer-shell surface, so the
 editor never appears in its own screenshot. The editor retains annotations as movable,
 resizable vector layers and preserves the monitor's native pixels on scaled displays.
@@ -89,12 +89,12 @@ preview keeps it on screen.
   screenshot. The shelf stays on until `Space` hides it again.
 - Correct native-pixel export on fractional or integer-scaled monitors.
 - Pins, editor controls, tooltips, and selection outlines follow the current
-  Anarchy theme, including live theme changes. Screenshot pixels, annotation
+  Reynard theme, including live theme changes. Screenshot pixels, annotation
   colors, and exported backdrops keep their chosen colors.
 
 ## Platform scope
 
-The supported target is **Wayland + Hyprland**, with Anarchy as the primary integration.
+The supported target is **Wayland + Hyprland**, with Reynard as the primary integration.
 The renderer, layer surface, clipboard, and monitor capture use Wayland protocols;
 monitor/window discovery currently calls `hyprctl`. The focused output is captured
 in-process through `ext-image-copy-capture` before the layer maps. Selection displays
@@ -108,18 +108,18 @@ Runtime commands used by the application:
 - `hyprctl`
 - `wl-copy` and `wl-paste`
 - `tesseract`
-- `anarchy-notification-send` when available; saved captures include a thumbnail and
+- `reynard-notification-send` when available; saved captures include a thumbnail and
   reopen in Snare when clicked. Notification failure does not invalidate output.
 
-## Install on Anarchy
+## Install on Reynard
 
-Snare is part of every Anarchy image, packaged by `snare/build.sh` in [ferret-linux/packages](https://github.com/ferret-linux/packages) from this folder of the Anarchy repository. Installing it does not modify Hyprland configuration.
+Snare is part of every Reynard image, packaged by `snare/build.sh` in [ferret-linux/packages](https://github.com/ferret-linux/packages) from this folder of the Reynard repository. Installing it does not modify Hyprland configuration.
 
-Pinned-window placement uses the Lua dispatcher on Anarchy’s Hyprland.
+Pinned-window placement uses the Lua dispatcher on Reynard’s Hyprland.
 
 ### Hyprland binding
 
-Paste this into a Lua config loaded after `require("default.hypr.anarchy")`:
+Paste this into a Lua config loaded after `require("default.hypr.reynard")`:
 
 ```lua
 hl.unbind("PRINT")
@@ -155,7 +155,7 @@ hyprctl binds -j | jq -c \
   '[.[] | select(.description == "Screenshot") | {modmask,key,description}]'
 ```
 
-`anarchy plugin add` is intentionally not used. Anarchy plugins are Quickshell QML
+`reynard plugin add` is intentionally not used. Reynard plugins are Quickshell QML
 extensions; they do not install native executables or system packages.
 
 ### Building by hand
@@ -223,9 +223,9 @@ fullscreen captures output immediately. Quick output cannot be combined with `--
 `--clipboard`, or `--pin`.
 
 Add `--notify` to announce every saved capture in a notification instead of a preview,
-like Anarchy's saved screen recordings: the capture's thumbnail and size, with **Open**
-to view the saved PNG and **Edit** to annotate it, worded in Anarchy's language through
-`anarchy-i18n`. Anarchy passes it once its `anarchy-notification-send` takes `--action`
+like Reynard's saved screen recordings: the capture's thumbnail and size, with **Open**
+to view the saved PNG and **Edit** to annotate it, worded in Reynard's language through
+`reynard-i18n`. Reynard passes it once its `reynard-notification-send` takes `--action`
 buttons. Pins and editors opened from that
 capture keep the option. Copy-only captures still show their preview, since there is
 no file to open.
@@ -293,7 +293,7 @@ passes 256 MiB, and the next offered format is tried; the image is refused if no
 
 File URLs are accepted too. A saved capture notification's "Click to edit" action launches
 `snare` on the finished screenshot, so it can be reopened and re-annotated. The action is
-handed to `anarchy-notification-send` as `--exec <snare> <file:// URL>`, separate argv
+handed to `reynard-notification-send` as `--exec <snare> <file:// URL>`, separate argv
 words after a trailing `--exec`, which the shell runs directly without shell parsing.
 
 ### Recent captures
@@ -314,8 +314,8 @@ The output still completes immediately. Persistence errors are logged.
 
 ### Theme
 
-Snare reads the current Anarchy palette from
-`~/.local/state/anarchy/current/theme/colors.toml` and uses the surface, control,
+Snare reads the current Reynard palette from
+`~/.local/state/reynard/current/theme/colors.toml` and uses the surface, control,
 tooltip, and border colors in `shell.toml` when present. Theme changes update
 open windows automatically; missing or invalid values use readable defaults.
 Chrome fonts stay pinned, and loading colors does not load a desktop Qt theme
@@ -394,8 +394,8 @@ SNARE_OCR_LANGS="tha+eng" snare
 ```
 
 Install the corresponding Tesseract language data before adding a language to
-`SNARE_OCR_LANGS`. When unset, snare falls back to Anarchy's
-`ANARCHY_OCR_LANGS` (which commonly includes the user's script, e.g.
+`SNARE_OCR_LANGS`. When unset, snare falls back to Reynard's
+`REYNARD_OCR_LANGS` (which commonly includes the user's script, e.g.
 `tha+eng`), then to `eng`.
 
 ## Controls
@@ -651,7 +651,7 @@ affiliated with those projects.
 
 ## Project history
 
-This standalone repository was extracted with `git filter-repo` from the original Anarchy
+This standalone repository was extracted with `git filter-repo` from the original Reynard
 system-customization repository. The former `snare/` directory was promoted to
 the repository root while retaining its relevant commit history.
 

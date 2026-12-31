@@ -222,7 +222,7 @@ private slots:
     // The real manual beside this app: every chapter is in the contents, and
     // every link and picture in it leads somewhere.
     void theManualIsWhole() {
-        const QString folder = QFileInfo(QFINDTESTDATA("../../anarchy/manual/README.md")).absolutePath();
+        const QString folder = QFileInfo(QFINDTESTDATA("../../reynard/manual/README.md")).absolutePath();
         // In the order of the contents, which isn't that of the names.
         QStringList files;
         QFile contents(folder + "/README.md");
@@ -288,7 +288,7 @@ private slots:
         backend.follow("https://example.org/");
         backend.follow("../LICENSE");
         QCOMPARE(outside[0][0].toUrl(), QUrl("https://example.org/"));
-        QCOMPARE(outside[1][0].toUrl(), QUrl("https://github.com/ferret-linux/anarchy/blob/main/anarchy/LICENSE"));
+        QCOMPARE(outside[1][0].toUrl(), QUrl("https://github.com/ferret-linux/reynard/blob/main/reynard/LICENSE"));
         QCOMPARE(backend.current(), 0);
 
         backend.open("zebra key");

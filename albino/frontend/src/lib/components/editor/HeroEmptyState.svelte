@@ -43,7 +43,7 @@
             body: 'Select a color to edit it. Check the result in Preview.',
         },
         {
-            title: 'Apply to Anarchy',
+            title: 'Apply to Reynard',
             body: '',
         },
     ] as const;
@@ -158,7 +158,7 @@
                         id="onboarding-heading"
                         class="text-fg-primary text-[22px] font-semibold leading-[1.25] tracking-[-0.015em]"
                     >
-                        Create an Anarchy theme
+                        Create a Reynard theme
                     </h1>
                     <p
                         class="text-fg-secondary mt-1 text-[12.5px] leading-[1.5]"

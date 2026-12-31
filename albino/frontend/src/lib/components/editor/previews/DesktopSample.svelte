@@ -20,7 +20,7 @@
     import Segs from './Segs.svelte';
     import TermRows from './TermRows.svelte';
 
-    // Anarchy does not use a theme color for the inactive window border.
+    // Reynard does not use a theme color for the inactive window border.
     const INACTIVE_BORDER = 'rgba(89, 89, 89, 0.667)';
     // The area behind the windows with no wallpaper image.
     const NO_WALLPAPER = '#000000';

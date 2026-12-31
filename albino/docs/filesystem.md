@@ -1,6 +1,6 @@
 # File System Layout
 
-Albino stores its files in standard XDG directories and writes native theme bundles into Anarchy's user themes directory.
+Albino stores its files in standard XDG directories and writes native theme bundles into Reynard's user themes directory.
 
 ## Configuration (`~/.config/albino/`)
 
@@ -17,7 +17,7 @@ Persistent user settings, blueprints, custom templates, and IPC state:
 ├── settings.json            # Wallpaper folder and Neovim theme
 ├── tags.json                # User labels assigned to wallpapers
 ├── wallhaven.json           # Wallhaven API key and search filter settings
-├── previous-anarchy-theme   # Last non-Albino Anarchy theme for Revert
+├── previous-reynard-theme   # Last non-Albino Reynard theme for Revert
 └── albino.sock              # Active GUI IPC socket, mode 0600
 ```
 
@@ -58,12 +58,12 @@ Permanent user data and background rollback copies:
 └── background-recovery/     # Temporary snapshots used if theme activation fails
 ```
 
-## Anarchy Integration
+## Reynard Integration
 
-Albino writes managed theme bundles into `~/.config/anarchy/themes/`:
+Albino writes managed theme bundles into `~/.config/reynard/themes/`:
 
 ```text
-~/.config/anarchy/themes/albino/
+~/.config/reynard/themes/albino/
 ├── .albino-managed
 ├── colors.toml
 ├── backgrounds/
@@ -71,15 +71,15 @@ Albino writes managed theme bundles into `~/.config/anarchy/themes/`:
 └── supported per-app override files
 ```
 
-Named themes saved with **Save as new folder…** or `albino://apply?as_anarchy_theme=<name>` use the same bundle structure at `~/.config/anarchy/themes/<name>/`.
+Named themes saved with **Save as new folder…** or `albino://apply?as_reynard_theme=<name>` use the same bundle structure at `~/.config/reynard/themes/<name>/`.
 
-Theme activation runs through `anarchy theme set`. Anarchy owns `~/.local/state/anarchy/current/`, generates app configs, switches the background, reloads apps, and runs Anarchy theme hooks.
+Theme activation runs through `reynard theme set`. Reynard owns `~/.local/state/reynard/current/`, generates app configs, switches the background, reloads apps, and runs Reynard theme hooks.
 
 Optional shell plugins install into:
 
 ```text
-~/.config/anarchy/plugins/albino.wallpapers/
-~/.config/anarchy/plugins/albino.blueprints/
+~/.config/reynard/plugins/albino.wallpapers/
+~/.config/reynard/plugins/albino.blueprints/
 ```
 
 Albino replaces only theme and plugin folders that contain its ownership marker.

@@ -195,7 +195,7 @@ impl<G: Ground> Engine<G> {
         self.habits.change(&app.class, |habit| habit.told = today);
         let name = self.name(app);
         let text = format!("It has used {:.0}% of a processor core for ten minutes, out of sight.", uses * 100.0);
-        self.ground.tell(&format!("{name} is busy"), &text, "Send backstage", &["anarchy-backstage", "now", &app.key]);
+        self.ground.tell(&format!("{name} is busy"), &text, "Send backstage", &["reynard-backstage", "now", &app.key]);
     }
 
     /// An app that is held back so much by its limit that it stands still should not look
@@ -214,7 +214,7 @@ impl<G: Ground> Engine<G> {
                 &format!("{name} is held back"),
                 text,
                 "Lift the limit",
-                &["anarchy-backstage", "limit", &app.key, "--memory", "none"],
+                &["reynard-backstage", "limit", &app.key, "--memory", "none"],
             );
         }
     }

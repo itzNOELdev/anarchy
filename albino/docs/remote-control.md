@@ -14,7 +14,7 @@ albino extract ~/Wallpapers/forest.jpg
 # Move sliders in the Adjust tab
 albino adjust --vibrance 20 --contrast 10
 
-# Apply the active theme through Anarchy
+# Apply the active theme through Reynard
 albino apply
 ```
 
@@ -85,7 +85,7 @@ albino get-variables --json
 albino apply
 ```
 
-`albino apply` writes the native Anarchy theme bundle to `~/.config/anarchy/themes/albino/`, renders custom app folders in `~/.config/albino/custom/`, activates the theme with `anarchy theme set albino`, and starts any custom `post-apply.sh` scripts after activation succeeds.
+`albino apply` writes the native Reynard theme bundle to `~/.config/reynard/themes/albino/`, renders custom app folders in `~/.config/albino/custom/`, activates the theme with `reynard theme set albino`, and starts any custom `post-apply.sh` scripts after activation succeeds.
 
 ### Blueprints
 
@@ -132,4 +132,4 @@ Example response:
 
 - **Socket path:** `~/.config/albino/albino.sock`
 - **Permissions:** `0600` owner-only
-- **Lifecycle:** Created when the GUI starts on a supported Anarchy system and removed on clean exit. Stale sockets from crashed instances are cleaned up automatically on the next start.
+- **Lifecycle:** Created when the GUI starts on a supported Reynard system and removed on clean exit. Stale sockets from crashed instances are cleaned up automatically on the next start.

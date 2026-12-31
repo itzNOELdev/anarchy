@@ -14,17 +14,17 @@
     import Modal from '$lib/components/shared/Modal.svelte';
     import DialogHeader from '$lib/components/shared/DialogHeader.svelte';
     import DialogFooter from '$lib/components/shared/DialogFooter.svelte';
-    import {initAnarchyCapabilities} from '$lib/stores/anarchy.svelte';
+    import {initReynardCapabilities} from '$lib/stores/reynard.svelte';
 
     // The Export theme dialog. The Editor top bar opens it from the
     // More actions menu.
     let {open, onclose}: {open: boolean; onclose: () => void} = $props();
 
     let exportName = $state('');
-    let installToAnarchy = $state(false);
+    let installToReynard = $state(false);
     let exportNameInput = $state<HTMLInputElement | null>(null);
 
-    initAnarchyCapabilities();
+    initReynardCapabilities();
 
     $effect(() => {
         if (open) exportNameInput?.focus();
@@ -33,7 +33,7 @@
     async function handleExport() {
         if (!exportName.trim()) return;
         try {
-            await initAnarchyCapabilities();
+            await initReynardCapabilities();
             const {ExportTheme} = await import(
                 '../../../../bindings/albino/app'
             );
@@ -46,21 +46,21 @@
                 additionalImages: getAdditionalImages(),
                 extendedColors: getExtendedColors(),
                 nativeColors: getNativeColors(),
-                installToAnarchy,
+                installToReynard,
                 appOverrides: getNativeAppOverrides(),
             } as unknown as main.ExportThemeRequest);
-            // Path ends with .../anarchy-{slug}-theme — pull the slug so the
-            // user can see what name actually went into Anarchy's menu.
+            // Path ends with .../reynard-{slug}-theme — pull the slug so the
+            // user can see what name actually went into Reynard's menu.
             const slug =
-                path.match(/anarchy-(.+)-theme$/)?.[1] ?? exportName.trim();
+                path.match(/reynard-(.+)-theme$/)?.[1] ?? exportName.trim();
             showToast(
-                installToAnarchy
-                    ? `Installed as Anarchy theme: ${slug}`
+                installToReynard
+                    ? `Installed as Reynard theme: ${slug}`
                     : `Exported to ${path}`
             );
             onclose();
             exportName = '';
-            installToAnarchy = false;
+            installToReynard = false;
         } catch (e: any) {
             showToast(e?.message || 'Export failed');
         }
@@ -121,13 +121,13 @@
             />
         </label>
         <p class="text-fg-dimmed text-[12px] leading-relaxed">
-            Exports a native colors.toml theme. Anarchy generates and reloads
+            Exports a native colors.toml theme. Reynard generates and reloads
             application themes when it is applied.
         </p>
         {@render checkbox(
-            'Install as Anarchy theme',
-            installToAnarchy,
-            () => (installToAnarchy = !installToAnarchy)
+            'Install as Reynard theme',
+            installToReynard,
+            () => (installToReynard = !installToReynard)
         )}
     </div>
     <DialogFooter>

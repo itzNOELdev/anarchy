@@ -1,0 +1,11 @@
+[Unit]
+Description=Give Flatpak browsers Reynard's extensions
+# At login too, since an image update changes them.
+ConditionEnvironment=REYNARD_PATH
+
+[Service]
+Type=oneshot
+ExecStart=/usr/share/reynard/bin/reynard-provision-flatpak-browsers
+
+[Install]
+WantedBy=graphical-session.target

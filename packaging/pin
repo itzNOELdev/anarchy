@@ -4,7 +4,7 @@
 #
 # Pins each named app folder (every folder with a packaging/build.sh, for
 # --all) to HEAD in packaging/pins, the list ferret-linux/packages builds
-# Anarchy's apps from. Commit the result and push to ship the apps.
+# Reynard's apps from. Commit the result and push to ship the apps.
 
 set -euo pipefail
 

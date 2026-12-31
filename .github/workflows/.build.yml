@@ -41,7 +41,7 @@ jobs:
       - name: Name its place in the registry
         run: echo "REPOSITORY=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$IMAGE_NAME" >>"$GITHUB_ENV"
       # Mirrors and downloads fail now and then, so it gets a second go.
-      - name: Build Anarchy on Fedora's current bootc image
+      - name: Build Reynard on Fedora's current bootc image
         run: |
           base=quay.io/fedora/fedora-bootc:latest
           # Ubuntu 24.04's podman 4.9 (the session-test runner) has neither
@@ -76,7 +76,7 @@ jobs:
           FROM localhost/$IMAGE_NAME:ci
           RUN dnf -y install qt6-qtdeclarative-devel
           EOF
-          sudo ANARCHY_TEST_IMAGE=localhost/lint:ci anarchy/test/in-image bash test/shell.d/qmllint-test.sh | tee "$RUNNER_TEMP/qmllint.log"
+          sudo REYNARD_TEST_IMAGE=localhost/lint:ci reynard/test/in-image bash test/shell.d/qmllint-test.sh | tee "$RUNNER_TEMP/qmllint.log"
           # Skipped is not passed.
           grep -q '^ok - all' "$RUNNER_TEMP/qmllint.log"
           sudo podman rmi localhost/lint:ci
@@ -88,7 +88,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf
           sudo chmod a+rw /dev/kvm
-          anarchy/test/bootc-vm "localhost/$IMAGE_NAME:ci" "$RUNNER_TEMP/bootc-vm" session suites
+          reynard/test/bootc-vm "localhost/$IMAGE_NAME:ci" "$RUNNER_TEMP/bootc-vm" session suites
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ always() && inputs.session-test && !inputs.upload }}
         with:
@@ -189,7 +189,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf
           sudo chmod a+rw /dev/kvm
-          anarchy/test/bootc-vm "localhost/$IMAGE_NAME:ci" "$RUNNER_TEMP/bootc-vm" session suites
+          reynard/test/bootc-vm "localhost/$IMAGE_NAME:ci" "$RUNNER_TEMP/bootc-vm" session suites
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:

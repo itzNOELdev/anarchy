@@ -178,15 +178,15 @@ def main():
         run_dir = root / "run"
         run_dir.mkdir(mode=0o700)
         state = root / "state"
-        (state / "anarchy/current").mkdir(parents=True)
+        (state / "reynard/current").mkdir(parents=True)
         shim = root / "shim"
         shim.mkdir()
-        # peltd hands the background layer to anarchy-shell. The session has none.
-        (shim / "anarchy-shell").write_text("#!/bin/sh\nexit 0\n")
-        (shim / "anarchy-shell").chmod(0o755)
+        # peltd hands the background layer to reynard-shell. The session has none.
+        (shim / "reynard-shell").write_text("#!/bin/sh\nexit 0\n")
+        (shim / "reynard-shell").chmod(0o755)
 
         orange, blue = make_media(root)
-        (state / "anarchy/current/background").symlink_to(orange)
+        (state / "reynard/current/background").symlink_to(orange)
 
         sway, display = start_sway(root, run_dir, args.gpu)
         env = os.environ.copy()

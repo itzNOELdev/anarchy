@@ -1,18 +1,18 @@
 # Theme contract
 
-`pelt` joins the Anarchy theme switch through supported contracts only.
-It adds no Anarchy-side hooks and edits no packaged file.
+`pelt` joins the Reynard theme switch through supported contracts only.
+It adds no Reynard-side hooks and edits no packaged file.
 
 ## Contracts used
 
-- Symlink: `~/.local/state/anarchy/current/background`. `pelt set` updates this entry atomically after file validation. `peltd` watches
+- Symlink: `~/.local/state/reynard/current/background`. `pelt set` updates this entry atomically after file validation. `peltd` watches
   it with `inotify`. This single path covers `theme bg set`,
   `theme bg next`, `theme set`, headless mode, and skip-background mode.
 - Hook: `theme-set.d/10-pelt-sync` installed through
-  `anarchy hook install theme-set`. It receives the theme slug in `$1`
+  `reynard hook install theme-set`. It receives the theme slug in `$1`
   and sends `{"cmd":"refresh"}` to the daemon. It does no heavy work.
-- Shell config: `peltd` controls `anarchy.background` in `shell.json` at
-  runtime through `anarchy-shell shell setPluginEnabled`. It disables the
+- Shell config: `peltd` controls `reynard.background` in `shell.json` at
+  runtime through `reynard-shell shell setPluginEnabled`. It disables the
   plugin while a video or GIF plays, and enables it while a still shows.
   The renderer handles battery posters and still fallback if the shell is unavailable.
 - Lock screen: a consumer can import `Pelt.LockFeed` to show the daemon's
@@ -46,6 +46,6 @@ A renderer load reply acknowledges the request. It does not guarantee successful
 
 ## Drift checks
 
-Re-run `test/contract.sh` after each `anarchy update`. It asserts the
+Re-run `test/contract.sh` after each `reynard update`. It asserts the
 symlink path, both sockets, both status replies, and the
 `pelt-background` layer.

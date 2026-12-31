@@ -1,11 +1,11 @@
 #!/bin/bash
 # =============================================================================
-#  nvim/packaging/build.sh  —  Anarchy's LazyVim setup with its plugins
+#  nvim/packaging/build.sh  —  Reynard's LazyVim setup with its plugins
 #
-#  Lays the nvim folder of the Anarchy repo (pinned commit) over the LazyVim
+#  Lays the nvim folder of the Reynard repo (pinned commit) over the LazyVim
 #  starter (pinned commit and checksum), fetches every plugin, treesitter
 #  parser and Mason tool it installs at startup, and ships the result under
-#  /usr/share/anarchy-nvim. /etc/xdg/nvim/sysinit.vim copies it into a user's
+#  /usr/share/reynard-nvim. /etc/xdg/nvim/sysinit.vim copies it into a user's
 #  home on their first Neovim launch with no config of their own.
 # =============================================================================
 set -euo pipefail
@@ -30,12 +30,12 @@ NVIM_SRC=$SRC
 # The date and hash of the last commit that changed nvim/, which the runner
 # passes as the snapshot (20261216git…): a pin moved past commits that leave
 # nvim/ alone keeps the same version.
-DAY=${ANARCHY_SNAPSHOT%%git*}
+DAY=${REYNARD_SNAPSHOT%%git*}
 VERSION="${DAY:0:4}.${DAY:4:2}.${DAY:6:2}"
-SNAPSHOT="git${ANARCHY_SNAPSHOT#*git}"
-ok "anarchy-nvim ${VERSION} (${SNAPSHOT})"
+SNAPSHOT="git${REYNARD_SNAPSHOT#*git}"
+ok "reynard-nvim ${VERSION} (${SNAPSHOT})"
 
-describe_rpm anarchy-nvim "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
+describe_rpm reynard-nvim "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
 
 # 2 — Assemble the config in an isolated home and fetch what it installs
 # =============================================================================
@@ -150,7 +150,7 @@ done
 # 4 — Stage
 # =============================================================================
 STAGE="$WORKDIR/stage"
-SHARE="$STAGE/usr/share/anarchy-nvim"
+SHARE="$STAGE/usr/share/reynard-nvim"
 install -d "$SHARE"
 cp -a "$XDG_CONFIG_HOME/nvim" "$SHARE/config"
 cp -a "$XDG_DATA_HOME/nvim" "$SHARE/data"
@@ -169,18 +169,18 @@ for dir in "$SHARE"/data/lazy/*/; do
     [[ -d "$dir/.git" ]] || continue
     git --git-dir="$dir/.git" --work-tree="$dir" restore .
 done
-install -Dm755 "$NVIM_SRC/bin/anarchy-nvim-setup" "$STAGE/usr/bin/anarchy-nvim-setup"
+install -Dm755 "$NVIM_SRC/bin/reynard-nvim-setup" "$STAGE/usr/bin/reynard-nvim-setup"
 install -Dm644 "$NVIM_SRC/sysinit.vim" "$STAGE/etc/xdg/nvim/sysinit.vim"
-install -Dm644 "$NVIM_SRC/LICENSE" "$STAGE/usr/share/licenses/anarchy-nvim/LICENSE"
-install -Dm644 "$NVIM_SRC/NOTICE" "$STAGE/usr/share/licenses/anarchy-nvim/NOTICE"
-install -Dm644 "$NVIM_SRC/README.md" "$STAGE/usr/share/doc/anarchy-nvim/README.md"
+install -Dm644 "$NVIM_SRC/LICENSE" "$STAGE/usr/share/licenses/reynard-nvim/LICENSE"
+install -Dm644 "$NVIM_SRC/NOTICE" "$STAGE/usr/share/licenses/reynard-nvim/NOTICE"
+install -Dm644 "$NVIM_SRC/README.md" "$STAGE/usr/share/doc/reynard-nvim/README.md"
 du -sh "$SHARE"
 
 # 5 — RPM
 # =============================================================================
 RPMBUILD="$WORKDIR/rpmbuild"
 mkdir -p "$RPMBUILD"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
-cat > "$RPMBUILD/SPECS/anarchy-nvim.spec" <<SPEC
+cat > "$RPMBUILD/SPECS/reynard-nvim.spec" <<SPEC
 %global debug_package %{nil}
 # Plugins, parsers and Mason tools ship exactly as fetched: no stripping,
 # bytecompiling or shebang rewriting, and no dependencies read off their
@@ -188,12 +188,12 @@ cat > "$RPMBUILD/SPECS/anarchy-nvim.spec" <<SPEC
 %global __os_install_post %{nil}
 AutoReqProv:    no
 
-Name:           anarchy-nvim
+Name:           reynard-nvim
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
-Summary:        Anarchy's LazyVim setup for Neovim, with its plugins
+Summary:        Reynard's LazyVim setup for Neovim, with its plugins
 License:        GPL-3.0-only AND MIT AND Apache-2.0
-URL:            https://github.com/ferret-linux/anarchy/tree/main/nvim
+URL:            https://github.com/ferret-linux/reynard/tree/main/nvim
 Requires:       neovim
 Requires:       git-core
 Recommends:     ripgrep
@@ -201,8 +201,8 @@ Recommends:     fd-find
 Recommends:     tree-sitter-cli
 
 %description
-LazyVim with Anarchy's options, transparency, a colorscheme for every
-Anarchy theme and live theme switching, its plugins, treesitter parsers and
+LazyVim with Reynard's options, transparency, a colorscheme for every
+Reynard theme and live theme switching, its plugins, treesitter parsers and
 Mason tools included so it works offline. Neovim copies it into a user's home
 on their first launch with no config of their own.
 
@@ -210,21 +210,21 @@ on their first launch with no config of their own.
 cp -a "$STAGE/." %{buildroot}/
 
 %files
-/usr/bin/anarchy-nvim-setup
-/usr/share/anarchy-nvim
+/usr/bin/reynard-nvim-setup
+/usr/share/reynard-nvim
 %dir /etc/xdg/nvim
 %config(noreplace) /etc/xdg/nvim/sysinit.vim
-%license /usr/share/licenses/anarchy-nvim/LICENSE
-%license /usr/share/licenses/anarchy-nvim/NOTICE
-%doc /usr/share/doc/anarchy-nvim/README.md
+%license /usr/share/licenses/reynard-nvim/LICENSE
+%license /usr/share/licenses/reynard-nvim/NOTICE
+%doc /usr/share/doc/reynard-nvim/README.md
 
 %changelog
 * $(date '+%a %b %d %Y') packages <actions@github.com> - ${VERSION}-${FULL_RELEASE}
 - Automated build
 SPEC
 
-rpmbuild --define "_topdir $RPMBUILD" -bb "$RPMBUILD/SPECS/anarchy-nvim.spec" 2>&1
-RPM_FILE=$(find "$RPMBUILD/RPMS" -name "anarchy-nvim-*.rpm" | head -1)
+rpmbuild --define "_topdir $RPMBUILD" -bb "$RPMBUILD/SPECS/reynard-nvim.spec" 2>&1
+RPM_FILE=$(find "$RPMBUILD/RPMS" -name "reynard-nvim-*.rpm" | head -1)
 [[ -f "$RPM_FILE" ]] || die "RPM not found after build"
 cp "$RPM_FILE" /output/
 ok "RPM ready: /output/$(basename "$RPM_FILE")"

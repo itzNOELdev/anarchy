@@ -1,0 +1,117 @@
+#!/bin/bash
+
+# reynard:summary=Apply the current theme to Qt apps in Flatpaks
+# reynard:hidden=true
+
+set -euo pipefail
+
+# The other Qt apps follow qtengine.colors on their own, through moult.
+COLORS="$HOME/.local/state/reynard/current/theme/qtengine.colors"
+KDEGLOBALS="${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals"
+FLATPAK_OVERRIDES="${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/overrides/global"
+FLATPAK_LOCK="${XDG_RUNTIME_DIR:-/tmp}/reynard-flatpak-override.lock"
+KDENLIVE_DIR="$HOME/.var/app/org.kde.kdenlive"
+
+source "$REYNARD_PATH/default/reynard/installers/flatpak-common.sh"
+
+# Breeze recolors menu bars and toolbars on the first signal, KDE's platform theme
+# the icons and everything else on the others. An app that has just closed fails
+# alone, and one that hangs can't hold the rest up: a signal has no answer.
+recolor_app() {
+  local signal=(timeout 2 busctl --user --destination="$1" emit)
+  local portal=(/org/freedesktop/portal/desktop org.freedesktop.portal.Settings SettingChanged ssv)
+
+  # The key is an array of bytes: "ColorScheme".
+  "${signal[@]}" /kdeglobals org.kde.kconfig.notify ConfigChanged 'a{saay}' \
+    1 General 1 11 67 111 108 111 114 83 99 104 101 109 101
+  "${signal[@]}" "${portal[@]}" org.kde.kdeglobals.Icons Theme s "$2"
+  "${signal[@]}" "${portal[@]}" org.kde.kdeglobals.General ColorScheme s Reynard
+}
+
+# Tells open Flatpak apps to read kdeglobals again, each on its own: a sandbox
+# doesn't let KDE's broadcasts in, and the apps in theme-live.skips have to be left
+# out. The file is written whether or not one is open, for those opened later.
+notify_flatpaks() {
+  local icon_theme="$1" name pid cgroup app
+  local apps="/sys/fs/cgroup/user.slice/user-$UID.slice/user@$UID.service/app.slice"
+  local -A skipped=()
+
+  compgen -G "$apps/app-flatpak-*" >/dev/null || compgen -G "$apps/*/app-flatpak-*" >/dev/null || return 0
+
+  while read -r app _; do
+    skipped[$app]=1
+  done < <(reynard-theme-live-skips list qt)
+
+  while read -r name pid _; do
+    { read -r cgroup <"/proc/$pid/cgroup"; } 2>/dev/null || continue
+    if [[ $cgroup =~ /app-flatpak-(.+)-[0-9]+\.scope && -z ${skipped[${BASH_REMATCH[1]}]:-} ]]; then
+      recolor_app "$name" "$icon_theme" 2>/dev/null &
+    fi
+  done < <(busctl --user list --unique --no-legend)
+  wait
+}
+
+# Flatpak apps can't load qtengine. KDE's runtime has Breeze and KDE's own
+# platform theme, and lets every app on it read kdeglobals, so those apps get the
+# colors, the style and the icons from there.
+write_kdeglobals() {
+  local icon_theme="$1" config rest
+
+  # The rest of the file is the user's: only the color groups and the keys
+  # that name the scheme and the icons are replaced.
+  rest=$(awk '
+    /^\[/ { group = $0; skip = /^\[Color(s|Effects):/ }
+    skip { next }
+    group == "[General]" && /^(ColorScheme|Name)=/ { next }
+    group == "[KDE]" && /^(contrast=|widgetStyle=Breeze$)/ { next }
+    group == "[Icons]" && /^Theme=/ { next }
+    /^(#|$)/ { next }
+    /^\[/ { header = $0; next }
+    header != "" { print (printed++ ? "\n" : "") header; header = "" }
+    { print }
+  ' "$KDEGLOBALS" 2>/dev/null || true)
+
+  config="$rest"$'\n\n'"$(grep -v '^#' "$COLORS")"$'\n\n[Icons]\nTheme='"$icon_theme"
+  if ! grep -q '^widgetStyle=' <<<"$rest"; then
+    config+=$'\n\n[KDE]\nwidgetStyle=Breeze'
+  fi
+  if [[ $(cat "$KDEGLOBALS" 2>/dev/null) != "$config" ]]; then
+    mkdir -p "${KDEGLOBALS%/*}"
+    # Written in place: a sandbox keeps seeing the old file if it is replaced.
+    printf '%s\n' "$config" >"$KDEGLOBALS"
+    notify_flatpaks "$icon_theme"
+    reynard-theme-live-skips notify qt
+  fi
+
+  # An override that names the variable already is the user's.
+  if ! grep -qsF "QT_QPA_PLATFORMTHEME" "$FLATPAK_OVERRIDES"; then
+    # The commands of a theme switch run together, and flatpak loses one's change
+    # to this file when another writes it at the same time.
+    flock "$FLATPAK_LOCK" flatpak override --user --env=QT_QPA_PLATFORMTHEME=kde
+  fi
+
+  # Kdenlive chooses Breeze Dark for itself on its first run, and looks for a
+  # scheme of that name in its own folder before KDE's. It has its version in its
+  # settings after that run, and can be set to follow kdeglobals, live like the
+  # others. A scheme chosen in its menu is the user's.
+  if [[ -d $KDENLIVE_DIR ]] || flatpak_installed org.kde.kdenlive; then
+    mkdir -p "$KDENLIVE_DIR/data/color-schemes"
+    cat "$COLORS" >"$KDENLIVE_DIR/data/color-schemes/BreezeDark.colors"
+    if grep -qsF "[version]" "$KDENLIVE_DIR/config/kdenlive-flatpakrc"; then
+      sed -i '/^\[UiSettings\]/,/^\[/s/^ColorScheme=BreezeDark$/ColorScheme=/' "$KDENLIVE_DIR/config/kdenlive-flatpakrc"
+    fi
+  fi
+}
+
+# KDE's apps ask for icons Adwaita doesn't have, and get Breeze's instead without
+# the recolouring that comes with choosing Breeze: near-black on a dark window.
+# The dark set is for the apps that can't recolour at all.
+if [[ $(reynard-theme-color mode 2>/dev/null) == "light" ]]; then
+  icon_theme="breeze"
+else
+  icon_theme="breeze-dark"
+fi
+
+if [[ -f $COLORS ]]; then
+  write_kdeglobals "$icon_theme"
+fi

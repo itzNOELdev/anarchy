@@ -6,9 +6,9 @@ import * as theme from '../src/lib/stores/theme.svelte';
 import {render, settle} from './setup';
 
 vi.mock('../bindings/albino/app', () => ({}));
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    getReynardCapabilities: () => ({overrideApps: ['kitty']}),
 }));
 
 // Colors 1 to 7 pass against '#0e1226' for 1, 2, 3, 4, 7 and fail for the

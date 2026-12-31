@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# reynard:summary=Print the installed Reynard version
+
+reynard_path=${REYNARD_PATH:-/usr/share/reynard}
+reynard_path=${reynard_path%/}
+
+if [[ $reynard_path != "/usr/share/reynard" ]]; then
+  hash=$(git -C "$reynard_path" rev-parse --short HEAD 2>/dev/null || true)
+
+  if [[ -n $hash ]]; then
+    echo "dev ($hash)"
+  else
+    echo "dev"
+  fi
+
+  exit 0
+fi
+
+if [[ ! -r $reynard_path/version ]]; then
+  exit 1
+fi
+
+version=$(<"$reynard_path/version")
+[[ -n $version ]] || exit 1
+
+echo "$version"

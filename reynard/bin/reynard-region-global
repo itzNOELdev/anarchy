@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# reynard:summary=Detect whether this machine was installed for no region in particular (docs/regions.md).
+# reynard:hidden=true
+
+[[ $(reynard-region) == "global" ]]

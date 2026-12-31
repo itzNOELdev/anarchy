@@ -52,14 +52,14 @@ func CustomDir() string {
 	return filepath.Join(ConfigDir(), "custom")
 }
 
-// AnarchyThemesDir returns Anarchy's native ~/.config/anarchy/themes path.
-func AnarchyThemesDir() string {
-	return filepath.Join(homeDir(), ".config", "anarchy", "themes")
+// ReynardThemesDir returns Reynard's native ~/.config/reynard/themes path.
+func ReynardThemesDir() string {
+	return filepath.Join(homeDir(), ".config", "reynard", "themes")
 }
 
-// AnarchyThemeDir returns ~/.config/anarchy/themes/albino.
-func AnarchyThemeDir() string {
-	return filepath.Join(AnarchyThemesDir(), "albino")
+// ReynardThemeDir returns ~/.config/reynard/themes/albino.
+func ReynardThemeDir() string {
+	return filepath.Join(ReynardThemesDir(), "albino")
 }
 
 // WallpaperDir returns ~/Wallpapers, the default local scan directory.

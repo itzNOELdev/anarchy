@@ -8,12 +8,12 @@ import {
     showToast,
 } from '../src/lib/stores/ui.svelte';
 import {loadBlueprintIntoEditor} from '../src/lib/actions/blueprintActions';
-import {initAnarchyCapabilities} from '$lib/stores/anarchy.svelte';
+import {initReynardCapabilities} from '$lib/stores/reynard.svelte';
 import {ApplyTheme, GetInitialState, SyncState} from '../bindings/albino/app';
 import type {StateSnapshot} from '../bindings/albino/internal/theme/models';
 import {render, settle} from './setup';
 
-const success = {success: true, isAnarchy: false, themePath: '/theme'};
+const success = {success: true, isReynard: false, themePath: '/theme'};
 
 // App installs the IPC listener on mount, so the harness records the callbacks
 // to replay a backend `ipc-state-changed` echo.
@@ -70,9 +70,9 @@ vi.mock('../src/lib/utils/keyboard', () => ({
     initKeyboardShortcuts: vi.fn(),
     registerShortcut: vi.fn(),
 }));
-vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getAnarchyCapabilities: () => ({overrideApps: []}),
+vi.mock('../src/lib/stores/reynard.svelte', () => ({
+    initReynardCapabilities: vi.fn().mockResolvedValue(undefined),
+    getReynardCapabilities: () => ({overrideApps: []}),
 }));
 vi.mock('../bindings/albino/app', () => ({
     GetInitialState: vi.fn().mockResolvedValue({}),
@@ -110,7 +110,7 @@ beforeEach(() => {
     vi.mocked(GetInitialState)
         .mockReset()
         .mockResolvedValue({} as StateSnapshot);
-    vi.mocked(initAnarchyCapabilities).mockReset().mockResolvedValue();
+    vi.mocked(initReynardCapabilities).mockReset().mockResolvedValue();
 });
 
 test('importing a blueprint drops duplicated paths and shared basenames', () => {

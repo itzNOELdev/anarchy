@@ -1,12 +1,12 @@
 # perk
 
-A Hyprland plugin for Anarchy's mouse cursor. Shake the mouse and the cursor grows until you stop, so it is easy to find. It can also lean as it moves: tilt, trail behind the hand, or stretch. On the edge of a window the resize arrow turns with the edge and the curve of its corners. It has two heads where the edge can be moved and one, pointing out, where it can't. One shape melts into the next, and can turn back at any point on the way.
+A Hyprland plugin for Reynard's mouse cursor. Shake the mouse and the cursor grows until you stop, so it is easy to find. It can also lean as it moves: tilt, trail behind the hand, or stretch. On the edge of a window the resize arrow turns with the edge and the curve of its corners. It has two heads where the edge can be moved and one, pointing out, where it can't. One shape melts into the next, and can turn back at any point on the way.
 
-Hyprland loads a plugin only if it was built for that exact Hyprland, so perk ships as its own RPM package, `perk`, rebuilt by [ferret-linux/packages](https://github.com/ferret-linux/packages) whenever Hyprland moves. Anarchy's `default/hypr/cursor.lua` loads it from a fixed path, `/usr/lib/perk/perk.so`, and leaves the cursor to Hyprland when the file is missing or refuses to load.
+Hyprland loads a plugin only if it was built for that exact Hyprland, so perk ships as its own RPM package, `perk`, rebuilt by [ferret-linux/packages](https://github.com/ferret-linux/packages) whenever Hyprland moves. Reynard's `default/hypr/cursor.lua` loads it from a fixed path, `/usr/lib/perk/perk.so`, and leaves the cursor to Hyprland when the file is missing or refuses to load.
 
 ## Options
 
-Under `plugin.perk` in Hyprland's config. Anarchy sets them from `default/anarchy/cursor.toml` and `anarchy cursors`.
+Under `plugin.perk` in Hyprland's config. Reynard sets them from `default/reynard/cursor.toml` and `reynard cursors`.
 
 | Option | Default | What it does |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Under `plugin.perk` in Hyprland's config. Anarchy sets them from `default/anarch
 | `size` | `4` | How many times its size it grows to |
 | `needed` | `3.5` | How many times over the pointer has to cross its own ground within 600 ms to count as a shake |
 | `effect` | `none` | How the cursor leans as it moves: `none`, `tilt`, `rotate` or `stretch` |
-| `fluid` | `false` | Turn the resize arrow with the edge under it. Only for a cursor set whose resize arrows are one drawing at different angles, as Kite's are; Anarchy turns it on for Kite alone. A set can draw the arrow for an edge that can't be moved, pointing up, as `fixed-edge` |
+| `fluid` | `false` | Turn the resize arrow with the edge under it. Only for a cursor set whose resize arrows are one drawing at different angles, as Kite's are; Reynard turns it on for Kite alone. A set can draw the arrow for an edge that can't be moved, pointing up, as `fixed-edge` |
 | `melt` | `true` | Melt one shape into the next while `fluid` is on |
 
 `hl.plugin.perk.preview()` enlarges the cursor for a moment where it is.
@@ -37,7 +37,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-It needs the development files of the Hyprland it is to run in. Try a build in a nested Hyprland (`test/headless` in `anarchy/`), never in the desktop you are using: a crash in a plugin takes Hyprland with it. `tools/app-cursor.c` is a window whose app draws its own cursor, for trying the cases above.
+It needs the development files of the Hyprland it is to run in. Try a build in a nested Hyprland (`test/headless` in `reynard/`), never in the desktop you are using: a crash in a plugin takes Hyprland with it. `tools/app-cursor.c` is a window whose app draws its own cursor, for trying the cases above.
 
 ## Origin and license
 

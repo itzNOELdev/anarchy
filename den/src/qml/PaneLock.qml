@@ -236,7 +236,7 @@ SettingsPage {
         refresh: ["screensavers"]
         stockDetail: qsTr("Your changes to a built-in screensaver")
         stockMessage: qsTr("The built-in screensaver stays; only your changes to it are deleted.")
-        message: qsTr("Its folder in ~/.config/anarchy/screensavers is deleted. If it is in use, Terminal Effects takes its place.")
+        message: qsTr("Its folder in ~/.config/reynard/screensavers is deleted. If it is in use, Terminal Effects takes its place.")
     }
 
     BrandingGroup {

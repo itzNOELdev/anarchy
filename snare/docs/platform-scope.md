@@ -1,6 +1,6 @@
 # Platform scope: Wayland + Hyprland, on purpose
 
-Snare targets one platform: **Wayland, on Hyprland, on Anarchy.** This is
+Snare targets one platform: **Wayland, on Hyprland, on Reynard.** This is
 not a starting point we intend to broaden into a general Linux screenshot
 tool. It is a deliberate choice that keeps the code small and lets it use
 real platform facilities instead of lowest-common-denominator
@@ -29,8 +29,8 @@ abstractions.
   apply it to Snare: the scrolling overlay needs to capture the live desktop
   through its transparent region. Ordinary captures happen before the overlay
   maps and do not need an exclusion rule.
-- Notifications prefer `anarchy-notification-send` and fall back to
-  `ANARCHY_OCR_LANGS`/`SNARE_OCR_LANGS` conventions that assume an Anarchy
+- Notifications prefer `reynard-notification-send` and fall back to
+  `REYNARD_OCR_LANGS`/`SNARE_OCR_LANGS` conventions that assume a Reynard
   install (see `src/capture.cpp`, README's OCR section).
 
 ## What's actually generic, and why it can work elsewhere by accident

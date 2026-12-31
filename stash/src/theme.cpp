@@ -19,7 +19,7 @@
 
 namespace {
 
-// Used when Anarchy isn't installed: a neutral dark surface with Anarchy's
+// Used when Reynard isn't installed: a neutral dark surface with Reynard's
 // fallback yellow accent, so the app still reads well on its own.
 const QHash<QString, QColor> &fallbackColors() {
     static const QHash<QString, QColor> colors{
@@ -122,11 +122,11 @@ Palette readPalette(const QString &path) {
 
 Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl, const QString &events)
     : QObject(parent),
-      m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/anarchy/current" : directory),
-      m_shellConfig(directory.isEmpty() ? QDir::homePath() + "/.config/anarchy/shell.toml" : directory + "/user-shell.toml") {
+      m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/reynard/current" : directory),
+      m_shellConfig(directory.isEmpty() ? QDir::homePath() + "/.config/reynard/shell.toml" : directory + "/user-shell.toml") {
     m_fontFamily = QGuiApplication::font().family();
     m_motionDefaults = directory.isEmpty()
-        ? qEnvironmentVariable("ANARCHY_PATH", "/usr/share/anarchy") + "/default/anarchy/motion.toml"
+        ? qEnvironmentVariable("REYNARD_PATH", "/usr/share/reynard") + "/default/reynard/motion.toml"
         : directory + "/motion.toml";
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(80);
@@ -136,7 +136,7 @@ Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl, 
 
     // Corners follow Hyprland's effective rounding, which themes and personal
     // overrides can both set, so ask hyprctl rather than reading its config.
-    // Without Hyprland the corners stay sharp, like Anarchy's default.
+    // Without Hyprland the corners stay sharp, like Reynard's default.
     m_hyprctl = !hyprctl.isEmpty() ? hyprctl
               : directory.isEmpty() && !qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE")
                   ? QStandardPaths::findExecutable("hyprctl") : QString();
@@ -289,7 +289,7 @@ void Theme::reload() {
     refreshRounding();
     // A theme switch replaces symlinks and files, so watch the parents too and
     // re-arm after every change. Watching the nearest existing ancestor means
-    // installing Anarchy later works without restarting the app.
+    // installing Reynard later works without restarting the app.
     armPathWatch(m_watcher, {m_directory, m_directory + "/theme", m_directory + "/theme/colors.toml",
                              m_directory + "/theme/shell.toml", QFileInfo(m_shellConfig).absolutePath(),
                              m_shellConfig}, true);
@@ -307,13 +307,13 @@ void Theme::reload() {
         readSystemFont(false);
 }
 
-// Stash's text sizes are drawn for Anarchy's default text size, 11pt, at
+// Stash's text sizes are drawn for Reynard's default text size, 11pt, at
 // which its base text is 13px; the system's size scales them from 0.75x up to
-// 2.0x so every stop of `anarchy display text size` (9–20px) and accessibility
+// 2.0x so every stop of `reynard display text size` (9–20px) and accessibility
 // scaling fits without clipping.
 static constexpr qreal designPoints = 11;
 static constexpr int designPixels = 13;
-// Anarchy's shell text size (`anarchy display text size`) anchors 12px == 1.0.
+// Reynard's shell text size (`reynard display text size`) anchors 12px == 1.0.
 static constexpr qreal shellDefaultPixels = 12;
 static constexpr qreal minTextScale = 0.75;
 static constexpr qreal maxTextScale = 2.0;
@@ -369,7 +369,7 @@ static QString matchFamily(FcConfig *config, const QString &family) {
 
 QString Theme::resolveFamily(const QString &family) {
     // Asked of a configuration loaded afresh, rather than of the one Qt read
-    // when Stash started, so a choice made since (anarchy-font-set) counts,
+    // when Stash started, so a choice made since (reynard-font-set) counts,
     // and Qt's own is left alone.
     FcConfig *config = FcInitLoadConfigAndFonts();
     if (!config)
@@ -380,14 +380,14 @@ QString Theme::resolveFamily(const QString &family) {
 }
 
 void Theme::watchFontConfigs(const QString &rearmPrefix) {
-    // anarchy-font-set rewrites ~/.config/fontconfig/fonts.conf and
-    // anarchy-display-text-size replaces ~/.config/anarchy/shell.toml via
+    // reynard-font-set rewrites ~/.config/fontconfig/fonts.conf and
+    // reynard-display-text-size replaces ~/.config/reynard/shell.toml via
     // atomic rename (mktemp + mv), so watch each directory (or nearest
-    // existing ancestor when Anarchy's config dir isn't made yet) and re-arm
+    // existing ancestor when Reynard's config dir isn't made yet) and re-arm
     // the changed tree without dropping the other tree's watch.
     const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
     armPathWatch(m_fontWatcher, {config + "/fontconfig", config + "/fontconfig/fonts.conf",
-                                 config + "/anarchy", config + "/anarchy/shell.toml"},
+                                 config + "/reynard", config + "/reynard/shell.toml"},
                  false, rearmPrefix);
 }
 
@@ -398,15 +398,15 @@ void Theme::followSystemFont() {
     connect(&m_fontDebounce, &QTimer::timeout, this, [this] {
         readSystemFont(std::exchange(m_reloadFontconfig, false));
     });
-    // Watch both fontconfig (anarchy-font-set) and ~/.config/anarchy/shell.toml
-    // (anarchy-display-text-size) on one watcher; only fontconfig changes need
+    // Watch both fontconfig (reynard-font-set) and ~/.config/reynard/shell.toml
+    // (reynard-display-text-size) on one watcher; only fontconfig changes need
     // a full fontconfig reload, while shell.toml changes only re-read the scale.
     const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
     const QString fontconfig = config + "/fontconfig";
-    const QString anarchy = config + "/anarchy";
+    const QString reynard = config + "/reynard";
     QDir().mkpath(fontconfig);
     watchFontConfigs();
-    const auto onFontWatchChanged = [this, fontconfig, anarchy](const QString &changed) {
+    const auto onFontWatchChanged = [this, fontconfig, reynard](const QString &changed) {
         const auto fontconfigWatches = [&] {
             QStringList paths;
             for (const QString &p : m_fontWatcher.files() + m_fontWatcher.directories())
@@ -417,7 +417,7 @@ void Theme::followSystemFont() {
         };
         const bool isFontconfig = changed == fontconfig || changed.startsWith(fontconfig + '/');
         const QStringList before = isFontconfig ? QStringList() : fontconfigWatches();
-        watchFontConfigs(isFontconfig ? fontconfig : anarchy);
+        watchFontConfigs(isFontconfig ? fontconfig : reynard);
         if (isFontconfig || fontconfigWatches() != before)
             m_reloadFontconfig = true;
         m_fontDebounce.start();
@@ -441,7 +441,7 @@ bool Theme::eventFilter(QObject *watched, QEvent *event) {
 }
 
 qreal Theme::effectiveTextScale(qreal fixedPoints) const {
-    const QString userShell = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/anarchy/shell.toml";
+    const QString userShell = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/reynard/shell.toml";
     if (const qreal scale = shellTextScale(userShell); scale > 0)
         return scale;
     if (const qreal scale = shellTextScale(m_directory + "/theme/shell.toml"); scale > 0)

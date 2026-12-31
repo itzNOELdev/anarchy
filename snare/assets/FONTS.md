@@ -1,7 +1,7 @@
 # Bundled annotation fonts
 
 Snare bundles its annotation faces so saved captures render identically on
-every Anarchy installation.
+every Reynard installation.
 
 - `Neucha.ttf` is the unmodified face from the official Google Fonts
   collection:

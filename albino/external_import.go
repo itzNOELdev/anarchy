@@ -33,7 +33,7 @@ type ExternalImportPreview struct {
 	ThemeName        string   `json:"theme_name,omitempty"`
 	Mode             string   `json:"mode,omitempty"` // "light" | "dark" | ""
 	Edit             bool     `json:"edit"`           // load into the editor without applying (albino://...&edit=true)
-	AnarchyThemeName string   `json:"anarchy_theme_name,omitempty"`
+	ReynardThemeName string   `json:"reynard_theme_name,omitempty"`
 }
 
 // loadPendingImport reads the staged file, stores it in memory, and emits
@@ -72,7 +72,7 @@ func (a *App) buildPreview(imp *pending.Import) ExternalImportPreview {
 		Wallpaper:        imp.Wallpaper,
 		Mode:             imp.Mode,
 		Edit:             imp.Edit,
-		AnarchyThemeName: imp.AnarchyThemeName,
+		ReynardThemeName: imp.ReynardThemeName,
 	}
 
 	if imp.ExternalTheme != "" {
@@ -140,7 +140,7 @@ func (a *App) stageImportIntoState(expectedSourceURL string) (*pending.Import, e
 	if err != nil {
 		return nil, fmt.Errorf("parse import: %w", err)
 	}
-	if bp == nil && imp.AnarchyThemeName != "" {
+	if bp == nil && imp.ReynardThemeName != "" {
 		if current, loadErr := blueprint.ImportCurrentColorsToml(); loadErr == nil {
 			bp = current
 		} else {
@@ -204,16 +204,16 @@ func (a *App) stageImportIntoState(expectedSourceURL string) (*pending.Import, e
 }
 
 // ConfirmExternalImport stages the pending assets, then applies them or installs
-// the requested named Anarchy theme. Used by the confirmation dialog.
+// the requested named Reynard theme. Used by the confirmation dialog.
 func (a *App) ConfirmExternalImport(expectedSourceURL string) error {
 	imp, err := a.stageImportIntoState(expectedSourceURL)
 	if err != nil {
 		return err
 	}
 
-	if imp.AnarchyThemeName != "" {
-		if err := a.writer.InstallAnarchyTheme(a.state, theme.DefaultApplySettings(), imp.AnarchyThemeName); err != nil {
-			return fmt.Errorf("install Anarchy theme: %w", err)
+	if imp.ReynardThemeName != "" {
+		if err := a.writer.InstallReynardTheme(a.state, theme.DefaultApplySettings(), imp.ReynardThemeName); err != nil {
+			return fmt.Errorf("install Reynard theme: %w", err)
 		}
 		a.emitIPCStateChanged()
 		return nil

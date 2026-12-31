@@ -1,0 +1,33 @@
+{
+  "messengers": [
+    "discord", "com.discordapp.Discord", "vesktop", "dev.vencord.Vesktop", "org.telegram.desktop", "TelegramDesktop",
+    "signal", "signal-desktop", "org.signal.Signal", "Slack", "slack", "com.slack.Slack", "Element", "im.riot.Riot",
+    "teams-for-linux", "com.github.IsmaelMartinez.teams_for_linux", "whatsapp*", "com.rtosta.zapzap",
+    "*web.whatsapp.com_*", "*discord.com_*", "*app.slack.com_*", "*web.telegram.org_*", "*messenger.com_*",
+    "*teams.microsoft.com_*", "*app.element.io_*", "*messages.google.com_*"
+  ],
+  "terminals": [
+    "com.mitchellh.ghostty", "kitty", "Alacritty", "foot", "footclient", "org.wezfurlong.wezterm", "org.reynard.*", "TUI.*",
+    "code", "code-url-handler", "com.visualstudio.code*", "codium", "VSCodium", "com.vscodium.codium", "Cursor", "cursor",
+    "dev.zed.Zed*", "sublime_text", "jetbrains-*", "org.gnome.Console", "org.gnome.Ptyxis", "org.kde.konsole"
+  ],
+  "full": [
+    "steam", "steam_app_*", "gamescope", "net.lutris.Lutris", "com.obsproject.Studio", "obs", "org.kde.kdenlive", "kdenlive",
+    "blender", "org.blender.Blender", "resolve", "virt-manager", ".virt-manager-wrapped", "VirtualBox*", "remote-viewer",
+    "1password", "com.bitwarden.desktop", "org.reynard.screensaver"
+  ],
+  "agents": [
+    "claude", "codex", "opencode", "agy", "gemini", "copilot", "cursor-agent", "crush", "aider", "amp", "grok", "pi", "herdr"
+  ],
+  "resting": [
+    "bash", "fish", "zsh", "nu", "sh", "dash", "less", "more", "man", "btop", "htop", "top", "nvtop", "yazi", "ranger", "lf",
+    "nnn", "lazygit", "lazydocker", "gitui", "tig", "ncdu", "nvim", "vim", "vi", "hx", "helix", "nano", "micro", "kak", "emacs",
+    "bluetui", "impala", "wiremix", "cava", "fzf", "gum", "starship"
+  ],
+  "workers": [
+    "cargo", "rustc", "make", "ninja", "cmake", "gcc", "g++", "cc1", "cc1plus", "clang", "clang++", "ld", "go", "node", "npm",
+    "pnpm", "yarn", "bun", "deno", "python", "python3", "ruby", "java", "gradle", "mvn", "dotnet", "docker", "podman", "ssh",
+    "rsync", "scp", "tmux: server", "tmux", "zellij", "screen", "git"
+  ],
+  "tunnels": [ "xray", "v2ray", "sing-box", "mihomo", "clash", "tailscaled", "openvpn", "wireguard" ]
+}

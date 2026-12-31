@@ -9,7 +9,7 @@ fortune | dook --random-effect
 git log --oneline -10 | dook matrix
 ```
 
-<img src="docs/effects/decrypt.gif" width="588" alt="the decrypt effect resolving the Anarchy logo">
+<img src="docs/effects/decrypt.gif" width="588" alt="the decrypt effect resolving the Reynard logo">
 
 ## Credit where it's due
 
@@ -88,7 +88,7 @@ joules one paced run costs, read from the CPU's RAPL counters (Linux, needs root
 
 ## The effects
 
-All 37, each animating the Anarchy logo. Every frame below came out of the Rust binary — and is
+All 37, each animating the Reynard logo. Every frame below came out of the Rust binary — and is
 byte-identical to what the Python original produces from the same input and seed.
 
 |     |     |
@@ -190,7 +190,7 @@ Upstream is not vendored here — the harness fetches it, because it's their cod
 
 ## Scope
 
-Linux and macOS. Built for [Anarchy](https://anarchy.org) originally; nothing targets a
+Linux and macOS. Built for [Reynard](https://reynard.org) originally; nothing targets a
 specific libc, and CI runs the tests and CLI corpus on both platforms. The byte-exact
 parity suites stay pinned to Linux/glibc — Apple's libm rounds a few transcendentals a
 last-ulp differently, which quantization hides in real frames but a bit-exact comparison

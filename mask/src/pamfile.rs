@@ -106,7 +106,7 @@ impl Dirs {
     }
 
     fn put(&self, name: &str, lines: &str) -> Result<()> {
-        let (at, new) = (self.etc.join(name), self.etc.join(format!(".{name}.anarchy")));
+        let (at, new) = (self.etc.join(name), self.etc.join(format!(".{name}.reynard")));
         let mode = fs::metadata(&at).map_or(0o644, |m| m.mode() & 0o777);
         let _ = fs::remove_file(&new);
         let mut to = fs::OpenOptions::new().write(true).create_new(true).open(&new)?;

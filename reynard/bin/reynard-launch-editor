@@ -1,0 +1,104 @@
+#!/bin/bash
+
+# reynard:summary=Launch the default editor selected via Reynard defaults.
+# reynard:args=[--inline|--terminal] <path>
+
+default_editor="$HOME/.local/state/reynard/defaults/editor"
+
+# --inline waits for the editor; --terminal also keeps it in the calling
+# terminal, so a window editor gives way to vi.
+inline=false
+terminal=false
+case ${1:-} in
+--inline) inline=true && shift ;;
+--terminal) inline=true && terminal=true && shift ;;
+esac
+
+terminal_editors="nvim vim vi nano micro hx helix fresh"
+
+if [[ -f $default_editor ]]; then
+  read -r editor <"$default_editor"
+else
+  editor="nvim"
+fi
+
+# The editor file stores canonical names (zed, sublime); the binaries are
+# zeditor and subl.
+case "$editor" in
+  zed) editor="zeditor" ;;
+  sublime) editor="subl" ;;
+esac
+
+flatpak_app_id=""
+case "$editor" in
+code)
+  if reynard-cmd-missing code; then
+    flatpak_app_id="com.visualstudio.code"
+  fi
+  ;;
+codium)
+  if reynard-cmd-missing codium; then
+    flatpak_app_id="com.vscodium.codium"
+  fi
+  ;;
+cursor)
+  # The Cursor agent can put a `cursor` of its own on PATH, so the app's
+  # Flatpak comes first.
+  flatpak_app_id="co.anysphere.cursor"
+  ;;
+rscode)
+  if reynard-cmd-missing rscode; then
+    flatpak_app_id="com.rokartur.rscode"
+  fi
+  ;;
+zeditor)
+  if reynard-cmd-missing zeditor; then
+    flatpak_app_id="dev.zed.Zed"
+  fi
+  ;;
+subl)
+  if reynard-cmd-missing subl; then
+    flatpak_app_id="com.sublimehq.SublimeText"
+  fi
+  ;;
+emacs)
+  if reynard-cmd-missing emacs; then
+    flatpak_app_id="org.gnu.emacs"
+  fi
+  ;;
+esac
+
+# A flatpak-only editor whose app was removed falls back to nvim like a
+# missing native editor, instead of failing in flatpak run.
+if [[ -n $flatpak_app_id ]] && ! flatpak info "$flatpak_app_id" >/dev/null 2>&1; then
+  flatpak_app_id=""
+fi
+
+if [[ -z $flatpak_app_id ]] && ! reynard-cmd-present "$editor"; then
+  editor="nvim"
+fi
+
+# A window editor can't open in a terminal, nor in a session without a display
+# (SSH, a TTY), so those edit in vi, which works everywhere.
+if [[ $terminal == "true" || -z ${WAYLAND_DISPLAY:-} ]] && [[ " $terminal_editors " != *" ${editor##*/} "* ]]; then
+  editor="vi"
+  flatpak_app_id=""
+fi
+
+case "${editor##*/}" in
+nvim | vim | vi | nano | micro | hx | helix | fresh)
+  if [[ $inline == "true" ]]; then
+    exec "$editor" -- "$@"
+  else
+    exec reynard-launch-tui "$editor" -- "$@"
+  fi
+  ;;
+*)
+  if [[ -n $flatpak_app_id ]]; then
+    # Flatpak GUI apps can't be made to block on the current terminal; --inline
+    # is only meaningful for terminal editors.
+    exec setsid uwsm-app -- flatpak run "$flatpak_app_id" -- "$@"
+  fi
+  exec setsid uwsm-app -- "$editor" -- "$@"
+  ;;
+esac

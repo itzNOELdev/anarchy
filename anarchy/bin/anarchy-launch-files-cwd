@@ -1,5 +1,0 @@
-#!/bin/bash
-
-# anarchy:summary=Launch Files in the active terminal's current directory
-
-exec anarchy-launch-files "$(anarchy-cmd-terminal-cwd)"

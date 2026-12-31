@@ -79,7 +79,7 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("Wallpapers for this theme")
-        footer: qsTr("Add your own pictures to %1 to see them here.").arg("~/.config/anarchy/backgrounds/")
+        footer: qsTr("Add your own pictures to %1 to see them here.").arg("~/.config/reynard/backgrounds/")
 
         Item {
             width: parent.width

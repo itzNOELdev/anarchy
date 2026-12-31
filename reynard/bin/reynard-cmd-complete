@@ -1,0 +1,25 @@
+#!/bin/bash
+
+# reynard:summary=Print what Tab offers after the words of a reynard command line
+# reynard:args=[word...]
+# reynard:hidden=true
+
+# Takes the words typed after `reynard`, the last one the word being completed
+# (empty for the next word), and prints the candidates Tab offers for it in the
+# terminal, one per line, from the same completion function. Tiny's launcher
+# (kit-launcher) uses the default Bash spelling. Zsh requests raw values so
+# its own completion system can quote them.
+
+source "$REYNARD_PATH/default/bash/completions"
+
+if (( $# == 0 )); then
+  COMP_WORDS=(reynard "")
+else
+  COMP_WORDS=(reynard "$@")
+fi
+COMP_CWORD=$((${#COMP_WORDS[@]} - 1))
+
+_reynard_complete "${REYNARD_COMPLETION_FORMAT:-}"
+if (( ${#COMPREPLY[@]} > 0 )); then
+  printf '%s\n' "${COMPREPLY[@]}"
+fi

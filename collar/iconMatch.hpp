@@ -10,8 +10,8 @@
 // Draws an app's own icon in the theme's colors, as a Papercraft drawing would
 // have them: a few flat tones, a light paper, a hard shadow. The launcher and
 // the dock do the same on the GPU, so this is kept in step with
-// anarchy/shell/services/IconMatch.js (study and tones) and
-// anarchy/shell/Ui/shaders/match-icon.frag (color and sample). The
+// reynard/shell/services/IconMatch.js (study and tones) and
+// reynard/shell/Ui/shaders/match-icon.frag (color and sample). The
 // icon-match test holds the two against each other.
 namespace IconMatch {
   // A color as OKLab has it: lightness, then two axes of hue.
@@ -19,7 +19,7 @@ namespace IconMatch {
     float L = 0, a = 0, b = 0;
   };
 
-  // The icon roles anarchy-theme-icon-palette derives from a theme.
+  // The icon roles reynard-theme-icon-palette derives from a theme.
   struct STheme {
     SLab main, mainEnd, mark, paper, ink, shadow, orange, red, contrast, background;
   };
@@ -53,7 +53,7 @@ namespace IconMatch {
   // Both, from a source of SOURCE_SIZE. Empty when the icon has nothing in it.
   SImage match(const SImage& source, const STheme& theme, int size);
 
-  // What anarchy-icons-match says to draw: the theme's colors, the icons the
+  // What reynard-icons-match says to draw: the theme's colors, the icons the
   // set in use draws itself, and the apps the user left alone.
   struct SWanted {
     STheme                          theme;

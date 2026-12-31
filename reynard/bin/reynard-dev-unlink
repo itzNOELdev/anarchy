@@ -1,0 +1,82 @@
+#!/bin/bash
+
+# reynard:summary=Restore Reynard to the package install after reboot
+# reynard:group=dev
+# reynard:args=[--no-reboot]
+
+set -euo pipefail
+
+if (( EUID == 0 )); then
+  echo "Error: run reynard-dev-unlink as your user, not under sudo." >&2
+  exit 1
+fi
+
+prompt_reboot=1
+
+sudoers_file="/etc/sudoers.d/reynard-dev-path"
+
+if (( $# > 1 )); then
+  echo "Usage: reynard dev unlink [--no-reboot]" >&2
+  exit 1
+fi
+
+case "${1:-}" in
+  "")
+    ;;
+  --no-reboot)
+    prompt_reboot=0
+    ;;
+  -h|--help)
+    cat <<USAGE
+Usage: reynard dev unlink [--no-reboot]
+
+Writes /etc/reynard.conf so REYNARD_PATH resolves to /usr/share/reynard
+after reboot. This intentionally does not rewrite the running Hyprland,
+systemd, shell, or app-launcher environment; reboot to make every layer agree.
+
+Removes $sudoers_file, the drop-in that pointed sudo
+at the checkout, so sudo goes back to the packaged reynard-* immediately,
+and links every agent harness's Reynard skills back to the package's.
+
+Use --no-reboot when another command will handle the reboot prompt.
+USAGE
+    exit 0
+    ;;
+  *)
+    echo "Usage: reynard dev unlink [--no-reboot]" >&2
+    exit 1
+    ;;
+esac
+
+default_target="/usr/share/reynard"
+
+printf 'export REYNARD_PATH="%s"\n' "$default_target" | sudo tee /etc/reynard.conf >/dev/null
+
+# reynard-dev-link prepended the checkout to sudo's secure_path. Drop it in the
+# same step that drops the checkout, or sudo keeps running a tree nothing else
+# points at — and keeps trusting a user-writable directory for root's commands.
+sudo rm -f "$sudoers_file"
+
+echo "Pointed Reynard at $default_target"
+
+# The command beside this one links the agent skills back to the package:
+# the package's may predate it, and this session's REYNARD_PATH may name a
+# tree older still. Without the package tree there is nothing to link, and the
+# path above is already written, so unlink still finishes.
+if [[ -d $default_target/default/agents/skills ]]; then
+  "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/reynard-agent-skills-link" "$default_target"
+  "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/reynard-agent-pi-defaults" "$default_target"
+  echo "Agent skills now link to $default_target/default/agents/skills"
+fi
+
+# The account dispatchers symlink into the checkout's bin/ while linked;
+# point them back at the package's exec now that the conf above names it.
+dispatch="$(dirname "$(realpath "${BASH_SOURCE[0]}")")/reynard-agent-account-dispatch"
+if [[ -x $dispatch ]]; then
+  "$dispatch"
+fi
+echo
+
+if (( prompt_reboot )) && gum confirm "Reboot now to activate?"; then
+  reynard-system reboot
+fi

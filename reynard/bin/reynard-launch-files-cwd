@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# reynard:summary=Launch Files in the active terminal's current directory
+
+exec reynard-launch-files "$(reynard-cmd-terminal-cwd)"

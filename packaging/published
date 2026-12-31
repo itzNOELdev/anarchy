@@ -31,18 +31,18 @@ if [[ -n ${PACKAGES_MANIFEST:-} ]]; then
 else
   manifest=$(curl -fsSL --retry 5 --retry-all-errors "$manifest_url") || die "cannot read $manifest_url"
 fi
-# Every app of Anarchy's: its folder, then what it was built from, a
+# Every app of Reynard's: its folder, then what it was built from, a
 # `<folder>=<git tree>` for each folder it uses.
 sources=$(jq -r '.packages | to_entries[] | .key as $app | .value.source[]
-  | strings | select(startswith("anarchy:")) | "\($app) \(ltrimstr("anarchy:"))"' <<<"$manifest") ||
+  | strings | select(startswith("reynard:")) | "\($app) \(ltrimstr("reynard:"))"' <<<"$manifest") ||
   die "cannot read the manifest"
-[[ -n $sources ]] || die "the manifest has none of Anarchy's apps"
+[[ -n $sources ]] || die "the manifest has none of Reynard's apps"
 
 behind=0
 if (($# == 2)); then
   installed=$(podman run --rm --pull=never --entrypoint rpm "$2" -qa --qf '%{name} %{nvra}.rpm\n') ||
     die "cannot list the packages in $2"
-  published=$(jq -r '.packages[] | select(any(.source[]; strings | startswith("anarchy:")))
+  published=$(jq -r '.packages[] | select(any(.source[]; strings | startswith("reynard:")))
     | .rpms as $rpms | .assets | keys[] as $file | $rpms[]
     | select(.[0] as $name | $file | startswith($name + "-" )) | "\(.[0]) \($file)"' <<<"$manifest") ||
     die "cannot read the manifest"
@@ -55,7 +55,7 @@ if (($# == 2)); then
     echo "$name: the image has $have, published is $file"
     behind=$((behind + 1))
   done <<<"$published"
-  ((checked + behind > 0)) || die "$2 has none of Anarchy's apps"
+  ((checked + behind > 0)) || die "$2 has none of Reynard's apps"
   ((behind == 0)) || exit 1
   echo "packaging/published: $checked apps in the image are the published ones"
   exit 0

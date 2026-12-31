@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Everything Anarchy's Install and Remove menus offer, so hiding those menus
-// costs nothing. The list comes from Anarchy's own menu, what's installed
+// Everything Reynard's Install and Remove menus offer, so hiding those menus
+// costs nothing. The list comes from Reynard's own menu, what's installed
 // is what the menu itself checks, and each button runs the menu's own
 // command, most of which run behind a notification.
 SettingsPage {
@@ -11,7 +11,7 @@ SettingsPage {
     title: qsTr("Apps")
     tagline: qsTr("%n installed", "", page.items.filter(i => i.installed && i.category !== "tools").length)
     glyph: "\u{F003B}"
-    description: qsTr("Install and remove the apps and tools Anarchy offers, even with the menu's Install and Remove hidden.")
+    description: qsTr("Install and remove the apps and tools Reynard offers, even with the menu's Install and Remove hidden.")
     lists: ["software", "appimages"]
     // Installs finish in the background after the click; look again for a while.
     pollMs: watching ? 6000 : 0
@@ -47,7 +47,7 @@ SettingsPage {
     readonly property var toolText: ({
         "tui": { label: qsTr("Terminal apps"), detail: qsTr("Add a terminal app to the app launcher") },
         "windows": { label: qsTr("Windows", "operating system"), detail: qsTr("Windows in a virtual machine") },
-        "preinstalls": { label: qsTr("Preinstalled apps"), detail: qsTr("The apps Anarchy comes with") }
+        "preinstalls": { label: qsTr("Preinstalled apps"), detail: qsTr("The apps Reynard comes with") }
     })
 
     // Which groups are open. Only the first, Packages & Tools, starts open,
@@ -447,13 +447,13 @@ SettingsPage {
             Layout.fillWidth: true
             text: removeDialog.item.appimage ? qsTr("It goes to the trash and leaves the app launcher.")
                   : removeDialog.item.category === "agent" && removeDialog.drop
-                  ? qsTr("A terminal opens to remove it from mise, where Anarchy installed it.")
+                  ? qsTr("A terminal opens to remove it from mise, where Reynard installed it.")
                   : removeDialog.item.category === "agent" && String(removeDialog.item.removeId || "").indexOf("remove.ai.cli.") !== 0
                   ? qsTr("It comes with its desktop app, which goes too. A notification says when it's done.")
                   : removeDialog.drop
                   ? qsTr("A terminal opens to remove the %1 package, and asks for your password.").arg(removeDialog.item.package || "")
                   : removeDialog.item.category === "tools"
-                  ? qsTr("A terminal opens to remove it the way Anarchy's menu does, and may ask for your password.")
+                  ? qsTr("A terminal opens to remove it the way Reynard's menu does, and may ask for your password.")
                   : qsTr("It's removed in the background, and a notification says when it's done.")
             horizontalAlignment: Text.AlignLeft
             color: ui.muted
@@ -465,7 +465,7 @@ SettingsPage {
         Text {
             visible: removeDialog.item.defaultKind === "agent"
             Layout.fillWidth: true
-            text: qsTr("It's your coding agent. Pick another under Default Apps, or Anarchy's agent shortcut offers to install it again.")
+            text: qsTr("It's your coding agent. Pick another under Default Apps, or Reynard's agent shortcut offers to install it again.")
             horizontalAlignment: Text.AlignLeft
             color: ui.urgent
             font.family: ui.font

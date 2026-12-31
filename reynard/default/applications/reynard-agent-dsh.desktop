@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=DeepSeek Harness
+Comment=Start DeepSeek Harness in a terminal
+Exec=reynard-agent --agent dsh --app-id=org.reynard.dsh
+Icon=reynard-agent-dsh
+X-Reynard-Titlebar-Icon=reynard-agent-dsh-logo
+StartupWMClass=org.reynard.dsh
+Terminal=false
+Type=Application
+Categories=Development;
+X-Reynard-Dock-Click=new

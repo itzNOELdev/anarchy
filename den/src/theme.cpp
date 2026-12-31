@@ -14,11 +14,11 @@
 
 Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl)
     : QObject(parent),
-      m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/anarchy/current" : directory),
-      // The text size the user picked in Anarchy (anarchy display text size).
-      m_shellConfig(directory.isEmpty() ? QDir::homePath() + "/.config/anarchy/shell.toml" : directory + "/user-shell.toml") {
+      m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/reynard/current" : directory),
+      // The text size the user picked in Reynard (reynard display text size).
+      m_shellConfig(directory.isEmpty() ? QDir::homePath() + "/.config/reynard/shell.toml" : directory + "/user-shell.toml") {
     m_motionDefaults = directory.isEmpty()
-        ? qEnvironmentVariable("ANARCHY_PATH", "/usr/share/anarchy") + "/default/anarchy/motion.toml"
+        ? qEnvironmentVariable("REYNARD_PATH", "/usr/share/reynard") + "/default/reynard/motion.toml"
         : directory + "/motion.toml";
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(80);
@@ -28,7 +28,7 @@ Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl)
 
     // Corners follow Hyprland's effective rounding, which themes and personal
     // overrides can both set, so ask hyprctl rather than reading its config.
-    // Without Hyprland the corners stay sharp, like Anarchy's default.
+    // Without Hyprland the corners stay sharp, like Reynard's default.
     m_hyprctl = !hyprctl.isEmpty() ? hyprctl
               : directory.isEmpty() && !qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE")
                   ? QStandardPaths::findExecutable("hyprctl") : QString();
@@ -164,7 +164,7 @@ void Theme::reload() {
 
     // A theme switch replaces symlinks and files, so watch the parents too and
     // re-arm after every change. Watching the nearest existing ancestor means
-    // installing Anarchy later works without restarting the app.
+    // installing Reynard later works without restarting the app.
     QString ancestor = m_directory;
     while (!QFileInfo::exists(ancestor) && ancestor != "/")
         ancestor = QFileInfo(ancestor).absolutePath();

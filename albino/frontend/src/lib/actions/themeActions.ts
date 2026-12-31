@@ -44,9 +44,9 @@ import {
     setSavedThemeFolder,
 } from '$lib/stores/themeFolders.svelte';
 import {
-    getAnarchyCapabilities,
-    initAnarchyCapabilities,
-} from '$lib/stores/anarchy.svelte';
+    getReynardCapabilities,
+    initReynardCapabilities,
+} from '$lib/stores/reynard.svelte';
 
 export function getNativeAppOverrides(): Record<
     string,
@@ -59,7 +59,7 @@ export function getNativeAppOverrides(): Record<
 function filterNativeAppOverrides(
     overrides: Record<string, Record<string, string>>
 ) {
-    const supported = new Set(getAnarchyCapabilities().overrideApps);
+    const supported = new Set(getReynardCapabilities().overrideApps);
     return Object.fromEntries(
         Object.entries(overrides).filter(([app]) => supported.has(app))
     );
@@ -92,7 +92,7 @@ async function runApply(
     } = {}
 ): Promise<{success: boolean; count: number} | null> {
     const signature = getThemeSignature(request);
-    await initAnarchyCapabilities();
+    await initReynardCapabilities();
     const {ApplyTheme, SaveAndApplyTheme} = await import(
         '../../../bindings/albino/app'
     );
@@ -192,7 +192,7 @@ export async function saveAndApplyTheme(
     }
 }
 
-// Change the background without replacing the active Anarchy theme.
+// Change the background without replacing the active Reynard theme.
 export async function applyWallpaperOnly(originalPath: string): Promise<void> {
     if (getIsApplying() || !originalPath) return;
     const originalRevision = getWallpaperRevision();

@@ -103,7 +103,7 @@ SettingsPage {
         refresh: ["themes"]
         stockDetail: qsTr("Your changes to a built-in theme")
         stockMessage: qsTr("The built-in theme stays; only your changes to it are deleted.")
-        message: qsTr("Its folder in ~/.config/anarchy/themes is deleted.")
+        message: qsTr("Its folder in ~/.config/reynard/themes is deleted.")
         currentHint: qsTr("Switch to another theme first")
     }
 }

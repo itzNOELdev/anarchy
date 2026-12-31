@@ -18,9 +18,9 @@ albino://apply?<param>=<value>[&<param>=<value>...]
 | `mode` | `light` or `dark` | Forces light or dark mode before applying |
 | `silent` | `true` | Applies directly after validation without opening the confirmation dialog |
 | `edit` | `true` | Opens the colors and wallpaper in **Editor** without writing to disk |
-| `as_anarchy_theme` | theme name | Installs into `~/.config/anarchy/themes/<name>/` and activates with `anarchy theme set <name>` |
+| `as_reynard_theme` | theme name | Installs into `~/.config/reynard/themes/<name>/` and activates with `reynard theme set <name>` |
 
-`external_theme` and `colors` cannot be combined. `wallpaper` can be combined with either parameter or used alone. `edit=true` takes precedence over `as_anarchy_theme` and `silent=true`.
+`external_theme` and `colors` cannot be combined. `wallpaper` can be combined with either parameter or used alone. `edit=true` takes precedence over `as_reynard_theme` and `silent=true`.
 
 ## Examples
 
@@ -48,10 +48,10 @@ Light mode override:
 albino://apply?colors=https://themes.example.com/solarized/light.toml&wallpaper=https://themes.example.com/solarized/wp.jpg&mode=light
 ```
 
-Install as a named Anarchy theme:
+Install as a named Reynard theme:
 
 ```text
-albino://apply?colors=https://themes.example.com/nord/colors.toml&wallpaper=https://themes.example.com/nord/wp.jpg&as_anarchy_theme=nord
+albino://apply?colors=https://themes.example.com/nord/colors.toml&wallpaper=https://themes.example.com/nord/wp.jpg&as_reynard_theme=nord
 ```
 
 Open in the editor without applying:
@@ -77,15 +77,15 @@ URL-encode any value that contains `&`, `?`, `=`, or spaces.
 3. Unless `silent=true` is set, Albino opens a confirmation dialog showing the palette, wallpaper thumbnail, source URL, and requested theme name. If Albino is closed, the handler launches it automatically.
 4. On confirmation:
    - `colors.toml` or blueprint JSON colors load into the editor verbatim without running extraction.
-   - A normal link writes `~/.config/anarchy/themes/albino/`, renders custom app folders, runs `anarchy theme set albino`, and starts custom `post-apply.sh` scripts.
-   - An `as_anarchy_theme` link writes `~/.config/anarchy/themes/<name>/`, renders custom app folders, runs `anarchy theme set <name>`, and starts custom `post-apply.sh` scripts.
+   - A normal link writes `~/.config/reynard/themes/albino/`, renders custom app folders, runs `reynard theme set albino`, and starts custom `post-apply.sh` scripts.
+   - An `as_reynard_theme` link writes `~/.config/reynard/themes/<name>/`, renders custom app folders, runs `reynard theme set <name>`, and starts custom `post-apply.sh` scripts.
 5. Web imports do not save a blueprint in **Library**. Click **Save blueprint** in **Editor** if you want to keep the theme.
 
-### `as_anarchy_theme=NAME`
+### `as_reynard_theme=NAME`
 
-Installs the theme into `~/.config/anarchy/themes/<name>/` and activates it with `anarchy theme set <name>`. Existing user and stock Anarchy themes are never overwritten. Theme names must match `[A-Za-z0-9][A-Za-z0-9_.-]*`, up to 64 characters, and are normalized to lowercase.
+Installs the theme into `~/.config/reynard/themes/<name>/` and activates it with `reynard theme set <name>`. Existing user and stock Reynard themes are never overwritten. Theme names must match `[A-Za-z0-9][A-Za-z0-9_.-]*`, up to 64 characters, and are normalized to lowercase.
 
-Wallpaper-only `as_anarchy_theme` links read the active Anarchy theme palette from `~/.local/state/anarchy/current/theme/colors.toml`.
+Wallpaper-only `as_reynard_theme` links read the active Reynard theme palette from `~/.local/state/reynard/current/theme/colors.toml`.
 
 ### Light and Dark Precedence
 

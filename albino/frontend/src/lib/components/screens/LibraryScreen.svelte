@@ -3,7 +3,7 @@
     import {onMount} from 'svelte';
     import TopBar from '$lib/components/layout/TopBar.svelte';
     import BlueprintsView from '$lib/components/blueprints/BlueprintsView.svelte';
-    import AnarchyThemes from '$lib/components/blueprints/AnarchyThemes.svelte';
+    import ReynardThemes from '$lib/components/blueprints/ReynardThemes.svelte';
     import Base16Presets from '$lib/components/blueprints/Base16Presets.svelte';
     import SearchIcon from '$lib/components/shared/SearchIcon.svelte';
     import SaveDialog from '$lib/components/blueprints/SaveDialog.svelte';
@@ -38,7 +38,7 @@
     const DESCRIPTIONS: Partial<Record<LibraryTab, string>> = {
         blueprints:
             'Blueprints save the full theme: wallpaper, 16 colors, adjustments and per-app overrides.',
-        system: 'Themes installed by Anarchy. Apply one directly, or open it in the editor to remix.',
+        system: 'Themes installed by Reynard. Apply one directly, or open it in the editor to remix.',
         base16: 'Classic Base16 schemes. Import one into the editor as a starting point.',
     };
 
@@ -231,7 +231,7 @@
         >
             {#key shownTab}
                 {#if shownTab === 'system'}
-                    <AnarchyThemes />
+                    <ReynardThemes />
                 {:else if shownTab === 'base16'}
                     <Base16Presets />
                 {:else}

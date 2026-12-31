@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# reynard:summary=Launch the default coding agent with a prompt
+# reynard:args=[--inline] <prompt...>
+# reynard:examples=reynard agent prompt "Review this project"
+
+# Prompts live here rather than on `reynard agent`, where a bare prompt would
+# shadow the subcommands under that group.
+
+set -euo pipefail
+
+inline=()
+if [[ ${1:-} == "--inline" ]]; then
+  inline=(--inline)
+  shift
+fi
+
+if [[ -z $* ]]; then
+  echo "Usage: reynard agent prompt [--inline] <prompt...>" >&2
+  exit 1
+fi
+
+exec reynard-agent "${inline[@]}" --prompt "$*"

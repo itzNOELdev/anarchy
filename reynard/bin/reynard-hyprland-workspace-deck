@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# reynard:summary=Show or set how many cards the Deck layout shows behind the one in front
+# reynard:args=[0-3]
+# reynard:examples=reynard hyprland workspace deck 1
+
+CARDS="${XDG_STATE_HOME:-$HOME/.local/state}/reynard/deck-cards"
+
+if (( $# == 0 )); then
+  [[ $(cat "$CARDS" 2>/dev/null) =~ ^[0-3]$ ]] && echo "${BASH_REMATCH[0]}" || echo 3
+elif [[ $1 =~ ^[0-3]$ ]]; then
+  mkdir -p "${CARDS%/*}" && printf '%s\n' "$1" >"$CARDS" && hyprctl eval "assert(o.layouts.deck_cards($1))" >/dev/null
+else
+  echo "Usage: reynard-hyprland-workspace-deck [0-3]" >&2
+  exit 1
+fi

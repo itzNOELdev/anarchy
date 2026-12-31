@@ -1,4 +1,4 @@
-//! D-Bus, through systemd's own library, which every Anarchy has.
+//! D-Bus, through systemd's own library, which every Reynard has.
 
 use anyhow::{Context, Result, bail};
 use std::collections::BTreeSet;
