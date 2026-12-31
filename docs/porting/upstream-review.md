@@ -211,7 +211,7 @@ Not needed after reading: `703823e85` and `0449e1074` undo each other, `8f1586fd
 **Agents and themes**
 
 - [ ] `fb413c609` Label tmux split keybindings by divider orientation to match Herdr (#25118)
-- [ ] `d80234c2f` Preserve camera photo orientation when transcoding (#16554)
+- [x] `d80234c2f` Preserve camera photo orientation when transcoding (#16554)
 - [ ] `6d637839e` Bind application-mode arrow keys in bash inputrc (#22236)
 - [ ] `0b60164c1` Ignore disabled providers when selecting the limits refresh interval (#23741)
 - [ ] `a8184c077` Only announce theme sync changes when the toggle succeeds (#24719)
