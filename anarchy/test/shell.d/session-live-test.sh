@@ -9,7 +9,7 @@ source "$(dirname "$0")/base-test.sh"
 
 if [[ ${SESSION_LIVE:-} != "1" ]]; then
   compositor_reachable || { skip "no Wayland compositor; skipping sessions of real windows"; exit 0; }
-  compgen -G "/dev/dri/renderD*" >/dev/null || { skip "no graphics card; skipping sessions of real windows"; exit 0; }
+  graphics_card_present || { skip "no graphics card; skipping sessions of real windows"; exit 0; }
   # One of its own: it loads another config and takes monitors away.
   exec env -u ANARCHY_TEST_HEADLESS_ACTIVE -u ANARCHY_TEST_USE_LIVE_COMPOSITOR SESSION_LIVE=1 "$ROOT/test/headless" bash "$0"
 fi

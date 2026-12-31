@@ -107,6 +107,16 @@ compositor_reachable() {
   return 1
 }
 
+# A Hyprland inside another needs a card that can draw. A virtual machine's plain
+# virtio one only shows pictures.
+graphics_card_present() {
+  local node
+  for node in /sys/class/drm/renderD*; do
+    [[ -e $node && $(readlink "$node/device/driver") != */virtio* ]] && return 0
+  done
+  return 1
+}
+
 require_compositor() {
   local description="$1"
 
