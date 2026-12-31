@@ -117,7 +117,14 @@ ShellRoot {
       root.says("state", ['{"state":"not","why":"broken"}'])
       root.setup.begin()
     })
-    then(400, function() { root.check(root.setup.phase === "failed", "a broken helper is said") })
+    then(400, function() {
+      root.check(root.setup.phase === "failed", "a broken helper is said")
+      root.asked()
+      root.says("look", ['{"state":"found"}'])
+      root.setup.onlyTry = true
+      root.setup.begin()
+    })
+    then(400, function() { root.check(root.asked() === "look" && root.setup.phase === "done", "trying it learns nothing") })
     stepper.start()
   }
 }

@@ -46,6 +46,9 @@ Item {
     case "camera-busy":
     case "busy": return Commons.I18n.t("face.failCameraBusy")
     case "lid-closed": return Commons.I18n.t("face.failLidClosed")
+    case "off": return Commons.I18n.t("face.failOff")
+    case "locked-out": return Commons.I18n.t("face.failLockedOut")
+    case "password-due": return Commons.I18n.t("face.failPasswordDue")
     case "not-here": return Commons.I18n.t("face.failNotHere")
     case "too-many": return Commons.I18n.t("face.failTooMany")
     case "too-slow": return Commons.I18n.t("face.failTooSlow")
@@ -62,9 +65,9 @@ Item {
       return ctl.looks.length > 0 ? Commons.I18n.t("face.beginAgain") : Commons.I18n.t("face.begin")
     case "checking": return Commons.I18n.t("face.checking")
     case "learning": return hintText(ctl.hint) || Commons.I18n.t("face.turnSlowly")
-    case "trying": return hintText(ctl.hint) || Commons.I18n.t("face.trying")
+    case "trying": return hintText(ctl.hint) || (ctl.onlyTry ? Commons.I18n.t("face.lookStraight") : Commons.I18n.t("face.trying"))
     case "done": return Commons.I18n.t("face.done")
-    case "unsure": return Commons.I18n.t("face.unsure")
+    case "unsure": return ctl.onlyTry ? Commons.I18n.t("face.unknown") : Commons.I18n.t("face.unsure")
     case "failed": return failureText
     }
     return ""

@@ -9,6 +9,7 @@ import qs.Commons
 // nothing. anarchy-security-face summons it:
 //   anarchy-shell shell summon anarchy.face
 //   anarchy-shell shell summon anarchy.face '{"add": true, "name": "With glasses"}'
+//   anarchy-shell shell summon anarchy.face '{"try": true}'
 //
 // For looking at it without a camera or a password (any will do):
 //   anarchy-shell shell summon anarchy.face '{"demo": true}'
@@ -42,6 +43,7 @@ Item {
     try { payload = JSON.parse(payloadJson || "{}") || {} } catch (e) {}
     setup.demo = payload.demo === true
     setup.adding = payload.add === true
+    setup.onlyTry = payload.try === true
     setup.name = typeof payload.name === "string" ? payload.name.trim() : ""
     root.opened = true
     setup.begin()

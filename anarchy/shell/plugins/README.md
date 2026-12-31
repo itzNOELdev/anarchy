@@ -105,7 +105,7 @@ Full-screen fingerprint setup, summoned by `anarchy-security-fingerprint`: a fin
 
 ## Face Unlock
 
-Full-screen face setup, summoned by `anarchy-security-face` and by Settings: a ferret on a darkened scrim that turns its head as the owner turns theirs, in a ring that fills, over a line that says what to do. `Setup.qml` asks Face Unlock's helper (`/usr/libexec/mask ask`, see `mask/src/wire.rs`) and keeps what it says: it takes the password, runs the camera, learns the face and tries it once. Closing the panel ends the process that asked, and with it the camera. `Head.js` wraps the paper pieces of Jill's head around a solid one. Summon it with `{"add": true, "name": "With glasses"}` for one more look, or with `{"demo": true}` to look at it without a camera or a password.
+Full-screen face setup, summoned by `anarchy-security-face` and by Settings: a ferret on a darkened scrim that turns its head as the owner turns theirs, in a ring that fills, over a line that says what to do. `Setup.qml` asks Face Unlock's helper (`/usr/libexec/mask ask`, see `mask/src/wire.rs`) and keeps what it says: it takes the password, runs the camera, learns the face and tries it once. Closing the panel ends the process that asked, and with it the camera. `Head.js` wraps the paper pieces of Jill's head around a solid one. Summon it with `{"add": true, "name": "With glasses"}` for one more look, with `{"try": true}` to see whether it knows you, or with `{"demo": true}` to look at it without a camera or a password.
 
 ## Polkit agent
 

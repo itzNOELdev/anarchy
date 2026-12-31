@@ -18,6 +18,8 @@ Item {
   // One more look, beside what is there, called `name` or something fitting.
   property bool adding: false
   property string name: ""
+  // Learns nothing, and only looks once whether it knows them.
+  property bool onlyTry: false
 
   // idle | asking | password | checking | learning | trying | done | unsure | failed
   // (unsure: learned, and not recognized right after)
@@ -38,6 +40,7 @@ Item {
     failure = ""
     wrongPassword = false
     ring = Model.ring("")
+    if (onlyTry) return tryIt()
     phase = "asking"
     if (demo) known({ state: "is", looks: [], best: { infrared: false } })
     else ask({ "do": "state" })
@@ -103,7 +106,7 @@ Item {
       if (said.why === "wrong-password") {
         wrongPassword = true
         phase = "password"
-      } else if (phase === "trying") {
+      } else if (phase === "trying" && !onlyTry) {
         // The face is learned all the same.
         phase = "unsure"
       } else {
@@ -171,7 +174,7 @@ Item {
     }
     onExited: {
       if (wanted) Qt.callLater(next)
-      else if (!ended && (root.phase === "asking" || root.busy)) root.phase === "trying" ? root.phase = "unsure" : root.fail("broken")
+      else if (!ended && (root.phase === "asking" || root.busy)) root.phase === "trying" && !root.onlyTry ? root.phase = "unsure" : root.fail("broken")
     }
   }
 
