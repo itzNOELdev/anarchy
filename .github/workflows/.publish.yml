@@ -17,7 +17,6 @@ on:
         required: true
 
 permissions:
-  actions: read
   contents: read
 
 jobs:
@@ -42,8 +41,6 @@ jobs:
     if: ${{ !cancelled() && needs.rechunk.result == 'success' }}
     uses: ./.github/workflows/.push.yml
     permissions:
-      actions: read
-      contents: read
       packages: write
     with:
       images: ${{ format('["{0}"]', inputs.image) }}
@@ -55,7 +52,6 @@ jobs:
     if: ${{ !cancelled() && needs.push.result == 'success' }}
     uses: ./.github/workflows/.verify.yml
     permissions:
-      actions: read
       contents: read
       packages: read
     with:

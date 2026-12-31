@@ -8,7 +8,6 @@ on:
         required: true
 
 permissions:
-  actions: read
   contents: read
   packages: read
 
@@ -31,10 +30,10 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - name: Download its digest
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: packaging/download-artifact "candidate-digest-$IMAGE_NAME" "$RUNNER_TEMP"
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: candidate-digest-${{ matrix.image }}
+          path: ${{ runner.temp }}
       - uses: sigstore/cosign-installer@v4.1.4
       - name: Log in to GHCR
         env:
