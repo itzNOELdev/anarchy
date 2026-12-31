@@ -129,3 +129,16 @@ grep -qx '1024x768 2' "$run_dir/scale" ||
 grep -q "anarchy-splash: published splash colors and scale from the ESP" "$kmsg_file" ||
   fail "late block partition: kmsg reports the published files" "$(cat "$kmsg_file" 2>/dev/null)"
 pass "late block partition: files copied after it appears"
+
+# Case 4: an ESP without the files, as on a new installation, is not waited for.
+printf '#!/bin/bash\nexit 0\n' >"$test_tmp/bin/mount"
+run_dir="$test_tmp/run-new"
+kmsg_file="$test_tmp/kmsg-new"
+mkdir -p "$run_dir"
+started=${EPOCHREALTIME/./}
+run_start "$run_dir" "$test_tmp/blocks-mount" "$test_tmp/mounts-mount" "$kmsg_file"
+took=$(((${EPOCHREALTIME/./} - started) / 1000))
+grep -q "using built-in splash colors and scale" "$kmsg_file" ||
+  fail "new installation: built-in colors" "$(cat "$kmsg_file" 2>/dev/null)"
+(( took < 3000 )) || fail "new installation: the splash starts without a long wait" "${took} ms"
+pass "new installation: the splash starts without the files"

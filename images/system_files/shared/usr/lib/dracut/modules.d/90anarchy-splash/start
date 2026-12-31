@@ -50,7 +50,7 @@ copy_esps() {
 }
 
 esp_files() {
-  local part dev mountpoint="$run/esp" point waited=0
+  local part dev mountpoint="$run/esp" point waited=0 limit=50
   # An ESP that is already mounted: read the files from its mountpoint.
   for point in $(esp_mountpoints); do
     copy_esps "$point"
@@ -58,12 +58,14 @@ esp_files() {
   # The image builds with --filesystems 'overlay', which excludes the vfat
   # driver; the splash module's installkernel pulls fat/vfat in.
   if command -v modprobe >/dev/null 2>&1; then
-    modprobe fat vfat 2>/dev/null || true
+    modprobe -a fat vfat 2>/dev/null || true
   fi
   # The block devices can appear after this script runs (udev settles
-  # late), so retry for a bounded time until the files are in.
+  # late), so retry for a bounded time until the files are in. Once an ESP
+  # was read without them, as on a new installation, only another drive's
+  # can still have them: half a second more is enough for it.
   mkdir -p "$mountpoint"
-  while [[ ! -f $run/colors || ! -f $run/scale ]] && (( waited < 50 )); do
+  while [[ ! -f $run/colors || ! -f $run/scale ]] && (( waited < limit )); do
     for part in "$blocks"/*; do
       [[ -e $part/partition ]] || continue
       dev=/dev/${part##*/}
@@ -71,6 +73,7 @@ esp_files() {
       mount -t vfat -o ro "$dev" "$mountpoint" 2>/dev/null || continue
       copy_esps "$mountpoint"
       umount "$mountpoint" 2>/dev/null || true
+      (( limit == 50 )) && limit=$((waited + 5))
     done
     if [[ -f $run/colors && -f $run/scale ]]; then
       break
