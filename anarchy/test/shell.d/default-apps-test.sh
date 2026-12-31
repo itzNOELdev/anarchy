@@ -221,9 +221,10 @@ anarchy-default-shell fish
 [[ $(anarchy-default-shell) == "fish" ]] || fail "Fish becomes the default shell"
 [[ $(<"$test_home/.config/foot/foot.ini") == $'[main]\nshell=/usr/bin/fish\nfont=Mono' ]] ||
   fail "Foot opens the chosen shell" "$(<"$test_home/.config/foot/foot.ini")"
-login_shell=$(getent passwd "$UID" | cut -d: -f7)
-: >"$installed_dir/${login_shell##*/}"
-anarchy-default-shell "${login_shell##*/}"
+printf '#!/bin/bash\necho "tester:x:$UID:$UID::/home/tester:/bin/bash"\n' >"$mock_bin/getent"
+chmod +x "$mock_bin/getent"
+: >"$installed_dir/bash"
+anarchy-default-shell bash
 [[ $(<"$test_home/.config/foot/foot.ini") == $'[main]\nfont=Mono' ]] ||
   fail "the login shell needs no line in Foot's config" "$(<"$test_home/.config/foot/foot.ini")"
 if anarchy-default-shell nushell >/dev/null 2>&1; then

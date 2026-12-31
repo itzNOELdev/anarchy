@@ -191,7 +191,7 @@ SH
   sleep 0.1
   PATH="$slow:$fake_bin:$ROOT/bin:$bare_bin:/usr/bin" anarchy-software remove org.example.Other >/dev/null
   wait
-  lines=$(paste -d' ' - - <"$calls_log" | sort -u)
+  lines=$(grep -E "^(start|end) " "$calls_log" | paste -d' ' - - | sort -u)
   [[ $lines == $'start install end install\nstart uninstall end uninstall' ]] ||
     fail "an install and a removal never overlap" "$(cat "$calls_log")"
   [[ $(grep -c '^end install' "$calls_log") == 2 ]] || fail "one command installs several apps" "$(cat "$calls_log")"
