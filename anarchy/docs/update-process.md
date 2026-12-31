@@ -3,7 +3,7 @@
 Anarchy ships as immutable `bootc` OCI images with user-managed software alongside them, so `anarchy update` coordinates both layers in one visible pipeline:
 
 1. Staging the next OS deployment (`anarchy-update-image` via `bootc upgrade`) while the current desktop keeps running cleanly.
-2. Updating user-installed applications and toolchains (`anarchy-update-flatpak`, `anarchy-update-brew`, `anarchy-update-mise`). Firmware is separate: _Update > Firmware_ runs `anarchy-update-firmware`.
+2. Updating user-installed applications and toolchains (`anarchy-update-flatpak`, `anarchy-update-brew`, `anarchy-update-mise`, `anarchy-update-containers`). Firmware is separate: _Update > Firmware_ runs `anarchy-update-firmware`.
 3. Running `anarchy-hook post-update`, restarting browser/services and Quickshell, printing the step summary, and prompting to reboot when a new deployment is staged.
 
 ## State and coordination files
@@ -21,7 +21,7 @@ Anarchy ships as immutable `bootc` OCI images with user-managed software alongsi
 
 - `anarchy-update-available` reads the booted deployment's tracked image ref from its ostree origin (no sudo) and asks the registry, via `skopeo inspect --raw`, for that image's layers: a layer missing from the local ostree repo means an update is waiting (and git upstream behind counts when `ANARCHY_PATH` points to a dev checkout), so the bar's `anarchy.system-update` indicator lights up only when an update is pending. If the dev checkout's fetch fails, it still reports updates already known from the remote-tracking ref. It exits `0` with the list when updates are available, `1` when Anarchy is up to date, and `2` when the registry or dev fetch check failed and no update is known (stderr says so), which leaves the indicator as it was. The `anarchy.system-update` shell service runs it once a session at startup, every six hours, and when NetworkManager reaches full connectivity if no check has succeeded yet or six hours have passed; the bar widget on every monitor reads that shared state.
 - `anarchy-channel-current` and `anarchy-channel-set <stable|dev>` switch only between the image-baked `/usr/share/anarchy` tree (`stable`) and the desktop source tree at `~/anarchy/anarchy` inside the Anarchy monorepo checkout (`dev`), linked via `anarchy-dev-link`. This is a source-tree mode, not an image stream.
-- `anarchy-update-image-current` reports the booted flavour (`normal`, `gx`, `dx`, `vx`, `ai` or `ax`), read rootlessly from the booted deployment's ostree origin; `anarchy-update-image-switch <flavour>` switches to that flavour's image, choosing the `-nvidia` build when `anarchy-hw-nvidia` finds an NVIDIA GPU, and offers a reboot. Both are also in _Update > Flavour_. Changing to a dated tag still uses `sudo bootc switch <image-ref>`.
+- `anarchy-update-image-current` reports the booted edition (`sx`, `gx` or `dx`), read rootlessly from the booted deployment's ostree origin; `anarchy-update-image-switch <edition>` switches to that edition's image, choosing the `-nvidia` build when `anarchy-hw-nvidia` finds an NVIDIA GPU, and offers a reboot. Both are also in _Update > Edition_. Changing to a dated tag still uses `sudo bootc switch <image-ref>`.
 
 ## Detailed flow: `anarchy update`
 
@@ -37,6 +37,7 @@ anarchy-update [-y]
   ├─ anarchy-update-flatpak    (flatpak update --noninteractive for user/system remotes)
   ├─ anarchy-update-brew       (brew update / upgrade by an administrator, when anything is installed with it)
   ├─ anarchy-update-mise       (mise upgrade when Mise is present)
+  ├─ anarchy-update-containers (podman auto-update, when a container asks for it)
   ├─ anarchy-hook post-update
   ├─ anarchy-restart-browser --quiet
   ├─ anarchy-update-restart --services-only       (consumes restart-*-required markers + restarts Quickshell)

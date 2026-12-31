@@ -6,7 +6,7 @@ has dx || exit 0
 # Docker, with podman's tools and LXC beside it.
 CONTAINERS=(
   docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-  skopeo buildah podman-machine lxc criu lxcfs lxc-libs lxc-templates
+  skopeo buildah lxc criu lxcfs lxc-libs lxc-templates
 )
 
 # rootlesskit runs both rootless docker and rootless nerdctl, whose launcher needs
@@ -23,24 +23,15 @@ COCKPIT=(
 )
 
 TOOLS=(
-  doxygen gcc-c++ diffstat systemtap patchutils subversion glibc-devel libxcrypt-compat
-  pkgconf-pkg-config jq yq tmux ncdu direnv hyperfine gitleaks git-annex git-delta
-  git-crypt difftastic git-filter-repo musl-gcc musl-libc musl-devel musl-filesystem
-  musl-libc-static act yamllint waydroid shellcheck android-tools markdownlint-cli2
+  musl-gcc musl-libc musl-devel musl-filesystem musl-libc-static waydroid android-tools
+  yq ncdu direnv hyperfine git-annex git-crypt git-delta git-filter-repo gitleaks
+  difftastic
 )
 
-FILE_SYSTEMS=(
-  ifuse bindfs jmtpfs nbdfuse chunkfs gphotofs fuse-zip fuse-afp apfs-fuse s3fs-fuse
-  fuse-encfs erofs-fuse fuse-sshfs squashfuse archivemount fuse-bcachefs fuse-dislocker
-)
+# Effects for GStreamer. The first brings OpenCV.
+MEDIA=(gstreamer1-plugins-bad-opencv gstreamer1-plugins-bad-fluidsynth)
 
-MEDIA=(
-  alsa-tools pipewire-utils gstreamer1-plugins-bad-opencv
-  gstreamer1-plugins-bad-fluidsynth
-)
-
-install_rpms "${CONTAINERS[@]}" "${NERDCTL[@]}" "${COCKPIT[@]}" "${TOOLS[@]}" "${FILE_SYSTEMS[@]}" \
-  "${MEDIA[@]}"
+install_rpms "${CONTAINERS[@]}" "${NERDCTL[@]}" "${COCKPIT[@]}" "${TOOLS[@]}" "${MEDIA[@]}"
 
 # dockerd-rootless.sh, which the user's docker.service starts, is only in
 # Docker's docker-ce-rootless-extras. That package brings a rootlesskit of its

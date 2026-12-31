@@ -10,7 +10,7 @@ DESKTOP=(
   qt6-qtmultimedia qt6-qtsvg qt6-qtwayland qt6-qtimageformats qt6-qtshadertools moult
   moult-qt5 plasma-breeze-qt6 plasma-breeze-qt5 kf6-qqc2-desktop-style
   kf5-qqc2-desktop-style lure xdg-utils xdg-terminal-exec xdg-desktop-portal
-  xdg-desktop-portal-gtk xdg-user-dirs adw-gtk3-theme jq openssl asdcontrol nwg-look
+  xdg-desktop-portal-gtk xdg-user-dirs adw-gtk3-theme jq openssl asdcontrol
 )
 
 # Login: greetd runs the greeter in Hyprland and the Plymouth theme uses
@@ -31,7 +31,7 @@ ANARCHY=(
 # Default apps from ferret-pkgs, vendor repos and Fedora: imv shows images,
 # mpv plays video and audio, Papers reads PDFs.
 APPS=(
-  ghostty foot kitty helium-drm satty imv mpv papers voxtype kde-partitionmanager
+  ghostty foot kitty helium-drm imv mpv papers voxtype kde-partitionmanager
   breeze-icon-theme pulseaudio-utils
 )
 

@@ -57,9 +57,9 @@ verify_runtime_tools() {
   # otherwise `docker run -v /:/host` its way to passwordless root. The daemon is
   # still enabled (docker.socket) and reached through
   # a polkit/sudo prompt; opting into sudoless Docker is a separate, warned step.
-  # Only the development flavours carry the Docker daemon.
+  # Only the dx edition carries the Docker daemon.
   if ! systemctl cat docker.socket >/dev/null 2>&1; then
-    pass "this flavour has no Docker daemon to guard"
+    pass "this edition has no Docker daemon to guard"
   else
     ! id -nG | grep -qw docker || fail "desktop user must not be in the docker group"
     # The group name being absent is not sufficient — a world-writable socket or an

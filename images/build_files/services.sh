@@ -5,7 +5,8 @@ source /ctx/common.sh
 systemctl set-default graphical.target
 systemctl enable greetd.service cardwired.service anarchy-groups.service anarchy-groups.path \
   anarchy-tpm-unlock-status.service anarchy-mask.socket anarchy-mask-scan.socket
-# Every session runs these. The ones a person chooses (speaker and camera
+# Every session runs these. Podman only starts once something asks its socket, as
+# act and Podman TUI do. The ones a person chooses (speaker and camera
 # tuning, Tailscale receive) are turned on by the commands for them.
 systemctl --global enable gcr-ssh-agent.socket podman.socket bt-agent.service peltd.service \
   anarchy-recover-internal-monitor.service anarchy-sleep-lock.service \
@@ -19,12 +20,8 @@ if has dx; then
   systemctl enable containerd.service docker.service docker.socket podman.socket \
     buildkit.socket cockpit.socket
   systemctl --global enable docker.service containerd.service buildkit.service
-fi
-if has vx; then
-  systemctl enable incus.socket incus-user.socket anarchy-libvirt-labels.service
-fi
-if has ai; then
-  systemctl enable ollama.service
+  systemctl enable incus.socket incus-user.socket anarchy-libvirt-labels.service \
+    ollama.service
 fi
 if has nvidia; then
   # The last two describe the card to containers, at every boot and whenever the

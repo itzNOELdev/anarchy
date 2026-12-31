@@ -85,8 +85,8 @@ Always update with `anarchy update`, which updates the bootc system image, Flatp
 
 ```bash
 anarchy update                        # Image, Flatpak, Brew, mise, and config updates
-anarchy update image switch <normal|gx|dx|vx|ai|ax>  # Boot another image flavour (NVIDIA variant chosen from the hardware)
-anarchy channel set <stable|dev>      # Image-baked tree or ~/anarchy/anarchy in the monorepo; not an image flavour
+anarchy update image switch <sx|gx|dx>  # Boot another edition: standard, gaming or developer (NVIDIA variant chosen from the hardware)
+anarchy channel set <stable|dev>      # Image-baked tree or ~/anarchy/anarchy in the monorepo; not an edition
 anarchy update firmware
 sudo bootc rollback                   # Back to the previous image after a reboot (confirm with the user first)
 ```

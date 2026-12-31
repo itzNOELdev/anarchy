@@ -31,7 +31,7 @@ jobs:
     if: ${{ inputs.release || needs.ready.outputs.ready == 'true' }}
     uses: ./.github/workflows/.build.yml
     with:
-      images: '["anarchy"]'
+      images: '["anarchy-sx"]'
       session-test: true
       upload-images: ${{ inputs.release == true }}
 

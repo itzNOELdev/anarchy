@@ -1,5 +1,5 @@
 #!/bin/bash
-# NVIDIA's driver, and CUDA where the flavour computes with it.
+# NVIDIA's driver, and CUDA's tools where the edition is for building with it.
 source /ctx/common.sh
 has nvidia || exit 0
 
@@ -17,7 +17,7 @@ CONTAINERS=(
 )
 
 CUDA=()
-if has cuda; then
+if has dx; then
   CUDA=(cuda cuda-gcc cuda-libs cuda-extra-libs criu-cuda-plugin)
 fi
 

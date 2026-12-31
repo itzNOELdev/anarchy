@@ -1,5 +1,5 @@
 #!/bin/bash
-# What every Anarchy image must hold, whatever its flavour.
+# What every Anarchy image must hold, whatever its edition.
 set -uo pipefail
 
 failures=0
@@ -346,7 +346,7 @@ test_redundant_application_entries_hidden() {
 test_steam_only_in_gx() {
   local has_steam=0 want_steam=0
   in_image 'rpm -q steam >/dev/null' && has_steam=1
-  case "$image_name" in *-gx|*-gx-*) want_steam=1 ;; esac
+  case "$image_name" in anarchy-gx*) want_steam=1 ;; esac
   if (( has_steam == want_steam )); then pass "Steam is installed exactly in gx ($image_name)"; else fail "Steam is installed exactly in gx" "$image_name has steam=$has_steam"; fi
 }
 
@@ -355,9 +355,9 @@ test_nvidia_overlay_only_in_nvidia_image() {
   in_image '[[ -f /usr/share/anarchy/default/hypr/nvidia.lua && -x /usr/libexec/anarchy/hw-nvidia-display ]]' && has_overlay=1
   case "$image_name" in *-nvidia) want_overlay=1 ;; esac
   if (( has_overlay == want_overlay )); then
-    pass "NVIDIA session overlay matches image flavour ($image_name)"
+    pass "NVIDIA session overlay matches the edition ($image_name)"
   else
-    fail "NVIDIA session overlay matches image flavour" "$image_name has overlay=$has_overlay"
+    fail "NVIDIA session overlay matches the edition" "$image_name has overlay=$has_overlay"
   fi
 }
 

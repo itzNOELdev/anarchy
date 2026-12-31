@@ -1,5 +1,5 @@
 #!/bin/bash
-# What each part of an image needs to work: groups and accounts, services,
+# What each part of an edition needs to work: groups and accounts, services,
 # commands, kernel modules, and libraries that load.
 set -uo pipefail
 
@@ -19,26 +19,21 @@ check() {
 
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 IMAGE_NAME=$(podman run --pull=never --rm --entrypoint printenv "$IMAGE" IMAGE_NAME) || exit 1
-# The build's own answer to which parts a flavour has.
+# The build's own answer to which parts an edition has.
 eval "$(sed -n '/^has() {/,/^}/p' "$here/build_files/common.sh")"
 
-parts=()
-for part in nvidia cuda dx vx gx ai; do
-  if has "$part"; then parts+=("$part"); fi
-done
-echo "# $IMAGE_NAME: ${parts[*]:-no parts}"
 case "$IMAGE_NAME" in
-anarchy | anarchy-nvidia) (( ${#parts[@]} < 2 )) ;;
-anarchy-*) (( ${#parts[@]} > 0 )) ;;
-*) false ;;
-esac && pass "the image is one of Anarchy's flavours" || fail "the image is one of Anarchy's flavours" "$IMAGE_NAME"
+anarchy-[sgd]x | anarchy-[sgd]x-nvidia) pass "the image is one of Anarchy's editions ($IMAGE_NAME)" ;;
+*) fail "the image is one of Anarchy's editions" "$IMAGE_NAME" ;;
+esac
 
 units=(greetd.service anarchy-groups.service anarchy-groups.path anarchy-mask.socket
   homebrew-setup.service homebrew-update.timer)
-user_units=(voxtype.service gcr-ssh-agent.socket)
-commands=(podman gum zsh bootc brew hyprctl quickshell)
-groups=(kvm:36 video:39 input:104 render:105 i2c: plugdev:)
-modules=(zfs evdi zenergy v4l2loopback sc0710)
+user_units=(voxtype.service gcr-ssh-agent.socket podman.socket)
+commands=(podman gum zsh bootc brew hyprctl quickshell voxtype gamemoderun aria2c nvtop
+  g++ cmake doxygen patch diffstat svn sshfs ifuse encfs alsactl)
+groups=(kvm:36 video:39 input:104 render:105 i2c: plugdev: gamemode:)
+modules=(zfs evdi zenergy v4l2loopback sc0710 xone_dongle hid_xpadneo hid_tmff_new)
 libraries=()
 
 if has nvidia; then
@@ -46,31 +41,22 @@ if has nvidia; then
   commands+=(nvidia-smi)
   modules+=(nvidia nvidia_drm)
 fi
-if has cuda; then commands+=(nvcc); fi
-if has dx; then
-  units+=(containerd.service docker.service docker.socket podman.socket buildkit.socket cockpit.socket)
-  user_units+=(docker.service containerd.service buildkit.service)
-  commands+=(docker nerdctl containerd buildkitd rootlesskit dockerd-rootless.sh containerd-rootless.sh)
-  groups+=(docker:)
-fi
-if has vx; then
-  units+=(incus.socket incus-user.socket)
-  commands+=(virsh incus)
-  groups+=(incus: incus-admin: libvirt: libvirtdbus:)
-  modules+=(kvmfr)
-fi
 if has gx; then
-  commands+=(gamemoderun steam)
-  groups+=(gamemode:)
-  modules+=(xone_dongle hid_xpadneo hid_tmff_new)
+  commands+=(steam wine gamescope mangohud)
 fi
-if has ai; then
-  units+=(ollama.service)
-  commands+=(ollama llama-server llama-cli whisper-cli voxtype ramalama uv hf aria2c nvtop clinfo wtype
-    ai-info ai-webui ai-cleanup)
-  groups+=(ollama:)
+if has dx; then
+  units+=(containerd.service docker.service docker.socket podman.socket buildkit.socket cockpit.socket
+    incus.socket incus-user.socket ollama.service)
+  user_units+=(docker.service containerd.service buildkit.service)
+  commands+=(docker nerdctl containerd buildkitd rootlesskit dockerd-rootless.sh containerd-rootless.sh
+    buildah waydroid virsh incus virt-manager qemu-system-x86_64 qemu-system-aarch64 qemu-system-ppc64 qemu-system-sparc
+    musl-gcc delta difft gitleaks git-annex
+    ollama llama-server llama-cli whisper-cli ramalama)
+  groups+=(docker: incus: incus-admin: libvirt: libvirtdbus: ollama:)
+  modules+=(kvmfr)
   libraries+=(/usr/bin/{ollama,llama-server,whisper-cli} /usr/lib64/ggml/libggml-vulkan.so)
   if has nvidia; then
+    commands+=(nvcc)
     libraries+=(/usr/lib64/ggml/libggml-cuda.so /usr/lib/ollama/cuda_v13/libggml-cuda.so
       /usr/lib64/whisper-cpp/ggml/libggml-cuda.so)
   fi
@@ -103,6 +89,11 @@ for group in ${groups[*]}; do
 done
 EOF
 
+check "the helpers its services call are there" <<'EOF'
+cat /usr/lib/systemd/{system,user}/*.service | grep -hoP '^Exec\w+=[-@:+!|]*\K/usr/(libexec|share/anarchy)/\S+' |
+  sort -u | while read -r helper; do [[ -x $helper ]] || echo "$helper"; done
+EOF
+
 check "its device rules are valid" <<'EOF'
 for rules in /usr/lib/udev/rules.d/*-anarchy-*.rules; do udevadm verify "$rules" >/dev/null 2>&1 || echo "$rules"; done
 EOF
@@ -115,6 +106,11 @@ grep -hoE '^-?[a-z][a-z0-9_.*-]+' *anarchy* | sed 's/^-//' | sort -u | while rea
   [[ $last == *anarchy* ]] || echo "$key in $last"
 done
 grep -hoE '^-?[a-z][a-z0-9_.*-]+' *anarchy* | sort | uniq -d
+EOF
+
+# Asked for together, dnf takes a 32-bit package as enough for both.
+check "nothing is there in 32-bit only" <<'EOF'
+rpm -qa --qf '%{ARCH} %{NAME}\n' | awk '$1 == "i686" { small[$2] } $1 == "x86_64" { big[$2] } END { for (name in small) if (!(name in big)) print name }'
 EOF
 
 if (( ${#libraries[@]} > 0 )); then

@@ -55,15 +55,15 @@ status_for() {
   ANARCHY_OSTREE_ROOT="$ostree_root" "$ROOT/bin/anarchy-update-image-current"
 }
 
-[[ $(status_for "ostree-unverified-registry:ghcr.io/itznoeldev/anarchy:latest") == "normal" ]] ||
-  fail "the base image reports the normal flavour"
+[[ $(status_for "ostree-unverified-registry:ghcr.io/itznoeldev/anarchy-sx:latest") == "sx" ]] ||
+  fail "a plain build reports its edition"
 [[ $(status_for "ostree-unverified-registry:ghcr.io/itznoeldev/anarchy-dx-nvidia:latest") == "dx" ]] ||
-  fail "an -nvidia build reports its flavour without the GPU suffix"
-[[ $(status_for "ostree-image-signed:docker://ghcr.io/itznoeldev/anarchy-ax:latest") == "ax" ]] ||
-  fail "ax is recognised as a flavour"
-[[ $(status_for "ostree-unverified-image:docker://ghcr.io/itznoeldev/anarchy-vx@sha256:abc123") == "vx" ]] ||
-  fail "a digest-pinned ref still reports its flavour"
-pass "image-current reads the booted flavour from the ostree origin"
+  fail "an -nvidia build reports its edition without the GPU suffix"
+[[ $(status_for "ostree-image-signed:docker://ghcr.io/itznoeldev/anarchy-ax:latest") == "unknown" ]] ||
+  fail "an image that is no longer built is no edition"
+[[ $(status_for "ostree-unverified-image:docker://ghcr.io/itznoeldev/anarchy-gx@sha256:abc123") == "gx" ]] ||
+  fail "a digest-pinned ref still reports its edition"
+pass "image-current reads the booted edition from the ostree origin"
 
 cat >"$bin/anarchy-hw-nvidia" <<'STUB'
 #!/bin/bash
@@ -73,7 +73,7 @@ chmod +x "$bin/anarchy-hw-nvidia"
 
 "$ROOT/bin/anarchy-update-image-switch" gx >/dev/null
 grep -qx 'bootc switch ghcr.io/itznoeldev/anarchy-gx-nvidia:latest' "$log" ||
-  fail "an NVIDIA machine switches to the flavour's NVIDIA image" "$(cat "$log")"
+  fail "an NVIDIA machine switches to the edition's NVIDIA image" "$(cat "$log")"
 grep -qx 'state set reboot-required' "$log" ||
   fail "switching images marks a reboot as required" "$(cat "$log")"
 grep -qx 'restart --reboot-only' "$log" ||
@@ -87,16 +87,16 @@ exit 1
 STUB
 chmod +x "$bin/anarchy-hw-nvidia"
 
-"$ROOT/bin/anarchy-update-image-switch" ai >/dev/null
-grep -qx 'bootc switch ghcr.io/itznoeldev/anarchy-ai:latest' "$log" ||
+"$ROOT/bin/anarchy-update-image-switch" dx >/dev/null
+grep -qx 'bootc switch ghcr.io/itznoeldev/anarchy-dx:latest' "$log" ||
   fail "a machine without NVIDIA switches to the plain image" "$(cat "$log")"
 pass "image-switch picks the plain build without NVIDIA hardware"
 
 : >"$log"
 if "$ROOT/bin/anarchy-update-image-switch" mx >"$test_tmp/out" 2>&1; then
-  fail "image-switch refuses an unknown flavour"
+  fail "image-switch refuses an unknown edition"
 fi
-[[ ! -s $log ]] || fail "an unknown flavour does not touch bootc" "$(cat "$log")"
+[[ ! -s $log ]] || fail "an unknown edition does not touch bootc" "$(cat "$log")"
 grep -q 'Usage: anarchy-update-image-switch' "$test_tmp/out" ||
-  fail "an unknown flavour prints usage" "$(cat "$test_tmp/out")"
-pass "image-switch rejects flavours Anarchy does not build"
+  fail "an unknown edition prints usage" "$(cat "$test_tmp/out")"
+pass "image-switch rejects editions Anarchy does not build"

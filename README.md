@@ -4,30 +4,27 @@ Anarchy is a keyboard-driven Linux desktop on Fedora, shipped as immutable x86_6
 
 ## Choosing an image
 
-Anarchy ships six desktop flavours, each built on Fedora's own bootc image, plus `-nvidia` variants carrying NVIDIA drivers and session configuration:
+Anarchy ships in three editions, each built on Fedora's own bootc image, plus `-nvidia` variants carrying NVIDIA drivers and session configuration:
 
 | Image | Best for |
 | --- | --- |
-| `anarchy` / `anarchy-nvidia` | Daily desktop use with Hyprland, Quickshell, Ghostty, Helium, Stash, and Neovim |
-| `anarchy-gx` / `anarchy-gx-nvidia` | Gaming setups (adds Steam, Wine, controller drivers and VR) |
-| `anarchy-dx` / `anarchy-dx-nvidia` | Development: Docker, podman, compilers and Cockpit |
-| `anarchy-vx` / `anarchy-vx-nvidia` | Development plus virtual machines (libvirt, QEMU, Incus) |
-| `anarchy-ai` / `anarchy-ai-nvidia` | AI work on local models (adds Ollama, llama.cpp and Whisper) |
-| `anarchy-ax` / `anarchy-ax-nvidia` | Everything: AI, development and virtualization together |
+| `anarchy-sx` / `anarchy-sx-nvidia` | Everyone: the whole desktop, with Hyprland, Quickshell, Ghostty, Helium, Stash and Neovim |
+| `anarchy-gx` / `anarchy-gx-nvidia` | Gaming: adds Steam, Wine, MangoHud, Gamescope and VR |
+| `anarchy-dx` / `anarchy-dx-nvidia` | Development: adds Docker, virtual machines (libvirt, QEMU, Incus) and local AI models (Ollama, llama.cpp, Whisper) |
 
 - Pick the plain image for Intel/AMD graphics or hybrid laptops that keep the desktop on their integrated GPU.
 - Pick the `-nvidia` image if you drive displays directly with an NVIDIA GPU (hybrid laptops still keep integrated-GPU guards in the `-nvidia` overlay).
 
-## Installing and switching flavours
+## Installing and switching editions
 
 From Fedora Silverblue or Kinoite, or any other system that runs bootc:
 
 ```bash
-sudo bootc switch ghcr.io/itznoeldev/anarchy:latest
+sudo bootc switch ghcr.io/itznoeldev/anarchy-sx:latest
 sudo systemctl reboot
 ```
 
-Replace `anarchy` with any of the six flavours (`anarchy-gx`, `anarchy-dx`, `anarchy-vx`, `anarchy-ai`, `anarchy-ax`, or their `-nvidia` counterparts). Switching flavours on an already-installed system works the same way (`sudo bootc switch ghcr.io/itznoeldev/anarchy-gx:latest`) and preserves your home directory and installed user software across the reboot. _Update > Flavour_ does this for you and picks the `-nvidia` build when the hardware needs it.
+Replace `anarchy-sx` with `anarchy-gx` or `anarchy-dx` for another edition, and add `-nvidia` for an NVIDIA card. Switching editions on an already-installed system works the same way (`sudo bootc switch ghcr.io/itznoeldev/anarchy-gx:latest`) and preserves your home directory and installed user software across the reboot. _Update > Edition_ does this for you and picks the `-nvidia` build when the hardware needs it.
 
 ## Image signing and cosign verification
 
@@ -36,7 +33,7 @@ CI signs every published image digest with Cosign (legacy registry signature tag
 Before switching to or pinning an image digest, you can verify it yourself:
 
 ```bash
-cosign verify --key https://raw.githubusercontent.com/itzNOELdev/anarchy/main/cosign.pub ghcr.io/itznoeldev/anarchy:latest
+cosign verify --key https://raw.githubusercontent.com/itzNOELdev/anarchy/main/cosign.pub ghcr.io/itznoeldev/anarchy-sx:latest
 ```
 
 **What this does and does not enforce:** Signing proves a build in `ghcr.io/itznoeldev/` came from CI and lets `cosign verify` check any tag or `@sha256:...` digest before you boot it. However, the default `/usr/share/containers/policy.json` inherited from Fedora uses `insecureAcceptAnything` for registries outside Red Hat, so `bootc switch` and `bootc upgrade` do not automatically reject an unsigned pull unless you verify a digest with `cosign verify` first or add a `sigstoreSigned` rule for `ghcr.io/itznoeldev` in `/etc/containers/policy.json`.

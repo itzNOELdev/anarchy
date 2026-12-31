@@ -35,15 +35,15 @@ Firmware is not part of `anarchy update`. Many laptops and peripherals receive B
 
 When you need to enter UEFI settings directly, hold `Alt` in the system menu (`Super + Escape`) so _Reboot_ becomes _Reboot to BIOS_, or run `anarchy system firmware`.
 
-### Image flavours
+### Editions
 
-_Update > Flavour_ switches which Anarchy image you boot. Pick Standard, Gaming (`gx`), Developer (`dx`), Virt HomeLab (`vx`), Local AI/LLM (`ai`) or HomeLab AI/LLM (`ax`); Anarchy adds `-nvidia` automatically when it detects an NVIDIA GPU, so you get six choices rather than twelve. Your files and user-installed software stay where they are, but the machine reboots into the new image. From a terminal, run `anarchy update image switch <normal|gx|dx|vx|ai|ax>`, and check the current flavour with `anarchy update image current`.
+_Update > Edition_ switches which Anarchy image you boot: Standard (`sx`), Gaming (`gx`) or Developer (`dx`). Anarchy picks the `-nvidia` build by itself when it detects an NVIDIA GPU. Your files and user-installed software stay where they are, but the machine reboots into the new image. From a terminal, run `anarchy update image switch <sx|gx|dx>`, and check the current one with `anarchy update image current`.
 
 For a pinned dated tag or a custom registry, use `sudo bootc switch <image-ref>` yourself.
 
 ### Channels
 
-Anarchy also has two channels via _Update > Channel_ (`anarchy channel set <stable|dev>`). A channel is **not** an image flavour: any of the images above can run in either mode.
+Anarchy also has two channels via _Update > Channel_ (`anarchy channel set <stable|dev>`). A channel is **not** an edition: any of the images above can run in either mode.
 
 | Channel | What it does | Who it's for |
 | --- | --- | --- |

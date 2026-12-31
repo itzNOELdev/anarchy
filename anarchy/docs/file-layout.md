@@ -4,7 +4,7 @@ How `anarchy/` and `images/` are organized, and where everything lands inside th
 
 ## Mental model
 
-Anarchy ships as twelve immutable `x86_64` Fedora bootc images (`anarchy`, `anarchy-gx`, `anarchy-dx`, `anarchy-vx`, `anarchy-ai`, `anarchy-ax`, plus `-nvidia` builds of each). Instead of Arch PKGBUILDs or `/etc/skel` seeding:
+Anarchy ships as six immutable `x86_64` Fedora bootc images (`anarchy-sx`, `anarchy-gx`, `anarchy-dx`, plus `-nvidia` builds of each). Instead of Arch PKGBUILDs or `/etc/skel` seeding:
 
 - **Image tree (`/usr/share/anarchy/` and `/usr/lib/`)** — [`images/Containerfile`](../../images/Containerfile) and [`images/build_files/install-desktop.sh`](../../images/build_files/install-desktop.sh) install `bin/`, `default/`, `shell/`, `themes/`, `icons/`, `config/` (examples), `applications/`, `manual/`, and top-level artwork into `/usr/share/anarchy/`. System-wide vendor units, drop-ins, fontconfig, MIME defaults, portals, and the `90anarchy-splash` dracut module live under `/usr/lib/`, `/usr/share/`, and `/usr/libexec/anarchy/`.
 - **System config (`/etc/`)** — [`images/system_files/`](../../images/system_files/) and `install-desktop.sh` place only files that upstream software reads from a fixed `/etc/` path (`greetd`, PAM rules, `sudoers.d`, `faillock.conf`, the browsers' `policies/managed/`, `xdg/` defaults, `environment`/`profile.d` bootstrap). The browser extensions, packed by [`images/build_files/browser-extensions/pack.py`](../../images/build_files/browser-extensions/pack.py), are in `/etc/anarchy/browser-extensions/`, since a Flatpak browser can read `/etc` but not `/usr`. Nothing is written to `/etc/skel/`.
@@ -64,7 +64,7 @@ images/system_files/shared/usr/lib/dracut/
 images/system_files/shared/...                 ─► /etc/{greetd,pam.d,profile.d/zz-anarchy.sh,chromium/policies}
                                                   & /usr/{libexec/anarchy,share/xdg-desktop-portal,lib/systemd/user,lib/bootc/kargs.d}
 images/system_files/nvidia/... (`*-nvidia`)    ─► /usr/share/anarchy/default/hypr/nvidia.lua & /usr/libexec/anarchy/hw-nvidia-display
-images/system_files/{dx,vx,gx,ai}/...          ─► / (the flavours with that part)
+images/system_files/{dx,gx}/...                ─► / (that edition)
 ```
 
 During `install-desktop.sh`, vendor unit files referencing `/usr/bin/anarchy-*` are rewritten to `/usr/share/anarchy/bin/anarchy-*` so systemd services resolve Anarchy helpers before shell startup sets `PATH`.
@@ -114,7 +114,7 @@ Completion markers live under `~/.local/state/anarchy/done/` (`anarchy-done chec
 | Default file copied on `anarchy config edit <surface>` | `anarchy/config/<surface>` (+ `anarchy/default/anarchy/config-path.sh` if special-cased) |
 | `/etc/` file required at a fixed upstream path | `images/system_files/shared/etc/` or `images/build_files/install-desktop.sh` |
 | Vendor unit / drop-in / MIME / portal under `/usr/` | `anarchy/default/` or `images/system_files/shared/usr/`, wired in `install-desktop.sh` |
-| File for one part only (`nvidia`, `dx`, `vx`, `gx`, `ai`) | `images/system_files/<part>/` |
+| File for one part only (`nvidia`, `dx`, `gx`) | `images/system_files/<part>/` |
 | Package | `images/build_files/system.sh`, `packages.sh`, or the part's own script |
 | System service on or off | `images/build_files/services.sh` |
 | Boot splash & LUKS unlock dracut module | `images/system_files/shared/usr/lib/dracut/modules.d/90anarchy-splash/` |

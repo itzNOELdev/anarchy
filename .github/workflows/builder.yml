@@ -35,12 +35,12 @@ jobs:
     strategy: &variants
       fail-fast: false
       matrix:
-        image: [anarchy, anarchy-gx, anarchy-dx, anarchy-vx, anarchy-ai, anarchy-ax, anarchy-nvidia, anarchy-gx-nvidia, anarchy-dx-nvidia, anarchy-vx-nvidia, anarchy-ai-nvidia, anarchy-ax-nvidia]
+        image: [anarchy-sx, anarchy-gx, anarchy-dx, anarchy-sx-nvidia, anarchy-gx-nvidia, anarchy-dx-nvidia]
     uses: ./.github/workflows/.build.yml
     with:
       images: ${{ format('["{0}"]', matrix.image) }}
 
-  # Every test there is, on the image that is then published as `anarchy`.
+  # Every test there is, on the image that is then published as `anarchy-sx`.
   test:
     needs: ready
     if: ${{ needs.ready.outputs.ready == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.publish) }}
@@ -48,7 +48,7 @@ jobs:
     with:
       release: true
 
-  # Nothing is published unless all of it passed. Each flavour's own contents
+  # Nothing is published unless all of it passed. Each edition's own contents
   # are checked again on the way (.publish.yml), before its tags move.
   publish:
     name: Publish ${{ matrix.image }}
@@ -61,6 +61,6 @@ jobs:
       packages: write
     with:
       image: ${{ matrix.image }}
-      built: ${{ matrix.image == 'anarchy' }}
+      built: ${{ matrix.image == 'anarchy-sx' }}
     secrets:
       SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}

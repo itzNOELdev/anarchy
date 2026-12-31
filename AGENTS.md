@@ -105,10 +105,11 @@ guidance does not drift from the router.
 
 # Platforms
 
-Anarchy is x86_64 only. It ships as twelve bootc images, all built by `images/Containerfile` straight from Fedora's bootc image: the flavours `anarchy`, `anarchy-gx` (gaming), `anarchy-dx` (development), `anarchy-vx` (development plus virtualization), `anarchy-ai` (local models) and `anarchy-ax` (all of those but gaming), each also as a `-nvidia` build.
+Anarchy is x86_64 only. It ships in three editions, each also as a `-nvidia` build: six bootc images, all built by `images/Containerfile` straight from Fedora's bootc image. `anarchy-sx` (standard) is complete for everyday use, `anarchy-gx` adds gaming, and `anarchy-dx` adds development, local AI models and virtual machines. Neither fills a hole in SX: something everyone may need goes in SX.
 
-- In `images/build_files/`, `system.sh` (hardware, media, network, shells) and `packages.sh` (the desktop) are in every image; `nvidia.sh`, `dx.sh`, `vx.sh`, `gx.sh` and `ai.sh` each ask `has <part>` from `common.sh` whether the image has their part. A package goes in one list only.
-- `images/system_files/` mirrors that: `shared/`, and a folder for each part. Kernel, memory, network and systemd settings for every image are in `anarchy/etc/` instead. A setting is made in one place, never in a second file that overrules the first.
+- In `images/build_files/`, `system.sh` (hardware, media, network, shells) and `packages.sh` (the desktop) are in every image; `gx.sh` is GX's, `dx.sh`, `vm.sh` and `ai.sh` are DX's, and `nvidia.sh` is the `-nvidia` builds'. A package goes in one list only.
+- An image carries drivers, system services, what the desktop needs, and tools clearly better built in. Anything else optional is an entry in `software.json`.
+- `images/system_files/` mirrors that: `shared/`, and a folder each for `gx`, `dx` and `nvidia`. Kernel, memory, network and systemd settings for every image are in `anarchy/etc/` instead. A setting is made in one place, never in a second file that overrules the first.
 - `images/build_files/services.sh` is where services are turned on or off, whatever they came with.
 - Kernel modules Fedora lacks come from `ferret-linux/kernel-modules`, built for one exact kernel, so the build fails until they exist for the kernel in Fedora's image.
 

@@ -10,14 +10,14 @@
 # one skip, and run in a booted Anarchy desktop through test/bootc-vm's suites
 # scenario instead.
 #
-# Env: ANARCHY_TEST_IMAGE (default ghcr.io/itznoeldev/anarchy:latest; CI passes
+# Env: ANARCHY_TEST_IMAGE (default ghcr.io/itznoeldev/anarchy-sx:latest; CI passes
 # the image it just built).
 
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 repo=$(dirname -- "$ROOT")
-image=${ANARCHY_TEST_IMAGE:-ghcr.io/itznoeldev/anarchy:latest}
+image=${ANARCHY_TEST_IMAGE:-ghcr.io/itznoeldev/anarchy-sx:latest}
 
 if (( $# == 0 )); then
   echo "Usage: test/in-image <command> [args...]" >&2

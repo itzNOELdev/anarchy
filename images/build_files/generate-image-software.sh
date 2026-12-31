@@ -3,7 +3,7 @@
 # satisfy the entry in this image. Runs at image build time from
 # install-desktop.sh, after packages.sh has installed the RPMs, so the RPM
 # database and the shipped desktop files are the complete truth for this
-# flavour. anarchy-software reads the manifest at runtime and confirms each
+# edition. anarchy-software reads the manifest at runtime and confirms each
 # listed name with rpm -q. Also runnable standalone on a live system.
 #
 # Matching signals, strongest first: a desktop file in /usr/share/applications
@@ -27,6 +27,7 @@ out="$DEST/image-software.json"
 declare -A aliases=(
   [brave-origin]="brave-origin-bin"
   [zed]="zed zed-editor"
+  [git-tools]="git-delta"
 )
 
 # Catalog ids never matched by name, however alike: the shipped RPM is a

@@ -43,7 +43,7 @@ Node.js and `playwright-cli` (for agents to drive a browser) come installed as p
 
 ## Docker
 
-[Docker](https://www.docker.com/) hardly needs any introduction. It allows you to run isolated containers, and the development images (`dx`, `vx` and `ax`) come with it and [Docker Compose](https://docs.docker.com/compose/). Switch to one under _Update > Flavour_.
+[Docker](https://www.docker.com/) hardly needs any introduction. It allows you to run isolated containers, and the developer edition (`dx`) comes with it and [Docker Compose](https://docs.docker.com/compose/). Switch to it under _Update > Edition_.
 
 `docker` runs rootless: your user has its own Docker daemon, so `docker ps` and `docker compose up` need no `sudo` and no password. For a terminal interface, _Install > CLI_ has Lazydocker, which opens on it with `Super + Shift + D`, and Podman TUI for Podman containers.
 

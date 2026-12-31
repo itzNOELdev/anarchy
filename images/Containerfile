@@ -1,9 +1,9 @@
-# Anarchy's images, built from Fedora's bootc image. One recipe makes all twelve:
-# IMAGE_NAME names the flavour, and each script in build_files/ asks common.sh
-# whether that flavour has its part.
+# Anarchy's images, built from Fedora's bootc image. One recipe makes all six:
+# IMAGE_NAME names the edition, and each script in build_files/ asks common.sh
+# whether that edition has its part.
 #
-#   podman build -f images/Containerfile --build-arg IMAGE_NAME=anarchy \
-#     --build-arg SOURCE_SHA=$(git rev-parse HEAD) -t localhost/anarchy .
+#   podman build -f images/Containerfile --build-arg IMAGE_NAME=anarchy-sx \
+#     --build-arg SOURCE_SHA=$(git rev-parse HEAD) -t localhost/anarchy-sx .
 
 ARG BASE_IMAGE=quay.io/fedora/fedora-bootc:latest
 
@@ -19,14 +19,12 @@ COPY LICENSE NOTICE /src/
 COPY anarchy /src/anarchy
 
 FROM ${BASE_IMAGE}
-ARG IMAGE_NAME
-ENV IMAGE_NAME=${IMAGE_NAME}
 
 # Some packages install into /opt, which leads to /var in Fedora's image and
 # would be lost. finish.sh moves what they put there.
 RUN rm -rf /opt && mkdir /opt
 
-# ── Packages ─────────────────────────────────────────────────
+# ── Every edition's packages ─────────────────────────────────
 RUN --mount=type=bind,from=packages,target=/ctx \
     --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
@@ -38,15 +36,15 @@ RUN --mount=type=bind,from=packages,target=/ctx \
 RUN --mount=type=bind,from=packages,target=/ctx \
     --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/packages.sh
+
+# ── This edition's ───────────────────────────────────────────
+ARG IMAGE_NAME
+ENV IMAGE_NAME=${IMAGE_NAME}
+RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/nvidia.sh
-RUN --mount=type=bind,from=packages,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
-    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
-    bash /ctx/dx.sh
-RUN --mount=type=bind,from=packages,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
-    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
-    bash /ctx/vx.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
     --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
@@ -54,11 +52,15 @@ RUN --mount=type=bind,from=packages,target=/ctx \
 RUN --mount=type=bind,from=packages,target=/ctx \
     --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
-    bash /ctx/ai.sh
+    bash /ctx/dx.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
     --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
-    bash /ctx/packages.sh
+    bash /ctx/vm.sh
+RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/ai.sh
 
 # ── The desktop, and the files of the image ──────────────────
 ARG SOURCE_SHA
@@ -75,7 +77,7 @@ RUN --mount=type=bind,from=ctx,target=/ctx \
     bash /ctx/finish.sh && bash /ctx/initramfs.sh
 
 # bootc keeps /usr and /etc. What the build left anywhere else goes.
-RUN find /run -mindepth 1 -maxdepth 1 ! -name .containerenv ! -name systemd -exec rm -rf -- {} + && \
+RUN find /run -mindepth 1 -maxdepth 1 ! -name .containerenv ! -name secrets ! -name systemd -exec rm -rf -- {} + && \
     find /tmp /var -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + && \
     rm -rf /boot /usr/etc && \
     mkdir -p /boot /var/cache /var/log /var/roothome && mkdir -m 1777 /var/tmp

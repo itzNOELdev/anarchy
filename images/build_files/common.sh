@@ -3,16 +3,12 @@
 set -ouex pipefail
 shopt -s inherit_errexit
 
-# Whether this image has a part. IMAGE_NAME names the flavour, with -nvidia at
-# its end or not. vx has all of dx, and ax has dx, vx and ai.
+# Whether this image has a part: gx or dx, which IMAGE_NAME names, or nvidia,
+# which is at its end.
 has() {
-  local flavour=${IMAGE_NAME%-nvidia}
-  case "$1:${flavour#anarchy}" in
-  dx:-dx | dx:-vx | dx:-ax | vx:-vx | vx:-ax | ai:-ai | ai:-ax | gx:-gx) return 0 ;;
-  nvidia:*) [[ $IMAGE_NAME == *-nvidia ]] ;;
-  # CUDA is for the images people compute on.
-  cuda:-dx | cuda:-vx | cuda:-ai | cuda:-ax) has nvidia ;;
-  *) return 1 ;;
+  case "$1" in
+  nvidia) [[ $IMAGE_NAME == *-nvidia ]] ;;
+  *) [[ ${IMAGE_NAME%-nvidia} == "anarchy-$1" ]] ;;
   esac
 }
 

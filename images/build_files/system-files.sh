@@ -4,7 +4,7 @@
 source /ctx/common.sh
 
 cp -a /ctx/system_files/shared/. /
-for part in nvidia dx vx gx ai; do
+for part in nvidia dx gx; do
   if has "$part"; then
     cp -a "/ctx/system_files/$part/." /
   fi

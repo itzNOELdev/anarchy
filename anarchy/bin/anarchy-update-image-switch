@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# anarchy:summary=Switch to a different Anarchy image flavour
-# anarchy:args=<normal|gx|dx|vx|ai|ax>
+# anarchy:summary=Switch to another Anarchy edition
+# anarchy:args=<sx|gx|dx>
 # anarchy:requires-sudo=true
 
 set -euo pipefail
@@ -10,7 +10,7 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-usage() { echo "Usage: anarchy-update-image-switch <normal|gx|dx|vx|ai|ax>"; }
+usage() { echo "Usage: anarchy-update-image-switch <sx|gx|dx>"; }
 fail() { echo "Error: $*" >&2; exit 1; }
 
 run_as_root() {
@@ -23,18 +23,17 @@ run_as_root() {
 
 (( $# == 1 )) || { usage; exit 1; }
 
-flavour="$1"
-case "$flavour" in
-  normal | gx | dx | vx | ai | ax) ;;
+edition="$1"
+case "$edition" in
+  sx | gx | dx) ;;
   *)
-    echo "Unknown image flavour: $flavour" >&2
+    echo "Unknown edition: $edition" >&2
     usage >&2
     exit 1
     ;;
 esac
 
-suffix=""
-[[ $flavour == normal ]] || suffix="-$flavour"
+suffix="-$edition"
 if anarchy-hw-nvidia; then
   suffix+="-nvidia"
 fi

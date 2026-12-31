@@ -98,7 +98,7 @@ You can also turn an Anarchy machine into the host by running `anarchy software 
 
 ## Gaming tools
 
-MangoHud, Gamescope, and GameMode come with the gaming images (`anarchy-gx` and `anarchy-gx-nvidia`), which you switch to under _Update > Flavour_. You use them from a game's launch options in Steam or another launcher:
+GameMode is in every edition. MangoHud and Gamescope come with the gaming one, GX, which you switch to under _Update > Edition_. You use them from a game's launch options in Steam or another launcher:
 
 | Launch option | What it does |
 | --- | --- |
@@ -124,4 +124,4 @@ If `nvidia-powerd` complains it cannot reach the GPU after switching on an NVIDI
 
 Xbox controllers just work. Plug one in with a USB cable, or pair it over Bluetooth (`Super + Ctrl + B`).
 
-Wireless controllers that keep flashing after pairing need the xpadneo driver, which the gaming images (`anarchy-gx` and `anarchy-gx-nvidia`) include.
+The drivers for wireless ones, and for Logitech, Thrustmaster and Fanatec wheels, are in every edition.

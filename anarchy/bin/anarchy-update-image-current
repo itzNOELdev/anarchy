@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# anarchy:summary=Print the Anarchy image flavour this machine boots
+# anarchy:summary=Print the Anarchy edition this machine boots: sx, gx or dx
 
 set -euo pipefail
 
@@ -24,11 +24,9 @@ name=${ref##*/}
 name=${name%%:*}
 name=${name%%@*}
 
+name=${name%-nvidia}
+
 case "$name" in
-  anarchy) echo normal ;;
-  anarchy-*)
-    flavour=${name#anarchy-}
-    echo "${flavour%-nvidia}"
-    ;;
+  anarchy-sx | anarchy-gx | anarchy-dx) echo "${name#anarchy-}" ;;
   *) echo unknown ;;
 esac
