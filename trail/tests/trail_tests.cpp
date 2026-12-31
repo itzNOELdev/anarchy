@@ -353,11 +353,10 @@ private slots:
         QTemporaryDir dir;
         QVERIFY(QDir(dir.path()).mkpath("theme"));
         QVERIFY(write(dir.path() + "/theme/colors.toml", "mode = \"light\"\n"
-                                                         "theme_type = \"dark\"\n"
                                                          "accent = \"#112233\"\n"
-                                                         "bg = #fafafa # paper\n"
+                                                         "background = #fafafa # paper\n"
                                                          "foreground = '#202020'\n"
-                                                         "color1 = \"#aa0000\"\n"));
+                                                         "red = \"#aa0000\"\n"));
 
         Theme theme(dir.path());
         QCOMPARE(theme.accent(), QColor("#112233"));
