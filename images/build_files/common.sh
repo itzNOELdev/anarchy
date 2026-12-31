@@ -15,7 +15,13 @@ has() {
 
 # What was downloaded stays in the build's cache, for the next build here.
 install_rpms() {
-  dnf5 install -y --setopt=keepcache=True "$@"
+  local exclude=()
+  # nvidia.sh takes it out. The packages every image has are installed before
+  # IMAGE_NAME is set.
+  if [[ ${IMAGE_NAME:-} == *-nvidia ]]; then
+    exclude=(--exclude=nvidia-gpu-firmware)
+  fi
+  dnf5 install -y --setopt=keepcache=True "${exclude[@]}" "$@"
 }
 
 # The packages of kernel modules for the kernel in the image, and no other.

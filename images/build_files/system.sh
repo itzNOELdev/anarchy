@@ -10,10 +10,12 @@ HARDWARE=(
   power-profiles-daemon scx-tools scx-scheds
 )
 
-# Firmware for whatever is in the computer.
+# Firmware for whatever is in the computer. qcom-firmware is left out: it is for
+# ARM chips, and no driver of this kernel's asks for it. nvidia-gpu-firmware is
+# for the kernel's own driver; nvidia.sh takes it out.
 FIRMWARE=(
   iwlwifi-mld-firmware iwlwifi-mvm-firmware iwlwifi-dvm-firmware dvb-firmware
-  alsa-firmware qcom-firmware linux-firmware atmel-firmware mt7xxx-firmware
+  alsa-firmware linux-firmware atmel-firmware mt7xxx-firmware
   amd-gpu-firmware atheros-firmware realtek-firmware brcmfmac-firmware iwlegacy-firmware
   libertas-firmware mediatek-firmware tiwilink-firmware alsa-sof-firmware
   amd-ucode-firmware intel-gpu-firmware intel-vsc-firmware qcom-wwan-firmware

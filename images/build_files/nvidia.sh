@@ -21,6 +21,11 @@ if has dx; then
   CUDA=(cuda cuda-gcc cuda-libs cuda-extra-libs criu-cuda-plugin)
 fi
 
+# Only the kernel's own driver reads it, which is blocked here; NVIDIA's brings its
+# own. It is in Fedora's image, and install_rpms keeps it from coming back. rpm
+# takes out nothing else, and leaves it if a package ever needs it.
+rpm -e nvidia-gpu-firmware || true
+
 install_rpms --enablerepo=fedora-nvidia \
   $(kmods nvidia) "${DRIVER[@]}" "${CONTAINERS[@]}" "${CUDA[@]}"
 
