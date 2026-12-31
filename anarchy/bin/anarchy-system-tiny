@@ -53,7 +53,7 @@ usage() {
 # login (1Password, Dropbox), the input method, pelt's theme intro,
 # the shell's Bluetooth pairing agent, Backstage (Tiny has few apps, and no
 # panel to say that one is paused), the bar clock resync
-# timer, the dictation daemon and the crash watcher (which only notifies and
+# timer, the dictation daemon, the crash watcher and fumon (which only notify and
 # Tiny shows no notifications; systemd-coredump still keeps the dumps). The
 # drop-ins live in the runtime unit directory and go with the reboot.
 # anarchy-sleep-lock.service stays on so suspending signs out before sleep.
@@ -66,6 +66,7 @@ skip_services() {
     anarchy-clock-resync.timer \
     anarchy-crash-watch.service \
     anarchy-fcitx5.service \
+    fumon.service \
     peltd.service \
     voxtype.service; do
     dir=$runtime_dir/systemd/user/$unit.d
