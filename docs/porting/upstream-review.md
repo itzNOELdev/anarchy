@@ -2,11 +2,11 @@
 
 How far each upstream has been reviewed, and what was found worth taking but isn't ported yet. "Reviewed" means every commit up to that one was sorted, not that it was ported: the lists below hold what is left. Tick a commit once it is in, or remove it once it is decided against. The next review starts at the commit in this table.
 
-Last review: 2027-01-01. Sorted by title and by whether the change still fits Reynard's code; read a commit in full before porting it.
+Last review: 2027-01-01. The fixes were checked line by line against Reynard's code and aren't in it; the features were compared with Reynard's own. Read a commit in full before porting it.
 
 | Folder | Upstream | Reviewed through | Its date | Fixes to port | Features |
 | --- | --- | --- | --- | --- | --- |
-| `reynard/` | omacom/omarchy | `3be3a61d7` | 2026-12-31 | 142 | 53 |
+| `reynard/` | omacom/omarchy | `3be3a61d7` | 2026-12-31 | 134 | 52 |
 | `albino/` | omacom/aether | `201b7e072` | 2026-12-29 | 5 | 0 |
 | `stash/` | omacom/folio | `b61280429` | 2026-12-31 | 5 | 1 |
 | `warren/` | omacom/gliff | `2f5a49a19` | 2026-12-27 | 5 | 0 |
@@ -24,6 +24,23 @@ Last review: 2027-01-01. Sorted by title and by whether the change still fits Re
 | `kit/` | omacom/omarchy-tiny-status | `e4a1669ce` | 2026-12-03 | 0 | 0 |
 
 `mask/` and `perk/` are Reynard's own code and take nothing commit by commit from omafaze or hypr-dynamic-cursors.
+
+## Compared with ours
+
+| Area | Reynard is | What to do |
+| --- | --- | --- |
+| Dock that shrinks to fit | better: it counts the Trash and has the wave | nothing; `17bdf5477` dropped |
+| Minimizing | worse: refused while the dock is off, and Alt+Tab and the overview leave minimized windows out | let the dock come out for them (`6e3ac62e1`) and list them in Alt+Tab and the overview; replaces `a9604ea31`, `a3dc8c770`, `f2c3225b6`, `6660ce4f7`, `42dea1a9b` |
+| Dictation | better in models, graphics card and settings; worse in having no pause for music, live typing or names from the window | offer Voxtype's own `pause_media`, `duck_media` and word list in Settings first |
+| Jill and Omi | better in asking first, undo and memory; worse in having no commands of the user's own | let users add spoken commands, run through Jill's rules |
+| Headphones | worse: battery only, in the Bluetooth panel | port `bab544996` |
+| Agents' desktop apps | partly there: opens or focuses the app, but not on a chosen account | port the account part of `28a6604f0` and `12ac45b9e` |
+| Finding themes | worse: a git address only | a browser of our own list, dark and light aware |
+| Fonts | equal: Settings downloads them | list them in the menu too (`9e57289ce`) |
+| Lock screen | different: ours has faces, fingerprints and Switch User; theirs lets the user pick a layout | nothing until asked for |
+| Splash pictures and image titlebars | left out: they serve Omarchy's retro themes | nothing |
+
+Not needed after reading: `703823e85` and `0449e1074` undo each other, `8f1586fdf` was replaced by `068b151ad`, `8e08ca2cf` and `aae6cbc56` serve a paste our dictation doesn't use, our lock preview and app grid already do `3153eb45c` and `c344dcd84`, and `d1c0f744c` has no effect on an English-only desktop.
 
 ## Omarchy
 
@@ -81,7 +98,7 @@ Last review: 2027-01-01. Sorted by title and by whether the change still fits Re
 
 - [ ] `8a70cb131` Preserve local edits when a plugin update fails validation (#18152)
 
-### Fixes, next (49)
+### Fixes, next (42)
 
 **Wi-Fi**
 
@@ -105,7 +122,6 @@ Last review: 2027-01-01. Sorted by title and by whether the change still fits Re
 - [ ] `4b6393720` Let clicks on replayed notifications reach the app that sent them (#24955)
 - [ ] `62ee918ad` Fit the notification progress bar to the card's corners (#25579)
 - [ ] `52aff68f8` Keep Hyprland from animating the notification window (#25604)
-- [ ] `d1c0f744c` Use the selected language for notification dates when LC_ALL is set (#25565)
 
 **Sound**
 
@@ -123,10 +139,7 @@ Last review: 2027-01-01. Sorted by title and by whether the change still fits Re
 - [ ] `f2c3225b6` Read dock state without starting a Hyprland child
 - [ ] `6660ce4f7` Prepare dock state before Hyprland loads titlebars
 - [ ] `42dea1a9b` Keep dock sync from waiting on the login path
-- [ ] `703823e85` Keep the dock's menu open when the dock moves to another edge (#24925)
-- [ ] `0449e1074` Run the dock test alone, and undo the dock change made for it (#24935)
 - [ ] `a9604ea31` Never minimize a window that nothing can bring back (#24965)
-- [ ] `c344dcd84` Keep the App Grid no-match message inside its card (#24960)
 
 **Screen recording and capture**
 
@@ -138,7 +151,6 @@ Last review: 2027-01-01. Sorted by title and by whether the change still fits Re
 **Wallpaper**
 
 - [ ] `319332736` Lift a video-to-video switch's cover once OWE shows the new video
-- [ ] `8f1586fdf` Validate backgrounds are decodable images or videos before setting them (#24901)
 - [ ] `068b151ad` Simplify background validation, factory-reset arg check, and App Grid elision (#24997)
 - [ ] `5aa42e595` Defer background reloadVersion bump until transition finishes (#25587)
 - [ ] `f68b2d928` Clear the startup cover once the wallpaper is drawn (#25774)
@@ -151,19 +163,13 @@ Last review: 2027-01-01. Sorted by title and by whether the change still fits Re
 - [ ] `2767fadd1` Wake straight up from idle when passwordless login is on (#23511)
 - [ ] `27e56f9f5` Resync every WallClock on wake, timezone change, and unlock (#26026)
 
-**Clipboard and dictation**
-
-- [ ] `aae6cbc56` Keep the clipboard when dictating (#25207)
-- [ ] `8e08ca2cf` Keep dictated text out of the clipboard history (#25622)
-
-### Fixes, small (56)
+### Fixes, small (55)
 
 **Menu, picker, overlays**
 
 - [ ] `6f8c649b1` Fix OverlayWindow scaleReady binding loop
 - [ ] `210c9f4a1` Keep UHD selectable alongside DCI 4K in the Display panel
 - [ ] `cb5b675ba` Wait for the icon index before asking for themed icons
-- [ ] `3153eb45c` Mirror lock screen on LockView instead of WlSessionLockSurface.contentItem (#20634)
 - [ ] `dfbdd4063` Keep Remove rows out of search until Remove is named (#24894)
 - [ ] `fb83d6d62` Let scrub clicks honor the slice under the pointer (#25076)
 - [ ] `ffcbfd618` Capitalize theme names with accents correctly in the picker (#24387)
@@ -232,7 +238,7 @@ Last review: 2027-01-01. Sorted by title and by whether the change still fits Re
 - [ ] `412fc7bde` Reject unexpected arguments in omarchy-version commands (#25122)
 - [ ] `f21405165` Reject trailing arguments before changing a crash mute (#25470)
 
-### Features that fit (6)
+### Features that fit (5)
 
 **XWayland on demand**
 
@@ -249,7 +255,6 @@ Last review: 2027-01-01. Sorted by title and by whether the change still fits Re
 **Dock shrinks, returns for minimized**
 
 - [ ] `6e3ac62e1` Bring the dock out for minimized windows, even when it is off (#24982)
-- [ ] `17bdf5477` Shrink the dock to fit a short screen edge (#20995)
 
 **Menu opens at its button**
 
