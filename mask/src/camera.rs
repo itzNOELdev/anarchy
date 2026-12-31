@@ -161,6 +161,70 @@ fn formats_of(node: &Path) -> Option<Vec<[u8; 4]>> {
     Some(formats)
 }
 
+// Cameras made for Windows Hello keep their infrared lamp behind a control of
+// Microsoft's, and some start with it off. Nothing else is ever written to a
+// camera, as a wrong guess can break one. After Omafaze's emitter.rs (MIT).
+const LAMP: [u8; 16] = [0xdc, 0x95, 0x3f, 0x0f, 0x32, 0x26, 0x4e, 0x4c, 0x92, 0xc9, 0xa0, 0x47, 0x82, 0xf4, 0x3b, 0xc8];
+const LAMP_OFF: u8 = 1;
+const LAMP_FLASHING: u8 = 2;
+
+/// Which unit of the camera's has the lamp's control, on this interface of it.
+fn lamp_unit(descriptors: &[u8], interface: u8) -> Option<u8> {
+    let (mut here, mut rest) = (false, descriptors);
+    while let [long, kind, ..] = *rest {
+        let one = rest.get(..long as usize).filter(|one| one.len() >= 2)?;
+        match kind {
+            0x04 if one.len() >= 9 => here = one[2] == interface,
+            0x24 if here && one.len() >= 20 && one[2] == 6 && one[4..20] == LAMP => return Some(one[3]),
+            _ => {}
+        }
+        rest = &rest[one.len()..];
+    }
+    None
+}
+
+/// Turns every lamp that is off, and can flash, to flashing.
+fn flashing(now: &mut [u8], can: &[u8]) -> bool {
+    let mut changed = false;
+    if now.len() != can.len() || now.is_empty() {
+        return false;
+    }
+    let count = now[0] as usize;
+    for (now, can) in now[1..].chunks_exact_mut(3).zip(can[1..].chunks_exact(3)).take(count) {
+        if now[0] == can[0] && now[1] & LAMP_OFF != 0 && can[1] & LAMP_FLASHING != 0 {
+            (now[1], now[2]) = (LAMP_FLASHING, 0);
+            changed = true;
+        }
+    }
+    changed
+}
+
+fn wake_lamp(file: &File, node: &Path) -> Option<()> {
+    let device = Path::new("/sys/class/video4linux").join(node.file_name()?).join("device");
+    let interface = fs::read_to_string(device.join("bInterfaceNumber")).ok()?;
+    let interface = u8::from_str_radix(interface.trim(), 16).ok()?;
+    let unit = lamp_unit(&fs::read(fs::canonicalize(device).ok()?.parent()?.join("descriptors")).ok()?, interface)?;
+    let ask = |query: u8, data: &mut [u8]| {
+        // struct uvc_xu_control_query, asked with UVCIOC_CTRL_QUERY.
+        #[repr(C)]
+        struct Query(u8, u8, u8, u16, *mut u8);
+        let mut query = Query(unit, 6, query, data.len() as u16, data.as_mut_ptr());
+        // SAFETY: `data` is as long as the query says, and both outlive the call.
+        (unsafe { libc::ioctl(file.as_raw_fd(), 0xc010_7521, &mut query) } == 0).then_some(())
+    };
+    let (set, get, most, length) = (0x01, 0x81, 0x83, 0x85);
+    let mut long = [0; 2];
+    ask(length, &mut long)?;
+    let long = usize::from(u16::from_le_bytes(long));
+    if !(4..=256).contains(&long) {
+        return None;
+    }
+    let (mut now, mut can) = (vec![0; long], vec![0; long]);
+    ask(get, &mut now)?;
+    ask(most, &mut can)?;
+    if flashing(&mut now, &can) { ask(set, &mut now) } else { None }
+}
+
 struct Mapped(*mut libc::c_void, usize);
 
 impl Drop for Mapped {
@@ -227,6 +291,10 @@ impl Stream {
             bail!("the camera has no buffers");
         }
         Asked::new(&[(0, CAPTURE)]).send(&stream.file, STREAMON).map_err(|e| refused(e, "start"))?;
+        if camera.infrared {
+            // One whose lamp needs no waking, or can't be woken, is read as it is.
+            let _ = wake_lamp(&stream.file, &camera.node);
+        }
         Ok(stream)
     }
 
@@ -353,6 +421,31 @@ mod tests {
         assert_eq!(kind(&[*b"YUYV"], "Fairview Sirius Camera"), Some(false));
         assert_eq!(kind(&[*b"GREY", *b"YUYV"], "Camera"), Some(false));
         assert_eq!(kind(&[*b"UVCM"], "Integrated Camera"), None);
+    }
+
+    #[test]
+    fn a_lamp_is_found_on_its_own_interface_and_only_woken_when_it_can_flash() {
+        let interface = |n| vec![9, 0x04, n, 0, 0, 0, 0, 0, 0];
+        let mut unit = vec![24, 0x24, 6, 9];
+        unit.extend(LAMP);
+        unit.extend([0; 4]);
+        let all = [interface(0), interface(2), unit].concat();
+        assert_eq!((lamp_unit(&all, 2), lamp_unit(&all, 0)), (Some(9), None));
+        // Cut short anywhere, or nonsense, finds nothing and ends.
+        for end in 0..all.len() {
+            assert_eq!(lamp_unit(&all[..end], 2), None, "{end}");
+        }
+        assert_eq!(lamp_unit(&[0; 64], 2), None);
+
+        let mut now = [1, 2, LAMP_OFF, 0];
+        assert!(!flashing(&mut now, &[1, 2, LAMP_OFF, 0]));
+        assert!(!flashing(&mut now, &[1, 3, LAMP_OFF | LAMP_FLASHING, 0]));
+        assert_eq!(now, [1, 2, LAMP_OFF, 0]);
+        assert!(flashing(&mut now, &[1, 2, LAMP_OFF | LAMP_FLASHING, 0]));
+        assert_eq!(now, [1, 2, LAMP_FLASHING, 0]);
+        assert!(!flashing(&mut now, &[1, 2, LAMP_OFF | LAMP_FLASHING, 0]));
+        assert!(!flashing(&mut [], &[]));
+        assert!(!flashing(&mut [255, 1], &[255, 1]));
     }
 
     #[test]
