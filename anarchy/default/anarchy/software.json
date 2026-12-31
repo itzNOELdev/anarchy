@@ -592,6 +592,14 @@
     "operations": ["install", "remove", "update"]
   },
   {
+    "id": "open-webui",
+    "name": "Open WebUI",
+    "manager": "installer",
+    "ref": "ai-open-webui",
+    "with": "ollama",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "lm-studio",
     "name": "LM Studio",
     "manager": "installer",
@@ -716,9 +724,9 @@
   },
   {
     "id": "gh",
-    "name": "GitHub CLI",
+    "name": "GitHub",
     "manager": "mise",
-    "ref": "gh@latest",
+    "ref": ["gh@latest", "act@latest", "actionlint@latest", "zizmor@latest"],
     "operations": ["install", "remove", "update"]
   },
   {
@@ -733,6 +741,21 @@
     "name": "GitUI",
     "manager": "mise",
     "ref": "gitui@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "linters",
+    "name": "Linters",
+    "manager": "mise",
+    "requires": ["uv@latest"],
+    "ref": ["shellcheck@latest", "shfmt@latest", "yamllint@latest", "markdownlint-cli2@latest", "hadolint@latest", "typos@latest"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "git-tools",
+    "name": "Git tools",
+    "manager": "mise",
+    "ref": ["delta@latest", "difftastic@latest", "gitleaks@latest"],
     "operations": ["install", "remove", "update"]
   },
   {
@@ -762,6 +785,7 @@
     "name": "Steam",
     "manager": "installer",
     "ref": "gaming-steam",
+    "edition": "gx",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -785,7 +809,6 @@
     "id": "battlenet",
     "name": "Battle.net",
     "manager": "installer",
-    "edition": "gx",
     "ref": "gaming-battlenet",
     "operations": ["install", "remove", "update"]
   },

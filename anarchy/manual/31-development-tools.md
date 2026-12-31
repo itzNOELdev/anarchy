@@ -39,7 +39,7 @@ An environment comes ready to work in, not just as the bare runtime:
 
 ## Preinstalled CLI tools
 
-Node.js and `playwright-cli` (for agents to drive a browser) come installed as packages, and `anarchy update` keeps them current with the rest of the system. [Hunk](https://github.com/modem-dev/hunk) and the GitHub and Cloudflare CLIs are a pick away under _Install > CLI_, and [coding agents](32-ai.md) under _Install > AI > CLI_.
+Node.js and `playwright-cli` (for agents to drive a browser) come installed as packages, and `anarchy update` keeps them current with the rest of the system. [Hunk](https://github.com/modem-dev/hunk), the GitHub and Cloudflare CLIs, a set of linters and a set of git tools are a pick away under _Install > CLI_, and [coding agents](32-ai.md) under _Install > AI > CLI_.
 
 ## Docker
 
@@ -55,6 +55,6 @@ You can set up the common databases for local development in Docker using _Insta
 
 ## GitHub CLI
 
-[GitHub CLI](https://cli.github.com/) is `gh`, for working with repositories, issues, and pull requests from the terminal. _Sign In_ in Settings, under _Login & Security_, installs it and signs you in to GitHub: it opens GitHub's new token page with your computer's name and the right scopes filled in, so you only generate the token and paste it back. Or install it on its own from _Install > CLI > GitHub_. Then `gh repo clone org/repo` clones a repository; run `gh --help` to explore its commands.
+[GitHub CLI](https://cli.github.com/) is `gh`, for working with repositories, issues, and pull requests from the terminal. _Sign In_ in Settings, under _Login & Security_, installs it and signs you in to GitHub: it opens GitHub's new token page with your computer's name and the right scopes filled in, so you only generate the token and paste it back. Or install it from _Install > CLI > GitHub_, which brings along `act` (runs GitHub Actions on your computer, in Podman or Docker), `actionlint` and `zizmor` (check workflows for mistakes and security holes). Then `gh repo clone org/repo` clones a repository; run `gh --help` to explore its commands.
 
 [Lazygit](29-tuis.md#lazygit), for working with Git itself, is under _Install > CLI_ too, as is [GitUI](https://github.com/gitui-org/gitui), a similar alternative.
