@@ -102,3 +102,118 @@ sheen_build() {
     SHEEN_FRAMES+=("$SHEEN_COMPOSED")
   done
 }
+
+# The same sheen over a picture (reynard-terminal-picture). Every frame is a
+# picture of its own, a few milliseconds of work each, so they are drawn in the
+# background while the still one is already up.
+PICTURE_SHEEN_FRAMES=72
+
+# Sets LOGO_FILE, the text logo, and PICTURE_SOURCE, what is drawn in its place
+# in a terminal that shows pictures: Reynard's mark, or the user's image. Art the
+# user wrote as text, or edited since, has none. The defaults live in the image;
+# a home copy exists only once the user changes the logo.
+about_picture() {
+  local own="$HOME/.config/reynard/branding/about"
+  PICTURE_SOURCE=""
+  if [[ ! -f $own.txt ]]; then
+    LOGO_FILE="$REYNARD_PATH/icon.txt"
+    PICTURE_SOURCE="$REYNARD_PATH/reynard-logo.svg"
+  else
+    LOGO_FILE="$own.txt"
+    [[ -f $own.png && ! $own.txt -nt $own.png ]] && PICTURE_SOURCE="$own.png"
+  fi
+  return 0
+}
+
+# The picture's shape at the size of the cells it is given, centred in them.
+#
+#   picture_fit <svg-or-png> <columns> <rows> <mask.png>
+picture_fit() {
+  local source=$1 mask=$4
+  PICTURE_W=$(( $2 * PICTURE_CELL_W ))
+  PICTURE_H=$(( $3 * PICTURE_CELL_H ))
+  if [[ $source == *.svg ]]; then
+    sed 's/currentColor/#ffffff/g' "$source" |
+      rsvg-convert --keep-aspect-ratio -w "$PICTURE_W" -h "$PICTURE_H" -o "$mask" || return 1
+  else
+    magick "$source" -resize "${PICTURE_W}x${PICTURE_H}" "$mask" || return 1
+  fi
+  magick "$mask" -background none -gravity center -extent "${PICTURE_W}x${PICTURE_H}" "$mask"
+}
+
+# Paints the shape in the theme's green, with a white band leaning across it at
+# 45 degrees. No index paints it without a band.
+#
+#   picture_paint <mask.png> <index or ""> <out.png>
+picture_paint() {
+  local index=$2 band=()
+  if [[ -n $index ]]; then
+    local half=$(( PICTURE_CELL_W * 5 / 2 ))
+    local centre=$(( (PICTURE_W + PICTURE_H + 2 * half) * index / (PICTURE_SHEEN_FRAMES - 1) - half ))
+    band=(-fill white -draw "polygon $(( centre - half )),0 $(( centre + half )),0 $(( centre + half - PICTURE_H )),$PICTURE_H $(( centre - half - PICTURE_H )),$PICTURE_H")
+  fi
+  magick -size "${PICTURE_W}x${PICTURE_H}" "xc:$PICTURE_GREEN" "${band[@]}" \( "$1" -alpha extract \) \
+    -alpha off -compose CopyOpacity -composite -strip "png32:$3"
+}
+
+# Puts the picture's still frame in PICTURE_STILL and starts drawing the rest in
+# $PICTURE_WORK. The picture is fitted into the cells it is given, centred.
+#
+#   picture_sheen_start <svg-or-png> <row> <column> <columns> <rows>
+picture_sheen_start() {
+  local row=$2 column=$3 mask="$PICTURE_WORK/mask.png" jobs job
+
+  picture_fit "$1" "$4" "$5" "$mask" || return 1
+  picture_sheen_frame "$mask" "" "$row" "$column" "$PICTURE_WORK/still" || return 1
+  PICTURE_STILL=$(<"$PICTURE_WORK/still")
+
+  # Half the machine's threads, so opening About stays unnoticed elsewhere.
+  jobs=$(( ($(nproc) + 1) / 2 ))
+  (
+    for (( job = 0; job < jobs; job++ )); do
+      (
+        for (( index = job; index < PICTURE_SHEEN_FRAMES; index += jobs )); do
+          picture_sheen_frame "$mask" "$index" "$row" "$column" "$PICTURE_WORK/frame.$index" || exit 1
+        done
+      ) &
+    done
+    wait
+    : >"$PICTURE_WORK/done"
+  ) 2>/dev/null </dev/null &
+  PICTURE_SHEEN_JOB=$!
+}
+
+# One frame, ready to print.
+#
+#   picture_sheen_frame <mask.png> <index or ""> <row> <column> <out>
+picture_sheen_frame() {
+  local row=$3 column=$4 out=$5
+  picture_paint "$1" "$2" "$out.png" || return 1
+  {
+    # The terminal shows what lies between these two marks at once.
+    printf '%s' "${PICTURE_ESC}[?2026h${PICTURE_ESC}[${row};${column}H"
+    picture_print "$out.png"
+    printf '%s' "${PICTURE_ESC}[?2026l"
+  } >"$out"
+}
+
+# Reads the frames once they are all there. Not yet is no failure: the picture
+# rests a little longer, and this is asked again.
+picture_sheen_frames() {
+  local index
+  [[ -f $PICTURE_WORK/done ]] || return 0
+  for (( index = 0; index < PICTURE_SHEEN_FRAMES; index++ )); do
+    [[ -s $PICTURE_WORK/frame.$index ]] || return 0
+    SHEEN_FRAMES+=("$(<"$PICTURE_WORK/frame.$index")")
+  done
+}
+
+picture_sheen_stop() {
+  [[ -n ${PICTURE_SHEEN_JOB:-} ]] || return 0
+  # Its workers finish the frame they are on and find their folder emptied.
+  pkill -P "$PICTURE_SHEEN_JOB" 2>/dev/null
+  kill "$PICTURE_SHEEN_JOB" 2>/dev/null
+  wait "$PICTURE_SHEEN_JOB" 2>/dev/null
+  PICTURE_SHEEN_JOB=""
+  rm -f "$PICTURE_WORK"/*
+}

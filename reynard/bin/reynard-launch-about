@@ -8,10 +8,6 @@
 # it instead of resizing after the first paint. Bash defers WINCH traps while read
 # blocks, so poll for size changes and re-render fastfetch whenever it is resized.
 
-LOGO_FILE="$HOME/.config/reynard/branding/about.txt"
-# The default logo lives in the image; a home copy exists only once the user
-# changes it. Measure and animate whichever one fastfetch will actually print.
-[[ -f $LOGO_FILE ]] || LOGO_FILE="$REYNARD_PATH/icon.txt"
 FIT_FILE="$HOME/.local/state/reynard/windows/about.fit"
 REYNARD_FASTFETCH_DIR=/etc/fastfetch
 
@@ -36,6 +32,8 @@ POLL_SECONDS=0.5
 # fastfetch has no animation of its own, so the sheen is ours. It knows about a
 # logo and nothing about About, which is why it is a file of its own.
 source reynard-branding-about-animation
+source reynard-terminal-picture
+about_picture
 
 # A user's own fastfetch config can relocate or restyle the logo in ways this
 # measurement cannot see, so leave sizing to the float rule in that case. It can
@@ -237,7 +235,7 @@ measure_layout() {
   # Whatever fastfetch set before that row is what the sheen has to give back.
   row=$(printf '%s' "$rendered" | sed -n "$(( LOGO_ROW + offset ))p")
   LOGO_COLOR=""
-  [[ $row =~ ^(($ESC\[[0-9;]*m)+) ]] && LOGO_COLOR=${BASH_REMATCH[1]}
+  [[ $row =~ ^((" "|$ESC\[[0-9;]*m)+) ]] && LOGO_COLOR=${BASH_REMATCH[1]// /}
 
   return 0
 }
@@ -283,6 +281,22 @@ build_sheen() {
   # those cells so a glint that has passed leaves them as it found them, and the
   # room it has to work in left of the module column.
   sheen_build "$LOGO_FILE" "$LOGO_ROW" "$LOGO_COLUMN" "${ESC}[0m${LOGO_COLOR}" "$(( cols - LOGO_COLUMN + 1 ))"
+}
+
+# Whether this pass draws a picture. The cells it covers are measured from the
+# text logo, which is laid out all the same and then left blank.
+picture_wanted() {
+  [[ -n $PICTURE_KIND && -n $PICTURE_SOURCE ]] || return 1
+  [[ -z ${NO_COLOR:-} ]] && ! custom_fastfetch_config && measure_layout
+}
+
+# Draws the picture still, then has its sheen drawn while it rests.
+draw_picture() {
+  local logo_w logo_h
+  read -r logo_w logo_h <<<"$(logo_dimensions)"
+  picture_sheen_stop
+  picture_sheen_start "$PICTURE_SOURCE" "$LOGO_ROW" "$LOGO_COLUMN" "$logo_w" "$logo_h" || return 1
+  printf '%s' "$PICTURE_STILL"
 }
 
 # What the frames were built against. A window that resized, or a logo that was
@@ -337,6 +351,11 @@ if [[ ${1:-} == "--render" ]]; then
 
   printf '\e[?25l'
 
+  # Asked once, before anything is typed or drawn.
+  picture_terminal || true
+  PICTURE_WORK=$(mktemp -d "$XDG_RUNTIME_DIR/reynard-about.XXXXXX")
+  trap 'picture_sheen_stop; rm -rf "$PICTURE_WORK"' EXIT
+
   # A sweep runs for seconds between polls, so it reads this instead. The polling
   # stays as the backstop, for a signal that arrived while it could not be taken.
   resized=false
@@ -354,11 +373,20 @@ if [[ ${1:-} == "--render" ]]; then
     resized=false
     LAYOUT_ROWS=""
     RENDERED_ABOUT=""
+    pictured=false
+    about_picture
+    [[ $PICTURE_KIND != "kitty" ]] || printf '%s' "$PICTURE_CLEAR"
     clear
     if [[ -z ${NO_COLOR:-} ]] && ! custom_fastfetch_config; then
       RENDERED_ABOUT=$(fastfetch --pipe false; printf X)
       RENDERED_ABOUT=${RENDERED_ABOUT%X}
-      printf '%s' "$RENDERED_ABOUT"
+      if picture_wanted; then
+        # Every Braille cell, which the logo's text is made of, left blank.
+        LC_ALL=C sed 's/\xe2[\xa0-\xa3][\x80-\xbf]/ /g' <<<"$RENDERED_ABOUT" | head -c -1
+        draw_picture && pictured=true
+      fi
+      # A picture that could not be drawn leaves the text logo to show.
+      [[ $pictured == "true" ]] || printf '\e[H%s' "$RENDERED_ABOUT"
     else
       fastfetch
     fi
@@ -370,8 +398,13 @@ if [[ ${1:-} == "--render" ]]; then
     fi
     # An empty frame list plays nothing, so a logo that cannot be animated waits
     # here exactly as the still one did, and there is one loop rather than two.
-    build_sheen
-    while play_sheen && rest_sheen; do :; done
+    if [[ $pictured == "true" ]]; then
+      SHEEN_FRAMES=()
+      while rest_sheen && { (( ${#SHEEN_FRAMES[@]} > 0 )) || picture_sheen_frames; } && play_sheen; do :; done
+    else
+      build_sheen
+      while play_sheen && rest_sheen; do :; done
+    fi
     # A rebranded logo changes the content dimensions, so measure again.
     if [[ $(stat -c %Y "$LOGO_FILE" 2>/dev/null) != $logo_stamp ]]; then
       fitted=false

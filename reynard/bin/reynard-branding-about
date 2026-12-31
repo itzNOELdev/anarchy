@@ -3,29 +3,41 @@
 # reynard:summary=Edit, set, or reset About branding
 # reynard:group=branding
 # reynard:name=about
-# reynard:args=<image|text|reset>
-# reynard:examples=reynard branding about image | reynard branding about text | reynard branding about reset
+# reynard:args=<image [file]|text|reset>
+# reynard:examples=reynard branding about image | reynard branding about image ~/logo.svg | reynard branding about text | reynard branding about reset
 
 set -euo pipefail
 
+text="$HOME/.config/reynard/branding/about.txt"
+
+# The text was edited since the picture was made, so the text is what is meant.
+drop_old_picture() {
+  [[ ! $text -nt ${text%.txt}.png ]] || rm -f "${text%.txt}.png"
+}
+
 case "${1:-}" in
 image)
-  image=$(reynard-file-select --title "$(reynard-i18n branding.pickAboutImage)" --extensions "png svg")
-  if reynard-transcode-ascii "$image" ~/.config/reynard/branding/about.txt --width 54 --height 26; then
+  image=${2:-}
+  if [[ -z $image ]]; then
+    image=$(reynard-file-select --title "$(reynard-i18n branding.pickAboutImage)" --extensions "png svg")
+  fi
+  if reynard-branding-art about "$image"; then
     reynard-launch-about >/dev/null 2>&1
   fi
   ;;
 text)
-  reynard-launch-editor ~/.config/reynard/branding/about.txt >/dev/null 2>&1 && reynard-launch-about >/dev/null 2>&1
+  reynard-launch-editor "$text" >/dev/null 2>&1
+  drop_old_picture
+  reynard-launch-about >/dev/null 2>&1
   ;;
 reset)
   # The default comes from the image; the home file only exists once the user
   # has replaced it. Removing the override restores the Reynard mark.
-  rm -f ~/.config/reynard/branding/about.txt
+  rm -f ~/.config/reynard/branding/about.{txt,png}
   reynard-launch-about >/dev/null 2>&1
   ;;
 *)
-  echo "Usage: reynard-branding-about <image|text|reset>" >&2
+  echo "Usage: reynard-branding-about <image [file]|text|reset>" >&2
   exit 1
   ;;
 esac

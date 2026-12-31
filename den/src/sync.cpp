@@ -199,6 +199,10 @@ bool sameFile(const QString &a, const QString &b) {
     return fa.isFile() && fb.isFile() && fa.size() == fb.size() && readBytes(a) == readBytes(b);
 }
 
+// The user's logos. A picture counts only while its text isn't newer, so it is
+// copied after it.
+const char *const brandingFiles[] = {"about.txt", "about.png", "screensaver.txt", "screensaver.png"};
+
 // A copy of a file about to be overwritten, the way Settings backs up the
 // menu file: once a day, beside it.
 void backUp(const QString &path) {
@@ -445,7 +449,7 @@ QString Store::writeSyncSnapshot(const QString &dir, const QStringList &skip, co
         if (QFileInfo(m_paths.config + "/mimeapps.list").isFile())
             copyTree(m_paths.config + "/mimeapps.list", dir + "/desktop/mimeapps.list");
         copyTree(m_paths.config + "/reynard/icons-match.skips", dir + "/desktop/icons-match.skips");
-        for (const char *name : {"about.txt", "screensaver.txt"})
+        for (const char *name : brandingFiles)
             copyTree(m_paths.config + "/reynard/branding/" + name, dir + "/desktop/branding/" + name);
     }
 
@@ -839,7 +843,7 @@ QVariantMap Store::syncPlan() {
         if (QFileInfo(dir + "/desktop/icons-match.skips").isFile()
             && !sameFile(dir + "/desktop/icons-match.skips", m_paths.config + "/reynard/icons-match.skips"))
             desktop << "iconSkips";
-        for (const char *name : {"about.txt", "screensaver.txt"})
+        for (const char *name : brandingFiles)
             if (QFileInfo(dir + "/desktop/branding/" + name).isFile()
                 && !sameFile(dir + "/desktop/branding/" + name, m_paths.config + "/reynard/branding/" + name)) {
                 desktop << "branding";
@@ -1331,7 +1335,7 @@ QString Store::syncApply(const QString &reviewed) {
         note(tr("Apps that keep their own icon"), error.isEmpty() ? runOk("reynard-icons-match", {"refresh"}) : error);
     }
     if (desktop.contains("branding"))
-        for (const char *name : {"about.txt", "screensaver.txt"})
+        for (const char *name : brandingFiles)
             if (insideSnapshot(dir, dir + "/desktop/branding/" + name))
                 copyTree(dir + "/desktop/branding/" + name, m_paths.config + "/reynard/branding/" + name);
 

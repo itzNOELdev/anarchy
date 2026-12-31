@@ -1,0 +1,94 @@
+#!/bin/bash
+
+# reynard:summary=Give fastfetch the About logo, as a picture where the terminal shows those
+# reynard:group=branding
+# reynard:name=about-logo
+# reynard:args=<lines|picture|end>
+# reynard:hidden=true
+
+# fastfetch's own image logos need its settings to name the kind of picture the
+# terminal takes, and the picture's colors. So etc/fastfetch/config.jsonc asks
+# here instead: for the logo's lines, on the first line of the details, where the
+# picture is drawn, and on their last one.
+#
+# fastfetch writes a line of the logo, spaces up to the widest one, and then the
+# line of details, and a space takes away the part of a sixel it lands on. Beside
+# a picture the logo is therefore lines that only move the cursor past it, with
+# no width of their own.
+
+source reynard-terminal-picture
+source reynard-branding-about-animation
+
+# The logo's padding in etc/fastfetch/config.jsonc.
+PAD_LEFT=2
+PAD_TOP=2
+# More lines than there are details, since a detail with no logo line beside it
+# would start under the picture. Those left over go to the alternate screen, which
+# the last of them leaves again with the cursor back where it was.
+LINES_BESIDE=36
+
+# fastfetch runs all of these itself, one after the other.
+PREPARED="${XDG_RUNTIME_DIR:-/tmp}/reynard-about.$PPID"
+
+prepare_picture() {
+  local rows columns
+  # This command's own output is always a pipe, so it is fastfetch's that says
+  # whether a terminal is reading.
+  [[ -n $PICTURE_SOURCE && -z ${NO_COLOR:-} && $(readlink "/proc/$PPID/fd/1") =~ ^/dev/(pts/|tty) ]] || return 1
+  read -r rows columns <<<"$(stty size </dev/tty)"
+  (( columns > logo_w + PAD_LEFT && rows > 8 )) || return 1
+  picture_terminal || return 1
+
+  # A picture taller than the window could not be drawn whole.
+  (( logo_h + PAD_TOP < rows - 1 )) || logo_h=$(( rows - PAD_TOP - 2 ))
+
+  PICTURE_WORK=$(mktemp -d "$PREPARED.XXXXXX") || return 1
+  trap 'rm -rf "$PICTURE_WORK"' EXIT
+  picture_fit "$PICTURE_SOURCE" "$logo_w" "$logo_h" "$PICTURE_WORK/mask.png" &&
+    picture_paint "$PICTURE_WORK/mask.png" "" "$PICTURE_WORK/logo.png" &&
+    # A number of its own, or a second fastfetch would take the first one's picture away.
+    {
+      # Scrolls up the room for it first, so nothing moves once it is drawn.
+      # The terminal shows it all at once, from here to the last line.
+      printf '\e[?2026h'
+      for (( line = 0; line < logo_h + PAD_TOP; line++ )); do printf '\eD'; done
+      printf '\e[%dA\r\e[%dC' "$logo_h" "$PAD_LEFT"
+      picture_print "$PICTURE_WORK/logo.png" "$(( (RANDOM << 15 | RANDOM) + 2 ))"
+      # fastfetch writes a few more spaces on this line.
+      printf '\e[%dA' "$PAD_TOP"
+    } >"$PICTURE_WORK/prepared" &&
+    mv -f "$PICTURE_WORK/prepared" "$PREPARED"
+}
+
+case "${1:-}" in
+lines)
+  about_picture
+  logo_w=$(LC_ALL=C.UTF-8 wc -L <"$LOGO_FILE")
+  logo_h=$(wc -l <"$LOGO_FILE")
+  if prepare_picture; then
+    for (( line = 1; line < LINES_BESIDE; line++ )); do
+      printf '\e[%dC\n' "$logo_w"
+    done
+    printf '\e[?1049l\e[?2026l\n'
+  else
+    sed $'s/^/\e[32m/' "$LOGO_FILE"
+  fi
+  ;;
+picture)
+  [[ ! -f $PREPARED ]] || cat "$PREPARED"
+  # fastfetch leaves out a line that has nothing in it.
+  printf '\e[0m'
+  ;;
+end)
+  if [[ -f $PREPARED ]]; then
+    rm -f "$PREPARED"
+    # A machine with little to tell ends a line above the picture's foot.
+    printf '\eD\e[?1049h'
+  fi
+  printf '\e[0m'
+  ;;
+*)
+  echo "Usage: reynard-branding-about-logo <lines|picture|end>" >&2
+  exit 1
+  ;;
+esac

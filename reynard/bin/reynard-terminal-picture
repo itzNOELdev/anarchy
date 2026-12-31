@@ -1,0 +1,80 @@
+#!/bin/bash
+
+# reynard:summary=Shared helpers for drawing an SVG as a picture in the terminal (source this, don't run it).
+# reynard:hidden=true
+
+# Foot draws pictures sent as sixels, kitty and Ghostty those sent the kitty
+# way. picture_terminal asks which one is listening, so a console, or a
+# terminal at the other end of an SSH connection, is told apart by its answer
+# rather than by its name.
+
+PICTURE_ESC=$'\e'
+# Takes every kitty picture off the screen; a sixel goes with the text it covers.
+PICTURE_CLEAR="${PICTURE_ESC}_Ga=d,d=A,q=2${PICTURE_ESC}\\"
+
+# Sets PICTURE_KIND (kitty or sixel), PICTURE_CELL_W and PICTURE_CELL_H (a
+# cell's size in pixels), PICTURE_BACKGROUND and PICTURE_GREEN (the terminal's
+# own colors). Fails when the terminal draws no pictures.
+picture_terminal() {
+  local settings part answer=""
+  PICTURE_KIND=""
+
+  { settings=$(stty -g </dev/tty); } 2>/dev/null || return 1
+  stty raw -echo </dev/tty
+  # The last question is one every terminal answers, so its answer ends the
+  # wait whatever became of the others.
+  printf '%s' "${PICTURE_ESC}_Gi=4711,s=1,v=1,a=q,t=d,f=24;AAAA${PICTURE_ESC}\\" \
+    "${PICTURE_ESC}[16t${PICTURE_ESC}]11;?${PICTURE_ESC}\\${PICTURE_ESC}]4;2;?${PICTURE_ESC}\\${PICTURE_ESC}[c" >/dev/tty
+  while IFS= read -r -t 0.5 -d c part; do
+    answer+=${part}c
+    [[ $part =~ $PICTURE_ESC\[\?[0-9\;]*$ ]] && break
+  done </dev/tty
+  stty "$settings" </dev/tty
+
+  [[ $answer =~ $PICTURE_ESC\[6\;([0-9]+)\;([0-9]+)t ]] || return 1
+  PICTURE_CELL_H=${BASH_REMATCH[1]}
+  PICTURE_CELL_W=${BASH_REMATCH[2]}
+  (( PICTURE_CELL_W > 0 && PICTURE_CELL_H > 0 )) || return 1
+
+  local hex='([0-9a-fA-F]{2})[0-9a-fA-F]*'
+  PICTURE_BACKGROUND="#000000"
+  PICTURE_GREEN="#00aa00"
+  [[ $answer =~ \]11\;rgba?:$hex/$hex/$hex ]] && PICTURE_BACKGROUND="#${BASH_REMATCH[1]}${BASH_REMATCH[2]}${BASH_REMATCH[3]}"
+  [[ $answer =~ \]4\;2\;rgba?:$hex/$hex/$hex ]] && PICTURE_GREEN="#${BASH_REMATCH[1]}${BASH_REMATCH[2]}${BASH_REMATCH[3]}"
+
+  if [[ $answer == *"_Gi=4711;OK"* ]]; then
+    PICTURE_KIND=kitty
+  elif [[ $answer =~ $PICTURE_ESC\[\?[0-9]+(\;[0-9]+)*\;4(\;[0-9]+)*c ]]; then
+    PICTURE_KIND=sixel
+  else
+    return 1
+  fi
+}
+
+# Prints a PNG where the cursor is, leaving the cursor there.
+#
+#   picture_print <png-file> [kitty-image-id]
+picture_print() {
+  local file=$1 id=${2:-1} data chunk first=true
+
+  if [[ $PICTURE_KIND == "kitty" ]]; then
+    data=$(base64 -w 0 "$file") || return 1
+    while [[ -n $data ]]; do
+      chunk=${data:0:4096}
+      data=${data:4096}
+      printf '%s' "${PICTURE_ESC}_G"
+      if [[ $first == "true" ]]; then
+        printf 'a=T,f=100,q=2,C=1,i=%s,p=1,' "$id"
+        first=false
+      fi
+      printf 'm=%d;%s%s' $(( ${#data} > 0 )) "$chunk" "${PICTURE_ESC}\\"
+    done
+  else
+    # A sixel is either drawn or not, so the soft edges are mixed with the
+    # terminal's background and what lies outside them is left alone.
+    printf '%s' "${PICTURE_ESC}7"
+    magick "$file" \( +clone -alpha extract -threshold 4% \) \( -clone 0 -background "$PICTURE_BACKGROUND" -alpha remove \) \
+      -delete 0 +swap -alpha off -compose CopyOpacity -composite -colors 32 sixel:- || return 1
+    printf '%s' "${PICTURE_ESC}8"
+  fi
+}

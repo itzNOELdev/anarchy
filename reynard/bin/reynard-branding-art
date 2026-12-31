@@ -1,0 +1,55 @@
+#!/bin/bash
+
+# reynard:summary=Turn an image into the branding art the About screen and the screensaver draw
+# reynard:group=branding
+# reynard:name=art
+# reynard:args=<about|screensaver> <image>
+# reynard:hidden=true
+
+# Keeps the art twice in ~/.config/reynard/branding: <name>.png, its shape in
+# white, which is drawn in the theme's colors, and <name>.txt, the same shape in
+# Braille, for a terminal or a console that shows no pictures. Whoever edits the
+# text afterwards means the text, so the picture only counts while it is not
+# older.
+
+set -euo pipefail
+
+name=${1:-}
+image=${2:-}
+if [[ $name != "about" && $name != "screensaver" || ! -f $image ]]; then
+  echo "Usage: reynard-branding-art <about|screensaver> <image>" >&2
+  exit 1
+fi
+
+branding="$HOME/.config/reynard/branding"
+mkdir -p "$branding"
+work=$(mktemp -d "$branding/.art.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+
+# An SVG is drawn at the size a large screen needs, not at the one it names.
+if [[ ${image,,} == *.svg ]]; then
+  rsvg-convert --keep-aspect-ratio -w 3840 -h 2160 -o "$work/source.png" "$image"
+else
+  magick "${image}[0]" -auto-orient "$work/source.png"
+fi
+
+# The shape is what isn't transparent, or what is dark on an image that has no
+# transparent part.
+read -r alpha_min alpha_max < <(magick "$work/source.png" -alpha extract -format '%[fx:minima] %[fx:maxima]\n' info:)
+if awk -v min="$alpha_min" -v max="$alpha_max" 'BEGIN { exit !(min < 0.999 && max > min) }'; then
+  shape=(-alpha extract)
+else
+  shape=(-alpha off -colorspace Gray -negate)
+fi
+magick "$work/source.png" "${shape[@]}" -bordercolor black -border 1 -fuzz 2% -trim +repage -resize '3840x2160>' "$work/shape.png"
+magick "$work/shape.png" \( +clone -fill white -colorize 100 \) +swap -alpha off -compose CopyOpacity -composite \
+  -depth 8 -strip -define png:color-type=4 "$work/$name.png"
+
+limits=()
+[[ $name == "about" ]] && limits=(--width 54 --height 26)
+reynard-transcode-ascii "$work/shape.png" "$work/$name.txt" --invert "${limits[@]}" >/dev/null
+
+# The text goes last, since it is what a running About watches.
+touch -r "$work/$name.txt" "$work/$name.png"
+mv -f "$work/$name.png" "$branding/$name.png"
+mv -f "$work/$name.txt" "$branding/$name.txt"

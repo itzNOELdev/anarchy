@@ -3,8 +3,8 @@
 # reynard:summary=Edit, set, or reset screensaver branding
 # reynard:group=branding
 # reynard:name=screensaver
-# reynard:args=<image|text|reset>
-# reynard:examples=reynard branding screensaver image | reynard branding screensaver text | reynard branding screensaver reset
+# reynard:args=<image [file]|text|reset>
+# reynard:examples=reynard branding screensaver image | reynard branding screensaver image ~/logo.svg | reynard branding screensaver text | reynard branding screensaver reset
 
 set -euo pipefail
 
@@ -13,21 +13,35 @@ preview() {
   /usr/bin/burrow force >/dev/null 2>&1
 }
 
+text="$HOME/.config/reynard/branding/screensaver.txt"
+
+# The text was edited since the picture was made, so the text is what is meant.
+drop_old_picture() {
+  [[ ! $text -nt ${text%.txt}.png ]] || rm -f "${text%.txt}.png"
+}
+
 case "${1:-}" in
 image)
-  image=$(reynard-file-select --title "$(reynard-i18n branding.pickScreensaverImage)" --extensions "png svg")
-  if reynard-transcode-ascii "$image" ~/.config/reynard/branding/screensaver.txt; then
+  image=${2:-}
+  if [[ -z $image ]]; then
+    image=$(reynard-file-select --title "$(reynard-i18n branding.pickScreensaverImage)" --extensions "png svg")
+  fi
+  if reynard-branding-art screensaver "$image"; then
     preview
   fi
   ;;
 text)
-  reynard-launch-editor ~/.config/reynard/branding/screensaver.txt >/dev/null 2>&1 && preview
+  reynard-launch-editor "$text" >/dev/null 2>&1
+  drop_old_picture
+  preview
   ;;
 reset)
-  cp "$REYNARD_PATH/logo.txt" ~/.config/reynard/branding/screensaver.txt && preview
+  # With no art of the user's own, the REYNARD lettering is drawn.
+  rm -f ~/.config/reynard/branding/screensaver.{txt,png}
+  preview
   ;;
 *)
-  echo "Usage: reynard-branding-screensaver <image|text|reset>" >&2
+  echo "Usage: reynard-branding-screensaver <image [file]|text|reset>" >&2
   exit 1
   ;;
 esac
