@@ -1,4 +1,4 @@
-# Installed per-user so D-Bus activation uses the supervised Anarchy unit.
+# In place of the package's, so D-Bus activation uses the supervised Anarchy unit.
 [D-BUS Service]
 Name=org.fcitx.Fcitx5
 Exec=/usr/bin/fcitx5

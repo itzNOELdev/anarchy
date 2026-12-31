@@ -18,8 +18,7 @@ spec.loader.exec_module(setup)
 
 class InputMethodTest(unittest.TestCase):
   def test_pinyin_defaults_suppress_cloud_prompt(self):
-    setup.defaults(self.config, fresh=True)
-    pinyin = setup.values((self.config / "fcitx5/conf/pinyin.conf").read_text())
+    pinyin = setup.values((ROOT / "config/fcitx5/conf/pinyin.conf").read_text())
     self.assertEqual(pinyin["FirstRun"], "False")
     self.assertEqual(pinyin["CloudPinyinEnabled"], "False")
 
@@ -63,11 +62,12 @@ class InputMethodTest(unittest.TestCase):
         self.assertEqual(data["Groups/0"]["DefaultIM"], method)
         self.assertEqual(data["Groups/0/Items/1"]["Name"], method)
         self.assertEqual(data["Groups/0/Items/0"]["Name"], "keyboard-kr" if method == "hangul" else "keyboard-us")
-        keys = setup.sections((self.config / "fcitx5/config").read_text())
+        keys = setup.sections((ROOT / "config/fcitx5/config").read_text())
         self.assertEqual(keys["Behavior"]["ActiveByDefault"], "False")
         self.assertNotIn("Control+space", keys["Hotkey/TriggerKeys"].values())
         self.assertEqual(set(keys["Hotkey/TriggerKeys"].values()), {"Zenkaku_Hankaku", "Hangul"})
         self.assertEqual(keys["Hotkey/AltTriggerKeys"], {"0": "Shift_L"})
+        self.assertEqual([path.name for path in (self.config / "fcitx5").iterdir()], ["profile"])
 
   def test_positional_engines_stay_on_qwerty_under_other_latin_layouts(self):
     self.assertEqual(setup.engine_layout("hangul", "us-dvorak"), "us")
@@ -189,12 +189,6 @@ class InputMethodTest(unittest.TestCase):
     available = json.dumps({"data": [[["mozc", "Mozc", "", "", "", "ja", False]]]})
     with patch.object(setup, "run", return_value=available), patch.object(setup, "live_group", return_value=("Default", "us", [["keyboard-us", ""]])):
       setup.wait_ready("mozc")
-
-  def test_migration_without_a_bus_keeps_written_activation_and_defaults(self):
-    self.seed()
-    with patch.object(setup, "run", side_effect=subprocess.CalledProcessError(1, "busctl")):
-      setup.configure(argparse.Namespace(seed=False, defaults=True))
-    self.assertTrue((self.home / "data/dbus-1/services/org.fcitx.Fcitx5.service").exists())
 
   def test_live_migration_without_a_bus_does_not_restart_or_rewrite_profile(self):
     self.seed()

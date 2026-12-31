@@ -92,10 +92,14 @@ def without_ctrl_space(text):
 
 
 def defaults(config_home, fresh=False):
+  # The image's copies in /etc/xdg/fcitx5 serve everyone who has none of their
+  # own. Fcitx reads the user's in place of them, not over them, so only those
+  # that exist need what Anarchy sets.
   changed = False
-  files = ["config", "conf/quickphrase.conf", "conf/wayland.conf", "conf/xcb.conf", "conf/pinyin.conf"]
-  for name in files:
+  for name in ["config", "conf/quickphrase.conf", "conf/pinyin.conf"]:
     target = config_home / "fcitx5" / name
+    if not target.exists():
+      continue
     original = read(target)
     shipped = read(ROOT / "config/fcitx5" / name)
     if name == "config" or name == "conf/quickphrase.conf":
@@ -127,34 +131,18 @@ def defaults(config_home, fresh=False):
     elif name == "conf/pinyin.conf":
       # Suppress the first-use cloud prompt while preserving any explicit
       # cloud-prediction preference and all other existing engine settings.
-      if not original:
-        updated = shipped
-      elif "FirstRun" in values(original):
+      if "FirstRun" in values(original):
         updated = re.sub(r"(?m)^\s*FirstRun\s*=.*$", "FirstRun=False", original)
       else:
         updated = "FirstRun=False\n" + original
       changed |= atomic_write(target, updated)
-    elif not target.exists() and not target.is_symlink():
-      changed |= atomic_write(target, shipped)
   return changed
-
-
-def activation_default():
-  data_home = Path(os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local/share"))
-  path = data_home / "dbus-1/services/org.fcitx.Fcitx5.service"
-  original = read(path)
-  # Repair the package's plain activation entry, but retain custom launchers.
-  packaged = values(original).get("Exec") in ("/usr/bin/fcitx5", "/usr/bin/fcitx5 -d")
-  if not original or (packaged and "SystemdService" not in values(original)):
-    return atomic_write(path, read(ROOT / "default/input-methods/org.fcitx.Fcitx5.service"))
-  return False
 
 
 @contextmanager
 def transaction(config_home):
-  data_home = Path(os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local/share"))
-  paths = [config_home / "fcitx5" / name for name in ["profile", "config", "conf/quickphrase.conf", "conf/wayland.conf", "conf/xcb.conf", "conf/pinyin.conf"]]
-  paths += [font_path(config_home), data_home / "dbus-1/services/org.fcitx.Fcitx5.service"]
+  paths = [config_home / "fcitx5" / name for name in ["profile", "config", "conf/quickphrase.conf", "conf/pinyin.conf"]]
+  paths.append(font_path(config_home))
   before = {path.resolve(): path.read_text() if path.exists() else None for path in paths}
   try:
     yield
@@ -260,14 +248,6 @@ def live_set(group, layout, items):
   run(CONTROLLER + ["Save"])
 
 
-def reload_bus():
-  # Offline finalization and updates over SSH may have no session bus.
-  try:
-    run(["busctl", "--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ReloadConfig"])
-  except (OSError, subprocess.CalledProcessError, RuntimeError) as error:
-    print(f"Input activation reload deferred until login: {error}", file=sys.stderr)
-
-
 def available_methods():
   return json.loads(run(CONTROLLER[:1] + ["--json=short"] + CONTROLLER[1:] + ["AvailableInputMethods"]))["data"][0]
 
@@ -303,14 +283,11 @@ def configure_inner(args, config_home, running):
       return
     atomic_write(profile, profile_text(layout, method))
     defaults(config_home, fresh=True)
-    activation_default()
     font_default(config_home, method)
     return
 
   fresh = stock_profile(original)
   changed = defaults(config_home, fresh=fresh)
-  if activation_default():
-    reload_bus()
   # Upgrades can run through sudo/SSH without access to the live user's bus.
   # Never overwrite its profile or restart input in that context.
   if fresh:
