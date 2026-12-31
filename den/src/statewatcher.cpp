@@ -70,6 +70,7 @@ QList<WatchRule> StateWatcher::rules(const Paths &p) {
          {"jill", "jillSettings"}},
         {config + "/reynard/backgrounds", true, {}, {"backgrounds"}},
         {config + "/reynard/themes", true, {}, {"themes"}},
+        {config + "/reynard/theme.json", false, {"appearance.themeMode", "appearance.lightFrom", "appearance.darkFrom"}, {"themeTimes"}},
         {config + "/reynard/icons", true, {}, {"iconSets"}},
         {config + "/reynard/icons-match.skips", false, {}, {"iconMatch"}},
         {config + "/reynard/cursors", true, {}, {"cursorSets"}},

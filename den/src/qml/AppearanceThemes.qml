@@ -1,16 +1,50 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Effects
+import QtQuick.Shapes
 
 // Every installed theme, as previews to pick from.
 SettingsPage {
     id: page
     pane: "appearance"
-    lists: ["themes"]
+    lists: ["themes", "themeTimes"]
 
     readonly property var themes: backend.lists.themes || []
     readonly property string current: backend.values["appearance.theme"] || ""
+    readonly property string mode: backend.values["appearance.themeMode"] || "dark"
+    readonly property var times: backend.lists.themeTimes || ({})
     readonly property bool switching: backend.busy.indexOf("appearance.theme") >= 0
+
+    SettingsGroup {
+        title: ""
+        footer: page.mode === "auto" ? qsTr("Themes with both are light by day and dark by night. A change waits while something is fullscreen.")
+                                     : qsTr("For themes with both, shown split in two below. The others are only ever dark or light.")
+        SettingRow {
+            label: qsTr("Dark or light")
+            busy: backend.busy.indexOf("appearance.themeMode") >= 0
+            HalfSwitch {
+                value: page.mode
+                onPicked: value => backend.set("appearance.themeMode", value)
+            }
+        }
+        HalfTimeRow {
+            visible: page.mode === "auto"
+            label: qsTr("Light from")
+            setting: "appearance.lightFrom"
+            sun: "sunrise"
+            sunText: page.times.sunrise ? qsTr("Sunrise (%1)").arg(page.times.sunrise) : qsTr("Sunrise")
+            usual: "07:00"
+        }
+        HalfTimeRow {
+            visible: page.mode === "auto"
+            label: qsTr("Dark from")
+            setting: "appearance.darkFrom"
+            sun: "sunset"
+            sunText: page.times.sunset ? qsTr("Sunset (%1)").arg(page.times.sunset) : qsTr("Sunset")
+            usual: "19:00"
+        }
+    }
 
     SettingsGroup {
         title: ""
@@ -59,6 +93,44 @@ SettingsPage {
                                 asynchronous: true
                                 sourceSize.width: 320
                                 smooth: true
+                            }
+                            // The light half's side of a slanted edge.
+                            Image {
+                                id: lightPicture
+                                anchors.fill: parent
+                                anchors.margins: parent.border.width
+                                source: tile.modelData.lightPreview || ""
+                                visible: status === Image.Ready
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                sourceSize.width: 320
+                                smooth: true
+                                layer.enabled: visible
+                                layer.effect: MultiEffect {
+                                    maskEnabled: true
+                                    maskSource: lightSide
+                                    maskThresholdMin: 0.5
+                                    maskSpreadAtMin: 1
+                                }
+                            }
+                            Item {
+                                id: lightSide
+                                anchors.fill: lightPicture
+                                visible: false
+                                layer.enabled: lightPicture.visible
+                                Shape {
+                                    anchors.fill: parent
+                                    preferredRendererType: Shape.CurveRenderer
+                                    ShapePath {
+                                        strokeWidth: -1
+                                        fillColor: "white"
+                                        startX: lightSide.width * 0.62
+                                        startY: 0
+                                        PathLine { x: lightSide.width; y: 0 }
+                                        PathLine { x: lightSide.width; y: lightSide.height }
+                                        PathLine { x: lightSide.width * 0.38; y: lightSide.height }
+                                    }
+                                }
                             }
                             Spinner {
                                 anchors.centerIn: parent

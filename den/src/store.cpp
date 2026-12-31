@@ -662,6 +662,21 @@ void Store::build() {
         [this] { return output("reynard-theme-current", {}); },
         [this](const QString &v) { return runOk("reynard-theme-set", {v}, 120000); }));
     m_settings.last().choicesList = "themes";
+    // Which half of a theme with both a dark and a light one shows, and when
+    // Auto changes over: sunrise, sunset or a time.
+    auto themeChoice = [this](const QString &key, const char *fallback) {
+        const QString value = QJsonDocument::fromJson(readFile(m_paths.config + "/reynard/theme.json").toUtf8()).object().value(key).toString();
+        return value.isEmpty() ? QString(fallback) : value;
+    };
+    add(commandSetting("appearance.themeMode", "appearance", "Dark or light", strings({"dark", "light", "auto"}),
+        [themeChoice] { return themeChoice("mode", "dark"); },
+        [this](const QString &v) { return runOk("reynard-theme-mode", {v}, 120000); }));
+    add(commandSetting("appearance.lightFrom", "appearance", "Light from", {},
+        [themeChoice] { return themeChoice("light", "sunrise"); },
+        [this, themeChoice](const QString &v) { return runOk("reynard-theme-mode", {"times", v, themeChoice("dark", "sunset")}, 120000); }));
+    add(commandSetting("appearance.darkFrom", "appearance", "Dark from", {},
+        [themeChoice] { return themeChoice("dark", "sunset"); },
+        [this, themeChoice](const QString &v) { return runOk("reynard-theme-mode", {"times", themeChoice("light", "sunrise"), v}, 120000); }));
     // Reynard's three corner choices, or Custom: a radius of one's own
     // (desktop.rounding), kept in the generated file while the theme's
     // corners are in use.
@@ -1256,7 +1271,7 @@ void Store::build() {
 
 QStringList Store::listNames() const {
     return {"capabilities", "about", "battery", "updates", "wifi", "wifiScan", "ethernet", "bluetooth", "sinks", "sources", "monitors",
-            "themes", "iconSets", "iconMatch", "cursorSets", "screensavers", "backgrounds", "fonts", "regionFormats", "timezones", "keyboardLayouts", "keybindings",
+            "themes", "themeTimes", "iconSets", "iconMatch", "cursorSets", "screensavers", "backgrounds", "fonts", "regionFormats", "timezones", "keyboardLayouts", "keybindings",
             "powerProfiles", "vpn", "plugins", "pluginUpdates", "bar", "apps", "fileTypes", "webapps", "dock", "workspaces", "zoneSets",
             "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "sessions", "backstage", "windowRules", "firewall", "printers",
             "storage", "homeUsage", "managed", "search",
@@ -1565,29 +1580,44 @@ QVariant Store::list(const QString &name) {
     if (name == "themes") {
         QVariantList out;
         const QString current = output("reynard-theme-current", {});
-        for (const QString &theme : output("reynard-theme-list", {}, 10000).split('\n', Qt::SkipEmptyParts)) {
-            const QString slug = theme.toLower().replace(' ', '-');
-            QString preview;
-            for (const QString &dir : {m_paths.config + "/reynard/themes/" + slug, m_paths.reynard + "/themes/" + slug})
-                if (preview.isEmpty() && QFileInfo::exists(dir + "/preview.png"))
-                    preview = QUrl::fromLocalFile(dir + "/preview.png").toString();
-            // One without a preview, as many shared themes are, shows its
-            // first wallpaper, as Reynard's own picker does.
-            for (const QString &dir : {m_paths.config + "/reynard/themes/" + slug, m_paths.reynard + "/themes/" + slug}) {
-                if (!preview.isEmpty())
-                    break;
-                const QStringList walls = QDir(dir + "/backgrounds").entryList({"*.png", "*.jpg", "*.jpeg", "*.webp"}, QDir::Files, QDir::Name);
-                if (!walls.isEmpty())
-                    preview = QUrl::fromLocalFile(dir + "/backgrounds/" + walls.first()).toString();
-            }
+        const QStringList roots{m_paths.config + "/reynard/themes/", m_paths.reynard + "/themes/"};
+        // The picture of one half: its preview or, as many shared themes come
+        // without one, its first wallpaper, as Reynard's own picker does. The
+        // half's own files come before those both halves share.
+        auto picture = [&](const QString &slug, const QString &half) {
+            for (const QString &file : {QStringLiteral("/preview.png"), QStringLiteral("/backgrounds")})
+                for (const QString &place : {slug + "/" + half, slug})
+                    for (const QString &root : roots) {
+                        QString path = root + place + file;
+                        if (file == "/backgrounds") {
+                            const QStringList walls = QDir(path).entryList({"*.png", "*.jpg", "*.jpeg", "*.webp"}, QDir::Files, QDir::Name);
+                            if (walls.isEmpty())
+                                continue;
+                            path += "/" + walls.first();
+                        }
+                        if (QFileInfo::exists(path))
+                            return QUrl::fromLocalFile(path).toString();
+                    }
+            return QString();
+        };
+        for (const QString &line : output("reynard-theme-list", {"--table"}, 10000).split('\n', Qt::SkipEmptyParts)) {
+            const QStringList f = line.split('\t');
+            if (f.size() < 3)
+                continue;
+            const QString slug = f[0], theme = f[1];
+            const QStringList halves = f[2].split(' ', Qt::SkipEmptyParts);
             // Themes the user added (or customized) live in their config;
             // only those can be removed.
-            out << entry({{"name", theme}, {"slug", slug}, {"preview", preview}, {"current", theme == current},
-                          {"custom", QFileInfo(m_paths.config + "/reynard/themes/" + slug).isDir()},
-                          {"stock", QFileInfo(m_paths.reynard + "/themes/" + slug).isDir()}});
+            out << entry({{"name", theme}, {"slug", slug}, {"halves", halves}, {"preview", picture(slug, halves.value(0))},
+                          {"lightPreview", halves.size() > 1 ? picture(slug, "light") : QString()}, {"current", theme == current},
+                          {"custom", QFileInfo(roots[0] + slug).isDir()}, {"stock", QFileInfo(roots[1] + slug).isDir()}});
         }
         return out;
     }
+    // When the sun rises and sets today where the time zone is, for a theme
+    // that changes with it.
+    if (name == "themeTimes")
+        return QJsonDocument::fromJson(output("reynard-theme-mode", {"--status"}).toUtf8()).object().toVariantMap();
     if (name == "backgrounds") {
         QVariantList out;
         const QString themeName = readFile(m_paths.state + "/reynard/current/theme.name").trimmed();

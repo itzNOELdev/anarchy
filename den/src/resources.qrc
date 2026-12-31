@@ -26,6 +26,8 @@
         <file alias="qml/GeneralUpdate.qml">qml/GeneralUpdate.qml</file>
         <file alias="qml/SoftwareWebApps.qml">qml/SoftwareWebApps.qml</file>
         <file alias="qml/DnsRow.qml">qml/DnsRow.qml</file>
+        <file alias="qml/HalfSwitch.qml">qml/HalfSwitch.qml</file>
+        <file alias="qml/HalfTimeRow.qml">qml/HalfTimeRow.qml</file>
         <file alias="qml/HelpOverlay.qml">qml/HelpOverlay.qml</file>
         <file alias="qml/IdentifyOverlay.qml">qml/IdentifyOverlay.qml</file>
         <file alias="qml/InfoRow.qml">qml/InfoRow.qml</file>

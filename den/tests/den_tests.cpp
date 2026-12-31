@@ -1349,6 +1349,34 @@ private slots:
         QVERIFY(store.act("launch", {"channel:dev"}).contains("Unknown channel"));
     }
 
+    // A theme with both halves shows a picture of each, its own files first,
+    // and moving one of Auto's times keeps the other.
+    void themesHaveHalvesAndTimes() {
+        QTemporaryDir dir;
+        FakeSystem sys;
+        const Paths paths = pathsIn(dir);
+        Store store(paths, sys.exec());
+        sys.answer("reynard-theme-list --table", "github\tGitHub\tdark light\nlemon\tLemon\tlight\n");
+        sys.answer("reynard-theme-current", "GitHub");
+        writeText(paths.reynard + "/themes/github/dark/preview.png", "x");
+        writeText(paths.reynard + "/themes/github/light/backgrounds/1-github.webp", "x");
+        writeText(paths.reynard + "/themes/lemon/preview.png", "x");
+        const QVariantList themes = store.list("themes").toList();
+        QCOMPARE(themes.size(), 2);
+        const QVariantMap github = themes[0].toMap(), lemon = themes[1].toMap();
+        QVERIFY(github.value("current").toBool() && !lemon.value("current").toBool());
+        QVERIFY(github.value("preview").toString().endsWith("/github/dark/preview.png"));
+        QVERIFY(github.value("lightPreview").toString().endsWith("/github/light/backgrounds/1-github.webp"));
+        QVERIFY(lemon.value("preview").toString().endsWith("/lemon/preview.png"));
+        QCOMPARE(lemon.value("lightPreview").toString(), QString());
+
+        QCOMPARE(store.read("appearance.themeMode").toString(), QString("dark"));
+        writeText(paths.config + "/reynard/theme.json", "{\"mode\":\"auto\",\"light\":\"07:30\",\"dark\":\"21:00\"}");
+        QCOMPARE(store.read("appearance.themeMode").toString(), QString("auto"));
+        QCOMPARE(store.write("appearance.lightFrom", "sunrise"), QString());
+        QVERIFY(sys.calls.contains("reynard-theme-mode times sunrise 21:00"));
+    }
+
     void dnsTakesPresetsAndTypedServers() {
         QTemporaryDir dir;
         FakeSystem sys;
