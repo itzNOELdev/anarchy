@@ -94,6 +94,17 @@ done
 exec "$@"
 SH
 
+# One person has an account, or as many as TEST_PEOPLE says.
+cat >"$tmp/bin/getent" <<'SH'
+#!/bin/bash
+[[ $* == "passwd" ]] || exec /usr/bin/getent "$@"
+echo "root:x:0:0::/root:/bin/bash"
+echo "daemon:x:1001:1001::/:/usr/sbin/nologin"
+for (( i = 0; i < ${TEST_PEOPLE:-1}; i++ )); do
+  echo "person$i:x:$(( 1000 + i )):1000::/home/person$i:/bin/bash"
+done
+SH
+
 cat >"$tmp/bin/passwd" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >"$TEST_TMP/passwd-called"
@@ -729,6 +740,16 @@ attempt 0 || fail "--login with / unencrypted runs passwd" "$(cat "$tmp/output")
   fail "--login with / unencrypted changes only the login password with passwd" "$(cat "$tmp/sudo-calls")"
 [[ $(opens "$data" "$data_password") == "0" ]] || fail "--login with / unencrypted leaves encrypted data drives alone"
 pass "--login with / unencrypted changes the login password alone"
+
+# The disk's password is nobody's own once a second person has an account.
+fixture
+run_args=(--login)
+export TEST_PEOPLE=2
+attempt 0 || fail "--login with several people runs passwd" "$(cat "$tmp/output")"
+unset TEST_PEOPLE
+[[ $(cat "$tmp/passwd-called" 2>/dev/null) == "owner" && $(opens "$system" "$old_password") == "0" ]] ||
+  fail "--login with several people leaves the disk's password" "$(cat "$tmp/sudo-calls")"
+pass "--login changes the login password alone when several people have an account"
 
 fixture
 mkdir -p "${journal%/*}"
