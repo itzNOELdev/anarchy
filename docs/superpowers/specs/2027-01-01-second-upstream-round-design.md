@@ -10,7 +10,7 @@ Written 2027-01-01, not started. It says what Reynard takes from the upstream co
 | Minimized windows, headphones, dictation, spoken commands, photo orientation | improve ours |
 | Themes that change more than colors | yes, extended to our dark and light halves |
 | Desktop icons | yes |
-| Menu bar | after the user has seen the render |
+| Menu bar | no: upstream's shows the same list for every app, and apps' real menus can't be had for all of them, see below |
 | Window list, screen title | no: the dock does the first, and nobody needs the second |
 | Boot screen | our own rewrite in Rust, with settings; not Aquamarine |
 | Theme switching, AI usage and accounts | rewrite in Rust |
@@ -20,7 +20,7 @@ Written 2027-01-01, not started. It says what Reynard takes from the upstream co
 | Theme-making skill | update it; no Theme Studio for now |
 | Welcome tour | later |
 | Glass on the window dictated into, enlarging pictures with a model, their new themes | no |
-| Agents as services, the cloud desktop | proposed no; explained below |
+| Agents as services, the cloud desktop | no; explained below |
 
 ## 1. Fixes
 
@@ -74,7 +74,7 @@ Everything is optional. A theme without it looks as it does today.
 - Beyond upstream: any app can be added by dragging it from the app grid, plugged-in drives can show while they are in, and Trash shows when it is full. Icons are dragged into place and stay there on each monitor.
 - Double-click opens, arrow keys move, and the right-click menu is Stash's.
 - Our own icons, in both sets. Nothing runs while no icon changes.
-- Open question: whether files in `~/Desktop` should show as well, as on Windows.
+- Files and folders in `~/Desktop` can show as well, as on Windows. This is a choice of its own, off by default.
 
 ## 7. The boot screen in Rust
 
@@ -143,9 +143,9 @@ Ours were measured in the Reynard image on the user's PC with six cores; upstrea
 | Titlebar buttons from pictures | with the themes |
 | Screen readers in Stash | yes |
 
-**Agents as services** keep Claude Code, Codex or Antigravity running from boot, also when nobody is signed in, so a phone or another computer can give this one work. It helps people who are away from their PC and do that. It also leaves an account able to run commands here all the time. Proposed: no.
+**Agents as services** keep Claude Code, Codex or Antigravity running from boot, also when nobody is signed in, so a phone or another computer can give this one work. It helps people who are away from their PC and do that. It also leaves an account able to run commands here all the time. Decided: no.
 
-**The cloud desktop** is a light Omarchy for a rented server with no screen or graphics card, reached over the network. It gives nothing to someone who sits at their computer. Proposed: no.
+**The cloud desktop** is a light Omarchy for a rented server with no screen or graphics card, reached over the network. It gives nothing to someone who sits at their computer. Decided: no.
 
 ## Order
 
@@ -161,8 +161,12 @@ Ours were measured in the Reynard image on the user's PC with six cores; upstrea
 
 Each piece is its own commit with tests for its logic. What can be seen goes live for the user to try before it is committed. Nothing is pushed without being told.
 
-## Open questions
+## Why no menu bar with apps' real menus
 
-1. The menu bar: drop it?
-2. Files from `~/Desktop` on the desktop: yes or no?
-3. Agents as services and the cloud desktop: leave both?
+The user wanted it if it were easy for all apps, and otherwise not. It isn't:
+
+- On Wayland an app has to tell the compositor where its menu is. KDE has its own protocol for that; Hyprland 0.57 has none, so a plugin of ours would have to add it.
+- Even in KDE it is patchy: Qt apps work, native GTK apps mostly don't, and browsers and Electron apps vary.
+- Many of the apps here have no menu at all: terminals, Reynard's own apps, and most new GTK apps.
+
+Worth another look if Hyprland gains the protocol.
