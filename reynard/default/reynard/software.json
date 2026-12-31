@@ -631,6 +631,13 @@
     "operations": ["install", "remove", "update"]
   },
   {
+    "id": "google",
+    "name": "Google",
+    "manager": "installer",
+    "ref": "service-google",
+    "operations": ["install", "remove"]
+  },
+  {
     "id": "microsoft",
     "name": "Microsoft",
     "manager": "installer",

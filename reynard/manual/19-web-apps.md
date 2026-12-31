@@ -19,6 +19,10 @@ Two things to know:
 
 Sites that work well as web apps include [ChatGPT](https://chatgpt.com), [Grok](https://grok.com), [WhatsApp](https://web.whatsapp.com), [Google Messages](https://messages.google.com/web), [Google Photos](https://photos.google.com), [YouTube](https://youtube.com), [Discord](https://discord.com/app), [Zoom](https://app.zoom.us/wc), and [Spotify](https://open.spotify.com). Add them under _Install > Web App_ and give the ones you use most a hotkey under _Setup > Config > Keybindings_.
 
+## Google apps
+
+Select _Install > Service > Google_ to add Gmail, Calendar, Contacts, Docs, Drive, Meet, Messages, Photos, Sheets, and Slides as web apps, each with its own launcher. Remove the bundle with _Remove > Service > Google_, or remove individual apps with _Remove > Web App_.
+
 ## Microsoft apps
 
 Select _Install > Service > Microsoft_ to add Outlook, Word, Excel, PowerPoint, Teams, and OneDrive as web apps. Each app has its own launcher and opens directly, using the commercial Microsoft 365 URLs and your existing browser profile. They open in the same frameless windows as Reynard's other web apps; they do not install the separate Teams for Linux client.
