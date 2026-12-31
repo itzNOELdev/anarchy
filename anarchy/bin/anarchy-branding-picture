@@ -33,7 +33,7 @@ image)
   trap 'rm -rf "$work"' EXIT
   # The middle of it, square, upright, and without what a camera wrote into it.
   # The service takes no more than 1 MB, which 8 bits a color stay under.
-  magick "$image[0]" -auto-orient -resize "512x512^" -gravity center -extent 512x512 -depth 8 -strip "png:$work/picture" ||
+  magick "${image}[0]" -auto-orient -resize "512x512^" -gravity center -extent 512x512 -depth 8 -strip "png:$work/picture" ||
     failed "$(anarchy-i18n branding.pictureFailed)"
   set_picture "$work/picture" || failed "$(anarchy-i18n branding.pictureNotSaved)"
   ;;
