@@ -18,7 +18,7 @@ Usage:
   reynard dev benchmark theme switcher [--repeat=<count>] [--keep-cache]
 
 Measure the non-interactive parts of the theme switcher:
-- theme preview index build (reynard-theme-switcher before UI handoff)
+- theme preview index build (reynard-theme-switcher --print-rows)
 - lazy selector row prep used by the interactive theme switcher
 - full thumbnail cache warmup cost (reynard-menu-images --cache-only)
 
@@ -141,7 +141,7 @@ preview_dir="$benchmark_cache/reynard/theme-selector/previews"
 thumbnail_preview_dir="$thumbnail_cache/reynard/theme-selector/previews"
 
 build_theme_index() {
-  "${benchmark_env[@]}" "$REYNARD_BIN_DIR/reynard-theme-switcher"
+  "${benchmark_env[@]}" "$REYNARD_BIN_DIR/reynard-theme-switcher" --print-rows
 }
 
 prepare_selector_lazy() {
@@ -157,7 +157,7 @@ printf '%-34s %s ms\n' "theme index cold" "$(format_ms "$(measure_once build_the
 run_case "theme index warm" build_theme_index
 printf '%-34s %s ms\n' "selector prep cold (lazy)" "$(format_ms "$(measure_once prepare_selector_lazy)")"
 run_case "selector prep warm (lazy)" prepare_selector_lazy
-"${thumbnail_env[@]}" "$REYNARD_BIN_DIR/reynard-theme-switcher" >/dev/null
+"${thumbnail_env[@]}" "$REYNARD_BIN_DIR/reynard-theme-switcher" --print-rows >/dev/null
 printf '%-34s %s ms\n' "thumbnail cache cold" "$(format_ms "$(measure_once prepare_image_cache)")"
 run_case "thumbnail cache warm" prepare_image_cache
 

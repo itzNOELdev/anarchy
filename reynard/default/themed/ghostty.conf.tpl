@@ -1,7 +1,7 @@
 background = {{ background }}
 foreground = {{ foreground }}
 cursor-color = {{ bright_foreground }}
-selection-background = {{ selection_background }}
+selection-background = {{ selection }}
 selection-foreground = {{ selection_foreground }}
 
 palette = 0={{ background }}

@@ -330,17 +330,12 @@ const QHash<QString, QColor> &fallbackColors() {
     return colors;
 }
 
-// Older and hand-made themes name some colors differently. Each key takes the
-// first of its other names the theme has, in the order reynard-theme-color
-// (Reynard's full resolver) tries them.
-const QList<QStringList> &aliases() {
-    static const QList<QStringList> aliases{
-        {"background", "bg", "color0"}, {"foreground", "fg", "color7"}, {"red", "color1"},
-        {"green", "color2"}, {"yellow", "color3"}, {"blue", "color4"}, {"magenta", "color5", "purple"},
-        {"cyan", "color6"}, {"muted", "color8", "dark_foreground"},
-        {"selection", "selection_background", "color8", "background"}, {"orange", "yellow"},
+// A color a theme leaves out is taken from the nearest one it has.
+const QList<QPair<QString, QString>> &standIns() {
+    static const QList<QPair<QString, QString>> standIns{
+        {"muted", "dark_foreground"}, {"selection", "background"}, {"orange", "yellow"},
     };
-    return aliases;
+    return standIns;
 }
 
 double luminance(const QColor &c) {
@@ -438,15 +433,13 @@ void Theme::refreshRounding() {
 }
 
 // Every `key = "#rrggbb"` in a colors.toml, quoted or bare, with or without a
-// trailing comment, and whether the theme is light: its `mode`, a light.mode
-// file beside it, or failing both a light background, as Reynard decides it.
+// trailing comment, and whether the theme is light, which its `mode` says.
 Theme::Palette Theme::readThemeColors(const QString &path) {
     Palette palette;
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly))
         return palette;
     static const QRegularExpression entry(R"re(^\s*([a-z0-9_]+)\s*=\s*(["']?)(#[0-9a-fA-F]{6}|light|dark)\2\s*(#.*)?$)re");
-    QHash<QString, QString> modes;
     while (!file.atEnd()) {
         const auto match = entry.match(QString::fromUtf8(file.readLine()).trimmed());
         if (!match.hasMatch())
@@ -454,22 +447,12 @@ Theme::Palette Theme::readThemeColors(const QString &path) {
         const QString key = match.captured(1), value = match.captured(3);
         if (value.startsWith('#'))
             palette.colors.insert(key, QColor(value));
-        else
-            modes.insert(key, value);
+        else if (key == "mode")
+            palette.light = value == "light";
     }
-    for (const QStringList &names : aliases())
-        for (const QString &name : names.mid(1))
-            if (!palette.colors.contains(names.first()) && palette.colors.contains(name))
-                palette.colors.insert(names.first(), palette.colors.value(name));
-
-    QString mode = modes.value("mode", modes.value("theme_type"));
-    if (mode.isEmpty() && QFileInfo::exists(QFileInfo(path).absolutePath() + "/light.mode"))
-        mode = "light";
-    if (mode.isEmpty() && palette.colors.contains("background")) {
-        const QColor background = palette.colors.value("background");
-        mode = background.red() + background.green() + background.blue() > 382 ? "light" : "dark";
-    }
-    palette.light = mode == "light";
+    for (const auto &[key, other] : standIns())
+        if (!palette.colors.contains(key) && palette.colors.contains(other))
+            palette.colors.insert(key, palette.colors.value(other));
     return palette;
 }
 
@@ -925,11 +908,10 @@ private slots:
         QTemporaryDir dir;
         QVERIFY(QDir(dir.path()).mkpath("theme"));
         QVERIFY(write(dir.path() + "/theme/colors.toml", "mode = \"light\"\n"
-                                                         "theme_type = \"dark\"\n"
                                                          "accent = \"#112233\"\n"
-                                                         "bg = #fafafa # paper\n"
+                                                         "background = #fafafa # paper\n"
                                                          "foreground = '#202020'\n"
-                                                         "color1 = \"#aa0000\"\n"));
+                                                         "red = \"#aa0000\"\n"));
 
         Theme theme(dir.path());
         QCOMPARE(theme.accent(), QColor("#112233"));

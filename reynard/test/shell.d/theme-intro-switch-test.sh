@@ -14,15 +14,16 @@ log="$test_tmp/commands"
 mkdir -p "$state" "$commands" "$home/.local/state/reynard/theme-backgrounds"
 for theme in alpha beta; do
   mkdir -p "$themes/$theme/backgrounds/intros"
-  cp "$ROOT/themes/tokyo-night/colors.toml" "$themes/$theme/colors.toml"
+  cp "$ROOT/themes/tokyo-night/dark.toml" "$themes/$theme/dark.toml"
   printf 'still\n' >"$themes/$theme/backgrounds/1-sky.webp"
   printf 'still\n' >"$themes/$theme/backgrounds/2-road.webp"
   printf 'intro\n' >"$themes/$theme/backgrounds/intros/2-road.mp4"
 done
 cp -r "$themes/alpha" "$state/theme"
+mv "$state/theme/dark.toml" "$state/theme/colors.toml"
 printf 'alpha\n' >"$state/theme.name"
 ln -s "$state/theme/backgrounds/1-sky.webp" "$state/background"
-printf '%s\n' "$state/theme/backgrounds/2-road.webp" >"$home/.local/state/reynard/theme-backgrounds/beta"
+printf '%s\n' "$state/theme/backgrounds/2-road.webp" >"$home/.local/state/reynard/theme-backgrounds/beta.dark"
 printf 'already-consumed\n' >"$home/.local/state/reynard/background-intro.session-id"
 
 cat >"$commands/noop" <<'STUB'
@@ -144,14 +145,14 @@ REYNARD_THEME_SKIP_BACKGROUND=1 set_theme alpha
 ! grep -q ' playThemeIntro ' "$log" || fail "theme refresh does not play an intro"
 pass "same-theme cycling plays the next background's intro and refresh keeps the still"
 
-printf '%s\n' "$road" >"$home/.local/state/reynard/theme-backgrounds/beta"
+printf '%s\n' "$road" >"$home/.local/state/reynard/theme-backgrounds/beta.dark"
 mkdir -p "$home/.local/state/reynard/toggles"
 touch "$home/.local/state/reynard/toggles/background-intros-off"
 set_theme beta
 grep -q '^shell: background themeTransition ' "$log" || fail "disabled intros use the normal still transition"
 ! grep -q ' playThemeIntro ' "$log" || fail "disabled intros do not play on theme selection"
 rm "$home/.local/state/reynard/toggles/background-intros-off"
-printf '%s\n' "$road" >"$home/.local/state/reynard/theme-backgrounds/alpha"
+printf '%s\n' "$road" >"$home/.local/state/reynard/theme-backgrounds/alpha.dark"
 TEST_ANIMATIONS=false set_theme alpha
 grep -q '^shell: background themeTransition ' "$log" || fail "disabled animations use the normal still transition"
 ! grep -q ' playThemeIntro ' "$log" || fail "disabled animations do not play an intro"
@@ -159,12 +160,12 @@ REYNARD_THEME_HEADLESS=1 set_theme beta
 ! grep -q ' playThemeIntro ' "$log" || fail "headless theme setup does not play an intro"
 pass "theme intros respect the global toggle, disabled animations, and headless setup"
 
-printf '%s\n' "$road" >"$home/.local/state/reynard/theme-backgrounds/alpha"
+printf '%s\n' "$road" >"$home/.local/state/reynard/theme-backgrounds/alpha.dark"
 TEST_PELT_NO_PREPARE=true set_theme alpha
 handed_over "$road $clip false" || fail "a clip older Pelt could not prepare starts the ordinary way" "$(cat "$log")"
 pass "older Pelt keeps the ordinary intro startup path"
 
-printf '%s\n' "$road" >"$home/.local/state/reynard/theme-backgrounds/beta"
+printf '%s\n' "$road" >"$home/.local/state/reynard/theme-backgrounds/beta.dark"
 TEST_LIVE_FRAME=true set_theme beta
 cover=$(awk '/^shell: shell prepareThemeIntro / { print $4; exit }' "$log")
 [[ -f $cover && $(<"$cover") == "live video frame" ]] || fail "an interrupted video supplies the outgoing cover instead of its final still"
@@ -229,7 +230,7 @@ pass "background cycling moves on from a selection that is still being applied"
 # A playing intro hides the shell's background, so a theme switch to a still
 # without an intro hands the shell its cover to open with the ordinary cut.
 if [[ $(<"$state/theme.name") == alpha ]]; then next_theme=beta; else next_theme=alpha; fi
-printf '%s\n' "$sky" >"$home/.local/state/reynard/theme-backgrounds/$next_theme"
+printf '%s\n' "$sky" >"$home/.local/state/reynard/theme-backgrounds/$next_theme.dark"
 TEST_INTRO_PLAYING=true set_theme "$next_theme"
 handed_over "$sky  false" || fail "a theme switch during an intro hands its cover over with no clip" "$(cat "$log")"
 ! grep -q '^shell: background themeTransition ' "$log" || fail "no ordinary transition runs under the playing intro"

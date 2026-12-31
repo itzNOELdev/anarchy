@@ -39,13 +39,18 @@ resolve_intro() {
 
 # Preparation is speculative: the selected staged clip is compared again by Pelt.
 prepare_theme_intro() {
-  local theme="$1" background remembered name source intro
+  local theme="$1" half background remembered name source intro
+  local -a sources=()
   local -a names=()
   [[ -n $theme && $theme != .* && $theme != */* ]] || return 0
   [[ ! -f $toggle ]] && ! animations_off || return 0
   pelt warm >/dev/null 2>&1 || return 0
   [[ $(cat "$current_dir/theme.name" 2>/dev/null) != "$theme" ]] || return 0
-  remembered=$(cat "$state_home/reynard/theme-backgrounds/$theme" 2>/dev/null || true)
+  half=$(reynard-theme-mode --for "$theme") || return 0
+  for source in "$HOME/.config/reynard/themes/$theme" "$REYNARD_PATH/themes/$theme"; do
+    sources+=("$source/$half" "$source")
+  done
+  remembered=$(cat "$state_home/reynard/theme-backgrounds/$theme.$half" 2>/dev/null || true)
   if [[ ${remembered%/*} == "$current_dir/theme/backgrounds" ]]; then
     name=${remembered##*/}
   elif [[ -f $remembered ]]; then
@@ -58,7 +63,7 @@ prepare_theme_intro() {
       background=${names[0]}
     else
       mapfile -d '' -t names < <(
-        find -L "$REYNARD_PATH/themes/$theme/backgrounds" "$HOME/.config/reynard/themes/$theme/backgrounds" -maxdepth 1 -type f \
+        find -L "${sources[@]/%//backgrounds}" -maxdepth 1 -type f \
           \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.bmp' -o -iname '*.webp' \) -printf '%f\0' 2>/dev/null | sort -zu
       )
       (( ${#names[@]} > 0 )) || return 0
@@ -66,7 +71,7 @@ prepare_theme_intro() {
     fi
   fi
   if [[ -n ${name:-} ]]; then
-    for source in "$HOME/.config/reynard/themes/$theme" "$REYNARD_PATH/themes/$theme"; do
+    for source in "${sources[@]}"; do
       if [[ -f $source/backgrounds/$name ]]; then
         background="$source/backgrounds/$name"
         break

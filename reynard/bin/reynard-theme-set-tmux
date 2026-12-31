@@ -79,8 +79,6 @@ load_theme_colors() {
 sync_colorfgbg() {
   local colorfgbg="15;0"
 
-  # reynard-theme-color resolves mode from colors.toml, a legacy light.mode
-  # file, or background luminance, so a bare light check covers all theme styles.
   if [[ ${THEME_COLORS[mode]} == "light" ]]; then
     colorfgbg="0;15"
   fi

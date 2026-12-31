@@ -1,22 +1,52 @@
 #!/bin/bash
 
 # reynard:summary=List available themes
-# reynard:args=[--folders]
+# reynard:args=[--folders|--table]
 # reynard:examples=reynard theme list | reynard theme set "Tokyo Night"
 
+# A theme is a folder with a dark.toml, a light.toml or both. Its name is the
+# `name` either file gives, or else its folder's: tokyo-night is Tokyo Night.
+#
 # --folders prints each theme's folder name (tokyo-night) instead of the name
 # shown to the user (Tokyo Night), for the pickers that go on to read the folder.
+# --table prints both and what the theme ships, as folder<TAB>name<TAB>halves,
+# the halves being "dark", "light" or "dark light".
 
-themes=$({
-  find ~/.config/reynard/themes/ -mindepth 1 -maxdepth 1 \( -type d -o -type l \) -printf '%f\n' 2>/dev/null
-  for theme in "$REYNARD_PATH"/themes/*/; do
-    theme=${theme%/}
-    echo "${theme##*/}"
-  done
-} | sort -u)
+shopt -s nullglob
+files=()
+for root in "$HOME/.config/reynard/themes" "$REYNARD_PATH/themes"; do
+  files+=("$root"/*/dark.toml "$root"/*/light.toml)
+done
+(( ${#files[@]} > 0 )) || exit 0
 
-if [[ ${1:-} == "--folders" ]]; then
-  echo "$themes"
-else
-  sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g' <<<"$themes"
-fi
+# The user's files come first, so theirs name a theme they changed.
+awk -v what="${1:-}" '
+  FNR == 1 {
+    parts = split(FILENAME, path, "/")
+    folder = path[parts - 1]
+    half = path[parts]
+    sub(/\.toml$/, "", half)
+    ships[folder, half] = 1
+    themes[folder] = 1
+  }
+  /^[[:space:]]*name[[:space:]]*=/ && !(folder in names) {
+    if (match($0, /"[^"]*"/)) {
+      name = substr($0, RSTART + 1, RLENGTH - 2)
+      gsub(/[[:cntrl:]<>]/, "", name)
+      if (name != "") names[folder] = name
+    }
+  }
+  function title(folder,    words, count, i, out) {
+    count = split(folder, words, "-")
+    for (i = 1; i <= count; i++) out = out (i > 1 ? " " : "") toupper(substr(words[i], 1, 1)) substr(words[i], 2)
+    return out
+  }
+  END {
+    for (folder in themes) {
+      name = folder in names ? names[folder] : title(folder)
+      if (what == "--folders") print folder
+      else if (what == "--table") print folder "\t" name "\t" ((folder, "dark") in ships ? "dark" : "") ((folder, "dark") in ships && (folder, "light") in ships ? " " : "") ((folder, "light") in ships ? "light" : "")
+      else print name
+    }
+  }
+' "${files[@]}" | LC_ALL=C sort

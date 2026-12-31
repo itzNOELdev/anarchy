@@ -88,8 +88,8 @@ TestCase {
       'foreground = "#112233"\n' +
       'background = "#445566"\n' +
       'accent = "#778899"\n' +
-      'color1 = "#aa1122"\n' +
-      'color3 = "#bbcc33"\n' +
+      'red = "#aa1122"\n' +
+      'yellow = "#bbcc33"\n' +
       'muted = "#223344"\n'
     )
     compare(String(Commons.Color.foreground), "#112233")
@@ -141,21 +141,6 @@ TestCase {
     compare(String(Commons.Color.urgent), "#a55555")
     compare(String(Commons.Color.warning), "#c4a35a")
     compare(String(Commons.Color.muted), "#cacccc")
-
-    // Explicit keys still beat Base24 aliases regardless of key order.
-    Commons.Color.loadColors(
-      'accent = "#123456"\n' +
-      'color4 = "#654321"\n' +
-      'color0 = "#010203"\n' +
-      'color7 = "#fefefd"\n' +
-      'color8 = "#667788"\n'
-    )
-    compare(String(Commons.Color.accent), "#123456")
-    compare(String(Commons.Color.background), "#010203")
-    compare(String(Commons.Color.foreground), "#fefefd")
-    compare(String(Commons.Color.muted), "#667788")
-    compare(String(Commons.Color.urgent), "#a55555")
-    compare(String(Commons.Color.warning), "#c4a35a")
   }
 }
 EOF

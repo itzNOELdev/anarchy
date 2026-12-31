@@ -4,18 +4,18 @@
 # reynard:args=[--file <colors.toml>] (--all | --raw | <key> [fallback])
 # reynard:hidden=true
 
-# Shared colors.toml parser/resolver. The alias/fallback cascade mirrors what
-# reynard-theme-set-templates bakes into the generated configs at theme-set
-# time, so every consumer (templates, OSC sequences, tmux, GNOME, previews)
-# resolves the exact same palette.
+# The one parser and resolver of a theme's palette: templates, OSC sequences,
+# tmux, GNOME and previews all read their colors through it, so every consumer
+# gets the same ones. The file is a theme's dark.toml or light.toml, or the
+# colors.toml reynard-theme-set makes from one of them.
 #
 #   --all            print every resolved key<TAB>value pair (sorted by key)
 #   --raw            print only the key<TAB>value pairs defined in the file
 #   <key> [fallback] print one resolved value; the fallback is tried as
 #                    another palette key first, then used verbatim
 #
-# Theme mode precedence: `mode` key, legacy `theme_type` key, a light.mode
-# file beside the colors.toml, background luminance auto-detect, dark.
+# `mode` is what the file is called, or what colors.toml says. It is never
+# worked out from the colors.
 
 COLORS_FILE="$HOME/.local/state/reynard/current/theme/colors.toml"
 OUTPUT=""
@@ -65,13 +65,6 @@ done
 if [[ -z $OUTPUT && -z $QUERY_KEY ]] || [[ -n $OUTPUT && -n $QUERY_KEY ]]; then
   usage >&2
   exit 1
-fi
-
-if [[ $COLORS_FILE == */* ]]; then
-  COLORS_DIR=${COLORS_FILE%/*}
-  [[ -n $COLORS_DIR ]] || COLORS_DIR="/"
-else
-  COLORS_DIR="."
 fi
 
 declare -A THEME_COLORS
@@ -125,30 +118,6 @@ mix_color() {
   printf -v REPLY '#%02x%02x%02x' "$red" "$green" "$blue"
 }
 
-alias_theme_color() {
-  local key="$1"
-  local fallback="$2"
-
-  [[ ${THEME_COLORS[$key]} ]] || THEME_COLORS[$key]="${THEME_COLORS[$fallback]}"
-}
-
-resolve_theme_mode() {
-  local bg_hex lum
-
-  [[ ${THEME_COLORS[mode]} ]] || THEME_COLORS[mode]="${THEME_COLORS[theme_type]}"
-  [[ ${THEME_COLORS[mode]} ]] && return
-
-  if [[ -f $COLORS_DIR/light.mode ]]; then
-    THEME_COLORS[mode]="light"
-  elif [[ ${THEME_COLORS[background]} =~ ^#[0-9A-Fa-f]{6}$ ]]; then
-    bg_hex="${THEME_COLORS[background]#\#}"
-    lum=$(( 16#${bg_hex:0:2} + 16#${bg_hex:2:2} + 16#${bg_hex:4:2} ))
-    (( lum > 382 )) && THEME_COLORS[mode]="light" || THEME_COLORS[mode]="dark"
-  else
-    THEME_COLORS[mode]="dark"
-  fi
-}
-
 parse_colors_file() {
   local key value
 
@@ -157,6 +126,7 @@ parse_colors_file() {
   while IFS='=' read -r key value; do
     key="${key//[\"\' ]/}"                # strip quotes and spaces from key
     [[ $key && $key != \#* ]] || continue # skip empty lines and comments
+    [[ $key != "name" ]] || continue      # what the theme is called, not a color
 
     if [[ $value == *[\"\']* ]]; then
       value="${value#*[\"\']}"
@@ -188,112 +158,48 @@ parse_colors_file() {
   return 0
 }
 
+# Set a color the theme leaves out to another one of its colors.
+default_to_color() {
+  [[ ${THEME_COLORS[$1]} ]] || THEME_COLORS[$1]="${THEME_COLORS[$2]}"
+}
+
+# Set a color the theme leaves out to a mix of one of its colors with another.
+default_to_mix() {
+  local key="$1" start="${THEME_COLORS[$2]}" end="${THEME_COLORS[$3]:-$3}"
+
+  if [[ -z ${THEME_COLORS[$key]} && -n $start ]]; then
+    mix_color "$start" "$end" "$4"
+    THEME_COLORS[$key]="$REPLY"
+  fi
+}
+
 resolve_theme_colors() {
-  local key
+  local color
 
-  # Accept the complete legacy short-name palette before applying ANSI
-  # fallbacks or deriving shades. Canonical names take precedence when a theme
-  # defines both forms.
-  declare -A legacy_palette_alias=(
-    [background]=bg
-    [dark_background]=dark_bg
-    [darker_background]=darker_bg
-    [lighter_background]=lighter_bg
-    [foreground]=fg
-    [dark_foreground]=dark_fg
-    [light_foreground]=light_fg
-    [bright_foreground]=bright_fg
-  )
-  for key in "${!legacy_palette_alias[@]}"; do
-    alias_theme_color "$key" "${legacy_palette_alias[$key]}"
-  done
+  default_to_color accent blue
 
-  # Themes generated before the semantic palette may only define ANSI names.
-  [[ ${THEME_COLORS[background]} ]] || THEME_COLORS[background]="${THEME_COLORS[color0]}"
-  [[ ${THEME_COLORS[foreground]} ]] || THEME_COLORS[foreground]="${THEME_COLORS[color7]}"
-  [[ ${THEME_COLORS[background]} ]] && THEME_COLORS[color0]="${THEME_COLORS[background]}"
-  [[ ${THEME_COLORS[foreground]} ]] && THEME_COLORS[color7]="${THEME_COLORS[foreground]}"
-
-  # Legacy compatibility: map ANSI color0..color15 to semantic names.
-  declare -A legacy_alias=(
-    [red]=color1
-    [green]=color2
-    [yellow]=color3
-    [blue]=color4
-    [magenta]=color5
-    [cyan]=color6
-    [bright_red]=color9
-    [bright_green]=color10
-    [bright_yellow]=color11
-    [bright_blue]=color12
-    [bright_magenta]=color13
-    [bright_cyan]=color14
-  )
-  for key in "${!legacy_alias[@]}"; do
-    alias_theme_color "$key" "${legacy_alias[$key]}"
-  done
-  alias_theme_color magenta purple
-  alias_theme_color bright_magenta bright_purple
-
-  [[ ${THEME_COLORS[light_foreground]} ]]  || THEME_COLORS[light_foreground]="${THEME_COLORS[color7]:-${THEME_COLORS[foreground]}}"
-  [[ ${THEME_COLORS[bright_foreground]} ]] || THEME_COLORS[bright_foreground]="${THEME_COLORS[color15]:-${THEME_COLORS[foreground]}}"
+  default_to_mix dark_background background "#000000" 25%
+  default_to_mix darker_background background "#000000" 50%
+  default_to_mix lighter_background background foreground 10%
+  default_to_mix selection background foreground 20%
+  default_to_mix muted background foreground 45%
+  default_to_mix dark_foreground background foreground 65%
+  default_to_color light_foreground foreground
+  default_to_color bright_foreground foreground
+  default_to_color selection_foreground bright_foreground
   THEME_COLORS[cursor]="${THEME_COLORS[bright_foreground]}"
-  [[ ${THEME_COLORS[lighter_background]} ]] || THEME_COLORS[lighter_background]="${THEME_COLORS[color0]:-${THEME_COLORS[background]}}"
-  [[ ${THEME_COLORS[dark_foreground]} ]]    || THEME_COLORS[dark_foreground]="${THEME_COLORS[color8]:-${THEME_COLORS[foreground]}}"
-  [[ ${THEME_COLORS[muted]} ]]      || THEME_COLORS[muted]="${THEME_COLORS[color8]:-${THEME_COLORS[dark_foreground]}}"
-  [[ ${THEME_COLORS[selection]} ]]            || THEME_COLORS[selection]="${THEME_COLORS[selection_background]:-${THEME_COLORS[color8]:-${THEME_COLORS[color0]:-${THEME_COLORS[background]}}}}"
-  [[ ${THEME_COLORS[selection_background]} ]] || THEME_COLORS[selection_background]="${THEME_COLORS[selection]}"
-  [[ ${THEME_COLORS[selection_foreground]} ]] || THEME_COLORS[selection_foreground]="${THEME_COLORS[bright_foreground]}"
-  [[ ${THEME_COLORS[orange]} ]]               || THEME_COLORS[orange]="${THEME_COLORS[yellow]}"
-  if [[ -z ${THEME_COLORS[brown]} ]]; then mix_color "${THEME_COLORS[orange]}" "#000000" 50%; THEME_COLORS[brown]="$REPLY"; fi
 
-  # Auto-derive shades from base accents when not defined and not aliased from colorN
-  if [[ -z ${THEME_COLORS[dark_background]} ]]; then mix_color "${THEME_COLORS[background]}" "#000000" 25%; THEME_COLORS[dark_background]="$REPLY"; fi
-  if [[ -z ${THEME_COLORS[darker_background]} ]]; then mix_color "${THEME_COLORS[background]}" "#000000" 50%; THEME_COLORS[darker_background]="$REPLY"; fi
-  if [[ -z ${THEME_COLORS[bright_red]} ]]; then mix_color "${THEME_COLORS[red]}" "#ffffff" 20%; THEME_COLORS[bright_red]="$REPLY"; fi
-  if [[ -z ${THEME_COLORS[bright_yellow]} ]]; then mix_color "${THEME_COLORS[yellow]}" "#ffffff" 20%; THEME_COLORS[bright_yellow]="$REPLY"; fi
-  if [[ -z ${THEME_COLORS[bright_green]} ]]; then mix_color "${THEME_COLORS[green]}" "#ffffff" 20%; THEME_COLORS[bright_green]="$REPLY"; fi
-  if [[ -z ${THEME_COLORS[bright_cyan]} ]]; then mix_color "${THEME_COLORS[cyan]}" "#ffffff" 20%; THEME_COLORS[bright_cyan]="$REPLY"; fi
-  if [[ -z ${THEME_COLORS[bright_blue]} ]]; then mix_color "${THEME_COLORS[blue]}" "#ffffff" 20%; THEME_COLORS[bright_blue]="$REPLY"; fi
-  if [[ -z ${THEME_COLORS[bright_magenta]} ]]; then mix_color "${THEME_COLORS[magenta]}" "#ffffff" 20%; THEME_COLORS[bright_magenta]="$REPLY"; fi
-  alias_theme_color purple magenta
-  alias_theme_color bright_purple bright_magenta
-
-  # Keep semantic themes compatible with consumers that still reference the
-  # legacy ANSI names directly.
-  declare -A ansi_alias=(
-    [color0]=background
-    [color1]=red
-    [color2]=green
-    [color3]=yellow
-    [color4]=blue
-    [color5]=magenta
-    [color6]=cyan
-    [color7]=foreground
-    [color8]=muted
-    [color9]=bright_red
-    [color10]=bright_green
-    [color11]=bright_yellow
-    [color12]=bright_blue
-    [color13]=bright_magenta
-    [color14]=bright_cyan
-    [color15]=bright_foreground
-  )
-  for key in "${!ansi_alias[@]}"; do
-    alias_theme_color "$key" "${ansi_alias[$key]}"
-  done
-  alias_theme_color accent color4
-
-  # Keep canonical themes compatible with old user templates and consumers
-  # that still query the short palette names directly.
-  for key in "${!legacy_palette_alias[@]}"; do
-    if [[ ${THEME_COLORS[$key]} ]]; then
-      THEME_COLORS["${legacy_palette_alias[$key]}"]="${THEME_COLORS[$key]}"
-    fi
+  default_to_color orange yellow
+  default_to_mix brown orange "#000000" 50%
+  for color in red yellow green cyan blue magenta; do
+    default_to_mix "bright_$color" "$color" "#ffffff" 20%
   done
 
-  resolve_theme_mode
-  THEME_COLORS[theme_type]="${THEME_COLORS[mode]}"
+  case ${COLORS_FILE##*/} in
+    dark.toml) THEME_COLORS[mode]="dark" ;;
+    light.toml) THEME_COLORS[mode]="light" ;;
+    *) [[ ${THEME_COLORS[mode]} ]] || THEME_COLORS[mode]="dark" ;;
+  esac
 }
 
 parse_colors_file

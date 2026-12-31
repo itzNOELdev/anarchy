@@ -1,24 +1,24 @@
 #!/bin/bash
 
 # reynard:summary=Show current theme
+# reynard:args=[--folder]
 # reynard:examples=reynard theme current
 
 THEME_NAME_PATH="$HOME/.local/state/reynard/current/theme.name"
 CURRENT_THEME_PATH="$HOME/.local/state/reynard/current/theme"
 
-if [[ ${1:-} == "--folder" ]]; then
-  if [[ -s $THEME_NAME_PATH ]]; then
-    cat "$THEME_NAME_PATH"
-  elif [[ -d $CURRENT_THEME_PATH ]]; then
-    reynard-theme-default | tr '[:upper:]' '[:lower:]' | tr ' ' '-'
-  fi
-  exit 0
+folder=""
+if [[ -s $THEME_NAME_PATH ]]; then
+  folder=$(<"$THEME_NAME_PATH")
+elif [[ -d $CURRENT_THEME_PATH ]]; then
+  folder=$(reynard-theme-dir "$(reynard-theme-default)" --folder 2>/dev/null)
 fi
 
-if [[ -s $THEME_NAME_PATH ]]; then
-  sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g' "$THEME_NAME_PATH"
-elif [[ -d $CURRENT_THEME_PATH ]]; then
-  reynard-theme-default
+if [[ ${1:-} == "--folder" ]]; then
+  [[ -z $folder ]] || echo "$folder"
+elif [[ -n $folder ]]; then
+  name=$(reynard-theme-list --table | awk -F '\t' -v folder="$folder" '$1 == folder { print $2; exit }')
+  echo "${name:-$folder}"
 else
   echo "Unknown"
 fi

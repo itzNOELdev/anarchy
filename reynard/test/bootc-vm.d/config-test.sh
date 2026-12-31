@@ -59,8 +59,8 @@ assert_theme_rendered() {
 }
 
 vm_theme=${REYNARD_VM_THEME:-gruvbox}
-image_a_default_accent=$(root_vm sed -n 's/^accent = "\(.*\)"/\1/p' /usr/share/reynard/themes/tokyo-night/colors.toml | head -n 1)
-image_a_theme_accent=$(root_vm sed -n 's/^accent = "\(.*\)"/\1/p' "/usr/share/reynard/themes/$vm_theme/colors.toml" | head -n 1)
+image_a_default_accent=$(root_vm sed -n 's/^accent = "\(.*\)"/\1/p' /usr/share/reynard/themes/tokyo-night/dark.toml | head -n 1)
+image_a_theme_accent=$(root_vm sed -n 's/^accent = "\(.*\)"/\1/p' "/usr/share/reynard/themes/$vm_theme/dark.toml" | head -n 1)
 [[ -n $image_a_default_accent && -n $image_a_theme_accent ]]
 
 root_vm runuser -u seasoned -- bash -ec '
@@ -100,7 +100,7 @@ rebooted() {
 wait_for 300 rebooted
 root_vm bootc status --format json | jq -e --arg target "$target" '.status.booted.image.image.image == $target' >/dev/null
 
-image_b_theme_accent=$(root_vm sed -n 's/^accent = "\(.*\)"/\1/p' "/usr/share/reynard/themes/$vm_theme/colors.toml" | head -n 1)
+image_b_theme_accent=$(root_vm sed -n 's/^accent = "\(.*\)"/\1/p' "/usr/share/reynard/themes/$vm_theme/dark.toml" | head -n 1)
 [[ -n $image_b_theme_accent && $image_b_theme_accent != "$image_a_theme_accent" ]]
 
 login_as fresh

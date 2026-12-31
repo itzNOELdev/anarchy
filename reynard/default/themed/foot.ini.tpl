@@ -5,7 +5,7 @@ background={{ background_strip }}
 # and foot reads it only at launch, so it is on from the start.
 blur=yes
 selection-foreground={{ selection_foreground_strip }}
-selection-background={{ selection_background_strip }}
+selection-background={{ selection_strip }}
 
 cursor={{ background_strip }} {{ bright_foreground_strip }}
 
@@ -14,7 +14,7 @@ regular1={{ red_strip }}
 regular2={{ green_strip }}
 regular3={{ yellow_strip }}
 regular4={{ blue_strip }}
-regular5={{ purple_strip }}
+regular5={{ magenta_strip }}
 regular6={{ cyan_strip }}
 regular7={{ foreground_strip }}
 

@@ -11,6 +11,7 @@ import qs.Commons as Commons
 Item {
   id: root
 
+  // One half of a theme, such as catppuccin.dark.
   property string theme: ""
   property var index: ({})
 
@@ -19,6 +20,8 @@ Item {
   // The order reynard-theme-swatches writes them in.
   readonly property color background: colorAt(0, Commons.Color.background)
   readonly property color outline: colorAt(3, Commons.Color.muted)
+  readonly property color foreground: colorAt(4, Commons.Color.foreground)
+  readonly property color accent: colorAt(5, Commons.Color.accent)
 
   implicitHeight: 68
 

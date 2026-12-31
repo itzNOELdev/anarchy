@@ -224,20 +224,21 @@ pass "a background's clip resolves only while intros and animations are on"
 prepare_root="$test_tmp/prepare-repo"
 prepare_backgrounds="$prepare_root/themes/demo/backgrounds"
 mkdir -p "$prepare_backgrounds/intros" "$intro_home/.local/state/reynard/theme-backgrounds"
+printf 'accent = "#7aa2f7"\n' >"$prepare_root/themes/demo/dark.toml"
 printf 'first still\n' >"$prepare_backgrounds/1-first.webp"
 printf 'remembered still\n' >"$prepare_backgrounds/2-remembered.webp"
 printf 'remembered video\n' >"$prepare_backgrounds/intros/2-remembered.mp4"
-printf '%s\n' "$intro_state/theme/backgrounds/2-remembered.webp" >"$intro_home/.local/state/reynard/theme-backgrounds/demo"
+printf '%s\n' "$intro_state/theme/backgrounds/2-remembered.webp" >"$intro_home/.local/state/reynard/theme-backgrounds/demo.dark"
 rm -f "$toggle"
 : >"$command_log"
 marker_before=$(<"$marker")
-PATH="$command_bin:$PATH" HOME="$intro_home" REYNARD_PATH="$prepare_root" COMMAND_LOG="$command_log" "$ROOT/bin/reynard-theme-bg-boot-intro" --prepare-theme demo
+PATH="$command_bin:$ROOT/bin:$PATH" HOME="$intro_home" REYNARD_PATH="$prepare_root" COMMAND_LOG="$command_log" "$ROOT/bin/reynard-theme-bg-boot-intro" --prepare-theme demo
 grep -Fxq "pelt: intro-prepare $prepare_backgrounds/intros/2-remembered.mp4" "$command_log" || fail "picker preparation follows the theme's remembered background"
 ! grep -q '^pelt: intro ' "$command_log" || fail "preparation does not play an intro"
 [[ $(<"$marker") == "$marker_before" ]] || fail "preparation leaves login startup alone"
 touch "$toggle"
 : >"$command_log"
-PATH="$command_bin:$PATH" HOME="$intro_home" REYNARD_PATH="$prepare_root" COMMAND_LOG="$command_log" "$ROOT/bin/reynard-theme-bg-boot-intro" --prepare-theme demo
+PATH="$command_bin:$ROOT/bin:$PATH" HOME="$intro_home" REYNARD_PATH="$prepare_root" COMMAND_LOG="$command_log" "$ROOT/bin/reynard-theme-bg-boot-intro" --prepare-theme demo
 [[ ! -s $command_log ]] || fail "disabled intros do not warm the renderer"
 pass "picker preparation respects the remembered background, login startup, and intro toggle"
 

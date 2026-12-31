@@ -9,7 +9,7 @@
   --text-normal: {{ foreground }};
 
   /* Selection colors */
-  --text-selection: {{ selection_background }};
+  --text-selection: {{ selection }};
 
   /* Border color */
   --background-modifier-border: {{ muted }};

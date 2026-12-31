@@ -51,11 +51,7 @@ url=$target
 file=${target%%#*}
 [[ -f $file ]] && url="file://$(realpath "$file")${target:${#file}}"
 if [[ -n $theme ]]; then
-  colors="$(reynard-theme-dir "$theme")/colors.toml"
-  if [[ ! -f $colors ]]; then
-    echo "No theme $theme with a colors.toml" >&2
-    exit 2
-  fi
+  colors=$(reynard-theme-dir "$theme" --colors) || exit 2
   # In place of a palette the address already has, which the page would read first.
   fragment=""
   [[ $url == *"#"* ]] && fragment=$(sed -E 's/(^|&)palette=[^&]*//g; s/^&//' <<<"${url#*#}")

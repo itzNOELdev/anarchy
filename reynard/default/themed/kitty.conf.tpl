@@ -1,7 +1,7 @@
 foreground {{ foreground }}
 background {{ background }}
 selection_foreground {{ selection_foreground }}
-selection_background {{ selection_background }}
+selection_background {{ selection }}
 
 cursor {{ bright_foreground }}
 cursor_text_color {{ background }}

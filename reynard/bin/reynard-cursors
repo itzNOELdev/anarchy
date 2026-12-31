@@ -151,7 +151,7 @@ def resolve(name):
   if name == "adwaita":
     return "Adwaita"
   if name in own():
-    return render(folder(name), palette(CURRENT/"theme"))
+    return render(folder(name), palette(CURRENT/"theme/colors.toml"))
   require(name in installed(), "Cursor theme is no longer installed")
   return name
 
@@ -165,7 +165,7 @@ def previews():
   cache = Path(os.getenv("XDG_CACHE_HOME") or Path.home()/".cache") / "reynard/cursors-selector"
   cache.mkdir(parents=True, exist_ok=True)
   with lock():
-    colors = palette(CURRENT/"theme")
+    colors = palette(CURRENT/"theme/colors.toml")
     themes = installed()
     drawn = {}
     for name in choices():
@@ -224,7 +224,7 @@ def install(url):
       (stage/filename.decode()).write_bytes(subprocess.check_output([*git, "cat-file", "blob", oid]))
     with lock():
       require(not (USER/name).exists() and not (USER/name).is_symlink(), "Cursor set already exists")
-      theme = render(stage, palette(CURRENT/"theme"))
+      theme = render(stage, palette(CURRENT/"theme/colors.toml"))
       stage.rename(USER/name)
       pick(name, theme)
 

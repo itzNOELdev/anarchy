@@ -82,8 +82,8 @@ def contrast(first, second):
   low, high = sorted((luminance(first), luminance(second)))
   return (high+.05) / (low+.05)
 
-def palette(theme):
-  rows = subprocess.check_output(["reynard-theme-color", "--file", theme / "colors.toml", "--all"], text=True)
+def palette(colors_file):
+  rows = subprocess.check_output(["reynard-theme-color", "--file", colors_file, "--all"], text=True)
   colors = dict(row.split("\t", 1) for row in rows.splitlines())
   body, edge, accent = (colors.get(k, "") for k in ("foreground", "background", "accent"))
   for color in (body, edge, accent):

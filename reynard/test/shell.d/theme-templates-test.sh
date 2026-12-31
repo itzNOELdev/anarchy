@@ -85,26 +85,28 @@ icon_role() {
   { "$ROOT/bin/reynard-theme-color" --file "$colors" --all; "$ROOT/bin/reynard-theme-color" --file "$colors" --raw | sed 's/^/raw_/'; } | "$ROOT/bin/reynard-theme-icon-palette" | awk -F '\t' -v role="$role" '$1 == role { print $2 }'
 }
 
-# Magenta is Tokyo Night's violet but Gruvbox's pink, which the icons pass over
-# for its amber; Kanagawa's accent is its foreground, so its blue stands in.
-[[ $(icon_role "$ROOT/themes/tokyo-night/colors.toml" icon_mark) == "#bb9af7" ]] || fail "app icons take a theme's violet for their highlight"
-[[ $(icon_role "$ROOT/themes/gruvbox/colors.toml" icon_mark) == "#d8a657" ]] || fail "app icons skip a pink magenta for the theme's amber"
-[[ $(icon_role "$ROOT/themes/kanagawa/colors.toml" icon_main) == "#7e9cd8" ]] || fail "app icons replace an accent that matches the paper with blue"
+# Magenta is Tokyo Night's violet but Nord's pink, which the icons pass over for
+# its amber; an accent too close to the foreground gives way to the blue.
+[[ $(icon_role "$ROOT/themes/tokyo-night/dark.toml" icon_mark) == "#bb9af7" ]] || fail "app icons take a theme's violet for their highlight"
+[[ $(icon_role "$ROOT/themes/nord/dark.toml" icon_mark) == "#ebcb8b" ]] || fail "app icons skip a pink magenta for the theme's amber"
+sed 's/^accent = .*/accent = "#c0caf5"/' "$ROOT/themes/tokyo-night/dark.toml" >"$test_tmp/paper-accent.toml"
+[[ $(icon_role "$test_tmp/paper-accent.toml" icon_main) == "#7aa2f7" ]] || fail "app icons replace an accent that matches the paper with blue"
 # Solitude's accent is nearly as light as its paper, so shapes on it turn dark;
 # a light theme's accent carries the paper itself.
-[[ $(icon_role "$ROOT/themes/solitude/colors.toml" icon_on_main) == "$(icon_role "$ROOT/themes/solitude/colors.toml" icon_contrast)" ]] || fail "app icons draw dark shapes on an accent as light as the paper"
-[[ $(icon_role "$ROOT/themes/rose-pine/colors.toml" icon_on_main) == "#faf4ed" ]] || fail "app icons draw paper shapes on an accent dark enough to show them"
-[[ $(icon_role "$ROOT/themes/solitude/colors.toml" icon_on_paper) != "$(icon_role "$ROOT/themes/solitude/colors.toml" icon_main)" ]] || fail "app icons darken a light accent for shapes on the paper"
+[[ $(icon_role "$ROOT/themes/solitude/dark.toml" icon_on_main) == "$(icon_role "$ROOT/themes/solitude/dark.toml" icon_contrast)" ]] || fail "app icons draw dark shapes on an accent as light as the paper"
+[[ $(icon_role "$ROOT/themes/rose-pine/light.toml" icon_on_main) == "#faf4ed" ]] || fail "app icons draw paper shapes on an accent dark enough to show them"
+[[ $(icon_role "$ROOT/themes/solitude/dark.toml" icon_on_paper) != "$(icon_role "$ROOT/themes/solitude/dark.toml" icon_main)" ]] || fail "app icons darken a light accent for shapes on the paper"
 pass "app icon colors fit each theme's palette"
 
 # Icons sit on the theme's background, so a sheet or tile of that color would
 # leave them without an outline.
-blended=$(for theme in "$ROOT"/themes/*/colors.toml; do
+shopt -s nullglob
+blended=$(for theme in "$ROOT"/themes/*/{dark,light}.toml; do
   {
     colors=$("$ROOT/bin/reynard-theme-color" --file "$theme" --all)
     printf '%s\n' "$colors"
     { printf '%s\n' "$colors"; "$ROOT/bin/reynard-theme-color" --file "$theme" --raw | sed 's/^/raw_/'; } | "$ROOT/bin/reynard-theme-icon-palette"
-  } | awk -F '\t' -v theme="$(basename "$(dirname "$theme")")" '
+  } | awk -F '\t' -v theme="${theme#"$ROOT/themes/"}" '
     function linear(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ^ 2.4 }
     function byte(c, i) { return (index("0123456789abcdef", substr(c, i, 1)) - 1) * 16 + index("0123456789abcdef", substr(c, i + 1, 1)) - 1 }
     function luminance(c) { c = tolower(c); return 0.2126 * linear(byte(c, 2)) + 0.7152 * linear(byte(c, 4)) + 0.0722 * linear(byte(c, 6)) + 0.05 }
@@ -135,8 +137,6 @@ printf 'accent = "#e06c75"\nbackground = "#1e2127"\nforeground = "#abb2bf"\n' >"
 [[ $(icon_role "$test_tmp/bare.toml" icon_red) != "#abb2bf" ]] || fail "a bare theme's app icons get a red"
 printf 'accent = "#e06c75"\nbackground = "#1e2127"\nforeground = "#abb2bf"\nred = "#abb2bf"\n' >"$test_tmp/grey.toml"
 [[ $(icon_role "$test_tmp/grey.toml" icon_red) == "#abb2bf" ]] || fail "a theme that names its red grey keeps it"
-printf 'accent = "#e06c75"\ncolor0 = "#1e2127"\ncolor7 = "#abb2bf"\n' >"$test_tmp/ansi.toml"
-[[ $(icon_role "$test_tmp/ansi.toml" icon_mark) == "$(icon_role "$test_tmp/bare.toml" icon_mark)" ]] || fail "a theme naming only its neutral ANSI slots gets the same highlight as a bare one"
 pass "app icon colors honor the theme and skip palettes they cannot draw"
 
 # App icons are an icon set, drawn in the current theme's colors after the

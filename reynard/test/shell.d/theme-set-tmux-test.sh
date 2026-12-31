@@ -30,6 +30,7 @@ EOF
 chmod +x "$FAKE_BIN/tmux"
 
 cat >"$CURRENT_THEME/colors.toml" <<'EOF'
+mode = "light"
 background = "#f4f4f4"
 foreground = "#222222"
 bright_foreground = "#111111"

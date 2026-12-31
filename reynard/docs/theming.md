@@ -1,16 +1,28 @@
 # Reynard theming
 
-Reynard themes live under `themes/<name>/` in the source tree (installed at
-`/usr/share/reynard/themes/<name>/`), with optional user themes under
-`~/.config/reynard/themes/<name>/`. A theme normally starts with a
-`colors.toml`; Reynard generates the active theme files from
-`default/themed/*.tpl` when `reynard-theme-set <name>` runs.
+Reynard themes live under `themes/<name>/` in the source tree (installed at `/usr/share/reynard/themes/<name>/`), with optional user themes under `~/.config/reynard/themes/<name>/`. A theme is a folder with a `dark.toml`, a `light.toml` or both. Everything else is made from those colors with `default/themed/*.tpl` when `reynard-theme-set <name>` runs, so every app follows every theme the same way.
 
-Beyond `colors.toml` and hand-written config overrides, a first-party theme can ship `backgrounds/` (users overlay their own via `~/.config/reynard/backgrounds/<name>/`; the active image is the `~/.local/state/reynard/current/background` symlink), `preview.png` for the theme switcher (drawn from `default/theme-preview.svg.tpl` by `reynard-theme-preview themes/<name> themes/<name>/preview.png`; draw it again after changing the theme's colors; the icons and palette the switcher shows under it come from `reynard-theme-swatches`, which caches them for every theme), `keyboard.rgb`, and a `light.mode` marker file.
+```text
+themes/tokyo-night/            themes/catppuccin/
+  dark.toml                      dark.toml
+  preview.png                    light.toml
+  backgrounds/                   dark/   preview.png, backgrounds/
+                                 light/  preview.png, backgrounds/
+```
 
-The boot splash and disk unlock prompt (`rouse` inside `90reynard-splash`), the login screen, and the shutdown icon take the theme's `background`, `foreground`, `accent` and `red` (or optional `splash_background`, `splash_foreground`, `splash_accent` and `splash_error` overrides in `colors.toml`), not images a theme ships ([boot-splash.md](boot-splash.md#colors)).
+A file's name says whether its colors are dark or light; nothing is guessed from them, and `mode` isn't written in it. The theme's name is its folder's, `tokyo-night` being Tokyo Night, unless a file says `name = "Rosé Pine"`. A theme with both keeps what belongs to one half in a `dark/` or `light/` folder; what lies beside them is shared by both.
 
-Each built-in theme starts with two generated stills using the centered wordmark from `logo.svg`: `backgrounds/1-<name>.webp` puts the banded wordmark on the theme's `background`, and `backgrounds/2-<name>.webp` puts the banded wordmark on a striped background, followed by the theme's wallpapers under `3-` through `5-`. The striped canvas and banded wordmark each have five equal-height bands. Wordmark shades are adjusted to keep at least 3:1 contrast against the background behind them. `reynard-theme-bg-generate <theme-dir>` redraws a theme's two stills from its current colors (writing them as `1-reynard.webp` and `2-reynard.webp`; rename them to the theme's `1-<name>.webp` and `2-<name>.webp` to refresh a shipped theme). A theme with no built-in or user backgrounds gets the canonical pair when it is set.
+Built-in themes ship only colors, `backgrounds/` and `preview.png`. Solitude alone also has a `hyprland.lua`, for its rounded corners. Users add backgrounds of their own in `~/.config/reynard/backgrounds/<name>/`, and the active image is the `~/.local/state/reynard/current/background` symlink. The preview is drawn from `default/theme-preview.svg.tpl` by `reynard-theme-preview themes/<name>/dark.toml themes/<name>/preview.png`; draw it again after changing the theme's colors. The icons and palette the switcher shows under it come from `reynard-theme-swatches`, which caches them for every theme.
+
+## Dark, light and auto
+
+For a theme with both halves, `reynard-theme-mode` keeps which one shows, `dark`, `light` or `auto`, in `~/.config/reynard/theme.json`. The theme picker, _Settings > Appearance > Themes_ and `reynard theme set <name> [dark|light|auto]` all go through it. A theme with one half ignores it.
+
+Auto is light from sunrise and dark from sunset, or from times the user sets. The sun is worked out on the computer for the city the time zone is named after. Nothing polls: one systemd timer waits for the next change, rings on waking up if that passed during sleep, and is set again at login. While a window is fullscreen the change waits for it to close, on Hyprland's own events.
+
+The boot splash and disk unlock prompt (`rouse` inside `90reynard-splash`), the login screen, and the shutdown icon take the theme's `background`, `foreground`, `accent` and `red` (or optional `splash_background`, `splash_foreground`, `splash_accent` and `splash_error` overrides in its color file), not images a theme ships ([boot-splash.md](boot-splash.md#colors)).
+
+Each built-in theme starts with two generated stills using the centered wordmark from `logo.svg`: `backgrounds/1-<name>.webp` puts the banded wordmark on the theme's `background`, and `backgrounds/2-<name>.webp` puts the banded wordmark on a striped background, followed by the theme's wallpapers under `3-` through `5-`. The striped canvas and banded wordmark each have five equal-height bands. Wordmark shades are adjusted to keep at least 3:1 contrast against the background behind them. `reynard-theme-bg-generate <color file> <backgrounds-dir>` redraws a theme's two stills from its current colors (writing them as `1-reynard.webp` and `2-reynard.webp`; rename them to the theme's `1-<name>.webp` and `2-<name>.webp` to refresh a shipped theme). A theme with no built-in or user backgrounds gets the canonical pair when it is set.
 
 A theme can pair a still background with a silent intro video using matching filenames: `backgrounds/0-winding-road.webp` and `backgrounds/intros/0-winding-road.mp4`. The video plays automatically at login, when switching to that theme with this background selected, and when this background is chosen within the current theme (`reynard-theme-bg-set`, `reynard-theme-bg-next`, the background picker, or reselecting the theme). No registration, checksum file or manual setting is needed. Supported video extensions are `mp4`, `m4v`, `mov`, `webm`, `mkv` and `avi`. Intro videos stay inside the nested `intros/` directory so the background picker does not list them as looping wallpapers. An image selected from another directory looks for its intro in that directory's own `intros/`, so a same-named custom image cannot inherit a theme's video. The built-in themes ship no intros.
 
@@ -25,18 +37,14 @@ A theme installed from a git repo is held to a much shorter list; see [What an i
 `reynard-theme-set <name>` builds a clean staging directory at
 `~/.local/state/reynard/current/next-theme`:
 
-1. Copy the first-party theme from `themes/<name>/`.
-2. Overlay `~/.config/reynard/themes/<name>/`, in full when the user wrote it and filtered when it came from a git repo, naming anything it dropped on stderr.
-3. If needed, generate `colors.toml` from `alacritty.toml`.
-4. Run `reynard-theme-set-templates` to render templates into the staging
-   theme.
-5. Move the staging theme into `~/.local/state/reynard/current/theme`, write
-   `~/.local/state/reynard/current/theme.name`, and notify the running shell.
+1. Ask `reynard-theme-mode` which half to show, dark or light.
+2. Copy the first-party theme from `themes/<name>/`, then that half's own folder over it.
+3. Overlay `~/.config/reynard/themes/<name>/` the same way, in full when the user wrote it and filtered when it came from a git repo, naming anything it dropped on stderr.
+4. Write the half's color file as `colors.toml`, with `mode = "dark"` or `mode = "light"` as its first line. Apps and scripts read the current theme from there and never look for the half themselves.
+5. Run `reynard-theme-set-templates` to render templates into the staging theme.
+6. Move the staging theme into `~/.local/state/reynard/current/theme`, write `~/.local/state/reynard/current/theme.name`, and notify the running shell.
 
-Template rendering only happens when the staged theme has `colors.toml`.
-Existing files are never overwritten by a template, so a hand-written
-`themes/<name>/shell.toml` or `hyprland.lua` wins over
-`default/themed/shell.toml.tpl` or `hyprland.lua.tpl`.
+Existing files are never overwritten by a template, so a `shell.toml` or `hyprland.lua` a theme ships wins over `default/themed/shell.toml.tpl` or `hyprland.lua.tpl`.
 
 User templates in `~/.config/reynard/themed/*.tpl` are processed before the
 built-in templates. If a user template has the same output filename as a
@@ -68,27 +76,22 @@ The helper holds the theme-switch staging lock while it reads and publishes, so 
 - `alacritty.toml`, `foot.ini`, `ghostty.conf`, `kitty.conf` — each names the program the terminal launches
 - `reynard.vim`, `reynard-theme.el` — scripts that Vim and Emacs run
 - `mpv.conf`, `imv.conf` — can load scripts, or bind keys to commands
-- `vscode.json` — names the extension `reynard-theme-set-vscode` installs, and a VS Code extension is arbitrary JavaScript
 
 Symlinks are dropped with them, at any depth; in a cloned theme they point wherever the theme author chose. Everything a cloned theme ships that is colour is kept, including files Reynard would otherwise have generated — `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, `keyboard.rgb` and the rest — so a theme can still say exactly how it wants each app to look. What is dropped gets generated from `default/themed/*.tpl` instead, and is named on stderr.
 
 A denylist is only right while it is maintained. Adding a template for another terminal, or for another editor that loads Lua, means adding it to `INSTALLED_THEME_DENIED` in `bin/reynard-theme-set`; `test/shell.d/theme-staging-test.sh` fails on any `default/themed/*.tpl` whose output is recorded as neither code nor colour, so a new template cannot be added without that decision being made.
 
-A theme predating `colors.toml` is not left without a palette: its `alacritty.toml` is read through `reynard-theme-colors-from-alacritty` into a scratch directory and only the resulting `colors.toml` is staged, so the colors survive and the terminal config does not.
-
 The restriction lives in `reynard-theme-set` rather than in `reynard-theme-install` on purpose. Filtering at staging also covers themes installed before the rule existed and files a theme gains later through `reynard theme update`.
 
 What this does not cover: a theme distributed as an archive rather than a git repo, extracted into `~/.config/reynard/themes/` by hand, is indistinguishable from one the user wrote and stages in full. `reynard theme install` only takes git URLs, so the supported path is always filtered, but the check is a statement about where a theme came from and not a sandbox.
 
-## `colors.toml`
+## Color files
 
-`colors.toml` provides the palette keys used by templates. Keys are grouped
+`dark.toml` and `light.toml` provide the palette keys used by templates. Keys are grouped
 semantic-first: accent/selection/muted, then the backgrounds, then the
 foregrounds, then the named colors:
 
 ```toml
-mode = "dark"
-
 accent = "#7aa2f7"
 selection = "#292e42"
 muted = "#414868"
@@ -112,27 +115,9 @@ shell palette is loaded from:
 
 - `foreground` — primary readable text color
 - `background` — primary background color
-- `accent` — preferred when present; otherwise some places fall back to
-  `color4`
-- `muted` — de-emphasized elements (comments, placeholders, dividers); also
-  serves as ANSI `color8`
-- `red` / `color1` — populate the shell's urgent role; there is no `urgent`
-  palette key (one defined in `colors.toml` is ignored)
-
-Themes and user templates using the legacy short names remain supported.
-Canonical names take precedence when both forms are defined, and resolved
-canonical values are also exposed through their legacy names:
-
-| Canonical | Legacy |
-|-----------|--------|
-| `background` | `bg` |
-| `dark_background` | `dark_bg` |
-| `darker_background` | `darker_bg` |
-| `lighter_background` | `lighter_bg` |
-| `foreground` | `fg` |
-| `dark_foreground` | `dark_fg` |
-| `light_foreground` | `light_fg` |
-| `bright_foreground` | `bright_fg` |
+- `accent` — highlights, borders and the current item
+- `muted` — de-emphasized elements (comments, placeholders, dividers)
+- `red` — the shell's urgent role; there is no `urgent` palette key
 
 The neutral ramp is centered on `background -> bright_foreground`. Dark themes
 should read from darkest to lightest; light themes should read from lightest to
@@ -146,7 +131,7 @@ in that ramp; Reynard derives `selection_background = selection` and
 ## Template placeholders
 
 Templates are plain files ending in `.tpl`. `reynard-theme-set-templates`
-replaces placeholders with values from `colors.toml`.
+replaces placeholders with values from the staged `colors.toml`.
 
 ### Color placeholders
 
@@ -166,7 +151,7 @@ percentage:
 ```text
 {{ mix background foreground 15% }}
 {{ mix_strip background accent 0.35 }}
-{{ mix_rgb color0 color7 50 }}
+{{ mix_rgb background foreground 50 }}
 ```
 
 ### Gradient helpers
@@ -522,7 +507,7 @@ Papercraft should read as one set, cut from the same few sheets of paper. A new 
 - **Neighbors must part.** Use `icon_on_paper` for main-colored shapes on paper, and `icon_mark_on_main` for the highlight where it touches the main color without a shadow between them.
 - **No `clipPath`, masks or filters.** The dock and launcher draw with Qt, which ignores them; cut the path itself.
 
-Look at it in a dark, a light and a monochrome theme (`tokyo-night`, `catppuccin-latte`, `vantablack`) on the theme's own background.
+Look at it in a dark, a light and a monochrome theme (`tokyo-night`, `flexoki`, `vantablack`) on the theme's own background.
 
 ### Matching apps a set has no icon for
 
@@ -559,12 +544,12 @@ The icons don't use palette keys directly, because a key means different things 
 
 Icons sit on the theme's background in the dock and launcher, so `icon_paper` and `icon_body` are never that color; `test/shell.d/theme-templates-test.sh` holds every theme to it.
 
-A theme picks any role itself by setting it in `colors.toml` (for example `icon_mark = "#bb9af7"`); that is all a theme says about icons. Any theme gets a best guess, a custom one that only sets its accent, background and foreground included: colors written as `rgb()`, `rgba()`, `0xAARRGGBB` or `#rrggbbaa` are read as `#rrggbb`; a neutral the palette leaves out, or sets to the same color as its neighbor, is mixed from the background and foreground; and a palette that names no hues of its own gets its accent turned 40 degrees for the highlight. Under a theme whose background, foreground or accent can't be read as a color, templates are not drawn and those apps show their packaged icons; a set's finished `.svg` icons still show.
+A theme picks any role itself by setting it in its color file (for example `icon_mark = "#bb9af7"`); that is all a theme says about icons. Any theme gets a best guess, a custom one that only sets its accent, background and foreground included: colors written as `rgb()`, `rgba()`, `0xAARRGGBB` or `#rrggbbaa` are read as `#rrggbb`; a neutral the palette leaves out, or sets to the same color as its neighbor, is mixed from the background and foreground; and a palette that names no hues of its own gets its accent turned 40 degrees for the highlight. Under a theme whose background, foreground or accent can't be read as a color, templates are not drawn and those apps show their packaged icons; a set's finished `.svg` icons still show.
 
 ## Adding or overriding theme files
 
-- Add palette values to `themes/<name>/colors.toml`.
-- Hand-written overrides work everywhere except a `.lua`, a terminal config or a `vscode.json` in a theme cloned from a git repo; see [What an installed theme may not ship](#what-an-installed-theme-may-not-ship).
+- Add palette values to `themes/<name>/dark.toml` or `light.toml`.
+- Hand-written overrides work everywhere except a `.lua` or a terminal config in a theme cloned from a git repo; see [What an installed theme may not ship](#what-an-installed-theme-may-not-ship).
 - Prefer generated files when the theme can be expressed with templates.
 - Add a hand-written file in `themes/<name>/` only when that theme needs to
   override the generated output entirely.

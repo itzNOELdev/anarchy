@@ -24,7 +24,7 @@ background = "{{ foreground }}"
 
 [colors.selection]
 text = "{{ selection_foreground }}"
-background = "{{ selection_background }}"
+background = "{{ selection }}"
 
 [colors.normal]
 black = "{{ background }}"

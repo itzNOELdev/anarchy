@@ -1,7 +1,7 @@
 {
   "background": "{{ background }}",
   "foreground": "{{ foreground }}",
-  "selection": "{{ selection_background }}",
+  "selection": "{{ selection }}",
   "cursor": "{{ bright_foreground }}",
   "ansi": [
     "{{ background }}", "{{ red }}", "{{ green }}", "{{ yellow }}",

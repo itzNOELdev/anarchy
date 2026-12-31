@@ -1,13 +1,17 @@
 #!/bin/bash
 
 # reynard:summary=Print the directory holding a theme, preferring a user-installed copy
-# reynard:args=<theme-name>
-# reynard:examples=reynard theme dir tokyo-night
+# reynard:args=<theme-name> [--folder | --colors [dark|light]]
+# reynard:examples=reynard theme dir tokyo-night | reynard theme dir "Rosé Pine" --colors light
+
+# --folder prints only the folder's name, which is what the theme goes by in
+# files. --colors prints the file with the theme's colors: the half named, or
+# else the one it shows now.
 
 theme="${1:-}"
 
 if [[ -z $theme ]]; then
-  echo "Usage: reynard-theme-dir <theme-name>" >&2
+  echo "Usage: reynard-theme-dir <theme-name> [--folder | --colors [dark|light]]" >&2
   exit 1
 fi
 
@@ -16,17 +20,44 @@ if [[ $theme == .* || $theme == */* ]]; then
   exit 1
 fi
 
-# A folder of exactly the given name wins, so a hand-made "My Theme" or "Gruvbox" is reachable;
-# otherwise the name reynard-theme-list shows (Tokyo Night) is turned back into its folder (tokyo-night).
-if [[ ! -d $HOME/.config/reynard/themes/$theme && ! -d $REYNARD_PATH/themes/$theme ]]; then
-  theme=$(tr '[:upper:]' '[:lower:]' <<< "$theme" | tr ' ' '-')
+is_folder() {
+  [[ -d $HOME/.config/reynard/themes/$1 || -d $REYNARD_PATH/themes/$1 ]]
+}
+
+# A folder of exactly the given name wins, so a hand-made "My Theme" or "Gruvbox" is reachable.
+# Otherwise it is a name reynard-theme-list shows (Rosé Pine), or one typed close to a folder's (Tokyo Night).
+if ! is_folder "$theme"; then
+  slug=$(tr '[:upper:] ' '[:lower:]-' <<<"$theme")
+  if is_folder "$slug"; then
+    theme=$slug
+  else
+    theme=$(reynard-theme-list --table | awk -F '\t' -v name="${theme,,}" 'tolower($2) == name { print $1; exit }')
+  fi
 fi
 
-if [[ -d $HOME/.config/reynard/themes/$theme ]]; then
-  echo "$HOME/.config/reynard/themes/$theme"
-elif [[ -d $REYNARD_PATH/themes/$theme ]]; then
-  echo "$REYNARD_PATH/themes/$theme"
-else
-  echo "Theme '$theme' does not exist" >&2
+if [[ -z $theme ]] || ! is_folder "$theme"; then
+  echo "Theme '$1' does not exist" >&2
   exit 1
 fi
+
+case ${2:-} in
+  --folder) echo "$theme" ;;
+  --colors)
+    half=${3:-$(reynard-theme-mode --for "$theme")}
+    for root in "$HOME/.config/reynard/themes" "$REYNARD_PATH/themes"; do
+      if [[ -n $half && -f $root/$theme/$half.toml ]]; then
+        echo "$root/$theme/$half.toml"
+        exit 0
+      fi
+    done
+    echo "Theme '$1' has no ${half:-dark.toml or light}.toml" >&2
+    exit 1
+    ;;
+  *)
+    if [[ -d $HOME/.config/reynard/themes/$theme ]]; then
+      echo "$HOME/.config/reynard/themes/$theme"
+    else
+      echo "$REYNARD_PATH/themes/$theme"
+    fi
+    ;;
+esac

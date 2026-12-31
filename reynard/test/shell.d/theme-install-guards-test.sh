@@ -252,13 +252,13 @@ run_real() {
     PATH="$notify_stub:$ROOT/bin:$PATH" bash "$ROOT/bin/$1" gruvbox >"$test_tmp/out" 2>&1
 }
 
-printf 'background = "#333333"\nforeground = "#cccccc"\naccent = "#654321"\n' >"$themes/gruvbox/colors.toml"
+printf 'background = "#333333"\nforeground = "#cccccc"\naccent = "#654321"\n' >"$themes/gruvbox/dark.toml"
 run_real reynard-theme-set || fail "reynard-theme-set applies an overlay on gruvbox" "$(cat "$test_tmp/out")"
 grep -Fq "#654321" "$state/theme/colors.toml" || fail "an overlay on gruvbox customizes the staged theme"
 run_real reynard-theme-remove || fail "reynard-theme-remove removes the overlay in use" "$(cat "$test_tmp/out")"
 [[ ! -e $themes/gruvbox && $(cat "$state/theme.name") == "gruvbox" ]] ||
   fail "removing an overlay in use keeps the bundled theme of that name" "$(cat "$state/theme.name")"
-cmp -s "$ROOT/themes/gruvbox/colors.toml" "$state/theme/colors.toml" || fail "removing an overlay in use stages the bundled theme without it"
+! grep -Fq "#654321" "$state/theme/colors.toml" || fail "removing an overlay in use stages the bundled theme without it"
 
 pass "removing the theme in use switches to the default, or to the bundled theme it overlaid"
 

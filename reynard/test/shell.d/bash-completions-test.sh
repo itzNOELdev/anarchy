@@ -42,6 +42,7 @@ if command -v zsh >/dev/null; then
 
   theme_home=$(mktemp -d)
   mkdir -p "$theme_home/.config/reynard/themes/Two Words"
+  printf 'accent = "#7aa2f7"\n' >"$theme_home/.config/reynard/themes/Two Words/dark.toml"
   zsh_theme=$(HOME="$theme_home" complete_zsh_words reynard theme set 'Two\ W') || true
   rm -rf "$theme_home"
   [[ $zsh_theme == "Two Words" ]] || fail "zsh completes a dynamic value with an escaped space" "$zsh_theme"

@@ -46,7 +46,7 @@ hi FoldColumn guifg={{ muted }} guibg=NONE
 hi NonText guifg={{ muted }}
 hi SpecialKey guifg={{ muted }}
 hi MatchParen guifg={{ yellow }} guibg=NONE gui=bold cterm=bold
-hi Visual guifg={{ selection_foreground }} guibg={{ selection_background }} gui=NONE cterm=NONE
+hi Visual guifg={{ selection_foreground }} guibg={{ selection }} gui=NONE cterm=NONE
 hi Search guifg={{ background }} guibg={{ yellow }} gui=NONE cterm=NONE
 hi IncSearch guifg={{ background }} guibg={{ accent }} gui=NONE cterm=NONE
 hi CurSearch guifg={{ background }} guibg={{ accent }} gui=NONE cterm=NONE

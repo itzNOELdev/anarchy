@@ -39,7 +39,7 @@ return {
         background = "{{ background }}",
         selection = "{{ selection }}",
         selection_foreground = "{{ selection_foreground }}",
-        selection_background = "{{ selection_background }}",
+        selection_background = "{{ selection }}",
       },
     },
   },

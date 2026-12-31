@@ -14,11 +14,12 @@ log="$test_tmp/commands"
 mkdir -p "$state" "$commands" "$home/.local/state/reynard/theme-backgrounds"
 for theme in alpha beta; do
   mkdir -p "$themes/$theme/backgrounds/intros"
-  cp "$ROOT/themes/tokyo-night/colors.toml" "$themes/$theme/colors.toml"
+  cp "$ROOT/themes/tokyo-night/dark.toml" "$themes/$theme/dark.toml"
   printf 'still\n' >"$themes/$theme/backgrounds/1-sky.webp"
   printf 'intro\n' >"$themes/$theme/backgrounds/intros/1-sky.mp4"
 done
 cp -r "$themes/alpha" "$state/theme"
+mv "$state/theme/dark.toml" "$state/theme/colors.toml"
 printf 'alpha\n' >"$state/theme.name"
 ln -s "$state/theme/backgrounds/1-sky.webp" "$state/background"
 

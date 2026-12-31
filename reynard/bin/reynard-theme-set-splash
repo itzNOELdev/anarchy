@@ -37,8 +37,8 @@ hex() {
 # because the writer takes all four. A theme can override any of them with a
 # splash_* key while keeping its desktop palette intact.
 background=$(hex splash_background background 1a1b26)
-foreground=$(hex splash_foreground foreground c0caf5)
-accent=$(hex splash_accent accent a8cd76)
+foreground=$(hex splash_foreground foreground a9b1d6)
+accent=$(hex splash_accent accent 7aa2f7)
 error=$(hex splash_error red f7768e)
 
 # The login screen's looks while this person is chosen on it are their own.

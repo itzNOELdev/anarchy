@@ -197,10 +197,9 @@ const deleteFns = [
   imagePickerQml.match(/function cancelDeleteTheme\(\) \{[\s\S]*?\n  \}/)[0],
   imagePickerQml.match(/function confirmDeleteTheme\(\) \{[\s\S]*?\n  \}/)[0]
 ].join('\n')
-function deleteContext(path, extras, inThemeMode, inThemeDeleteMode = false) {
+function deleteContext(path, extras, inThemeMode) {
   const ctx = {
     themeMode: inThemeMode,
-    themeDeleteMode: inThemeDeleteMode,
     extraThemeNames: extras,
     stockThemeNames: [],
     stockThemesKnown: true,
@@ -241,24 +240,6 @@ deletion.requestDeleteSelectedTheme()
 deletion.deleteThemeProc.running = true
 deletion.confirmDeleteTheme()
 assertEqual(deletion.deleteThemeProc.command.length, 0, 'a second removal cannot start while one is running')
-
-// reynard-theme-switcher opens the generic picker with --theme-delete, which
-// arrives as themeDelete and turns on deletion; no other generic open does.
-const openFn = imagePickerQml.match(/function open\(payload\) \{[\s\S]*?\n  \}/)[0]
-const openCtx = {
-  themeDeleteMode: false, imageDirs: '', selectedImage: '', refreshed: 0,
-  openSelector() { openCtx.themeDeleteMode = false },
-  refreshExtraThemes() { openCtx.refreshed += 1 },
-  refreshStockThemes() {}
-}
-require('vm').runInNewContext(openFn, openCtx)
-openCtx.open(JSON.stringify({ imageRows: '/c/p/fjord.jpg', themeDelete: 'true' }))
-assert(openCtx.themeDeleteMode && openCtx.refreshed === 1, 'a generic open with themeDelete allows deletion and lists the deletable themes')
-openCtx.open(JSON.stringify({ imageRows: '/c/p/fjord.jpg', themeDelete: 'false' }))
-assert(!openCtx.themeDeleteMode, 'a generic open without themeDelete never allows deletion')
-deletion = deleteContext('/cache/previews/fjord.jpg', ['fjord'], false, true)
-deletion.requestDeleteSelectedTheme()
-assert(deletion.deleteConfirmOpen && deletion.pendingDeleteTheme === 'fjord', 'Delete asks to confirm an extra theme in the theme switcher\'s generic picker')
 
 assertEqual(typeof picker.replacementSelectionPath, 'function', 'image picker model finds where to land after a deletion')
 const siblings = ['/p/alpha.png', '/p/bravo.png', '/p/charlie.png'].map(filePath => ({ filePath }))
@@ -346,12 +327,14 @@ deletion.requestDeleteSelectedTheme()
 assert(!deletion.deleteConfirmOpen, 'Delete does not ask while the post-delete refresh is pending')
 
 const applyFn = imagePickerQml.match(/function applySelected\(\) \{[\s\S]*?\n  \}/)[0]
-function applyContext(awaiting) {
+function applyContext(awaiting, both = false) {
   const ctx = {
     themeMode: true, opened: true, awaitingDeleteRefresh: awaiting,
     deleteThemeProc: { running: false },
     currentPath() { return '/p/fjord.jpg' },
     nameForPath: picker.nameForPath,
+    selectedHasBoth: both,
+    chosenHalf: 'auto',
     Util: { execArgv(argv) { ctx.applied = argv } }
   }
   ctx.root = ctx
@@ -364,24 +347,21 @@ assert(application.applied === undefined && application.opened, 'Enter cannot ap
 application = applyContext(false)
 application.applySelected()
 assertDeepEqual(application.applied, ['reynard-theme-set', 'fjord'], 'Enter applies the selected theme once no deletion is pending')
+application = applyContext(false, true)
+application.applySelected()
+assertDeepEqual(application.applied, ['reynard-theme-set', 'fjord', 'auto'], 'Enter applies a theme with both halves together with the choice')
+
+const halves = picker.loadRows('/p/both.png\t/c/both.jpg\tRosé Pine\tdark light\t/c/both.light.jpg\n/p/one.png\t/c/one.jpg\tOne\tlight')
+assert(picker.itemMatches(halves, 0, 'rosé'), 'a theme is found by the name it gives itself')
+assertEqual(picker.shownHalf(halves[0], 'auto', 'light'), 'light', 'auto shows the half of this time of day')
+assertEqual(picker.shownHalf(halves[0], 'dark', 'light'), 'dark', 'a choice of dark shows the dark half by day too')
+assertEqual(picker.shownHalf(halves[1], 'dark', 'dark'), 'light', 'a theme with one half shows it whatever is chosen')
 
 updateCtx.awaitingDeleteRefresh = true
 updateCtx.deleteSelectionPath = '/p/alpha.png'
 updateCtx.themeRows = 'new-rows'
 updateCtx.updateThemeRows('after-delete-rows')
 assertEqual(updateCtx.awaitingDeleteRefresh, false, 'the post-delete refresh loading rows releases the apply guard')
-
-// The theme switcher's generic picker shows its own rows; a themeRows cached by
-// an earlier menu open can already equal the post-delete list.
-updateCtx.themeMode = false
-updateCtx.themeDeleteMode = true
-updateCtx.awaitingDeleteRefresh = true
-updateCtx.themeRows = '/p/alpha.png'
-updateCtx.imageRows = '/p/alpha.png\n/p/extra.png'
-updateCtx.loaded = null
-updateCtx.updateThemeRows('/p/alpha.png')
-assertDeepEqual(updateCtx.loaded, ['/p/alpha.png', false], 'a deletion in the generic picker reloads the rows it shows though they match the cached theme rows')
-assertEqual(updateCtx.awaitingDeleteRefresh, false, 'the generic picker\'s post-delete refresh releases the apply guard')
 
 const iconAnchor = picker.createScrubAnchor(3, 1, 720, 1440)
 assertEqual(iconAnchor.leftPitch, 96, 'small collection clamps left scrub pitch to maxPitch')
@@ -439,12 +419,13 @@ const coldCtx = {
   requestSerial: 0, requestActive: true, selectionFile: '/tmp/sel', doneFile: '/tmp/done',
   filterText: '', releasedDoneFiles: [],
   themeRows: '', backgroundRows: '', themeOpenPending: false, backgroundOpenPending: false,
-  themeMode: false, themeDeleteMode: false, opened: true, deleteSelectionPath: '', selectedImage: '', imageRows: '',
+  themeMode: false, opened: true, deleteSelectionPath: '', selectedImage: '', imageRows: '',
   awaitingDeleteRefresh: false, openedThemes: 0,
   finishDoneFile(path) { coldCtx.releasedDoneFiles.push(path) },
   openThemeRows() { coldCtx.openedThemes += 1 },
   openBackgroundRows() {},
-  refreshThemeRows() {}, refreshExtraThemes() {}, refreshStockThemes() {},
+  refreshThemeRows() {}, refreshExtraThemes() {}, refreshHalf() {},
+  refreshStockThemes() {},
   refreshCurrentBackground() {}, refreshBackgroundRows() {},
   currentPath() { return '' }, currentThemePreview() { return '' }, loadRows() {}
 }

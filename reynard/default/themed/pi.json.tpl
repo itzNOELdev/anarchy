@@ -5,7 +5,7 @@
     "background": "{{ background }}",
     "foreground": "{{ foreground }}",
     "accent": "{{ accent }}",
-    "selectionBackground": "{{ selection_background }}",
+    "selectionBackground": "{{ selection }}",
     "selectionForeground": "{{ selection_foreground }}",
     "selectedBackground": "{{ mix background accent 22% }}",
     "color0": "{{ background }}",

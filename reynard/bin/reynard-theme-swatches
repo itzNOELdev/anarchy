@@ -3,8 +3,8 @@
 # reynard:summary=Draw the icons and colors the theme picker shows under each theme
 # reynard:hidden=true
 
-# For every theme, a few icons of the current icon set and the palette, in that
-# theme's colors, so the picker can show them the moment a theme is highlighted.
+# For both halves of every theme, a few icons of the current icon set and the palette,
+# in that half's colors, so the picker can show them the moment a theme is highlighted.
 # They stay in ~/.cache/reynard/theme-selector/swatches until a theme's colors or
 # the icon set change, and index.json, which the picker reads, is written last: where
 # the drawings are, the icons there are, and each theme's colors.
@@ -31,16 +31,18 @@ for icon in "${ICONS[@]}"; do
 done
 
 declare -A palettes=()
-while IFS= read -r theme; do
-  for dir in "$HOME/.config/reynard/themes" "$REYNARD_PATH/themes"; do
-    if [[ -f $dir/$theme/colors.toml ]]; then
-      palettes[$theme]="$dir/$theme"
-      break
-    fi
+while IFS=$'\t' read -r theme _ halves; do
+  for half in $halves; do
+    for dir in "$HOME/.config/reynard/themes" "$REYNARD_PATH/themes"; do
+      if [[ -f $dir/$theme/$half.toml ]]; then
+        palettes[$theme.$half]="$dir/$theme/$half.toml"
+        break
+      fi
+    done
   done
-done < <(reynard-theme-list --folders)
+done < <(reynard-theme-list --table)
 
-signature="v1"$'\n'$(stat -Lc '%n:%Y:%s' "${templates[@]}" "${palettes[@]/%//colors.toml}" 2>/dev/null | sort)
+signature="v2"$'\n'$(stat -Lc '%n:%Y:%s' "${templates[@]}" "${palettes[@]}" 2>/dev/null | sort)
 if [[ -f $cache/index.json && -f $cache/signature && $(<"$cache/signature") == "$signature" ]]; then
   exit 0
 fi
@@ -63,7 +65,7 @@ for template in "${templates[@]}"; do
   icons+=("${template%.tpl}")
 done
 
-# Each theme's colors, a line apiece as "color #rrggbb", gathered in one pass.
+# Each half's colors, under names like catppuccin.dark, a line apiece as "color #rrggbb", gathered in one pass.
 cd "$work" || exit 1
 palette_files=(*/reynard-palette.svg)
 jq -Rn --arg dir "$work" '

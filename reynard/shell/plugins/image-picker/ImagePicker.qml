@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -39,9 +40,14 @@ Item {
   // behind it.
   property string themeRows: ""
   property bool themeMode: false
-  // A caller's generic picker over theme previews, opened with --theme-delete.
-  property bool themeDeleteMode: false
   property bool themeOpenPending: false
+  // Dark, light or auto, for the themes that ship both halves. It is only
+  // shown until Enter, and then saved with the theme.
+  property string savedHalf: "dark"
+  property string chosenHalf: "dark"
+  property string autoHalf: "dark"
+  readonly property var selectedTheme: themeMode && imageArray.length > 0 ? imageArray[selectedIndex] : null
+  readonly property bool selectedHasBoth: ImagePickerModel.hasBothHalves(selectedTheme)
   property string backgroundRows: ""
   property bool backgroundMode: false
   property bool backgroundOpenPending: false
@@ -69,9 +75,9 @@ Item {
   property int sliceHeight: 432
   property int sliceSpacing: 10
   // A theme's icons and colors sit between its preview and its name.
-  readonly property bool showSwatches: themeMode || themeDeleteMode
-  readonly property int swatchesHeight: showSwatches ? swatches.implicitHeight + Style.space(20) : 0
-  property int bottomChromeHeight: swatchesHeight + (showLabels ? (filterable ? 104 : 74) : (filterable ? 60 : 30))
+  readonly property int swatchesHeight: themeMode ? swatches.implicitHeight + Style.space(20) : 0
+  readonly property int halfSwitchHeight: themeMode ? halfSwitch.implicitHeight + Style.space(14) : 0
+  property int bottomChromeHeight: swatchesHeight + halfSwitchHeight + (showLabels ? (filterable ? 104 : 74) : (filterable ? 60 : 30))
   // Render only what fits on this display, plus one prefetch slice per side.
   readonly property int previewRadius: Math.max(1, Math.min(16, Math.ceil((panel.width - expandedWidth) / (2 * (sliceWidth + sliceSpacing))) + 1))
   onPreviewRadiusChanged: updateVisibleItems()
@@ -159,7 +165,7 @@ Item {
     var path = currentPath()
     if (!path) return filterText ? Commons.I18n.t("common.noMatches") : ""
 
-    return labelForPath(path)
+    return imageArray[selectedIndex].label || labelForPath(path)
   }
 
   function itemMatches(index) {
@@ -216,6 +222,11 @@ Item {
     }
   }
 
+  function chooseHalf(direction) {
+    var choices = halfSwitch.choices
+    chosenHalf = choices[(choices.indexOf(chosenHalf) + direction + choices.length) % choices.length]
+  }
+
   function updateFilter(nextFilterText) {
     disarmPointer()
     filterText = nextFilterText
@@ -241,13 +252,14 @@ Item {
   }
 
   function applySelected() {
-    if ((themeMode || themeDeleteMode) && (deleteThemeProc.running || awaitingDeleteRefresh)) return
+    if (themeMode && (deleteThemeProc.running || awaitingDeleteRefresh)) return
     var path = currentPath()
+    var half = selectedHasBoth ? [chosenHalf] : []
 
     if (themeMode) {
       themeMode = false
       root.opened = false
-      if (path) Util.execArgv(["reynard-theme-set", nameForPath(path)])
+      if (path) Util.execArgv(["reynard-theme-set", nameForPath(path)].concat(half))
       return
     }
 
@@ -337,7 +349,6 @@ Item {
 
     requestSerial += 1
     themeMode = false
-    themeDeleteMode = false
     themeOpenPending = false
     backgroundMode = false
     backgroundOpenPending = false
@@ -391,8 +402,11 @@ Item {
     updateVisibleItems()
     introPrepareTimer.restart()
   }
-  onThemeModeChanged: if (themeMode) introPrepareTimer.restart()
-  onShowSwatchesChanged: if (showSwatches) swatches.refresh()
+  onThemeModeChanged: {
+    if (!themeMode) return
+    introPrepareTimer.restart()
+    swatches.refresh()
+  }
 
   Timer {
     id: introPrepareTimer
@@ -445,12 +459,14 @@ Item {
       themeOpenPending = true
     }
     refreshThemeRows()
+    refreshHalf()
     refreshExtraThemes()
     refreshStockThemes()
   }
 
   function openThemeRows() {
     openSelector("", themeRows, currentThemePreview(), "", "", true, true)
+    chosenHalf = savedHalf
     themeMode = true
   }
 
@@ -514,6 +530,10 @@ Item {
     themeRowsProc.running = true
   }
 
+  function refreshHalf() {
+    if (!halfProc.running) halfProc.running = true
+  }
+
   function refreshExtraThemes() {
     if (extraThemesProc.running) { extraThemesProc.queued = true; return }
     extraThemesProc.running = true
@@ -528,7 +548,7 @@ Item {
   }
 
   function canDeleteSelectedTheme() {
-    return (themeMode || themeDeleteMode) && !deleteThemeProc.running && !awaitingDeleteRefresh && stockThemesKnown && ImagePickerModel.canDeleteTheme(selectedThemeName(), extraThemeNames, stockThemeNames)
+    return themeMode && !deleteThemeProc.running && !awaitingDeleteRefresh && stockThemesKnown && ImagePickerModel.canDeleteTheme(selectedThemeName(), extraThemeNames, stockThemeNames)
   }
 
   function requestDeleteSelectedTheme() {
@@ -565,7 +585,7 @@ Item {
     if (themeOpenPending) {
       themeOpenPending = false
       if (rows) openThemeRows()
-    } else if (changed && rows && (themeMode || themeDeleteMode) && opened) {
+    } else if (changed && rows && themeMode && opened) {
       // A theme was added or removed since the rows were last read. Keep the
       // user's place in the carousel rather than jumping back to the current;
       // a just-deleted selection lands on the theme before it.
@@ -575,6 +595,30 @@ Item {
       imageRows = rows
       loadRows(rows, false)
     }
+  }
+
+  Process {
+    id: halfProc
+    running: true
+    command: ["reynard-theme-mode", "--status"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        var status = {}
+        try { status = JSON.parse(text) || {} } catch (e) { return }
+        // A choice made while this was on its way stays.
+        var untouched = root.chosenHalf === root.savedHalf
+        root.savedHalf = status.mode || "dark"
+        root.autoHalf = status.now || "dark"
+        if (untouched) root.chosenHalf = root.savedHalf
+      }
+    }
+  }
+
+  FileView {
+    path: Quickshell.env("HOME") + "/.config/reynard/theme.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: { reload(); root.refreshHalf() }
   }
 
   FileView {
@@ -768,11 +812,6 @@ Item {
     var labels = args.showLabels === true || args.showLabels === "true"
     var filter = args.filterable === true || args.filterable === "true"
     openSelector(dirs, rows, sel, selFile, doneF, labels, filter)
-    if (args.themeDelete === true || args.themeDelete === "true") {
-      themeDeleteMode = true
-      refreshExtraThemes()
-      refreshStockThemes()
-    }
   }
 
   function close() {
@@ -915,6 +954,9 @@ Item {
             } else if (event.key === Qt.Key_Delete && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
               root.requestDeleteSelectedTheme()
               event.accepted = true
+            } else if (root.selectedHasBoth && (event.key === Qt.Key_Up || event.key === Qt.Key_Down)) {
+              root.chooseHalf(event.key === Qt.Key_Up ? -1 : 1)
+              event.accepted = true
             } else if (root.filterable && Util.editsFilter(event, root.filterText)) {
               root.updateFilter(Util.editedFilter(event, root.filterText))
               event.accepted = true
@@ -947,11 +989,30 @@ Item {
               readonly property string fileName: imageData ? imageData.fileName : ""
               readonly property string thumbnailPath: imageData ? imageData.thumbnailPath : ""
 
+              readonly property string lightThumbnailPath: imageData && imageData.lightThumbnailPath || ""
+
               readonly property bool selected: imageIndex === root.selectedIndex
-              readonly property bool previewReady: image.status === Image.Ready || image.status === Image.Error
+              readonly property bool previewReady: decoded(image) && (!lightThumbnailPath || decoded(lightImage))
+              function decoded(picture) { return picture.status === Image.Ready || picture.status === Image.Error }
+
+              // How much of a theme with both halves is its light one. A slice
+              // shows half of each; the open card is whole, and the edge
+              // between them sweeps over it when the choice changes.
+              property real light: !selected ? 0.5 : ImagePickerModel.shownHalf(imageData, root.chosenHalf, root.autoHalf) === "light" ? 1 : 0
+              property bool sweeps: false
+              Behavior on light {
+                enabled: item.sweeps && item.selected
+                NumberAnimation { duration: Style.duration(260); easing.type: Easing.OutCubic }
+              }
+              Connections {
+                target: root
+                function onSelectedIndexChanged() { item.sweeps = false; Qt.callLater(function() { item.sweeps = true }) }
+              }
+              Component.onCompleted: Qt.callLater(function() { item.sweeps = true })
               readonly property bool previewSettled: !thumbnailPath || previewReady
               onPreviewSettledChanged: if (previewSettled) root.maybeReveal()
               onSelectedChanged: if (selected && previewReady) root.neighborImagesEnabled = true
+              onPreviewReadyChanged: if (selected && previewReady) root.neighborImagesEnabled = true
 
               readonly property real readingX: selected ? carousel.previewX : (relativeIndex < 0 ? carousel.previewX + relativeIndex * carousel.itemStep : carousel.previewX + root.expandedWidth + root.sliceSpacing + (relativeIndex - 1) * carousel.itemStep)
               x: readingX
@@ -999,7 +1060,52 @@ Item {
                   cache: false
                   smooth: true
                   opacity: status === Image.Ready ? 1 : 0
-                  onStatusChanged: if (item.selected && (status === Image.Ready || status === Image.Error)) root.neighborImagesEnabled = true
+                }
+
+                Image {
+                  id: lightImage
+                  anchors.fill: parent
+                  source: item.lightThumbnailPath && image.source != "" ? Util.fileUrl(item.lightThumbnailPath) : ""
+                  sourceSize: image.sourceSize
+                  fillMode: image.fillMode
+                  asynchronous: true
+                  cache: false
+                  smooth: true
+                  visible: status === Image.Ready && item.light > 0
+
+                  layer.enabled: visible && item.light < 1
+                  layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: lightPart
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1
+                  }
+                }
+
+                // The light half's side of a slightly leaning edge.
+                Item {
+                  id: lightPart
+                  anchors.fill: parent
+                  visible: false
+                  layer.enabled: lightImage.layer.enabled
+                  readonly property real lean: height * 0.07
+
+                  Shape {
+                    anchors.fill: parent
+                    antialiasing: true
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                      id: edge
+                      readonly property real middle: lightPart.width + lightPart.lean / 2 - item.light * (lightPart.width + lightPart.lean)
+                      strokeWidth: -1
+                      fillColor: "white"
+                      startX: edge.middle + lightPart.lean / 2
+                      startY: 0
+                      PathLine { x: lightPart.width + lightPart.lean; y: 0 }
+                      PathLine { x: lightPart.width + lightPart.lean; y: lightPart.height }
+                      PathLine { x: edge.middle - lightPart.lean / 2; y: lightPart.height }
+                    }
+                  }
                 }
 
                 Rectangle {
@@ -1028,12 +1134,26 @@ Item {
 
         ThemeSwatches {
           id: swatches
-          visible: root.showSwatches
+          visible: root.themeMode
           anchors.top: carousel.bottom
           anchors.topMargin: Style.space(20)
           anchors.horizontalCenter: carousel.horizontalCenter
           width: root.expandedWidth
-          theme: root.showSwatches ? root.selectedThemeName() : ""
+          theme: root.selectedTheme ? root.selectedThemeName() + "." + ImagePickerModel.shownHalf(root.selectedTheme, root.chosenHalf, root.autoHalf) : ""
+        }
+
+        HalfSwitch {
+          id: halfSwitch
+          visible: root.selectedHasBoth && root.itemMatches(root.selectedIndex)
+          anchors.top: selectedLabel.bottom
+          anchors.topMargin: Style.space(14)
+          anchors.horizontalCenter: carousel.horizontalCenter
+          value: root.chosenHalf
+          color: swatches.background
+          outline: swatches.outline
+          foreground: swatches.foreground
+          accent: swatches.accent
+          onPicked: value => root.chosenHalf = value
         }
 
         Text {
@@ -1057,7 +1177,7 @@ Item {
         Text {
           textFormat: Text.PlainText
           visible: root.filterable && root.filterText
-          anchors.top: selectedLabel.bottom
+          anchors.top: halfSwitch.visible ? halfSwitch.bottom : selectedLabel.bottom
           anchors.topMargin: Style.space(8)
           anchors.horizontalCenter: carousel.horizontalCenter
           width: root.expandedWidth

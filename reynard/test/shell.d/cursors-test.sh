@@ -10,7 +10,7 @@ state="$HOME/.local/state/reynard/current"
 stock="$ROOT/default/cursors/sets"
 user="$HOME/.config/reynard/cursors"
 mkdir -p "$state/theme" "$tmp/bin"
-cp "$ROOT/themes/tokyo-night/colors.toml" "$state/theme"
+cp "$ROOT/themes/tokyo-night/dark.toml" "$state/theme/colors.toml"
 
 reynard-theme-set-cursors
 [[ $(reynard-cursors current) == "Kite" && ! -e $state/cursors.name && -s $HOME/.local/share/icons/$(<"$state/cursors.theme")/cursors/default ]] || fail "no pick draws Kite"
@@ -18,12 +18,12 @@ reynard-cursors set Kite
 first=$(<"$state/cursors.theme")
 icons="$HOME/.local/share/icons"
 ln "$icons/$first/cursors/default" "$tmp/first"
-cp "$ROOT/themes/rose-pine/colors.toml" "$state/theme"
+cp "$ROOT/themes/rose-pine/light.toml" "$state/theme/colors.toml"
 reynard-theme-set-cursors
 second=$(<"$state/cursors.theme")
 [[ $first != "$second" && $(reynard-cursors current --id) == "kite" ]] || fail "recolor changes the app-facing name only"
 ! cmp -s "$tmp/first" "$icons/$second/cursors/left_ptr" || fail "palette changes the pixels"
-cp "$ROOT/themes/tokyo-night/colors.toml" "$state/theme"
+cp "$ROOT/themes/tokyo-night/dark.toml" "$state/theme/colors.toml"
 reynard-theme-set-cursors
 [[ $tmp/first -ef $icons/$(<"$state/cursors.theme")/cursors/default ]] || fail "returning to a palette reuses its render"
 pass "a cursor choice survives recoloring and returning to a cached theme"
@@ -35,8 +35,8 @@ from render import ALIASES, ICONS, STOCK, luminance, palette, render
 import os, struct
 from pathlib import Path
 
-for theme in Path(os.environ["ROOT"]).glob("themes/*/colors.toml"):
-  colors = palette(theme.parent)
+for theme in Path(os.environ["ROOT"]).glob("themes/*/[dl][ai][rg]*.toml"):
+  colors = palette(theme)
   light, dark = sorted((luminance(colors["body"]), luminance(colors["edge"])), reverse=True)
   assert (light+.05)/(dark+.05) >= 7, theme
   a, b = sorted((luminance(colors["accent"]), luminance(colors["edge"])))
@@ -123,7 +123,7 @@ listed=$(reynard-cursors list)
 [[ $listed == *"Plain Theme"* && $listed != *Odd* ]] || fail "only plain installed theme names are listed"
 ! reynard-cursors set "Odd'Name" || fail "unsafe installed theme name refused"
 reynard-cursors set "Plain Theme"
-cp "$ROOT/themes/rose-pine/colors.toml" "$state/theme"
+cp "$ROOT/themes/rose-pine/light.toml" "$state/theme/colors.toml"
 reynard-theme-set-cursors
 [[ $(<"$state/cursors.theme") == "Plain-Theme" && $(reynard-cursors current) == "Plain Theme" ]] || fail "installed theme is used by name across theme switches"
 reynard-cursors switcher 2>"$tmp/switcher.err"

@@ -60,8 +60,7 @@ and customization schema.
 
 ## Image picker
 
-Fullscreen image-grid selector overlay. Used by `reynard-menu-images`
-(wallpaper picker) and `reynard-theme-switcher` (theme picker) and any
+Fullscreen image-grid selector overlay. Used by `reynard-menu-images` and any
 other caller that wants to present a directory of images with previews.
 
 Two ways to drive it:
@@ -73,9 +72,12 @@ Two ways to drive it:
 - Direct IPC target: `reynard-shell image-selector open <imageDirs> <imageRowsB64> <selectedImage> <selectionFile> <doneFile> <showLabels> <filterable>`.
   Positional args; `imageRowsB64` is base64-encoded so embedded newlines /
   tabs survive the bash argv handoff. This is what `reynard-menu-images`
-  uses. The theme switcher sends the same arguments to `openForThemeDeletion`
-  to enable Delete for user-installed themes. Colors come from the central shell theme singleton; there is no
+  uses. Colors come from the central shell theme singleton; there is no
   per-call override surface.
+
+The theme picker is the same overlay with a payload of `{"source":"themes"}`,
+which is what the menu and `reynard-theme-switcher` send: it reads its own rows,
+shows each theme's icons and colors, and lets a user-installed theme be deleted.
 
 The selection round-trip remains file-based: callers create a private
 temp directory (`mktemp -d`) for `selection_file` and `done_file`, pass

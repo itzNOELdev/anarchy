@@ -240,14 +240,14 @@ The unqualified import can remain for `Style`, `Util`, and `Border`. Existing th
 See [`theming.md`](theming.md) for the full theme/template workflow,
 including generated `*.tpl` files, gradient helpers, and shell border syntax.
 
-Themes ship colors in `themes/<name>/colors.toml` and surface roles +
+Themes ship colors in `themes/<name>/dark.toml` or `light.toml` and surface roles +
 sizing in `themes/<name>/shell.toml`. Defaults are generated from
 `default/themed/shell.toml.tpl`; a theme may also drop a hand-written
-`shell.toml` next to its `colors.toml` to replace the generated file,
+`shell.toml` next to its colors to replace the generated file,
 or override a single section with `shell.<section>.toml`, merged in by
 `reynard-theme-set-templates` (see [`theming.md`](theming.md)).
 
-`colors.toml` uses `foreground` and `background` for the foundational
+The palette uses `foreground` and `background` for the foundational
 text/background palette, exposed to QML as `Commons.Color.foreground` and
 `Commons.Color.background`.
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # reynard:summary=Draw a theme's backgrounds from its colors and the Reynard wordmark
-# reynard:args=<theme-dir>
+# reynard:args=<colors file> <backgrounds-dir>
 # reynard:hidden=true
 
 # A theme with no backgrounds of its own gets these stills when it is set. Each
@@ -13,12 +13,17 @@
 # The canvas and wordmark each have five equal bands. The wordmark is drawn at
 # twice its own size.
 
-theme=${1:?Usage: reynard-theme-bg-generate <theme-dir>}
+colors_file=${1:-}
+backgrounds=${2:-}
+if [[ ! -f $colors_file || -z $backgrounds ]]; then
+  echo "Usage: reynard-theme-bg-generate <colors file> <backgrounds-dir>" >&2
+  exit 1
+fi
 
-background=$(reynard-theme-color --file "$theme/colors.toml" background 2>/dev/null)
-accent=$(reynard-theme-color --file "$theme/colors.toml" accent 2>/dev/null)
+background=$(reynard-theme-color --file "$colors_file" background 2>/dev/null)
+accent=$(reynard-theme-color --file "$colors_file" accent 2>/dev/null)
 if [[ -z $background || -z $accent ]]; then
-  echo "reynard-theme-bg-generate: $theme/colors.toml names no background and accent" >&2
+  echo "reynard-theme-bg-generate: $colors_file names no background and accent" >&2
   exit 1
 fi
 
@@ -46,9 +51,9 @@ striped+=(-append +repage \))
 draw() {
   local out=$1
   shift
-  magick "$@" -gravity center -compose over -composite -define webp:lossless=true "$theme/backgrounds/$out"
+  magick "$@" -gravity center -compose over -composite -define webp:lossless=true "$backgrounds/$out"
 }
 
-mkdir -p "$theme/backgrounds"
+mkdir -p "$backgrounds"
 draw 1-reynard.webp -size 3840x2160 "xc:$background" "${banded_mark[@]}" &&
   draw 2-reynard.webp "${striped[@]}" "${banded_mark[@]}"

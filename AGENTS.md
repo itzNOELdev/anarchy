@@ -164,7 +164,7 @@ Exceptions are allowed where the helper itself is being implemented.
 
 - `config/` - default configs copied to `~/.config/`
 - `default/themed/*.tpl` - templates with `{{ variable }}` placeholders for theme colors
-- `themes/*/colors.toml` - theme color definitions (accent, background, foreground, red/green/yellow/blue/magenta/cyan and bright_* variants)
+- `themes/*/dark.toml`, `themes/*/light.toml` - theme color definitions, one file or both (accent, background, foreground, red/green/yellow/blue/magenta/cyan and bright_* variants)
 
 # Tests
 

@@ -1,6 +1,6 @@
 {
   "name": "Reynard",
-  "base": "{{ theme_type }}",
+  "base": "{{ mode }}",
   "overrides": {
     "claude": "{{ accent }}",
     "claudeShimmer": "{{ mix accent foreground 35% }}",
@@ -35,7 +35,7 @@
     "composerSidebarBackground": "{{ mix background foreground 5% }}",
     "bashMessageBackgroundColor": "{{ mix background foreground 6% }}",
     "memoryBackgroundColor": "{{ mix background foreground 6% }}",
-    "selectionBg": "{{ selection_background }}",
+    "selectionBg": "{{ selection }}",
     "rate_limit_fill": "{{ accent }}",
     "rate_limit_empty": "{{ mix background foreground 20% }}",
     "briefLabelYou": "{{ yellow }}",

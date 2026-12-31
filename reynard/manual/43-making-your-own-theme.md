@@ -1,15 +1,15 @@
 # Making Your Own Theme
 
-A theme is a folder in `~/.config/reynard/themes`. Its heart is one file of colors, `colors.toml`, which Reynard turns into matching configs for every app it themes. As long as your theme is inside that folder, it's included in the theme selection menu.
+A theme is a folder in `~/.config/reynard/themes`. Its heart is one file of colors, `dark.toml` or `light.toml`, which Reynard turns into matching configs for every app it themes. As long as your theme is inside that folder, it's included in the theme selection menu.
 
 There are two ways to make one:
 
 - **By hand.** Copy one of the existing themes as a base (look in `/usr/share/reynard/themes`), then tweak to your delight.
 - **With Albino.** The included Albino application lets you create a new theme using a lovely GUI to play with colors and search for backgrounds. Start it from the app launcher on `Super + Alt + Space`.
 
-### What colors.toml themes
+### What the colors reach
 
-The main file you have to tweak is `colors.toml`. It defines the color set that's used to generate configurations for:
+The color file is the only one you have to write. From it, Reynard makes the configuration for:
 
 - The entire Reynard shell (top bar, menu, notifications, OSD, and lock screen) and Hyprland
 - The terminal (Ghostty, Foot, Kitty) and btop
@@ -20,9 +20,13 @@ The main file you have to tweak is `colors.toml`. It defines the color set that'
 - The keyboard backlight
 - Several AI tools (Claude, Pi, Hermes, T3 Code, Herdr)
 
-### Light mode
+### Dark, light or both
 
-If you're making a light mode theme, set `mode = "light"` at the top of your `colors.toml`. Then it'll automatically be paired with light mode for all the apps. (Dropping an empty file called `light.mode` in the root of your theme works too.)
+The file's name says which it is: colors in `dark.toml` make a dark theme, colors in `light.toml` a light one, and every app is told the same.
+
+Put both files in the folder and your theme has two halves, which the theme picker lets people switch between. Wallpapers for only one of them go in `dark/backgrounds` or `light/backgrounds`; those in `backgrounds` are for both.
+
+The theme's name comes from its folder, so `tea-house` shows as Tea House. If that isn't how it's written, say so at the top of the color file: `name = "Rosé Pine"`.
 
 ### Boot and login screens
 
@@ -30,7 +34,7 @@ The unlock screen that asks for the drive password at boot, and the login greete
 
 ### Theming apps Reynard doesn't cover
 
-If you use an app that isn't in the list above, you can teach Reynard to theme it yourself with a template. Drop a file in `~/.config/reynard/themed/` named after the config it generates plus a `.tpl` extension, and write the config with `{{ background }}`, `{{ foreground }}`, `{{ accent }}`, `{{ red }}`, `{{ color0 }}` through `{{ color15 }}`, and the rest of the palette as placeholders. Every time you switch themes, the file is regenerated with that theme's colors.
+If you use an app that isn't in the list above, you can teach Reynard to theme it yourself with a template. Drop a file in `~/.config/reynard/themed/` named after the config it generates plus a `.tpl` extension, and write the config with `{{ background }}`, `{{ foreground }}`, `{{ accent }}`, `{{ red }}`, and the rest of the palette as placeholders. Every time you switch themes, the file is regenerated with that theme's colors.
 
 Look at the built-in templates under `/usr/share/reynard/default/themed/` to see every available placeholder (`_strip` and `_rgb` modifiers included). Your custom templates under `~/.config/reynard/themed/` take priority over Reynard's own so you can also override how a built-in app gets themed.
 
@@ -61,8 +65,7 @@ What gets dropped from an installed theme, and why:
 | Any `.lua` file | A theme's `hyprland.lua` is Lua your compositor runs at login |
 | The terminal configs (`foot.ini`, `ghostty.conf`, `kitty.conf`) | A terminal config names the program your terminal starts |
 | `reynard.vim`, `reynard-theme.el`, `mpv.conf`, `imv.conf` | Vim, Emacs, mpv, and imv can run commands from them |
-| `vscode.json` | It names a VSCode extension to install |
 
-Everything else still works exactly as the theme author wrote it: `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, the backgrounds and the previews are all kept. Only what was dropped gets regenerated from `colors.toml` on your machine. So if you're distributing a theme, don't build it around those files.
+Everything else still works exactly as the theme author wrote it: `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, the backgrounds and the previews are all kept. Only what was dropped gets regenerated from the theme's colors on your machine. So if you're distributing a theme, don't build it around those files.
 
 Reynard tells the two kinds apart by whether the theme has its own git repo inside it, which is what `reynard theme install` leaves behind when it clones.

@@ -6,7 +6,7 @@
  'reynard
  '(default ((t (:foreground "{{ foreground }}" :background "{{ background }}"))))
  '(cursor ((t (:background "{{ bright_foreground }}"))))
- '(region ((t (:foreground "{{ selection_foreground }}" :background "{{ selection_background }}" :extend t))))
+ '(region ((t (:foreground "{{ selection_foreground }}" :background "{{ selection }}" :extend t))))
  '(highlight ((t (:background "{{ lighter_background }}"))))
  '(hl-line ((t (:background "{{ lighter_background }}" :extend t))))
  '(fringe ((t (:foreground "{{ muted }}" :background "{{ background }}"))))

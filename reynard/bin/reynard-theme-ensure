@@ -13,26 +13,9 @@ THEME_STAMP_PATH="$CURRENT_DIR/theme.stamp"
 THEME_FALLBACK_PATH="$CURRENT_DIR/theme.fallback"
 FALLBACK_NOTICE_PATH="$CURRENT_DIR/theme.fallback-notice"
 BUILD_ID_PATH="$REYNARD_PATH/build-id"
-USER_THEMES_PATH="$HOME/.config/reynard/themes"
-REYNARD_THEMES_PATH="$REYNARD_PATH/themes"
 
-normalize_theme_name() {
-  local raw="$1"
-  local cleaned
-
-  cleaned=$(sed -E 's/<[^>]+>//g' <<<"$raw")
-  if [[ ! -d $REYNARD_THEMES_PATH/$cleaned && ! -d $USER_THEMES_PATH/$cleaned ]]; then
-    cleaned=$(tr '[:upper:]' '[:lower:]' <<<"$cleaned" | tr ' ' '-')
-  fi
-
-  printf '%s\n' "$cleaned"
-}
-
-theme_exists() {
-  local name="$1"
-
-  [[ -n $name && $name != .* && $name != */* ]] || return 1
-  [[ -d $REYNARD_THEMES_PATH/$name || -d $USER_THEMES_PATH/$name ]]
+theme_folder() {
+  reynard-theme-dir "$1" --folder 2>/dev/null || printf '%s\n' "$1"
 }
 
 send_fallback_notification() {
@@ -67,11 +50,11 @@ selected_theme=""
 if [[ -s $THEME_NAME_PATH ]]; then
   has_selection=true
   IFS= read -r selected_raw <"$THEME_NAME_PATH" || true
-  selected_theme=$(normalize_theme_name "$selected_raw")
+  selected_theme=$(theme_folder "$selected_raw")
 fi
 
 default_label=$(reynard-theme-default)
-default_theme=$(normalize_theme_name "$default_label")
+default_theme=$(theme_folder "$default_label")
 
 if [[ $has_selection == "true" ]]; then
   target_theme=$selected_theme
@@ -79,7 +62,14 @@ else
   target_theme=$default_theme
 fi
 
-expected_stamp="${build_id:+$build_id }$target_theme"
+target_mode=$(reynard-theme-mode --for "$target_theme" || true)
+expected_stamp="${build_id:+$build_id }$target_theme.$target_mode"
+
+# The timer of the last login went with it.
+if [[ $(reynard-theme-mode) == "auto" ]]; then
+  reynard-theme-mode --arm || true
+fi
+
 current_stamp=""
 [[ -f $THEME_STAMP_PATH ]] && IFS= read -r current_stamp <"$THEME_STAMP_PATH" || true
 fallback_stamp=""
@@ -91,8 +81,8 @@ fi
 
 render_theme=$target_theme
 missing_selected=""
-if ! theme_exists "$render_theme"; then
-  if theme_exists "$default_theme"; then
+if [[ -z $target_mode ]]; then
+  if reynard-theme-mode --for "$default_theme" >/dev/null; then
     render_theme=$default_theme
     missing_selected=${selected_raw:-$target_theme}
   else

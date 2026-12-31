@@ -161,21 +161,21 @@ QtObject {
       var key = match[1]
       var value = match[2] || match[3] || match[4]
       named[key] = value
-      if (key === "red" || key === "color1") nextUrgent = value
-      else if (key === "yellow" || key === "color3") nextWarning = value
+      if (key === "red") nextUrgent = value
+      else if (key === "yellow") nextWarning = value
     }
     // Resolve every stop from this file so a missing key cannot retain a color
     // from the previous theme. Explicit foreground, background, and accent
     // take precedence over their Base24 aliases.
-    foreground = named.foreground || named.color7 || _paletteDefaults.foreground
-    background = named.background || named.color0 || _paletteDefaults.background
-    accent = named.accent || named.color4 || _paletteDefaults.accent
+    foreground = named.foreground || _paletteDefaults.foreground
+    background = named.background || _paletteDefaults.background
+    accent = named.accent || _paletteDefaults.accent
     splashForeground = named.splash_foreground || foreground
     splashBackground = named.splash_background || background
     splashAccent = named.splash_accent || accent
     urgent = nextUrgent
     warning = nextWarning
-    muted = named.muted || named.color8 || foreground
+    muted = named.muted || foreground
   }
 
   // Last theme-supplied and user-supplied shell.toml dicts, kept separate so

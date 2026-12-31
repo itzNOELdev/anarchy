@@ -7,7 +7,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 # reynard-theme-set-splash hands the theme's boot splash, login screen, and
 # shutdown icon colors to reynard-theme-set-splash-colors, letting splash_* keys
 # take precedence over the desktop palette and falling through to Tokyo Night's
-# splash defaults.
+# colors.
 
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
@@ -54,10 +54,9 @@ assert_args() {
   pass "$description"
 }
 
-# Tokyo Night's stock colors.toml matches the old Plymouth palette.
-cp "$ROOT/themes/tokyo-night/colors.toml" "$colors_file"
+cp "$ROOT/themes/tokyo-night/dark.toml" "$colors_file"
 run_set_splash
-assert_args "Tokyo Night resolves to its Plymouth splash colors" "1a1b26 c0caf5 a8cd76 f7768e"
+assert_args "a theme's own colors reach the boot splash" "1a1b26 a9b1d6 7aa2f7 f7768e"
 
 # Anybody's own colors on the login screen follow their theme; the computer's
 # are an administrator's.
@@ -71,13 +70,13 @@ mkdir -p "$test_tmp/home/.config/reynard"
 echo '{"lock":{"pictureShape":"circle"}}' >"$test_tmp/home/.config/reynard/shell.json"
 TEST_GROUPS="alice" XDG_CONFIG_HOME="" run_set_splash
 assert_args "someone who isn't an administrator leaves the computer's colors alone" ""
-[[ $(cat "$own_log") == "1a1b26 c0caf5 a8cd76 f7768e circle 6" ]] || fail "their own login screen looks are written" "$(cat "$own_log")"
+[[ $(cat "$own_log") == "1a1b26 a9b1d6 7aa2f7 f7768e circle 6" ]] || fail "their own login screen looks are written" "$(cat "$own_log")"
 pass "their own login screen looks are written"
 
 # A theme with no splash_* keys falls through to its standard palette.
-cp "$ROOT/themes/catppuccin/colors.toml" "$colors_file"
+cp "$ROOT/themes/catppuccin/dark.toml" "$colors_file"
 run_set_splash
-assert_args "themes without splash_* fall through to their standard palette" "1e1e2e cdd6f4 89b4fa f38ba8"
+assert_args "themes without splash_* fall through to their standard palette" "1e1e2e cdd6f4 cba6f7 f38ba8"
 
 # Partial splash_* overrides only replace the keys they set.
 cat >"$colors_file" <<'EOF'
@@ -107,7 +106,7 @@ assert_args "invalid and overlong splash_* values fall through to the standard k
 printf 'mode = "dark"\n' >"$colors_file"
 run_set_splash
 helper_defaults=$(cat "$call_log")
-assert_args "omitted colors fall back to Tokyo Night splash defaults" "1a1b26 c0caf5 a8cd76 f7768e"
+assert_args "omitted colors fall back to Tokyo Night splash defaults" "1a1b26 a9b1d6 7aa2f7 f7768e"
 
 qml_test_runner=""
 for candidate in /usr/lib/qt6/bin/qmltestrunner /usr/lib/qt6/qmltestrunner; do
@@ -176,8 +175,8 @@ else
 fi
 
 # Matching system colors still invoke the writer when shutdown.png is missing.
-cp "$ROOT/themes/tokyo-night/colors.toml" "$colors_file"
-printf 'background=#1a1b26\nforeground=#c0caf5\naccent=#a8cd76\nerror=#f7768e\n' >"$system_copy"
+cp "$ROOT/themes/tokyo-night/dark.toml" "$colors_file"
+printf 'background=#1a1b26\nforeground=#a9b1d6\naccent=#7aa2f7\nerror=#f7768e\n' >"$system_copy"
 rm -f "$test_tmp/shutdown.png"
 : >"$call_log"
 HOME="$test_tmp/home" \
@@ -185,7 +184,7 @@ HOME="$test_tmp/home" \
   REYNARD_SPLASH_COLORS_PATH="$system_copy" \
   TEST_CALL_LOG="$call_log" \
   "$ROOT/bin/reynard-theme-set-splash"
-assert_args "matching system colors without shutdown.png still call reynard-theme-set-splash-colors" "1a1b26 c0caf5 a8cd76 f7768e"
+assert_args "matching system colors without shutdown.png still call reynard-theme-set-splash-colors" "1a1b26 a9b1d6 7aa2f7 f7768e"
 
 # Already-matching system copy and shutdown icon skip the privileged write.
 touch "$test_tmp/shutdown.png"
@@ -336,7 +335,7 @@ if (( EUID == 0 )) || unshare --user --map-root-user --mount true 2>/dev/null; t
   }
 
   if [[ -d /var/lib/reynard/login && -d /usr/share/reynard/bin ]]; then
-    run_in_ns 1a1b26 c0caf5 e68e0d f7768e
+    run_in_ns 1a1b26 a9b1d6 e68e0d f7768e
 
     [[ -f $ns_dir/shutdown.png && ! -L $ns_dir/shutdown.png ]] || fail "shutdown.png is a regular file replacing any symlink"
     [[ $(cat "$ns_decoy") == "untouched" ]] || fail "symlink target at shutdown.png is not overwritten"
@@ -354,7 +353,7 @@ if (( EUID == 0 )) || unshare --user --map-root-user --mount true 2>/dev/null; t
     rm -f "$ns_bin/reynard-theme-set-splash-icon"
     printf '#!/bin/bash\nexit 1\n' >"$ns_bin/reynard-theme-set-splash-icon"
     chmod +x "$ns_bin/reynard-theme-set-splash-icon"
-    if run_in_ns 1a1b26 c0caf5 e68e0d f7768e 2>/dev/null; then
+    if run_in_ns 1a1b26 a9b1d6 e68e0d f7768e 2>/dev/null; then
       fail "reynard-theme-set-splash-colors fails when icon rendering fails"
     fi
     [[ -z $(find "$ns_dir" -maxdepth 1 -name '.shutdown.png.*') ]] || fail "failed icon render removes its staged temp file"

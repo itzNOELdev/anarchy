@@ -2,13 +2,12 @@
 
 # reynard:summary=Open the Reynard theme switcher
 
-print_rows=false
-
-# The shell's picker opens from rows it already holds and runs this to refresh
-# them, so the theme list never waits on the index below.
-if [[ $1 == "--print-rows" ]]; then
-  print_rows=true
-  shift
+# The shell's picker opens from rows it already holds and runs this with
+# --print-rows to refresh them, so the theme list never waits on the index below.
+# A row is preview<TAB>thumbnail<TAB>name<TAB>halves, and for a theme with both
+# halves the preview is the dark one and <TAB>thumbnail of the light one follows.
+if [[ ${1:-} != "--print-rows" ]]; then
+  exec reynard-shell shell summon reynard.image-picker '{"source":"themes"}'
 fi
 
 USER_THEMES_PATH="$HOME/.config/reynard/themes"
@@ -20,13 +19,13 @@ fast_signature_file="$CACHE_PATH/fast-signature"
 mkdir -p "$preview_dir"
 
 find_preview() {
-  local theme_path="$1"
+  local folder="$1"
   local ext match best=""
   local -a matches=()
 
   shopt -s nullglob nocaseglob
   for ext in png jpg jpeg webp gif bmp mp4 m4v mov webm mkv avi; do
-    matches=("$theme_path/"[p]review."$ext")
+    matches=("$folder/"[p]review."$ext")
     for match in "${matches[@]}"; do
       if [[ -f $match ]]; then
         shopt -u nocaseglob
@@ -36,9 +35,9 @@ find_preview() {
     done
   done
 
-  if [[ -d $theme_path/backgrounds ]]; then
+  if [[ -d $folder/backgrounds ]]; then
     for ext in jpg jpeg png gif bmp webp mp4 m4v mov webm mkv avi; do
-      for match in "$theme_path/backgrounds"/*."$ext"; do
+      for match in "$folder/backgrounds"/*."$ext"; do
         [[ -f $match ]] || continue
         if [[ -z $best || $match < $best ]]; then
           best="$match"
@@ -51,16 +50,20 @@ find_preview() {
   [[ -n $best ]] && printf '%s\n' "$best"
 }
 
+# A user's copy of a theme supplies the preview ahead of the built-in one, and
+# what belongs to one half ahead of what both share.
 add_theme_preview() {
-  local theme_name="$1"
-  local preview="$2"
-  local extension="${preview##*.}"
-  extension="${extension,,}"
+  local theme="$1" half="$2" link="$3"
+  local folder preview extension
 
-  [[ -n $preview ]] || return
-  [[ -e $preview_dir/$theme_name.$extension ]] && return
-
-  ln -s "$preview" "$preview_dir/$theme_name.$extension"
+  for folder in "$USER_THEMES_PATH/$theme/$half" "$USER_THEMES_PATH/$theme" "$REYNARD_THEMES_PATH/$theme/$half" "$REYNARD_THEMES_PATH/$theme"; do
+    preview=$(find_preview "$folder")
+    if [[ -n $preview ]]; then
+      extension="${preview##*.}"
+      ln -s "$preview" "$preview_dir/$link.${extension,,}"
+      return
+    fi
+  done
 }
 
 shopt -s nullglob
@@ -68,7 +71,7 @@ sig_dirs=()
 for theme_dir in "$USER_THEMES_PATH" "$REYNARD_THEMES_PATH"; do
   if [[ -d $theme_dir ]]; then
     sig_dirs+=("$theme_dir")
-    for theme_path in "$theme_dir"/*; do
+    for theme_path in "$theme_dir"/* "$theme_dir"/*/{dark,light}; do
       if [[ -d $theme_path || -L $theme_path ]]; then
         sig_dirs+=("$theme_path")
       fi
@@ -76,7 +79,8 @@ for theme_dir in "$USER_THEMES_PATH" "$REYNARD_THEMES_PATH"; do
   fi
 done
 
-fast_signature="v2"$'\n'
+table=$(reynard-theme-list --table)
+fast_signature="v3"$'\n'"$table"$'\n'
 if (( ${#sig_dirs[@]} > 0 )); then
   fast_signature+="$(stat -Lc '%n:%Y' "${sig_dirs[@]}" 2>/dev/null)"$'\n'
 fi
@@ -85,42 +89,32 @@ if [[ ! -f $fast_signature_file ]] || ! cmp -s "$fast_signature_file" <(printf '
   rm -rf "$preview_dir"
   mkdir -p "$preview_dir"
 
-  # A user's copy of a theme supplies the preview ahead of the built-in one.
-  while read -r theme_name; do
-    preview=$(find_preview "$USER_THEMES_PATH/$theme_name")
-
-    if [[ -z $preview ]]; then
-      preview=$(find_preview "$REYNARD_THEMES_PATH/$theme_name")
+  while IFS=$'\t' read -r theme _ halves; do
+    [[ -n $theme ]] || continue
+    add_theme_preview "$theme" "${halves%% *}" "$theme"
+    if [[ $halves == "dark light" ]]; then
+      add_theme_preview "$theme" light "$theme.light"
     fi
-
-    add_theme_preview "$theme_name" "$preview"
-  done < <(reynard-theme-list --folders)
+  done <<<"$table"
 
   printf '%s' "$fast_signature" >"$fast_signature_file"
 fi
 
-current_theme=$(reynard-theme-current --folder 2>/dev/null)
-selected_preview=""
-for extension in png jpg jpeg webp gif bmp mp4 m4v mov webm mkv avi; do
-  if [[ -e $preview_dir/$current_theme.$extension ]]; then
-    selected_preview="$preview_dir/$current_theme.$extension"
-    break
-  fi
-done
-menu_args=(
-  --print-name
-  --show-labels
-  --filterable
-  --lazy-thumbnails
-  --theme-delete
-  --selected "$selected_preview"
-)
-
-if [[ $print_rows == true ]]; then
-  exec reynard-menu-images "${menu_args[@]}" --print-rows "$preview_dir"
-else
-  theme=$(reynard-menu-images "${menu_args[@]}" "$preview_dir") || exit $?
-  if [[ -n $theme ]]; then
-    exec reynard-theme-set "$theme"
-  fi
-fi
+awk -F '\t' -v OFS='\t' '
+  $1 == "" { next }
+  FNR == NR { name[$1] = $2; halves[$1] = $3; next }
+  {
+    theme = $1
+    sub(/.*\//, "", theme)
+    sub(/\.[^.]*$/, "", theme)
+    if (theme in name) { order[++count] = theme; row[theme] = $1 OFS $2 }
+    else if (sub(/\.light$/, "", theme)) light[theme] = $2
+  }
+  END {
+    if (!count) exit 3
+    for (i = 1; i <= count; i++) {
+      theme = order[i]
+      print row[theme], name[theme], halves[theme] (theme in light ? OFS light[theme] : "")
+    }
+  }
+' <(printf '%s\n' "$table") <(reynard-menu-images --lazy-thumbnails --print-rows "$preview_dir")

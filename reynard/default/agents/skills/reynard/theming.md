@@ -9,6 +9,8 @@ Making a new theme follows the reynard-make-theme skill.
 reynard theme list              # Show available themes
 reynard theme current           # Show current theme
 reynard theme set <name>        # Apply theme ("Tokyo Night" and "tokyo-night" both work)
+reynard theme mode <dark|light|auto>  # For a theme with both: which half, or light by day and dark by night
+reynard theme mode times 07:30 sunset  # When auto changes over
 reynard theme bg next           # Cycle background
 reynard theme bg set <path>     # Use any image or video as the background
 reynard theme bg intro <enable|disable>  # Background intros
@@ -19,8 +21,7 @@ Additional user backgrounds for any theme (stock or custom) go in
 `~/.config/reynard/backgrounds/<theme-slug>/`.
 
 A theme installed from a git repo keeps everything but what runs code: its
-`*.lua`, terminal configs, and `vscode.json` are regenerated from its
-`colors.toml` instead, and named on stderr.
+`*.lua` and terminal configs are regenerated from its colors instead, and named on stderr.
 
 To change how Reynard themes an app for every theme, write the template rather
 than the theme: `~/.config/reynard/themed/<config-name>.tpl` overrides the
@@ -37,8 +38,8 @@ applied, the stock theme is copied first and your files win on top:
 
 ```bash
 mkdir -p ~/.config/reynard/themes/catppuccin
-cp /usr/share/reynard/themes/catppuccin/colors.toml ~/.config/reynard/themes/catppuccin/
-# Edit the copied colors.toml, then re-apply:
+cp /usr/share/reynard/themes/catppuccin/dark.toml ~/.config/reynard/themes/catppuccin/
+# Edit the copied dark.toml (light.toml is its light half), then re-apply:
 reynard theme set catppuccin
 ```
 

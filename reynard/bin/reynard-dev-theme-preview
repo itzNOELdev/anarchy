@@ -1,14 +1,12 @@
 #!/bin/bash
 
 # reynard:summary=Preview a Reynard theme palette in the terminal
-# reynard:args=[theme-name|theme-dir|colors.toml] [--no-color] [--no-osc|--osc]
-# reynard:examples=reynard dev theme-preview | reynard dev theme-preview tokyo-night | reynard dev theme-preview themes/gruvbox/colors.toml --no-color --no-osc
+# reynard:args=[theme-name|theme-dir|colors file] [--no-color] [--no-osc|--osc]
+# reynard:examples=reynard dev theme-preview | reynard dev theme-preview tokyo-night | reynard dev theme-preview themes/gruvbox/dark.toml --no-color --no-osc
 
 set -o pipefail
 
 CURRENT_THEME_PATH="$HOME/.local/state/reynard/current/theme"
-USER_THEMES_PATH="$HOME/.config/reynard/themes"
-REYNARD_THEMES_PATH="$REYNARD_PATH/themes"
 
 COLOR_OUTPUT=1
 APPLY_OSC="auto"
@@ -17,7 +15,7 @@ declare -A COLORS
 
 usage() {
   cat <<'USAGE'
-Usage: reynard-dev-theme-preview [theme-name|theme-dir|colors.toml] [--no-color] [--no-osc]
+Usage: reynard-dev-theme-preview [theme-name|theme-dir|colors file] [--no-color] [--no-osc]
 
 Preview a theme palette in the terminal. Without an argument, previews the
 current theme from ~/.local/state/reynard/current/theme/colors.toml.
@@ -58,39 +56,24 @@ if [[ -n ${NO_COLOR:-} ]]; then
   COLOR_OUTPUT=0
 fi
 
-normalize_theme_name() {
-  printf '%s' "$1" | sed -E 's/<[^>]+>//g' | tr '[:upper:]' '[:lower:]' | tr ' ' '-'
-}
-
 resolve_theme_file() {
   local ref="$1"
-  local theme_name
+  local half
 
   if [[ -z $ref ]]; then
     printf '%s/colors.toml' "$CURRENT_THEME_PATH"
   elif [[ -f $ref ]]; then
     printf '%s' "$ref"
-  elif [[ -d $ref && -f $ref/colors.toml ]]; then
-    printf '%s/colors.toml' "$ref"
-  elif [[ -d $ref && -f $ref/alacritty.toml ]]; then
-    printf '%s/alacritty.toml' "$ref"
-  else
-    for theme_name in "$ref" "$(normalize_theme_name "$ref")"; do
-      if [[ -f $USER_THEMES_PATH/$theme_name/colors.toml ]]; then
-        printf '%s/colors.toml' "$USER_THEMES_PATH/$theme_name"
-        return
-      elif [[ -f $REYNARD_THEMES_PATH/$theme_name/colors.toml ]]; then
-        printf '%s/colors.toml' "$REYNARD_THEMES_PATH/$theme_name"
-        return
-      elif [[ -f $USER_THEMES_PATH/$theme_name/alacritty.toml ]]; then
-        printf '%s/alacritty.toml' "$USER_THEMES_PATH/$theme_name"
-        return
-      elif [[ -f $REYNARD_THEMES_PATH/$theme_name/alacritty.toml ]]; then
-        printf '%s/alacritty.toml' "$REYNARD_THEMES_PATH/$theme_name"
+  elif [[ -d $ref ]]; then
+    for half in colors dark light; do
+      if [[ -f $ref/$half.toml ]]; then
+        printf '%s/%s.toml' "$ref" "$half"
         return
       fi
     done
     return 1
+  else
+    reynard_tool reynard-theme-dir "$ref" --colors 2>/dev/null
   fi
 }
 
@@ -119,9 +102,9 @@ load_colors() {
     COLORS[$key]="${resolved[$key]:-}"
   done < <(reynard_tool reynard-theme-color --file "$colors_file" --raw)
 
-  # Plus the core slots every theme resolves, so sparse and legacy themes
+  # Plus the core slots every theme resolves, so sparse themes
   # still render a complete preview.
-  for key in mode background foreground light_foreground bright_foreground selection_background selection_foreground dark_background darker_background; do
+  for key in mode background foreground light_foreground bright_foreground selection selection_foreground dark_background darker_background; do
     [[ -n ${resolved[$key]:-} ]] && COLORS[$key]="${resolved[$key]}"
   done
 
@@ -256,7 +239,7 @@ print_group() {
 print_selection_sample() {
   local bg="${COLORS[background]}"
   local fg="${COLORS[foreground]}"
-  local selection_bg="${COLORS[selection_background]}"
+  local selection_bg="${COLORS[selection]}"
   local selection_fg="${COLORS[selection_foreground]}"
 
   [[ -n $bg && -n $fg && -n $selection_bg && -n $selection_fg ]] || return
@@ -297,7 +280,7 @@ print_practical_samples() {
   printf '\n  '
   paint_segment ' unselected menu row ' "${COLORS[foreground]}"
   printf '\n  '
-  paint_segment ' selected menu row ' "${COLORS[selection_foreground]}" "${COLORS[selection_background]}"
+  paint_segment ' selected menu row ' "${COLORS[selection_foreground]}" "${COLORS[selection]}"
   printf '\n  '
   paint_segment ' status/inverse ' "${COLORS[background]}" "${COLORS[foreground]}"
   paint_segment ' inactive surface ' "${COLORS[foreground]}" "${COLORS[lighter_background]}"
@@ -413,25 +396,8 @@ theme_file=$(resolve_theme_file "$THEME_REF") || {
 }
 
 colors_file="$theme_file"
-if [[ $theme_file != "$THEME_REF" && ${theme_file##*/} == "alacritty.toml" ]]; then
-  scratch_dir=$(mktemp -d) || exit 1
-  trap 'rm -rf "$scratch_dir"' EXIT
-  cp -- "$theme_file" "$scratch_dir/alacritty.toml" || exit 1
-
-  if [[ -f ${theme_file%/*}/light.mode ]]; then
-    touch "$scratch_dir/light.mode" || exit 1
-  fi
-
-  reynard_tool reynard-theme-colors-from-alacritty "$scratch_dir" >/dev/null
-  colors_file="$scratch_dir/colors.toml"
-  if [[ ! -f $colors_file ]]; then
-    echo "Theme not found: $THEME_REF" >&2
-    exit 1
-  fi
-fi
-
 if [[ ! -f $colors_file ]]; then
-  echo "Missing colors.toml: $colors_file" >&2
+  echo "Missing colors: $colors_file" >&2
   exit 1
 fi
 
@@ -451,11 +417,7 @@ fi
 apply_terminal_osc
 
 printf 'Theme: %s\n' "$theme_label"
-if [[ $colors_file != "$theme_file" ]]; then
-  printf 'File:  generated from alacritty.toml\n'
-else
-  printf 'File:  %s\n' "$colors_file"
-fi
+printf 'File:  %s\n' "$colors_file"
 printf 'Mode:  %s\n' "$mode"
 if [[ ${COLORS[foreground]} =~ ^#[0-9A-Fa-f]{6}$ && ${COLORS[background]} =~ ^#[0-9A-Fa-f]{6}$ ]]; then
   printf 'foreground/background contrast: %s:1\n' "$(contrast_ratio "${COLORS[foreground]}" "${COLORS[background]}")"

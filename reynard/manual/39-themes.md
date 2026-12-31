@@ -1,12 +1,22 @@
 # Themes
 
-A theme sets the colors and background of the whole system at once. Reynard comes with fifty beautiful themes — twenty-five light and twenty-five dark. You can select between them via _Appearance > Theme_ in the Reynard menu (`Super + Space`) or hop directly to the theme selector using `Super + Ctrl + T`.
+A theme sets the colors and background of the whole system at once. Reynard comes with 25 themes: ten dark, ten light, and five that are both. You can select between them via _Appearance > Theme_ in the Reynard menu (`Super + Space`) or hop directly to the theme selector using `Super + Ctrl + T`.
 
 Each theme styles the desktop, terminal, Neovim, Activity Monitor (btop), [your browser](18-browsers.md#themes), and the entire Reynard shell: top bar, menu, notifications, volume and brightness popups, and the lock screen. For Obsidian, you must manually select the Reynard theme via _Appearance > Themes_ inside the app.
 
 Installed apps follow along too: the [editors](31-development-tools.md), GTK and Qt apps, OBS Studio, Kdenlive, Heroic, mpv and imv. Most change while they are open, Vim and Emacs once you go back to their window, and Haruna, Fedora Media Writer, Heroic, mpv and imv the next time you open them. Kdenlive needs that once, after the first theme you switch to, and changes while it is open from then on. If you picked a theme inside OBS Studio or Heroic, it stays; choose Reynard there to follow the desktop.
 
 If an app crashes when you switch themes while it is open, name it in `~/.config/reynard/theme-live.skips`, for example `qt org.kde.kate`, or `gtk4 org.gnome.Calculator` for a GNOME app. It then keeps its old colors until you open it again, and a notification tells you so. Fedora Media Writer is on the list already.
+
+### Dark, light or auto
+
+Catppuccin, Everforest, GitHub, Gruvbox and Rosé Pine have a dark and a light half. In the theme picker, a switch under their name chooses between **Dark**, **Light** and **Auto**: click it, or use the up and down arrow keys.
+
+With Auto, the theme is light from sunrise and dark from sunset. Reynard works out both for the city of your time zone, without looking anything up online. To choose the times yourself, open Settings and go to _Appearance > Themes_. If you are watching a film or playing a game fullscreen, the change waits until you leave it.
+
+The other themes are only ever dark or light, and the switch doesn't show for them.
+
+### Backgrounds
 
 Themes have a set of background images that you can pick between using `Super + Ctrl + W`. See [backgrounds](40-backgrounds.md) for adding your own.
 
@@ -62,6 +72,8 @@ The screen that asks for your drive password when the computer starts, and the l
 
 ### The themes
 
-Dark: Catppuccin, Everforest, Gruvbox, Kanagawa, Nord, Solitude, Tokyo Night, Vantablack.
+Dark and light: Catppuccin, Everforest, GitHub, Gruvbox, Rosé Pine.
 
-Light: Catppuccin Latte, Dragonfruit, Flexoki, Hardcourt, Lemon, Overcast, Peach Fuzz, Rose Pine, Sea Glass, White.
+Dark: Ayu Dark, Dracula, Kanagawa Dragon, Monokai, Nord, One Dark, Solitude, Synthwave '84, Tokyo Night, Vantablack.
+
+Light: Dragonfruit, Flexoki, Glacier, Hardcourt, Lemon, Overcast, Peach Fuzz, Sea Glass, White, Wisteria.

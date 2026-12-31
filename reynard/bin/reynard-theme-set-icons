@@ -92,7 +92,7 @@ for role in main main_end mark paper ink shadow orange red contrast; do
   printf 'color %s {{ icon_%s }}\n' "$role" "$role"
 done >"$scratch/set/reynard-match-roles.svg.tpl"
 printf 'color background {{ background }}\n' >>"$scratch/set/reynard-match-roles.svg.tpl"
-reynard-theme-set-templates --icons "$THEME" "$scratch/out" "$scratch/set"
+reynard-theme-set-templates --icons "$THEME/colors.toml" "$scratch/out" "$scratch/set"
 if [[ -f $scratch/out/reynard-match-roles.svg ]]; then
   mv "$scratch/out/reynard-match-roles.svg" "$scratch/roles"
 else

@@ -2,7 +2,7 @@
 
 # reynard:summary=Screenshot a desktop program an agent built, then close it
 # reynard:args=[--keys "Down Return"] [--theme <name|dir>] [--after seconds] [--size WxH] [--out file.png] -- <command> [args...]
-# reynard:examples=reynard agent look app -- ./build/tally | reynard agent look app --keys "N" -- ./build/tally | reynard agent look app --theme catppuccin-latte -- ./build/tally
+# reynard:examples=reynard agent look app -- ./build/tally | reynard agent look app --keys "N" -- ./build/tally | reynard agent look app --theme flexoki -- ./build/tally
 
 # A Reynard app started from the reynard-make-app scaffold draws itself offscreen
 # when REYNARD_LOOK_SCREENSHOT names a file: it presses the keys in
@@ -45,21 +45,16 @@ if (( $# == 0 )); then
   exit 2
 fi
 
-# A theme by directory, or by name among the user's themes and then the stock
-# ones ("Catppuccin Latte" and "catppuccin-latte" both work).
+# A theme by one of its color files, by directory, or by name.
 colors=""
 if [[ -n $theme ]]; then
-  slug=$(tr '[:upper:] ' '[:lower:]-' <<<"$theme")
-  for dir in "$theme" "$HOME/.config/reynard/themes/$slug" "$REYNARD_PATH/themes/$slug"; do
-    if [[ -f $dir/colors.toml ]]; then
-      colors=$dir/colors.toml
+  for file in "$theme" "$theme/dark.toml" "$theme/light.toml"; do
+    if [[ -f $file ]]; then
+      colors=$file
       break
     fi
   done
-  if [[ -z $colors ]]; then
-    echo "No theme $theme with a colors.toml: pass a theme's name or its directory." >&2
-    exit 2
-  fi
+  [[ -n $colors ]] || colors=$(reynard-theme-dir "$theme" --colors) || exit 2
 fi
 [[ -n $out ]] || out=$(mktemp --suffix=.png -p "${TMPDIR:-/tmp}" look-XXXXXX)
 rm -f "$out"
@@ -92,7 +87,10 @@ if grep -qa REYNARD_LOOK_SCREENSHOT "$(type -P -- "$1")" 2>/dev/null; then
   if [[ -n $theme ]]; then
     home=$(mktemp -d)
     mkdir -p "$home/.local/state/reynard/current/theme"
-    cp "$colors" "$home/.local/state/reynard/current/theme/colors.toml" 2>/dev/null
+    {
+      printf 'mode = "%s"\n' "$(reynard-theme-color --file "$colors" mode)"
+      grep -vE '^[[:space:]]*(mode|name)[[:space:]]*=' "$colors"
+    } >"$home/.local/state/reynard/current/theme/colors.toml"
   fi
   # The program is resolved before HOME changes, so a command found through
   # the user's PATH still runs.

@@ -29,18 +29,6 @@ for malformed in "" "not,a,color" "1,2" "1,2,3,4" "256,0,0" "999,999,999" "-1,0,
 done
 pass "theme colour is six hex digits or the stock grey"
 
-for theme in "$ROOT"/themes/*/chromium.theme; do
-  [[ -f $theme ]] || continue
-  rgb=$(<$theme)
-  hex=$(browser_policy_theme_hex "$rgb")
-  [[ $hex =~ ^#[0-9a-f]{6}$ ]] ||
-    fail "shipped $(basename "$(dirname "$theme")") chromium.theme parses as hex" "got: $hex from $(printf %q "$rgb")"
-  if [[ $hex == "#1c2027" && ! $rgb =~ ^[[:space:]]*28[[:space:]]*,[[:space:]]*32[[:space:]]*,[[:space:]]*39[[:space:]]*$ ]]; then
-    fail "shipped $(basename "$(dirname "$theme")") chromium.theme is a valid RGB triple" "got: $(printf %q "$rgb")"
-  fi
-done
-pass "shipped chromium.theme files parse as RGB triples"
-
 grep -F 'browser_policy_theme_hex' "$ROOT/bin/reynard-theme-set-browser" >/dev/null ||
   fail "reynard-theme-set-browser parses chromium.theme through browser_policy_theme_hex"
 grep -F 'reynard-theme-set-browser-policy' "$ROOT/bin/reynard-theme-set-browser" >/dev/null ||

@@ -16,8 +16,8 @@ Scope {
   readonly property var colors: {
     const result = {
       background: "#1a1b26",
-      foreground: "#c0caf5",
-      accent: "#a8cd76",
+      foreground: "#a9b1d6",
+      accent: "#7aa2f7",
       error: "#f7768e"
     }
     for (const line of (file.text() + "\n" + over).split("\n")) {

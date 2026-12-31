@@ -2034,7 +2034,7 @@ ShellRoot {
   }
 
   function openImageSelector(imageDirs, imageRowsB64, selectedImage, selectionFile, doneFile,
-                             showLabels, filterable, themeDelete) {
+                             showLabels, filterable) {
     var payload = JSON.stringify({
       imageDirs: imageDirs,
       imageRows: Util.decodeBase64(imageRowsB64),
@@ -2042,8 +2042,7 @@ ShellRoot {
       selectionFile: selectionFile,
       doneFile: doneFile,
       showLabels: showLabels,
-      filterable: filterable,
-      themeDelete: themeDelete
+      filterable: filterable
     })
     return shell.summon("reynard.image-picker", payload) ? "ok" : "unknown"
   }
@@ -2059,18 +2058,7 @@ ShellRoot {
                   showLabels: string,
                   filterable: string): string {
       return shell.openImageSelector(imageDirs, imageRowsB64, selectedImage, selectionFile, doneFile,
-                                     showLabels, filterable, false)
-    }
-
-    function openForThemeDeletion(imageDirs: string,
-                                  imageRowsB64: string,
-                                  selectedImage: string,
-                                  selectionFile: string,
-                                  doneFile: string,
-                                  showLabels: string,
-                                  filterable: string): string {
-      return shell.openImageSelector(imageDirs, imageRowsB64, selectedImage, selectionFile, doneFile,
-                                     showLabels, filterable, true)
+                                     showLabels, filterable)
     }
 
     function preload(imageRowsB64: string,

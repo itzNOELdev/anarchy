@@ -52,7 +52,7 @@ common_background=$(comm -12 \
 theme_b_common_path=$(find "$current_state/theme/backgrounds" -maxdepth 1 -type f -name "$common_background" -print -quit)
 ln -nsf "$theme_b_common_path" "$current_state/background"
 
-[[ $(<"$background_state/$theme_a") == "$theme_a_selected_path" ]] || fail "theme switch remembers the outgoing background path"
+[[ $(<"$background_state/$theme_a.dark") == "$theme_a_selected_path" ]] || fail "theme switch remembers the outgoing background path"
 pass "theme switch remembers the outgoing background path"
 
 set_theme "$theme_a"
@@ -88,7 +88,7 @@ pass "theme switch distinguishes duplicate background filenames"
 
 set_theme "$theme_b"
 rm -f "$user_background"
-printf '%s\n' "$test_tmp/missing-background.webp" >"$background_state/$theme_a"
+printf '%s\n' "$test_tmp/missing-background.webp" >"$background_state/$theme_a.dark"
 set_theme "$theme_a"
 [[ $(current_background_name) == "$theme_a_first" ]] || fail "missing remembered background falls back to the first image"
 pass "missing remembered background falls back to the first image"
@@ -107,7 +107,7 @@ pass "invalid theme names cannot escape the background state directory"
 if reynard-cmd-present magick; then
   probe="$test_home/.config/reynard/themes/wallpaper-probe"
   mkdir -p "$probe"
-  printf 'accent = "#767676"\nbackground = "#767676"\nforeground = "#ffffff"\n' >"$probe/colors.toml"
+  printf 'accent = "#767676"\nbackground = "#767676"\nforeground = "#ffffff"\n' >"$probe/dark.toml"
   set_theme wallpaper-probe
   python3 - "$current_state/theme/backgrounds/2-reynard.webp" <<'PY'
 from collections import Counter
@@ -156,22 +156,23 @@ NEXT_THEME_PATH="$current_state/next-theme"
 CURRENT_BACKGROUND_LINK="$current_state/background"
 THEME_BACKGROUND_STATE_PATH="$background_state"
 THEME_NAME="staged-test"
-PREVIOUS_THEME_NAME="$theme_b"
+THEME="$THEME_NAME.dark"
+PREVIOUS_THEME="$theme_b.dark"
 mkdir -p "$NEXT_THEME_PATH/backgrounds"
 printf 'first\n' >"$NEXT_THEME_PATH/backgrounds/first.png"
 printf 'selected\n' >"$NEXT_THEME_PATH/backgrounds/selected.mp4"
-printf '%s\n' "$CURRENT_THEME_PATH/backgrounds/selected.mp4" >"$background_state/$THEME_NAME"
+printf '%s\n' "$CURRENT_THEME_PATH/backgrounds/selected.mp4" >"$background_state/$THEME"
 choose_staged_theme_background
 [[ $CHOSEN_THEME_BACKGROUND == "$CURRENT_THEME_PATH/backgrounds/selected.mp4" ]] || fail "staged selection restores a remembered file absent from the outgoing theme"
 pass "staged selection restores a remembered file absent from the outgoing theme"
 
 printf 'outgoing only\n' >"$CURRENT_THEME_PATH/backgrounds/outgoing-only.png"
-printf '%s\n' "$CURRENT_THEME_PATH/backgrounds/outgoing-only.png" >"$background_state/$THEME_NAME"
+printf '%s\n' "$CURRENT_THEME_PATH/backgrounds/outgoing-only.png" >"$background_state/$THEME"
 choose_staged_theme_background
 [[ $CHOSEN_THEME_BACKGROUND == "$CURRENT_THEME_PATH/backgrounds/first.png" ]] || fail "staged selection rejects remembered files absent from the incoming theme"
 pass "staged selection rejects remembered files absent from the incoming theme"
 
-PREVIOUS_THEME_NAME="$THEME_NAME"
+PREVIOUS_THEME="$THEME"
 ln -nsf "$CURRENT_THEME_PATH/backgrounds/first.png" "$CURRENT_BACKGROUND_LINK"
 choose_staged_theme_background
 [[ $CHOSEN_THEME_BACKGROUND == "$CURRENT_THEME_PATH/backgrounds/selected.mp4" ]] || fail "staged same-theme selection still cycles backgrounds"

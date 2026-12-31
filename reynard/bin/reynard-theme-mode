@@ -1,0 +1,346 @@
+#!/usr/bin/python3 -I
+
+# reynard:summary=Choose whether a theme that ships both shows its dark or its light half
+# reynard:args=[dark|light|auto | times <light-from> <dark-from>]
+# reynard:subcommand=[dark|light|auto] — Print or set it; auto is light by day and dark by night
+# reynard:subcommand=times <light-from> <dark-from> — When auto switches: sunrise, sunset or a time like 07:00
+# reynard:examples=reynard theme mode auto | reynard theme mode times 07:30 sunset | reynard theme mode dark
+
+# The choice lives in ~/.config/reynard/theme.json and only matters for a theme
+# with both a dark.toml and a light.toml; a theme with one of them always shows
+# that one.
+#
+# Auto never polls. One systemd timer waits for the next switch, and rings on
+# waking up when that passed during sleep. Sunrise and sunset are worked out here
+# for the city the time zone is named after, so nothing is looked up online.
+#
+# For Reynard's own use:
+#   --choose <mode>  set it without switching anything, for reynard-theme-set
+#   --for <theme>  print the half that theme shows now, dark or light
+#   --status       print the choice, its times and the next switch as JSON
+#   --arm          set the timer, at login
+#   --tick         what the timer runs
+
+import datetime as dt
+import json
+import math
+import os
+import re
+import socket
+import subprocess
+import sys
+
+HOME = os.path.expanduser("~")
+CONFIG = f"{HOME}/.config/reynard/theme.json"
+CURRENT = f"{HOME}/.local/state/reynard/current"
+ZONEINFO = "/usr/share/zoneinfo"
+UNIT = "reynard-theme-mode"
+DEFAULTS = {"mode": "dark", "light": "sunrise", "dark": "sunset"}
+TIME = re.compile(r"([01]?\d|2[0-3]):([0-5]\d)")
+# For a zone that names no city, such as UTC.
+PLAIN_SUNRISE, PLAIN_SUNSET = 6 * 60, 18 * 60
+
+
+def valid_time(value):
+    return isinstance(value, str) and (value in ("sunrise", "sunset") or TIME.fullmatch(value) is not None)
+
+
+def load():
+    try:
+        with open(CONFIG, encoding="utf-8") as f:
+            found = json.load(f)
+    except (OSError, ValueError):
+        found = {}
+    settings = dict(DEFAULTS)
+    if isinstance(found, dict):
+        if found.get("mode") in ("dark", "light", "auto"):
+            settings["mode"] = found["mode"]
+        for key in ("light", "dark"):
+            if valid_time(found.get(key)):
+                settings[key] = found[key]
+    return settings
+
+
+def save(settings):
+    os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
+    staged = f"{CONFIG}.{os.getpid()}"
+    with open(staged, "w", encoding="utf-8") as f:
+        json.dump(settings, f, indent=2)
+        f.write("\n")
+    os.replace(staged, CONFIG)
+
+
+def halves(theme):
+    if not theme or theme.startswith(".") or "/" in theme:
+        return []
+    roots = (f"{HOME}/.config/reynard/themes", f"{os.environ.get('REYNARD_PATH', '')}/themes")
+    return [half for half in ("dark", "light") if any(os.path.isfile(f"{root}/{theme}/{half}.toml") for root in roots)]
+
+
+def zone_name():
+    name = os.environ.get("TZ", "").lstrip(":")
+    if not name:
+        path = os.path.realpath("/etc/localtime")
+        name = path[len(ZONEINFO) + 1:] if path.startswith(ZONEINFO + "/") else ""
+    return name
+
+
+def zone_place(zone):
+    """Latitude and longitude of the city a time zone is named after."""
+    def look_up(name):
+        for table in ("zone1970.tab", "zone.tab"):
+            try:
+                with open(f"{ZONEINFO}/{table}", encoding="utf-8") as f:
+                    for line in f:
+                        fields = line.rstrip("\n").split("\t")
+                        if not line.startswith("#") and len(fields) > 2 and fields[2] == name:
+                            return fields[1]
+            except OSError:
+                pass
+
+    def degrees(text):
+        digits = text[1:]
+        whole = len(digits) - (2 if len(digits) in (4, 5) else 4)
+        value = int(digits[:whole]) + int(digits[whole:whole + 2]) / 60 + int(digits[whole + 2:] or 0) / 3600
+        return -value if text[0] == "-" else value
+
+    found = look_up(zone)
+    if not found and zone:
+        # An older name for a zone, such as Asia/Calcutta.
+        try:
+            with open(f"{ZONEINFO}/tzdata.zi", encoding="utf-8") as f:
+                target = next((p[1] for p in map(str.split, f) if len(p) == 3 and p[0] == "L" and p[2] == zone), None)
+        except OSError:
+            target = None
+        found = look_up(target) if target else None
+    match = re.fullmatch(r"([+-]\d+)([+-]\d+)", found or "")
+    return (degrees(match[1]), degrees(match[2])) if match else None
+
+
+def sun(day, place):
+    """Sunrise and sunset that day in minutes from local midnight, or whether the sun stays up or down."""
+    if not place:
+        return PLAIN_SUNRISE, PLAIN_SUNSET
+    lat, lon = place
+    noon = dt.datetime.combine(day, dt.time(12)).astimezone()
+    # The sun's position at noon there, good to about a minute of sunrise.
+    turn = math.radians(((noon.timestamp() - lon * 240) / 86400 + 2440587.5 - 2451545.0) * 0.98564736 + 357.529)
+    center = 1.915 * math.sin(turn) + 0.020 * math.sin(2 * turn)
+    along = turn + math.radians(center + 102.937 + 180)
+    tilt = math.radians(23.439)
+    declination = math.asin(math.sin(tilt) * math.sin(along))
+    ahead = 4 * (-center + 2.466 * math.sin(2 * along) - 0.053 * math.sin(4 * along))
+    offset = noon.utcoffset().total_seconds() / 60
+    solar_noon = 720 - 4 * lon - ahead + offset
+    # -0.833 allows for refraction and the sun's disc, as sunrise tables do.
+    reach = (math.sin(math.radians(-0.833)) - math.sin(math.radians(lat)) * math.sin(declination)) / (
+        math.cos(math.radians(lat)) * math.cos(declination))
+    if reach <= -1:
+        return "up"
+    if reach >= 1:
+        return "down"
+    half_day = 4 * math.degrees(math.acos(reach))
+    return round(solar_noon - half_day), round(solar_noon + half_day)
+
+
+def switches(settings, day, place):
+    """What auto does on a day: (moment, half) in order. A day without a sunrise or sunset keeps one half."""
+    times = sun(day, place)
+    follows_sun = {settings["light"], settings["dark"]} & {"sunrise", "sunset"}
+    midnight = dt.datetime.combine(day, dt.time())
+    if isinstance(times, str):
+        if follows_sun:
+            return [(midnight.astimezone(), "light" if times == "up" else "dark")]
+        times = PLAIN_SUNRISE, PLAIN_SUNSET
+
+    def moment(value):
+        if value == "sunrise":
+            minutes = times[0]
+        elif value == "sunset":
+            minutes = times[1]
+        else:
+            hours, rest = value.split(":")
+            minutes = int(hours) * 60 + int(rest)
+        # Naive wall-clock arithmetic, so 07:00 stays 07:00 on the day the clocks change.
+        return (midnight + dt.timedelta(minutes=minutes)).astimezone()
+
+    return sorted((moment(settings[half]), half) for half in ("light", "dark"))
+
+
+def auto(settings, now):
+    """The half auto shows now, and when it next changes to the other one."""
+    place = zone_place(zone_name())
+    today = now.date()
+    around = []
+    for days in range(-1, 3):
+        around += switches(settings, today + dt.timedelta(days=days), place)
+    around.sort()
+    past = [half for when, half in around if when <= now]
+    shown = past[-1] if past else "dark"
+    # A day in the far north may bring no change at all: look again then anyway.
+    coming = next((when for when, half in around if when > now and half != shown), None)
+    if coming is None:
+        coming = next(when for when, _ in around if when > now)
+    return shown, coming
+
+
+def half_for(theme, settings):
+    shipped = halves(theme)
+    if len(shipped) < 2:
+        return shipped[0] if shipped else None
+    if settings["mode"] == "auto":
+        return auto(settings, dt.datetime.now().astimezone())[0]
+    return settings["mode"]
+
+
+def systemctl(*args):
+    subprocess.run(["systemctl", "--user", "--quiet", *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def arm(settings, stop_waiting=False):
+    # A tick waiting for a fullscreen window to go is only called off by a new
+    # choice; the tick that arms the next timer is itself such a service.
+    systemctl("stop", f"{UNIT}-*.timer", *([f"{UNIT}-*.service"] if stop_waiting else []))
+    if settings["mode"] != "auto":
+        return
+    when = auto(settings, dt.datetime.now().astimezone())[1]
+    subprocess.run([
+        "systemd-run", "--user", "--quiet", "--collect", f"--unit={UNIT}-{int(when.timestamp())}-{os.getpid()}",
+        f"--on-calendar={when.strftime('%Y-%m-%d %H:%M:%S')}", "--timer-property=AccuracySec=1s",
+        # The switch leaves work running behind it, such as copying the theme to other machines.
+        "--property=KillMode=process",
+        "reynard-theme-mode", "--tick",
+    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def current_theme():
+    try:
+        with open(f"{CURRENT}/theme.name", encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def shown_half():
+    try:
+        with open(f"{CURRENT}/theme/colors.toml", encoding="utf-8") as f:
+            match = re.search(r'^mode = "(dark|light)"', f.read(), re.M)
+            return match[1] if match else None
+    except OSError:
+        return None
+
+
+def apply(settings):
+    theme = current_theme()
+    if len(halves(theme)) == 2 and half_for(theme, settings) != shown_half():
+        return subprocess.run(["reynard-theme-set", theme]).returncode
+    return 0
+
+
+def hyprland(query):
+    try:
+        out = subprocess.run(["hyprctl", "-j", query], capture_output=True, text=True, timeout=3).stdout
+        return json.loads(out)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+
+
+def something_fullscreen():
+    monitors, clients = hyprland("monitors"), hyprland("clients")
+    if not monitors or clients is None:
+        return False
+    on_screen = {m.get("activeWorkspace", {}).get("id") for m in monitors}
+    on_screen |= {m.get("specialWorkspace", {}).get("id") for m in monitors} - {0}
+    # 1 is maximized, which still shows the bar.
+    return any(c.get("fullscreen", 0) >= 2 and c.get("workspace", {}).get("id") in on_screen for c in clients)
+
+
+def wait_for_fullscreen():
+    """Return once nothing is fullscreen, so a film or a game is never recolored halfway."""
+    path = f"{os.environ.get('XDG_RUNTIME_DIR', '')}/hypr/{os.environ.get('HYPRLAND_INSTANCE_SIGNATURE', '')}/.socket2.sock"
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as events:
+            # Listening before looking, so nothing that changes in between is missed.
+            events.connect(path)
+            pending = b""
+            while something_fullscreen():
+                changed = False
+                while not changed:
+                    data = events.recv(65536)
+                    if not data:
+                        return
+                    *lines, pending = (pending + data).split(b"\n")
+                    changed = any(line.split(b">>")[0] in (
+                        b"fullscreen", b"closewindow", b"workspacev2", b"activespecial", b"movewindowv2",
+                        b"focusedmonv2", b"monitorremovedv2") for line in lines)
+    except OSError:
+        pass
+
+
+def tick():
+    # With no desktop running there is nothing to recolor: the next login picks
+    # the right half and sets the timer itself.
+    if hyprland("monitors") is None:
+        return 0
+    arm(load())
+    wait_for_fullscreen()
+    settings = load()
+    return apply(settings) if settings["mode"] == "auto" else 0
+
+
+def status(settings):
+    now = dt.datetime.now().astimezone()
+    times = sun(now.date(), zone_place(zone_name()))
+    clock = lambda minutes: f"{minutes // 60 % 24:02}:{minutes % 60:02}"
+    shown, coming = auto(settings, now)
+    theme = current_theme()
+    return {
+        **settings,
+        "sunrise": None if isinstance(times, str) else clock(times[0]),
+        "sunset": None if isinstance(times, str) else clock(times[1]),
+        "now": shown,
+        "next": coming.strftime("%Y-%m-%d %H:%M"),
+        "theme": theme,
+        "halves": halves(theme),
+        "shown": shown_half(),
+    }
+
+
+def usage():
+    print("Usage: reynard-theme-mode [dark|light|auto | times <light-from> <dark-from>]", file=sys.stderr)
+    return 1
+
+
+def main(args):
+    settings = load()
+    if not args:
+        print(settings["mode"])
+        return 0
+    if args[0] == "--for" and len(args) == 2:
+        half = half_for(args[1], settings)
+        if half:
+            print(half)
+        return 0 if half else 1
+    if args == ["--status"]:
+        print(json.dumps(status(settings)))
+        return 0
+    if args == ["--arm"]:
+        arm(settings)
+        return 0
+    if args == ["--tick"]:
+        return tick()
+    if len(args) in (1, 2) and args[-1] in ("dark", "light", "auto") and args[:-1] in ([], ["--choose"]):
+        settings["mode"] = args[-1]
+    elif len(args) == 3 and args[0] == "times" and valid_time(args[1]) and valid_time(args[2]):
+        if args[1] == args[2]:
+            print("Light and dark can't start at the same time.", file=sys.stderr)
+            return 1
+        settings["light"], settings["dark"] = args[1], args[2]
+    else:
+        return usage()
+    save(settings)
+    arm(settings, stop_waiting=True)
+    return 0 if args[0] == "--choose" else apply(settings)
+
+
+sys.exit(main(sys.argv[1:]))

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # reynard:summary=Draw a preview image of an icon set
-# reynard:args=<icon-set-dir> <preview.png> [theme-dir]
+# reynard:args=<icon-set-dir> <preview.png> [colors file]
 # reynard:hidden=true
 
 # A sheet of the set's icons, drawn in a theme's colors on its background, at the
@@ -14,7 +14,7 @@
 
 SET_DIR="${1:-}"
 PREVIEW="${2:-}"
-THEME="${3:-$HOME/.local/state/reynard/current/theme}"
+COLORS_FILE="${3:-$HOME/.local/state/reynard/current/theme/colors.toml}"
 WIDTH=2560
 HEIGHT=1440
 CONTENT_WIDTH=1960
@@ -24,7 +24,7 @@ ICON=176
 MOST=99
 
 if [[ ! -d $SET_DIR || -z $PREVIEW ]]; then
-  echo "Usage: reynard-icons-preview <icon-set-dir> <preview.png> [theme-dir]" >&2
+  echo "Usage: reynard-icons-preview <icon-set-dir> <preview.png> [colors file]" >&2
   exit 1
 fi
 
@@ -48,7 +48,7 @@ done
 for icon in "$work/set"/*.svg; do
   mv "$icon" "$work/svg/"
 done
-reynard-theme-set-templates --icons "$THEME" "$work/svg" "$work/set"
+reynard-theme-set-templates --icons "$COLORS_FILE" "$work/svg" "$work/set"
 
 drawings=()
 if [[ -f $SET_DIR/preview-icons ]]; then
@@ -76,7 +76,7 @@ done
 
 (( ${#icons[@]} > 0 )) || exit 1
 
-background=$(reynard-theme-color --file "$THEME/colors.toml" background "#1a1b26")
+background=$(reynard-theme-color --file "$COLORS_FILE" background "#1a1b26")
 
 mkdir -p "$(dirname "$PREVIEW")"
 magick montage "${icons[@]}" -background "$background" -geometry +20+12 -tile "${COLUMNS}x" miff:- |

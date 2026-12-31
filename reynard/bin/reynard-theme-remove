@@ -20,10 +20,8 @@ fi
 
 THEMES_DIR="$HOME/.config/reynard/themes"
 
-# The name reynard-theme-list shows (My Theme) finds its folder (my-theme) when no folder has that exact name.
-if [[ ! -d $THEMES_DIR/$THEME_NAME && ! -d $REYNARD_PATH/themes/$THEME_NAME ]]; then
-  THEME_NAME=$(echo "$THEME_NAME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
-fi
+# The name reynard-theme-list shows (My Theme) finds its folder (my-theme).
+THEME_NAME=$(reynard-theme-dir "$THEME_NAME" --folder 2>/dev/null || printf '%s\n' "$THEME_NAME")
 THEME_PATH="$THEMES_DIR/$THEME_NAME"
 
 # Ensure a theme was set, and that the name cannot climb out of THEMES_DIR
@@ -44,6 +42,9 @@ fi
 
 CURRENT_THEME_NAME=$(cat "$HOME/.local/state/reynard/current/theme.name" 2>/dev/null || true)
 
+DISPLAY_NAME=$(reynard-theme-list --table | awk -F '\t' -v folder="$THEME_NAME" '$1 == folder { print $2; exit }')
+DISPLAY_NAME=${DISPLAY_NAME:-$THEME_NAME}
+
 # Remove the folder before switching, so an overlay being removed is not staged over its bundled theme again.
 rm -rf "$THEME_PATH" || exit $?
 
@@ -56,6 +57,5 @@ if [[ $CURRENT_THEME_NAME == "$THEME_NAME" ]]; then
   fi
 fi
 
-DISPLAY_NAME=$(sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g' <<<"$THEME_NAME")
 reynard-notification-send -u low -g 󰸌 "$(reynard-i18n theme.removed)" "$DISPLAY_NAME" || true
 echo "Removed $THEME_NAME"

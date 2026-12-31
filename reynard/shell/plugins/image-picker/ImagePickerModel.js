@@ -58,14 +58,32 @@ function loadRows(rows) {
     if (seen[fileName]) continue
     seen[fileName] = true
 
-    images.push({
+    var image = {
       filePath: path,
       fileName: fileName,
       thumbnailPath: columns[1] || path
-    })
+    }
+    // A theme also has a name of its own, and the picture above is of its dark
+    // half when it ships both.
+    if (columns[2]) image.label = columns[2]
+    if (columns[4]) image.lightThumbnailPath = columns[4]
+    if (columns[3]) image.halves = columns[3].split(" ")
+    images.push(image)
   }
 
   return images
+}
+
+function hasBothHalves(image) {
+  return !!image && !!image.halves && image.halves.length === 2
+}
+
+// The half of a theme a choice of dark, light or auto shows; autoHalf is what
+// auto means at the moment.
+function shownHalf(image, choice, autoHalf) {
+  if (!image || !image.halves) return ""
+  if (!hasBothHalves(image)) return image.halves[0]
+  return choice === "auto" ? autoHalf : choice
 }
 
 function itemMatches(images, index, filterText) {
@@ -74,7 +92,8 @@ function itemMatches(images, index, filterText) {
   if (!needle) return true
 
   var path = String(images[index].filePath || "")
-  return nameForPath(path).toLowerCase().indexOf(needle) !== -1
+  return String(images[index].label || "").toLowerCase().indexOf(needle) !== -1
+      || nameForPath(path).toLowerCase().indexOf(needle) !== -1
       || labelForPath(path).toLowerCase().indexOf(needle) !== -1
 }
 
@@ -204,6 +223,8 @@ if (typeof module !== "undefined") {
     canDeleteTheme: canDeleteTheme,
     replacementSelectionPath: replacementSelectionPath,
     loadRows: loadRows,
+    hasBothHalves: hasBothHalves,
+    shownHalf: shownHalf,
     itemMatches: itemMatches,
     firstMatchingIndex: firstMatchingIndex,
     filteredPosition: filteredPosition,

@@ -140,7 +140,7 @@
         "warning.background": "{{ yellow }}20",
         "warning.border": "{{ yellow }}60",
         "players": [
-          { "cursor": "{{ bright_foreground }}", "background": "{{ bright_foreground }}", "selection": "{{ selection_background }}60" },
+          { "cursor": "{{ bright_foreground }}", "background": "{{ bright_foreground }}", "selection": "{{ selection }}60" },
           { "cursor": "{{ blue }}", "background": "{{ blue }}", "selection": "{{ blue }}40" },
           { "cursor": "{{ magenta }}", "background": "{{ magenta }}", "selection": "{{ magenta }}40" },
           { "cursor": "{{ orange }}", "background": "{{ orange }}", "selection": "{{ orange }}40" },
