@@ -35,7 +35,7 @@ anarchy-update [-y]
   ├─ anarchy-update-image      (bootc upgrade, output straight to the terminal)
   │    └─ if image step succeeded: anarchy-done mark first-update && anarchy-shell -q anarchy.system-update clear
   ├─ anarchy-update-flatpak    (flatpak update --noninteractive for user/system remotes)
-  ├─ anarchy-update-brew       (brew update / upgrade when Homebrew is initialized)
+  ├─ anarchy-update-brew       (brew update / upgrade by an administrator, when anything is installed with it)
   ├─ anarchy-update-mise       (mise upgrade when Mise is present)
   ├─ anarchy-hook post-update
   ├─ anarchy-restart-browser --quiet
@@ -61,4 +61,4 @@ Theme rendering no longer depends on package hooks or one-shot migrations. On se
 Because `bootc upgrade` only stages a new OCI deployment without modifying the running root filesystem:
 
 - Running `sudo bootc rollback` and rebooting switches `/usr` back to the prior deployment cleanly.
-- User software installed under `$HOME` (Flatpak user apps, Mise tools, Homebrew formulae) and configuration under `~/.config/` remain untouched.
+- User software installed under `$HOME` (Flatpak user apps, Mise tools, Homebrew formulae under `/home/linuxbrew`) and configuration under `~/.config/` remain untouched.

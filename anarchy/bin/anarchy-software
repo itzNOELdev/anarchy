@@ -245,13 +245,7 @@ ensure_manager() {
     ;;
   brew)
     [[ -r . ]] || cd "$HOME"
-    source "$ANARCHY_PATH/default/anarchy/installers/brew-common.sh"
-    if [[ $op == "install" ]]; then
-      require_brew --offer "$ENTRY_NAME"
-    else
-      require_brew "$ENTRY_NAME"
-    fi
-    return
+    return 0
     ;;
   mise)
     type -P mise >/dev/null 2>&1 || {

@@ -37,15 +37,9 @@ sleep 2
 type_password
 expect "seasoned reaches the desktop" wait_for 100 shell_ready
 
-# Ensure seasoned owns a Homebrew prefix so seasoned can test brew install/remove
-# without wheel sudo privileges.
-root_vm bash -ec '
-  install -d -o seasoned -g seasoned /home/linuxbrew/.linuxbrew
-  git clone --depth=1 https://github.com/Homebrew/brew /home/linuxbrew/.linuxbrew/Homebrew
-  install -d -o seasoned -g seasoned /home/linuxbrew/.linuxbrew/bin /home/linuxbrew/.linuxbrew/etc /home/linuxbrew/.linuxbrew/include /home/linuxbrew/.linuxbrew/lib /home/linuxbrew/.linuxbrew/opt /home/linuxbrew/.linuxbrew/sbin /home/linuxbrew/.linuxbrew/share /home/linuxbrew/.linuxbrew/var/homebrew/linked /home/linuxbrew/.linuxbrew/Caskroom /home/linuxbrew/.linuxbrew/Cellar
-  ln -sf ../Homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew
-  chown -R seasoned:seasoned /home/linuxbrew
-'
+# Administrators install with Homebrew, without a password.
+root_vm usermod -aG wheel seasoned
+check "Homebrew is in place from the first start" root_vm systemctl is-active --quiet homebrew-update.timer
 
 # 1. Flatpak (moonlight -> com.moonlight_stream.Moonlight, user scope)
 session_vm anarchy-software install moonlight
@@ -62,6 +56,7 @@ check "Mise removes bun cleanly" assert_status bun "not installed"
 # 3. Brew (elixir)
 session_vm bash -ec 'cd "$HOME" && anarchy-software install elixir'
 check "Brew installs Elixir for seasoned" assert_status elixir "installed (brew)"
+check "What Homebrew installs belongs to its own account" root_vm bash -c '[[ $(stat -c %U /home/linuxbrew/.linuxbrew/Cellar/elixir) == "linuxbrew" ]]'
 session_vm bash -ec 'cd "$HOME" && anarchy-software remove elixir'
 check "Brew removes Elixir cleanly" assert_status elixir "not installed"
 

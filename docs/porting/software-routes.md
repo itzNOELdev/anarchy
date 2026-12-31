@@ -19,7 +19,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | Grok CLI, Antigravity CLI (agy), Muse, Oh My Pi (omp), OpenRouter Ori, DeepSeek dsh, MiniMax Code, Freebuff, Devin CLI | Omarchy/AUR packages | Mise; Devin by Installer: `ai-devin.sh` *verify* |
 | ChatGPT/Codex desktop, Claude desktop, Hermes, Herdr, OpenClaw, Amp desktop, Antigravity desktop, OpenCode desktop, Perplexity, Grok Bot | AUR/Omarchy packages, AppImages, installers | Installer (upstream AppImage or script into `~/.local`) *verify*; OpenClaw as Mise `npm:openclaw` |
 | LM Studio | `lmstudio-bin` | Installer: official AppImage *verify* |
-| Ollama | `ollama` | Installer: `ai-ollama.sh` → Brew `ollama` after `brew-install` |
+| Ollama | `ollama` | Installer: `ai-ollama.sh` → Brew `ollama` |
 
 ## Browsers
 

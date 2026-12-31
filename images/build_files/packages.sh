@@ -48,7 +48,7 @@ TOOLS=(
   vips vips-tools xrandr mariadb-connector-c libpq compat-lua
   herdr usage playwright-cli disktree try ssh-tpm-agent pi-coding-agent
   python3-cairo python3-gobject pipewire-utils librsvg2-tools rocm-smi
-  host-spawn
+  host-spawn homebrew
 )
 
 INPUT_METHODS=(

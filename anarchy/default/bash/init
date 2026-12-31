@@ -68,14 +68,9 @@ _anarchy_starship_cfg="${STARSHIP_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/star
 [[ -e $_anarchy_starship_cfg ]] || _anarchy_starship_cfg=""
 _anarchy_zoxide=$(type -P zoxide)
 _anarchy_mise=$(type -P mise)
-_anarchy_brew=/home/linuxbrew/.linuxbrew/bin/brew
 _anarchy_dircolors=$(_anarchy_dircolors_file)
-_anarchy_stamp_files "$_anarchy_starship" "$_anarchy_starship_cfg" "$_anarchy_zoxide" "$_anarchy_mise" "$_anarchy_brew" "$_anarchy_dircolors"
+_anarchy_stamp_files "$_anarchy_starship" "$_anarchy_starship_cfg" "$_anarchy_zoxide" "$_anarchy_mise" "$_anarchy_dircolors"
 
-# Homebrew first, so everything after it finds its tools.
-if [[ -x $_anarchy_brew ]]; then
-  _anarchy_source_cached_init brew "$_anarchy_brew" "${_anarchy_stamps[$_anarchy_brew]:-}" "" shellenv bash
-fi
 if [[ -n $_anarchy_dircolors ]]; then
   _anarchy_source_cached_init dircolors /usr/bin/dircolors "${_anarchy_stamps[$_anarchy_dircolors]:-}" "" --sh "$_anarchy_dircolors"
 fi
@@ -96,7 +91,7 @@ fi
 if [[ -n $_anarchy_zoxide ]]; then
   _anarchy_source_cached_init zoxide "$_anarchy_zoxide" "${_anarchy_stamps[$_anarchy_zoxide]:-}" _anarchy_transform_zoxide_init init bash
 fi
-unset _anarchy_starship _anarchy_starship_cfg _anarchy_zoxide _anarchy_mise _anarchy_brew _anarchy_dircolors _anarchy_stamps
+unset _anarchy_starship _anarchy_starship_cfg _anarchy_zoxide _anarchy_mise _anarchy_dircolors _anarchy_stamps
 unset -f _anarchy_source_cached_init _anarchy_in_mise_project _anarchy_stamp_files _anarchy_dircolors_file _anarchy_transform_starship_init _anarchy_transform_zoxide_init _anarchy_starship_ps2_is_static
 
 if command -v try &> /dev/null; then

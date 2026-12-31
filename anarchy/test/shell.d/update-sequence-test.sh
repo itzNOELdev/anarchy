@@ -118,6 +118,9 @@ cat >"$stub_bin/brew" <<'SH'
 #!/bin/bash
 printf 'brew %s\n' "$*" >>"$CALL_LOG"
 case "$1" in
+  list)
+    printf '%s\n' "${TEST_BREW_LIST-cloudflared}"
+    ;;
   update)
     [[ ${TEST_BREW_FAIL:-0} != "1" ]]
     ;;
@@ -144,26 +147,22 @@ else
 fi
 SH
 
-chmod +x "$stub_bin"/{bootc,flatpak,brew,mise}
+cat >"$stub_bin/id" <<'SH'
+#!/bin/bash
+[[ $* != "-nG" ]] || exec echo "${TEST_GROUPS:-ann wheel}"
+exec /usr/bin/id "$@"
+SH
 
-# Keep optional brew out unless tests put fake brew first on PATH.
-alt_no_brew="$test_tmp/alt-bin"
-mkdir -p "$alt_no_brew"
-for cmd in "$stub_bin"/*; do
-  name=${cmd##*/}
-  [[ $name == "brew" ]] && continue
-  ln -sf "$cmd" "$alt_no_brew/$name"
-done
+chmod +x "$stub_bin"/{bootc,flatpak,brew,mise,id}
 
 run_update() {
   rm -rf "$state_flag_dir" && mkdir -p "$state_flag_dir"
   : >"$test_tmp/calls"
   CALL_LOG="$test_tmp/calls" \
     FLAG_DIR="$state_flag_dir" \
-    ANARCHY_BREW_PREFIX="$test_tmp/no-brew" \
     ANARCHY_UPDATE_LOGGED=1 \
     HOME="$SUDO_TEST_HOME" \
-    PATH="${TEST_PATH_PREFIX:-$stub_bin}:/usr/bin:/bin" \
+    PATH="$stub_bin:/usr/bin:/bin" \
     "$SUDO_TEST_ROOT/bin/anarchy-update" "$@" >"$test_tmp/out" 2>"$test_tmp/err"
 }
 
@@ -201,10 +200,12 @@ grep -Fx 'mise bun@latest installed' "$test_tmp/out" >/dev/null || fail "later s
   fail "failed image step must not clear shell update indicator"
 pass "image failure skips clearing indicator, still runs remaining steps, and exits non-zero"
 
-# 4. test_missing_brew_is_skipped
-TEST_PATH_PREFIX="$alt_no_brew" run_update -y || fail "update with missing brew should exit 0"
-grep -Fx 'Homebrew is not installed; skipping Brew update.' "$test_tmp/out" >/dev/null || fail "missing brew must be reported skipped" "$(cat "$test_tmp/out")"
-pass "missing brew is skipped and update succeeds"
+# 4. test_brew_left_alone
+TEST_GROUPS="bo" run_update -y || fail "an update by somebody who is no administrator should exit 0"
+! grep -q '^brew' "$test_tmp/calls" || fail "only an administrator updates everyone's Homebrew" "$(cat "$test_tmp/calls")"
+TEST_BREW_LIST="" run_update -y || fail "an update with nothing from Homebrew should exit 0"
+! grep -q '^brew up' "$test_tmp/calls" || fail "Homebrew is left alone with nothing installed" "$(cat "$test_tmp/calls")"
+pass "Homebrew is updated by administrators, and only when it is used"
 
 # 5. test_staged_image_offers_reboot / test_no_staged_image_no_reboot_prompt
 : >"$test_tmp/calls"

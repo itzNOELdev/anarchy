@@ -12,14 +12,11 @@ _anarchy_starship=${commands[starship]:-}
 _anarchy_starship_cfg=${STARSHIP_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml}
 _anarchy_zoxide=${commands[zoxide]:-}
 _anarchy_mise=${commands[mise]:-}
-_anarchy_brew=/home/linuxbrew/.linuxbrew/bin/brew
 _anarchy_dircolors=$(_anarchy_dircolors_file)
-_anarchy_stamp_files "$_anarchy_starship" "$_anarchy_starship_cfg" "$_anarchy_zoxide" "$_anarchy_mise" "$_anarchy_brew" "$_anarchy_dircolors"
+_anarchy_stamp_files "$_anarchy_starship" "$_anarchy_starship_cfg" "$_anarchy_zoxide" "$_anarchy_mise" "$_anarchy_dircolors"
 
-# Homebrew first: it adds its completions to fpath.
-if [[ -x $_anarchy_brew ]]; then
-  _anarchy_source_cached_init brew "$_anarchy_brew" "${_anarchy_stamps[$_anarchy_brew]:-}" "" shellenv zsh
-fi
+# What Homebrew's software completes.
+fpath+=(/home/linuxbrew/.linuxbrew/share/zsh/site-functions(N))
 if [[ -n $_anarchy_dircolors ]]; then
   _anarchy_source_cached_init dircolors /usr/bin/dircolors "${_anarchy_stamps[$_anarchy_dircolors]:-}" "" --sh "$_anarchy_dircolors"
   zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
@@ -120,5 +117,5 @@ _anarchy_first_prompt() {
 add-zsh-hook precmd _anarchy_first_prompt
 add-zsh-hook preexec _anarchy_finish_init
 
-unset _anarchy_starship _anarchy_starship_cfg _anarchy_zoxide _anarchy_brew _anarchy_dircolors
+unset _anarchy_starship _anarchy_starship_cfg _anarchy_zoxide _anarchy_dircolors
 unfunction _anarchy_transform_starship_init _anarchy_dircolors_file _anarchy_in_mise_project

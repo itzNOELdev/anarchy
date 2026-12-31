@@ -23,7 +23,16 @@ Installs and removals wait for one another, so you can start several at once. Re
 
 ## Homebrew & Mise
 
-Command-line packages outside the base image are best installed through [Homebrew](https://brew.sh/) (`brew install <formula>`), while language runtimes and version-pinned developer CLIs belong in [Mise](https://mise.jdx.dev/) (`mise use -g <tool>`). Both are kept up to date automatically by `anarchy update`.
+Command-line packages outside the base image are best installed through [Homebrew](https://brew.sh/) (`brew install <formula>`), while language runtimes and version-pinned developer CLIs belong in [Mise](https://mise.jdx.dev/) (`mise use -g <tool>`). Both are kept up to date by `anarchy update`.
+
+Homebrew is ready from the first start, and there is one copy of it for everyone on the computer:
+
+- Administrators install, update and remove with it. Anyone else is asked for an administrator's password.
+- Everyone can run what is installed. Where the system has a program of the same name, the system's is the one that runs. `$(brew --prefix)/bin/git` runs Homebrew's `git` all the same.
+- It belongs to an account of its own, `linuxbrew`, so nothing it installs can read your files while it is being installed. Don't use `sudo` with it.
+- What it runs with `brew services` belongs to that account too, and keeps running when you log out.
+- What is installed with it is updated in the background once a day. `sudo systemctl disable --now homebrew-update.timer` stops that.
+- If it ever breaks, `brew-repair` puts it back in order and keeps what you installed.
 
 ## AppImages
 

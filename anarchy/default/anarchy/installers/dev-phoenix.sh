@@ -1,9 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-# Where Homebrew puts the mix that comes with the elixir entry.
-PATH="$PATH:${ANARCHY_BREW_PREFIX:-/home/linuxbrew/.linuxbrew}/bin"
-
 case "${1:-}" in
 detect)
   compgen -G "$HOME/.mix/archives/phx_new*" >/dev/null 2>&1

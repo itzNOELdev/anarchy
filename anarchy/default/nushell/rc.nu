@@ -4,12 +4,9 @@
 $env.ANARCHY_PATH = ($env.ANARCHY_PATH? | default "/usr/share/anarchy")
 
 # ---- Environment ----
-if ("/home/linuxbrew/.linuxbrew/bin/brew" | path exists) {
-    $env.HOMEBREW_PREFIX = "/home/linuxbrew/.linuxbrew"
-    $env.HOMEBREW_CELLAR = "/home/linuxbrew/.linuxbrew/Cellar"
-    $env.HOMEBREW_REPOSITORY = "/home/linuxbrew/.linuxbrew/Homebrew"
-    $env.PATH = ($env.PATH | split row (char esep) | prepend ["/home/linuxbrew/.linuxbrew/bin" "/home/linuxbrew/.linuxbrew/sbin"])
-}
+# Homebrew's software after the system's, as /etc/profile.d/homebrew.sh has it for
+# the other shells.
+$env.PATH = ($env.PATH | split row (char esep) | append ["/home/linuxbrew/.linuxbrew/bin" "/home/linuxbrew/.linuxbrew/sbin"] | uniq)
 
 # At a prompt `anarchy` is the one way in, so its command folder leaves PATH.
 # Agent accounts stay ahead of whatever tools mise puts there.

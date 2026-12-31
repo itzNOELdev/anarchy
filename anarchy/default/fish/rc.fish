@@ -34,9 +34,6 @@ if not set -q STARSHIP_CONFIG; and not test -e $config_home/starship.toml
 end
 
 # ---- Tools ----
-if test -x /home/linuxbrew/.linuxbrew/bin/brew
-    /home/linuxbrew/.linuxbrew/bin/brew shellenv fish | source
-end
 if command -q starship; and test "$TERM" != dumb
     and not test -f $__fish_config_dir/functions/fish_prompt.fish
     starship init fish --print-full-init | source

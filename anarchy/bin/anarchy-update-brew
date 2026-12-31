@@ -4,23 +4,13 @@
 
 set -e
 
-find_brew() {
-  if command -v brew >/dev/null 2>&1; then
-    command -v brew
-  elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
-    printf '%s\n' /home/linuxbrew/.linuxbrew/bin/brew
-  fi
-}
-
-brew_bin=$(find_brew)
-if [[ -z $brew_bin ]]; then
-  echo "Homebrew is not installed; skipping Brew update."
-  exit 0
-fi
+# It belongs to everyone here, so an administrator updates it. It does so by
+# itself every day too (homebrew-update.timer).
+[[ " $(id -nG) " == *" wheel "* ]] || exit 0
+[[ -r . ]] || cd "$HOME"
+[[ -n $(brew list -1) ]] || exit 0
 
 echo -e "\e[32m\n$(anarchy-i18n update.brew)\e[0m"
 
-[[ -r . ]] || cd "$HOME"
-
-"$brew_bin" update
-"$brew_bin" upgrade
+brew update
+brew upgrade
