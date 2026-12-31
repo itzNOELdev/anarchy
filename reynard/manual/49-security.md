@@ -10,7 +10,7 @@ For fingerprint and FIDO2 hardware authentication, see [hardware authentication]
 
 ## Changing your passwords
 
-On LUKS-encrypted drives provisioned alongside your login account, _Login & Security > Password_ in Settings or `reynard security password` updates your LUKS drive passphrase and login password together so they stay in sync. On unencrypted drives, it updates your login password only.
+On LUKS-encrypted drives provisioned alongside your login account, _Login & Security > Password_ in Settings or `reynard security password` updates your LUKS drive passphrase and login password together so they stay in sync. On unencrypted drives, and when [several people](48-sharing-a-computer.md) have an account, it updates your login password only.
 
 To change the passphrase of another encrypted drive, run `reynard drive password` in a terminal.
 

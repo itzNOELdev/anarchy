@@ -63,6 +63,7 @@ This is the manual's table of contents. Trail, the manual's app, takes its chapt
 - [Configuration Files (Dotfiles)](44-dotfiles.md)
 - [Common Tweaks](45-common-tweaks.md)
 - [Shell Plugins](46-shell-plugins.md)
+- [Sharing a Computer](48-sharing-a-computer.md)
 
 ## Keeping It Safe
 
