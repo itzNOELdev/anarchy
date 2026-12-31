@@ -8,9 +8,9 @@ description: >
 
 Anarchy's own apps are dead simple on purpose: one window, one job, driven from the keyboard, following the desktop's theme, and installed like any other package. Build new ones the same way. `templates.md` has the starter files; the ones it marks as shared are the same byte for byte in every Anarchy app, so a fix to one reaches all of them. The published apps are the reference for anything bigger:
 
-- Den, the settings app: https://github.com/itzNOELdev/anarchy/tree/main/den. Qt Quick panes over one C++ store, and `tests/den_tests.cpp`, which drives that store against a fake system with no display.
-- Stash, the file manager: https://github.com/itzNOELdev/anarchy/tree/main/stash. The portal file picker it serves to other apps, keyboard-first lists, and background work that outlives its window.
-- Snare, screenshots and annotation: https://github.com/itzNOELdev/anarchy/tree/main/snare. Built on Qt Widgets and layer-shell rather than Qt Quick, so a reference for capture, not for shape.
+- Den, the settings app: https://github.com/ferret-linux/anarchy/tree/main/den. Qt Quick panes over one C++ store, and `tests/den_tests.cpp`, which drives that store against a fake system with no display.
+- Stash, the file manager: https://github.com/ferret-linux/anarchy/tree/main/stash. The portal file picker it serves to other apps, keyboard-first lists, and background work that outlives its window.
+- Snare, screenshots and annotation: https://github.com/ferret-linux/anarchy/tree/main/snare. Built on Qt Widgets and layer-shell rather than Qt Quick, so a reference for capture, not for shape.
 
 ## Before writing code
 

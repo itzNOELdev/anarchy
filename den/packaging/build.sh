@@ -64,7 +64,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Anarchy's Settings app
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/den
+URL:            https://github.com/ferret-linux/anarchy/tree/main/den
 # QML modules and image plugins load at runtime, unseen by the ELF scan.
 Requires:       qt6-qtdeclarative
 Requires:       qt6-qtimageformats

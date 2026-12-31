@@ -65,7 +65,7 @@ Version:        ${ROAM_VERSION}
 Release:        ${ROAM_RELEASE}%{?dist}
 Summary:        A camera over Anarchy's endless layouts
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/roam
+URL:            https://github.com/ferret-linux/anarchy/tree/main/roam
 Requires:       hyprland = ${HYPRLAND_EVR}
 
 %description

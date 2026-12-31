@@ -8,9 +8,9 @@ Anarchy comes in three editions, each with an optional `-nvidia` variant for ded
 
 | Image | Best for |
 | --- | --- |
-| `ghcr.io/itznoeldev/anarchy-sx:latest` (`-nvidia`) | Everyone: the whole desktop, with Hyprland, Quickshell, Ghostty, Helium, Stash and Neovim |
-| `ghcr.io/itznoeldev/anarchy-gx:latest` (`-nvidia`) | Gaming: adds Steam, Wine, MangoHud, Gamescope and VR |
-| `ghcr.io/itznoeldev/anarchy-dx:latest` (`-nvidia`) | Development: adds Docker, virtual machines (libvirt, QEMU, Incus) and local AI models (Ollama, llama.cpp, Whisper) |
+| `ghcr.io/ferret-linux/anarchy-sx:latest` (`-nvidia`) | Everyone: the whole desktop, with Hyprland, Quickshell, Ghostty, Helium, Stash and Neovim |
+| `ghcr.io/ferret-linux/anarchy-gx:latest` (`-nvidia`) | Gaming: adds Steam, Wine, MangoHud, Gamescope and VR |
+| `ghcr.io/ferret-linux/anarchy-dx:latest` (`-nvidia`) | Development: adds Docker, virtual machines (libvirt, QEMU, Incus) and local AI models (Ollama, llama.cpp, Whisper) |
 
 Pick the standard image for Intel/AMD graphics or hybrid laptops that run the desktop on the integrated GPU, and the `-nvidia` build when driving displays directly with an NVIDIA card. Once installed, _Update > Edition_ switches editions and picks the NVIDIA build for you when the hardware calls for it.
 
@@ -20,17 +20,17 @@ Pick the standard image for Intel/AMD graphics or hybrid laptops that run the de
 2. Verify the signed image tag or digest if you want to check provenance against [`cosign.pub`](../../cosign.pub):
 
 ```bash
-cosign verify --key https://raw.githubusercontent.com/itzNOELdev/anarchy/main/cosign.pub ghcr.io/itznoeldev/anarchy-sx:latest
+cosign verify --key https://raw.githubusercontent.com/ferret-linux/anarchy/main/cosign.pub ghcr.io/ferret-linux/anarchy-sx:latest
 ```
 
 3. Switch deployments and reboot:
 
 ```bash
-sudo bootc switch ghcr.io/itznoeldev/anarchy-sx:latest
+sudo bootc switch ghcr.io/ferret-linux/anarchy-sx:latest
 sudo systemctl reboot
 ```
 
-Switching between editions later works the same way (`sudo bootc switch ghcr.io/itznoeldev/anarchy-gx:latest`) without touching your home directory.
+Switching between editions later works the same way (`sudo bootc switch ghcr.io/ferret-linux/anarchy-gx:latest`) without touching your home directory.
 
 ## Use a wired or 2.4 GHz keyboard for disk unlock
 
@@ -46,4 +46,4 @@ Anarchy's desktop is in English. To write dates, numbers, and units in apps the 
 
 ## Help if you're stuck
 
-If you run into trouble, [open an issue](https://github.com/itzNOELdev/anarchy/issues) describing your hardware, edition, and what you tried.
+If you run into trouble, [open an issue](https://github.com/ferret-linux/anarchy/issues) describing your hardware, edition, and what you tried.

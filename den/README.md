@@ -3,7 +3,7 @@
 ![Settings for Anarchy: the Displays pane arranging two monitors, the theme gallery, and more panes, in the current theme](docs/screenshot.png)
 
 One window for the things you would otherwise change by hand in config files
-on [Anarchy](https://github.com/itzNOELdev/anarchy), laid out like a desktop settings app and
+on [Anarchy](https://github.com/ferret-linux/anarchy), laid out like a desktop settings app and
 drawn like the Anarchy shell's own panels, in the current theme's colors and
 monospace font.
 

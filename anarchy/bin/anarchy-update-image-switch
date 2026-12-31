@@ -38,7 +38,7 @@ if anarchy-hw-nvidia; then
   suffix+="-nvidia"
 fi
 
-ref="ghcr.io/itznoeldev/anarchy${suffix}:latest"
+ref="ghcr.io/ferret-linux/anarchy${suffix}:latest"
 
 echo "Switching to $ref. Your files stay where they are, but a reboot is required."
 gum confirm --default=false "Switch image?" || { echo "Cancelled."; exit 0; }

@@ -57,7 +57,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Remote desktop for Hyprland over SSH
 License:        GPL-3.0-only AND MIT AND BSD-2-Clause
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/warren
+URL:            https://github.com/ferret-linux/anarchy/tree/main/warren
 Requires:       openssh-clients
 Requires:       hicolor-icon-theme
 

@@ -288,7 +288,7 @@ private slots:
         backend.follow("https://example.org/");
         backend.follow("../LICENSE");
         QCOMPARE(outside[0][0].toUrl(), QUrl("https://example.org/"));
-        QCOMPARE(outside[1][0].toUrl(), QUrl("https://github.com/itzNOELdev/anarchy/blob/main/anarchy/LICENSE"));
+        QCOMPARE(outside[1][0].toUrl(), QUrl("https://github.com/ferret-linux/anarchy/blob/main/anarchy/LICENSE"));
         QCOMPARE(backend.current(), 0);
 
         backend.open("zebra key");

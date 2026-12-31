@@ -51,7 +51,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Anarchy's assistant
 License:        GPL-3.0-only
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/jill
+URL:            https://github.com/ferret-linux/anarchy/tree/main/jill
 Requires:       bubblewrap
 Requires:       glib2
 Requires:       grim

@@ -128,6 +128,6 @@ To remove this diagnostic override:
 
 ## Submit the report
 
-Open a new issue in [itzNOELdev/anarchy](https://github.com/itzNOELdev/anarchy/issues/new).
+Open a new issue in [ferret-linux/anarchy](https://github.com/ferret-linux/anarchy/issues/new).
 Include the hardware details, commands tried, and diagnostic output.
 If GitHub rejects the issue, provide its exact error message through the current support channel.

@@ -6,7 +6,7 @@ https://github.com/user-attachments/assets/58bb3de6-d425-4f8e-a01c-79da7a26a9f0
 
 # Albino
 
-Albino is a desktop theming application for [Anarchy](https://github.com/itzNOELdev/anarchy). Extract 16-color palettes from wallpapers, preview them on an Anarchy desktop, and apply cohesive themes across your system.
+Albino is a desktop theming application for [Anarchy](https://github.com/ferret-linux/anarchy). Extract 16-color palettes from wallpapers, preview them on an Anarchy desktop, and apply cohesive themes across your system.
 
 ## Features
 
@@ -47,7 +47,7 @@ Albino is included preinstalled on Anarchy.
 # Fedora
 sudo dnf install golang gcc pkgconf-pkg-config nodejs-npm gtk4-devel webkitgtk6.0-devel
 
-git clone https://github.com/itzNOELdev/anarchy.git
+git clone https://github.com/ferret-linux/anarchy.git
 cd anarchy/albino && make build
 ```
 
@@ -79,7 +79,7 @@ Run `albino --help` to list all commands and flags.
 ## Local Development
 
 ```bash
-git clone https://github.com/itzNOELdev/anarchy.git
+git clone https://github.com/ferret-linux/anarchy.git
 cd anarchy/albino
 
 cd frontend && npm ci && cd ..

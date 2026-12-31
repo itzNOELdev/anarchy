@@ -69,7 +69,7 @@ Version:        ${VERSION[$program]}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        ${SUMMARY[$program]}
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/kit/${program}
+URL:            https://github.com/ferret-linux/anarchy/tree/main/kit/${program}
 ${REQUIRES[$program]}
 
 %description

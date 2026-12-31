@@ -22,7 +22,7 @@ done | while read -r vault_path; do
   "minAppVersion": "0.16.0",
   "description": "Automatically syncs with your current Anarchy system theme colors and fonts",
   "author": "Anarchy",
-  "authorUrl": "https://github.com/itzNOELdev/anarchy"
+  "authorUrl": "https://github.com/ferret-linux/anarchy"
 }
 EOF
 

@@ -65,7 +65,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Screenshots, annotation and text recognition for Anarchy
 License:        GPL-3.0-only AND MIT AND OFL-1.1 AND ISC
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/snare
+URL:            https://github.com/ferret-linux/anarchy/tree/main/snare
 Requires:       tesseract
 Requires:       tesseract-langpack-eng
 Requires:       wl-clipboard

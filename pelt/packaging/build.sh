@@ -79,7 +79,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Video wallpaper engine for Anarchy's Hyprland desktop
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/pelt
+URL:            https://github.com/ferret-linux/anarchy/tree/main/pelt
 Requires:       socat
 
 %description

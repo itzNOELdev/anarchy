@@ -57,7 +57,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Terminal-art screensaver for Anarchy's Hyprland desktop
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/burrow
+URL:            https://github.com/ferret-linux/anarchy/tree/main/burrow
 Requires:       fontconfig
 
 %description

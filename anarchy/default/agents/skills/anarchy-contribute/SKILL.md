@@ -1,12 +1,12 @@
 ---
 name: anarchy-contribute
 description: >
-  Report an Anarchy bug, suggest a feature, or submit a fix upstream to itzNOELdev/anarchy: deciding whether it is Anarchy's bug at all, where it belongs (Anarchy or the program's own project), gathering diagnostics and a capture, searching for duplicates, getting the user's go-ahead, filing or commenting with gh, and opening a pull request from a fork. Triggers: report a bug, file an issue, is this an Anarchy bug, feature request, suggestion, contribute, submit a fix, open a PR to Anarchy.
+  Report an Anarchy bug, suggest a feature, or submit a fix upstream to ferret-linux/anarchy: deciding whether it is Anarchy's bug at all, where it belongs (Anarchy or the program's own project), gathering diagnostics and a capture, searching for duplicates, getting the user's go-ahead, filing or commenting with gh, and opening a pull request from a fork. Triggers: report a bug, file an issue, is this an Anarchy bug, feature request, suggestion, contribute, submit a fix, open a PR to Anarchy.
 ---
 
 # Contributing to Anarchy
 
-Anarchy lives at https://github.com/itzNOELdev/anarchy. Route each request to the right place:
+Anarchy lives at https://github.com/ferret-linux/anarchy. Route each request to the right place:
 
 - **Verified bugs** -> GitHub issues on that repo.
 - **Feature ideas and suggestions** -> GitHub issues on that repo too, with a title that says it is a suggestion.
@@ -58,8 +58,8 @@ For screen-recording failures specifically, rerun with `ANARCHY_SCREENRECORD_DEB
 A duplicate issue costs a maintainer more time than no report at all.
 
 ```bash
-gh search issues --repo itzNOELdev/anarchy "<program> <symptom>"
-gh issue list --repo itzNOELdev/anarchy --state all --search "<distinctive words>"
+gh search issues --repo ferret-linux/anarchy "<program> <symptom>"
+gh issue list --repo ferret-linux/anarchy --state all --search "<distinctive words>"
 ```
 
 Search on the program, the symptom, and distinctive details (an error message, a symbol from a backtrace) — not on the wording of the title you were about to write.
@@ -73,7 +73,7 @@ Include **closed** issues. A matching issue closed as fixed, when the bug still 
 If a plausible match comes back, read it properly first:
 
 ```bash
-gh issue view <number> --repo itzNOELdev/anarchy --comments
+gh issue view <number> --repo ferret-linux/anarchy --comments
 ```
 
 Confirm it is genuinely the same failure. The same program misbehaving is not the same bug if the trigger or the cause differs.
@@ -81,7 +81,7 @@ Confirm it is genuinely the same failure. The same program misbehaving is not th
 If it is the same, add to that issue rather than opening a new one — but only when you have something the thread does not already contain: a different reproduction, a symbolized stack where it has none, a narrower trigger, a version where it regressed. A comment that only says the bug happens to you too is noise. If that is all you have, tell the user so and file nothing.
 
 ```bash
-gh issue comment <number> --repo itzNOELdev/anarchy --body "..." [--attach './bug.png#What the bug looks like']
+gh issue comment <number> --repo ferret-linux/anarchy --body "..." [--attach './bug.png#What the bug looks like']
 ```
 
 ## Filing a New Issue
@@ -89,7 +89,7 @@ gh issue comment <number> --repo itzNOELdev/anarchy --body "..." [--attach './bu
 Only when the search turns up nothing that matches:
 
 ```bash
-gh issue create --repo itzNOELdev/anarchy --title "..." --body "..." [--attach './bug.png#What the bug looks like']
+gh issue create --repo ferret-linux/anarchy --title "..." --body "..." [--attach './bug.png#What the bug looks like']
 ```
 
 Include what happened, what was expected, steps to reproduce, system details, and the debug log URL (or the log itself). For a visual problem, attach the screenshot or recording with `--attach` (repeat it for several files; alt text for an image goes after `#`, and a video has none).
@@ -107,7 +107,7 @@ Use your actual model and harness names. If you are not certain of them, say so 
 Never develop against `/usr/share/anarchy`. Clone a working copy instead:
 
 ```bash
-gh repo fork itzNOELdev/anarchy --clone
+gh repo fork ferret-linux/anarchy --clone
 cd anarchy
 ```
 

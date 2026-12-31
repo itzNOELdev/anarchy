@@ -35,7 +35,7 @@ NOTIFICATIONS = [
   dict(web="discord.com", summary="#anarchy", gap=0.7,
        body="Sam: one more go at the icon size and I think that is it"),
   dict(web="discord.com", summary="#anarchy",
-       body="Mira: ship it, latest build is up at https://github.com/itzNOELdev/anarchy/releases"),
+       body="Mira: ship it, latest build is up at https://github.com/ferret-linux/anarchy/releases"),
   dict(app="Grok Bot", icon="grok-bot", summary="Grok Bot", actions=["default=View"],
        body="2 things need you since lunch: Mira asked about the release notes, "
             "and the notifications PR has a new review waiting on you."),

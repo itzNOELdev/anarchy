@@ -23,7 +23,7 @@ sudo dnf install golang gcc pkgconf-pkg-config nodejs-npm gtk4-devel webkitgtk6.
 Clone and build Albino:
 
 ```bash
-git clone https://github.com/itzNOELdev/anarchy.git
+git clone https://github.com/ferret-linux/anarchy.git
 cd anarchy/albino && make build
 ```
 

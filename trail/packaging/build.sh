@@ -59,7 +59,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Reads and searches the Anarchy manual
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/trail
+URL:            https://github.com/ferret-linux/anarchy/tree/main/trail
 # QML modules and image plugins load at runtime, unseen by the ELF scan.
 $(sed 's/^/Requires:       /' "$SRC/packaging/requires")
 

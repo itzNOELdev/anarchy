@@ -105,7 +105,7 @@ if [[ ${1:-} == "-y" ]] || anarchy-update-confirm; then
   update_stay_awake_stopped=1
 
   if (( any_failed )); then
-    echo -e "\n\033[0;31m$(anarchy-i18n update.failed)\n\n$(anarchy-i18n update.failedReview)\n\n$(anarchy-i18n update.failedHelp https://github.com/itzNOELdev/anarchy/issues)\033[0m" >&2
+    echo -e "\n\033[0;31m$(anarchy-i18n update.failed)\n\n$(anarchy-i18n update.failedReview)\n\n$(anarchy-i18n update.failedHelp https://github.com/ferret-linux/anarchy/issues)\033[0m" >&2
   fi
 
   "$ANARCHY_PATH/bin/anarchy-update-restart" --reboot-only

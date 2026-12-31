@@ -64,7 +64,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Anarchy's native boot splash and disk unlock
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/rouse
+URL:            https://github.com/ferret-linux/anarchy/tree/main/rouse
 Requires:       google-noto-sans-mono-fonts
 
 %description

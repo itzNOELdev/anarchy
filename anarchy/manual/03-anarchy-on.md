@@ -10,9 +10,9 @@ Use the `-nvidia` variants (the name of any [image](02-getting-started.md#pickin
 
 You can test Anarchy inside QEMU/KVM or another hypervisor capable of booting Fedora bootc images:
 
-- Install Fedora Silverblue in a VM (`x86_64`), enable 3D acceleration / virtio-gpu if available, and run `sudo bootc switch ghcr.io/itznoeldev/anarchy-sx:latest` followed by a reboot.
+- Install Fedora Silverblue in a VM (`x86_64`), enable 3D acceleration / virtio-gpu if available, and run `sudo bootc switch ghcr.io/ferret-linux/anarchy-sx:latest` followed by a reboot.
 - Anarchy's own automated bootc VM tests under `anarchy/test/bootc-vm` boot converted raw images directly in QEMU with TPM and LUKS support.
 
 ## Something else!
 
-If you're trying to get Anarchy working on hardware or a VM setup with issues specific to the desktop, [open an issue](https://github.com/itzNOELdev/anarchy/issues) describing your setup and GPU/hardware model.
+If you're trying to get Anarchy working on hardware or a VM setup with issues specific to the desktop, [open an issue](https://github.com/ferret-linux/anarchy/issues) describing your setup and GPU/hardware model.

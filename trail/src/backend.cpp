@@ -13,7 +13,7 @@ namespace {
 
 // Where the manual lives on the web, for links to files beside it that aren't
 // chapters.
-const char source[] = "https://github.com/itzNOELdev/anarchy/blob/main/anarchy/manual/";
+const char source[] = "https://github.com/ferret-linux/anarchy/blob/main/anarchy/manual/";
 constexpr int mostResults = 40;
 
 QString readFile(const QString &path) {

@@ -20,11 +20,11 @@ Anarchy ships in three editions, each built on Fedora's own bootc image, plus `-
 From Fedora Silverblue or Kinoite, or any other system that runs bootc:
 
 ```bash
-sudo bootc switch ghcr.io/itznoeldev/anarchy-sx:latest
+sudo bootc switch ghcr.io/ferret-linux/anarchy-sx:latest
 sudo systemctl reboot
 ```
 
-Replace `anarchy-sx` with `anarchy-gx` or `anarchy-dx` for another edition, and add `-nvidia` for an NVIDIA card. Switching editions on an already-installed system works the same way (`sudo bootc switch ghcr.io/itznoeldev/anarchy-gx:latest`) and preserves your home directory and installed user software across the reboot. _Update > Edition_ does this for you and picks the `-nvidia` build when the hardware needs it.
+Replace `anarchy-sx` with `anarchy-gx` or `anarchy-dx` for another edition, and add `-nvidia` for an NVIDIA card. Switching editions on an already-installed system works the same way (`sudo bootc switch ghcr.io/ferret-linux/anarchy-gx:latest`) and preserves your home directory and installed user software across the reboot. _Update > Edition_ does this for you and picks the `-nvidia` build when the hardware needs it.
 
 ## Image signing and cosign verification
 
@@ -33,10 +33,10 @@ CI signs every published image digest with Cosign (legacy registry signature tag
 Before switching to or pinning an image digest, you can verify it yourself:
 
 ```bash
-cosign verify --key https://raw.githubusercontent.com/itzNOELdev/anarchy/main/cosign.pub ghcr.io/itznoeldev/anarchy-sx:latest
+cosign verify --key https://raw.githubusercontent.com/ferret-linux/anarchy/main/cosign.pub ghcr.io/ferret-linux/anarchy-sx:latest
 ```
 
-**What this does and does not enforce:** Signing proves a build in `ghcr.io/itznoeldev/` came from CI and lets `cosign verify` check any tag or `@sha256:...` digest before you boot it. However, the default `/usr/share/containers/policy.json` inherited from Fedora uses `insecureAcceptAnything` for registries outside Red Hat, so `bootc switch` and `bootc upgrade` do not automatically reject an unsigned pull unless you verify a digest with `cosign verify` first or add a `sigstoreSigned` rule for `ghcr.io/itznoeldev` in `/etc/containers/policy.json`.
+**What this does and does not enforce:** Signing proves a build in `ghcr.io/ferret-linux/` came from CI and lets `cosign verify` check any tag or `@sha256:...` digest before you boot it. However, the default `/usr/share/containers/policy.json` inherited from Fedora uses `insecureAcceptAnything` for registries outside Red Hat, so `bootc switch` and `bootc upgrade` do not automatically reject an unsigned pull unless you verify a digest with `cosign verify` first or add a `sigstoreSigned` rule for `ghcr.io/ferret-linux` in `/etc/containers/policy.json`.
 
 ## Where user overrides go
 

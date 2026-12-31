@@ -193,7 +193,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Anarchy's LazyVim setup for Neovim, with its plugins
 License:        GPL-3.0-only AND MIT AND Apache-2.0
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/nvim
+URL:            https://github.com/ferret-linux/anarchy/tree/main/nvim
 Requires:       neovim
 Requires:       git-core
 Recommends:     ripgrep

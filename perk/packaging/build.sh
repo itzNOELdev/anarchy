@@ -65,7 +65,7 @@ Version:        ${PERK_VERSION}
 Release:        ${PERK_RELEASE}%{?dist}
 Summary:        Shake to find the cursor in Anarchy's Hyprland
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/perk
+URL:            https://github.com/ferret-linux/anarchy/tree/main/perk
 Requires:       hyprland = ${HYPRLAND_EVR}
 
 %description

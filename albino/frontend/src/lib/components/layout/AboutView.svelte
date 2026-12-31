@@ -7,12 +7,12 @@
     const links: Link[] = [
         {
             label: 'GitHub',
-            url: 'https://github.com/itzNOELdev/anarchy',
+            url: 'https://github.com/ferret-linux/anarchy',
             description: 'Source code and issues',
         },
         {
             label: 'Documentation',
-            url: 'https://github.com/itzNOELdev/anarchy/tree/main/albino/docs',
+            url: 'https://github.com/ferret-linux/anarchy/tree/main/albino/docs',
             description: 'CLI, installation, custom apps, and templates',
         },
     ];

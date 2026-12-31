@@ -44,7 +44,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoLock.lockFile = ./Cargo.lock;
 
   meta = {
-    homepage = "https://github.com/itzNOELdev/anarchy/tree/main/lure";
+    homepage = "https://github.com/ferret-linux/anarchy/tree/main/lure";
     license = lib.licenses.mit;
     maintainers = lib.maintainers.faukah;
   };

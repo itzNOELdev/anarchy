@@ -56,7 +56,7 @@ Version:        ${VERSION}
 Release:        ${RELEASE}%{?dist}
 Summary:        Screen-share picker with window previews for Hyprland
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/lure
+URL:            https://github.com/ferret-linux/anarchy/tree/main/lure
 Requires:       xdg-desktop-portal-hyprland
 # Its name before Anarchy renamed it; no other release of that name follows.
 Obsoletes:      hyprland-preview-share-picker <= ${VERSION}

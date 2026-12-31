@@ -64,7 +64,7 @@ Version:        ${COLLAR_VERSION}
 Release:        ${COLLAR_RELEASE}%{?dist}
 Summary:        Titlebars for floating windows in Anarchy's Hyprland
 License:        GPL-3.0-only AND BSD-3-Clause AND MIT
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/collar
+URL:            https://github.com/ferret-linux/anarchy/tree/main/collar
 Requires:       hyprland = ${HYPRLAND_EVR}
 
 %description

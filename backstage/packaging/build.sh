@@ -52,7 +52,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        The helper that slows and pauses hidden apps
 License:        GPL-3.0-only AND MIT
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/backstage
+URL:            https://github.com/ferret-linux/anarchy/tree/main/backstage
 Requires:       hyprland
 Requires:       iproute
 Requires:       pipewire-utils

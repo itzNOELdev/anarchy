@@ -2,7 +2,7 @@
 
 This chapter covers common problems and recovery paths. For quick "how do I..." questions, see [the FAQ](51-faq.md).
 
-If your issue isn't listed here, run `anarchy debug` in a terminal (`anarchy debug --no-sudo --print` for a non-interactive log in `~/.local/state/anarchy/debug.log`), then attach it to [an issue](https://github.com/itzNOELdev/anarchy/issues).
+If your issue isn't listed here, run `anarchy debug` in a terminal (`anarchy debug --no-sudo --print` for a non-interactive log in `~/.local/state/anarchy/debug.log`), then attach it to [an issue](https://github.com/ferret-linux/anarchy/issues).
 
 ## Starting up and updates
 

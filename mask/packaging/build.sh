@@ -59,7 +59,7 @@ Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Face Unlock for the Anarchy desktop
 License:        GPL-3.0-only AND MIT AND Apache-2.0
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/mask
+URL:            https://github.com/ferret-linux/anarchy/tree/main/mask
 BuildRequires:  systemd-rpm-macros
 Requires:       onnxruntime
 Requires:       pam

@@ -1,6 +1,6 @@
 # Releasing
 
-Pelt RPMs for Anarchy are built by [ferret-linux/packages](https://github.com/ferret-linux/packages) from the `pelt/` folder of `itzNOELdev/anarchy`.
+Pelt RPMs for Anarchy are built by [ferret-linux/packages](https://github.com/ferret-linux/packages) from the `pelt/` folder of `ferret-linux/anarchy`.
 
 ## Build steps
 

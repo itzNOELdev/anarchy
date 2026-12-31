@@ -65,7 +65,7 @@ Version:        ${VERSION}
 Release:        ${RELEASE}%{?dist}
 Summary:        Anarchy's Qt ${qt} platform theme, coloured by KDE colour schemes
 License:        GPL-3.0-only AND BSD-2-Clause
-URL:            https://github.com/itzNOELdev/anarchy/tree/main/moult
+URL:            https://github.com/ferret-linux/anarchy/tree/main/moult
 Provides:       ${replaces} = %{version}
 Obsoletes:      ${replaces} <= ${VERSION}
 

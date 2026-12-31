@@ -92,6 +92,6 @@ LABEL containers.bootc="1" \
       org.opencontainers.image.revision="${SOURCE_SHA}" \
       org.opencontainers.image.base.name="${BASE_IMAGE}" \
       org.opencontainers.image.base.digest="${BASE_DIGEST}" \
-      org.opencontainers.image.source="https://github.com/itzNOELdev/anarchy"
+      org.opencontainers.image.source="https://github.com/ferret-linux/anarchy"
 
 RUN bootc container lint

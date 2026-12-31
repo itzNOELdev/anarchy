@@ -59,7 +59,7 @@ if [[ $channel == "dev" ]]; then
   confirm_dev || { echo "Cancelled."; exit 0; }
   dev_checkout="$HOME/anarchy"
   validate_dev_checkout "$dev_checkout"
-  [[ -d $dev_checkout/.git ]] || git clone --filter=blob:none https://github.com/itzNOELdev/anarchy.git "$dev_checkout"
+  [[ -d $dev_checkout/.git ]] || git clone --filter=blob:none https://github.com/ferret-linux/anarchy.git "$dev_checkout"
   validate_dev_checkout "$dev_checkout"
   anarchy-dev-link "$dev_checkout/anarchy" --no-reboot
   anarchy-state set reboot-required

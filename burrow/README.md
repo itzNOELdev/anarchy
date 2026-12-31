@@ -1,6 +1,6 @@
 # burrow
 
-The [Anarchy](https://github.com/itzNOELdev/anarchy) screensaver: a native Wayland overlay on every display that animates your branding text with [dook](../dook) effects. A key press, click, scroll or mouse movement dismisses it.
+The [Anarchy](https://github.com/ferret-linux/anarchy) screensaver: a native Wayland overlay on every display that animates your branding text with [dook](../dook) effects. A key press, click, scroll or mouse movement dismisses it.
 
 ## In Anarchy
 
