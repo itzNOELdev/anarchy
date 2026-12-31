@@ -106,8 +106,8 @@ describes — which is why the batch works hard to be fast:
 
 - Command presence (`anarchy-cmd-present` and `anarchy-cmd-missing`) is
   answered in-process with `command -v` instead of a fork per row.
-- `anarchy-software detect <id>` is asked once for every row, through `anarchy-software installed <id>...`, which reads the catalog, the image's packages and Flatpak's apps a single time.
-- Commands that several rows read a value from — every Update > Flavour row
+- `anarchy-software detect <id>` is asked once for every row, through `anarchy-software installed --shipped <id>...`, which reads the catalog, the image's packages and Flatpak's apps a single time.
+- Commands that several rows read a value from — every Update > Edition row
   compares against `$(anarchy-update-image-current)` — run once, with the captured
   answer substituted into each expression. The reader list is
   `GUARD_READERS` in `MenuModel.js`; a new `$(anarchy-...)` reader used by
@@ -139,6 +139,11 @@ Something that is either on or off is one row with a `switch`, never an On row a
 Install rows should therefore carry `disabled:` with the presence check, not
 `when:`; Remove rows are the opposite, hiding via `when:` what is not there
 to remove. `menu-test.sh` enforces the Install side of this convention.
+
+What the image itself has built in can be neither installed nor removed, so a row
+running `anarchy-software-progress install` or `remove` is left out without any
+guard of its own when the image has that entry (`whenGuard` in `MenuModel.js`): GX
+has no Steam rows. A copy the user has beside it still gets its Remove row.
 
 ## Providers
 

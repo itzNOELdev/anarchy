@@ -475,6 +475,13 @@ test_installed_agrees_with_detect() {
     fail "test_installed_agrees_with_detect: detect finds the image, Flatpak and mise entries" "$one"
   [[ $(/usr/bin/tr ' ' '\n' <<<"${one% }" | /usr/bin/sort) == "$(/usr/bin/sort <<<"$all")" ]] ||
     fail "test_installed_agrees_with_detect: detect found $one, installed found:" "$all"
+  # Zen is in the image, and beside it only once Flatpak has it as well.
+  all=$(anarchy-software installed --shipped "${ids[@]}" | /usr/bin/grep : || true)
+  [[ $all == "shipped:zen" ]] ||
+    fail "test_installed_agrees_with_detect: says what the image has" "$all"
+  all=$(ANARCHY_TEST_FLATPAK_INSTALLED="--user:app.zen_browser.zen" anarchy-software installed --shipped zen | /usr/bin/paste -sd' ')
+  [[ $all == "zen shipped:zen own:zen" ]] ||
+    fail "test_installed_agrees_with_detect: says when there is a copy to remove beside the image's" "$all"
   pass "test_installed_agrees_with_detect"
 }
 

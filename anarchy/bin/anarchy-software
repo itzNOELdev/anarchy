@@ -3,7 +3,7 @@
 # anarchy:summary=Install, remove, and inspect optional software
 # anarchy:subcommand=list — List software catalog entries and status
 # anarchy:subcommand=status <id> — Show installation status for a software entry
-# anarchy:subcommand=installed <id>... — Print which of the given software entries are installed
+# anarchy:subcommand=installed [--shipped] <id>... — Print which of the given software entries are installed
 # anarchy:subcommand=install <id>... — Install software entries through their supported routes
 # anarchy:subcommand=remove <id>... — Remove software entries, or any Flatpak by its app id, while keeping user data
 # anarchy:subcommand=data <id> — Print the folders a removed software entry left behind
@@ -510,7 +510,14 @@ offer_delete_data() {
 
 # What detect answers for each entry, reading the catalog, the image's packages
 # and Flatpak's apps once for all of them. The menu asks about dozens at a time.
+# With --shipped, an entry the image has also gets a line shipped:<id>, and
+# own:<id> if there is a copy beside it that can be removed.
 run_installed() {
+  local shipped=false
+  if [[ ${1:-} == "--shipped" ]]; then
+    shipped=true
+    shift
+  fi
   require_catalog || return 1
   local manifest id pkg running=0
   local -A image_ids=() image_packages=() flatpak_apps=() mise_tools=()
@@ -570,6 +577,10 @@ run_installed() {
     fi
     {
       [[ $(run_status 2>/dev/null) == installed* ]] && printf '%s\n' "$ENTRY_ID"
+      if $shipped && image_installed; then
+        printf 'shipped:%s\n' "$ENTRY_ID"
+        [[ $(status_own 2>/dev/null) == installed* ]] && printf 'own:%s\n' "$ENTRY_ID"
+      fi
     } </dev/null &
   done < <(jq -r ".[] | select(.id | IN(\$ARGS.positional[])) | $entry_fields" "$catalog" --args "$@")
   wait

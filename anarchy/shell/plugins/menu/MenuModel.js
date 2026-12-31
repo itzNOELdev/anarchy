@@ -330,7 +330,7 @@ function altVariant(items, whenResults, disabledResults, entry, modifier) {
   if (!ref) return modifier === "ctrl" ? terminalVariant(entry) : null
   var variant = item(items, ref)
   if (!variant || variant.kind !== "action") return null
-  if (variant.when && whenResults && whenResults[variant.id] === false) return null
+  if (whenResults && whenResults[variant.id] === false) return null
   if (isDisabled(disabledResults, variant)) return null
   return variant
 }
@@ -362,7 +362,7 @@ function altVariantIds(items, itemOrder) {
 
 function isVisible(items, itemOrder, whenResults, entry, depth) {
   if (!entry) return false
-  if (entry.when && whenResults && whenResults[entry.id] === false) return false
+  if (whenResults && whenResults[entry.id] === false) return false
   if (entry.kind !== "menu" && entry.kind !== "link") return true
   if (entry.provider) return true
 
@@ -634,7 +634,7 @@ function displayRow(items, itemOrder, checkedResults, disabledResults, entry, de
 }
 
 // Commands a `checked:` expression reads a value out of. Every sibling row
-// asks the same one -- Update > Flavour has six rows all comparing
+// asks the same one -- Update > Edition has three rows all comparing
 // against `anarchy-update-image-current` -- so the batch runs it once and the rows
 // read the captured answer.
 //
@@ -674,7 +674,7 @@ function guardHelpers() {
 // use of the command to the real one.
 function guardSoftwareIds(guards) {
   var ids = []
-  var pattern = /\banarchy-software detect ([a-z0-9][a-z0-9.-]*)/g
+  var pattern = /\b(?:anarchy-software detect|__anarchy_offered (?:install|remove)) ([a-z0-9][a-z0-9.-]*)/g
   for (var match = pattern.exec(guards); match; match = pattern.exec(guards)) {
     if (ids.indexOf(match[1]) < 0) ids.push(match[1])
   }
@@ -713,14 +713,25 @@ function guardPrelude(guards) {
 
   var software = guardSoftwareIds(guards)
   if (software.length > 0) {
-    start += "exec {__anarchy_software_fd}< <(anarchy-software installed " + software.join(" ") + " 2>/dev/null)\n"
+    start += "exec {__anarchy_software_fd}< <(anarchy-software installed --shipped " + software.join(" ") + " 2>/dev/null)\n"
     collect += "mapfile -t __anarchy_software <&$__anarchy_software_fd\n"
       + "exec {__anarchy_software_fd}<&-\n"
       + 'anarchy-software() { if [[ $# == 2 && $1 == detect && " ' + software.join(" ") + ' " == *" $2 "* ]]; then '
       + '[[ " ${__anarchy_software[*]} " == *" $2 "* ]]; else command anarchy-software "$@"; fi; }\n'
+      + '__anarchy_offered() { [[ " ${__anarchy_software[*]} " != *" shipped:$2 "* || ( $1 == remove && " ${__anarchy_software[*]} " == *" own:$2 "* ) ]]; }\n'
   }
 
   return start + guardHelpers() + collect
+}
+
+// What the image has built in can be neither installed nor removed, so its rows
+// are left out of both menus. A copy beside it, as after switching from an
+// edition without it, still has its Remove row.
+function whenGuard(entry) {
+  var match = /^anarchy-software-progress (install|remove) ([a-z0-9][a-z0-9.-]*)$/.exec(entry.action || "")
+  var offered = match ? "__anarchy_offered " + match[1] + " " + match[2] : ""
+  if (!entry.when || !offered) return entry.when || offered
+  return "{ " + entry.when + "; } && " + offered
 }
 
 function guardReaderSlot(index) {
@@ -769,7 +780,8 @@ function guardScript(items) {
   for (var i = 0; i < ids.length; i++) {
     var entry = items[ids[i]]
     if (!entry) continue
-    if (entry.when) lines.push(guardLine(ids[i], "w", entry.when))
+    var when = whenGuard(entry)
+    if (when) lines.push(guardLine(ids[i], "w", when))
     if (entry.checked) lines.push(guardLine(ids[i], "c", entry.checked))
     if (entry.disabled) lines.push(guardLine(ids[i], "d", entry.disabled))
     if (entry.switchedOn) lines.push(guardLine(ids[i], "s", entry.switchedOn))

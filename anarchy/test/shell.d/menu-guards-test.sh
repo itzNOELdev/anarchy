@@ -303,3 +303,25 @@ pulled=$(<"$git_calls")
 [[ $pulled == "<-C><$many/tokyo night><pull>"$'\n'"<-C><$many/zen><pull>" ]] ||
   fail "anarchy-theme-update pulls each clone by its whole path" "got: $pulled"
 pass "anarchy-theme-update pulls each clone by its whole path"
+
+# What the image has is in neither menu, and what it has a copy of beside it can
+# still be removed.
+cat >"$stub_dir/anarchy-software" <<'SH'
+#!/bin/bash
+[[ $1 == "installed" && $2 == "--shipped" ]] || exit 1
+printf '%s\n' steam shipped:steam ollama shipped:ollama own:ollama zed
+SH
+chmod +x "$stub_dir/anarchy-software"
+shipped_script=$(menu_js '
+  const rows = {}
+  for (const id of ["steam", "ollama", "zed", "vim"]) {
+    for (const op of ["install", "remove"]) {
+      rows[`${op}.${id}`] = { id: `${op}.${id}`, when: op === "remove" ? `anarchy-software detect ${id}` : "", action: `anarchy-software-progress ${op} ${id}` }
+    }
+  }
+  return menu.guardScript(rows)
+')
+shipped_shown=$(PATH="$stub_dir:$PATH" bash -c "$shipped_script" | sed -n 's/:w:1$//p' | sort | paste -sd' ')
+[[ $shipped_shown == "install.vim install.zed remove.ollama remove.zed" ]] ||
+  fail "menu leaves out what the image has built in" "got: $shipped_shown"
+pass "menu leaves out what the image has built in"
