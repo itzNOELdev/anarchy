@@ -299,7 +299,9 @@ status_own() {
     fi
     ;;
   brew)
-    if brew list --versions "$ENTRY_REF" >/dev/null 2>&1; then
+    # Homebrew links what it installs here, and takes a fifth of a second to say so
+    # itself, which the menu would wait for.
+    if [[ -e ${HOMEBREW_PREFIX:-/home/linuxbrew/.linuxbrew}/opt/$ENTRY_REF ]]; then
       echo "installed (brew)"
     else
       echo "not installed"
