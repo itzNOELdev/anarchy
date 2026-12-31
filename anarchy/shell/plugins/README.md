@@ -41,6 +41,7 @@ User-installed plugins live alongside these conceptually but on disk under
 | Remote session | `anarchy.remote-session` | `service`               | `services/remote-session/Service.qml` |
 | Lock screen   | `anarchy.lock`            | `service`               | `lock/Service.qml`                    |
 | Fingerprint   | `anarchy.fingerprint`     | `panel`                 | `panels/fingerprint/Panel.qml`        |
+| Face Unlock   | `anarchy.face`            | `panel`                 | `panels/face/Panel.qml`               |
 | OSD           | `anarchy.osd`             | `panel`                 | `osd/Osd.qml`                         |
 | Polkit agent  | `anarchy.polkit`          | `service`               | `polkit/PolkitAgent.qml`              |
 | Dock          | `anarchy.dock`            | `service`               | `dock/Dock.qml`                       |
@@ -101,6 +102,10 @@ client while Hyprland still holds the session lock.
 ## Fingerprint
 
 Full-screen fingerprint setup, summoned by `anarchy-security-fingerprint`: a fingerprint on a darkened scrim whose ridges light up as the touches come in, over one status line. It opens and signs off on a scratchy transmission. The panel registers the next free finger by running `anarchy-setup-security-fingerprint-enroll` through `pkexec`, which installs the packages, enrolls, asks for a verifying touch and sets up PAM for sudo, polkit and the lock screen, printing one event per line; `EnrollmentModel.js` validates those lines. A failure one line can't explain closes the panel and opens the run's log (`~/.local/state/anarchy/fingerprint.log`) in a floating terminal, and a reader its platform keeps off hands over to `anarchy-security-fingerprint --terminal`. Summon it with `{"demo": true}` or `{"demo": "fail"}` to look at it without touching root or the reader.
+
+## Face Unlock
+
+Full-screen face setup, summoned by `anarchy-security-face` and by Settings: a ferret on a darkened scrim that turns its head as the owner turns theirs, in a ring that fills, over a line that says what to do. `Setup.qml` asks Face Unlock's helper (`/usr/libexec/mask ask`, see `mask/src/wire.rs`) and keeps what it says: it takes the password, runs the camera, learns the face and tries it once. Closing the panel ends the process that asked, and with it the camera. `Head.js` wraps the paper pieces of Jill's head around a solid one. Summon it with `{"add": true, "name": "With glasses"}` for one more look, or with `{"demo": true}` to look at it without a camera or a password.
 
 ## Polkit agent
 
