@@ -105,6 +105,7 @@ install -Dm644 "$SRC/default/voxtype/config.toml" /etc/voxtype/config.toml
 
 # The desktop's own vendor files.
 install -Dm644 -t /usr/share/polkit-1/actions "$SRC"/default/polkit/*.policy
+install -Dm644 -t /usr/share/polkit-1/rules.d "$SRC"/default/polkit/*.rules
 install -Dm644 -t /usr/lib/environment.d "$SRC"/default/environment.d/*.conf
 install -Dm644 "$SRC/default/fontconfig/conf.avail/50-anarchy.conf" /usr/share/fontconfig/conf.avail/50-anarchy.conf
 ln -sf /usr/share/fontconfig/conf.avail/50-anarchy.conf /etc/fonts/conf.d/50-anarchy.conf

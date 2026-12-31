@@ -11,7 +11,7 @@ mock_bin=$test_tmp/bin
 log=$test_tmp/log
 state=$test_tmp/state/anarchy
 mkdir -p "$mock_bin" "$test_tmp/run"
-for cmd in anarchy-system systemctl sudo; do
+for cmd in anarchy-system systemctl; do
   printf '#!/bin/bash\necho "%s $*" >>"$LOG"\n' "$cmd" >"$mock_bin/$cmd"
 done
 chmod +x "$mock_bin"/*
@@ -54,7 +54,7 @@ grep -qx "systemctl --user stop pipewire-pulse.service wireplumber.service pipew
   fail "Tiny stops PipeWire services while leaving sockets active" "$(cat "$log")"
 ! grep -q "pipewire.*\.socket" "$log" ||
   fail "Tiny leaves PipeWire sockets listening for on-demand audio" "$(cat "$log")"
-grep -qx "sudo -n /usr/bin/systemctl stop bluetooth.service" "$log" ||
+grep -qx "systemctl --no-ask-password stop bluetooth.service" "$log" ||
   fail "Tiny stops bluetooth.service at login" "$(cat "$log")"
 pass "Tiny lasts across logins, keeps shell/autostart units off, parks audio on its sockets, and stops Bluetooth"
 

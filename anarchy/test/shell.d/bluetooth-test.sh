@@ -485,17 +485,7 @@ fi
 exit 0
 SH
 
-cat >"$cli_tmp/bin/sudo" <<'SH'
-#!/bin/bash
-printf 'sudo %s\n' "$*" >>"$TEST_STATE_DIR/bt.log"
-if [[ $1 == "/usr/bin/systemctl" && $3 == "bluetooth.service" ]]; then
-  [[ $2 == "start" ]] && printf 'active\n' >"$TEST_STATE_DIR/bt_service"
-  [[ $2 == "stop" ]] && printf 'inactive\n' >"$TEST_STATE_DIR/bt_service"
-fi
-exit 0
-SH
-
-chmod +x "$cli_tmp/bin/bluetoothctl" "$cli_tmp/bin/rfkill" "$cli_tmp/bin/systemctl" "$cli_tmp/bin/sudo"
+chmod +x "$cli_tmp/bin/bluetoothctl" "$cli_tmp/bin/rfkill" "$cli_tmp/bin/systemctl"
 
 bt_cli() {
   PATH="$cli_tmp/bin:$ROOT/bin:$PATH" TEST_STATE_DIR="$BT_STATE_DIR" \
@@ -626,13 +616,8 @@ bt_cli scan --timeout 0 >/dev/null 2>&1 || status=$?
 (( status == 2 )) || fail "invalid --timeout should exit 2" "got $status"
 pass "bluetooth CLI scan rejects out-of-range --timeout with exit 2"
 
-if (( EUID == 0 )); then
-  bt_stop_cmd="systemctl stop bluetooth.service"
-  bt_start_cmd="systemctl start bluetooth.service"
-else
-  bt_stop_cmd="sudo /usr/bin/systemctl stop bluetooth.service"
-  bt_start_cmd="sudo /usr/bin/systemctl start bluetooth.service"
-fi
+bt_stop_cmd="systemctl stop bluetooth.service"
+bt_start_cmd="systemctl start bluetooth.service"
 
 : >"$BT_STATE_DIR/bt.log"
 out=$(bt_cli stop --json)

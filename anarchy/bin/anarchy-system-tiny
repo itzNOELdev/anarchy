@@ -99,7 +99,7 @@ skip_services() {
 # manually with `anarchy bluetooth start`.
 stop_services() {
   systemctl --user stop pipewire-pulse.service wireplumber.service pipewire.service 2>/dev/null || true
-  sudo -n /usr/bin/systemctl stop bluetooth.service 2>/dev/null || true
+  systemctl --no-ask-password stop bluetooth.service 2>/dev/null || true
 }
 
 if (( $# > 1 )); then

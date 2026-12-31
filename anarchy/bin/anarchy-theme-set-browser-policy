@@ -6,14 +6,10 @@
 
 set -euo pipefail
 
-# Whenever this runs as root — invoked directly through the passwordless
-# sudoers rule, or re-execed by require_root below — sudo's secure_path decides
-# where a bare helper resolves, and a dev link (etc/sudoers.d/anarchy-dev-path)
-# prepends a user-writable checkout bin/ to it. Every helper this script calls
-# by bare name (printf's builtin aside: install, mktemp, rm) is a system tool,
-# never an anarchy-* command, so pin PATH to trusted system directories and keep
-# root from resolving one out of that checkout. The unprivileged wrapper phase
-# keeps the caller's PATH so it can still find sudo/pkexec.
+# Root must not resolve a helper from a caller's PATH, which a dev link puts a
+# user-writable checkout in. Every helper called by bare name here is a system
+# tool, never an anarchy-* command. pkexec clears PATH already; this holds for
+# any other way in.
 if (( EUID == 0 )); then
   export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
 fi
@@ -26,7 +22,7 @@ POLICY_DIRS=(
   /etc/brave/policies/managed
 )
 
-# The path etc/sudoers.d/anarchy-theme-browser names. The privileged half always
+# The path default/polkit/49-anarchy.rules names. The privileged half always
 # runs from there rather than from whichever copy was invoked, so the rule
 # matches even where $ANARCHY_PATH points at a checkout.
 PACKAGED_PATH=/usr/share/anarchy/bin/anarchy-theme-set-browser-policy
@@ -43,35 +39,16 @@ fi
 color="$1"
 
 # Six lowercase hex digits is the whole of what this accepts. The leading "#"
-# is added when the JSON is written rather than passed in: "#" opens a comment
-# in sudoers, and keeping it out of argv lets the sudoers rule spell the
-# argument as a plain six-character glob.
+# is added when the JSON is written rather than passed in, so the polkit rule
+# and this agree on one form.
 if [[ ! $color =~ ^[0-9a-f]{6}$ ]]; then
   echo "anarchy-theme-set-browser-policy: expected six lowercase hex digits, got '$color'" >&2
   exit 1
 fi
 
-# True when sudo would run this exact command without stopping for a password.
-# `sudo -l` on its own reports whether a command is permitted, which the blanket
-# %wheel rule answers yes to for everything; the long listing prints the matched
-# entry's tags, so !authenticate is the grant in
-# etc/sudoers.d/anarchy-theme-browser and nothing else. Listing runs nothing
-# and, under -n, prompts for nothing.
-sudo_grants_passwordless() {
-  sudo -n -l -l "$PACKAGED_PATH" "$@" 2>/dev/null | grep -q '!authenticate'
-}
-
-require_root() {
-  if (( EUID == 0 )); then
-    return
-  elif [[ -t 0 ]] || sudo_grants_passwordless "$@"; then
-    exec sudo "$PACKAGED_PATH" "$@"
-  else
-    exec pkexec "$PACKAGED_PATH" "$@"
-  fi
-}
-
-require_root "$color"
+if (( EUID != 0 )); then
+  exec pkexec "$PACKAGED_PATH" "$color"
+fi
 
 failed=0
 staged=""

@@ -6,14 +6,13 @@
 
 set -euo pipefail
 
-# Whenever this runs as root -- invoked directly through the passwordless
-# sudoers rule, or re-execed by require_root below -- pin PATH to trusted system
-# directories, so a dev link's checkout bin/ never supplies a tool to root.
+# Root must not take a tool from a caller's PATH, which a dev link puts a
+# user-writable checkout in.
 if (( EUID == 0 )); then
   export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
 fi
 
-# The path etc/sudoers.d/anarchy-theme-splash names. The privileged half always
+# The path default/polkit/49-anarchy.rules names. The privileged half always
 # runs from there, so the rule matches even where $ANARCHY_PATH is a checkout.
 PACKAGED_PATH=/usr/share/anarchy/bin/anarchy-theme-set-splash-colors
 
@@ -30,9 +29,8 @@ if (( $# != 4 )); then
   exit 1
 fi
 
-# Six lowercase hex digits each is the whole of what this accepts, so the
-# sudoers rule can spell every argument as a plain glob ("#" opens a comment
-# there).
+# Six lowercase hex digits each is the whole of what this accepts, the
+# form the polkit rule takes.
 for color in "$@"; do
   if [[ ! $color =~ ^[0-9a-f]{6}$ ]]; then
     echo "anarchy-theme-set-splash-colors: expected six lowercase hex digits, got '$color'" >&2
@@ -40,24 +38,9 @@ for color in "$@"; do
   fi
 done
 
-# True when sudo would run this exact command without stopping for a password:
-# the long listing prints the matched entry's tags, so !authenticate is the
-# grant in etc/sudoers.d/anarchy-theme-splash and not the blanket %wheel rule.
-sudo_grants_passwordless() {
-  sudo -n -l -l "$PACKAGED_PATH" "$@" 2>/dev/null | grep -q '!authenticate'
-}
-
-require_root() {
-  if (( EUID == 0 )); then
-    return
-  elif [[ -t 0 ]] || sudo_grants_passwordless "$@"; then
-    exec sudo "$PACKAGED_PATH" "$@"
-  else
-    exec pkexec "$PACKAGED_PATH" "$@"
-  fi
-}
-
-require_root "$@"
+if (( EUID != 0 )); then
+  exec pkexec "$PACKAGED_PATH" "$@"
+fi
 
 colors=$(printf 'background=#%s\nforeground=#%s\naccent=#%s\nerror=#%s\n' "$@")
 

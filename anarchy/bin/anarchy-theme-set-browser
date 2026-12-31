@@ -92,9 +92,7 @@ done
 $saw_any && $all_unchanged && exit 0
 
 failed=0
-# A script's background job reads /dev/null unless told otherwise, which would
-# turn the writer's terminal sudo prompt into a pkexec dialog. Keep stdin.
-anarchy-theme-set-browser-policy "${THEME_HEX_COLOR#\#}" <&0 &
+anarchy-theme-set-browser-policy "${THEME_HEX_COLOR#\#}" &
 policy_pid=$!
 
 # While the policy writes, find the running browsers with one process table

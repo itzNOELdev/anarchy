@@ -29,7 +29,7 @@ if [[ ${1:-} == "switch" ]]; then
   # The notification may have outlived its network or a manual clock change.
   [[ $network == "$2" && $current == "$3" ]] || exit 0
   [[ -f $stamp && $(<"$stamp") == "$current $4" ]] || exit 0
-  if sudo -n timedatectl set-timezone "$4"; then
+  if timedatectl --no-ask-password set-timezone "$4"; then
     rm -f "$stamp"
     anarchy-shell -q anarchy.clock refresh
     anarchy-notification-send -u low "$(anarchy-i18n timezone.changed "$4")"

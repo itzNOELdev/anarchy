@@ -6,14 +6,10 @@
 
 set -euo pipefail
 
-# Whenever this runs as root — invoked directly through the passwordless
-# sudoers rule, or re-execed by require_root below — sudo's secure_path decides
-# where a bare helper resolves, and a dev link (etc/sudoers.d/anarchy-dev-path)
-# prepends a user-writable checkout bin/ to it. Every helper this script calls
-# by bare name (dirname, install, tee, rm, nmcli, systemctl, awk) is a system
-# tool, never an anarchy-* command, so pin PATH to trusted system directories
-# and keep root from resolving one out of that checkout. The unprivileged
-# wrapper phase keeps the caller's PATH so it can still find sudo/pkexec.
+# Root must not resolve a helper from sudo's secure_path, which a dev link
+# (etc/sudoers.d/anarchy-dev-path) prepends a user-writable checkout bin/ to.
+# Every helper called by bare name here is a system tool, never an anarchy-*
+# command. The unprivileged half keeps the caller's PATH.
 if (( EUID == 0 )); then
   export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
 fi
@@ -43,29 +39,18 @@ provider_from_arg() {
   esac
 }
 
-# The path etc/sudoers.d/anarchy-dns names. The privileged half always runs from
+# The path default/polkit/49-anarchy.rules names. The privileged half always runs from
 # there rather than from whichever copy was invoked, so the rule matches even
 # where $ANARCHY_PATH points at a checkout.
 PACKAGED_PATH=/usr/share/anarchy/bin/anarchy-dns
 
-# True when sudo would run this exact command without stopping for a password.
-# `sudo -l` on its own reports whether a command is permitted, which the blanket
-# %wheel rule answers yes to for everything; the long listing prints the matched
-# entry's tags, so !authenticate is the grant in etc/sudoers.d/anarchy-dns and
-# nothing else. Listing runs nothing and, under -n, prompts for nothing, so a
-# machine without that file falls through to polkit
-# instead of dying on a password prompt it has no terminal to show.
-sudo_grants_passwordless() {
-  sudo -n -l -l "$PACKAGED_PATH" "$@" 2>/dev/null | grep -q '!authenticate'
-}
-
+# An administrator picks one of the stock providers without a password, as the
+# polkit rules say. Servers of the caller's own take one, which a terminal can
+# ask for itself.
 require_root() {
   if (( EUID == 0 )); then
     return
-  elif [[ -t 0 ]] || sudo_grants_passwordless "$@"; then
-    # A terminal can carry sudo's own password prompt. Without one, sudo is
-    # right only where the grant reaches; polkit can at least put a prompt on
-    # screen, and offer to authenticate as someone else.
+  elif [[ -t 0 && $1 == "Custom" ]]; then
     exec sudo "$PACKAGED_PATH" "$@"
   else
     exec pkexec "$PACKAGED_PATH" "$@"

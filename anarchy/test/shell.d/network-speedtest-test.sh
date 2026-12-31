@@ -59,12 +59,12 @@ stub_bin="$tmp/bin"
 mkdir -p "$stub_bin"
 printf '#!/bin/bash\nexit 0\n' > "$stub_bin/iw"
 chmod +x "$stub_bin/iw"
-cat > "$stub_bin/sudo" <<'SH'
+cat > "$stub_bin/pkexec" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >> "$ABORT_LOG"
 exit "${ABORT_RC:-0}"
 SH
-chmod +x "$stub_bin/sudo"
+chmod +x "$stub_bin/pkexec"
 
 abort_log="$tmp/abort.log"
 : > "$abort_log"
@@ -74,7 +74,7 @@ caller=${out##*caller=}
 [[ $out == "args=down ppid=$caller parent=$caller"$'\n'* ]] ||
   fail "keeps launcher exec semantics when aborting scans" "$out"
 got_abort=$(<"$abort_log")
-[[ $got_abort == "-n $stub_bin/iw dev wlP4p1s0 scan abort" ]] ||
+[[ $got_abort == "$stub_bin/iw dev wlP4p1s0 scan abort" ]] ||
   fail "aborts scans only on active valid wireless interfaces" "got: $got_abort"
 pass "aborts in-flight scans on active wireless interfaces before measuring"
 

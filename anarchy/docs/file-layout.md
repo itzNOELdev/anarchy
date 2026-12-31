@@ -46,6 +46,7 @@ anarchy/config/{alacritty,foot,tmux,lazygit,
 anarchy/config/git/config                      ─► git system include.path -> /usr/share/anarchy/config/git/config
 
 anarchy/default/polkit/*.policy                ─► /usr/share/polkit-1/actions/
+anarchy/default/polkit/*.rules                 ─► /usr/share/polkit-1/rules.d/ (what needs no password)
 anarchy/default/environment.d/*.conf           ─► /usr/lib/environment.d/
 anarchy/default/fontconfig/conf.avail/         ─► /usr/share/fontconfig/conf.avail/ (+ /etc/fonts/conf.d/50-anarchy.conf)
 anarchy/default/xdg-terminal-exec/*.list       ─► /usr/share/xdg-terminal-exec/

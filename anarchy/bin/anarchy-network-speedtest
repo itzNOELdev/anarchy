@@ -30,8 +30,8 @@ abort_wifi_scans() {
     [[ $iface =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,14}$ ]] || continue
     if (( EUID == 0 )); then
       "$iw_bin" dev "$iface" scan abort >/dev/null 2>&1 || true
-    elif command -v sudo >/dev/null 2>&1; then
-      sudo -n "$iw_bin" dev "$iface" scan abort >/dev/null 2>&1 || true
+    else
+      pkexec "$iw_bin" dev "$iface" scan abort >/dev/null 2>&1 || true
     fi
   done
   shopt -u nullglob

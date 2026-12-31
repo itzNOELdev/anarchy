@@ -12,7 +12,7 @@ if (( EUID == 0 )); then
   export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
 fi
 
-# The path etc/sudoers.d/anarchy-theme-edge names.
+# The path default/polkit/49-anarchy.rules names.
 PACKAGED_PATH=/usr/share/anarchy/bin/anarchy-theme-set-edge-policy
 EDGE_DIR=/etc/opt/edge
 
@@ -21,18 +21,8 @@ if (( $# != 2 )) || [[ ! $1 =~ ^[0-9a-f]{6}$ || ! $2 =~ ^[0-9a-f]{6}$ ]]; then
   exit 1
 fi
 
-# True when sudo would run this exact command without stopping for a password;
-# anarchy-theme-set-browser-policy explains the check.
-sudo_grants_passwordless() {
-  sudo -n -l -l "$PACKAGED_PATH" "$@" 2>/dev/null | grep -q '!authenticate'
-}
-
 if (( EUID != 0 )); then
-  if [[ -t 0 ]] || sudo_grants_passwordless "$@"; then
-    exec sudo "$PACKAGED_PATH" "$@"
-  else
-    exec pkexec "$PACKAGED_PATH" "$@"
-  fi
+  exec pkexec "$PACKAGED_PATH" "$@"
 fi
 
 for dir in "$EDGE_DIR" "$EDGE_DIR/policies" "$EDGE_DIR/policies/managed"; do

@@ -44,7 +44,6 @@ Usage: anarchy bluetooth [--json] <command> [args...]
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 MAC_RE = re.compile(r"^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$")
 UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
-SYSTEMCTL = "/usr/bin/systemctl"
 
 
 class UsageError(Exception):
@@ -103,11 +102,7 @@ def systemctl_bluetooth(action: str) -> None:
         except (FileNotFoundError, RuntimeError):
             pass
 
-    if os.geteuid() == 0:
-        cmd = ["systemctl", action, "bluetooth.service"]
-    else:
-        cmd = ["sudo", SYSTEMCTL, action, "bluetooth.service"]
-    run_cmd(cmd, timeout=15, check=True, allow_stdin=True)
+    run_cmd(["systemctl", action, "bluetooth.service"], timeout=15, check=True, allow_stdin=True)
 
     if action == "start":
         try:

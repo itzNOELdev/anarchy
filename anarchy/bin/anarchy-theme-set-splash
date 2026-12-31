@@ -11,7 +11,7 @@ SYSTEM_COPY=${ANARCHY_SPLASH_COLORS_PATH:-/var/lib/anarchy/login/colors}
 SHUTDOWN_ICON=${SYSTEM_COPY%/*}/shutdown.png
 
 # These are the machine's, and the passwordless grant to write them
-# (etc/sudoers.d/anarchy-theme-splash) is wheel's. Anyone else would be asked to
+# (default/polkit/49-anarchy.rules) is wheel's. Anyone else would be asked to
 # authenticate on every theme change; their theme stays their own.
 if (( EUID != 0 )) && [[ " $(id -Gn) " != *" wheel "* ]]; then
   exit 0
@@ -23,7 +23,7 @@ while IFS=$'\t' read -r key value; do
 done < <(anarchy-theme-color --all)
 
 # Six lowercase hex digits, without the "#": the form the writer and its
-# sudoers rule take. Tries each palette key in order, falling back to the final
+# polkit rule take. Tries each palette key in order, falling back to the final
 # argument.
 hex() {
   local key value

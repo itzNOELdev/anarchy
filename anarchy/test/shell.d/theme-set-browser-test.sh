@@ -76,11 +76,11 @@ if [[ ! -e $CALL_LOG ]]; then
 fi
 pass "setter invokes the privileged writer when color.json mismatches"
 
-# etc/sudoers.d/anarchy-theme-browser admits six bare hex digits and nothing
+# default/polkit/49-anarchy.rules admits six bare hex digits and nothing
 # else, so a leading # would send every write to a password prompt.
 [[ $(<"$CALL_LOG") == "1c2027" ]] ||
-  fail "setter hands the writer the bare hex its sudoers rule admits" "got: $(<"$CALL_LOG")"
-pass "setter hands the writer the bare hex its sudoers rule admits"
+  fail "setter hands the writer the bare hex its polkit rule admits" "got: $(<"$CALL_LOG")"
+pass "setter hands the writer the bare hex its polkit rule admits"
 
 # No managed policy dirs at all must not vacuously skip the writer.
 rm -f "$CALL_LOG"

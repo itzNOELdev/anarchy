@@ -24,14 +24,15 @@ curl() { echo lookup >"$XDG_RUNTIME_DIR/lookup"; printf '%s\n' "$guess"; }
 timedatectl() {
   if [[ $1 == "show" ]]; then
     echo America/New_York
+  elif [[ $* == *set-timezone* ]]; then
+    echo "$*" >>"$XDG_RUNTIME_DIR/changes"
   else
     printf '%s\n' America/Toronto Europe/Copenhagen
   fi
 }
 anarchy-notification-send() { echo "$*" >>"$XDG_RUNTIME_DIR/events"; }
-sudo() { echo "$*" >>"$XDG_RUNTIME_DIR/changes"; }
 anarchy-shell() { :; }
-export -f ip nmcli curl timedatectl anarchy-notification-send sudo anarchy-shell
+export -f ip nmcli curl timedatectl anarchy-notification-send anarchy-shell
 
 suggest="$ROOT/bin/anarchy-network-suggest-timezone"
 export guess=Europe/Copenhagen
@@ -48,6 +49,6 @@ guess="Unknown location; please try ~-33.86,151.21" "$suggest"
 profile=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa "$suggest" switch "$profile" America/New_York "$guess"
 [[ ! -e $tmpdir/changes ]] || fail "suggestions and stale clicks leave the clock alone"
 "$suggest" switch "$profile" America/New_York "$guess"
-[[ $(<"$tmpdir/changes") == "-n timedatectl set-timezone Europe/Copenhagen" ]] ||
+[[ $(<"$tmpdir/changes") == "--no-ask-password set-timezone Europe/Copenhagen" ]] ||
   fail "accepting the current suggestion sets the offered zone"
 pass "timezone suggestions respect VPN routes, dismissals and network changes"

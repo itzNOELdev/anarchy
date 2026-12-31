@@ -61,6 +61,6 @@ hyprctl eval 'if o.monitor_settings and o.monitor_settings.update_gdk_scale then
 # anarchy-theme-set-splash-scale.path, which watches this settings file:
 # a save here is the only event that can change what it publishes, and
 # the watcher also catches hand edits and heals a missing ESP copy at
-# login. Best effort there too: the sudoers rule only exists for wheel,
+# login. Best effort there too: the polkit rule only covers wheel,
 # so a user outside wheel does not get the ESP copy (the splash keeps
 # its built-in scale rule).

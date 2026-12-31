@@ -5,14 +5,13 @@
 
 set -euo pipefail
 
-# Whenever this runs as root -- invoked directly through the passwordless
-# sudoers rule, or re-execed by require_root below -- pin PATH to trusted system
-# directories, so a dev link's checkout bin/ never supplies a tool to root.
+# Root must not take a tool from a caller's PATH, which a dev link puts a
+# user-writable checkout in.
 if (( EUID == 0 )); then
   export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
 fi
 
-# The path etc/sudoers.d/anarchy-theme-set-splash-scale names.
+# The path default/polkit/49-anarchy.rules names.
 PACKAGED_PATH=/usr/share/anarchy/bin/anarchy-theme-set-splash-scale
 
 usage() {
@@ -24,25 +23,9 @@ if (( $# != 0 )); then
   exit 1
 fi
 
-# True when sudo would run this exact command without stopping for a password:
-# the long listing prints the matched entry's tags, so !authenticate is the
-# grant in etc/sudoers.d/anarchy-theme-set-splash-scale and not the blanket
-# %wheel rule.
-sudo_grants_passwordless() {
-  sudo -n -l -l "$PACKAGED_PATH" "$@" 2>/dev/null | grep -q '!authenticate'
-}
-
-require_root() {
-  if (( EUID == 0 )); then
-    return
-  elif [[ -t 0 ]] || sudo_grants_passwordless "$@"; then
-    exec sudo "$PACKAGED_PATH" "$@"
-  else
-    exec pkexec "$PACKAGED_PATH" "$@"
-  fi
-}
-
-require_root "$@"
+if (( EUID != 0 )); then
+  exec pkexec "$PACKAGED_PATH" "$@"
+fi
 
 # The monitor settings state file: $XDG_STATE_HOME/anarchy/monitors/settings,
 # falling back to ~/.local/state, like the commands that write it. Once
