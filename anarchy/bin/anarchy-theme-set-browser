@@ -91,6 +91,13 @@ for dir in "${POLICY_DIRS[@]}"; do
 done
 $saw_any && $all_unchanged && exit 0
 
+# The policy is the computer's, so it follows whoever is in front of it. Someone
+# whose desktop is behind another's has theirs written on coming back
+# (default/splash/resume).
+if [[ $(loginctl show-user "$UID" -p State --value 2>/dev/null) == "online" ]]; then
+  exit 0
+fi
+
 failed=0
 anarchy-theme-set-browser-policy "${THEME_HEX_COLOR#\#}" &
 policy_pid=$!
