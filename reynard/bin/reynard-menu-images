@@ -125,12 +125,15 @@ rows_fast_signature="$rows_signature"
 rows_cacheable=true
 rows_cache_hit=false
 image_files=()
+undated_images=()
 declare -A image_sigs=()
 declare -A index_hashes=()
 index_loaded=false
 
 # Each file's size and mtime, not just the directory's: overwriting an image in
 # place leaves the directory untouched. One find per directory keeps it cheap.
+# The system's own files have no date (below), so the build stands in for one.
+[[ -f $REYNARD_PATH/build-id ]] && rows_fast_signature+=$(<"$REYNARD_PATH/build-id")$'\n'
 for dir in "${image_dirs[@]}"; do
   [[ -d $dir ]] && rows_fast_signature+="$dir"$'\n'"$(find -L "$dir" -maxdepth 1 -type f -printf '%f:%s:%T@\n' 2>/dev/null)"$'\n'
 done
@@ -148,12 +151,23 @@ else
         image_signature=${entry##*$'\t'}
         image_files+=("$image")
         image_sigs["$image"]="$image_signature"
-        rows_signature+="$image:$image_signature"$'\n'
+        (( ${image_signature#*:} > 1 )) || undated_images+=("$image")
       done < <(find -L "$dir" -maxdepth 1 -type f \
         \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.webp' \
            -o -iname '*.mp4' -o -iname '*.m4v' -o -iname '*.mov' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.avi' \) \
         -printf '%p\t%s:%Ts\0' 2>/dev/null | sort -zV)
     fi
+  done
+
+  # Every file of the image is dated 1970, so an update that changes a picture
+  # and not its size would keep the old thumbnail. Those go by their contents.
+  if (( ${#undated_images[@]} > 0 )); then
+    while IFS= read -r -d '' entry; do
+      image_sigs["${entry:34}"]=${entry:0:32}
+    done < <(md5sum -z -- "${undated_images[@]}" 2>/dev/null)
+  fi
+  for image in "${image_files[@]}"; do
+    rows_signature+="$image:${image_sigs[$image]}"$'\n'
   done
 fi
 

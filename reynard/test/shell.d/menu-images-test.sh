@@ -205,6 +205,24 @@ grep -Fxq "$images/one.png"$'\t'"$cache_dir/$hash.jpg" <<<"$rows" ||
   fail "image menu regenerates the thumbnail of an image overwritten in place"
 pass "image menu notices an image overwritten in place"
 
+# Everything in an image is dated 1970, so an update changes neither the size
+# nor the time a picture is known by.
+undated="$tmp/undated"
+mkdir -p "$undated/images" "$undated/reynard"
+undated_run() {
+  printf '%s\n' "$1" >"$undated/reynard/build-id"
+  printf '%s' "$2" >"$undated/images/one.png"
+  touch -d @0 "$undated/images/one.png" "$undated/images"
+  PATH="$stub_bin:$PATH" XDG_CACHE_HOME="$undated/cache" REYNARD_PATH="$undated/reynard" VIPSTHUMBNAIL_CALLS_FILE="$undated/calls" \
+    "$ROOT/bin/reynard-menu-images" --print-rows "$undated/images"
+}
+old_row=$(undated_run "first" "picture-a")
+[[ $(undated_run "second" "picture-a") == "$old_row" && $(wc -l <"$undated/calls") == 1 ]] ||
+  fail "image menu keeps the thumbnail of a picture an update didn't change" "$(cat "$undated/calls")"
+[[ $(undated_run "third" "picture-b") != "$old_row" && $(wc -l <"$undated/calls") == 2 ]] ||
+  fail "image menu redraws a picture an update changed" "$(cat "$undated/calls")"
+pass "image menu goes by contents for pictures without a date"
+
 bg_home="$tmp/bg-home"
 bg_bin="$tmp/bg-bin"
 mkdir -p "$bg_home/.local/state/reynard/current/theme/backgrounds" "$bg_bin"
