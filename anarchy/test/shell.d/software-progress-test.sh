@@ -17,6 +17,8 @@ cat >"$tmp/catalog.json" <<'JSON'
   { "id": "claude", "name": "Claude Code", "manager": "mise", "ref": "claude@latest" },
   { "id": "one", "name": "One", "manager": "mise", "ref": "one" },
   { "id": "two", "name": "Two", "manager": "mise", "ref": "two" },
+  { "id": "game", "name": "Game", "manager": "mise", "ref": "game", "edition": "gx" },
+  { "id": "chat", "name": "Chat", "manager": "mise", "ref": "chat", "with": "one" },
   { "id": "vpn", "name": "VPN", "manager": "installer", "ref": "vpn", "terminal": true }
 ]
 JSON
@@ -189,3 +191,41 @@ follow_op remove org.example.Mine "My App"
   fail "a Flatpak outside the catalog is removed by its app id" "$(tail -n 1 "$TEST_LOG")"
 ! follow_op install org.example.Mine 2>/dev/null || fail "only the catalog installs"
 pass "a Flatpak outside the catalog is removed under the name it is given"
+
+# Whichever row the menu's answer is, by its number.
+cat >"$tmp/bin/anarchy-menu-select" <<'SH'
+#!/bin/bash
+echo "$1" >>"$TEST_LOG.asked"
+pick=$(<"$TEST_LOG.pick")
+(( pick )) && { row=${@:pick+1:1}; printf '%s\n' "${row#*$'\t'}"; }
+SH
+printf '#!/bin/bash\necho "$EDITION"\n' >"$tmp/bin/anarchy-update-image-current"
+printf '#!/bin/bash\necho "${*: -1}" >>"$TEST_LOG.started"\n' >"$tmp/bin/uwsm-app"
+printf '#!/bin/bash\nexit 1\n' >"$tmp/bin/anarchy-software"
+printf '#!/bin/bash\nexec "$@"\n' >"$tmp/bin/setsid"
+chmod +x "$tmp/bin"/*
+
+# edition, pick, what to install; prints what was asked, started and run in a terminal.
+answer() {
+  rm -f "$TEST_LOG".{asked,started,terminal}
+  echo "$2" >"$TEST_LOG.pick"
+  EDITION=$1 "$ROOT/bin/anarchy-software-progress" install "$3"
+  for ((i = 0; i < 40; i++)); do
+    [[ $3 == "chat" && $2 == 1 && $(wc -l <"$TEST_LOG.started") != 2 ]] || break
+    sleep 0.05
+  done
+  echo "$(cat "$TEST_LOG.asked" 2>/dev/null)|$(sort "$TEST_LOG.started" 2>/dev/null | paste -sd,)|$(cat "$TEST_LOG.terminal" 2>/dev/null)"
+}
+assert_answer() {
+  local got
+  got=$(answer "$2" "$3" "$4" 2>/dev/null)
+  [[ $got == "$5" ]] || fail "$1" "$got"
+}
+assert_answer "another edition is offered" sx 1 game "Game||anarchy-update-image-switch gx"
+assert_answer "it can be installed anyway" sx 2 game "Game|game|"
+assert_answer "leaving the question installs nothing" sx 0 game "Game||"
+assert_answer "the edition that has it built in isn't asked" gx 1 game "|game|"
+assert_answer "an image that is no edition isn't asked" unknown 1 game "|game|"
+assert_answer "what it works with is installed along with it" sx 1 chat "Chat|chat,one|"
+assert_answer "it can be installed alone" sx 2 chat "Chat|chat|"
+pass "an install asks about another edition, or what it works with, first"

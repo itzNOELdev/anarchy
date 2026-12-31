@@ -41,6 +41,10 @@ GLYPH_INSTALL = "\U000f01da"
 GLYPH_REMOVE = "\U000f05e8"
 GLYPH_DONE = "\U000f012c"
 GLYPH_FAILED = "\U000f0026"
+GLYPH_SWITCH = "\U000f07c0"
+
+# So it outlives the shell that started it.
+IN_ITS_OWN_SCOPE = ["setsid", "uwsm-app", "-p", "OOMPolicy=continue", "--"]
 
 UPDATE_INTERVAL = 0.25
 # Any quicker and the speed only flickers.
@@ -48,6 +52,7 @@ SPEED_INTERVAL = 1
 
 TITLES = {"install": "install.title", "remove": "remove.title", "delete-data": "remove.dataTitle"}
 DONE = {"install": "install.ready", "remove": "remove.done", "delete-data": "remove.dataDone"}
+BUILT_IN = {"gx": "install.builtInGx", "dx": "install.builtInDx"}
 FAILED = {"install": "install.failed", "remove": "remove.failed", "delete-data": "remove.dataFailed"}
 
 ESCAPE_RE = re.compile(r"\x1b(?:\[[0-9;?]*[A-Za-z]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])")
@@ -346,6 +351,48 @@ def run(command: list[str], toast: Toast, removing: bool, title: str, log, note_
     return status, error or last
 
 
+def ask(title: str, *options: tuple[str, str, str]) -> int:
+    """Which of the options, each a glyph, a label and what it means, was picked, or -1 for none."""
+    rows = ["\t".join(option) for option in options]
+    picked = subprocess.run(["anarchy-menu-select", title, *rows, "--", "--width", "680"], capture_output=True, text=True).stdout.rstrip("\n")
+    return next((index for index, option in enumerate(options) if picked and "\t".join(option[1:]) == picked), -1)
+
+
+def ask_edition(entry: dict, name: str) -> bool:
+    """Whether to go on installing something another edition of Anarchy has built in."""
+    edition = entry.get("edition")
+    if not edition:
+        return True
+    current = subprocess.run(["anarchy-update-image-current"], capture_output=True, text=True).stdout.strip()
+    if current in (edition, "unknown", ""):
+        return True
+    picked = ask(
+        name,
+        (GLYPH_SWITCH, tr("install.switchEdition", edition.upper()), tr(BUILT_IN[edition], name)),
+        (GLYPH_INSTALL, tr("install.anyway"), tr("install.anywayDetail", current.upper())),
+    )
+    if picked == 0:
+        launcher = "anarchy-launch-floating-terminal-with-presentation"
+        os.execvp(launcher, [launcher, f"anarchy-update-image-switch {edition}"])
+    return picked == 1
+
+
+def ask_companion(entry: dict, name: str, self_path: str) -> bool:
+    """Whether to go on installing something that is of most use with something else, which is started on too if wanted."""
+    companion = entry.get("with")
+    if not companion or subprocess.run(["anarchy-software", "detect", companion], capture_output=True).returncode == 0:
+        return True
+    other = catalog_entry(companion, "").get("name", companion)
+    picked = ask(
+        name,
+        (GLYPH_INSTALL, tr("install.withCompanion", other), tr("install.withCompanionDetail", other)),
+        (GLYPH_INSTALL, tr("install.alone", name), tr("install.aloneDetail")),
+    )
+    if picked == 0:
+        subprocess.Popen([*IN_ITS_OWN_SCOPE, self_path, "--foreground", "install", companion])
+    return picked >= 0
+
+
 def main() -> int:
     args = sys.argv[1:]
     foreground = args[:1] == ["--foreground"]
@@ -377,10 +424,11 @@ def main() -> int:
         # The card would belong to the local desktop, not to whoever is on SSH.
         if os.environ.get("SSH_CONNECTION"):
             os.execvp(command[0], command)
+        if not removing and not (ask_edition(entry, name) and ask_companion(entry, name, self_path)):
+            return 0
         if in_terminal or (entry.get("terminal") and not removing):
             os.execvp(terminal[0], terminal)
-        # In a scope of its own, so it outlives the shell that started it.
-        launch = ["setsid", "uwsm-app", "-p", "OOMPolicy=continue", "--", self_path, "--foreground", operation, software_id, *given_name]
+        launch = [*IN_ITS_OWN_SCOPE, self_path, "--foreground", operation, software_id, *given_name]
         os.execvp(launch[0], launch)
 
     # One for each run, so a failure's card keeps the log it links to.

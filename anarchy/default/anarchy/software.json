@@ -517,6 +517,7 @@
     "name": "Ollama",
     "manager": "installer",
     "ref": "ai-ollama",
+    "edition": "dx",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -784,6 +785,7 @@
     "id": "battlenet",
     "name": "Battle.net",
     "manager": "installer",
+    "edition": "gx",
     "ref": "gaming-battlenet",
     "operations": ["install", "remove", "update"]
   },
