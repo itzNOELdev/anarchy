@@ -1,0 +1,10 @@
+; Face Unlock's socket. The login screen and the approval prompt run confined,
+; and may ask it whether somebody is there; everything else is as it was.
+(type anarchy_mask_var_run_t)
+(roletype object_r anarchy_mask_var_run_t)
+(typeattributeset file_type (anarchy_mask_var_run_t))
+(typeattributeset pidfile (anarchy_mask_var_run_t))
+(filecon "/run/anarchy/mask\.sock" socket (system_u object_r anarchy_mask_var_run_t ((s0) (s0))))
+(allow xdm_t anarchy_mask_var_run_t (sock_file (getattr write)))
+(allow policykit_auth_t anarchy_mask_var_run_t (sock_file (getattr write)))
+(allow policykit_auth_t unconfined_service_t (unix_stream_socket (connectto)))
