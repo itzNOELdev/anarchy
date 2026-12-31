@@ -36,6 +36,8 @@ Counted as they are labeled, 22 pairs are above 0.60. In all of them the set has
 
 What this doesn't measure is a good photo, a video or a mask. On a webcam only the photo check stands against them, and it is a guess. An infrared camera is far harder to fool, but nobody has tried this on one yet, so there it is experimental.
 
+With a fingerprint or a security key set up as well, that is asked for first and the face after it: a touch's own line would otherwise keep waiting once the password was typed. The lock screen takes whichever comes first.
+
 A program that runs as the user can ask `sudo` and press Enter by itself while its owner sits at the camera. No face check can tell, which is one reason why everything but the lock screen is off until it is turned on.
 
 ## Building and trying

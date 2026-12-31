@@ -34,9 +34,13 @@ fn with(lines: &str) -> Result<String> {
     let clean = without(lines);
     let mut out = Vec::new();
     let (mut auth, mut account) = (false, false);
-    for line in clean.lines() {
+    // A finger or a security key keeps its place: after ours, its line would
+    // still wait for a touch when the password was already typed.
+    let touch = |line: &str| line.contains("pam_fprintd.so") || line.contains("pam_u2f.so");
+    let after = clean.lines().enumerate().filter(|(_, l)| !l.starts_with('#') && touch(l)).map(|(at, _)| at + 1).last().unwrap_or(0);
+    for (at, line) in clean.lines().enumerate() {
         let kind = line.trim_start_matches('-').split_whitespace().next().unwrap_or("");
-        if kind == "auth" && !auth {
+        if kind == "auth" && !auth && at >= after {
             out.push(AUTH);
             auth = true;
         }
@@ -135,6 +139,11 @@ mod tests {
         let lines = read("sudo").unwrap();
         assert_eq!(lines.lines().nth(1).unwrap(), AUTH);
         assert!(lines.contains("auth       include      system-auth"));
+        // Behind a finger, whichever of them came first.
+        let finger = format!("auth sufficient pam_fprintd.so\n{lines}");
+        assert_eq!(with(&finger).unwrap(), finger);
+        let gate = "auth [success=1 default=ignore] pam_exec.so quiet lid\nauth sufficient pam_fprintd.so\n";
+        assert_eq!(with(&format!("{gate}{SUDO}")).unwrap().lines().nth(3).unwrap(), AUTH);
         // Twice is once.
         dirs.add(Use::Sudo, &|_| panic!("nothing new to try")).unwrap();
         assert_eq!(read("sudo").unwrap(), lines);
