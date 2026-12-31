@@ -428,6 +428,18 @@ QVariant Store::listSystem(const QString &name) {
             ? QUrl::fromLocalFile(icon.filePath()).toString() + "?" + QString::number(icon.lastModified().toMSecsSinceEpoch()) : QString();
         return QVariantMap{{"own", own}, {"mine", mine}};
     }
+    if (name == "users") {
+        QVariantList people;
+        for (const QJsonValue &v : QJsonDocument::fromJson(output("reynard-user", {"list", "--json"}, 15000).toUtf8()).array()) {
+            QVariantMap person = v.toObject().toVariantMap();
+            // Its time goes along, as every new picture has the same name.
+            const QFileInfo picture(person.value("picture").toString());
+            person["picture"] = picture.isFile()
+                ? QUrl::fromLocalFile(picture.filePath()).toString() + "?" + QString::number(picture.lastModified().toMSecsSinceEpoch()) : QString();
+            people << person;
+        }
+        return people;
+    }
     return {};
 }
 
@@ -578,6 +590,8 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
         const ProcResult r = run("reynard-security-face", {"--ask"}, 30000, QJsonDocument(question).toJson(QJsonDocument::Compact));
         return r.ok() ? QString() : r.failure("reynard-security-face");
     }
+    if (action.startsWith("users."))
+        return actUsers(action, args);
     if (action == "xcompose.edit")
         return act("edit", {"xcompose"});
     if (action == "restart.browser")
@@ -591,6 +605,40 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
     if (QStringList{"audio", "bluetooth", "clock", "trackpad", "wifi"}.contains(part))
         return launch("reynard-notification-run", {part});
     return tr("Unknown action %1").arg(action);
+}
+
+// `reynard user` checks what it is given, asks for an administrator's password
+// in a window, and reads somebody's new password from standard input.
+QString Store::actUsers(const QString &action, const QVariantList &args) {
+    const QString user = args.value(0).toString();
+    // Nothing that would be read as an option.
+    if (user.isEmpty() || user.startsWith('-'))
+        return tr("Unknown user %1").arg(user);
+    QStringList command{action.section('.', 1), user};
+    QByteArray password;
+    if (action == "users.add" && args.size() == 4) {
+        command << "--name" << args.at(1).toString();
+        if (args.at(3).toBool())
+            command << "--admin";
+        password = args.at(2).toString().toUtf8() + '\n';
+    } else if (action == "users.remove" && args.size() == 2) {
+        if (args.at(1).toBool())
+            command << "--keep-files";
+    } else if (action == "users.admin" && args.size() == 2) {
+        command << (args.at(1).toBool() ? "on" : "off");
+    } else if (action == "users.password" && args.size() == 2) {
+        password = args.at(1).toString().toUtf8() + '\n';
+    } else if (action == "users.name" && args.size() == 2) {
+        command << args.at(1).toString();
+    } else {
+        return tr("Unknown action %1").arg(action);
+    }
+    if (password.count('\n') > 1)
+        return tr("A password is one line");
+    // Long enough to type the password, and for a big home folder to go.
+    const ProcResult r = run("reynard-user", command, 900000, password);
+    // 126 is pkexec's: the password prompt was closed.
+    return r.ok() || r.code == 126 ? QString() : r.failure("reynard-user");
 }
 
 // Commands that run in a terminal, with an argument that must be one of a

@@ -37,7 +37,7 @@ static const char *usage =
     "\n"
     "Panes: wifi bluetooth vpn general notifications power storage software defaults plugins\n"
     "       appearance wallpaper fonts dock bar menu desktop displays sound keyboard\n"
-    "       pointer printers lock security firewall\n";
+    "       pointer printers users lock security firewall\n";
 
 bool isCliCommand(const QStringList &args) {
     const QString command = args.value(1);

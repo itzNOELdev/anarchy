@@ -1140,6 +1140,35 @@ private slots:
         QCOMPARE(store.act("face.poker", {true, "x"}), QString("Wrong password."));
     }
 
+    void accountsAreChangedByReynardUser() {
+        QTemporaryDir dir;
+        FakeSystem sys;
+        sys.answer("reynard-user list --json", R"([{"user":"ann","name":"Ann Lee","picture":"/nowhere.png","admin":true,"signedIn":true,"you":true}])");
+        Store store(pathsIn(dir), sys.exec());
+        const QVariantMap ann = store.list("users").toList().value(0).toMap();
+        QCOMPARE(ann.value("name").toString(), QString("Ann Lee"));
+        QCOMPARE(ann.value("picture").toString(), QString());
+        const auto done = [&](const QString &action, const QVariantList &args) {
+            sys.calls.clear();
+            const QString error = store.act(action, args);
+            return error.isEmpty() ? sys.calls.join('|') : "failed";
+        };
+        const QString add = "reynard-user add bob --name Bob Ray --admin";
+        QCOMPARE(done("users.add", {"bob", "Bob Ray", "it's secret", true}), add);
+        // The password is never on a command line, where others can read it.
+        QCOMPARE(sys.inputs.value(add), QByteArray("it's secret\n"));
+        QCOMPARE(done("users.remove", {"bob", true}), QString("reynard-user remove bob --keep-files"));
+        QCOMPARE(done("users.remove", {"bob", false}), QString("reynard-user remove bob"));
+        QCOMPARE(done("users.admin", {"bob", false}), QString("reynard-user admin bob off"));
+        QCOMPARE(done("users.password", {"bob", "a\nb"}), QString("failed"));
+        QCOMPARE(done("users.remove", {"--keep-files", false}), QString("failed"));
+        // Closing the password prompt is no error; anything else says why.
+        sys.answers.insert("reynard-user admin bob on", ProcResult{true, 126, {}, "Request dismissed\n"});
+        QCOMPARE(store.act("users.admin", {"bob", true}), QString());
+        sys.answers.insert("reynard-user admin bob on", ProcResult{true, 1, {}, "bob is the only administrator.\n"});
+        QCOMPARE(store.act("users.admin", {"bob", true}), QString("bob is the only administrator."));
+    }
+
     void everyOptionCanBeSearchedFor() {
         const QVariantList all = searchEntries(QString(SRCDIR) + "/../src", {{"battery", true}, {"backlight", true}});
         const auto first = [&all](const QString &query) {
@@ -1164,7 +1193,7 @@ private slots:
             {"install theme", "appearance/themes"}, {"remove icons", "appearance/icons"}, {"add wallpaper", "wallpaper"},
             {"install screensaver", "lock"}, {"about text", "general/about"}, {"24-hour", "general/datetime"}, {"city", "general/datetime"},
             {"rounded", "appearance"}, {"aspect", "desktop"}, {"crash reports", "notifications"}, {"tpm2", "security"}, {"yubikey", "security"},
-            {"autologin", "security"}, {"units", "general/region"}, {"change password", "security"}, {"default browser", "defaults"},
+            {"autologin", "security"}, {"add user", "users"}, {"units", "general/region"}, {"change password", "security"}, {"default browser", "defaults"},
             {"reset config", "general/troubleshooting"}, {"menu bar", "bar"}, {"github", "security"}};
         for (const auto &[words, place] : known) {
             QStringList places;

@@ -162,5 +162,9 @@
   "Show all %n hidden items?": {
     "one": "Show the %n hidden item?",
     "other": "Show all %n hidden items?"
+  },
+  "%n accounts": {
+    "one": "%n account",
+    "other": "%n accounts"
   }
 }

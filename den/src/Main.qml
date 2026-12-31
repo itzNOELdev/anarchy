@@ -140,6 +140,8 @@ ApplicationWindow {
           show: true, keywords: qsTr("mouse trackpad touchpad scroll speed tap click gestures") },
         { id: "printers", group: 5, title: qsTr("Printers"), glyph: "\u{F042A}", show: true,
           keywords: qsTr("printer print cups test page scanner") },
+        { id: "users", group: 6, title: qsTr("Users"), glyph: "\u{F000E}", show: true,
+          keywords: qsTr("users accounts people family add delete administrator admin switch user password name") },
         { id: "lock", group: 6, title: qsTr("Lock Screen"), glyph: "\u{F033E}", show: true,
           keywords: qsTr("idle screensaver screensavers choose install remove branding art lock sleep awake") },
         { id: "security", group: 6, title: qsTr("Login & Security"), glyph: "\u{F0237}", show: true,

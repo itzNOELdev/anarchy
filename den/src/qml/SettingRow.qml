@@ -14,6 +14,8 @@ Item {
     property string glyphFamily: ""
     // A picture in place of the glyph, such as an app's own icon.
     property string iconSource: ""
+    // Something larger in its place, such as a person's picture.
+    property Component leading: null
     property color tint: ui.fg
     property bool busy: false
     property bool dimmed: false
@@ -39,7 +41,7 @@ Item {
     // When the row is too narrow for its label beside the controls, the
     // controls move to a line of their own under the label, rather than
     // squeezing the label to a few letters or drawing over it.
-    readonly property int textIndent: glyph.length > 0 || iconSource.length > 0 ? ui.s(18) + ui.s(12) : 0
+    readonly property int textIndent: leading ? leadingItem.implicitWidth + ui.s(12) : glyph.length > 0 || iconSource.length > 0 ? ui.s(18) + ui.s(12) : 0
     // The width the controls have on a line of their own, for a field to
     // shrink to rather than run past the edge of a narrow window.
     readonly property real controlRoom: width - ui.s(20) - textIndent
@@ -70,6 +72,12 @@ Item {
             Layout.fillWidth: true
             spacing: ui.s(12)
 
+            Loader {
+                id: leadingItem
+                visible: row.leading !== null
+                active: visible
+                sourceComponent: row.leading
+            }
             PaneIcon {
                 visible: row.glyph.length > 0 && row.iconSource.length === 0
                 glyph: row.glyph

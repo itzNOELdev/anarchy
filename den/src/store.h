@@ -194,6 +194,7 @@ private:
     void buildSystem();
     QVariant listSystem(const QString &name);
     QString actSystem(const QString &action, const QVariantList &args);
+    QString actUsers(const QString &action, const QVariantList &args);
     QString defaultKbOptions() const;
     QString menuFile() const;
     QVariant listMenu();
