@@ -27,7 +27,7 @@ exit 1
 EOF
 
 chmod +x "$FAKE_BIN"/*
-printf '{"name":"Hackerman","extension":"akamud.vscode-theme-onedark"}\n' >"$CURRENT_THEME/vscode.json"
+printf '{"type":"dark"}\n' >"$CURRENT_THEME/vscode-theme.json"
 
 EDITOR_PROBE_LOG="$TEST_HOME/editor-probes.log" \
   CURSOR_SHIM_CALLED="$TEST_HOME/cursor-shim-called" \
@@ -39,8 +39,7 @@ EDITOR_PROBE_LOG="$TEST_HOME/editor-probes.log" \
 [[ ! -e $TEST_HOME/.config/Cursor/User/settings.json ]] || fail "VS Code theme sync skips Cursor when no Cursor executable is available"
 pass "VS Code theme sync leaves an uninstalled Cursor alone"
 
-# Whether the theme's extension is installed comes from the editor's extension
-# registry, so a theme switch doesn't boot Electron for --list-extensions.
+# Asking the editor for anything boots Electron, on every theme switch.
 EDITOR_BIN="$TEST_HOME/editor-bin"
 EXTENSIONS="$TEST_HOME/.vscode/extensions"
 EDITOR_LOG="$TEST_HOME/editor.log"
@@ -59,53 +58,22 @@ EOF
 cat >"$EDITOR_BIN/code" <<'EOF'
 #!/bin/bash
 printf '%s\n' "$*" >>"$EDITOR_LOG"
-[[ $1 == "--list-extensions" ]] && printf '%s\n' "$LISTED_EXTENSIONS"
-exit 0
 EOF
 
 chmod +x "$EDITOR_BIN"/*
-printf '{"name":"Hackerman","extension":"Bjarne.hackerman-reynard"}\n' >"$CURRENT_THEME/vscode.json"
 
 run_vscode_sync() {
   rm -f "$EDITOR_LOG"
   EDITOR_LOG="$EDITOR_LOG" \
-    LISTED_EXTENSIONS="${LISTED_EXTENSIONS:-}" \
     PATH="$EDITOR_BIN:$ROOT/bin:$PATH" \
     HOME="$TEST_HOME" \
     "$ROOT/bin/reynard-theme-set-vscode"
 }
 
-editor_calls() {
-  [[ -f $EDITOR_LOG ]] && cat "$EDITOR_LOG"
-}
-
-mkdir -p "$EXTENSIONS/bjarne.hackerman-reynard-1.0.0"
-printf '[{"identifier":{"id":"bjarne.hackerman-reynard"},"version":"1.0.0","relativeLocation":"bjarne.hackerman-reynard-1.0.0"}]\n' >"$EXTENSIONS/extensions.json"
 run_vscode_sync
-[[ -z $(editor_calls) ]] || fail "VS Code theme sync finds a registered extension without starting the editor" "$(editor_calls)"
-grep -q '"workbench.colorTheme": "Hackerman"' "$TEST_HOME/.config/Code/User/settings.json" || fail "VS Code theme sync selects the theme of a registered extension"
-pass "VS Code theme sync finds a registered extension without starting the editor"
-
-printf '{"bjarne.hackerman-reynard-1.0.0":true}\n' >"$EXTENSIONS/.obsolete"
-run_vscode_sync
-[[ $(editor_calls) == "--install-extension Bjarne.hackerman-reynard" ]] || fail "VS Code theme sync reinstalls an extension marked obsolete" "$(editor_calls)"
-rm -f "$EXTENSIONS/.obsolete"
-pass "VS Code theme sync reinstalls an extension marked obsolete"
-
-rm -rf "$EXTENSIONS/bjarne.hackerman-reynard-1.0.0"
-run_vscode_sync
-[[ $(editor_calls) == "--install-extension Bjarne.hackerman-reynard" ]] || fail "VS Code theme sync reinstalls a registered extension whose directory is gone" "$(editor_calls)"
-pass "VS Code theme sync reinstalls a registered extension whose directory is gone"
-
-printf '[]\n' >"$EXTENSIONS/extensions.json"
-run_vscode_sync
-[[ $(editor_calls) == "--install-extension Bjarne.hackerman-reynard" ]] || fail "VS Code theme sync installs an unregistered extension" "$(editor_calls)"
-pass "VS Code theme sync installs an unregistered extension"
-
-rm -f "$EXTENSIONS/extensions.json"
-LISTED_EXTENSIONS="bjarne.hackerman-reynard" run_vscode_sync
-[[ $(editor_calls) == "--list-extensions" ]] || fail "VS Code theme sync asks the editor when it has no extension registry" "$(editor_calls)"
-pass "VS Code theme sync asks the editor when it has no extension registry"
+[[ ! -e $EDITOR_LOG ]] || fail "VS Code theme sync never starts the editor" "$(<"$EDITOR_LOG")"
+grep -q '"workbench.colorTheme": "Reynard"' "$TEST_HOME/.config/Code/User/settings.json" || fail "VS Code theme sync selects Reynard's theme"
+pass "VS Code theme sync selects Reynard's theme without starting the editor"
 
 # reynard-theme-set reports a retint that exits non-zero, so skipping an
 # editor by its toggle must still succeed.
@@ -147,7 +115,6 @@ pass "VS Code theme sync handles the Flatpak build"
 # Cursor's Flatpak keeps its settings in its sandbox and its extensions in the
 # home folder, and comes before a cursor command, which can be its agent's.
 CURSOR_BIN="$TEST_HOME/cursor-bin"
-CURSOR_CALLS="$TEST_HOME/cursor-calls"
 mkdir -p "$CURSOR_BIN"
 cat >"$CURSOR_BIN/reynard-cmd-present" <<'EOF3'
 #!/bin/bash
@@ -157,49 +124,21 @@ cat >"$CURSOR_BIN/reynard-toggle-enabled" <<'EOF3'
 #!/bin/bash
 exit 1
 EOF3
-cat >"$CURSOR_BIN/flatpak" <<EOF3
-#!/bin/bash
-printf '%s\n' "\$*" >>"$CURSOR_CALLS"
-EOF3
+printf '#!/bin/bash\n' >"$CURSOR_BIN/flatpak"
 rm -r "$TEST_HOME/.local/share/flatpak/app"
 mkdir -p "$TEST_HOME/.local/share/flatpak/app/co.anysphere.cursor/current"
 chmod +x "$CURSOR_BIN"/*
 PATH="$CURSOR_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
   "$ROOT/bin/reynard-theme-set-vscode"
-grep -q '"workbench.colorTheme": "Hackerman"' "$TEST_HOME/.var/app/co.anysphere.cursor/config/Cursor/User/settings.json" ||
+grep -q '"workbench.colorTheme": "Reynard"' "$TEST_HOME/.var/app/co.anysphere.cursor/config/Cursor/User/settings.json" ||
   fail "Flatpak Cursor gets the theme inside its sandbox"
-grep -Fxq -- "run --command=/app/extra/cursor/bin/cursor co.anysphere.cursor --install-extension Bjarne.hackerman-reynard" "$CURSOR_CALLS" ||
-  fail "Flatpak Cursor gets its theme extension" "$(cat "$CURSOR_CALLS" 2>/dev/null)"
 [[ ! -e $TEST_HOME/.config/Cursor ]] || fail "Flatpak Cursor comes before a cursor command"
 pass "VS Code theme sync handles the Flatpak Cursor"
 
-# RSCode installs from Open VSX, so a theme whose extension isn't there gets the
-# generated one instead.
-RSCODE_BIN="$TEST_HOME/rscode-bin"
-RSCODE_CALLS="$TEST_HOME/rscode-calls"
-mkdir -p "$RSCODE_BIN" "$TEST_HOME/.rscode/extensions"
-cp "$CURSOR_BIN/reynard-toggle-enabled" "$RSCODE_BIN/"
-printf '#!/bin/bash\nexit 1\n' >"$RSCODE_BIN/reynard-cmd-present"
-cat >"$RSCODE_BIN/flatpak" <<EOF3
-#!/bin/bash
-printf '%s\n' "\$*" >>"$RSCODE_CALLS"
-[[ -n \${ON_OPEN_VSX:-} ]] || exit 1
-mkdir -p "$TEST_HOME/.rscode/extensions/hackerman"
-printf '[{"identifier":{"id":"%s"},"relativeLocation":"hackerman"}]' "\${@: -1}" >"$TEST_HOME/.rscode/extensions/extensions.json"
-EOF3
-chmod +x "$RSCODE_BIN"/*
 rm -r "$TEST_HOME/.local/share/flatpak/app"
 mkdir -p "$TEST_HOME/.local/share/flatpak/app/com.rokartur.rscode/current"
-printf '{"type":"dark"}\n' >"$CURRENT_THEME/vscode-theme.json"
-rscode_theme() {
-  printf '[]' >"$TEST_HOME/.rscode/extensions/extensions.json"
-  PATH="$RSCODE_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" "$ROOT/bin/reynard-theme-set-vscode"
-  grep -o '"workbench.colorTheme": "[^"]*"' "$TEST_HOME/.rscode/User/settings.json"
-}
-[[ $(ON_OPEN_VSX=1 rscode_theme) == *'"Hackerman"' ]] || fail "RSCode takes a theme's own extension from Open VSX"
-[[ $(rscode_theme) == *'"Reynard"' ]] || fail "RSCode falls back to the generated theme"
-grep -q -- '^run --command=/app/extra/rscode/bin/rscode com.rokartur.rscode --install-extension' "$RSCODE_CALLS" ||
-  fail "RSCode's extensions install without opening its window" "$(cat "$RSCODE_CALLS")"
+PATH="$FLATPAK_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" "$ROOT/bin/reynard-theme-set-vscode"
+grep -q '"workbench.colorTheme": "Reynard"' "$TEST_HOME/.rscode/User/settings.json" || fail "RSCode gets the theme"
 pass "VS Code theme sync handles RSCode"
 
 # Sublime gets the generated theme copied into its Packages/User (native
@@ -284,7 +223,6 @@ pass "Zed theme sync writes its theme and selects it in settings"
 
 # VS Code asks to restart extensions when an installed one changes its version, so
 # a theme switch may only change the colors.
-rm -f "$CURRENT_THEME/vscode.json"
 printf '{"type":"dark","colors":{"a":"#111111"}}\n' >"$CURRENT_THEME/vscode-theme.json"
 run_vscode_sync
 registered=$(cat "$EXTENSIONS/extensions.json" "$EXTENSIONS/reynard-theme/package.json")

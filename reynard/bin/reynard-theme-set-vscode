@@ -3,7 +3,6 @@
 # reynard:summary=Sync Reynard theme to VS Code, VSCodium, Grok Build, and RSCode
 # reynard:hidden=true
 
-VS_CODE_THEME_DESCRIPTOR="$HOME/.local/state/reynard/current/theme/vscode.json"
 GENERATED_THEME="$HOME/.local/state/reynard/current/theme/vscode-theme.json"
 GENERATED_EXTENSION_NAME="reynard-theme"
 GENERATED_EXTENSION_ID="local.$GENERATED_EXTENSION_NAME"
@@ -106,55 +105,6 @@ EOF
   register_generated_extension "$ext_dir"
 }
 
-# Reads the editor's extension registry rather than asking the editor: every
-# --list-extensions boots Electron, for each editor on each theme switch. The
-# registry lists installed extensions; .obsolete holds the ones uninstalled but
-# not yet deleted. Extension ids are case-insensitive. Without a registry the
-# editor is asked after all.
-extension_installed() {
-  local editor_cmd="$1"
-  local ext_base="$2"
-  local extension="$3"
-  local extensions_file="$ext_base/extensions.json"
-  local obsolete_file="$ext_base/.obsolete"
-  local relative
-
-  if [[ ! -f $extensions_file ]]; then
-    run_editor "$editor_cmd" --list-extensions 2>/dev/null | grep -Fixq "$extension"
-    return
-  fi
-
-  while IFS= read -r relative; do
-    [[ -n $relative && -d $ext_base/$relative ]] && return 0
-  done < <(
-    jq -r --arg id "${extension,,}" --slurpfile obsolete <(cat "$obsolete_file" 2>/dev/null || printf '{}') '
-      ($obsolete[0] // {}) as $gone
-      | .[]
-      | select((.identifier.id // "" | ascii_downcase) == $id)
-      | .relativeLocation // ((.location.path // .location.fsPath // "" | split("/") | last) // "")
-      | select(($gone[.] // false) | not)
-    ' "$extensions_file" 2>/dev/null
-  )
-
-  return 1
-}
-
-run_editor() {
-  local editor_cmd="$1"
-  shift
-  if [[ $editor_cmd == flatpak:co.anysphere.cursor ]]; then
-    # Its own command always opens the window, and never returns for these.
-    flatpak run --command=/app/extra/cursor/bin/cursor co.anysphere.cursor "$@"
-  elif [[ $editor_cmd == flatpak:com.rokartur.rscode ]]; then
-    # Its own command always opens the window, these included.
-    flatpak run --command=/app/extra/rscode/bin/rscode com.rokartur.rscode "$@"
-  elif [[ $editor_cmd == flatpak:* ]]; then
-    flatpak run "${editor_cmd#flatpak:}" "$@"
-  else
-    "$editor_cmd" "$@"
-  fi
-}
-
 editor_available() {
   local editor_cmd="$1"
   case "$editor_cmd" in
@@ -185,69 +135,33 @@ set_theme() {
 
   editor_available "$editor_cmd" || return 0
 
-  local theme_name="" use_generated=true
+  [[ -f $GENERATED_THEME ]] || return 0
 
-  if [[ -f "$VS_CODE_THEME_DESCRIPTOR" ]]; then
-    # Theme specifies a preferred 3rd-party extension/theme pair. Both fields
-    # come from the theme, so neither is trusted as a shell or sed argument.
-    local extension
-    use_generated=false
-    theme_name=$(jq -r '.name // empty' "$VS_CODE_THEME_DESCRIPTOR")
-    extension=$(jq -r '.extension // empty' "$VS_CODE_THEME_DESCRIPTOR")
-
-    # A label with quotes, backslashes, or control characters can't land in
-    # settings.json as valid JSON, so drop it rather than write it out.
-    [[ $theme_name =~ ^[^[:cntrl:]\"\\]+$ ]] || theme_name=""
-
-    # Only install a well-formed publisher.name id; a malformed one skips the
-    # install without skipping the colorTheme write below.
-    if [[ $extension =~ ^[a-zA-Z0-9._-]+$ ]] &&
-      ! extension_installed "$editor_cmd" "$ext_base" "$extension"; then
-      run_editor "$editor_cmd" --install-extension "$extension" >/dev/null 2>&1
-      # RSCode and VSCodium install from Open VSX, which half of these
-      # extensions aren't on.
-      if [[ $editor_cmd =~ (rscode|codium)$ ]] && ! extension_installed "$editor_cmd" "$ext_base" "$extension"; then
-        use_generated=true
-      fi
-    fi
+  # VS Code only discovers local color themes through an extension package.
+  local theme_file="reynard-dark.json" theme_name="Reynard"
+  if [[ $(jq -r '.type // "dark"' "$GENERATED_THEME") == "light" ]]; then
+    theme_file="reynard-light.json"
+    theme_name="Reynard Light"
+  fi
+  install_generated_extension "$ext_base/$GENERATED_EXTENSION_NAME" "$theme_file"
+  if ! grep -qE "\"workbench.colorTheme\"[[:space:]]*:[[:space:]]*\"$theme_name\"" "$settings_path" 2>/dev/null; then
+    switched_themes+=("$ext_base/$GENERATED_EXTENSION_NAME/themes/$theme_file")
   fi
 
-  if [[ $use_generated == "true" && -f $GENERATED_THEME ]]; then
-    # VS Code only discovers local color themes through an extension package.
-    local theme_file="reynard-dark.json"
-    theme_name="Reynard"
-    if [[ $(jq -r '.type // "dark"' "$GENERATED_THEME") == "light" ]]; then
-      theme_file="reynard-light.json"
-      theme_name="Reynard Light"
-    fi
-    install_generated_extension "$ext_base/$GENERATED_EXTENSION_NAME" "$theme_file"
-    if ! grep -qE "\"workbench.colorTheme\"[[:space:]]*:[[:space:]]*\"$theme_name\"" "$settings_path" 2>/dev/null; then
-      switched_themes+=("$ext_base/$GENERATED_EXTENSION_NAME/themes/$theme_file")
-    fi
+  mkdir -p "$(dirname "$settings_path")"
+  [[ -f $settings_path ]] || printf '{\n}\n' >"$settings_path"
+
+  # settings.json is JSONC: comments and trailing commas are legal there and
+  # common in practice, so it's edited in place rather than round-tripped
+  # through a strict JSON parser that would reject it and reformat the rest.
+  if ! grep -q '"workbench.colorTheme"' "$settings_path"; then
+    sed -i --follow-symlinks -E '0,/\{/{s/\{/{\ "workbench.colorTheme": "",/}' "$settings_path"
   fi
-
-  if [[ -n "$theme_name" ]]; then
-    mkdir -p "$(dirname "$settings_path")"
-    [[ -f $settings_path ]] || printf '{\n}\n' >"$settings_path"
-
-    # settings.json is JSONC: comments and trailing commas are legal there and
-    # common in practice, so it's edited in place rather than round-tripped
-    # through a strict JSON parser that would reject it and reformat the rest.
-    local escaped=${theme_name//&/\\&}
-    escaped=${escaped//|/\\|}
-
-    if ! grep -q '"workbench.colorTheme"' "$settings_path"; then
-      sed -i --follow-symlinks -E '0,/\{/{s/\{/{\ "workbench.colorTheme": "",/}' "$settings_path"
-    fi
-
-    sed -i --follow-symlinks -E \
-      "s|(\"workbench.colorTheme\"[[:space:]]*:[[:space:]]*\")[^\"]*(\")|\1$escaped\2|" \
-      "$settings_path"
-    # An editor without a font of its own starts out with the desktop's.
-    grep -q '"editor.fontFamily"' "$settings_path" || reynard-font-set-editors --missing "$settings_path"
-  elif [[ -f $settings_path ]]; then
-    sed -i --follow-symlinks -E 's/\"workbench\.colorTheme\"[[:space:]]*:[^,}]*,?//' "$settings_path"
-  fi
+  sed -i --follow-symlinks -E \
+    "s|(\"workbench.colorTheme\"[[:space:]]*:[[:space:]]*\")[^\"]*(\")|\1$theme_name\2|" \
+    "$settings_path"
+  # An editor without a font of its own starts out with the desktop's.
+  grep -q '"editor.fontFamily"' "$settings_path" || reynard-font-set-editors --missing "$settings_path"
 }
 
 if ! reynard-toggle-enabled skip-vscode-theme-changes; then

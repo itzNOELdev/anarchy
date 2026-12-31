@@ -77,7 +77,7 @@ stub sudo 'exit 1'
 stub pkexec 'exit 1'
 stub pgrep '[[ " $* " == *" hunk "* ]] || exit 1'
 stub tmux '[[ $1 == "list-sessions" ]] && printf "%s\n" one two three'
-stub code "[[ \$* == *--list-extensions* ]] && { sleep $STUB_COST; echo enkia.tokyo-night; }"
+stub code "sleep $STUB_COST"
 stub qmk_hid
 # Hunk's settle nudge sleeps from inside reynard-theme-set-hunk; with a gate set
 # it waits for the gate instead. Every other sleep is a real one.
@@ -104,10 +104,7 @@ exec /bin/bash "$@"
 SH
 chmod +x "$stub_bin/bash"
 
-# VS Code's own registry already lists the theme's extension.
-mkdir -p "$test_home/.vscode/extensions/enkia.tokyo-night" "$test_home/.config/Code/User"
-jq -n '[{identifier: {id: "enkia.tokyo-night"}, relativeLocation: "enkia.tokyo-night"}]' \
-  >"$test_home/.vscode/extensions/extensions.json"
+mkdir -p "$test_home/.config/Code/User"
 echo '{}' >"$test_home/.config/Code/User/settings.json"
 
 # Cursor is the one editor the VS Code hook names by absolute path.
