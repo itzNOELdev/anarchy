@@ -99,6 +99,21 @@ Rouse keeps its name and everything it does: graphics card hand-over, several sc
 | Clock and date | on or off, place, size, 12 or 24 hours |
 | Text | the computer's name, and a note such as "Found this? Please call…" |
 | Picture | the user's avatar, on a computer with one person |
+| Shown beside the field | keyboard layout, Caps Lock, battery, restart and shut down buttons; each on or off |
+| Lettering | font, size and color of all text |
+
+**The keyboard layout must be fixed first.** The boot screen reads its layouts from `/etc/vconsole.conf` as it was when the image was built (`module-setup.sh`), so by the code nobody's own layout reaches it: someone with a German keyboard types their drive password as if it were the image's. The chosen layouts are to be stored on the boot partition with the colors, by the system whenever they change. The active layout's name shows whenever there is more than one, and by default whenever it isn't the user's own. To be confirmed in a VM with a second layout before the fix.
+
+**What works before the drive is open**
+
+| Reliability | What |
+| --- | --- |
+| Always | anything stored on the boot partition beforehand: art, pictures, text, fonts, colors, placement, layouts; Caps Lock; restart and shut down |
+| Nearly always | clock and date (wrong if the computer's own clock is); battery (its driver is part of Fedora's kernel) |
+| Short and small only | an animated logo, as a few pictures with a size limit |
+| Not at all | Wi-Fi, weather, notifications, Bluetooth keyboards, video, sound, anything from the home folder, and content that changes by itself |
+
+The files on the boot partition can be changed by anyone who holds the drive, so every value, picture and font is checked and limited in size, and none can stop the prompt from showing.
 
 - Settings > Startup has the choices with a preview drawn by Rouse itself, so it can't differ from the real screen. A few ready-made looks come first; every single choice is behind "Customize". Reset brings today's look back.
 - Boot, login and shutdown screens share the look, so nothing jumps between them.
