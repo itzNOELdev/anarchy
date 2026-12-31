@@ -87,7 +87,7 @@ max_duration_secs = 300
 # resume them when it stops. Talks D-Bus directly, so no playerctl binary is
 # required. Distros that ship playerctl-free (Omarchy Quattro, for example) can
 # enable this safely.
-pause_media = false
+pause_media = true
 
 # Lower active media stream volume while recording, then restore it as soon as
 # recording stops. This is separate from pause_media; enable one behavior or

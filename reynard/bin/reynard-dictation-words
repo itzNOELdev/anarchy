@@ -1,0 +1,70 @@
+#!/bin/bash
+
+# reynard:summary=List, add or remove the names and words dictation should get right
+# reynard:args=[--json] | add <word> [heard-as] | remove <word>
+# reynard:examples=reynard dictation words | reynard dictation words add Reynard | reynard dictation words add Hyprland "hyper land" | reynard dictation words remove Reynard
+
+set -eo pipefail
+
+list="${XDG_CONFIG_HOME:-$HOME/.config}/reynard/dictation-words.json"
+
+usage() {
+  echo "Usage: reynard dictation words [--json] | add <word> [heard-as] | remove <word>" >&2
+  exit 1
+}
+
+# On one line, without spaces around it.
+clean() {
+  local text
+  text=$(tr -s '[:space:][:cntrl:]' ' ' <<<"$1")
+  text=${text# }
+  printf '%s' "${text% }"
+}
+
+words() {
+  if [[ -s $list ]]; then
+    jq -c '[.[] | select(.word | type == "string" and . != "") | { word, heard: (.heard // "") }]' "$list"
+  else
+    echo '[]'
+  fi
+}
+
+save() {
+  local temporary
+  mkdir -p "${list%/*}"
+  temporary=$(mktemp "$list.XXXXXX")
+  cat >"$temporary"
+  mv -f "$temporary" "$list"
+  reynard-dictation-model --restart
+}
+
+case "${1:-}" in
+  "")
+    words | jq -r '.[] | if .heard == "" then .word else "\(.word) (heard as \(.heard))" end'
+    ;;
+  --json)
+    words
+    ;;
+  add)
+    (( $# == 2 || $# == 3 )) || usage
+    word=$(clean "$2")
+    heard=$(clean "${3:-}")
+    [[ -n $word ]] || usage
+    # Read first: a list that can't be read is never written over.
+    before=$(words)
+    # Adding a word again changes it.
+    jq --arg word "$word" --arg heard "$heard" 'map(select(.word != $word)) + [{ word: $word, heard: $heard }]' <<<"$before" | save
+    ;;
+  remove)
+    (( $# == 2 )) || usage
+    before=$(words)
+    if ! jq -e --arg word "$2" 'any(.word == $word)' <<<"$before" >/dev/null; then
+      echo "$2 is not in the list." >&2
+      exit 1
+    fi
+    jq --arg word "$2" 'map(select(.word != $word))' <<<"$before" | save
+    ;;
+  *)
+    usage
+    ;;
+esac

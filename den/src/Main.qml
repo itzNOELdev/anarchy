@@ -111,7 +111,7 @@ ApplicationWindow {
         { id: "jill", group: 2, title: qsTr("Jill"), glyph: "\u{F2045}", glyphFamily: "reynard", show: true,
           keywords: qsTr("jill assistant ai copilot voice screen supertonic hazel ivy juniper willow olive experimental") },
         { id: "dictation", group: 2, title: qsTr("Dictation"), glyph: "\u{F036C}", show: true,
-          keywords: qsTr("dictation voice speech to text voxtype microphone talk type model language parakeet cohere whisper") },
+          keywords: qsTr("dictation voice speech to text voxtype microphone talk type model language parakeet cohere whisper music pause names words spelling vocabulary") },
         { id: "agents", group: 2, title: qsTr("Agents"), glyph: "\u{F06A9}", show: true,
           keywords: qsTr("agents claude codex grok gemini antigravity subscriptions accounts usage instructions ai") },
         { id: "appearance", group: 3, title: qsTr("Appearance"), glyph: "\u{F03D8}", show: true,

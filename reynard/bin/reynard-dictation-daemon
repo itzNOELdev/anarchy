@@ -21,9 +21,31 @@ base="${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml"
 [[ -f $base ]] || base=/etc/voxtype/config.toml
 tier=$(reynard-dictation-model)
 
+mkdir -p "${config%/*}"
+
+# Runs on the config made below, with the music and words chosen in Settings.
+run() {
+  local words heard word
+  case "$(reynard-dictation-music)" in
+    pause) export VOXTYPE_PAUSE_MEDIA=true VOXTYPE_DUCK_MEDIA=false ;;
+    lower) export VOXTYPE_PAUSE_MEDIA=false VOXTYPE_DUCK_MEDIA=true ;;
+    *) export VOXTYPE_PAUSE_MEDIA=false VOXTYPE_DUCK_MEDIA=false ;;
+  esac
+  words=$(reynard-dictation-words --json) || words='[]'
+  if [[ $words != "[]" ]]; then
+    jq 'map(.word)' <<<"$words" >"${config%.toml}-words.json"
+    voxtype -c "$config" config set vocabulary.terms_file "${config%.toml}-words.json" >/dev/null
+    while IFS=$'\t' read -r heard word; do
+      voxtype -c "$config" config set "text.replacements.$heard" "$word" >/dev/null
+    done < <(jq -r '.[] | select(.heard != "") | "\(.heard | tojson)\t\(.word)"' <<<"$words")
+  fi
+  exec voxtype -q -c "$config" "${work[@]}"
+}
+
 # A model picked in Voxtype's own menu is in the personal config already.
 if [[ $tier == "custom" ]]; then
-  exec voxtype -q -c "$base" "${work[@]}"
+  cat "$base" >"$config"
+  run
 fi
 
 # Without its file, the model in the image has to do.
@@ -38,7 +60,6 @@ locale=${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}
 # "auto" is the graphics card, or the processor where there is none to use.
 backend=cpu
 if [[ $(reynard-dictation-device) == "gpu" ]]; then backend=auto; fi
-mkdir -p "${config%/*}"
 
 {
   printf 'engine = "%s"\n' "$engine"
@@ -58,4 +79,4 @@ mkdir -p "${config%/*}"
   ' "$tiers"
 } >"$config"
 
-exec voxtype -q -c "$config" "${work[@]}"
+run

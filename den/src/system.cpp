@@ -94,6 +94,14 @@ void Store::buildSystem() {
         s.write = [this](const QVariant &v) { return runOk("reynard-dictation-device", {v.toString()}, 20000); };
         add(s);
     }
+    {
+        Setting s;
+        s.id = "dictation.music"; s.pane = "dictation"; s.type = "choice"; s.label = "Music while dictating";
+        s.choices = asVariants({"pause", "lower", "keep"});
+        s.read = [this] { return QVariant(output("reynard-dictation-music", {})); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-dictation-music", {v.toString()}, 20000); };
+        add(s);
+    }
     // Backstage keeps its settings in a file of its own, and knows which values are good.
     const auto backstage = [this](const QString &name, const QString &label, const QStringList &choices = {}) {
         Setting s;
@@ -384,6 +392,8 @@ QVariant Store::listSystem(const QString &name) {
         }
         return out;
     }
+    if (name == "dictationWords")
+        return QJsonDocument::fromJson(output("reynard-dictation-words", {"--json"}).toUtf8()).array().toVariantList();
     if (name == "jill")
         return QJsonDocument::fromJson(output("reynard-jill-voice", {"--list"}).toUtf8()).object().toVariantMap();
     if (name == "jillSettings")

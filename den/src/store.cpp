@@ -1280,7 +1280,7 @@ QStringList Store::listNames() const {
             "storage", "homeUsage", "managed", "search",
             "security", "face", "system", "branding", "avatars", "users", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
             "hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps",
-            "agentAccounts", "agentInfo", "camera", "audioExtras", "dictation", "jill", "jillSettings"};
+            "agentAccounts", "agentInfo", "camera", "audioExtras", "dictation", "dictationWords", "jill", "jillSettings"};
 }
 
 static QVariantList pactlDevices(const QByteArray &json, const QString &defaultName, bool skipMonitors) {
@@ -1677,7 +1677,7 @@ QVariant Store::list(const QString &name) {
                                   "managed", "search"};
     if (more.contains(name))
         return listMore(name);
-    if (QStringList{"security", "face", "system", "branding", "avatars", "users", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation", "jill", "jillSettings"}.contains(name))
+    if (QStringList{"security", "face", "system", "branding", "avatars", "users", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation", "dictationWords", "jill", "jillSettings"}.contains(name))
         return listSystem(name);
     if (QStringList{"hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps", "iconSets", "iconMatch", "cursorSets", "screensavers"}.contains(name))
         return listReynard(name);
@@ -2102,6 +2102,10 @@ QString Store::act(const QString &action, const QVariantList &args) {
             return tr("Unknown model %1").arg(a0);
         return runOk("reynard-dictation-model", {action == "dictation.cancel" ? "--cancel" : "--remove", a0}, 20000);
     }
+    if (action == "dictation.addWord")
+        return runOk("reynard-dictation-words", {"add", a0, args.value(1).toString()}, 20000);
+    if (action == "dictation.removeWord")
+        return runOk("reynard-dictation-words", {"remove", a0}, 20000);
     if (action == "display.monitorBrightness") {
         const QString mon = args.value(0).toString();
         if (!Hypr::validMonitorName(mon))

@@ -32,6 +32,10 @@ High and Max notice which language you speak. The memory is given back shortly a
 
 High and Max can also run on your graphics card, with _Run on_ on the same page or `reynard dictation device gpu`. That helps Max most, and takes video memory while you dictate. Without a graphics card to use, they stay on the processor, as the other three always do.
 
+Music and videos pause while you talk and go on when you stop. To only turn them down, or to leave them alone, change _Music and videos_ on the same page or run `reynard dictation music lower` or `reynard dictation music keep`.
+
+If it keeps misspelling a name, add the name under _Names and words_, or with `reynard dictation words add Reynard`. When that isn't enough, say what it types instead: `reynard dictation words add Hyprland "hyper land"` puts Hyprland wherever it would have typed "hyper land". `reynard dictation words` shows the list, and Jill hears these words too.
+
 Voxtype can run many more models, for Hindi among others, and has settings of its own. _Advanced_ on the same Settings page opens them, or run `reynard voxtype config`.
 
 Don't want dictation? Turn it off in Settings or under _Trigger > Toggle_ in the Reynard menu. That stops Voxtype and gives `Right Alt` and `Alt + Space` back to your apps.

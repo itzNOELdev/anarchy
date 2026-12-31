@@ -10,7 +10,7 @@ SettingsPage {
     heroSetting: "dictation.enabled"
     tagline: backend.values["dictation.enabled"] === false ? qsTr("Off") : page.names[page.current] || ""
     description: qsTr("Type by talking, in any app. What you say never leaves this computer.")
-    lists: ["dictation"]
+    lists: ["dictation", "dictationWords"]
     // A download announces its start and end, but not how far it is.
     pollMs: page.models.some(m => m.downloading) ? 1000 : 0
 
@@ -120,6 +120,79 @@ SettingsPage {
                 { value: "cpu", text: qsTr("Processor") },
                 { value: "gpu", text: qsTr("Graphics card") }
             ]
+        }
+    }
+
+    SettingsGroup {
+        title: qsTr("While you talk")
+        ChoiceRow {
+            setting: "dictation.music"
+            label: qsTr("Music and videos")
+            sublabel: value === "keep" ? qsTr("The microphone may hear them too") : qsTr("They come back when you stop talking")
+            options: [
+                { value: "pause", text: qsTr("Pause") },
+                { value: "lower", text: qsTr("Turn down") },
+                { value: "keep", text: qsTr("Keep playing") }
+            ]
+        }
+    }
+
+    SettingsGroup {
+        title: qsTr("Names and words")
+        footer: qsTr("Dictation spells these your way. If it still gets one wrong, add it again with what it types instead.")
+        Repeater {
+            model: backend.lists.dictationWords || []
+            delegate: SettingRow {
+                id: wordRow
+                required property var modelData
+                label: modelData.word
+                sublabel: modelData.heard ? qsTr("Instead of “%1”").arg(modelData.heard) : ""
+                busy: backend.busy.indexOf("dictation.removeWord") >= 0
+                DenButton {
+                    text: qsTr("Remove")
+                    Accessible.name: qsTr("Remove “%1”").arg(wordRow.label)
+                    onClicked: backend.act("dictation.removeWord", [wordRow.modelData.word], ["dictationWords"])
+                }
+            }
+        }
+        SettingRow {
+            id: newWord
+            readonly property real fieldWidth: Math.max(ui.s(90), Math.min(ui.s(150), (controlRoom - addWord.width - ui.s(16)) / 2))
+            function add() {
+                if (!busy && word.text.trim().length > 0)
+                    backend.act("dictation.addWord", [word.text.trim(), heard.text.trim()], ["dictationWords"])
+            }
+            label: qsTr("Add a word")
+            busy: backend.busy.indexOf("dictation.addWord") >= 0
+            DenField {
+                id: word
+                width: newWord.fieldWidth
+                placeholderText: "Reynard"
+                onAccepted: newWord.add()
+                Accessible.name: qsTr("Name or word")
+            }
+            DenField {
+                id: heard
+                width: newWord.fieldWidth
+                placeholderText: qsTr("Typed instead")
+                onAccepted: newWord.add()
+                Accessible.name: qsTr("What dictation types instead, if it gets the word wrong")
+            }
+            DenButton {
+                id: addWord
+                text: qsTr("Add")
+                enabled: !newWord.busy && word.text.trim().length > 0
+                onClicked: newWord.add()
+            }
+            Connections {
+                target: backend
+                function onActionFinished(action, error) {
+                    if (action === "dictation.addWord" && error.length === 0) {
+                        word.text = ""
+                        heard.text = ""
+                    }
+                }
+            }
         }
     }
 

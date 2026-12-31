@@ -1,0 +1,36 @@
+#!/bin/bash
+
+# reynard:summary=Show or choose what happens to playing music and videos while you dictate
+# reynard:args=[pause|lower|keep]
+# reynard:examples=reynard dictation music | reynard dictation music lower
+
+selection="${XDG_CONFIG_HOME:-$HOME/.config}/reynard/defaults/dictation-music"
+
+case "${1:-}" in
+  "")
+    music=""
+    [[ -f $selection ]] && read -r music <"$selection"
+    if [[ $music != @(pause|lower|keep) ]]; then
+      # Nothing chosen: what Voxtype's config says.
+      config="${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml"
+      [[ -f $config ]] || config=/etc/voxtype/config.toml
+      if [[ $(voxtype -c "$config" config get audio.pause_media 2>/dev/null) == "true" ]]; then
+        music=pause
+      elif [[ $(voxtype -c "$config" config get audio.duck_media 2>/dev/null) == "true" ]]; then
+        music=lower
+      else
+        music=keep
+      fi
+    fi
+    echo "$music"
+    ;;
+  pause | lower | keep)
+    mkdir -p "${selection%/*}"
+    printf '%s\n' "$1" >"$selection"
+    reynard-dictation-model --restart
+    ;;
+  *)
+    echo "Usage: reynard dictation music [pause|lower|keep]" >&2
+    exit 1
+    ;;
+esac

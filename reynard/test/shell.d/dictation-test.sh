@@ -13,6 +13,8 @@ export PATH="$test_tmp/bin:$ROOT/bin:$PATH"
 cat >"$test_tmp/bin/voxtype" <<'SH'
 #!/bin/bash
 if [[ $1 == "--version" ]]; then echo "voxtype ${VOXTYPE_VERSION:-2.0.0}"; exit 0; fi
+# Its own config is Voxtype's to read and change.
+if [[ $1 == "-c" && $3 == "config" ]]; then exec /usr/bin/voxtype "$@"; fi
 printf 'voxtype %s\n' "$*" >>"$DICTATION_LOG"
 if [[ $1 == "status" ]]; then
   if [[ -e $DICTATION_LOG.started ]]; then echo idle; else echo "${VOXTYPE_STATUS:-idle}"; fi
@@ -119,8 +121,35 @@ reynard-dictation-model --remove high
 reynard-dictation-model --remove max
 if reynard-dictation-model --remove medium 2>/dev/null; then fail "the included model is not removed"; fi
 [[ $(reynard-dictation-model) == "medium" && -z $(find "$models" -name '*ultra*' -o -name '*cohere*') ]] || fail "removing the model in use goes back to Medium"
-export REYNARD_PATH="$ROOT"
 pass "the daemon runs the chosen model on top of the config that applies"
+
+[[ $(reynard-dictation-music) == "pause" ]] || fail "music pauses while dictating until told otherwise"
+sed -i 's/^pause_media = true/pause_media = false/' "$personal"
+personal_before=$(<"$personal")
+[[ $(reynard-dictation-music) == "keep" ]] || fail "a personal Voxtype config decides about music until something is chosen"
+reynard-dictation-music lower
+[[ $(reynard-dictation-music) == "lower" ]] || fail "the choice about music goes over the config"
+reynard-dictation-words add "  Zoë   O'Neil "
+reynard-dictation-words add Hyprland
+reynard-dictation-words add Hyprland 'hyper "land". \o/'
+words_used() {
+  reynard-dictation-daemon
+  python3 -c 'import json, sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb")); print(json.load(open(c["vocabulary"]["terms_file"])), c["text"]["replacements"])' "$config"
+}
+used="[\"Zoë O'Neil\", 'Hyprland'] {'hyper \"land\". \\\\o/': 'Hyprland'}"
+[[ $(words_used) == "$used" ]] || fail "the words, each once, and what they replace reach Voxtype" "$(words_used)"
+reynard-dictation-model custom
+[[ $(words_used) == "$used" ]] || fail "a model chosen in Voxtype gets the words too" "$(words_used)"
+[[ $(<"$personal") == "$personal_before" ]] || fail "the personal config is left alone"
+reynard-dictation-words remove "Zoë O'Neil"
+[[ $(reynard-dictation-words) == 'Hyprland (heard as hyper "land". \o/)' ]] || fail "a word can be removed" "$(reynard-dictation-words)"
+printf '[broken' >"$XDG_CONFIG_HOME/reynard/dictation-words.json"
+if reynard-dictation-words add More 2>/dev/null; then fail "a list that can't be read is not written over"; fi
+[[ $(<"$XDG_CONFIG_HOME/reynard/dictation-words.json") == "[broken" ]] || fail "a list that can't be read is kept"
+calls reynard-dictation-daemon 2>/dev/null
+grep -qx "voxtype -q -c $config daemon" "$DICTATION_LOG" || fail "dictation still starts with a list that can't be read" "$(<"$DICTATION_LOG")"
+export REYNARD_PATH="$ROOT"
+pass "names, words and the choice about music reach the daemon"
 
 printf 'XKBLAYOUT=us\n' >"$XDG_CONFIG_HOME/reynard/keyboard-layouts"
 bound_keys() {
