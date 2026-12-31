@@ -15,6 +15,8 @@ if (( EUID == 0 )); then
 fi
 
 NM_DNS_CONF=/etc/NetworkManager/conf.d/20-reynard-dns.conf
+# Beside /etc/systemd/resolved.conf, which stays the owner's and the system's.
+RESOLVED_DNS_CONF=/etc/systemd/resolved.conf.d/20-reynard-dns.conf
 
 provider_from_arg() {
   case "${1:-}" in
@@ -73,16 +75,23 @@ networkmanager_global_dns() {
   ' "$NM_DNS_CONF"
 }
 
+# Ours, or else servers somebody wrote in the system's own file.
 resolved_dns() {
-  awk -F= '
-    /^[[:space:]]*#/ { next }
-    /^[[:space:]]*DNS[[:space:]]*=/ {
-      value=$0
-      sub(/^[^=]*=/, "", value)
-      print value
-      exit
-    }
-  ' /etc/systemd/resolved.conf 2>/dev/null || true
+  local file
+
+  for file in "$RESOLVED_DNS_CONF" /etc/systemd/resolved.conf; do
+    [[ -f $file ]] || continue
+    awk '
+      /^[[:space:]]*DNS[[:space:]]*=[[:space:]]*[^[:space:]]/ {
+        sub(/^[^=]*=/, "")
+        print
+        found = 1
+        exit
+      }
+      END { exit !found }
+    ' "$file" && return
+  done
+  return 0
 }
 
 # A provider's own servers and no others: 1.1.1.1 beside someone else's is Custom.
@@ -155,6 +164,24 @@ EOF
 
 clear_networkmanager_dns() {
   rm -f "$NM_DNS_CONF"
+}
+
+QUAD9="9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net 2620:fe::fe#dns.quad9.net 2620:fe::9#dns.quad9.net"
+
+# The servers, those to fall back to, and any further lines. An empty DNS= takes
+# away servers named in a file read before this one, which would be added to.
+write_resolved_dns() {
+  local servers=$1 fallback=$2
+  shift 2
+
+  install -d -m 0755 "${RESOLVED_DNS_CONF%/*}"
+  printf '%s\n' \
+    "# Managed by reynard-dns. Remove this file or run reynard dns DHCP to use DHCP DNS again." \
+    "[Resolve]" "DNS=" "DNS=$servers" "FallbackDNS=" "FallbackDNS=$fallback" "$@" >"$RESOLVED_DNS_CONF"
+}
+
+clear_resolved_dns() {
+  rm -f "$RESOLVED_DNS_CONF"
 }
 
 networkmanager_dns_connection() {
@@ -304,23 +331,15 @@ case "$provider" in
 Cloudflare)
   write_networkmanager_dns "1.1.1.1,1.0.0.1,2606:4700:4700::1111,2606:4700:4700::1001"
   set_connection_dns "1.1.1.1 1.0.0.1" "2606:4700:4700::1111 2606:4700:4700::1001"
-  tee /etc/systemd/resolved.conf >/dev/null <<'EOF'
-[Resolve]
-DNS=1.1.1.1#cloudflare-dns.com 1.0.0.1#cloudflare-dns.com 2606:4700:4700::1111#cloudflare-dns.com 2606:4700:4700::1001#cloudflare-dns.com
-FallbackDNS=9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net 2620:fe::fe#dns.quad9.net 2620:fe::9#dns.quad9.net
-DNSOverTLS=opportunistic
-EOF
+  write_resolved_dns "1.1.1.1#cloudflare-dns.com 1.0.0.1#cloudflare-dns.com 2606:4700:4700::1111#cloudflare-dns.com 2606:4700:4700::1001#cloudflare-dns.com" \
+    "$QUAD9" "DNSOverTLS=opportunistic"
   ;;
 
 Google)
   write_networkmanager_dns "8.8.8.8,8.8.4.4,2001:4860:4860::8888,2001:4860:4860::8844"
   set_connection_dns "8.8.8.8 8.8.4.4" "2001:4860:4860::8888 2001:4860:4860::8844"
-  tee /etc/systemd/resolved.conf >/dev/null <<'EOF'
-[Resolve]
-DNS=8.8.8.8#dns.google 8.8.4.4#dns.google 2001:4860:4860::8888#dns.google 2001:4860:4860::8844#dns.google
-FallbackDNS=9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net 2620:fe::fe#dns.quad9.net 2620:fe::9#dns.quad9.net
-DNSOverTLS=opportunistic
-EOF
+  write_resolved_dns "8.8.8.8#dns.google 8.8.4.4#dns.google 2001:4860:4860::8888#dns.google 2001:4860:4860::8844#dns.google" \
+    "$QUAD9" "DNSOverTLS=opportunistic"
   ;;
 
 AliDNS)
@@ -328,34 +347,20 @@ AliDNS)
   # blocked or slow, with Tencent's DNSPod rather than Quad9 to fall back to.
   write_networkmanager_dns "223.5.5.5,223.6.6.6,2400:3200::1,2400:3200:baba::1"
   set_connection_dns "223.5.5.5 223.6.6.6" "2400:3200::1 2400:3200:baba::1"
-  tee /etc/systemd/resolved.conf >/dev/null <<'EOF'
-[Resolve]
-DNS=223.5.5.5#dns.alidns.com 223.6.6.6#dns.alidns.com 2400:3200::1#dns.alidns.com 2400:3200:baba::1#dns.alidns.com
-FallbackDNS=119.29.29.29#dot.pub 1.12.12.12#dot.pub
-DNSOverTLS=opportunistic
-EOF
+  write_resolved_dns "223.5.5.5#dns.alidns.com 223.6.6.6#dns.alidns.com 2400:3200::1#dns.alidns.com 2400:3200:baba::1#dns.alidns.com" \
+    "119.29.29.29#dot.pub 1.12.12.12#dot.pub" "DNSOverTLS=opportunistic"
   ;;
 
 DHCP)
   clear_networkmanager_dns
   clear_connection_dns
-  tee /etc/systemd/resolved.conf >/dev/null <<'EOF'
-[Resolve]
-DNSOverTLS=no
-EOF
+  clear_resolved_dns
   ;;
 
 Custom)
   write_networkmanager_dns "$dns_servers"
   set_connection_dns "$ipv4_dns" "$ipv6_dns"
-  # reynard:heredoc-expands paths=none -- $dns_servers is a normalized,
-  # single-line DNS server list; the //,/ turns its comma separators into the
-  # spaces resolved.conf wants. It is written as data, not a path or command.
-  tee /etc/systemd/resolved.conf >/dev/null <<EOF
-[Resolve]
-DNS=${dns_servers//,/ }
-FallbackDNS=9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net 2620:fe::fe#dns.quad9.net 2620:fe::9#dns.quad9.net
-EOF
+  write_resolved_dns "${dns_servers//,/ }" "$QUAD9"
   ;;
 esac
 
