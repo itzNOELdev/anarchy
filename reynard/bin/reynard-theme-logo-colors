@@ -66,16 +66,18 @@ def wallpaper_colors(accent, background):
   # Bias the tint towards the ink so the stripes stay visible when a theme's
   # accent and background are the same color.
   tint = mix(accent, ink, 65)
-  # From the edge of the canvas to its middle, where the background itself is.
-  stripes = [mix(background, tint, percent) for percent in (28, 22, 17, 11, 6, 0)]
+  # From the top of the canvas to its foot. A dark theme's run down to its
+  # background, and a light one's to it in the middle and back.
+  weights = range(30, -1, -3) if light_mark else (28, 22, 17, 11, 6, 0, 6, 11, 17, 22, 28)
+  stripes = [mix(background, tint, percent) for percent in weights]
 
-  # The mark lies on the middle stripe, which is also the solid canvas of the
-  # first wallpaper, and reaches into the ones beside it.
-  beside_luminance = luminance(stripes[-2]) + 0.05
+  # The fifth is the furthest from the background of those the mark lies on. The
+  # background is the solid canvas of the first wallpaper.
+  behind_luminance = luminance(stripes[4]) + 0.05
   if light_mark:
-    limit = max(background_luminance, beside_luminance) * WALLPAPER_CONTRAST
+    limit = max(background_luminance, behind_luminance) * WALLPAPER_CONTRAST
   else:
-    limit = min(background_luminance, beside_luminance) / WALLPAPER_CONTRAST
+    limit = min(background_luminance, behind_luminance) / WALLPAPER_CONTRAST
 
   def visible(color):
     value = luminance(color) + 0.05

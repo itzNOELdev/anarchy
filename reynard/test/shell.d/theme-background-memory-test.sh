@@ -109,7 +109,11 @@ if reynard-cmd-present magick; then
   mkdir -p "$probe"
   printf 'accent = "#767676"\nbackground = "#767676"\nforeground = "#ffffff"\n' >"$probe/dark.toml"
   set_theme wallpaper-probe
-  python3 - "$current_state/theme/backgrounds/2-reynard.webp" <<'PY'
+  # A dark palette of its own, since that neutral counts as a light one.
+  printf 'accent = "#202020"\nbackground = "#202020"\nforeground = "#ffffff"\n' >"$test_tmp/dark.toml"
+  reynard-theme-bg-generate "$test_tmp/dark.toml" "$test_tmp/dark-backgrounds"
+  for stripes in "mirrored $current_state/theme/backgrounds/2-reynard.webp" "falling $test_tmp/dark-backgrounds/2-reynard.webp"; do
+  python3 - "${stripes#* }" "${stripes%% *}" <<'PY'
 from collections import Counter
 from itertools import groupby
 from subprocess import check_output
@@ -125,7 +129,8 @@ edge = gray_pixels("1x2160+0+0")
 heights = band_heights(edge)
 assert len(heights) == 11 and max(heights) - min(heights) <= 1, f"canvas stripes have equal heights: {heights}"
 stripes = [shade for shade, _ in groupby(edge)]
-assert stripes == stripes[::-1], f"canvas stripes are mirrored: {stripes}"
+falling = sorted(stripes, reverse=True)
+assert stripes == (stripes[::-1] if argv[2] == "mirrored" else falling), f"canvas stripes are mirrored, or light to dark: {stripes}"
 mark = gray_pixels("1840x326+1000+917")
 # The letters' edges blend into the stripe, so each row counts by its main shade.
 behind = edge[917:917 + 326]
@@ -143,6 +148,7 @@ for shade, stripe in set(zip(shades, behind)):
   low, high = sorted((luminance(shade), luminance(stripe)))
   assert (high + 0.05) / (low + 0.05) >= 3, "each wordmark band contrasts with the stripe behind it"
 PY
+  done
   pass "generated backgrounds have equal bands and a contrasting wordmark"
 fi
 

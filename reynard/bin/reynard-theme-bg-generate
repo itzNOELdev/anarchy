@@ -8,10 +8,11 @@
 # centers the wordmark from logo.svg on a 3840x2160 canvas:
 #
 #   1-reynard.webp          the banded wordmark on the theme's background color
-#   2-reynard.webp          the banded wordmark on mirrored stripes
+#   2-reynard.webp          the banded wordmark on striped background
 #
-# The wordmark has five equal bands. The stripes are eleven equal ones, running
-# from both edges to the theme's background color behind the wordmark.
+# The wordmark has five equal bands. The stripes are eleven equal ones: a dark
+# theme's run light to dark, a light one's from both edges to its background in
+# the middle.
 
 colors_file=${1:-}
 backgrounds=${2:-}
@@ -28,7 +29,7 @@ if [[ -z $background || -z $accent ]]; then
 fi
 
 mapfile -t colors < <(reynard-theme-logo-colors --wallpaper "$accent" "$background")
-if (( ${#colors[@]} != 12 )); then
+if (( ${#colors[@]} != 17 )); then
   exit 1
 fi
 
@@ -43,11 +44,10 @@ done
 banded_mark+=(-append +repage -sample "1840x326!" \( "$mask" -alpha extract \) -alpha off -compose CopyOpacity -composite \))
 
 striped=( \( )
-row=0
-for index in 6 7 8 9 10 11 10 9 8 7 6; do
-  height=$(( 2160 * (row + 1) / 11 - 2160 * row / 11 ))
-  striped+=(-size "3840x$height" "xc:${colors[index]}")
-  row=$(( row + 1 ))
+stripes=("${colors[@]:6}")
+for row in "${!stripes[@]}"; do
+  height=$(( 2160 * (row + 1) / ${#stripes[@]} - 2160 * row / ${#stripes[@]} ))
+  striped+=(-size "3840x$height" "xc:${stripes[row]}")
 done
 striped+=(-append +repage \))
 
