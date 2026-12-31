@@ -14,6 +14,7 @@ The repository holds the desktop and, beside it, the projects Anarchy carries as
 | `jill/` | The helper behind Jill, the assistant (Rust), Anarchy's own: it asks before she changes anything, runs it, undoes it and remembers; her card is `anarchy/shell/plugins/jill/` |
 | `kit/` | Tiny mode's background, launcher and status bar (C), soft forks of `omacom/omarchy-tiny-*` |
 | `lure/` | The screen-share picker (Rust), soft fork of `WhySoBad/hyprland-preview-share-picker` |
+| `mask/` | Face Unlock (Rust), Anarchy's own after `palprateek/omafaze`: the helper that keeps the faces and decides, the scanner that reads the camera, and the PAM module; what is seen of it is in `anarchy/shell/plugins/lock/` and `anarchy/shell/plugins/panels/face/` |
 | `moult/` | The Qt platform theme that colors Qt apps and recolors open ones (C++/Qt), soft fork of `kossLAN/qtengine` |
 | `pelt/` | The video wallpaper engine (C), soft fork of `omacom/owe` |
 | `perk/` | The Hyprland plugin that enlarges the cursor when the mouse is shaken and lets it lean as it moves (C++), Anarchy's own, with its effects adapted from `VirtCode/hypr-dynamic-cursors` |

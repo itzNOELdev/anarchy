@@ -1,0 +1,13 @@
+[Unit]
+Description=Face Unlock
+
+[Socket]
+ListenStream=/run/anarchy/mask.sock
+SocketMode=0666
+# One helper for each who asks, gone with its answer: nothing runs in between.
+Accept=yes
+MaxConnections=32
+MaxConnectionsPerSource=16
+
+[Install]
+WantedBy=sockets.target

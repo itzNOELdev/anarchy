@@ -1,0 +1,44 @@
+[Unit]
+Description=Face Unlock's scanner
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=/usr/libexec/mask scan
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+RuntimeMaxSec=120
+MemoryMax=1G
+
+# What reads pictures from outside has a user of its own, and the camera.
+User=anarchy-mask
+Group=anarchy-mask
+SupplementaryGroups=video
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=-/var/lib/anarchy
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateIPC=yes
+DevicePolicy=closed
+DeviceAllow=char-video4linux rw
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectProc=invisible
+ProcSubset=all
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM

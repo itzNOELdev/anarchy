@@ -1,0 +1,24 @@
+The models of Face Unlock. The package fetches them from the addresses in URLS and
+refuses any whose sum isn't the one in SHA256SUMS, as the scanner does again when it
+starts. None of them is changed.
+
+face_detection_yunet_2023mar.onnx, which finds faces
+  YuNet, from OpenCV Zoo. MIT, see YUNET-LICENSE.
+  https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
+
+face_recognition_sface_2021dec.onnx, which tells faces apart
+  SFace, from OpenCV Zoo. Apache-2.0, see APACHE-2.0.
+  https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface
+
+face_landmarker_Nx3x256x256.onnx, which finds the eyes
+  MediaPipe Face Landmarker by Google. Apache-2.0, see APACHE-2.0.
+  Exported to ONNX by Yakhyokhuja Valikhujaev, copyright 2026.
+  https://github.com/yakhyo/mediapipe-face-mesh-onnx
+
+MiniFASNetV2.onnx and MiniFASNetV1SE.onnx, which notice photos and screens
+  Silent-Face-Anti-Spoofing, copyright 2020 Minivision. Apache-2.0, see APACHE-2.0.
+  https://github.com/minivision-ai/Silent-Face-Anti-Spoofing
+  https://github.com/yakhyo/face-anti-spoofing
+
+Omafaze has two more. The one for where eyes look was trained on Gaze360, which may be
+used for research only, so it is left out, and the eyes are read from the landmarks.
