@@ -41,7 +41,7 @@ The bug template asks for system details (CPU, GPU, Anarchy version), a descript
 ```bash
 anarchy version
 
-# Generate the diagnostic log (also written to /tmp/anarchy-debug.log)
+# Generate the diagnostic log (also written to ~/.local/state/anarchy/debug.log)
 anarchy debug --no-sudo --print
 
 # Interactive variant: with gh logged in, `anarchy debug` offers to upload

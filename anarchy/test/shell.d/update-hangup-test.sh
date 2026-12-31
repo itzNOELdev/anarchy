@@ -17,7 +17,7 @@ for command in anarchy-update anarchy-update-lock; do
   rm -f "$SUDO_TEST_ROOT/bin/$command"
   copy_boundary_file "bin/$command"
 done
-sed -i "s#/tmp/anarchy-update\.log#$boundary_tmp/transcript#" "$SUDO_TEST_ROOT/bin/anarchy-update"
+sed -i "s#\$HOME/\.local/state/anarchy/update\.log#$boundary_tmp/transcript#" "$SUDO_TEST_ROOT/bin/anarchy-update"
 rm -f "$SUDO_TEST_ROOT/bin/anarchy-update-confirm"
 cat >"$SUDO_TEST_ROOT/bin/anarchy-update-confirm" <<'STUB'
 #!/bin/bash

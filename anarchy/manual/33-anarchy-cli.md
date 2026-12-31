@@ -66,4 +66,4 @@ The Anarchy menu is scriptable as well, which is handy for your own hotkeys. `an
 
 ### Diagnostics
 
-Run `anarchy debug --no-sudo --print` to print diagnostics and write `/tmp/anarchy-debug.log` without a sudo prompt. See [troubleshooting](50-troubleshooting.md) for more.
+Run `anarchy debug --no-sudo --print` to print diagnostics and write `~/.local/state/anarchy/debug.log` without a sudo prompt. See [troubleshooting](50-troubleshooting.md) for more.

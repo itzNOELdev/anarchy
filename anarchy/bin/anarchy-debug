@@ -69,9 +69,9 @@ INSTALLED PACKAGES
 $(rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE}\n' 2>/dev/null | sort)
 EOF
 
-if publish=$(mktemp /tmp/anarchy-debug.XXXXXX.log 2>/dev/null); then
-  cp "$LOG_FILE" "$publish" 2>/dev/null && mv -fT "$publish" /tmp/anarchy-debug.log 2>/dev/null || rm -f "$publish"
-fi
+# Kept for each user, readable by them alone, for the next report to pick up.
+saved="$HOME/.local/state/anarchy/debug.log"
+mkdir -p "${saved%/*}" && install -m 600 "$LOG_FILE" "$saved"
 
 if [[ $PRINT_ONLY = "true" ]]; then
   cat "$LOG_FILE"

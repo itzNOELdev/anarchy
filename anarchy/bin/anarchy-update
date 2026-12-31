@@ -45,7 +45,9 @@ if [[ -z ${ANARCHY_UPDATE_LOGGED:-} ]]; then
     script_command='unset SHELL; '
   fi
   script_command+="$(printf '%q ' "$0" "$@"); exit \$?"
-  exec env ANARCHY_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "/tmp/anarchy-update.log"
+  update_log="$HOME/.local/state/anarchy/update.log"
+  mkdir -p "${update_log%/*}"
+  exec env ANARCHY_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "$update_log"
 fi
 
 if ! anarchy-update-lock held; then
