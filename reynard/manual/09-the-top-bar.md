@@ -175,6 +175,14 @@ reynard plugin enable reynard.media --section centerEnd
 reynard plugin disable reynard.weather
 ```
 
+### Opening the menu at its button
+
+The Reynard menu opens in the middle of the screen. To have it open against its button instead, as a start menu does, turn on _Open the menu at this button_ under _Bar > Reynard menu_ in Settings, or run:
+
+```bash
+reynard bar set reynard.menu attached true --json
+```
+
 ## Hiding the bar
 
 `Super + Shift + Space` toggles the bar off and back on. Panels and hotkeys keep working, you just get the pixels back. It's also in the menu under _Appearance > Menu Bar_.

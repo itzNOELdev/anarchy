@@ -258,7 +258,7 @@ Not needed after reading: `703823e85` and `0449e1074` undo each other, `8f1586fd
 
 **Menu opens at its button**
 
-- [ ] `388c61645` Let the menu open against its button on the bar (#25335)
+- [x] `388c61645` Let the menu open against its button on the bar (#25335)
 
 ### Features to decide on (47)
 
@@ -317,7 +317,7 @@ Not needed after reading: `703823e85` and `0449e1074` undo each other, `8f1586fd
 **Small extras**
 
 - [x] `d034ad8d5` Move the Google web apps to Install > Service > Google, and add Gmail, Meet and more (#24648)
-- [ ] `ec6f603f4` Show Mistral's mark for Mistral local models (#24691)
+- [x] `ec6f603f4` Show Mistral's mark for Mistral local models (#24691): Mistral Vibe already has the same mark here, and the launchers per model maker are not ours
 - [ ] `1a7edf967` Let the balanced CPU floor follow the smallest core (#19590)
 - [x] `9b6fdf937` Pick agent or terminal for the Quake console (#24966)
 - [x] `b3334acf7` Pause music while dictating (#25337)

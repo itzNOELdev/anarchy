@@ -141,7 +141,7 @@ Item {
   property int rowSpacing: Style.spacing.xs
   property int dividerHeight: Style.space(17)
   readonly property var menuWidths: ({ "trigger.capture.screenrecord": 520, "appearance.font": 520, "update.kernel": 520, "setup.security.ssh": 360 })
-  property int cardWidth: Math.min(Style.space(root.dmenuActive ? root.dmenuWidth : (root.menuWidths[root.activeMenu] || 300)), panel.width - Style.gapsOut * 2)
+  property int cardWidth: Math.min(Style.space(root.dmenuActive ? root.dmenuWidth : (root.menuWidths[root.activeMenu] || 300)), panel.roomAcross)
   // Home sets the fold even when a shortcut opens a submenu directly.
   // Its unfiltered entries are also the ones we draw when we go back.
   readonly property var homeEntries: root.opened && !root.dmenuActive ? menuEntries("root") : []
@@ -153,8 +153,8 @@ Item {
   }
   readonly property int inputNoteHeight: mode === "input" && dmenuNote ? contentSpacing + inputNote.implicitHeight : 0
   property int cardHeight: root.dmenuActive
-    ? Math.min(contentMargin * 2 + headerHeight + (mode === "input" ? inputNoteHeight : contentSpacing + visibleRowsHeight), panel.height - Style.gapsOut * 2)
-    : Math.min(contentMargin * 2 + headerHeight + contentSpacing + visibleRowsHeight, panel.height - Style.gapsOut * 2)
+    ? Math.min(contentMargin * 2 + headerHeight + (mode === "input" ? inputNoteHeight : contentSpacing + visibleRowsHeight), panel.room)
+    : Math.min(contentMargin * 2 + headerHeight + contentSpacing + visibleRowsHeight, panel.room)
 
   function finishRequest(selection) {
     if (!root.requestActive || !root.doneFile) {
@@ -217,8 +217,8 @@ Item {
 
   // Height the card can devote to rows before running off the screen.
   function availableRowsHeight() {
-    var top = panel.cardTop >= 0 ? panel.cardTop : Style.gapsOut
-    var available = panel.height - Style.gapsOut - top - root.contentMargin * 2 - root.headerHeight - root.contentSpacing
+    var room = panel.cardTop >= 0 && !panel.button ? panel.height - Style.gapsOut - panel.cardTop : panel.room
+    var available = room - root.contentMargin * 2 - root.headerHeight - root.contentSpacing
     // A card that swallows the whole screen reads as a page, not a menu.
     return Math.max(0, Math.min(available, Math.round(panel.height * 0.7)))
   }
@@ -1486,6 +1486,38 @@ Item {
     onShownChanged: if (!shown) cardTop = -1
     onTargetScreenChanged: { cardTop = -1 }
 
+    // The bar's menu button on this output, if its `attached` setting holds the
+    // menu against it. The card then keeps to the bar's edge as it changes size.
+    readonly property var bar: root.shell && root.shell.bar ? root.shell.bar : null
+    readonly property var button: {
+      if (!targetScreen || root.dmenuActive || !bar || bar.barHidden || typeof bar.moduleWidgets !== "function") return null
+      return bar.moduleWidgets("reynard.menu").find(function(widget) {
+        var window = widget.QsWindow.window
+        return widget.visible && widget.setting("attached", false) === true
+          && window && window.screen && window.screen.name === targetScreen.name
+      }) || null
+    }
+    readonly property int barThickness: button ? bar.barSizeFor(targetScreen.name) : 0
+    readonly property int roomAcross: width - Style.gapsOut * 2 - (button && button.vertical ? barThickness : 0)
+    readonly property int room: height - Style.gapsOut * 2 - (button && !button.vertical ? barThickness : 0)
+
+    // Lined up with the button's near end, or its far end past the middle.
+    function besideButton(start, size, cardSize, screenSize) {
+      var at = start + size / 2 > screenSize / 2 ? start + size - cardSize : start
+      return Math.round(Util.clamp(at, Style.gapsOut, screenSize - cardSize - Style.gapsOut))
+    }
+    function besideBar(edge, cardSize, screenSize) {
+      var inset = barThickness + Style.gapsOut
+      return bar.position === edge ? inset : screenSize - inset - cardSize
+    }
+    readonly property point cardPosition: {
+      if (!button) return Qt.point(Math.round((width - card.width) / 2), effectiveCardTop)
+      var at = button.mapToItem(null, 0, 0)
+      return button.vertical
+        ? Qt.point(besideBar("left", card.width, width), besideButton(at.y, button.height, card.height, height))
+        : Qt.point(besideButton(at.x, button.width, card.width, width), besideBar("top", card.height, height))
+    }
+
     Rectangle {
       anchors.fill: parent
       color: root.scrim
@@ -1504,7 +1536,7 @@ Item {
       property real previousHeight: 0
       readonly property bool loadingPage: panel.cardTop >= 0 && !root.dmenuActive && !root.filterText
         && ((providerProc.running && providerProc.menuId === root.activeMenu) || root.providerQueue.includes(root.activeMenu))
-      readonly property real targetHeight: Math.min(loadingPage ? previousHeight : root.cardHeight, panel.height - Style.gapsOut - panel.effectiveCardTop)
+      readonly property real targetHeight: Math.min(loadingPage ? previousHeight : root.cardHeight, panel.button ? panel.room : panel.height - Style.gapsOut - panel.effectiveCardTop)
       // One animation for both edges, retargeted from the size on screen.
       property size drawnSize: Qt.size(root.cardWidth, targetHeight)
       width: drawnSize.width
@@ -1518,8 +1550,8 @@ Item {
         }
       }
       radius: root.cornerRadius
-      anchors.horizontalCenter: parent.horizontalCenter
-      y: panel.effectiveCardTop
+      x: panel.cardPosition.x
+      y: panel.cardPosition.y
       color: root.background
       borderSpec: root.borderSpec
       padding: root.contentMargin

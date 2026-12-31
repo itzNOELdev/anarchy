@@ -1,6 +1,8 @@
 import QtQuick
 import qs.Ui
 
+// The Reynard mark, which opens the menu.
+//   attached - opens the menu against this button, not in the middle of the screen
 BarWidget {
   id: root
   moduleName: "reynard.menu"

@@ -18,6 +18,15 @@
     "displayName": "Reynard menu",
     "description": "Launches the Reynard menu",
     "category": "Compositor",
-    "allowMultiple": false
+    "allowMultiple": false,
+    "schema": [
+      {
+        "key": "attached",
+        "type": "boolean",
+        "label": "Open the menu at this button",
+        "description": "Otherwise it opens in the middle of the screen.",
+        "defaultValue": false
+      }
+    ]
   }
 }

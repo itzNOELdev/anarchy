@@ -29,6 +29,7 @@ reynard bar background [auto|glassy|opaque|none|cycle]
 reynard bar move reynard.clock --section right
 reynard bar put reynard.keyboard-layout --after reynard.clock   # Add a widget
 reynard bar set reynard.clock format "dddd h:mm AP"             # A widget's own option (here a 12-hour clock)
+reynard bar set reynard.menu attached true --json               # Open the menu at its button, not mid-screen
 reynard bar get reynard.clock format
 reynard bar reset                                               # Back to the built-in bar
 reynard toggle bar [on|off]                                     # Hide or show it (on hides)
