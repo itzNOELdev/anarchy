@@ -90,6 +90,20 @@ jobs:
           owner=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}
           layers() { skopeo inspect --raw --retry-times 3 "docker://$1" | jq -ce '[.layers[].digest]'; }
 
+          # GitHub decides whether a new package is public, and has no command to
+          # change it. One that only its owners can download is no release.
+          private=0
+          for image in *; do
+            name=${owner#ghcr.io/}/$image
+            token=$(curl -fsS --retry 5 "https://ghcr.io/token?scope=repository:$name:pull" | jq -r '.token // empty') || token=""
+            if ! curl -fsS --retry 5 -o /dev/null -H "Authorization: Bearer $token" \
+              -H 'Accept: application/vnd.oci.image.manifest.v1+json' "https://ghcr.io/v2/$name/manifests/$(<"$image")"; then
+              echo "::error title=$image is not public::Make it public at https://github.com/orgs/$GITHUB_REPOSITORY_OWNER/packages/container/$image/settings, then run the failed job again"
+              private=1
+            fi
+          done
+          (( private == 0 ))
+
           changed=()
           for image in *; do
             digest=$(<"$image")
