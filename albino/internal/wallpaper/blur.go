@@ -58,6 +58,9 @@ func CreateBlurredVariant(srcPath, destDir string) (string, error) {
 
 	key := fmt.Sprintf("v1|%s|%d|%d|%d|%g", srcPath, srcInfo.Size(),
 		srcInfo.ModTime().UnixNano(), blurWorkSize, blurSigma)
+	if stamp := platform.ContentStamp(srcPath, srcInfo); stamp != "" {
+		key += "|content=" + stamp
+	}
 	orientation := Orientation(srcPath)
 	if orientation > 1 {
 		// Replace a sideways variant from an earlier version.

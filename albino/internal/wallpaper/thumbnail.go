@@ -24,6 +24,11 @@ const previewSize = 800
 // name, so a sideways file from an earlier version is not used. The name of
 // each other image does not change.
 func cachePath(imagePath, suffix string, orientation int) string {
+	if info, err := os.Stat(imagePath); err == nil {
+		if stamp := platform.ContentStamp(imagePath, info); stamp != "" {
+			suffix += "|content=" + stamp
+		}
+	}
 	if orientation > 1 {
 		suffix += fmt.Sprintf("|orientation=%d", orientation)
 	}

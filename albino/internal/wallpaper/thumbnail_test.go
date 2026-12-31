@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sync"
 	"testing"
+	"time"
 )
 
 type observedImage struct {
@@ -120,5 +121,37 @@ func TestThumbnailAndPreview(t *testing.T) {
 				t.Fatalf("cache hit: path %q, error %v", cached, err)
 			}
 		})
+	}
+}
+
+// The files of the system's image are all dated 1970, so an update changes a
+// picture without making it any newer.
+func TestThumbnailOfAnUndatedPictureFollowsItsContents(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	source := filepath.Join(t.TempDir(), "one.png")
+	draw := func(c color.Color) {
+		img := image.NewRGBA(image.Rect(0, 0, 40, 40))
+		for i := range 1600 {
+			img.Set(i%40, i/40, c)
+		}
+		if err := writePNG(source, img); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(source, time.Unix(0, 0), time.Unix(0, 0)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	draw(color.White)
+	white, err := GetThumbnail(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := GetThumbnail(source); again != white {
+		t.Errorf("the same picture got another thumbnail: %s", again)
+	}
+	draw(color.Black)
+	if black, err := GetThumbnail(source); err != nil || black == white {
+		t.Errorf("a changed picture kept its old thumbnail (%v)", err)
 	}
 }

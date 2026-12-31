@@ -30,6 +30,12 @@ func getCacheDir() string {
 	return filepath.Join(homeDir, ".cache", "albino", "color-cache")
 }
 
+// fileKey names a file as it is now: its path and date, and its contents too
+// when the date says nothing.
+func fileKey(path string, info os.FileInfo) string {
+	return fmt.Sprintf("%s-%d%s", path, info.ModTime().Unix(), platform.ContentStamp(path, info))
+}
+
 // GetCacheKey generates a cache key based on image path, modification time, and light mode.
 // Returns an empty string if the key cannot be generated.
 func GetCacheKey(imagePath string, lightMode bool) string {
@@ -43,8 +49,7 @@ func GetCacheKey(imagePath string, lightMode bool) string {
 		modeStr = "light"
 	}
 
-	mtimeSeconds := info.ModTime().Unix()
-	dataString := fmt.Sprintf("%s-%d-%s", imagePath, mtimeSeconds, modeStr)
+	dataString := fmt.Sprintf("%s-%s", fileKey(imagePath, info), modeStr)
 
 	hash := md5.Sum([]byte(dataString))
 	return fmt.Sprintf("%x", hash)
@@ -90,7 +95,7 @@ func GetMultiCacheKey(paths []string, lightMode bool) string {
 		if err != nil {
 			continue
 		}
-		parts = append(parts, fmt.Sprintf("%s-%d", p, info.ModTime().Unix()))
+		parts = append(parts, fileKey(p, info))
 	}
 	if len(parts) == 0 {
 		return ""
