@@ -73,6 +73,7 @@
         <file alias="qml/PaneWifi.qml">qml/PaneWifi.qml</file>
         <file alias="qml/SettingRow.qml">qml/SettingRow.qml</file>
         <file alias="qml/SettingsGroup.qml">qml/SettingsGroup.qml</file>
+        <file alias="qml/SecurityFace.qml">qml/SecurityFace.qml</file>
         <file alias="qml/SettingsPage.qml">qml/SettingsPage.qml</file>
         <file alias="qml/SliderRow.qml">qml/SliderRow.qml</file>
         <file alias="qml/Spinner.qml">qml/Spinner.qml</file>

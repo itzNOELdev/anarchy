@@ -94,6 +94,15 @@ SettingsPage {
             setup: "fingerprint"
             remove: "fingerprintRemove"
         }
+        NavRow {
+            visible: caps.camera === true || page.sec.face === true
+            label: qsTr("Face")
+            sublabel: page.status(page.sec.face === true)
+            glyph: "\u{F205D}"
+            glyphFamily: "anarchy"
+            tint: page.sec.face ? ui.accent : ui.fg
+            onOpen: win.openSub("SecurityFace", qsTr("Face"))
+        }
         SetupRow {
             label: qsTr("Security key")
             keywords: qsTr("fido2 yubikey")

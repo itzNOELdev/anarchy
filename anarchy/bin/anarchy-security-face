@@ -148,6 +148,10 @@ EOF
 remove)
   ask_or_say "$(jq -nc --arg name "${*:2}" '{do: "forget"} + if $name == "" then {} else {name: $name} end')" >/dev/null
   ;;
+--ask)
+  # For Settings: a question in JSON on standard input, and the answer.
+  ask_or_say "$(cat)"
+  ;;
 --active)
   # Whether a face is learned, without starting the camera: what passes, such
   # as a closed lid, still means there is one.

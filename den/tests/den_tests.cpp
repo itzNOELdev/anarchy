@@ -1111,6 +1111,30 @@ private slots:
         QCOMPARE(done("backstage.forget", {}), QString("anarchy-backstage forget"));
     }
 
+    void faceUnlockIsAskedOnStandardInput() {
+        QTemporaryDir dir;
+        FakeSystem sys;
+        const QString ask = "anarchy-security-face --ask";
+        sys.answer(ask, "{\"state\":\"is\",\"looks\":[\"Usual look\"],\"camera\":{\"name\":\"Webcam\",\"infrared\":false},\"lock\":true,\"poker\":false}");
+        Store store(pathsIn(dir), sys.exec());
+        const auto asked = [&](const QString &action, const QVariantList &args) {
+            sys.inputs.clear();
+            const QString error = store.act(action, args);
+            return error.isEmpty() ? QString::fromUtf8(sys.inputs.value(ask)) : error;
+        };
+        QCOMPARE(store.list("face").toMap().value("looks").toStringList(), QStringList{"Usual look"});
+        QCOMPARE(asked("face.switch", {"sudo", true, "it's \"mine\""}), QString("{\"do\":\"switch\",\"for\":\"sudo\",\"on\":true,\"password\":\"it's \\\"mine\\\"\"}"));
+        QCOMPARE(asked("face.switch", {"sudo", false, "typed"}), QString("{\"do\":\"switch\",\"for\":\"sudo\",\"on\":false}"));
+        QCOMPARE(asked("face.poker", {true, "x"}), QString("{\"do\":\"poker\",\"on\":true,\"password\":\"x\"}"));
+        QCOMPARE(asked("face.forget", {""}), QString("{\"do\":\"forget\"}"));
+        QCOMPARE(asked("face.forget", {"Hat"}), QString("{\"do\":\"forget\",\"name\":\"Hat\"}"));
+        QVERIFY(!store.act("face.switch", {"everything", true, "x"}).isEmpty());
+        // The password is never on a command line, where others can read it.
+        QVERIFY(!sys.calls.join(' ').contains("mine"));
+        sys.answers.insert(ask, ProcResult{true, 1, {}, "Wrong password.\n"});
+        QCOMPARE(store.act("face.poker", {true, "x"}), QString("Wrong password."));
+    }
+
     void everyOptionCanBeSearchedFor() {
         const QVariantList all = searchEntries(QString(SRCDIR) + "/../src", {{"battery", true}, {"backlight", true}});
         const auto first = [&all](const QString &query) {

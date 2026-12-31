@@ -175,6 +175,8 @@ ApplicationWindow {
           keywords: qsTr("icons icon sets install update remove manage papercraft arcade original match recolor recolour theme experimental") },
         { pane: "appearance", page: "AppearanceCursors", title: qsTr("Mouse Cursors"), glyph: "\u{F01C0}",
           keywords: qsTr("mouse cursor cursors pointer kite adwaita shake find big enlarge tilt rotate stretch") },
+        { pane: "security", page: "SecurityFace", title: qsTr("Face"), glyph: "\u{F205D}", glyphFamily: "anarchy",
+          keywords: qsTr("face unlock recognition camera webcam infrared poker face windows hello look") },
         { pane: "desktop", page: "DesktopRules", title: qsTr("Window Rules"), glyph: "\u{F05B2}",
           keywords: qsTr("window rules floating workspace size app") },
         { pane: "desktop", page: "DesktopWorkspaces", title: qsTr("Workspaces"), glyph: "\u{F0A07}",

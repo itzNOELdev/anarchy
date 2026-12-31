@@ -332,6 +332,7 @@ QVariant Store::listSystem(const QString &name) {
             {"sshd", output("systemctl", {"is-enabled", "sshd"}) == "enabled"},
             {"fingerprint", run("anarchy-security-fingerprint", {"--active"}, 5000).ok()},
             {"fingerprintHardware", run("anarchy-hw-fingerprint", {}).ok()},
+            {"face", run("anarchy-security-face", {"--active"}, 5000).ok()},
             {"fido2", run("anarchy-security-fido2", {"--active"}, 5000).ok()},
             {"docker", !QStandardPaths::findExecutable("docker").isEmpty()},
             {"dockerSudoless", dockerSudoless},
@@ -344,6 +345,9 @@ QVariant Store::listSystem(const QString &name) {
             {"githubAuth", run("anarchy-authenticated-github", {}, 5000).ok()},
             {"sshSyncActive", run("anarchy-security-ssh-sync", {"--active"}, 5000).ok()}};
     }
+    // What Face Unlock's helper says about this user (mask/src/wire.rs).
+    if (name == "face")
+        return QJsonDocument::fromJson(run("anarchy-security-face", {"--ask"}, 15000, R"({"do":"state"})").out).object().toVariantMap();
     if (name == "system") {
         const QString region = output("anarchy-region", {});
         return QVariantMap{
@@ -510,6 +514,33 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
             return tr("Invalid job id");
         const QString verb = action == "jill.jobPause" ? "pause" : action == "jill.jobResume" ? "resume" : "delete";
         return runOk("jill", {"jobs", verb, a0}, 20000);
+    }
+    if (action == "face.setup" || action == "face.add")
+        return launch("anarchy-security-face", {action.section('.', 1)});
+    if (action == "face.try")
+        return launch("anarchy-shell", {"shell", "summon", "anarchy.face", R"({"try":true})"});
+    if (action == "face.switch" || action == "face.poker" || action == "face.forget") {
+        // Asked on standard input, as the password goes with some of them.
+        QJsonObject question;
+        if (action == "face.switch") {
+            if (args.size() != 3 || !QStringList{"lock", "prompt", "sudo", "login"}.contains(a0))
+                return tr("Unknown command");
+            question = {{"do", "switch"}, {"for", a0}, {"on", args.at(1).toBool()}};
+            if (args.at(1).toBool())
+                question["password"] = args.at(2).toString();
+        } else if (action == "face.poker") {
+            if (args.size() != 2)
+                return tr("Unknown command");
+            question = {{"do", "poker"}, {"on", args.at(0).toBool()}};
+            if (args.at(0).toBool())
+                question["password"] = args.at(1).toString();
+        } else {
+            question = {{"do", "forget"}};
+            if (!a0.isEmpty())
+                question["name"] = a0;
+        }
+        const ProcResult r = run("anarchy-security-face", {"--ask"}, 30000, QJsonDocument(question).toJson(QJsonDocument::Compact));
+        return r.ok() ? QString() : r.failure("anarchy-security-face");
     }
     if (action == "xcompose.edit")
         return act("edit", {"xcompose"});

@@ -1264,7 +1264,7 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
         return launch("anarchy-config-reset-notify", {a0});
     }
     if (action.startsWith("branding.") || action.startsWith("autologin.") || action.startsWith("haptics.") || action.startsWith("restart.")
-        || action.startsWith("menu.") || action.startsWith("reminder.") || action.startsWith("jill.") || action == "summon"
+        || action.startsWith("menu.") || action.startsWith("reminder.") || action.startsWith("jill.") || action.startsWith("face.") || action == "summon"
         || action == "plugin.clone" || action == "xcompose.edit")
         return actSystem(action, args);
     return tr("Unknown action %1").arg(action);
