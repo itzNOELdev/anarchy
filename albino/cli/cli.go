@@ -32,8 +32,6 @@ func Run(args []string, templatesFS embed.FS) int {
 		return runImportBase16(args[1:], templatesFS)
 	case "--import-colors-toml":
 		return runImportColorsToml(args[1:], templatesFS)
-	case "--handle-url":
-		return runHandleURL(args[1:], templatesFS)
 
 	// --- Color utilities ---
 	case "--color-convert":
@@ -151,12 +149,6 @@ Import commands:
   albino --import-colors-toml <url|file>    Import colors.toml color scheme (URL or file)
     --wallpaper <url|path>                  Set wallpaper from URL or local path
     --light-mode                            Force light mode
-  albino --handle-url <albino://...>        Handle a web link (confirms unless silent=true)
-                                              albino://apply?external_theme=URL
-                                              albino://apply?colors=URL
-                                              albino://apply?wallpaper=URL
-                                              albino://apply?mode=light|dark
-                                              albino://apply?as_reynard_theme=NAME
 
 Color utilities:
   albino --color-info <hex>                 Show all color representations

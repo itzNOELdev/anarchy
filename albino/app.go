@@ -52,7 +52,6 @@ type App struct {
 	batch        *batch.Processor
 	themeWatcher *theme.ThemeWatcher
 	ipcServer    *ipc.Server
-	pending      pendingImportState
 	focusTab     string
 
 	// openImage is the image from the command line that the frontend has not
@@ -128,9 +127,6 @@ func (a *App) startup(ctx context.Context) {
 	if err := installDefaultWallpapers(); err != nil {
 		log.Printf("install default wallpapers: %v", err)
 	}
-	if err := platform.EnsureURLHandler(ctx); err != nil {
-		log.Printf("register albino:// handler: %v", err)
-	}
 	a.themeWatcher.Start(ctx)
 	go platform.WatchMotion(ctx, func(motion platform.Motion) { events.Emit("motion-changed", motion) })
 
@@ -141,10 +137,6 @@ func (a *App) startup(ctx context.Context) {
 	} else {
 		a.ipcServer = srv
 	}
-
-	// Pick up a one-click import that was staged before the GUI started
-	// (e.g. browser clicked albino:// while Albino was closed).
-	a.loadPendingImport()
 }
 
 // TakeOpenImage returns the image that the user opened from outside the window,
@@ -1709,10 +1701,6 @@ func (a *App) HandleIPC(req ipc.Request) ipc.Response {
 			return ipc.Response{OK: false, Error: fmt.Sprintf("marshal variables: %v", err)}
 		}
 		return ipc.Response{OK: true, Data: data}
-
-	case "pending-import":
-		a.loadPendingImport()
-		return ipc.Response{OK: true}
 
 	case "open-image":
 		if !filepath.IsAbs(req.Path) {

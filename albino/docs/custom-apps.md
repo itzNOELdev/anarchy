@@ -138,7 +138,7 @@ Optional script. Albino starts it with `bash` after Reynard applies the theme. I
 
 ### How It Works
 
-Albino runs the custom app folders in each apply of an Albino theme on Reynard. This includes `Apply theme`, `Apply only`, `Save as new folder…`, live apply, `Apply` on a card in `My blueprints` or `Base16 presets`, the CLI and remote control commands that apply a theme, and each `albino://apply` link that applies a theme. With live apply on, Albino runs them and starts `post-apply.sh` after each change. `Export theme`, `albino --generate --no-apply` and `Apply` on a card in `System themes` do not run them.
+Albino runs the custom app folders in each apply of an Albino theme on Reynard. This includes `Apply theme`, `Apply only`, `Save as new folder…`, live apply, `Apply` on a card in `My blueprints` or `Base16 presets`, and the CLI and remote control commands that apply a theme. With live apply on, Albino runs them and starts `post-apply.sh` after each change. `Export theme`, `albino --generate --no-apply` and `Apply` on a card in `System themes` do not run them.
 
 1. Albino processes the template with the color variables.
 2. Albino writes the result to `~/.config/albino/theme/{appname}-{template}`.

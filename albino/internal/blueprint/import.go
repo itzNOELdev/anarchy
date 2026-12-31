@@ -209,16 +209,6 @@ func ImportColorsTomlFromURL(url string) (*Blueprint, error) {
 	return bp, nil
 }
 
-// ImportCurrentColorsToml loads the active Reynard palette. It reads no other
-// file.
-func ImportCurrentColorsToml() (*Blueprint, error) {
-	bp, err := ImportColorsToml(reynard.CurrentThemeColorsPath())
-	if err != nil {
-		return nil, fmt.Errorf("load active Reynard palette: %w", err)
-	}
-	return bp, nil
-}
-
 // ImportColorsToml parses a colors.toml file into a blueprint.
 func ImportColorsToml(filePath string) (*Blueprint, error) {
 	data, err := os.ReadFile(filePath)

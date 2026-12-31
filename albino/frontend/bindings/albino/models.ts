@@ -47,32 +47,6 @@ export interface ExportThemeRequest {
 }
 
 /**
- * ExternalImportPreview is the payload sent to the frontend so the
- * confirmation dialog can render swatches + wallpaper preview without making
- * extra calls back into Go.
- */
-export interface ExternalImportPreview {
-    "has_external_theme": boolean;
-    "has_colors": boolean;
-    "has_wallpaper": boolean;
-    "source_url": string;
-    "palette"?: string[] | null;
-    "wallpaper"?: string;
-    "theme_name"?: string;
-
-    /**
-     * "light" | "dark" | ""
-     */
-    "mode"?: string;
-
-    /**
-     * load into the editor without applying (albino://...&edit=true)
-     */
-    "edit": boolean;
-    "reynard_theme_name"?: string;
-}
-
-/**
  * ExtractFromImagesResult is the Wails-friendly return value for ExtractColorsFromImages.
  */
 export interface ExtractFromImagesResult {

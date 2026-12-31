@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
-	"strings"
 
 	"albino/internal/reynard"
 )
@@ -28,25 +27,4 @@ func (w *Writer) SaveAndApplyReynardTheme(state *ThemeState, settings Settings, 
 		result = &ApplyResult{Success: false, IsReynard: true, ThemePath: target}
 	}
 	return result, err
-}
-
-// InstallReynardTheme generates a new named Reynard theme and activates it.
-// Existing themes are never overwritten by web imports.
-func (w *Writer) InstallReynardTheme(state *ThemeState, settings Settings, name string) error {
-	if !ValidReynardThemeName(name) {
-		return fmt.Errorf("invalid Reynard theme name %q", name)
-	}
-	name = strings.ToLower(name)
-	if !reynard.IsInstalled() {
-		return fmt.Errorf("reynard is not installed")
-	}
-	if reynard.ThemeExists(name) {
-		return fmt.Errorf("Reynard theme %q already exists", name)
-	}
-
-	targetDir := filepath.Join(reynard.UserThemesDir(), name)
-	if _, err := w.activateNativeTheme(state, settings, targetDir, name); err != nil {
-		return fmt.Errorf("install Reynard theme %q: %w", name, err)
-	}
-	return nil
 }

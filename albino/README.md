@@ -35,7 +35,7 @@ Albino is a desktop theming application for [Reynard](https://github.com/reynard
 - Native Reynard theme bundles in `~/.config/reynard/themes/` activated through `reynard theme set`
 - Per-app color overrides for supported Reynard theme files, custom template overrides in `~/.config/albino/custom/`, and custom app folders with `post-apply.sh` scripts
 - Export themes as Reynard theme folders with optional direct install
-- Headless CLI, Unix socket IPC remote control, `albino://` web links, and native Reynard shell plugins
+- Headless CLI, Unix socket IPC remote control, and native Reynard shell plugins
 
 ## Quick Start
 
@@ -114,8 +114,6 @@ After you change an exported method of `App`, run `make bindings` and commit `fr
 | [Custom Apps](docs/custom-apps.md) | Custom app folders, template overrides, and `post-apply.sh` |
 | [File System](docs/filesystem.md) | XDG paths, caches, and Reynard bundle layout |
 | [Remote Control](docs/remote-control.md) | Unix socket IPC commands and AI tool integration |
-| [Protocol Handler](docs/protocol-handler.md) | Register the `albino://` URL handler |
-| [Web Handler](docs/web-handler.md) | `albino://apply` link parameters and security rules |
 | [Reynard Shell Plugins](docs/quickshell.md) | Native Reynard wallpaper and blueprint selectors |
 | [Troubleshooting](docs/troubleshooting.md) | Common setup and runtime fixes |
 

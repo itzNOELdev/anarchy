@@ -29,7 +29,7 @@ cd reynard/albino && make build
 
 `make build` writes the binary to `build/bin/albino`.
 
-To install the binary, desktop entry, `albino://` URL handler, icon, and Reynard shell plugins system-wide, run:
+To install the binary, desktop entry, icon, and Reynard shell plugins system-wide, run:
 
 ```bash
 make install

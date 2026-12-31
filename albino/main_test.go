@@ -8,7 +8,6 @@ func TestIsCLIArgs(t *testing.T) {
 		want bool
 	}{
 		{[]string{"--list-blueprints"}, true},
-		{[]string{"--handle-url", "albino://apply"}, true},
 		{[]string{"--generate", "wall.png"}, true},
 		{[]string{"status"}, true},
 		{[]string{"apply"}, true},

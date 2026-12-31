@@ -24,42 +24,6 @@ func TestValidateBlueprintRejectsReservedNativeColor(t *testing.T) {
 	}
 }
 
-func TestImportCurrentColorsTomlReadsOnlyActiveReynardTheme(t *testing.T) {
-	home := t.TempDir()
-	binDir := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
-	t.Setenv("PATH", binDir)
-	if err := os.WriteFile(filepath.Join(binDir, "reynard"), []byte("#!/bin/sh\n"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-
-	writeTestColorsToml(t, filepath.Join(home, ".local", "state", "reynard", "current", "theme", "colors.toml"), "#111111")
-	writeTestColorsToml(t, filepath.Join(home, ".config", "albino", "theme", "colors.toml"), "#eeeeee")
-
-	bp, err := ImportCurrentColorsToml()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := bp.Palette.Colors[1]; got != "#111111" {
-		t.Fatalf("active red = %q, want native #111111", got)
-	}
-}
-
-// AC-O.30
-func TestImportCurrentColorsTomlDoesNotReadAlbinoFile(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
-	t.Setenv("XDG_STATE_HOME", filepath.Join(home, ".local", "state"))
-	writeTestColorsToml(t, filepath.Join(home, ".config", "albino", "theme", "colors.toml"), "#eeeeee")
-
-	bp, err := ImportCurrentColorsToml()
-	if err == nil || bp != nil {
-		t.Fatalf("ImportCurrentColorsToml() = %v, %v; want an error", bp, err)
-	}
-}
-
 func writeTestColorsToml(t *testing.T, path, red string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

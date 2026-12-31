@@ -32,12 +32,10 @@ install: build
 	sudo cp build/bin/albino /usr/bin/albino
 	mkdir -p $(HOME)/.local/share/applications
 	cp org.reynard.albino.desktop $(HOME)/.local/share/applications/
-	cp org.reynard.albino.url-handler.desktop $(HOME)/.local/share/applications/
 	mkdir -p $(HOME)/.local/share/icons/hicolor/512x512/apps
 	cp assets/albino-icon-512.png $(HOME)/.local/share/icons/hicolor/512x512/apps/albino.png
 	-update-desktop-database $(HOME)/.local/share/applications 2>/dev/null
 	-gtk-update-icon-cache -f $(HOME)/.local/share/icons/hicolor 2>/dev/null
-	-xdg-mime default org.reynard.albino.url-handler.desktop x-scheme-handler/albino 2>/dev/null
 	$(MAKE) install-reynard-plugins
 
 install-reynard-plugins:

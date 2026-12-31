@@ -43,7 +43,7 @@ Temporary and regeneratable files:
 ├── color-cache/             # Cached extracted palettes
 ├── blur/                    # Cached heavy-blur wallpaper variants
 ├── filtered/                # Wallpapers edited in Edit image
-└── web-imports/             # Files downloaded by albino:// links and URL imports
+└── web-imports/             # Files downloaded by URL imports
 ```
 
 You can delete `~/.cache/albino/` safely to free disk space.
@@ -71,7 +71,7 @@ Albino writes managed theme bundles into `~/.config/reynard/themes/`:
 └── supported per-app override files
 ```
 
-Named themes saved with **Save as new folder…** or `albino://apply?as_reynard_theme=<name>` use the same bundle structure at `~/.config/reynard/themes/<name>/`.
+Named themes saved with **Save as new folder…** use the same bundle structure at `~/.config/reynard/themes/<name>/`.
 
 Theme activation runs through `reynard theme set`. Reynard owns `~/.local/state/reynard/current/`, generates app configs, switches the background, reloads apps, and runs Reynard theme hooks.
 

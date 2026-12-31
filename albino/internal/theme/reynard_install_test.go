@@ -9,7 +9,7 @@ import (
 	"albino/internal/reynard"
 )
 
-func TestInstallReynardThemeCreatesAndActivatesNewTheme(t *testing.T) {
+func TestSaveAndApplyReynardThemeCreatesAndActivatesNewTheme(t *testing.T) {
 	home := t.TempDir()
 	binDir := t.TempDir()
 	reynardDir := t.TempDir()
@@ -42,7 +42,7 @@ func TestInstallReynardThemeCreatesAndActivatesNewTheme(t *testing.T) {
 	state.WallpaperPath = wallpaper
 
 	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
-	if err := writer.InstallReynardTheme(state, Settings{}, "web-theme"); err != nil {
+	if _, err := writer.SaveAndApplyReynardTheme(state, Settings{}, "web-theme"); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(activatedPath)
@@ -66,11 +66,6 @@ func TestInstallReynardThemeCreatesAndActivatesNewTheme(t *testing.T) {
 	if string(applied) != want {
 		t.Errorf("applied wallpaper = %q; want %q", applied, want)
 	}
-
-	err = writer.InstallReynardTheme(state, Settings{}, "web-theme")
-	if err == nil || !strings.Contains(err.Error(), "already exists") {
-		t.Fatalf("second install error = %v; want already-exists error", err)
-	}
 }
 
 func TestValidReynardThemeName(t *testing.T) {
@@ -86,7 +81,7 @@ func TestValidReynardThemeName(t *testing.T) {
 	}
 }
 
-func TestInstallReynardThemeRemovesBundleAfterActivationFailure(t *testing.T) {
+func TestSaveAndApplyReynardThemeRemovesBundleAfterActivationFailure(t *testing.T) {
 	home := setupWriterTestEnv(t)
 	logPath := filepath.Join(home, "commands")
 	t.Setenv("ALBINO_COMMAND_LOG", logPath)
@@ -110,9 +105,9 @@ fi
 	state.WallpaperPath = filepath.Join(home, "incoming.png")
 	writeWriterTestFile(t, state.WallpaperPath, "new wallpaper")
 	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
-	err := writer.InstallReynardTheme(state, Settings{}, "web-theme")
+	_, err := writer.SaveAndApplyReynardTheme(state, Settings{}, "web-theme")
 	if err == nil || !strings.Contains(err.Error(), "activation failed") {
-		t.Fatalf("InstallReynardTheme() error = %v, want activation failure", err)
+		t.Fatalf("SaveAndApplyReynardTheme() error = %v, want activation failure", err)
 	}
 	target := filepath.Join(reynard.UserThemesDir(), "web-theme")
 	if _, err := os.Stat(target); !os.IsNotExist(err) {

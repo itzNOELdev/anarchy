@@ -138,17 +138,10 @@ See [Base16 Schemes](base16.md) for the bundled 374 presets, YAML format, and co
 ```bash
 albino --import-colors-toml /usr/share/reynard/themes/tokyo-night/dark.toml
 albino --import-colors-toml ~/themes/colors.toml --wallpaper ~/wallpaper.jpg --light-mode
+albino --import-colors-toml https://example.com/colors.toml --wallpaper https://example.com/wallpaper.jpg
 ```
 
 Albino accepts `colors.toml` files with semantic color names and files with `color0` to `color15`.
-
-### Handle `albino://` Links
-
-```bash
-albino --handle-url 'albino://apply?colors=https://example.com/colors.toml&wallpaper=https://example.com/wp.jpg'
-```
-
-See [Web Handler](web-handler.md) for all link parameters.
 
 ## Open GUI at a Specific Screen
 

@@ -90,7 +90,6 @@
     import Toast from '$lib/components/shared/Toast.svelte';
     import KeymapDialog from '$lib/components/shared/KeymapDialog.svelte';
     import CommandPalette from '$lib/components/shared/CommandPalette.svelte';
-    import ExternalImportDialog from '$lib/components/ExternalImportDialog.svelte';
     import ApplySaveDialog from '$lib/components/layout/ApplySaveDialog.svelte';
     import {initKeyboardShortcuts, registerShortcut} from '$lib/utils/keyboard';
     import {
@@ -620,7 +619,6 @@
         {commands}
         onclose={closeCommandPalette}
     />
-    <ExternalImportDialog />
     <ApplySaveDialog
         open={getApplySaveDialogOpen()}
         onclose={() => setApplySaveDialogOpen(false)}

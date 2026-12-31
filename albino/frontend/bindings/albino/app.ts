@@ -13,9 +13,6 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as reynard$0 from "./internal/reynard/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
 import * as base16$0 from "./internal/base16/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -32,6 +29,9 @@ import * as githubsource$0 from "./internal/githubsource/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as platform$0 from "./internal/platform/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as reynard$0 from "./internal/reynard/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as theme$0 from "./internal/theme/models.js";
@@ -58,19 +58,19 @@ export function AdjustPaletteColors(palette: string[] | null, adj: color$0.Adjus
 }
 
 /**
+ * ApplyBlueprint loads a blueprint by name and applies it as the active theme.
+ */
+export function ApplyBlueprint(name: string): $CancellablePromise<theme$0.ApplyResult | null> {
+    return $Call.ByID(3489564126, name);
+}
+
+/**
  * ApplyReynardThemeByName activates an existing theme through Reynard without
  * processing it through Albino templates. half is "dark" or "light" for a theme
  * that has both, and empty otherwise.
  */
 export function ApplyReynardThemeByName(name: string, half: string): $CancellablePromise<void> {
     return $Call.ByID(2157178221, name, half);
-}
-
-/**
- * ApplyBlueprint loads a blueprint by name and applies it as the active theme.
- */
-export function ApplyBlueprint(name: string): $CancellablePromise<theme$0.ApplyResult | null> {
-    return $Call.ByID(3489564126, name);
 }
 
 /**
@@ -118,13 +118,6 @@ export function CancelBatchProcessing(): $CancellablePromise<void> {
 }
 
 /**
- * CancelExternalImport drops the staged import without touching theme state.
- */
-export function CancelExternalImport(expectedSourceURL: string): $CancellablePromise<void> {
-    return $Call.ByID(2473716093, expectedSourceURL);
-}
-
-/**
  * CancelFavoritesExport stops a running favorites export.
  */
 export function CancelFavoritesExport(): $CancellablePromise<void> {
@@ -159,14 +152,6 @@ export function CloseIPC(): $CancellablePromise<void> {
  */
 export function ComputeVariables(paletteSlice: string[] | null, extendedColors: { [_ in string]?: string } | null, lightMode: boolean): $CancellablePromise<{ [_ in string]?: string } | null> {
     return $Call.ByID(3358842015, paletteSlice, extendedColors, lightMode);
-}
-
-/**
- * ConfirmExternalImport stages the pending assets, then applies them or installs
- * the requested named Reynard theme. Used by the confirmation dialog.
- */
-export function ConfirmExternalImport(expectedSourceURL: string): $CancellablePromise<void> {
-    return $Call.ByID(379332305, expectedSourceURL);
 }
 
 /**
@@ -240,13 +225,6 @@ export function GeneratePaletteFromColor(baseColor: string): $CancellablePromise
 }
 
 /**
- * GetReynardCapabilities returns native Reynard availability and state.
- */
-export function GetReynardCapabilities(): $CancellablePromise<reynard$0.Capabilities> {
-    return $Call.ByID(3869646960);
-}
-
-/**
  * GetDominantColors returns up to 6 dominant colors of an image with their share
  * of the sampled pixels. The source is a local image path or a base64 image data
  * URL. It writes no file, keeps no cache and changes no app state.
@@ -293,19 +271,17 @@ export function GetMotion(): $CancellablePromise<platform$0.Motion> {
 }
 
 /**
- * GetPendingExternalImport returns the active preview for the dialog. nil
- * (zero value) when nothing is pending — the frontend mounts the dialog on
- * the event, then pulls this for the actual payload.
- */
-export function GetPendingExternalImport(): $CancellablePromise<$models.ExternalImportPreview | null> {
-    return $Call.ByID(2145657148);
-}
-
-/**
  * GetPreview returns an 800px preview path for the slider widget.
  */
 export function GetPreview(path: string): $CancellablePromise<string> {
     return $Call.ByID(106795641, path);
+}
+
+/**
+ * GetReynardCapabilities returns native Reynard availability and state.
+ */
+export function GetReynardCapabilities(): $CancellablePromise<reynard$0.Capabilities> {
+    return $Call.ByID(3869646960);
 }
 
 /**
@@ -431,17 +407,17 @@ export function ListGitHubImages(rawURL: string): $CancellablePromise<githubsour
 }
 
 /**
- * LoadReynardThemes discovers all installed Reynard themes.
- */
-export function LoadReynardThemes(): $CancellablePromise<reynard$0.Theme[] | null> {
-    return $Call.ByID(3034928850);
-}
-
-/**
  * LoadBlueprint loads a blueprint by name into the current state.
  */
 export function LoadBlueprint(name: string): $CancellablePromise<void> {
     return $Call.ByID(2549781868, name);
+}
+
+/**
+ * LoadReynardThemes discovers all installed Reynard themes.
+ */
+export function LoadReynardThemes(): $CancellablePromise<reynard$0.Theme[] | null> {
+    return $Call.ByID(3034928850);
 }
 
 /**
@@ -450,17 +426,6 @@ export function LoadBlueprint(name: string): $CancellablePromise<void> {
  */
 export function OpenContainingFolder(path: string): $CancellablePromise<void> {
     return $Call.ByID(1988420025, path);
-}
-
-/**
- * OpenExternalImportInEditor loads the staged assets into the editor without
- * applying them: the palette, extended colors, wallpaper, and light/dark mode
- * become the current editing state and are pushed to the frontend, but nothing
- * is written to disk. Backs the albino://...&edit=true flow so a user can tweak
- * an imported theme and apply it manually when ready.
- */
-export function OpenExternalImportInEditor(expectedSourceURL: string): $CancellablePromise<void> {
-    return $Call.ByID(868863385, expectedSourceURL);
 }
 
 /**
