@@ -7,7 +7,7 @@ systemctl enable greetd.service cardwired.service anarchy-groups.service anarchy
   anarchy-tpm-unlock-status.service anarchy-mask.socket anarchy-mask-scan.socket
 # Every session runs these. The ones a person chooses (speaker and camera
 # tuning, Tailscale receive) are turned on by the commands for them.
-systemctl --global enable gcr-ssh-agent.socket bt-agent.service peltd.service \
+systemctl --global enable gcr-ssh-agent.socket podman.socket bt-agent.service peltd.service \
   anarchy-recover-internal-monitor.service anarchy-sleep-lock.service \
   anarchy-fcitx5.service anarchy-backstage.service anarchy-crash-watch.service \
   anarchy-clock-resync.timer voxtype.service \
