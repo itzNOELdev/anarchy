@@ -1,11 +1,13 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Pam
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
 import "FingerprintModel.js" as FingerprintModel
+import "LockModel.js" as LockModel
 
 Item {
   id: root
@@ -84,6 +86,142 @@ Item {
 
   readonly property bool locked: lockRequested || sessionLock.locked || sessionLock.secure
   readonly property bool sessionLocked: locked || strandedLock
+
+  readonly property var shellConfig: shell && shell.shellConfig ? shell.shellConfig : ({})
+  readonly property var lockSettings: LockModel.settings(shellConfig.lock)
+  readonly property string timeFormat: LockModel.timeFormat(shellConfig.bar ? shellConfig.bar.layout : null, Qt.locale().timeFormat(Locale.ShortFormat))
+  readonly property var mediaService: {
+    var _ = root.shell ? root.shell.services : null
+    return root.shell ? root.shell.serviceFor("anarchy.media") : null
+  }
+  // The screen somebody is at, which shows everything; the others the time.
+  property string mainScreen: ""
+  property int clockJumps: 0
+
+  function isMainScreen(screen) {
+    var screens = Quickshell.screens
+    for (var i = 0; i < screens.length; i++) {
+      if (screens[i] && screens[i].name === mainScreen) return !screen || screen.name === mainScreen
+    }
+    // Nobody has been seen yet, or that screen is gone: any of them will do.
+    return true
+  }
+
+  // Locking and unlocking fade. Hyprland draws the desktop beneath a lock that
+  // already holds only while misc:session_lock_xray is on, so it is on for the
+  // fade alone, and Hyprland itself turns it off again however the fade ends,
+  // even with this shell gone. A lock taken back after a crash never fades:
+  // that would show the desktop to whoever is there.
+  property real cover: 1
+  // Hyprland has said the desktop is beneath. Without it only the parts fade.
+  property bool seeThrough: false
+  property bool fadingIn: false
+  // The password was right, and the lock is on its way out.
+  property bool leaving: false
+  property bool instantLock: false
+  readonly property bool fading: fadingIn || leaving
+
+  function xrayCommand(on) {
+    return on
+      ? "if hl.get_config('misc.session_lock_xray') == nil then error('no xray') end "
+        + "hl.config({ misc = { session_lock_xray = true } }) "
+        + "hl.timer(function() hl.config({ misc = { session_lock_xray = false } }) end, { timeout = 1500, type = 'oneshot' })"
+      : "if hl.get_config('misc.session_lock_xray') ~= nil then hl.config({ misc = { session_lock_xray = false } }) end"
+  }
+
+  function startFadeIn() {
+    if (!fadingIn || fadeIn.running) return
+    fadeIn.restart()
+  }
+
+  function endFadeIn() {
+    fadeLimit.stop()
+    fadeIn.stop()
+    fadingIn = false
+    cover = 1
+    if (seeThrough) xrayOff.running = true
+    seeThrough = false
+  }
+
+  // Somebody asked for the lock while it was fading away: it stays, and wants
+  // the password again.
+  function keepLocked() {
+    if (!leaving) return
+    leaving = false
+    leaveLimit.stop()
+    fadeOut.stop()
+    endFadeIn()
+    xrayOff.running = true
+    resetAuthenticationState()
+    logEvent("lock-kept")
+    startFingerprint()
+  }
+
+  // A hint that contains the password is worse than none. It is looked at only
+  // here, where the password has just been right, and nothing is kept.
+  function guardHint(password) {
+    if (!LockModel.hintTells(lockSettings.hint, password)) return
+    if (!shell || typeof shell.mutateShellConfig !== "function") return
+    shell.mutateShellConfig(function(config) { if (config.lock) delete config.lock.hint })
+    Quickshell.execDetached(["anarchy-notification-send", I18n.t("lock.hintRemoved"), I18n.t("lock.hintRemovedWhy")])
+  }
+
+  NumberAnimation {
+    id: fadeIn
+    target: root
+    property: "cover"
+    from: 0
+    to: 1
+    duration: Style.duration(250)
+    easing.type: Easing.OutCubic
+    onFinished: root.endFadeIn()
+  }
+
+  NumberAnimation {
+    id: fadeOut
+    target: root
+    property: "cover"
+    to: 0
+    duration: Style.duration(200)
+    easing.type: Easing.OutCubic
+    onFinished: root.completeUnlock()
+  }
+
+  // Animations stand still on a screen that is off. These don't.
+  Timer {
+    id: fadeLimit
+    interval: 900
+    onTriggered: root.endFadeIn()
+  }
+
+  Timer {
+    id: leaveLimit
+    interval: 500
+    onTriggered: root.completeUnlock()
+  }
+
+  Process {
+    id: xrayOn
+    command: ["hyprctl", "eval", root.xrayCommand(true)]
+    stdout: StdioCollector { id: xrayReply; waitForEnd: true }
+    onExited: function(exitCode) {
+      var ready = exitCode === 0 && String(xrayReply.text || "").trim() === "ok"
+      if (root.leaving) {
+        if (ready) fadeOut.restart()
+        else root.completeUnlock()
+      } else if (ready && root.lockRequested && !sessionLock.locked) {
+        root.seeThrough = true
+      } else if (ready) {
+        xrayOff.running = true
+      }
+    }
+  }
+
+  Process {
+    id: xrayOff
+    command: ["hyprctl", "eval", root.xrayCommand(false)]
+  }
+
   function syncSessionLocked() {
     if (typeof publishSessionLocked === "function") publishSessionLocked(currentlyLocked() || strandedLock)
   }
@@ -137,6 +275,11 @@ Item {
 
     pendingSessionLock = false
     pendingSessionLockTimer.stop()
+    if (!instantLock && !Style.reduceMotion) {
+      fadingIn = true
+      cover = 0
+      fadeLimit.restart()
+    }
     sessionLock.locked = true
   }
 
@@ -159,11 +302,24 @@ Item {
   }
 
   function recoverStrandedLock() {
-    if (!strandedLock || currentlyLocked() || !passwordPamConfigured) return
+    if (!strandedLock || currentlyLocked() || !passwordPamConfigured || takeoverProc.running) return
+    takeoverProc.running = true
+  }
 
-    strandedLock = false
-    logEvent("lock-stranded: recovering")
-    beginLock()
+  // Between taking a dead lock over and the first picture of the new one,
+  // Hyprland shows the desktop for up to misc:lockdead_screen_delay. Without a
+  // delay it keeps its own notice up instead. Hyprland sets the delay back.
+  Process {
+    id: takeoverProc
+    command: ["hyprctl", "eval", "local delay = hl.get_config('misc.lockdead_screen_delay') if delay ~= nil and delay ~= 0 then "
+      + "hl.config({ misc = { lockdead_screen_delay = 0 } }) "
+      + "hl.timer(function() hl.config({ misc = { lockdead_screen_delay = delay } }) end, { timeout = 10000, type = 'oneshot' }) end"]
+    onExited: {
+      if (!root.strandedLock || root.currentlyLocked() || !root.passwordPamConfigured) return
+      root.strandedLock = false
+      root.logEvent("lock-stranded: recovering")
+      root.beginLock(true)
+    }
   }
 
   function refreshBackground() {
@@ -246,14 +402,18 @@ Item {
     if (fingerprintPam.active) fingerprintPam.abort()
   }
 
-  function beginLock() {
+  function beginLock(instant) {
     if (!passwordPamConfigured) {
       logEvent("lock-denied: missing-pam")
       return false
     }
 
     resetAuthenticationState()
+    leaving = false
+    instantLock = !!instant
+    mainScreen = Hyprland.focusedMonitor ? String(Hyprland.focusedMonitor.name || "") : ""
     lockRequested = true
+    if (!instantLock && !Style.reduceMotion && !xrayOn.running) xrayOn.running = true
     armBlankTimer()
     logEvent("lock-requested")
     queueSessionLock()
@@ -267,8 +427,32 @@ Item {
   }
 
   function finishUnlock() {
-    if (!root.currentlyLocked()) return
+    if (!root.currentlyLocked() || leaving) return
 
+    leaving = true
+    // Nothing is left to check, and a second attempt must not start.
+    if (passwordPam.active) passwordPam.abort()
+    if (fingerprintPam.active) fingerprintPam.abort()
+    fingerprintRetryTimer.stop()
+    authenticatingPassword = false
+    fingerprintAuthenticating = false
+    pendingPassword = ""
+    // A fade nobody can see only holds the desktop up.
+    if (!sessionLock.secure || fingerprintPaused || Style.reduceMotion || xrayOn.running) {
+      completeUnlock()
+      return
+    }
+    if (fadingIn) endFadeIn()
+    leaveLimit.restart()
+    xrayOn.running = true
+  }
+
+  function completeUnlock() {
+    if (!leaving) return
+
+    leaving = false
+    leaveLimit.stop()
+    fadeOut.stop()
     lockRequested = false
     pendingSessionLock = false
     sessionLockStabilizeTimer.stop()
@@ -276,6 +460,8 @@ Item {
     resetAuthenticationState()
     idleBlankTimer.stop()
     sessionLock.locked = false
+    endFadeIn()
+    xrayOff.running = true
     syncSessionLocked()
     logEvent("unlocked")
     runWake()
@@ -283,6 +469,8 @@ Item {
 
   function armBlankTimer(delayMs) {
     var now = Date.now()
+    // Told to stay on.
+    if (idleBlankTimer.idleMs === 0) return
     var targetMs = delayMs || idleBlankTimer.idleMs
     if (idleBlankTimer.running && idleBlankTimer.armedAt > 0) {
       var elapsedMs = now - idleBlankTimer.armedAt
@@ -403,7 +591,7 @@ Item {
 
   function submitPassword(value) {
     var password = String(value || "")
-    if (!lockRequested || authenticatingPassword || password.length === 0) return
+    if (!lockRequested || leaving || authenticatingPassword || password.length === 0) return
 
     runWake()
     pendingPassword = password
@@ -439,7 +627,7 @@ Item {
   }
 
   function startFingerprint() {
-    if (!lockRequested || !sessionLock.secure || !fingerprintConfigured || fingerprintPaused) return
+    if (!lockRequested || leaving || !sessionLock.secure || !fingerprintConfigured || fingerprintPaused) return
     if (fingerprintPam.active || fingerprintAuthenticating) return
 
     fingerprintAuthenticating = true
@@ -594,6 +782,7 @@ Item {
         root.pendingSessionLock = false
         sessionLockStabilizeTimer.stop()
         pendingSessionLockTimer.stop()
+        root.startFadeIn()
         root.startFingerprint()
       }
     }
@@ -610,8 +799,12 @@ Item {
       if (!locked && root.lockRequested) {
         root.lockRequested = false
         root.pendingSessionLock = false
+        root.leaving = false
+        leaveLimit.stop()
+        fadeOut.stop()
         sessionLockStabilizeTimer.stop()
         pendingSessionLockTimer.stop()
+        root.endFadeIn()
         root.resetAuthenticationState()
         root.runWake()
       }
@@ -620,11 +813,23 @@ Item {
     WlSessionLockSurface {
       id: lockSurface
 
-      color: Commons.Color.background
+      // The view paints all of it, bar the moments it fades.
+      color: "transparent"
 
       LockView {
         id: lockView
         anchors.fill: parent
+        settings: root.lockSettings
+        timeFormat: root.timeFormat
+        clockJumps: root.clockJumps
+        main: root.isMainScreen(lockSurface.screen)
+        awake: !root.fingerprintPaused
+        cover: root.seeThrough || root.leaving ? root.cover : 1
+        partsShown: root.seeThrough || root.leaving ? 1 : root.cover
+        extrasWanted: sessionLock.secure && !root.fadingIn && root.lockRequested
+        media: root.mediaService
+        keyboard: keyboardLoader.item
+        onAttended: if (lockSurface.screen) root.mainScreen = lockSurface.screen.name
         readonly property var wallpaperRequest: root.lockWallpaperRequest(lockSurface.screen, width, height)
         backgroundPath: root.backgroundPath
         videoPosterPath: root.videoPosterPath
@@ -639,7 +844,7 @@ Item {
         authenticatingPassword: root.authenticatingPassword
         failureMessage: root.failureMessage
         failedAttempts: root.failedAttempts
-        inputEnabled: root.lockRequested
+        inputEnabled: root.lockRequested && !root.leaving
         loadBackground: root.locked
         passwordText: root.enteredPassword
         onPasswordTextEdited: function(password) { root.enteredPassword = password }
@@ -664,6 +869,13 @@ Item {
 
     LockView {
       anchors.fill: parent
+      settings: root.lockSettings
+      timeFormat: root.timeFormat
+      clockJumps: root.clockJumps
+      awake: root.previewVisible
+      extrasWanted: root.previewVisible
+      media: root.mediaService
+      keyboard: keyboardLoader.item
       readonly property var wallpaperRequest: root.lockWallpaperRequest(previewWindow.screen, width, height)
       backgroundPath: root.backgroundPath
       videoPosterPath: root.videoPosterPath
@@ -689,6 +901,13 @@ Item {
     }
   }
 
+  Loader {
+    id: keyboardLoader
+    active: root.previewVisible || (sessionLock.secure && root.lockRequested)
+    asynchronous: true
+    source: "LockKeyboard.qml"
+  }
+
   PamContext {
     id: passwordPam
     config: "anarchy-lock-password"
@@ -705,6 +924,7 @@ Item {
         return
       }
       if (result === PamResult.Success) {
+        root.guardHint(root.pendingPassword)
         root.authenticatingPassword = false
         root.pendingPassword = ""
         root.finishUnlock()
@@ -947,12 +1167,12 @@ Item {
 
   Timer {
     id: idleBlankTimer
-    readonly property int idleMs: 5000
+    readonly property int idleMs: root.lockSettings.screenOff * 1000
     // A resume reaches this as soon as the kernel thaws, seconds before the
     // panel lights (on NVIDIA it waits out a VT switch and a modeset), so the
     // idle run-up blanked the lock just as it appeared.
-    readonly property int resumeMs: 15000
-    interval: idleMs
+    readonly property int resumeMs: Math.max(15000, idleMs)
+    interval: Math.max(1000, idleMs)
     repeat: false
     property double armedAt: 0
     onTriggered: {
@@ -983,16 +1203,56 @@ Item {
   IdleMonitor {
     id: lockIdleMonitor
     enabled: root.lockRequested
-    timeout: idleBlankTimer.idleMs / 1000
+    // With the screen told to stay on this only notices somebody coming back.
+    timeout: Math.max(5, idleBlankTimer.idleMs / 1000)
     respectInhibitors: false
     onIsIdleChanged: {
       if (!root.lockRequested) return
       if (isIdle) {
-        if (!root.authenticatingPassword && !root.fingerprintHoldsDisplay && !idleBlankTimer.running) root.runBlank()
+        if (!root.authenticatingPassword && !root.fingerprintHoldsDisplay && !idleBlankTimer.running && idleBlankTimer.idleMs > 0) root.runBlank()
       } else if (root.fingerprintPaused) {
         root.runWake()
       }
     }
+  }
+
+  // Sleep, once nobody has been there for as long as was asked. The compositor
+  // counts, and whatever keeps the computer awake keeps it awake here too.
+  readonly property bool sleepWanted: lockRequested && lockSettings.sleep > 0
+  onSleepWantedChanged: if (!sleepWanted) sleepAgainTimer.stop()
+
+  function sleepNow() {
+    if (!sleepWanted || !sleepMonitor.isIdle || authenticatingPassword) return
+    var idle = shell ? shell.serviceFor("anarchy.idle") : null
+    var player = mediaService ? mediaService.activePlayer : null
+    // Woken without anybody coming, or held up for now: asked again later. The
+    // timer stands still while the computer sleeps.
+    sleepAgainTimer.restart()
+    if ((idle && idle.stayAwake) || (player && player.isPlaying) || sleepProcess.running) return
+    logEvent("sleep: idle")
+    sleepProcess.running = true
+  }
+
+  IdleMonitor {
+    id: sleepMonitor
+    enabled: root.sleepWanted
+    timeout: Math.max(60, root.lockSettings.sleep)
+    respectInhibitors: true
+    onIsIdleChanged: {
+      if (isIdle) root.sleepNow()
+      else sleepAgainTimer.stop()
+    }
+  }
+
+  Timer {
+    id: sleepAgainTimer
+    interval: Math.max(60, root.lockSettings.sleep) * 1000
+    onTriggered: root.sleepNow()
+  }
+
+  Process {
+    id: sleepProcess
+    command: ["bash", "-c", "anarchy-toggle-enabled suspend-off || anarchy-sleep-disabled || anarchy-system suspend"]
   }
 
   // The verdict or the finger leaving ends a scan; this bounds one that
@@ -1160,7 +1420,10 @@ Item {
     function lock(): string {
       if (!root.passwordPamConfigured) return "missing-pam"
       // anarchy-system-sleep-lock asks for the lock before every suspend.
-      if (root.currentlyLocked()) root.noteSleepRequested()
+      if (root.currentlyLocked()) {
+        root.keepLocked()
+        root.noteSleepRequested()
+      }
       if (!root.currentlyLocked() && !root.beginLock()) return "failed"
       return "ok"
     }
@@ -1181,7 +1444,8 @@ Item {
         requested: root.lockRequested,
         pending: root.pendingSessionLock,
         sessionLocked: sessionLock.locked,
-        secure: sessionLock.secure,
+        // Sleep waits for this, so it never comes with the desktop half seen.
+        secure: sessionLock.secure && !root.fading,
         realScreens: root.realScreenCount(),
         passwordPam: root.passwordPamConfigured,
         fingerprint: root.fingerprintConfigured,
@@ -1190,6 +1454,12 @@ Item {
         lastEvent: root.lastEvent,
         lastEventAt: root.lastEventAt
       })
+    }
+
+    // anarchy-clock-resync.service, after a sleep or a new time or timezone.
+    function resync(): string {
+      root.clockJumps += 1
+      return "ok"
     }
 
     function preview(): string {

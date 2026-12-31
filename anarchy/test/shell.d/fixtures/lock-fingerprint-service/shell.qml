@@ -45,7 +45,7 @@ ShellRoot {
   function run() {
     var component = Qt.createComponent("file://" + rootPath + "/shell/plugins/lock/Service.qml", Component.PreferSynchronous)
     if (component.status !== Component.Ready) throw new Error(component.errorString())
-    var service = component.createObject(host, { anarchyPath: rootPath })
+    var service = component.createObject(host, { anarchyPath: rootPath, shell: { shellConfig: { lock: { screenOff: 5 } }, services: {}, serviceFor: function() { return null } } })
     if (!service) throw new Error(component.errorString())
     try {
       var retry = timer(service, 250, false)

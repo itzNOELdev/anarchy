@@ -9,3 +9,5 @@ ConditionEnvironment=WAYLAND_DISPLAY
 [Service]
 Type=oneshot
 ExecStart=/usr/share/anarchy/bin/anarchy-shell -q anarchy.clock resync
+# The lock screen has a clock of its own.
+ExecStart=/usr/share/anarchy/bin/anarchy-shell -q lock resync

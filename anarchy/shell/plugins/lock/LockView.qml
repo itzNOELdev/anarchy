@@ -3,6 +3,8 @@ import QtQuick.Effects
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "../panels/clock" as Clock
+import "LockModel.js" as LockModel
 
 Item {
   id: root
@@ -29,16 +31,43 @@ Item {
   property bool syncingPasswordText: false
   property bool viewReady: false
 
+  // The `lock` section of shell.json, through LockModel.settings().
+  property var settings: LockModel.settings(null)
+  property string timeFormat: "HH:mm"
+  // Everything stands on the screen being used; the others show the time.
+  property bool main: true
+  // The displays are on, so somebody may be looking.
+  property bool awake: true
+  // How much of the lock covers the desktop, 1 being all of it, and how far
+  // its own parts have come in where the desktop can't be seen beneath it.
+  property real cover: 1
+  property real partsShown: 1
+  // Whether the lock holds and what isn't needed to unlock may be loaded.
+  property bool extrasWanted: false
+  property var media: null
+  property var keyboard: null
+  // Caps Lock as the last letter told it, sooner than asking for it.
+  property var typedCaps: null
+  readonly property bool capsLock: typedCaps !== null ? typedCaps : !!keyboard && keyboard.capsLock
+  property bool hintShown: false
+  // What Tab has reached: "" is the password, "hint" the line under it, and
+  // the rest are LockExtras'. Letters go to the password wherever it is.
+  property string spot: ""
+  readonly property var extras: extrasLoader.item
+  readonly property var spots: (settings.hint !== "" ? ["hint"] : []).concat(extras ? extras.spots : [])
+  onSpotsChanged: if (spot !== "" && spots.indexOf(spot) === -1) spot = ""
+
   readonly property string placeholderText: Commons.I18n.t("lock.enterPassword")
-  readonly property int fieldWidth: 381
-  readonly property int fieldHeight: 67
-  readonly property int outlineThickness: 3
+  readonly property int fieldWidth: 420
+  readonly property int fieldHeight: 64
+  readonly property int outlineThickness: 2
   readonly property int fieldFontSize: Math.round(Style.font.heading * 1.125)
   readonly property int passwordDotFontSize: Math.round(Style.font.heading * 1.33)
   readonly property int passwordDotLetterSpacing: Math.round(Style.font.heading * 0.19)
   // Space to keep clear on each side of the field for the fingerprint icon
   // (icon width plus a gap) so the centered dots never run under it.
   readonly property real fingerprintReserve: fingerprintConfigured ? Math.round(fingerprintIcon.implicitWidth + 12) : 0
+  readonly property real capsReserve: capsLock ? Math.round(capsIcon.implicitWidth + 12) : 0
   // Shrink the dots to fit once the password outgrows the field, so every
   // keystroke stays visible — otherwise long passwords clip with no feedback.
   readonly property real passwordDotScale: dotMetrics.advanceWidth > 0
@@ -60,6 +89,65 @@ Item {
   signal passwordTextEdited(string password)
   signal clearFailureRequested()
   signal wakeRequested()
+  // Somebody is at this screen.
+  signal attended()
+
+  function used() {
+    wakeRequested()
+    attended()
+    // A clock that slept through the last minutes catches up on the first touch.
+    if (Date.now() - clock.date.getTime() > clock.step) clock.resync()
+  }
+
+  // The key was pressed, so what the letters told before no longer holds.
+  function askCaps() {
+    typedCaps = null
+    if (keyboard) keyboard.refresh()
+  }
+
+  // Goes up when the time jumped.
+  property int clockJumps: 0
+  onClockJumpsChanged: if (awake) clock.resync()
+
+  // The keys for everything but the password. True when it was one of them.
+  function handleKey(event) {
+    var list = extras ? extras.openList : ""
+    var plain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+    if (event.key === Qt.Key_Escape && (list !== "" || spot !== "")) {
+      if (list !== "") extras.close()
+      else spot = ""
+      return true
+    }
+    if (plain && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
+      if (extras) extras.close()
+      spot = LockModel.nextSpot(spots, spot, event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1)
+      return true
+    }
+    if (plain && list !== "" && (event.key === Qt.Key_Up || event.key === Qt.Key_Down)) {
+      extras.moveRow(event.key === Qt.Key_Down ? 1 : -1)
+      return true
+    }
+    if (spot === "" && list === "") return false
+    if (plain && spot !== "" && list === "" && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+      spot = LockModel.nextSpot(spots, spot, event.key === Qt.Key_Right ? 1 : -1)
+      return true
+    }
+    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+      // A list opened with the mouse and left alone doesn't hold Enter up.
+      if (spot === "" && (!extras || extras.row === -1)) return false
+      if (spot === "hint") hintShown = !hintShown
+      else if (extras) extras.activate()
+      return true
+    }
+    // Anything else is the password's again.
+    if (event.text !== "") leaveSpot()
+    return false
+  }
+
+  function leaveSpot() {
+    spot = ""
+    if (extras) extras.close()
+  }
 
   function forcePasswordFocus() {
     passwordInput.forceActiveFocus()
@@ -91,18 +179,25 @@ Item {
   }
 
   onPasswordTextChanged: syncPasswordText()
-  // Shake on a wrong password, not on initial construction or reset to 0.
-  onFailedAttemptsChanged: {
-    if (!viewReady) return
-    if (failedAttempts > 0 && !Style.reduceMotion) {
-      shakeAnimation.restart()
-    } else {
-      shakeAnimation.stop()
-      shakeTransform.x = 0
-    }
-  }
   onInputEnabledChanged: {
     if (inputEnabled) Qt.callLater(forcePasswordFocus)
+    hintShown = false
+    typedCaps = null
+    leaveSpot()
+  }
+  // What was asked for when somebody was here isn't left up for the next one.
+  onAwakeChanged: {
+    if (awake) {
+      clock.resync()
+    } else {
+      clock.stop()
+      hintShown = false
+      leaveSpot()
+    }
+  }
+  Connections {
+    target: root.keyboard
+    function onCapsLockChanged() { root.typedCaps = null }
   }
 
   // A VT switch, which the NVIDIA driver forces around every suspend, takes the
@@ -125,9 +220,15 @@ Item {
     text: "●".repeat(passwordInput.text.length)
   }
 
+  Clock.WallClock { id: clock }
+
   Rectangle {
+    objectName: "lockCover"
     anchors.fill: parent
     color: Commons.Color.background
+    opacity: root.cover
+    // One picture while it fades, or what lies beneath each part shows through.
+    layer.enabled: root.cover > 0 && root.cover < 1
 
     BackgroundMedia {
       id: wallpaper
@@ -152,17 +253,51 @@ Item {
       source: wallpaper
       autoPaddingEnabled: false
       blurEnabled: root.loadBackground && wallpaper.ready
-      blur: 1.0
+      blur: root.settings.blur
       blurMax: 128
       blurMultiplier: 1.25
       contrast: -0.08
     }
 
+    Rectangle {
+      anchors.fill: parent
+      color: Commons.Color.background
+      opacity: root.settings.dim
+    }
+
     MouseArea {
       anchors.fill: parent
       hoverEnabled: true
-      onClicked: { root.wakeRequested(); root.forcePasswordFocus() }
-      onPositionChanged: root.wakeRequested()
+      onClicked: { root.used(); root.leaveSpot(); root.forcePasswordFocus() }
+      onPositionChanged: root.used()
+      onEntered: root.attended()
+    }
+
+    Text {
+      id: timeText
+      objectName: "lockTime"
+      textFormat: Text.PlainText
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.bottom: dateText.top
+      opacity: root.partsShown
+      text: clock.date.toLocaleTimeString(Qt.locale(I18n.formatLocale), root.settings.timeFormat || root.timeFormat)
+      color: Commons.Color.lock.text
+      font.family: Style.font.family
+      font.pixelSize: Math.round(Math.min(160, Math.max(40, Math.min(root.height * 0.138, root.width * 0.12))))
+      font.bold: true
+    }
+
+    Text {
+      id: dateText
+      objectName: "lockDate"
+      textFormat: Text.PlainText
+      anchors.horizontalCenter: parent.horizontalCenter
+      y: Math.round(parent.height / 2 - root.fieldHeight / 2 - Math.max(24, root.height * 0.076) - height)
+      opacity: root.partsShown
+      text: clock.date.toLocaleDateString(Qt.locale(I18n.formatLocale), root.settings.dateFormat || LockModel.dateFormat(Qt.locale().dateFormat(Locale.LongFormat)))
+      color: Commons.Color.lock.text
+      font.family: Style.font.family
+      font.pixelSize: Math.round(Style.font.heading * 1.3)
     }
 
     BorderSurface {
@@ -175,20 +310,11 @@ Item {
       radius: Style.cornerRadius
       clip: true
 
-      transform: Translate {
-        id: shakeTransform
-
-        // A head shaking no: four swings that die down, 250ms in all.
-        SequentialAnimation on x {
-          id: shakeAnimation
-          running: false
-          NumberAnimation { to: -14; duration: Style.duration(45); easing.type: Easing.OutQuad }
-          NumberAnimation { to: 12; duration: Style.duration(65); easing.type: Easing.InOutSine }
-          NumberAnimation { to: -8; duration: Style.duration(55); easing.type: Easing.InOutSine }
-          NumberAnimation { to: 4; duration: Style.duration(45); easing.type: Easing.InOutSine }
-          NumberAnimation { to: 0; duration: Style.duration(40); easing.type: Easing.OutQuad }
-        }
-      }
+      // Seen on the screen being used. It keeps the keyboard on the others, so
+      // typing there works and brings it over.
+      opacity: root.partsShown * place
+      property real place: root.main ? 1 : 0
+      Behavior on place { NumberAnimation { duration: Style.duration(200); easing.type: Easing.OutCubic } }
 
       TextInput {
         id: passwordInput
@@ -196,9 +322,9 @@ Item {
         anchors.topMargin: inputField.borderTop
         // Reserve the fingerprint icon's width on both sides so the centered
         // dots stay symmetric and never slide under the icon as they grow.
-        anchors.rightMargin: inputField.borderRight + 18 + root.fingerprintReserve
+        anchors.rightMargin: inputField.borderRight + 18 + root.fingerprintReserve + root.capsReserve
         anchors.bottomMargin: inputField.borderBottom
-        anchors.leftMargin: inputField.borderLeft + 18 + root.fingerprintReserve
+        anchors.leftMargin: inputField.borderLeft + 18 + root.fingerprintReserve + root.capsReserve
         verticalAlignment: TextInput.AlignVCenter
         horizontalAlignment: TextInput.AlignHCenter
         activeFocusOnPress: true
@@ -236,8 +362,15 @@ Item {
         }
 
         Keys.onPressed: function(event) {
-          root.wakeRequested()
+          root.used()
+          if (event.key === Qt.Key_CapsLock) root.askCaps()
+          var caps = LockModel.capsFromKey(event.text, event.modifiers & Qt.ShiftModifier)
+          if (caps !== null) root.typedCaps = caps
           if (event.isAutoRepeat && root.dropsAutoRepeat(event.key)) {
+            event.accepted = true
+            return
+          }
+          if (root.handleKey(event)) {
             event.accepted = true
             return
           }
@@ -245,6 +378,10 @@ Item {
             root.passwordTextEdited("")
             event.accepted = true
           }
+        }
+        // Caps Lock goes off only as its key comes up.
+        Keys.onReleased: function(event) {
+          if (event.key === Qt.Key_CapsLock && !event.isAutoRepeat) root.askCaps()
         }
       }
 
@@ -257,15 +394,30 @@ Item {
         color: root.checking ? Commons.Color.lock.text : (root.failureMessage.length > 0 ? Commons.Color.lock.textError : Commons.Color.lock.placeholder)
         font.family: Style.font.family
         font.pixelSize: root.fieldFontSize
-        font.italic: !root.checking && root.failureMessage.length > 0
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
 
         BusyDots {
           id: busyDots
-          message: root.checking ? Commons.I18n.t("lock.checking") : (root.failureMessage.length > 0 ? root.failureMessage : root.placeholderText)
+          message: root.checking ? Commons.I18n.t("lock.checking") : (root.failureMessage.length > 0 ? (root.capsLock ? Commons.I18n.t("lock.wrongCapsLock") : root.failureMessage) : root.placeholderText)
         }
+      }
+
+      Text {
+        id: capsIcon
+        objectName: "capsLockIndicator"
+        textFormat: Text.PlainText
+        anchors.right: parent.right
+        anchors.rightMargin: inputField.borderRight + 18 + root.fingerprintReserve
+        anchors.verticalCenter: parent.verticalCenter
+        opacity: root.capsLock ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
+        text: "󰘲"
+        color: Commons.Color.lock.text
+        font.family: Style.font.family
+        font.pixelSize: Math.round(root.fieldFontSize * 1.1)
       }
 
       // Fingerprint hint pinned inside the field's right edge when a sensor is
@@ -335,6 +487,85 @@ Item {
       }
     }
 
+    // "Forgot password?" becomes one's own hint, in the same place.
+    Item {
+      id: hintLine
+      objectName: "lockHint"
+      anchors.top: inputField.bottom
+      anchors.topMargin: 14
+      anchors.horizontalCenter: inputField.horizontalCenter
+      width: Math.min(parent.width - 80, Math.max(hintAsk.implicitWidth, hintText.implicitWidth) + 24)
+      height: hintAsk.implicitHeight + 12
+      visible: root.settings.hint !== ""
+      opacity: inputField.opacity
+      property real turned: root.hintShown ? 1 : 0
+      Behavior on turned { NumberAnimation { duration: Style.duration(240); easing.type: Easing.InOutQuad } }
+
+      Text {
+        id: hintAsk
+        textFormat: Text.PlainText
+        anchors.centerIn: parent
+        opacity: Math.max(0, 1 - hintLine.turned * 2)
+        text: Commons.I18n.t("lock.forgotPassword")
+        color: hintPress.containsMouse || root.spot === "hint" ? Commons.Color.lock.text : Commons.Color.lock.placeholder
+        font.family: Style.font.family
+        font.pixelSize: Style.font.title
+        font.underline: root.spot === "hint"
+      }
+
+      Text {
+        id: hintText
+        objectName: "lockHintText"
+        textFormat: Text.PlainText
+        anchors.centerIn: parent
+        width: Math.min(implicitWidth, parent.parent.width - 80)
+        elide: Text.ElideRight
+        opacity: Math.max(0, hintLine.turned * 2 - 1)
+        text: Commons.I18n.t("lock.hint").arg(root.settings.hint)
+        color: Commons.Color.lock.text
+        font.family: Style.font.family
+        font.pixelSize: Style.font.title
+        font.underline: root.spot === "hint"
+      }
+
+      MouseArea {
+        id: hintPress
+        anchors.fill: parent
+        enabled: root.main && root.inputEnabled
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onPositionChanged: root.used()
+        onClicked: {
+          root.used()
+          root.leaveSpot()
+          root.hintShown = !root.hintShown
+          root.forcePasswordFocus()
+        }
+      }
+    }
+
+    Loader {
+      id: extrasLoader
+      objectName: "lockExtras"
+      anchors.fill: parent
+      active: root.extrasWanted && inputField.place > 0
+      asynchronous: true
+      source: "LockExtras.qml"
+      opacity: status === Loader.Ready ? inputField.opacity : 0
+      Behavior on opacity { NumberAnimation { duration: Style.duration(200); easing.type: Easing.OutCubic } }
+      Binding { target: extrasLoader.item; property: "settings"; value: root.settings; when: extrasLoader.item !== null }
+      Binding { target: extrasLoader.item; property: "media"; value: root.media; when: extrasLoader.item !== null }
+      Binding { target: extrasLoader.item; property: "keyboard"; value: root.keyboard; when: extrasLoader.item !== null }
+      Binding { target: extrasLoader.item; property: "spot"; value: root.spot; when: extrasLoader.item !== null }
+      Connections {
+        target: extrasLoader.item
+        function onUsed() {
+          root.used()
+          root.forcePasswordFocus()
+        }
+      }
+    }
+
     // The crossed-out icon has no meaning to a user who has never seen it — it
     // is not intuitive that it signals a broken reader — so the words carry the
     // explanation and the icon only reinforces it.
@@ -342,7 +573,8 @@ Item {
       objectName: "fingerprintUnavailableNotice"
       textFormat: Text.PlainText
       anchors.top: inputField.bottom
-      anchors.topMargin: 18
+      anchors.topMargin: hintLine.visible ? 52 : 18
+      opacity: inputField.opacity
       anchors.horizontalCenter: inputField.horizontalCenter
       visible: root.fingerprintConfigured && root.fingerprintUnavailable
       text: Commons.I18n.t("lock.fingerprintUnavailable")

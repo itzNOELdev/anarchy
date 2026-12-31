@@ -45,6 +45,7 @@ function runPasswordPam(events, lockRequested = true) {
     PamResult: { Success: 0, Failed: 1 },
     I18n: { t: () => ({ arg: v => `Failed (${v})` }), formatNumber: n => String(n) },
     runWake() { this.woke += 1 },
+    guardHint(password) { this.checkedHint = password },
     finishUnlock() { this.unlocked = true }
   }
   ctx.root = ctx

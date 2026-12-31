@@ -47,8 +47,8 @@ state.lockIdleMonitor = {
   get enabled() { return vm.runInContext(monitor.match(/enabled: ([^\n]+)/)[1], context) },
   get isIdle() { return state.isIdle }
 }
-state.idleBlankTimer.idleMs = Number(blankTimer.match(/idleMs: (\d+)/)[1])
-state.idleBlankTimer.resumeMs = Number(blankTimer.match(/resumeMs: (\d+)/)[1])
+state.idleBlankTimer.idleMs = 5000
+state.idleBlankTimer.resumeMs = 15000
 state.resumeMs = state.idleBlankTimer.resumeMs
 const context = vm.createContext(state)
 for (const name of ['armBlankTimer', 'armFingerprintRetry', 'clearFingerprintScan', 'clearFingerprintReject', 'pauseFingerprint', 'resumeFingerprint', 'nudgeFingerprint', 'runWake', 'runBlank']) {
@@ -199,7 +199,7 @@ const idleState = {
   fingerprintScanning: false,
   fingerprintRejected: false,
   get fingerprintHoldsDisplay() { return this.fingerprintScanning || this.fingerprintRejected },
-  idleBlankTimer: makeTimer(),
+  idleBlankTimer: Object.assign(makeTimer(), { idleMs: 5000 }),
   lockIdleMonitor: { isIdle: true },
   armedAt: Date.now(),
   interval: 30000,

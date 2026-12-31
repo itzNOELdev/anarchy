@@ -104,6 +104,14 @@ bar from the CLI — `use | reset | defaults | position | background | put |
 move | set | get`, with placement flags such as `--section` and `--index`.
 The lower-level IPC methods remain available through `anarchy-shell shell ...`.
 
+## The lock screen
+
+`shell/plugins/lock/` locks first and dresses up after. `Service.qml` holds the session lock, PAM and the reader; `LockView.qml` is the clock, the password field and the hint; `LockExtras.qml` (music, keyboard layout, power) is loaded asynchronously once Hyprland says the lock holds, so a fault in it leaves the field working. What they decide is in `LockModel.js`, which is tested without Qt.
+
+Keyboard focus never leaves the password field. Tab and the arrows move `LockView.spot`, and any letter goes to the password and puts `spot` back, so nothing on the screen can swallow one.
+
+Locking and unlocking fade over the desktop, which Hyprland draws beneath a held lock only with `misc:session_lock_xray`. The service turns it on for the fade, and the same command arms a timer inside Hyprland that turns it off again, so it ends even if the shell is killed halfway. `status` reports `secure` only after the fade, so a suspend never freezes it. A lock taken over from a crashed shell doesn't fade, and sets `misc:lockdead_screen_delay` to 0 meanwhile, because Hyprland otherwise shows the desktop until the new lock has drawn.
+
 ## Keeping the clock current
 
 The clock's `WallClock` moves only on its next whole-minute tick (whole-second with a seconds format), and its Qt timer counts on `CLOCK_MONOTONIC`. So after a resume, a stepped clock or a new timezone the label keeps the old time until that tick, up to a minute later. `anarchy-clock-resync.timer` closes that gap without a process or a poll. The image ships it and `anarchy-clock-resync.service` in `/usr/lib/systemd/user`, and first-run enables the timer.
@@ -199,6 +207,7 @@ Rules:
 6. `barWidget.allowMultiple: true` in the manifest permits multiple instances.
 7. `idle.screensaver` and `idle.lock` are seconds since user idle began.
 8. `version: 1` is required.
+9. `lock` is what the lock screen shows, each key optional: `hint` (text), `media`, `layout` and `power` (booleans, all on), `blur` and `dim` (0 to 1, by default 1 and 0.3), `timeFormat` and `dateFormat` (Qt formats; otherwise the hours read as on the bar's clock and the date as the region writes it), and in seconds, 0 being never, `screenOff` (30) and `sleep` (0) counted from when the locked computer was last used.
 
 The bar's sections run along it in the order `left`, `centerBegin`, `center`, `centerEnd`, `right`. `center` is a box in the middle of the bar whose widgets are centered as one group; `centerBegin` and `centerEnd` hang off its two edges and move out as it grows. An empty box takes no room, so the two meet in the middle of the bar. While a widget is dragged, the other widgets make room for it where it would land, and it gives up its own room unless it would land back there; the box shows as an outline, or a line across the bar when empty, that it can be dropped into or beside, and grows to take in a widget that would land in it. A drop within the bar's thickness of an empty box's middle lands in it. The tray's drawer, which opens while a widget is dragged, holds the tray section the same way: it shows as an outline, or a line when empty, and a drop over it, or within half the bar's thickness of it, lands in it. A layout written from elsewhere during a drag (`anarchy bar move`, a hand edit) that moves widgets about makes the drag let go, and the layout stays as written.
 
