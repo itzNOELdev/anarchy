@@ -353,7 +353,7 @@ Item {
               opacity: startupCoverRoot.logoOpacity
               layer.enabled: true
               width: Math.min(840, Math.max(0, parent.width / startupCoverPanel.splashUnit - 80)) * startupCoverPanel.splashUnit
-              height: width * 18 / 84
+              height: width * 156 / 840
               source: Util.fileUrl(Quickshell.env("REYNARD_PATH") + "/default/splash/ui/Logo.qml")
               onLoaded: {
                 item.color = Qt.binding(() => Commons.Color.splashAccent)

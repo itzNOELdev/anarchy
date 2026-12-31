@@ -110,6 +110,7 @@ if reynard-cmd-present magick; then
   printf 'accent = "#767676"\nbackground = "#767676"\nforeground = "#ffffff"\n' >"$probe/colors.toml"
   set_theme wallpaper-probe
   python3 - "$current_state/theme/backgrounds/2-reynard.webp" <<'PY'
+from collections import Counter
 from itertools import groupby
 from subprocess import check_output
 from sys import argv
@@ -123,11 +124,12 @@ def band_heights(pixels):
 edge = gray_pixels("1x2160+0+0")
 assert band_heights(edge) == [432] * 5, "canvas stripes have equal heights"
 background = edge[1080]
-mark = gray_pixels("1680x360+1080+900")
-rows = [set(mark[offset:offset + 1680]) - {background} for offset in range(0, len(mark), 1680)]
-assert all(len(row) == 1 for row in rows), "each wordmark row has one visible shade"
-shades = [row.pop() for row in rows]
-assert band_heights(shades) == [72] * 5, "wordmark bands have equal heights"
+mark = gray_pixels("1680x312+1080+924")
+# The letters' edges blend into the stripe, so each row counts by its main shade.
+rows = [Counter(p for p in mark[offset:offset + 1680] if p != background) for offset in range(0, len(mark), 1680)]
+shades = [row.most_common(1)[0][0] for row in rows]
+heights = band_heights(shades)
+assert len(heights) == 5 and max(heights) - min(heights) <= 1, f"wordmark bands have equal heights: {heights}"
 
 # The center stripe and wordmark in this fixture are neutral sRGB colors.
 def luminance(gray):
