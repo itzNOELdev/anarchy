@@ -3,8 +3,8 @@
 # anarchy:summary=Choose your own picture, shown on the lock screen
 # anarchy:group=branding
 # anarchy:name=picture
-# anarchy:args=<image [file]|reset>
-# anarchy:examples=anarchy branding picture image | anarchy branding picture image ~/Pictures/me.jpg | anarchy branding picture reset
+# anarchy:args=<image [file]|avatar <name>|reset>
+# anarchy:examples=anarchy branding picture image | anarchy branding picture image ~/Pictures/me.jpg | anarchy branding picture avatar sable | anarchy branding picture reset
 
 set -euo pipefail
 
@@ -20,6 +20,9 @@ failed() {
   exit 1
 }
 
+# One of Anarchy's own pictures.
+avatars=$ANARCHY_PATH/default/avatars
+
 case "${1:-}" in
 image)
   image=${2:-}
@@ -34,11 +37,21 @@ image)
     failed "$(anarchy-i18n branding.pictureFailed)"
   set_picture "$work/picture" || failed "$(anarchy-i18n branding.pictureNotSaved)"
   ;;
+avatar)
+  if [[ ! ${2:-} =~ ^[a-z]+$ || ! -f $avatars/$2.svg ]]; then
+    (cd "$avatars" && echo "Avatars: $(printf '%s\n' *.svg | sed 's/\.svg$//' | paste -sd ' ')") >&2
+    exit 1
+  fi
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  rsvg-convert -w 512 -h 512 -o "$work/picture" "$avatars/$2.svg" || failed "$(anarchy-i18n branding.pictureFailed)"
+  set_picture "$work/picture" || failed "$(anarchy-i18n branding.pictureNotSaved)"
+  ;;
 reset)
   set_picture "" || failed "$(anarchy-i18n branding.pictureNotSaved)"
   ;;
 *)
-  echo "Usage: anarchy-branding-picture <image [file]|reset>" >&2
+  echo "Usage: anarchy-branding-picture <image [file]|avatar <name>|reset>" >&2
   exit 1
   ;;
 esac
