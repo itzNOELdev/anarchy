@@ -178,45 +178,27 @@ impl Palette {
     /// is no readable palette or it lacks a usable background.
     pub fn load(theme_dir: &Path) -> Option<Palette> {
         let text = fs::read_to_string(theme_dir.join("colors.toml")).ok()?;
-        let legacy_light = theme_dir.join("light.mode").exists();
-        Palette::from_colors_toml(&text, legacy_light)
+        Palette::from_colors_toml(&text)
     }
 
-    pub fn from_colors_toml(text: &str, legacy_light_marker: bool) -> Option<Palette> {
+    pub fn from_colors_toml(text: &str) -> Option<Palette> {
         let raw = parse_colors(text);
-        let color = |keys: &[&str]| {
-            keys.iter()
-                .find_map(|k| raw.get(*k).and_then(|v| Rgb::parse(v)))
-        };
+        let color = |key: &str| raw.get(key).and_then(|v| Rgb::parse(v));
 
-        let background = color(&["background", "bg", "color0"])?;
-        let foreground =
-            color(&["foreground", "fg", "color7"]).unwrap_or(match background.luminance() {
-                l if l > 0.5 => BLACK,
-                _ => WHITE,
-            });
-        let mode = match raw
-            .get("mode")
-            .or_else(|| raw.get("theme_type"))
-            .map(String::as_str)
-        {
+        let background = color("background")?;
+        let foreground = color("foreground").unwrap_or(match background.luminance() {
+            l if l > 0.5 => BLACK,
+            _ => WHITE,
+        });
+        let mode = match raw.get("mode").map(String::as_str) {
             Some("light") => Mode::Light,
-            Some("dark") => Mode::Dark,
-            _ if legacy_light_marker => Mode::Light,
-            _ => {
-                let sum = background.0 as u32 + background.1 as u32 + background.2 as u32;
-                if sum > 382 {
-                    Mode::Light
-                } else {
-                    Mode::Dark
-                }
-            }
+            _ => Mode::Dark,
         };
-        let blue = color(&["blue", "color4"]);
-        let accent = color(&["accent"]).or(blue).unwrap_or(Rgb(0x35, 0x84, 0xe4));
+        let blue = color("blue");
+        let accent = color("accent").or(blue).unwrap_or(Rgb(0x35, 0x84, 0xe4));
         let dark_background =
-            color(&["dark_background", "dark_bg"]).unwrap_or_else(|| background.mix(BLACK, 0.25));
-        let lighter_background = color(&["lighter_background", "lighter_bg"]).unwrap_or(background);
+            color("dark_background").unwrap_or_else(|| background.mix(BLACK, 0.25));
+        let lighter_background = color("lighter_background").unwrap_or(background);
         Some(Palette {
             mode,
             background,
@@ -224,9 +206,9 @@ impl Palette {
             accent,
             dark_background,
             lighter_background,
-            red: color(&["red", "color1"]).unwrap_or(Rgb(0xe0, 0x1b, 0x24)),
-            green: color(&["green", "color2"]).unwrap_or(Rgb(0x2e, 0xc2, 0x7e)),
-            yellow: color(&["yellow", "color3"]).unwrap_or(Rgb(0xe5, 0xa5, 0x0a)),
+            red: color("red").unwrap_or(Rgb(0xe0, 0x1b, 0x24)),
+            green: color("green").unwrap_or(Rgb(0x2e, 0xc2, 0x7e)),
+            yellow: color("yellow").unwrap_or(Rgb(0xe5, 0xa5, 0x0a)),
         })
     }
 
@@ -346,10 +328,10 @@ blue = "#89b4fa"
     #[test]
     fn parses_quoted_values_and_inline_comments() {
         let raw = parse_colors(
-            "accent = \"#644AC9\" # Purple\ncolor0 = '#FFFBEB'\n# comment = \"x\"\nbare = 12deg\n",
+            "accent = \"#644AC9\" # Purple\nbackground = '#FFFBEB'\n# comment = \"x\"\nbare = 12deg\n",
         );
         assert_eq!(raw["accent"], "#644AC9");
-        assert_eq!(raw["color0"], "#FFFBEB");
+        assert_eq!(raw["background"], "#FFFBEB");
         assert_eq!(raw["bare"], "12deg");
         assert!(!raw.contains_key("#comment"));
         assert!(!raw.contains_key("comment"));
@@ -357,7 +339,7 @@ blue = "#89b4fa"
 
     #[test]
     fn resolves_a_semantic_palette() {
-        let p = Palette::from_colors_toml(CATPPUCCIN, false).unwrap();
+        let p = Palette::from_colors_toml(CATPPUCCIN).unwrap();
         assert_eq!(p.mode, Mode::Dark);
         assert_eq!(p.accent, Rgb(0x89, 0xb4, 0xfa));
         assert_eq!(p.dark_background, Rgb(0x16, 0x16, 0x22));
@@ -365,9 +347,9 @@ blue = "#89b4fa"
     }
 
     #[test]
-    fn falls_back_to_ansi_names_and_derived_shades() {
-        let toml = "color0 = \"#202020\"\ncolor7 = \"#e0e0e0\"\ncolor4 = \"#5080ff\"\n";
-        let p = Palette::from_colors_toml(toml, false).unwrap();
+    fn derives_the_shades_a_theme_leaves_out() {
+        let toml = "background = \"#202020\"\nforeground = \"#e0e0e0\"\nblue = \"#5080ff\"\n";
+        let p = Palette::from_colors_toml(toml).unwrap();
         assert_eq!(p.background, Rgb(0x20, 0x20, 0x20));
         assert_eq!(p.foreground, Rgb(0xe0, 0xe0, 0xe0));
         assert_eq!(p.accent, Rgb(0x50, 0x80, 0xff));
@@ -376,43 +358,20 @@ blue = "#89b4fa"
     }
 
     #[test]
-    fn mode_comes_from_key_then_marker_then_luminance() {
-        let light = "background = \"#FFFBEB\"\nmode = \"light\"\n";
-        assert_eq!(
-            Palette::from_colors_toml(light, false).unwrap().mode,
-            Mode::Light
-        );
-        let dark_keyed = "background = \"#FFFBEB\"\nmode = \"dark\"\n";
-        assert_eq!(
-            Palette::from_colors_toml(dark_keyed, true).unwrap().mode,
-            Mode::Dark
-        );
-        let marker = "background = \"#101010\"\n";
-        assert_eq!(
-            Palette::from_colors_toml(marker, true).unwrap().mode,
-            Mode::Light
-        );
-        let bright = "background = \"#FFFBEB\"\n";
-        assert_eq!(
-            Palette::from_colors_toml(bright, false).unwrap().mode,
-            Mode::Light
-        );
-        let dim = "background = \"#1e1e2e\"\n";
-        assert_eq!(
-            Palette::from_colors_toml(dim, false).unwrap().mode,
-            Mode::Dark
-        );
+    fn the_theme_says_whether_it_is_light() {
+        let light = "mode = \"light\"\nbackground = \"#FFFBEB\"\n";
+        assert_eq!(Palette::from_colors_toml(light).unwrap().mode, Mode::Light);
     }
 
     #[test]
     fn missing_background_means_no_palette() {
-        assert!(Palette::from_colors_toml("accent = \"#ff0000\"\n", false).is_none());
-        assert!(Palette::from_colors_toml("background = \"blue\"\n", false).is_none());
+        assert!(Palette::from_colors_toml("accent = \"#ff0000\"\n").is_none());
+        assert!(Palette::from_colors_toml("background = \"blue\"\n").is_none());
     }
 
     #[test]
     fn css_maps_palette_onto_adwaita_variables() {
-        let css = Palette::from_colors_toml(CATPPUCCIN, false).unwrap().css();
+        let css = Palette::from_colors_toml(CATPPUCCIN).unwrap().css();
         assert!(css.contains("--accent-bg-color: #89b4fa;"));
         assert!(css.contains("--accent-fg-color: rgb(0 0 6 / 80%);"));
         assert!(css.contains("--window-bg-color: #1e1e2e;"));
@@ -438,6 +397,6 @@ blue = "#89b4fa"
         assert_eq!(Rgb::parse("#fff"), None);
         assert_eq!(Rgb::parse("1e1e2e"), None);
         assert_eq!(Rgb::parse("#1E1e2E"), Some(Rgb(0x1e, 0x1e, 0x2e)));
-        assert!(Palette::from_colors_toml("background = \"#a\u{e9}xxx\"\n", false).is_none());
+        assert!(Palette::from_colors_toml("background = \"#a\u{e9}xxx\"\n").is_none());
     }
 }
