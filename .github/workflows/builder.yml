@@ -43,50 +43,68 @@ jobs:
     secrets:
       PACKAGES_DISPATCH_TOKEN: ${{ secrets.PACKAGES_DISPATCH_TOKEN }}
 
-  build:
-    name: Build ${{ matrix.image }}
+  # A pull request runs these by itself.
+  test:
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
+    uses: ./.github/workflows/test.yml
+
+  image:
+    name: ${{ matrix.image }}
     needs: ready
-    if: ${{ needs.ready.outputs.ready == 'true' && !(github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)) }}
-    strategy: &variants
+    strategy:
       fail-fast: false
       matrix:
         image: [anarchy-sx, anarchy-gx, anarchy-dx, anarchy-sx-nvidia, anarchy-gx-nvidia, anarchy-dx-nvidia]
     uses: ./.github/workflows/.build.yml
-    with:
-      images: ${{ format('["{0}"]', matrix.image) }}
-
-  # Every test there is, on the image that is then published as `anarchy-sx`.
-  test:
-    needs: ready
-    if: ${{ needs.ready.outputs.ready == 'true' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
-    uses: ./.github/workflows/test.yml
-    with:
-      release: true
-
-  # Uploads each edition without its tags, and checks what was uploaded.
-  publish:
-    name: Upload ${{ matrix.image }}
-    needs: test
-    if: ${{ !cancelled() && needs.test.result == 'success' }}
-    strategy: *variants
-    uses: ./.github/workflows/.publish.yml
     permissions:
       contents: read
       packages: write
     with:
       image: ${{ matrix.image }}
-      built: ${{ matrix.image == 'anarchy-sx' }}
+      session-test: ${{ matrix.image == 'anarchy-sx' }}
+      upload: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
     secrets:
       SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}
 
-  # Only once every edition has passed do their tags move, together.
-  promote:
-    name: Release ${{ matrix.image }}
-    needs: publish
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
-    strategy: *variants
-    uses: ./.github/workflows/.promote.yml
+  # Only once all of it has passed do the images' tags move, together.
+  release:
+    needs: [test, image]
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       packages: write
-    with:
-      image: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: digest-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/digests
+      - name: Move the release tags to the new images
+        working-directory: ${{ runner.temp }}/digests
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s\n' "$REGISTRY_TOKEN" | skopeo login \
+            --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          owner=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}
+          layers() { skopeo inspect --raw --retry-times 3 "docker://$1" | jq -ce '[.layers[].digest]'; }
+
+          changed=()
+          for image in *; do
+            digest=$(<"$image")
+            [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+            # With the layers of the last release, there is nothing to update to.
+            candidate=$(layers "$owner/$image@$digest")
+            if released=$(layers "$owner/$image:latest") && [[ $candidate == "$released" ]]; then
+              echo "::notice title=$image::Nothing changed since the last release"
+            else
+              changed+=("$image")
+            fi
+          done
+          for tag in "$(date -u +%Y%m%d)" latest; do
+            for image in "${changed[@]}"; do
+              skopeo copy --retry-times 3 --preserve-digests \
+                "docker://$owner/$image@$(<"$image")" "docker://$owner/$image:$tag"
+            done
+          done

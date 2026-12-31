@@ -10,10 +10,6 @@ on:
       PACKAGES_DISPATCH_TOKEN:
         description: May run the workflows of both. Without it, only a build that starts by itself is waited for
         required: false
-    outputs:
-      ready:
-        description: Whether everything an image is built from is published
-        value: ${{ jobs.ready.outputs.ready }}
 
 permissions:
   contents: read
@@ -23,15 +19,12 @@ jobs:
     name: packages are published
     runs-on: ubuntu-latest
     timeout-minutes: 320
-    outputs:
-      ready: ${{ steps.published.outputs.ready }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: Wait for what is missing
-        id: published
         env:
           GH_TOKEN: ${{ github.token }}
           DISPATCH_TOKEN: ${{ secrets.PACKAGES_DISPATCH_TOKEN }}
@@ -39,18 +32,13 @@ jobs:
           # A pull request's pins are only published once it is merged.
           if [[ $GITHUB_EVENT_NAME == "pull_request" ]]; then
             packaging/ready || (( $? == 1 ))
-            echo "ready=true" >>"$GITHUB_OUTPUT"
             exit
           fi
           set -o pipefail
           status=0
           packaging/ready --wait | tee "$RUNNER_TEMP/ready.log" || status=$?
-          if (( status == 0 )); then
-            echo "ready=true" >>"$GITHUB_OUTPUT"
-          elif (( status == 1 )); then
+          if (( status == 1 )); then
             echo "::error title=Packages are missing::$(tail -n 1 "$RUNNER_TEMP/ready.log")"
             { echo "## Packages are missing"; sed 's/^/- /' "$RUNNER_TEMP/ready.log"; } >>"$GITHUB_STEP_SUMMARY"
-            exit 1
-          else
-            exit "$status"
           fi
+          exit "$status"
