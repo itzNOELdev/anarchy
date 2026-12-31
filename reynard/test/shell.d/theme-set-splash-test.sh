@@ -231,15 +231,15 @@ def pixel(raw, x, y):
     return tuple(raw[off:off + 3])
 
 amber = decode_rgb(sys.argv[1])
-bands = [pixel(amber, 36, y) for y in (36, 324, 468, 684, 828)]
+bands = [pixel(amber, 288, y) for y in (36, 324, 504, 684, 828)]
 lumas = [0.299 * r + 0.587 * g + 0.114 * b for r, g, b in bands]
 assert all(lumas[i] > lumas[i + 1] for i in range(4)), f"bands not monotonic: {bands}"
 assert lumas[-1] > 30 and all(r > g > b for r, g, b in bands), bands
-assert pixel(amber, 540, 540) == (0, 0, 0)
+assert pixel(amber, 396, 504) == (0, 0, 0)
 
 blue = decode_rgb(sys.argv[2])
 assert amber != blue
-r, g, b = pixel(blue, 36, 828)
+r, g, b = pixel(blue, 288, 828)
 assert b > r and b >= 50, f"dark accent bottom band too dim: {(r, g, b)}"
 
 print(" ".join(f"#{r:02x}{g:02x}{b:02x}" for r, g, b in bands))
