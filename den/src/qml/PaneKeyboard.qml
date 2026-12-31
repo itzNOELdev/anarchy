@@ -148,7 +148,7 @@ SettingsPage {
         title: qsTr("Special Keys")
         ButtonRow {
             label: qsTr("Compose sequences")
-            sublabel: qsTr("Your own Compose shortcuts, in ~/.XCompose")
+            sublabel: qsTr("Your own Compose shortcuts, in ~/.config/XCompose")
             text: qsTr("Edit")
             onClicked: backend.act("xcompose.edit", [])
         }

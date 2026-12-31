@@ -851,7 +851,7 @@ private slots:
         QCOMPARE(byKey["gitconfig"].value("path").toString(), QString("~/.gitconfig"));
         QVERIFY(byKey["gitconfig"].value("exists").toBool());
         QCOMPARE(byKey["menu"].value("path").toString(), paths.config + "/anarchy/extensions/anarchy-menu.jsonc");
-        QCOMPARE(store.configFilePath("xcompose"), paths.home + "/.XCompose");
+        QCOMPARE(store.configFilePath("xcompose"), paths.config + "/XCompose");
         // Git's XDG file counts only when there is no ~/.gitconfig.
         writeText(paths.config + "/git/config", "[user]\n");
         QCOMPARE(store.configFilePath("gitconfig"), paths.home + "/.gitconfig");

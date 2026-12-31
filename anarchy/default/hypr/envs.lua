@@ -39,7 +39,7 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
 -- Keep an explicitly chosen Compose file. Otherwise prefer personal entries
 -- and use the image's definitions until the user creates their own file.
-local user_compose = paths.home .. "/.XCompose"
+local user_compose = paths.config_home .. "/XCompose"
 local default_compose = paths.anarchy_path .. "/default/xcompose"
 local compose = os.getenv("XCOMPOSEFILE")
 if not compose or compose == "" or compose == default_compose or compose == user_compose then

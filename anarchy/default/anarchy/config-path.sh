@@ -17,7 +17,7 @@ anarchy_config_paths() {
     ;;
   xcompose)
     example_config="$ANARCHY_PATH/default/xcompose"
-    user_config="$HOME/.XCompose"
+    user_config="${XDG_CONFIG_HOME:-$HOME/.config}/XCompose"
     return
     ;;
   esac

@@ -53,17 +53,19 @@ if (( interactive )); then
   set_name=1 set_email=1
 fi
 
+compose_file="${XDG_CONFIG_HOME:-$HOME/.config}/XCompose"
+
 # Fill the Compose shortcuts (Compose, Space, n/e) the install used to seed,
-# leaving the rest of a hand-edited ~/.XCompose alone.
+# leaving the rest of a hand-edited ~/.config/XCompose alone.
 set_compose_identity() {
   local key=$1 value=$2
   value=${value//\\/\\\\}
   value=${value//\"/\\\"}
 
   local file
-  [[ -f ~/.XCompose ]] || return 0
-  # Write through a symlink, so a dotfiles-managed ~/.XCompose stays managed.
-  file=$(readlink -f ~/.XCompose)
+  [[ -f $compose_file ]] || return 0
+  # Write through a symlink, so a dotfiles-managed one stays managed.
+  file=$(readlink -f "$compose_file")
 
   KEY="<Multi_key> <space> <$key> :" LINE="<Multi_key> <space> <$key> : \"$value\"" \
     awk 'index($0, ENVIRON["KEY"]) == 1 { print ENVIRON["LINE"]; found = 1; next } { print } END { if (!found) print ENVIRON["LINE"] }' \
@@ -83,7 +85,7 @@ if (( set_email )) && [[ -n ${email//[[:space:]]/} ]]; then
   set_compose_identity e "$email"
 fi
 
-if [[ -f ~/.XCompose ]]; then
+if [[ -f $compose_file ]]; then
   anarchy-restart-xcompose >/dev/null 2>&1 || true
 fi
 

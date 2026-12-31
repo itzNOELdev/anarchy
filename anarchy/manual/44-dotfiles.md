@@ -19,7 +19,7 @@ The easiest way in is the Anarchy menu (`Super + Space`): _Setup > Config > Keyb
 | `~/.config/hypr/autostart.lua` | Controls extra processes started with the session. |
 | `~/.config/anarchy/shell.json` | Controls the Anarchy shell: bar position, layout, and widgets, plus screensaver, lock, and idle timings. |
 | `~/.config/ghostty/config` | Controls your terminal (Ghostty is the default; Foot and Kitty configs live under `foot/foot.ini` and `kitty/kitty.conf`). |
-| `~/.XCompose` | Defines your quick-access emoji and name/email autocomplete. Make sure to run `anarchy restart xcompose` after making changes. |
+| `~/.config/XCompose` | Defines your quick-access emoji and name/email autocomplete. Make sure to run `anarchy restart xcompose` after making changes. |
 
 If you end up making a lot of tweaks, backing up `~/.config` with [GNU Stow](https://www.gnu.org/software/stow/) or Anarchy Settings (`den`) Sync makes moving machines easy.
 

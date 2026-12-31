@@ -102,7 +102,7 @@ hl.config({
 ```
 
 - `anarchy setup keyboard` picks the layouts interactively, and `anarchy setup input [mozc|hangul|pinyin|chewing|cangjie5]` adds a Japanese, Korean or Chinese input method (fcitx5, configured in `~/.config/fcitx5/`).
-- Compose sequences go in `~/.XCompose`; apply with `anarchy restart xcompose`.
+- Compose sequences go in `~/.config/XCompose`; apply with `anarchy restart xcompose`.
 - `anarchy device keyboard toprow [mediakeys|fnkeys]` picks what the top row sends; `anarchy device touchpad|touchscreen [on|off|toggle]` turns those off.
 - To drop Anarchy's touchpad gestures, run `anarchy config edit hypr/early` and uncomment `anarchy_default_gestures = false`.
 

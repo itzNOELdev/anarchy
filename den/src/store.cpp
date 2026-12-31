@@ -1298,7 +1298,7 @@ const ConfigFile configFiles[] = {
     {"ghostty", false, "ghostty/config"},
     {"foot", false, "foot/foot.ini"},
     {"gitconfig", true, ".gitconfig"},
-    {"xcompose", true, ".XCompose"},
+    {"xcompose", false, "XCompose"},
     {"camera", false, "anarchy/camera.conf"},
     {"agents", true, ".agents/AGENTS.md"},
 };
