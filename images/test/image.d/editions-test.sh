@@ -89,6 +89,18 @@ for group in ${groups[*]}; do
 done
 EOF
 
+# usermod says it worked and does nothing for a group only /usr/lib/group has.
+check "people can join and leave Fedora's own groups" <<'EOF'
+/usr/libexec/reynard/copy-system-groups >/dev/null
+useradd -M reynard-group-test 2>/dev/null
+for group in dialout lp video; do
+  usermod -aG $group reynard-group-test
+  [[ " $(id -nG reynard-group-test) " == *" $group "* ]] || echo "$group can't be joined"
+  gpasswd -d reynard-group-test $group >/dev/null 2>&1
+  [[ " $(id -nG reynard-group-test) " != *" $group "* ]] || echo "$group can't be left"
+done
+EOF
+
 check "the helpers its services call are there" <<'EOF'
 cat /usr/lib/systemd/{system,user}/*.service | grep -hoP '^Exec\w+=[-@:+!|]*\K/usr/(libexec|share/reynard)/\S+' |
   sort -u | while read -r helper; do [[ -x $helper ]] || echo "$helper"; done

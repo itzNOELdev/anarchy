@@ -5,7 +5,8 @@
 # deleted, which also has forget-deleted-users clear what a deleted one left.
 [Unit]
 Description=Add human users to Reynard's system groups
-# systemd-sysusers creates any group that is missing first.
+# systemd-sysusers creates any group that is missing first, at every boot
+# (systemd-sysusers.service.d/10-reynard-every-boot.conf).
 After=local-fs.target systemd-sysusers.service
 Wants=systemd-sysusers.service
 # oneshot: these wait until it has finished, so the first login already has
@@ -14,6 +15,7 @@ Before=display-manager.service systemd-user-sessions.service
 
 [Service]
 Type=oneshot
+ExecStart=/usr/libexec/reynard/copy-system-groups
 ExecStart=/usr/libexec/reynard/add-users-to-groups
 ExecStart=/usr/libexec/reynard/forget-deleted-users
 StandardOutput=journal

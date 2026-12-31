@@ -1,0 +1,38 @@
+#!/bin/bash
+# Copies the groups people are put in from /usr/lib/group to /etc/group.
+#
+# Fedora's images keep the groups every system has in /usr/lib/group, which is
+# read-only. usermod finds them there, can't write to them, and still says it
+# worked: whoever is added to dialout or lp isn't. In /etc/group they can be
+# joined and left. Only those with a number Fedora never changes, as the copy
+# stays as it is.
+set -euo pipefail
+
+from=${1:-/usr/lib/group}
+to=${2:-/etc/group}
+
+JOINABLE=(
+    audio cdrom dialout disk floppy games input kmem lp printadmin render tape
+    tty users video
+)
+
+missing=""
+for group in "${JOINABLE[@]}"; do
+    grep -q "^$group:" "$to" && continue
+    line=$(grep -m1 "^$group:" "$from") || continue
+    number=$(cut -d: -f3 <<<"$line")
+    # A number somebody's own group already has stays theirs.
+    grep -qE "^[^:]*:[^:]*:$number:" "$to" && continue
+    missing+=$line$'\n'
+done
+[[ -n $missing ]] || exit 0
+
+# Whole or not at all, with the owner, mode and label the file has.
+new=$(mktemp "$to.XXXXXX")
+trap 'rm -f "$new"' EXIT
+cp --preserve=all "$to" "$new"
+[[ -z $(tail -c1 "$new") ]] || echo >>"$new"
+printf '%s' "$missing" >>"$new"
+mv -f "$new" "$to"
+trap - EXIT
+echo "Copied to $to: $(cut -d: -f1 <<<"$missing" | xargs)"
