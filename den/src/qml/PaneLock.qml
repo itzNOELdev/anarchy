@@ -10,7 +10,7 @@ SettingsPage {
     tagline: backend.values["lock.stayAwake"] === true ? qsTr("Staying awake") : backend.values["lock.lockAfter"] !== undefined ? qsTr("Locks after %1").arg(page.idleText(backend.values["lock.lockAfter"])) : ""
     glyph: "\u{F033E}"
     description: qsTr("Decide what is on the lock screen, and when it comes while you are away.")
-    lists: ["branding", "screensavers"]
+    lists: ["branding", "avatars", "screensavers"]
 
     readonly property var idleOptions: {
         return [0, 60, 120, 150, 300, 600, 900, 1200, 1800, 3600].map(s => ({ value: s, text: page.idleText(s) }))
@@ -51,14 +51,6 @@ SettingsPage {
             }
         }
         ToggleRow { setting: "lock.picture"; label: qsTr("Your name and picture") }
-        SettingRow {
-            visible: backend.values["lock.picture"] !== false
-            label: qsTr("Picture")
-            sublabel: qsTr("Without one, the first letter of your name")
-            keywords: qsTr("avatar face profile photo user account")
-            DenButton { text: qsTr("Remove"); flat: true; onClicked: backend.act("branding.reset", ["picture"]) }
-            DenButton { text: qsTr("Choose"); onClicked: backend.act("branding.image", ["picture"]) }
-        }
         ToggleRow {
             setting: "lock.rest"
             label: qsTr("Settle when idle")
@@ -86,6 +78,87 @@ SettingsPage {
             sublabel: qsTr("A click closes it")
             text: qsTr("Show")
             onClicked: backend.act("lock.preview", [])
+        }
+    }
+
+    SettingsGroup {
+        id: picture
+        readonly property var avatars: backend.lists.avatars || {}
+        title: qsTr("Your Picture")
+        footer: qsTr("The login screen and other desktops on this computer show it too.")
+        SettingRow {
+            label: qsTr("Picture")
+            sublabel: qsTr("Without one, the first letter of your name")
+            keywords: qsTr("avatar face profile photo user account ferret")
+            Image {
+                visible: !!picture.avatars.mine
+                source: picture.avatars.mine || ""
+                width: ui.s(44)
+                height: ui.s(44)
+                sourceSize: Qt.size(128, 128)
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+                smooth: true
+            }
+            DenButton {
+                visible: !!picture.avatars.mine
+                text: qsTr("Remove")
+                flat: true
+                onClicked: backend.act("branding.reset", ["picture"], ["avatars"])
+            }
+            DenButton { text: qsTr("Choose"); onClicked: backend.act("branding.image", ["picture"]) }
+        }
+        ChoiceRow {
+            setting: "lock.pictureShape"
+            label: qsTr("Shape")
+            options: [
+                { value: "theme", text: qsTr("Like your windows' corners") },
+                { value: "square", text: qsTr("Square") },
+                { value: "rounded", text: qsTr("Rounded") },
+                { value: "squircle", text: qsTr("Squircle") },
+                { value: "circle", text: qsTr("Circle") }
+            ]
+        }
+        Grid {
+            id: grid
+            width: parent.width
+            topPadding: ui.s(8)
+            bottomPadding: ui.s(8)
+            leftPadding: ui.s(10)
+            rightPadding: ui.s(10)
+            spacing: ui.s(10)
+            columns: Math.max(3, Math.floor((width - ui.s(10)) / ui.s(80)))
+            Repeater {
+                model: picture.avatars.own || []
+                Rectangle {
+                    id: tile
+                    required property var modelData
+                    width: Math.floor((grid.width - ui.s(20) - (grid.columns - 1) * grid.spacing) / grid.columns)
+                    height: width
+                    radius: theme.radius
+                    color: ui.bg
+                    border.width: tileHover.hovered || activeFocus ? 2 : 1
+                    border.color: tileHover.hovered || activeFocus ? ui.accent : ui.normalBorder
+                    Image {
+                        anchors.fill: parent
+                        anchors.margins: parent.border.width
+                        source: tile.modelData.preview
+                        sourceSize: Qt.size(240, 240)
+                        asynchronous: true
+                        smooth: true
+                    }
+                    function pick() { backend.act("branding.avatar", ["picture", tile.modelData.name], ["avatars"]) }
+                    HoverHandler { id: tileHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: tile.pick() }
+                    activeFocusOnTab: true
+                    Keys.onReturnPressed: pick()
+                    Keys.onSpacePressed: pick()
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Use the %1 picture").arg(tile.modelData.name)
+                    Accessible.onPressAction: pick()
+                }
+            }
         }
     }
 

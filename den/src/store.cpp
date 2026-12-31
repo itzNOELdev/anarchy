@@ -1096,6 +1096,20 @@ void Store::build() {
     }
     {
         Setting s;
+        s.id = "lock.pictureShape"; s.pane = "lock"; s.type = "choice"; s.label = "Shape of your picture";
+        s.choices = {"theme", "square", "rounded", "squircle", "circle"};
+        s.read = [this] { return QVariant(shellGet("lock.pictureShape", "theme").toString()); };
+        s.write = [this](const QVariant &v) {
+            const QString wrong = shellSet("lock.pictureShape", v.toString());
+            // The login screen keeps a copy, as it can't read anybody's settings.
+            if (wrong.isEmpty())
+                run("anarchy-theme-set-splash", {}, 15000);
+            return wrong;
+        };
+        add(s);
+    }
+    {
+        Setting s;
         s.id = "lock.blur"; s.pane = "lock"; s.type = "int"; s.label = "Blur the wallpaper behind the lock screen (%)";
         s.min = 0; s.max = 100;
         s.read = [this] { return QVariant(qRound(shellGet("lock.blur", 1).toDouble(1) * 100)); };
@@ -1246,7 +1260,7 @@ QStringList Store::listNames() const {
             "powerProfiles", "vpn", "plugins", "pluginUpdates", "bar", "apps", "fileTypes", "webapps", "dock", "workspaces", "zoneSets",
             "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "sessions", "backstage", "windowRules", "firewall", "printers",
             "storage", "homeUsage", "managed", "search",
-            "security", "face", "system", "branding", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
+            "security", "face", "system", "branding", "avatars", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
             "hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps",
             "agentAccounts", "agentInfo", "camera", "audioExtras", "dictation", "jill", "jillSettings"};
 }
@@ -1630,7 +1644,7 @@ QVariant Store::list(const QString &name) {
                                   "managed", "search"};
     if (more.contains(name))
         return listMore(name);
-    if (QStringList{"security", "face", "system", "branding", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation", "jill", "jillSettings"}.contains(name))
+    if (QStringList{"security", "face", "system", "branding", "avatars", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation", "jill", "jillSettings"}.contains(name))
         return listSystem(name);
     if (QStringList{"hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps", "iconSets", "iconMatch", "cursorSets", "screensavers"}.contains(name))
         return listAnarchy(name);

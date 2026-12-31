@@ -19,6 +19,8 @@
 #include <QSet>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QUrl>
+#include <unistd.h>
 #include <QVariantMap>
 
 static QString tr(const char *text) { return QCoreApplication::translate("Store", text); }
@@ -399,6 +401,20 @@ QVariant Store::listSystem(const QString &name) {
         return QVariantMap{{"about", readText(m_paths.config + "/anarchy/branding/about.txt")},
                            {"screensaver", readText(m_paths.config + "/anarchy/branding/screensaver.txt")}};
     }
+    if (name == "avatars") {
+        // Anarchy's own pictures, and the one the account has. The accounts service keeps every picture under the same
+        // name, so its time goes along for a new one to be seen as new.
+        QVariantList own;
+        const QDir dir(m_paths.anarchy + "/default/avatars");
+        for (const QFileInfo &file : dir.entryInfoList({"*.svg"}, QDir::Files, QDir::Name))
+            own << QVariantMap{{"name", file.completeBaseName()}, {"preview", QUrl::fromLocalFile(file.filePath()).toString()}};
+        const QString said = output("busctl", {"--timeout=3", "--json=short", "get-property", "org.freedesktop.Accounts",
+                                               "/org/freedesktop/Accounts/User" + QString::number(getuid()), "org.freedesktop.Accounts.User", "IconFile"});
+        const QFileInfo icon(QJsonDocument::fromJson(said.toUtf8()).object().value("data").toString());
+        const QString mine = icon.isFile() && icon.isReadable()
+            ? QUrl::fromLocalFile(icon.filePath()).toString() + "?" + QString::number(icon.lastModified().toMSecsSinceEpoch()) : QString();
+        return QVariantMap{{"own", own}, {"mine", mine}};
+    }
     return {};
 }
 
@@ -414,6 +430,13 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
             return launch(command, {"text"});
         if (action == "branding.image")
             return launch(command, {"image"});
+        if (action == "branding.avatar") {
+            static const QRegularExpression named("^[a-z]+$");
+            const QString avatar = args.value(1).toString();
+            if (a0 != "picture" || !named.match(avatar).hasMatch())
+                return tr("Unknown picture %1").arg(avatar);
+            return runOk(command, {"avatar", avatar}, 15000);
+        }
         if (action == "branding.reset")
             return runOk(command, {"reset"}, 15000);
     }
@@ -1051,7 +1074,7 @@ static const QHash<QString, QVariant> &anarchyDefaults() {
         {"desktop.dimInactive", false}, {"desktop.cursorWarps", true},
         {"desktop.hideCursor", 0.0}, {"desktop.oneWindowRatio", false},
         {"lock.screensaverAfter", 150.0}, {"lock.lockAfter", 300.0}, {"lock.screensaver", true}, {"lock.stayAwake", false},
-        {"lock.hint", ""}, {"lock.media", true}, {"lock.layout", true}, {"lock.power", true}, {"lock.blur", 100}, {"lock.screenOff", 30.0}, {"lock.sleep", 0.0},
+        {"lock.hint", ""}, {"lock.media", true}, {"lock.layout", true}, {"lock.power", true}, {"lock.pictureShape", "theme"}, {"lock.blur", 100}, {"lock.screenOff", 30.0}, {"lock.sleep", 0.0},
         {"power.suspendInMenu", true},
         {"notifications.doNotDisturb", false}, {"notifications.crashReports", true},
         {"display.nightLight", false}, {"display.nightSchedule", false}, {"display.nightStart", "20:00"},

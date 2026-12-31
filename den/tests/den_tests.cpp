@@ -364,6 +364,11 @@ private slots:
         QVERIFY(!store.write("lock.sleep", 7).isEmpty());
         QCOMPARE(store.write("lock.blur", 0), QString());
         QCOMPARE(store.read("lock.blur").toInt(), 0);
+        // The login screen hears of a new shape too.
+        QCOMPARE(store.read("lock.pictureShape").toString(), QString("theme"));
+        QCOMPARE(store.write("lock.pictureShape", "circle"), QString());
+        QVERIFY(sys.calls.contains("anarchy-theme-set-splash"));
+        QVERIFY(!store.write("lock.pictureShape", "star").isEmpty());
         QCOMPARE(store.read("lock.power").toBool(), false);
     }
 
@@ -1752,6 +1757,10 @@ private slots:
         QCOMPARE(store.act("branding.reset", {"screensaver"}), QString());
         QVERIFY(sys.calls.contains("anarchy-branding-screensaver reset"));
         QVERIFY(store.act("branding.reset", {"../etc"}).contains("Unknown branding"));
+        QCOMPARE(store.act("branding.avatar", {"picture", "sable"}), QString());
+        QVERIFY(sys.calls.contains("anarchy-branding-picture avatar sable"));
+        QVERIFY(store.act("branding.avatar", {"picture", "../me"}).contains("Unknown picture"));
+        QVERIFY(store.act("branding.avatar", {"about", "sable"}).contains("Unknown picture"));
         QVERIFY(store.act("haptics.set", {"max"}).contains("Unknown strength"));
         QCOMPARE(store.write("general.agent", "codex"), QString());
         QVERIFY(sys.calls.contains("anarchy-default-agent --select codex"));
