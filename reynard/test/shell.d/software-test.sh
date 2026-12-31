@@ -37,6 +37,12 @@ fi
 exit 0
 SH
 
+# In wheel when REYNARD_TEST_ADMIN is set.
+cat >"$fake_bin/id" <<'SH'
+#!/bin/bash
+echo "ann${REYNARD_TEST_ADMIN:+ wheel}"
+SH
+
 cat >"$fake_bin/mise" <<'SH'
 #!/bin/bash
 printf 'mise:%s\n' "$*" >>"$REYNARD_TEST_CALLS"
@@ -98,7 +104,6 @@ cat >"$catalog" <<'JSON'
     "name": "Zen",
     "manager": "flatpak",
     "ref": "app.zen_browser.zen",
-    "scope": "user",
     "operations": ["install", "remove", "update"],
 "data": [".zen-extra"]
   },
@@ -122,7 +127,6 @@ cat >"$catalog" <<'JSON'
     "manager": "flatpak",
     "remote": "flatpark",
     "ref": "com.openai.ChatGPT",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -145,17 +149,18 @@ export REYNARD_PATH="$ROOT"
 export REYNARD_SOFTWARE_CATALOG="$catalog"
 export REYNARD_TEST_CALLS="$calls_log"
 
-test_install_flatpak_user_scope() {
+# An administrator's apps are everyone's; somebody else's are their own.
+test_install_flatpak_scope() {
   : >"$calls_log"
   PATH="$fake_bin:$ROOT/bin:$bare_bin" \
     reynard-software install zen >/dev/null
   grep -Fxq "flatpak:install --user -y flathub app.zen_browser.zen" "$calls_log" ||
-    fail "test_install_flatpak_user_scope: wrong flatpak install invocation" "$(cat "$calls_log")"
-  PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    fail "test_install_flatpak_scope: a standard account installs for itself" "$(cat "$calls_log")"
+  PATH="$fake_bin:$ROOT/bin:$bare_bin" REYNARD_TEST_ADMIN=1 \
     reynard-software install chatgpt >/dev/null
-  grep -Fxq "flatpak:install --user -y flatpark com.openai.ChatGPT" "$calls_log" ||
-    fail "test_install_flatpak_user_scope: an entry's own remote is ignored" "$(cat "$calls_log")"
-  pass "test_install_flatpak_user_scope"
+  grep -Fxq "flatpak:install --system -y flatpark com.openai.ChatGPT" "$calls_log" ||
+    fail "test_install_flatpak_scope: an administrator installs for everyone, from the entry's own remote" "$(cat "$calls_log")"
+  pass "test_install_flatpak_scope"
 }
 
 test_remove_keeps_data() {
@@ -210,15 +215,15 @@ test_remove_leaves_runtimes_to_an_install() {
   pass "test_remove_leaves_runtimes_to_an_install"
 }
 
-test_status_names_other_scope() {
+test_status_names_scope() {
   local output
   output=$(PATH="$fake_bin:$ROOT/bin:$bare_bin" \
     REYNARD_TEST_FLATPAK_INSTALLED="--system:app.zen_browser.zen" \
     \
     reynard-software status zen)
-  grep -qi "system" <<<"$output" ||
-    fail "test_status_names_other_scope: expected system scope in status" "$output"
-  pass "test_status_names_other_scope"
+  [[ $output == *"installed (system)"* ]] ||
+    fail "test_status_names_scope: expected system scope in status" "$output"
+  pass "test_status_names_scope"
 }
 
 test_mise_respects_pins() {
@@ -283,6 +288,7 @@ test_password_prompt_closed_keeps_app() {
 
 test_remove_any_flatpak() {
   local status=0
+  local scope
   for scope in user system; do
     : >"$calls_log"
     REYNARD_TEST_FLATPAK_INSTALLED="--$scope:org.example.Mine" PATH="$fake_bin:$ROOT/bin:$bare_bin" \
@@ -512,11 +518,11 @@ SH
   pass "test_download_installers_finish_cleanly"
 }
 
-test_install_flatpak_user_scope
+test_install_flatpak_scope
 test_remove_keeps_data
 test_remove_leaves_runtimes_to_an_install
 test_changes_wait_for_each_other
-test_status_names_other_scope
+test_status_names_scope
 test_mise_respects_pins
 test_mise_status_requires_output
 test_mise_multiple_tools

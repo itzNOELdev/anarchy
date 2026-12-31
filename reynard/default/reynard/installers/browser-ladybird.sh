@@ -13,7 +13,7 @@ detect)
 install)
   echo "Installing Ladybird..."
   type -P flatpak >/dev/null 2>&1 || { echo "flatpak is unavailable" >&2; exit 3; }
-  flatpak install --user -y "$ref_url"
+  flatpak install "--$(flatpak_new_scope)" -y "$ref_url"
   ;;
 update)
   flatpak_update "$app_id"

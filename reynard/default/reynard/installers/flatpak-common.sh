@@ -8,29 +8,59 @@ flatpak_installed() {
     -e ${FLATPAK_SYSTEM_DIR:-/var/lib/flatpak}/app/$app_id/current ]]
 }
 
+# Who a new app is for. An administrator's is everyone's, one copy for the whole
+# computer; somebody else may only add their own.
+flatpak_new_scope() {
+  if [[ " $(id -nG) " == *" wheel "* ]]; then
+    echo system
+  else
+    echo user
+  fi
+}
+
+# Whose copy of an app there is, one's own first, or nothing.
+flatpak_scope() {
+  local scope
+  for scope in user system; do
+    if flatpak info "--$scope" "$1" >/dev/null 2>&1; then
+      echo "$scope"
+      return
+    fi
+  done
+}
+
+# Adds a remote where it is missing.
+flatpak_remote() {
+  if [[ $(type -P flatpak) == "/usr/bin/flatpak" ]]; then
+    flatpak remote-add "--$1" --if-not-exists "$2" "$3"
+  fi
+}
+
 flatpak_install() {
-  local app_id=${1:?}
+  local app_id=${1:?} scope
   type -P flatpak >/dev/null 2>&1 || {
     echo "flatpak is unavailable" >&2
     return 3
   }
-  if [[ $(type -P flatpak) == "/usr/bin/flatpak" ]]; then
-    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1 || true
-  fi
-  flatpak install --user -y flathub "$app_id"
+  scope=$(flatpak_new_scope)
+  flatpak_remote "$scope" flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1 || true
+  flatpak install "--$scope" -y flathub "$app_id"
 }
 
 flatpak_update() {
   local app_id=${1:?}
   type -P flatpak >/dev/null 2>&1 || return 3
-  flatpak update --user -y "$app_id"
+  local scope
+  scope=$(flatpak_scope "$app_id")
+  flatpak update "--${scope:-user}" -y "$app_id"
 }
 
 flatpak_remove() {
-  local app_id=${1:?}
+  local app_id=${1:?} scope
   type -P flatpak >/dev/null 2>&1 || return 3
-  flatpak uninstall --user -y "$app_id" || return $?
-  flatpak_remove_unused user
+  scope=$(flatpak_scope "$app_id")
+  flatpak uninstall "--${scope:-user}" -y "$app_id" || return $?
+  flatpak_remove_unused "${scope:-user}"
 }
 
 # The runtimes nothing uses any more. Never with --delete-data: without an app's

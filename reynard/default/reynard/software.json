@@ -5,7 +5,6 @@
     "manager": "flatpak",
     "ref": "org.chromium.Chromium",
     "setup": ["reynard-provision-flatpak-browsers", "chromium"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -13,7 +12,6 @@
     "name": "Google Chrome",
     "manager": "flatpak",
     "ref": "com.google.Chrome",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -22,7 +20,6 @@
     "manager": "flatpak",
     "ref": "com.brave.Browser",
     "setup": ["reynard-provision-flatpak-browsers", "brave"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -32,7 +29,6 @@
     "remote": "flatpark",
     "ref": "com.brave.Origin",
     "setup": ["reynard-provision-flatpak-browsers", "brave-origin"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -41,7 +37,6 @@
     "manager": "flatpak",
     "ref": "com.microsoft.Edge",
     "setup": ["reynard-provision-flatpak-browsers", "edge"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -50,7 +45,6 @@
     "manager": "flatpak",
     "ref": "org.mozilla.firefox",
     "setup": ["reynard-theme-set-firefox"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -59,7 +53,6 @@
     "manager": "flatpak",
     "ref": "app.zen_browser.zen",
     "setup": ["reynard-theme-set-firefox"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -83,7 +76,6 @@
     "manager": "flatpak",
     "ref": "com.visualstudio.code",
     "setup": ["reynard-provision-flatpak-editors", "vscode"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -92,7 +84,6 @@
     "manager": "flatpak",
     "ref": "com.vscodium.codium",
     "setup": ["reynard-provision-flatpak-editors", "vscodium"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -102,7 +93,6 @@
     "remote": "flatpark",
     "ref": "co.anysphere.cursor",
     "setup": ["reynard-provision-flatpak-editors", "cursor"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -113,7 +103,6 @@
     "ref": "com.rokartur.rscode",
     "setup": ["reynard-provision-flatpak-editors", "rscode"],
     "data": [".rscode", ".vscode-gpui-shared"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -122,7 +111,6 @@
     "manager": "flatpak",
     "ref": "dev.zed.Zed",
     "setup": ["reynard-theme-set-zed"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -131,7 +119,6 @@
     "manager": "flatpak",
     "ref": "com.sublimehq.SublimeText",
     "setup": ["reynard-provision-flatpak-editors", "sublime"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -148,7 +135,6 @@
     "manager": "flatpak",
     "ref": "org.gnu.emacs",
     "setup": ["reynard-provision-flatpak-editors", "emacs"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -544,7 +530,6 @@
     "remote": "flatpark",
     "ref": "com.t3tools.t3code",
     "setup": ["reynard-provision-flatpak-editors", "t3-code"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -552,7 +537,6 @@
     "name": "OpenCode Desktop",
     "manager": "flatpak",
     "ref": "ai.opencode.opencode",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -561,7 +545,6 @@
     "manager": "flatpak",
     "remote": "flatpark",
     "ref": "com.anthropic.ClaudeDesktop",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -570,7 +553,6 @@
     "manager": "flatpak",
     "remote": "flatpark",
     "ref": "com.openai.ChatGPT",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -579,7 +561,6 @@
     "manager": "flatpak",
     "remote": "flatpark",
     "ref": "com.google.Antigravity",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -588,7 +569,6 @@
     "manager": "flatpak",
     "remote": "flatpark",
     "ref": "ai.x.GrokBot",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -627,7 +607,6 @@
     "name": "1Password",
     "manager": "flatpak",
     "ref": "com.onepassword.OnePassword",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -635,7 +614,6 @@
     "name": "Bitwarden",
     "manager": "flatpak",
     "ref": "com.bitwarden.desktop",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -650,7 +628,6 @@
     "name": "DingTalk",
     "manager": "flatpak",
     "ref": "com.dingtalk.DingTalk",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -672,7 +649,6 @@
     "name": "LocalSend",
     "manager": "flatpak",
     "ref": "org.localsend.localsend_app",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -680,7 +656,6 @@
     "name": "Signal",
     "manager": "flatpak",
     "ref": "org.signal.Signal",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -688,7 +663,6 @@
     "name": "Slack",
     "manager": "flatpak",
     "ref": "com.slack.Slack",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -712,7 +686,6 @@
     "name": "WeChat",
     "manager": "flatpak",
     "ref": "com.tencent.WeChat",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -794,7 +767,6 @@
     "manager": "flatpak",
     "ref": "com.heroicgameslauncher.hgl",
     "setup": ["reynard-theme-set-heroic"],
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -802,7 +774,6 @@
     "name": "Lutris",
     "manager": "flatpak",
     "ref": "net.lutris.Lutris",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -824,7 +795,6 @@
     "name": "Minecraft",
     "manager": "flatpak",
     "ref": "com.mojang.Minecraft",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -832,7 +802,6 @@
     "name": "Moonlight",
     "manager": "flatpak",
     "ref": "com.moonlight_stream.Moonlight",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -855,7 +824,6 @@
     "name": "Audacity",
     "manager": "flatpak",
     "ref": "org.audacityteam.Audacity",
-    "scope": "user",
     "operations": [
       "install",
       "remove",
@@ -867,7 +835,6 @@
     "name": "Blender",
     "manager": "flatpak",
     "ref": "org.blender.Blender",
-    "scope": "user",
     "operations": [
       "install",
       "remove",
@@ -880,7 +847,6 @@
     "manager": "flatpak",
     "ref": "org.kde.kdenlive",
     "setup": ["reynard-theme-set-qt"],
-    "scope": "user",
     "operations": [
       "install",
       "remove",
@@ -893,7 +859,6 @@
     "manager": "flatpak",
     "remote": "flatpark",
     "ref": "com.blackmagic.Resolve",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -902,7 +867,6 @@
     "manager": "flatpak",
     "remote": "flatpark",
     "ref": "com.blackmagic.ResolveStudio",
-    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -911,7 +875,6 @@
     "manager": "flatpak",
     "ref": "com.obsproject.Studio",
     "setup": ["reynard-theme-set-obs"],
-    "scope": "user",
     "operations": [
       "install",
       "remove",
@@ -923,7 +886,6 @@
     "name": "Pinta",
     "manager": "flatpak",
     "ref": "com.github.PintaProject.Pinta",
-    "scope": "user",
     "operations": [
       "install",
       "remove",

@@ -13,6 +13,7 @@ set -uo pipefail
 
 catalog=${REYNARD_SOFTWARE_CATALOG:-$REYNARD_PATH/default/reynard/software.json}
 installers_dir=${REYNARD_SOFTWARE_INSTALLERS_DIR:-$REYNARD_PATH/default/reynard/installers}
+source "$REYNARD_PATH/default/reynard/installers/flatpak-common.sh"
 
 # One catalog entry as unit-separated fields, in read_entry's order. A mise
 # entry's ref may be a list of tools that make up the entry together, and
@@ -22,7 +23,6 @@ entry_fields='[
   (.name // .id),
   .manager,
   ((.ref // .id) | if type == "array" then join(" ") else . end),
-  (.scope // "user"),
   ((.operations // []) | join(",")),
   ((.requires // []) | join(" ")),
   (.agent // false | tostring),
@@ -30,7 +30,7 @@ entry_fields='[
 ] | join("\u001f")'
 
 read_entry() {
-  IFS=$'\x1f' read -r ENTRY_ID ENTRY_NAME ENTRY_MANAGER ENTRY_REF ENTRY_SCOPE ENTRY_OPS ENTRY_REQUIRES ENTRY_AGENT ENTRY_REMOTE
+  IFS=$'\x1f' read -r ENTRY_ID ENTRY_NAME ENTRY_MANAGER ENTRY_REF ENTRY_OPS ENTRY_REQUIRES ENTRY_AGENT ENTRY_REMOTE
 }
 
 usage() {
@@ -49,11 +49,8 @@ require_catalog() {
 flatpak_id_pattern='^[A-Za-z_][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+){2,}$'
 
 flatpak_entry() {
-  ENTRY_ID=$1 ENTRY_NAME=$1 ENTRY_MANAGER=flatpak ENTRY_REF=$1 ENTRY_SCOPE=user
+  ENTRY_ID=$1 ENTRY_NAME=$1 ENTRY_MANAGER=flatpak ENTRY_REF=$1
   ENTRY_OPS=remove ENTRY_REQUIRES="" ENTRY_AGENT=false ENTRY_REMOTE=flathub
-  if ! flatpak info --user "$1" >/dev/null 2>&1 && flatpak info --system "$1" >/dev/null 2>&1; then
-    ENTRY_SCOPE=system
-  fi
 }
 
 lookup_entry() {
@@ -267,17 +264,13 @@ ensure_manager() {
 }
 
 status_flatpak() {
-  local scope=${ENTRY_SCOPE:-user} other_scope
-  other_scope=$([[ $scope == "user" ]] && echo system || echo user)
-  if flatpak info "--$scope" "$ENTRY_REF" >/dev/null 2>&1; then
+  local scope
+  scope=$(flatpak_scope "$ENTRY_REF")
+  if [[ -n $scope ]]; then
     echo "installed ($scope)"
-    return 0
+  else
+    echo "not installed"
   fi
-  if flatpak info "--$other_scope" "$ENTRY_REF" >/dev/null 2>&1; then
-    echo "installed in $other_scope scope (catalog uses $scope scope)"
-    return 0
-  fi
-  echo "not installed"
 }
 
 status_own() {
@@ -343,17 +336,17 @@ run_install() {
     reynard-agent-cpu-supported "$ENTRY_ID" || return 1
   fi
   ensure_manager "$ENTRY_MANAGER" install || return $?
+  local scope
   local -a cmd=()
   case "$ENTRY_MANAGER" in
   flatpak)
-    if [[ ${ENTRY_SCOPE:-user} == "user" && $(type -P flatpak) == "/usr/bin/flatpak" ]]; then
-      flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1 || true
-      # FlatPark's apps take their runtimes from Flathub.
-      if [[ $ENTRY_REMOTE == "flatpark" ]]; then
-        flatpak remote-add --user --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo || return 1
-      fi
+    scope=$(flatpak_new_scope)
+    flatpak_remote "$scope" flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1 || true
+    # FlatPark's apps take their runtimes from Flathub.
+    if [[ $ENTRY_REMOTE == "flatpark" ]]; then
+      flatpak_remote "$scope" flatpark https://dl.flatpark.org/flatpark.flatpakrepo || return 1
     fi
-    cmd=(flatpak install "--${ENTRY_SCOPE:-user}" -y "$ENTRY_REMOTE" "$ENTRY_REF")
+    cmd=(flatpak install "--$scope" -y "$ENTRY_REMOTE" "$ENTRY_REF")
     ;;
   mise)
     cmd=(mise_install)
@@ -392,11 +385,14 @@ run_remove() {
   if $in_image; then
     echo "reynard-software: '$ENTRY_ID' is also installed by the Reynard image; removing the $ENTRY_MANAGER copy leaves it in place" >&2
   fi
+  local scope
   local -a cmd=()
   case "$ENTRY_MANAGER" in
   flatpak)
+    scope=$(flatpak_scope "$ENTRY_REF")
+    scope=${scope:-user}
     # Never pass --delete-data so user app data is preserved across removals.
-    cmd=(flatpak uninstall "--$ENTRY_SCOPE" -y "$ENTRY_REF")
+    cmd=(flatpak uninstall "--$scope" -y "$ENTRY_REF")
     ;;
   mise)
     cmd=(mise_remove)
@@ -414,8 +410,7 @@ run_remove() {
   esac
   "${cmd[@]}" || return $?
   if [[ $ENTRY_MANAGER == "flatpak" ]]; then
-    source "$REYNARD_PATH/default/reynard/installers/flatpak-common.sh"
-    flatpak_remove_unused "$ENTRY_SCOPE"
+    flatpak_remove_unused "$scope"
   fi
   if [[ $ENTRY_AGENT == "true" ]]; then
     agent_removed
