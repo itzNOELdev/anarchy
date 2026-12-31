@@ -3,15 +3,15 @@
 # each app from its folder at that commit, and rebuilds it when the folder's
 # contents change. Update a line with `packaging/pin <folder>` (or `--all`)
 # after committing the app's change, then commit and push this file.
-albino d9d7b44919b9bc165d0836e220f180ad4a293e19
+albino 4ec3607d2593f7daa92596f7f2553b2953ab9134
 backstage 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 burrow b7b6ca8860237b9ed7232db59a510be139ad93db
 collar 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
-den a3c6ffdd0beee79afedc63bfdc11ecaaec72c335
+den 4ec3607d2593f7daa92596f7f2553b2953ab9134
 jill 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 kit 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 lure 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
-mask 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
+mask 4ec3607d2593f7daa92596f7f2553b2953ab9134
 moult 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
 nvim d9d7b44919b9bc165d0836e220f180ad4a293e19
 pelt 94d7435f3aff08d9ab4d46d200ca91c387fe6d8a
