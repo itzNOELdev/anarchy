@@ -1,0 +1,158 @@
+#!/bin/bash
+#
+# packaging/ready [--wait]
+#
+# Checks that everything an image is built from is published: Anarchy's apps as
+# packaging/pins pins them, whatever else ferret-linux/packages builds for it,
+# and the modules for the kernel in Fedora's current bootc image. Lists what is
+# missing and exits 1, or exits 2 when it cannot tell.
+#
+# --wait has the repository a missing one comes from build it, waits, and exits 0
+# once all is there. A build that already runs is waited for instead, and one that
+# fails is tried once more. DISPATCH_TOKEN is a token that may run workflows in
+# both repositories; without it only a build that somebody else starts is waited
+# for.
+
+set -euo pipefail
+
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+repo_url=https://ferret-linux.github.io/repo
+base=docker://quay.io/fedora/fedora-bootc:latest
+interval=${READY_INTERVAL:-60}
+# A published package takes some minutes to reach the web server.
+settle=${READY_SETTLE:-900}
+patience=${READY_PATIENCE:-18000}
+
+die() {
+  echo "packaging/ready: $*" >&2
+  exit 2
+}
+
+if (($# > 1)) || [[ ${1:-} != "" && $1 != "--wait" ]]; then
+  echo "usage: packaging/ready [--wait]" >&2
+  exit 2
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$here/.."
+
+fetch() {
+  curl -fsSL --retry 5 --retry-all-errors "$1" || die "cannot read $1"
+}
+
+# What packages has not published, one line each.
+missing_packages() {
+  local status=0 recipe
+  fetch "$repo_url/pkgs/x86_64/manifest.json" >"$work/manifest.json"
+  PACKAGES_MANIFEST=$work/manifest.json packaging/published >"$work/published" || status=$?
+  ((status < 2)) || die "cannot compare the pins with what is published"
+  ((status == 0)) || cat "$work/published"
+  # A new recipe that an image already asks for.
+  gh api 'repos/ferret-linux/packages/git/trees/main?recursive=1' \
+    --jq '.tree[].path | select(test("^[^/]+/build\\.sh$")) | split("/")[0]' >"$work/recipes" ||
+    die "cannot list the recipes"
+  jq -r '.packages | keys[]' "$work/manifest.json" >"$work/known"
+  grep -hv '^ *#' images/build_files/*.sh >"$work/asked"
+  while read -r recipe; do
+    if grep -qwF -- "$recipe" "$work/asked"; then
+      echo "$recipe: not published yet"
+    fi
+  done < <(grep -vxFf "$work/known" "$work/recipes" | grep -vxFf <(awk '!/^#/ { print $1 }' packaging/pins))
+}
+
+# Which of the image's kernel modules are not published for its kernel.
+missing_modules() {
+  local kernel primary name
+  kernel=$(skopeo inspect --retry-times 3 --config "$base" | jq -er '.config.Labels["ostree.linux"]') ||
+    die "cannot tell the kernel in $base"
+  primary=$(fetch "$repo_url/kmods/x86_64/repodata/repomd.xml" | grep -oP 'href="\K[^"]*primary\.xml\.zst') ||
+    die "cannot read the kernel modules' repository"
+  fetch "$repo_url/kmods/x86_64/$primary" | zstd -dqc | grep -oP '<name>\Kkmod-[^<]+' >"$work/modules" ||
+    die "cannot read the kernel modules' repository"
+  for name in $(sed -n '/^KERNEL_MODULES=(/,/^)/p' images/build_files/system.sh | sed '1d;$d') nvidia; do
+    grep -qxF "kmod-$name-$kernel" "$work/modules" || echo "$name: not published for the kernel $kernel"
+  done
+}
+
+declare -A missing
+check() {
+  missing=()
+  missing[packages]=$(missing_packages) || exit 2
+  missing[kernel-modules]=$(missing_modules) || exit 2
+  [[ -n ${missing[packages]}${missing[kernel-modules]} ]]
+}
+
+if ! check; then
+  echo "packaging/ready: everything is published"
+  exit 0
+fi
+printf '%s\n' "${missing[@]}" | grep .
+[[ ${1:-} == "--wait" ]] || exit 1
+
+runs() {
+  gh run list -R "ferret-linux/$1" --workflow build.yml --branch main --limit 20 \
+    --json databaseId,status,conclusion,event,url |
+    jq -r "[.[] | select(.event != \"pull_request\")] | $2" || die "cannot list the builds of $1"
+}
+
+declare -A watched started since
+# One look at a repository that something is missing from. It exits 1 when
+# there is nothing more to wait for.
+attend() {
+  local repo=$1 run id url conclusion
+  run=$(runs "$repo" 'map(select(.status != "completed")) | last | select(.) | "\(.databaseId) \(.url)"') || exit 2
+  if [[ -n $run ]]; then
+    read -r id url <<<"$run"
+    [[ ${watched[$repo]:-} == "$id" ]] || echo "$repo: waiting for $url"
+    watched[$repo]=$id
+    since[$repo]=$SECONDS
+    gh run view "$id" -R "ferret-linux/$repo" --json jobs --jq \
+      '"'"$repo"': \([.jobs[] | select(.status == "completed")] | length) of \(.jobs | length) jobs done"' || true
+    return 0
+  fi
+
+  conclusion=""
+  if [[ -n ${watched[$repo]:-} ]]; then
+    conclusion=$(runs "$repo" ".[] | select(.databaseId == ${watched[$repo]}).conclusion") || exit 2
+  fi
+  # A finished build has to reach the web server, and one just asked for or
+  # started elsewhere has yet to be listed.
+  if [[ $conclusion == "success" || -z $conclusion && (-z ${DISPATCH_TOKEN:-} || -n ${started[$repo]:-}) ]] &&
+    ((SECONDS - ${since[$repo]:=$SECONDS} < settle)); then
+    if [[ -n $conclusion ]]; then
+      echo "$repo: built, waiting for it to reach the repository"
+    else
+      echo "$repo: waiting for a build to start"
+    fi
+    return 0
+  fi
+  if [[ -z ${DISPATCH_TOKEN:-} ]]; then
+    echo "$repo: no build is running, and there is no DISPATCH_TOKEN to start one with"
+    return 1
+  fi
+  if ((${started[$repo]:-0} == 2)); then
+    echo "$repo: built twice, and something is still missing (last: ${conclusion:-no build seen})"
+    return 1
+  fi
+  started[$repo]=$((${started[$repo]:-0} + 1))
+  echo "$repo: starting a build"
+  GH_TOKEN=$DISPATCH_TOKEN gh workflow run build.yml -R "ferret-linux/$repo" --ref main ||
+    die "cannot start a build of $repo: may the token run its workflows?"
+  watched[$repo]=""
+  since[$repo]=$SECONDS
+}
+
+while ((SECONDS < patience)); do
+  for repo in packages kernel-modules; do
+    [[ -z ${missing[$repo]} ]] || attend "$repo" || exit 1
+  done
+  sleep "$interval"
+  if ! check; then
+    echo "packaging/ready: everything is published"
+    exit 0
+  fi
+done
+echo "packaging/ready: still missing after $((patience / 60)) minutes:"
+printf '%s\n' "${missing[@]}" | grep .
+exit 1

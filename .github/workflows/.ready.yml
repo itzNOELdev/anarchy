@@ -1,14 +1,18 @@
-name: Check that the packages are published
+name: Get the packages ready
 
-# An image takes Anarchy's apps from ferret-linux/packages. Built before that
-# has published what packaging/pins names, it carries older apps than its
-# desktop needs, so nothing is built or tested until it has.
+# An image takes Anarchy's apps from ferret-linux/packages, and its drivers from
+# ferret-linux/kernel-modules. What one of them has not published yet, it is asked
+# to build, and the images wait for it.
 
 on:
   workflow_call:
+    secrets:
+      PACKAGES_DISPATCH_TOKEN:
+        description: May run the workflows of both. Without it, only a build that starts by itself is waited for
+        required: false
     outputs:
       ready:
-        description: Whether every app is published as this commit pins it
+        description: Whether everything an image is built from is published
         value: ${{ jobs.ready.outputs.ready }}
 
 permissions:
@@ -18,7 +22,7 @@ jobs:
   ready:
     name: packages are published
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 320
     outputs:
       ready: ${{ steps.published.outputs.ready }}
     steps:
@@ -26,24 +30,27 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Compare the pins with what is published
+      - name: Wait for what is missing
         id: published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH_TOKEN: ${{ secrets.PACKAGES_DISPATCH_TOKEN }}
         run: |
+          # A pull request's pins are only published once it is merged.
+          if [[ $GITHUB_EVENT_NAME == "pull_request" ]]; then
+            packaging/ready || (( $? == 1 ))
+            echo "ready=true" >>"$GITHUB_OUTPUT"
+            exit
+          fi
+          set -o pipefail
           status=0
-          behind=$(packaging/published) || status=$?
-          printf '%s\n' "$behind"
+          packaging/ready --wait | tee "$RUNNER_TEMP/ready.log" || status=$?
           if (( status == 0 )); then
             echo "ready=true" >>"$GITHUB_OUTPUT"
-          elif (( status == 1 )) && [[ $GITHUB_EVENT_NAME == "pull_request" ]]; then
-            # A pull request's pins are only published once it is merged.
-            echo "ready=true" >>"$GITHUB_OUTPUT"
           elif (( status == 1 )); then
-            echo "ready=false" >>"$GITHUB_OUTPUT"
-            echo "::warning title=Waiting for packages::Nothing is built until ferret-linux/packages publishes: ${behind//$'\n'/; }"
-            {
-              echo "## Waiting for packages"
-              printf -- '- %s\n' "${behind//$'\n'/$'\n- '}"
-            } >>"$GITHUB_STEP_SUMMARY"
+            echo "::error title=Packages are missing::$(tail -n 1 "$RUNNER_TEMP/ready.log")"
+            { echo "## Packages are missing"; sed 's/^/- /' "$RUNNER_TEMP/ready.log"; } >>"$GITHUB_STEP_SUMMARY"
+            exit 1
           else
             exit "$status"
           fi

@@ -1,7 +1,7 @@
 #!/bin/bash
 #
-# Tests packaging/pin, packaging/check and packaging/published in a throwaway
-# repository with two app folders. Needs only git, jq and bash.
+# Tests packaging/pin, packaging/check, packaging/published and packaging/ready in
+# a throwaway repository with two app folders. Needs only git, jq, zstd and bash.
 
 set -euo pipefail
 
@@ -114,6 +114,85 @@ publish "a=$a_tree" "b=$b_tree,a=$old_tree"
 refuse "published fails when a folder an app also uses is older" packaging/published
 jq 'del(.packages.b)' "$PACKAGES_MANIFEST" > "$WORK/less" && mv "$WORK/less" "$PACKAGES_MANIFEST"
 refuse "published fails on an app that was never published" packaging/published
+
+# packaging/ready against a stand-in for GitHub: `runs` holds its builds, and
+# each look at them moves on to the next line of `script`, a build's status and
+# conclusion. A build that succeeds publishes a.
+unset PACKAGES_MANIFEST
+cp "$HERE/ready" packaging/
+mkdir -p images/build_files "$WORK/bin" "$WORK/web"
+printf 'KERNEL_MODULES=(\n  zfs xone\n)\nwanted\n' >images/build_files/system.sh
+cat >"$WORK/bin/skopeo" <<<'echo "{\"config\":{\"Labels\":{\"ostree.linux\":\"9.1\"}}}"'
+cat >"$WORK/bin/curl" <<'EOF'
+case "${!#}" in
+*manifest.json) cat "$WORK/web/manifest" ;;
+*repomd.xml) echo '<location href="repodata/1-primary.xml.zst"/>' ;;
+*primary.xml.zst) printf '<name>%s</name>\n' $(<"$WORK/web/modules") | zstd -qc ;;
+esac
+EOF
+cat >"$WORK/bin/gh" <<'EOF'
+case "$1 $2" in
+"api "*) cat "$WORK/web/recipes" ;;
+"workflow run") echo "$5 $GH_TOKEN" >>"$WORK/dispatched" ;;
+"run view") echo "1 of 2 jobs done" ;;
+"run list")
+  read -r id status conclusion <"$WORK/script" || { echo '[]'; exit; }
+  if (($(wc -l <"$WORK/script") > 1)); then sed -i 1d "$WORK/script"; fi
+  [[ $id != "-" ]] || { echo '[]'; exit; }
+  [[ $conclusion != "success" ]] || cp "$WORK/web/built" "$WORK/web/manifest"
+  echo "[{\"databaseId\":$id,\"status\":\"$status\",\"conclusion\":\"$conclusion\",\"event\":\"push\",\"url\":\"run-$id\"}]"
+  ;;
+esac
+EOF
+chmod +x "$WORK"/bin/*
+export WORK PATH="$WORK/bin:$PATH" READY_INTERVAL=0 READY_SETTLE=2
+manifest() {
+  jq -n --arg a "$1" --arg b "$b_tree" '{packages: {a: {source: ["anarchy:a=" + $a]}, b: {source: ["anarchy:b=" + $b]}}}'
+}
+# scene <manifest> <modules> <script line>…
+scene() {
+  cp "$1" "$WORK/web/manifest"
+  echo "$2" >"$WORK/web/modules"
+  shift 2
+  printf '%s\n' "$@" >"$WORK/script"
+  printf 'a\nb\n' >"$WORK/web/recipes"
+  : >"$WORK/dispatched"
+}
+dispatched() { test "$(paste -sd, "$WORK/dispatched")" = "$1"; }
+manifest "$old_tree" >"$WORK/web/old"
+manifest "$a_tree" >"$WORK/web/built"
+all="kmod-zfs-9.1 kmod-xone-9.1 kmod-nvidia-9.1"
+
+scene "$WORK/web/built" "$all" "-"
+expect "ready passes when everything is published" packaging/ready --wait
+assert "it starts nothing" dispatched ""
+scene "$WORK/web/built" "kmod-zfs-9.0 kmod-xone-9.1 kmod-nvidia-9.1" "-"
+refuse "ready fails without a module for the image's kernel" packaging/ready
+assert "it names that module" test "$(cut -d: -f1 "$WORK/out")" = zfs
+scene "$WORK/web/built" "$all" "-"
+printf 'wanted\nunrelated\n' >>"$WORK/web/recipes"
+refuse "ready fails on a new package an image asks for" packaging/ready
+assert "it leaves out one no image asks for" test "$(cut -d: -f1 "$WORK/out")" = wanted
+
+export DISPATCH_TOKEN=secret
+scene "$WORK/web/old" "$all" "-" "7 in_progress" "7 completed success"
+expect "ready starts a build of what is missing and waits for it" packaging/ready --wait
+assert "it starts one, with the token for that" dispatched "ferret-linux/packages secret"
+refuse "the token is never printed" grep -q secret "$WORK/out"
+scene "$WORK/web/old" "$all" "7 queued" "7 in_progress" "7 completed success"
+expect "ready waits for a build that already runs" packaging/ready --wait
+assert "it starts no second one" dispatched ""
+scene "$WORK/web/old" "$all" "-" "7 in_progress" "7 completed failure" "7 completed failure" "8 in_progress" "8 completed failure"
+refuse "ready gives up on a build that fails twice" packaging/ready --wait
+assert "it has tried twice" dispatched "ferret-linux/packages secret,ferret-linux/packages secret"
+scene "$WORK/web/built" "kmod-zfs-9.0" "-"
+refuse "ready gives up when a build never appears" packaging/ready --wait
+assert "it asks the kernel modules' own repository" grep -qx "ferret-linux/kernel-modules secret" "$WORK/dispatched"
+unset DISPATCH_TOKEN
+scene "$WORK/web/old" "$all" "-"
+refuse "without a token ready gives up when no build comes" packaging/ready --wait
+scene "$WORK/web/old" "$all" "-" "7 in_progress" "7 completed success"
+expect "without a token it still waits for one that does" packaging/ready --wait
 
 if ((failures > 0)); then
   echo "# $failures failed"

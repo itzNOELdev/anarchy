@@ -35,9 +35,9 @@ Each forked project's upstream is mirrored, untouched, as `itzNOELdev/<upstream-
 
 The desktop is tracked differently: this repository is itself a GitHub fork of `omacom/omarchy`, whose root maps to `anarchy/`. Its new commits are ported one by one as "Ported from Omarchy" commits, and once all of them up to a commit have been reviewed, `git merge -s ours <commit>` records them as taken without changing any file, with what was left out listed in the merge message. GitHub's "behind omacom/omarchy" count is then the commits nobody has reviewed yet. Each app's package recipe sits beside its code as `<folder>/packaging/build.sh`, and `ferret-linux/packages` builds the RPM from the commit `packaging/pins` names for that folder.
 
-To ship an app, commit the change, run `packaging/pin <folder>`, then commit `packaging/pins` and push. The push starts the package build, which rebuilds only apps whose folder changed since the last pin.
+To ship an app, commit the change, run `packaging/pin <folder>`, then commit `packaging/pins` and push. The image build then finds the app missing and has it built, which rebuilds only apps whose folder changed since the last pin.
 
-An image is only built once `ferret-linux/packages` has published every app as `packaging/pins` pins it (`packaging/published` checks that), and only published once every job in `.github/workflows/test.yml` has passed on it: the lints, the packaging checks, the desktop session and the whole test suite in a booted image.
+An image is only built once everything it takes is published: every app as `packaging/pins` pins it, and the kernel modules for the kernel in Fedora's image. `packaging/ready` lists what is missing; with `--wait`, as CI runs it, it has `ferret-linux/packages` or `ferret-linux/kernel-modules` build that and waits (this needs the secret `PACKAGES_DISPATCH_TOKEN`). An image is only published once every job in `.github/workflows/test.yml` has passed on it: the lints, the packaging checks, the desktop session and the whole test suite in a booted image.
 
 # Task Guides
 

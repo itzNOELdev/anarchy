@@ -27,6 +27,8 @@ concurrency:
 jobs:
   ready:
     uses: ./.github/workflows/.ready.yml
+    secrets:
+      PACKAGES_DISPATCH_TOKEN: ${{ secrets.PACKAGES_DISPATCH_TOKEN }}
 
   build:
     name: Build ${{ matrix.image }}
