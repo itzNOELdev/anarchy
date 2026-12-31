@@ -151,7 +151,9 @@ ShellRoot {
         root.key(Qt.Key_Return)
         root.key(Qt.Key_Down)
         root.key(Qt.Key_Return)
-        root.check(root.last() === "power:suspend", "sleep is asked for, got " + root.last())
+        root.check(extras.sleepComing && root.last() !== "power:suspend", "sleep doesn't come at once, got " + root.last())
+        root.key(Qt.Key_Return)
+        root.check(!extras.sleepComing && extras.openList === "" && root.submitted === "", "and Enter stops it")
         root.key(Qt.Key_Return)
         root.key(0, "Q")
         root.check(root.password === "Q" && extras.openList === "" && view.spot === "", "a letter is the password's wherever the keyboard was, got '" + root.password + "'")
@@ -165,13 +167,26 @@ ShellRoot {
       root.then(400, function() {
         var extras = view.extras
         var power = root.find(view, "lockPower")
-        root.check(power.height === power.restHeight, "a closed list is a button again, at " + power.height)
+        root.check(power.height === power.restSize, "a closed list is a button again, at " + power.height)
         // Opening it asked this computer, which may have nobody else.
         extras.sleepOffered = true
         extras.othersHere = false
         tc.mouseClick(power, power.width / 2, power.height / 2)
-        root.check(extras.openList === "" && root.last() === "power:suspend", "one thing to do is done without a list")
+        root.check(extras.openList === "" && extras.sleepComing, "one thing to do is done without a list")
+        root.key(0, "s")
+        root.check(!extras.sleepComing, "typing stops it")
+        view.passwordText = root.password = ""
+        tc.mouseClick(power, power.width / 2, power.height / 2)
+      })
+      root.then(3400, function() {
+        var extras = view.extras
+        var power = root.find(view, "lockPower")
+        root.check(!extras.sleepComing && root.last() === "power:suspend", "left alone it comes, got " + root.last())
         extras.othersHere = true
+      })
+      root.then(400, function() {
+        var extras = view.extras
+        var power = root.find(view, "lockPower")
         tc.mouseClick(power, power.width / 2, power.height / 2)
         root.check(extras.openList === "power", "a click opens it")
       })

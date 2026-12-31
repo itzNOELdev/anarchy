@@ -107,7 +107,7 @@ Item {
   property bool settled: false
   readonly property bool quiet: settings.rest && partsShown === 1 && awake && !checking && !errorState
     && !fingerprintRejected && passwordText === "" && faceMode !== "looking" && !faceWrong
-    && !hintShown && spot === "" && (!extras || extras.openList === "")
+    && !hintShown && spot === "" && (!extras || (extras.openList === "" && !extras.sleepComing))
   readonly property bool resting: settled && quiet
   property real rest: resting ? 1 : 0
   Behavior on rest { NumberAnimation { duration: Style.duration(root.resting ? 290 : 260); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeInOut } }
@@ -165,6 +165,12 @@ Item {
 
   // The keys for everything but the password. True when it was one of them.
   function handleKey(event) {
+    if (extras && extras.sleepComing) {
+      // The Enter that asked for sleep can still be held down.
+      if (event.isAutoRepeat) return true
+      extras.stopWaiting()
+      if (event.key === Qt.Key_Escape || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) return true
+    }
     var list = extras ? extras.openList : ""
     var plain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
     if (event.key === Qt.Key_Escape && (list !== "" || spot !== "")) {
@@ -200,7 +206,9 @@ Item {
 
   function leaveSpot() {
     spot = ""
-    if (extras) extras.close()
+    if (!extras) return
+    extras.close()
+    extras.stopWaiting()
   }
 
   function forcePasswordFocus() {
@@ -332,13 +340,13 @@ Item {
       id: timeText
       objectName: "lockTime"
       textFormat: Text.PlainText
-      readonly property real used: Math.min(230, Math.max(40, Math.min(root.height * 0.155, root.width * 0.14)))
+      readonly property real used: Math.min(340, Math.max(40, Math.min(root.height * 0.232, root.width * 1.05 / Math.max(5, text.length))))
       readonly property real drawn: scale * height
       anchors.horizontalCenter: parent.horizontalCenter
       transformOrigin: Item.Top
       // Out of the way while somebody unlocks, and what is looked at after.
-      scale: root.between(0.6, 1)
-      y: root.height * root.between(0.17, 0.27) - (drawn + dateText.drawn) / 2
+      scale: root.between(0.4, 1)
+      y: root.height * root.between(0.17, 0.26) - (drawn + dateText.drawn) / 2
       opacity: root.partsShown
       text: clock.date.toLocaleTimeString(Qt.locale(I18n.formatLocale), root.settings.timeFormat || root.timeFormat)
       color: Commons.Color.lock.text
@@ -357,7 +365,7 @@ Item {
       transformOrigin: Item.Top
       scale: root.between(0.85, 1)
       // The digits leave room below them for letters they don't have.
-      y: timeText.y + timeText.drawn * 0.92
+      y: timeText.y + timeText.drawn * root.between(0.92, 0.89)
       opacity: root.partsShown
       text: clock.date.toLocaleDateString(Qt.locale(I18n.formatLocale), root.settings.dateFormat || LockModel.dateFormat(Qt.locale().dateFormat(Locale.LongFormat)))
       color: Commons.Color.lock.text
@@ -374,8 +382,14 @@ Item {
       asynchronous: true
       source: "LockUser.qml"
       anchors.horizontalCenter: parent.horizontalCenter
-      // Alone, it goes to the middle of the room the password left.
-      y: root.groupTop + root.rest * (root.height * 0.57 - root.pictureSize / 2 - root.groupTop)
+      // Alone, it stands small and low, and leaves the screen to the time.
+      y: root.between(root.groupTop, root.height * 0.84 - root.pictureSize / 2)
+      transform: Scale {
+        origin.x: userLoader.width / 2
+        origin.y: root.pictureSize / 2
+        xScale: root.between(1, 0.56)
+        yScale: xScale
+      }
       opacity: status === Loader.Ready ? root.partsShown * inputField.place : 0
       Binding { target: userLoader.item; property: "shape"; value: root.settings.pictureShape; when: userLoader.item !== null }
       Binding { target: userLoader.item; property: "gap"; value: root.gap; when: userLoader.item !== null }

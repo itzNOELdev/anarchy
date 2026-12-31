@@ -198,7 +198,7 @@ PanelWindow {
     inUse: (window.shell.people ?? []).some(person => person.session)
     visible: field.visible
     opacity: extras.shown
-    onVisibleChanged: if (!visible) open = false
+    onVisibleChanged: if (!visible) { open = false; coming = null }
     onPicked: action => window.shell.power(action)
   }
 
@@ -330,7 +330,7 @@ PanelWindow {
   Item {
     id: layoutIndicator
     anchors.right: parent.right
-    anchors.rightMargin: power.anchors.margins * 2 + power.restSize
+    anchors.rightMargin: power.anchors.margins * 2 + power.closedWidth
     anchors.bottom: parent.bottom
     anchors.bottomMargin: power.anchors.margins + (power.restSize - height) / 2
     width: toggle.width

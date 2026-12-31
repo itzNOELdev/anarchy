@@ -2,8 +2,9 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// A button in the corner of the lock screen that opens into its own list where
-// it stands: its shape grows into the list, and back.
+// A square button in the corner of the lock screen. Pointed at, it widens to say
+// what it does; pressed, it opens into its own list where it stands, or fills up
+// before it does what can't be taken back, and is pressed again to stop that.
 Rectangle {
   id: root
 
@@ -15,17 +16,46 @@ Rectangle {
   // The row the arrow keys are on, -1 for none.
   property int row: -1
   property bool focused: false
-  property int restWidth: 56
-  readonly property int restHeight: 48
+  // What it does, and what it says while it waits to do it.
+  property string tip: ""
+  property bool waiting: false
+  property string waitingTip: ""
+  // How long there is to stop it.
+  readonly property int waitFor: 3000
+  readonly property int restSize: 48
   readonly property int rowHeight: 48
   readonly property int pad: 8
 
   signal toggled()
   signal picked(int index)
+  signal waited()
 
   property real progress: open ? 1 : 0
   Behavior on progress {
     NumberAnimation { duration: Style.duration(root.open ? 220 : 160); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
+  }
+
+  // How far it has widened to its words, which stay while they go.
+  readonly property bool telling: !open && (waiting || focused || (press.containsMouse && press.enabled))
+  property string words: ""
+  onTellingChanged: if (telling) words = waiting ? waitingTip : tip
+  onWaitingChanged: if (telling) words = waiting ? waitingTip : tip
+  onTipChanged: if (telling && !waiting) words = tip
+  property real told: telling && words !== "" ? Math.ceil(metrics.advanceWidth(words)) + 18 : 0
+  Behavior on told { NumberAnimation { duration: Style.duration(root.telling ? 220 : 180); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut } }
+  // The width that stands beside it while its list is closed.
+  readonly property real closedWidth: restSize + told
+
+  property real filled: 0
+  NumberAnimation {
+    objectName: "lockButtonWait"
+    target: root
+    property: "filled"
+    running: root.waiting
+    from: 0
+    to: 1
+    duration: root.waitFor
+    onFinished: root.waited()
   }
 
   readonly property int listWidth: {
@@ -35,8 +65,8 @@ Rectangle {
   }
   readonly property int listHeight: rows.length * rowHeight + Math.max(0, rows.length - 1) * 2 + pad * 2
 
-  width: restWidth + (listWidth - restWidth) * progress
-  height: restHeight + (listHeight - restHeight) * progress
+  width: closedWidth + (listWidth - closedWidth) * progress
+  height: restSize + (listHeight - restSize) * progress
   radius: Style.cornerRadius
   clip: true
   color: Util.alpha(Commons.Color.background, 0.72 + 0.24 * progress)
@@ -45,13 +75,38 @@ Rectangle {
 
   FontMetrics { id: metrics; font.family: Style.font.family; font.pixelSize: Style.font.title }
 
+  // Fills from its far edge to its picture, and fades where it got to.
+  Rectangle {
+    objectName: "lockButtonFill"
+    width: parent.width * root.filled
+    height: parent.height
+    radius: parent.radius
+    color: Util.alpha(Commons.Color.lock.text, 0.2)
+    opacity: root.waiting ? 1 : 0
+    Behavior on opacity { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
+  }
+
+  Text {
+    objectName: "lockButtonTip"
+    textFormat: Text.PlainText
+    text: root.words
+    anchors.right: parent.right
+    anchors.rightMargin: root.restSize
+    anchors.bottom: parent.bottom
+    anchors.bottomMargin: (root.restSize - height) / 2
+    opacity: Math.max(0, 1 - root.progress * 2) * Math.min(1, root.told / 60)
+    color: Commons.Color.lock.text
+    font.family: Style.font.family
+    font.pixelSize: Style.font.title
+  }
+
   Text {
     textFormat: Text.PlainText
     text: root.label
     anchors.right: parent.right
-    anchors.rightMargin: (root.restWidth - width) / 2
+    anchors.rightMargin: (root.restSize - width) / 2
     anchors.bottom: parent.bottom
-    anchors.bottomMargin: (root.restHeight - height) / 2
+    anchors.bottomMargin: (root.restSize - height) / 2
     opacity: Math.max(0, 1 - root.progress * 2)
     color: Commons.Color.lock.text
     font.family: Style.font.family
@@ -59,8 +114,10 @@ Rectangle {
   }
 
   MouseArea {
+    id: press
     anchors.fill: parent
     enabled: !root.open
+    hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: root.toggled()
   }

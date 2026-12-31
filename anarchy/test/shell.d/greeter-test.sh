@@ -58,9 +58,11 @@ logged() {
   fail "$2" "$(cat "$test_tmp/log" "$test_tmp/greeter.log")"
 }
 
-wtype -s 100 -k Down -s 60 -k Down -s 60 -k Down -s 60 -k Return -s 100
+# Picked and stopped, then picked and left alone.
+wtype -s 100 -k Down -s 60 -k Down -s 60 -k Down -s 60 -k Down -s 60 -k Return -s 300 -k Escape \
+  -s 100 -k Down -s 60 -k Down -s 60 -k Down -s 60 -k Return -s 3000
 logged "systemctl reboot --no-wall" "the arrows reach a row of the power list"
-pass "the power button asks for the row picked"
+pass "the power button asks for the row picked, unless a key stops it"
 
 # Opened and left: the letters, and Enter, are the password's.
 wtype -s 100 -k Down -s 60 -k Down -s 60 "wrong" -s 60 -k Return -s 300

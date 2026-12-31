@@ -60,7 +60,18 @@ Item {
     return list === "power" ? powerRows : list === "layout" ? layoutRows : []
   }
 
+  // Sleep comes a moment after it was asked for, and any key or another press
+  // in between stops it.
+  property bool sleepComing: false
+
+  function stopWaiting() {
+    var was = sleepComing
+    sleepComing = false
+    return was
+  }
+
   function toggle(list) {
+    if (stopWaiting()) return used()
     // One thing to do needs no list.
     if (list === "power" && powerRows.length === 1) return pick(list, 0)
     used()
@@ -88,6 +99,7 @@ Item {
     used()
     close()
     if (list === "layout") keyboard.choose(index)
+    else if (chosen.action === "suspend") sleepComing = true
     else run(chosen.action)
   }
 
@@ -218,7 +230,7 @@ Item {
           id: control
           required property string modelData
           readonly property bool able: root.spots.indexOf(modelData) !== -1
-          width: 38
+          width: 44
           height: 44
 
           Rectangle {
@@ -267,6 +279,10 @@ Item {
     opacity: 1 - root.rest
     label: root.powerRows.length === 1 ? root.powerRows[0].glyph : "󰐥"
     labelSize: Style.font.iconLarge + 4
+    tip: root.powerRows.map(function(row) { return row.text }).join(" · ")
+    waiting: root.sleepComing
+    waitingTip: I18n.t("lock.sleeping")
+    onWaited: { root.sleepComing = false; root.run("suspend") }
     rows: root.powerRows
     open: root.openList === "power"
     row: open ? root.row : -1
@@ -278,11 +294,11 @@ Item {
   LockButton {
     objectName: "lockLayout"
     anchors.right: parent.right
-    // Beside where the power button stands, however wide its list is by now.
-    anchors.rightMargin: root.margin + (power.visible ? power.restWidth + 12 : 0)
+    // Beside the power button, and moved along by its words but not its list.
+    anchors.rightMargin: root.margin + (power.visible ? power.closedWidth + 12 : 0)
     anchors.bottom: parent.bottom
     anchors.bottomMargin: root.margin
-    restWidth: 76
+    tip: root.keyboard && root.layouts[root.keyboard.index] ? root.layouts[root.keyboard.index].name : ""
     visible: root.layouts.length > 1
     // Under the power list while that is open over it.
     opacity: (1 - power.progress) * (1 - root.rest)

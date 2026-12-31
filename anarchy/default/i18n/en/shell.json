@@ -948,6 +948,7 @@
   "lock.hintRemoved": "Your password hint was removed",
   "lock.hintRemovedWhy": "It contained your password. Write another one in Settings > Lock Screen.",
   "lock.sleep": "Sleep",
+  "lock.sleeping": "Going to sleep. Press to stop",
   "lock.switchUser": "Switch user",
   "lock.wrongCapsLock": "Wrong. Caps Lock is on",
   "media.mediaSource": "Media source",
