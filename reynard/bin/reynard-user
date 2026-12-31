@@ -1,0 +1,242 @@
+#!/bin/bash
+
+# reynard:summary=The people with an account on this computer
+# reynard:subcommand=list [--json] — List them, with who is an administrator and who is signed in
+# reynard:subcommand=add <username> [--name <full name>] [--admin] — Add somebody, asking for their password (or reading it from a pipe)
+# reynard:subcommand=remove <username> [--keep-files] — Delete an account and its files, or put the files aside for an administrator
+# reynard:subcommand=admin <username> <on|off> — Make somebody an administrator, or stop them being one
+# reynard:subcommand=password <username> — Give somebody who forgot theirs a new password
+# reynard:subcommand=name <username> <full name> — Change the name the login screen shows
+# reynard:examples=reynard user list | reynard user add ann --name "Ann Lee" | reynard user admin ann on
+
+set -euo pipefail
+shopt -s inherit_errexit
+
+if (( EUID == 0 )); then
+  export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
+fi
+
+# The path org.reynard.user.policy names.
+PACKAGED_PATH=/usr/share/reynard/bin/reynard-user
+accounts=org.freedesktop.Accounts
+username_pattern='^[a-z_][a-z0-9_-]{0,31}$'
+
+die() {
+  echo "$1" >&2
+  exit 1
+}
+
+usage() {
+  echo "Usage: reynard-user <list [--json]|add <username> [--name <full name>] [--admin]|remove <username> [--keep-files]|admin <username> <on|off>|password <username>|name <username> <full name>>" >&2
+  exit 1
+}
+
+# username:uid:home of everyone who can sign in.
+people() {
+  getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /\/(nologin|false)$/ { print $1 ":" $3 ":" $6 }'
+}
+
+is_admin() {
+  [[ " $(id -nG -- "$1" 2>/dev/null) " == *" wheel "* ]]
+}
+
+signed_in() {
+  local state
+  state=$(loginctl show-user "$1" -p State --value 2>/dev/null) || return 1
+  [[ $state == "active" || $state == "online" ]]
+}
+
+# Sets uid and home of the person named, who must exist.
+find_person() {
+  local line
+  line=$(people | grep "^$1:") || die "There is no account called $1."
+  IFS=: read -r _ uid home <<<"$line"
+}
+
+other_admin() {
+  local name
+  while IFS=: read -r name _; do
+    if [[ $name != "$1" ]] && is_admin "$name"; then
+      return 0
+    fi
+  done < <(people)
+  return 1
+}
+
+account() {
+  busctl --timeout=60 --quiet call "$accounts" "$@"
+}
+
+list() {
+  local json=$1 name uid home properties full picture admin here people_json=""
+  people_json=$(while IFS=: read -r name uid home; do
+    full="" picture=""
+    if properties=$(busctl --timeout=3 --json=short get-property "$accounts" "/org/freedesktop/Accounts/User$uid" \
+      "$accounts.User" RealName IconFile 2>/dev/null); then
+      full=$(jq -rs '.[0].data' <<<"$properties")
+      picture=$(jq -rs '.[1].data' <<<"$properties")
+    fi
+    [[ -f $picture && -r $picture ]] || picture=""
+    admin=false here=false
+    if is_admin "$name"; then admin=true; fi
+    if signed_in "$name"; then here=true; fi
+    jq -nc --arg user "$name" --arg name "${full:-$name}" --arg picture "$picture" \
+      --argjson admin "$admin" --argjson signedIn "$here" --argjson you "$( (( uid == UID )) && echo true || echo false)" \
+      '{user: $user, name: $name, picture: $picture, admin: $admin, signedIn: $signedIn, you: $you}'
+  done < <(people) | jq -sc 'sort_by(.you | not)')
+  if [[ $json == "true" ]]; then
+    printf '%s\n' "$people_json"
+  else
+    jq -r '.[] | [.user, .name, (if .admin then "administrator" else "standard" end), (if .signedIn then "signed in" else "" end)] | @tsv' <<<"$people_json" |
+      column -t -s $'\t'
+  fi
+}
+
+# Asked for twice in a terminal, or one line from a pipe. Sets password.
+read_password() {
+  local again
+  if [[ -t 0 ]]; then
+    IFS= read -rsp "Password for $1: " password && echo >&2
+    IFS= read -rsp "Once more: " again && echo >&2
+    [[ $password == "$again" ]] || die "The two passwords are not the same."
+  else
+    IFS= read -r password || [[ -n $password ]] || die "No password was given."
+  fi
+  [[ -n $password ]] || die "The password can't be empty."
+}
+
+set_password() {
+  printf '%s:%s\n' "$1" "$password" | chpasswd
+}
+
+add() {
+  local name=$1 full=$2 admin=$3 type=0
+  if getent passwd "$name" >/dev/null || getent group "$name" >/dev/null; then
+    die "The username $name is already taken."
+  fi
+  if [[ $admin == "true" ]]; then type=1; fi
+  read_password "$name"
+  account /org/freedesktop/Accounts "$accounts" CreateUser ssi "$name" "$full" "$type" ||
+    die "The account could not be added."
+  if ! set_password "$name"; then
+    # Nobody could sign in to it.
+    account /org/freedesktop/Accounts "$accounts" DeleteUser xb "$(id -u "$name")" true || true
+    die "The password was not accepted, so the account was not added."
+  fi
+}
+
+remove() {
+  local name=$1 keep=$2 aside number=1
+  [[ $uid != "${PKEXEC_UID:-${SUDO_UID:-}}" ]] || die "You can't delete the account you are using."
+  if signed_in "$name"; then
+    die "$name is signed in. They have to log out first."
+  fi
+  if is_admin "$name" && ! other_admin "$name"; then
+    die "$name is the only administrator."
+  fi
+  if [[ $keep == "true" && -d $home ]]; then
+    # Out of reach of whoever gets the same number or name next.
+    aside=$home.deleted
+    while [[ -e $aside ]]; do
+      aside=$home.deleted-$(( ++number ))
+    done
+    mv -T -- "$home" "$aside"
+    chown root:root -- "$aside"
+    chmod 0700 -- "$aside"
+  fi
+  if ! account /org/freedesktop/Accounts "$accounts" DeleteUser xb "$uid" "$([[ $keep == "true" ]] && echo false || echo true)"; then
+    if [[ -n ${aside:-} ]]; then
+      chown "$name:" -- "$aside"
+      mv -T -- "$aside" "$home"
+    fi
+    die "The account could not be deleted."
+  fi
+  if [[ -n ${aside:-} ]]; then
+    echo "Their files are in $aside, for administrators."
+  fi
+}
+
+set_admin() {
+  local name=$1 on=$2
+  if [[ $on == "off" ]] && ! other_admin "$name"; then
+    die "$name is the only administrator."
+  fi
+  account "/org/freedesktop/Accounts/User$uid" "$accounts.User" SetAccountType i "$([[ $on == "on" ]] && echo 1 || echo 0)" ||
+    die "The account could not be changed."
+}
+
+asked=("$@")
+action=${1:-}
+[[ -n $action ]] || usage
+shift
+name=${1:-}
+if [[ $action != "list" ]]; then
+  [[ $name =~ $username_pattern ]] ||
+    die "A username is up to 32 lowercase letters, numbers, - and _, and starts with a letter."
+  shift
+fi
+
+full="" admin=false keep=false json=false on=""
+case $action in
+  list)
+    if [[ ${1:-} == "--json" ]]; then json=true; shift; fi
+    ;;
+  add)
+    while (( $# > 0 )); do
+      case $1 in
+        --name) (( $# > 1 )) || usage; full=$2; shift 2 ;;
+        --admin) admin=true; shift ;;
+        *) usage ;;
+      esac
+    done
+    ;;
+  remove)
+    if [[ ${1:-} == "--keep-files" ]]; then keep=true; shift; fi
+    ;;
+  admin)
+    on=${1:-}
+    [[ $on == "on" || $on == "off" ]] || usage
+    shift
+    ;;
+  name)
+    full=${1:-}
+    [[ -n $full ]] || usage
+    shift
+    ;;
+  password) ;;
+  *) usage ;;
+esac
+(( $# == 0 )) || usage
+# /etc/passwd keeps the name between colons, on one line.
+[[ ! $full =~ [:,=[:cntrl:]] ]] || die "A name can't have a colon, comma or equals sign in it."
+
+if [[ $action == "list" ]]; then
+  list "$json"
+  exit
+fi
+
+if [[ $action != "add" ]]; then
+  find_person "$name"
+fi
+
+# Everyone may change their own name. The rest is an administrator's.
+if [[ $action == "name" && $uid == "$UID" ]] || (( EUID == 0 )); then
+  case $action in
+    add) add "$name" "$full" "$admin" ;;
+    remove) remove "$name" "$keep" ;;
+    admin) set_admin "$name" "$on" ;;
+    password)
+      read_password "$name"
+      set_password "$name"
+      ;;
+    name)
+      account "/org/freedesktop/Accounts/User$uid" "$accounts.User" SetRealName s "$full" ||
+        die "The name could not be changed."
+      ;;
+  esac
+elif [[ -t 0 ]] && is_admin "$(id -un)"; then
+  exec sudo "$PACKAGED_PATH" "${asked[@]}"
+else
+  # Asks for an administrator's password when this person isn't one.
+  exec pkexec "$PACKAGED_PATH" "${asked[@]}"
+fi
