@@ -1,6 +1,5 @@
 import QtQuick
 import qs.Commons
-import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 

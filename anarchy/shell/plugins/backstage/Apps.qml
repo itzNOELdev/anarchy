@@ -1,7 +1,6 @@
 import QtQuick
 import qs.Commons
 import qs.Ui
-import "Model.js" as Model
 
 // Every app, sorted into paused, slowed down, running and without a window. An app that
 // changes group glides to its new place.
