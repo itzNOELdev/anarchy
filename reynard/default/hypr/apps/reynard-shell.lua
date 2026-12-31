@@ -5,12 +5,14 @@
 hl.layer_rule({ match = { namespace = "reynard-bar" }, no_anim = true, animation = "none" })
 
 -- The dock and keyboard-driven panels move in QML, and panels skip it when one
--- hands over to another, and the hotkeys shown in a recording come back on top
--- of whatever opens, so a compositor animation on top would double it.
-hl.layer_rule({ match = { namespace = "^(reynard-keyboard-panel|reynard-dock|reynard-dock-preview|reynard-hotkeys)$" }, no_anim = true, animation = "none" })
+-- hands over to another, so a compositor animation on top would double it.
+hl.layer_rule({ match = { namespace = "^(reynard-keyboard-panel|reynard-dock|reynard-dock-preview)$" }, no_anim = true, animation = "none" })
 
 -- The windows Alt + Tab scatters leave from where they are and land there again.
 hl.layer_rule({ match = { namespace = "reynard-scatter" }, no_anim = true, animation = "none" })
+-- The hotkeys shown in a recording fade themselves, as they come back on top of
+-- whatever opens.
+hl.layer_rule({ match = { namespace = "reynard-hotkeys" }, no_anim = true, animation = "none" })
 -- The overview of the workspaces begins and ends as the desktop itself.
 hl.layer_rule({ match = { namespace = "reynard-overview" }, no_anim = true, animation = "none" })
 hl.layer_rule({ match = { namespace = "^reynard-(zones|snap)$" }, no_anim = true, animation = "none" })
