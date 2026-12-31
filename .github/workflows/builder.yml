@@ -1,15 +1,26 @@
 name: Build Anarchy images
 
+# A push to main is released: once its packages are there, everything is built,
+# tested and published, or nothing is.
 on:
   pull_request:
   push:
     branches: [main]
+    # What an image is made from, and what makes and tests it.
+    paths:
+      - 'anarchy/**'
+      - '!anarchy/docs/**'
+      - '!anarchy/agents/**'
+      - 'images/**'
+      - 'packaging/**'
+      - 'LICENSE'
+      - 'NOTICE'
+      - '.containerignore'
+      - '.github/workflows/**'
+  # For Fedora's updates, two hours after ferret-linux/packages begins its own.
   schedule:
-    - cron: '10 00 * * *'
-    - cron: '20 05 * * *'
-    - cron: '30 10 * * *'
-    - cron: '40 15 * * *'
-    - cron: '50 20 * * *'
+    - cron: '10 02 * * *'
+    - cron: '10 14 * * *'
   workflow_dispatch:
     inputs:
       publish:
@@ -20,9 +31,11 @@ on:
 permissions:
   contents: read
 
+# One release at a time, never stopped halfway. Of those that wait, GitHub keeps
+# the newest.
 concurrency:
-  group: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'images-release' || format('images-{0}', github.event.pull_request.number || github.ref) }}
-  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+  group: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish) && 'images-release' || format('images-{0}', github.event.pull_request.number || github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ready:
@@ -33,7 +46,7 @@ jobs:
   build:
     name: Build ${{ matrix.image }}
     needs: ready
-    if: ${{ needs.ready.outputs.ready == 'true' && github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/main' || !inputs.publish) }}
+    if: ${{ needs.ready.outputs.ready == 'true' && !(github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)) }}
     strategy: &variants
       fail-fast: false
       matrix:
@@ -45,15 +58,14 @@ jobs:
   # Every test there is, on the image that is then published as `anarchy-sx`.
   test:
     needs: ready
-    if: ${{ needs.ready.outputs.ready == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.publish) }}
+    if: ${{ needs.ready.outputs.ready == 'true' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
     uses: ./.github/workflows/test.yml
     with:
       release: true
 
-  # Nothing is published unless all of it passed. Each edition's own contents
-  # are checked again on the way (.publish.yml), before its tags move.
+  # Uploads each edition without its tags, and checks what was uploaded.
   publish:
-    name: Publish ${{ matrix.image }}
+    name: Upload ${{ matrix.image }}
     needs: test
     if: ${{ !cancelled() && needs.test.result == 'success' }}
     strategy: *variants
@@ -66,3 +78,15 @@ jobs:
       built: ${{ matrix.image == 'anarchy-sx' }}
     secrets:
       SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}
+
+  # Only once every edition has passed do their tags move, together.
+  promote:
+    name: Release ${{ matrix.image }}
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    strategy: *variants
+    uses: ./.github/workflows/.promote.yml
+    permissions:
+      packages: write
+    with:
+      image: ${{ matrix.image }}

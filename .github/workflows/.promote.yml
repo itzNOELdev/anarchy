@@ -33,6 +33,15 @@ jobs:
           digest=$(<"$RUNNER_TEMP/candidate.digest")
           [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
           repository="ghcr.io/${REGISTRY_OWNER,,}/$IMAGE_NAME"
+
+          # With the layers of the last release, there is nothing to update to.
+          layers() { skopeo inspect --raw --retry-times 3 "docker://$repository$1" | jq -ce '[.layers[].digest]'; }
+          candidate=$(layers "@$digest")
+          if released=$(layers ":latest") && [[ $candidate == "$released" ]]; then
+            echo "::notice title=$IMAGE_NAME::Nothing changed since the last release"
+            exit 0
+          fi
+
           date_tag=$(date -u +%Y%m%d)
           for tag in "$date_tag" latest; do
             skopeo copy --retry-times 3 --preserve-digests "docker://$repository@$digest" "docker://$repository:$tag"

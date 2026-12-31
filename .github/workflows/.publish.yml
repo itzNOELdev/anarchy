@@ -1,4 +1,6 @@
-name: Publish an Anarchy image
+name: Upload an Anarchy image
+
+# Up to its release tags, which .promote.yml moves.
 
 on:
   workflow_call:
@@ -54,12 +56,3 @@ jobs:
       packages: read
     with:
       images: ${{ format('["{0}"]', inputs.image) }}
-
-  promote:
-    needs: verify
-    if: ${{ !cancelled() && needs.verify.result == 'success' }}
-    uses: ./.github/workflows/.promote.yml
-    permissions:
-      packages: write
-    with:
-      image: ${{ inputs.image }}

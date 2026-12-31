@@ -37,7 +37,7 @@ The desktop is tracked differently: this repository is itself a GitHub fork of `
 
 To ship an app, commit the change, run `packaging/pin <folder>`, then commit `packaging/pins` and push. The image build then finds the app missing and has it built, which rebuilds only apps whose folder changed since the last pin.
 
-An image is only built once everything it takes is published: every app as `packaging/pins` pins it, and the kernel modules for the kernel in Fedora's image. `packaging/ready` lists what is missing; with `--wait`, as CI runs it, it has `ferret-linux/packages` or `ferret-linux/kernel-modules` build that and waits (this needs the secret `PACKAGES_DISPATCH_TOKEN`). An image is only published once every job in `.github/workflows/test.yml` has passed on it: the lints, the packaging checks, the desktop session and the whole test suite in a booted image.
+An image is only built once everything it takes is published: every app as `packaging/pins` pins it, and the kernel modules for the kernel in Fedora's image. `packaging/ready` lists what is missing; with `--wait`, as CI runs it, it has `ferret-linux/packages` or `ferret-linux/kernel-modules` build that and waits (this needs the secret `PACKAGES_DISPATCH_TOKEN`). Every push to `main` that changes what an image is made from is a release, and so are two runs a day for Fedora's updates: work that isn't ready to reach everyone stays unpushed or on a branch. Releases run one at a time, and of the pushes that wait only the newest is built. Nothing is published until all six images have passed, and nothing is when an edition's layers are the same as before. An image is only published once every job in `.github/workflows/test.yml` has passed on it: the lints, the packaging checks, the desktop session and the whole test suite in a booted image.
 
 # Task Guides
 
@@ -179,7 +179,7 @@ test entry points:
 The tests run on Anarchy only, and always test this checkout: the runners and `base-test.sh` refuse to start anywhere else. On another machine, run them in the Anarchy image or in an Anarchy VM:
 
 - `test/in-image <command>` runs a command inside the Anarchy image with podman, e.g. `test/in-image test/all` or `test/in-image bash test/shell.d/<area>-test.sh`. There is no desktop session there, so the tests that need one skip.
-- `test/bootc-vm <image> <out-dir> suites` runs `./test/all` in a booted Anarchy desktop, the tests that need a compositor included. CI runs it on every push.
+- `test/bootc-vm <image> <out-dir> suites` runs `./test/all` in a booted Anarchy desktop, the tests that need a compositor included. CI runs it on every release and pull request.
 
 Tests must never open windows on, or take focus from, the desktop someone is using. On a desktop session, everything that needs a compositor runs in a hidden nested Hyprland:
 

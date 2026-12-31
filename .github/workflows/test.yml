@@ -4,8 +4,6 @@ name: Tests
 # publishes the very image tested here only if every job passed.
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_call:
     inputs:
       release:
@@ -17,7 +15,7 @@ permissions:
 
 concurrency:
   group: tests-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  # A push must not stop the tests a release waits for.
+  # A new pull request run must not stop the tests a release waits for.
   cancel-in-progress: ${{ !inputs.release }}
 
 jobs:
