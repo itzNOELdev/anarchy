@@ -50,7 +50,7 @@ monospace font.
 | Displays, Wallpaper | Arranging displays by dragging them edge to edge, identifying which is which, the main display, mirroring, which workspaces open on which display; resolution, refresh, scale, rotation, brightness, adaptive sync, 10-bit color and HDR, remembered per monitor whichever port it is plugged into; Night Shift and its schedule; wallpapers and adding your own |
 | Dictation | Turning it on and off, how accurate it is and which languages it understands, downloading and removing its models, running them on the processor or the graphics card, Voxtype's own settings |
 | Notifications, Sound, Camera | Do Not Disturb, crash reports; output and input devices and volume, laptop speaker tuning, the Shure MV7+ microphone's own settings; the webcam's privacy switch, laptop camera tuning, and its picture |
-| Lock Screen, Login & Security, Firewall | Idle times; password, fingerprint, security keys, the SSH server and agent, SSH keys on GitHub; firewalld on/off and open ports |
+| Lock Screen, Login & Security, Firewall | Idle times; password, fingerprint, Face Unlock and what a face may open, security keys, the SSH server and agent, SSH keys on GitHub; firewalld on/off and open ports |
 | Keyboard, Mouse, Printers | Repeat, layouts and their variants, keyboard model, special keys, top row keys, backlight, a shortcut editor; pointer and trackpad gestures; printers |
 
 ## Getting to a page
