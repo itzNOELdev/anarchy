@@ -11,8 +11,8 @@ import Quickshell.Wayland
 // `shell`, which all its screens share:
 // `phase`, `progress`, `colors`, `password` (Password.qml), `layouts`
 // (Layouts.qml), `submit()`, `dismiss()`, `showPointer()` and `power(action)`,
-// and optionally a `message`. The clock over the logo and the power button in
-// the corner are the login screen's alone, so they fade in once it is up.
+// and optionally a `message`. The clock and the power button in the bottom
+// corners are the login screen's alone, so they fade in once it is up.
 PanelWindow {
   id: window
 
@@ -77,15 +77,14 @@ PanelWindow {
     color: window.colors.accent
   }
 
-  // The time and the date, midway between the logo and the top, where the lock
-  // screen has them. A screen too low for them goes without.
+  // The time and the date, where the lock screen has its music, so the logo
+  // stands alone.
   Column {
     id: clock
-    readonly property real room: logo.y
-
-    anchors.horizontalCenter: parent.horizontalCenter
-    y: Math.round((room - height) / 2)
-    visible: room >= height + 48
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    anchors.margins: 32
+    spacing: 2
     opacity: extras.shown
 
     // Ticks as each minute begins. A sleep stops the timer, so anyone back at
@@ -105,20 +104,18 @@ PanelWindow {
     }
 
     Text {
-      anchors.horizontalCenter: parent.horizontalCenter
       text: Qt.formatTime(wall.date, "HH:mm")
       textFormat: Text.PlainText
       font.family: mono.name
-      font.pixelSize: 96
+      font.pixelSize: 40
       color: window.colors.foreground
     }
 
     Text {
-      anchors.horizontalCenter: parent.horizontalCenter
       text: Qt.formatDate(wall.date, "dddd, d MMMM")
       textFormat: Text.PlainText
       font.family: mono.name
-      font.pixelSize: 20
+      font.pixelSize: 16
       color: window.colors.foreground
     }
   }
