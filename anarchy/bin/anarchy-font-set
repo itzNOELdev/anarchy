@@ -31,14 +31,6 @@ if ! fc-list | grep -Fqi -- "$font_name"; then
   exit 1
 fi
 
-sed_escape() {
-  local value="$1"
-  value=${value//\\/\\\\}
-  value=${value//&/\\\&}
-  value=${value//\//\\/}
-  printf '%s' "$value"
-}
-
 xml_escape() {
   local value="$1"
   value=${value//&/\&amp;}
@@ -49,44 +41,9 @@ xml_escape() {
   printf '%s' "$value"
 }
 
-sed_font_name=$(sed_escape "$font_name")
-quoted_font_name=${font_name//\\/\\\\}
-quoted_font_name=${quoted_font_name//\"/\\\"}
-quoted_sed_font_name=$(sed_escape "$quoted_font_name")
-
-if [[ -f ~/.config/kitty/kitty.conf ]] || anarchy-cmd-present kitty; then
-  mkdir -p ~/.config/kitty
-  if [[ ! -f ~/.config/kitty/kitty.conf ]]; then
-    if [[ -f "$ANARCHY_PATH/config/kitty/kitty.conf" ]]; then
-      cp -f "$ANARCHY_PATH/config/kitty/kitty.conf" ~/.config/kitty/kitty.conf
-    else
-      printf 'include ~/.local/state/anarchy/current/theme/kitty.conf\n' >~/.config/kitty/kitty.conf
-    fi
-  fi
-  if grep -qE '^[[:space:]]*font_family[[:space:]]+' ~/.config/kitty/kitty.conf 2>/dev/null; then
-    sed --follow-symlinks -i -E "s/^[[:space:]]*font_family[[:space:]]+.*/font_family $sed_font_name/" ~/.config/kitty/kitty.conf
-  else
-    printf '\nfont_family %s\n' "$font_name" >>~/.config/kitty/kitty.conf
-  fi
-  if ! $headless; then
-    pkill -USR1 kitty
-  fi
-fi
-
-if [[ -f ~/.config/ghostty/config ]]; then
-  sed --follow-symlinks -i "s/font-family = \".*\"/font-family = \"$quoted_sed_font_name\"/g" ~/.config/ghostty/config
-  if ! $headless; then
-    pkill -SIGUSR2 ghostty
-  fi
-fi
-
-if [[ -f ~/.config/foot/foot.ini ]]; then
-  # Preserve the primary font's size, not a fallback's; Anarchy ships 9 when none is present.
-  foot_size="$(sed -n 's/^font=[^,]*:size=\([0-9.]\+\).*/\1/p' ~/.config/foot/foot.ini | head -1)"
-  if [[ -z $foot_size ]]; then
-    foot_size=9
-  fi
-  sed --follow-symlinks -i "s/^font=.*/font=$sed_font_name:size=$foot_size/g" ~/.config/foot/foot.ini
+anarchy-terminal-config font "$font_name"
+if ! $headless; then
+  anarchy-restart-terminal
 fi
 
 # fontconfig is the canonical source of truth — the anarchy shell, Qt apps,

@@ -219,18 +219,36 @@ mkdir -p "$test_home/.config/foot"
 printf '[main]\nfont=Mono\nshell=/old\n' >"$test_home/.config/foot/foot.ini"
 anarchy-default-shell fish
 [[ $(anarchy-default-shell) == "fish" ]] || fail "Fish becomes the default shell"
-[[ $(<"$test_home/.config/foot/foot.ini") == $'[main]\nshell=/usr/bin/fish\nfont=Mono' ]] ||
-  fail "Foot opens the chosen shell" "$(<"$test_home/.config/foot/foot.ini")"
+chosen="$test_home/.local/state/anarchy/terminal"
+grep -Fxq "shell=/usr/bin/fish" "$chosen/foot.ini" && grep -Fxq "shell /usr/bin/fish" "$chosen/kitty.conf" &&
+  grep -Fxq "command = /usr/bin/fish" "$chosen/ghostty.conf" || fail "every terminal opens the chosen shell"
+foot_include="include=-~/.local/state/anarchy/terminal/foot.ini"
+[[ $(<"$test_home/.config/foot/foot.ini") == "[main]"$'\n'"$foot_include"$'\nfont=Mono\nshell=/usr/bin/fish' ]] ||
+  fail "a shell the user's own Foot config names is changed too" "$(<"$test_home/.config/foot/foot.ini")"
+[[ ! -e $test_home/.config/kitty && ! -e $test_home/.config/ghostty ]] ||
+  fail "choosing a shell leaves the terminals' folders alone"
 printf '#!/bin/bash\necho "tester:x:$UID:$UID::/home/tester:/bin/bash"\n' >"$mock_bin/getent"
 chmod +x "$mock_bin/getent"
 : >"$installed_dir/bash"
 anarchy-default-shell bash
-[[ $(<"$test_home/.config/foot/foot.ini") == $'[main]\nfont=Mono' ]] ||
+[[ $(<"$test_home/.config/foot/foot.ini") == "[main]"$'\n'"$foot_include"$'\nfont=Mono' ]] ||
   fail "the login shell needs no line in Foot's config" "$(<"$test_home/.config/foot/foot.ini")"
+! grep -rq "bin/fish" "$chosen" || fail "the login shell needs no line of its own"
 if anarchy-default-shell nushell >/dev/null 2>&1; then
   fail "a missing shell is not selected"
 fi
 pass "the default shell is written to the terminals and leaves with the login shell"
+
+printf '[main]\nfont=Mono:weight=bold:size=11, Other:size=4\n' >"$test_home/.config/foot/foot.ini"
+anarchy-terminal-config font 'A & B/C "D"'
+anarchy-terminal-config size 14
+[[ $(anarchy-terminal-config size) == "14" ]] || fail "the terminals' text size is read back"
+grep -Fxq 'font=A & B/C "D":weight=bold:size=14' "$test_home/.config/foot/foot.ini" ||
+  fail "the user's own Foot font follows, with its options" "$(<"$test_home/.config/foot/foot.ini")"
+grep -Fxq 'font-family = "A & B/C \"D\""' "$chosen/ghostty.conf" || fail "Ghostty takes a quoted font name"
+grep -Fxq 'font_size 14' "$chosen/kitty.conf" && grep -Fxq 'font_family A & B/C "D"' "$chosen/kitty.conf" ||
+  fail "a new size keeps the font chosen before it"
+pass "the terminals' font and size are kept outside the user's configs"
 
 for entry in "${editor_cases[@]}"; do
   read -r selection command installer <<<"$entry"
@@ -660,7 +678,7 @@ test_terminal_launches_ghostty() {
   PATH=$old_path
   grep -Fxq "xdg-terminal-exec:--dir=$test_tmp/cwd --title=demo" "$t12_log" ||
     fail "test_terminal_launches_ghostty: expected launch-terminal to dispatch via xdg-terminal-exec" "$(cat "$t12_log")"
-  grep -Fxq "ghostty:--config-default-files=false --config-file=$ROOT/config/ghostty/config --config-file=?$test_home/.local/state/anarchy/current/theme/ghostty.conf --config-file=?$test_home/.config/ghostty/config --config-file=?$test_home/.config/ghostty/config.ghostty --config-file=?$test_home/.local/state/anarchy/toggles/ghostty.conf --gtk-single-instance=true --title=demo" "$t12_log" ||
+  grep -Fxq "ghostty:--config-default-files=false --config-file=$ROOT/config/ghostty/config --config-file=?$test_home/.local/state/anarchy/current/theme/ghostty.conf --config-file=?$test_home/.local/state/anarchy/terminal/ghostty.conf --config-file=?$test_home/.config/ghostty/config --config-file=?$test_home/.config/ghostty/config.ghostty --config-file=?$test_home/.local/state/anarchy/toggles/ghostty.conf --gtk-single-instance=true --title=demo" "$t12_log" ||
     fail "test_terminal_launches_ghostty: expected layered ghostty config arguments" "$(cat "$t12_log")"
   pass "test_terminal_launches_ghostty"
 }
