@@ -31,6 +31,11 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
+# As in the service of the dx images: integrated graphics too, and about half
+# the memory for what a chat has said so far, at nearly the same quality.
+Environment=OLLAMA_IGPU_ENABLE=1
+Environment=OLLAMA_FLASH_ATTENTION=1
+Environment=OLLAMA_KV_CACHE_TYPE=q8_0
 ExecStart=$shim serve
 Restart=on-failure
 
