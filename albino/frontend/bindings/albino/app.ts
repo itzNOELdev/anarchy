@@ -63,7 +63,7 @@ export function AdjustPaletteColors(palette: string[] | null, adj: color$0.Adjus
  * that has both, and empty otherwise.
  */
 export function ApplyReynardThemeByName(name: string, half: string): $CancellablePromise<void> {
-    return $Call.ByID(1931074506, name, half);
+    return $Call.ByID(2157178221, name, half);
 }
 
 /**
@@ -243,7 +243,7 @@ export function GeneratePaletteFromColor(baseColor: string): $CancellablePromise
  * GetReynardCapabilities returns native Reynard availability and state.
  */
 export function GetReynardCapabilities(): $CancellablePromise<reynard$0.Capabilities> {
-    return $Call.ByID(1374737021);
+    return $Call.ByID(3869646960);
 }
 
 /**
@@ -434,7 +434,7 @@ export function ListGitHubImages(rawURL: string): $CancellablePromise<githubsour
  * LoadReynardThemes discovers all installed Reynard themes.
  */
 export function LoadReynardThemes(): $CancellablePromise<reynard$0.Theme[] | null> {
-    return $Call.ByID(1852924831);
+    return $Call.ByID(3034928850);
 }
 
 /**
