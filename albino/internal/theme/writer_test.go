@@ -1265,3 +1265,21 @@ func TestCustomOverrideStillUsedForBundleAndGenerateOnly(t *testing.T) {
 	}
 	assertWriterTestFile(t, filepath.Join(out, "kitty.conf"), "custom fg #fab387\nbg #0e1226\n")
 }
+
+func TestAppendNativeColorsReplacesKeysTheTemplateWrites(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "dark.toml")
+	if err := os.WriteFile(path, []byte("accent = \"#111111\"\nactive_border_end = \"#222222\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := appendNativeColors(path, map[string]string{"active_border_end": "#333333", "extra": "#444444"}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "accent = \"#111111\"\nactive_border_end = \"#333333\"\n\n# Preserved native Reynard values.\nextra = \"#444444\"\n"
+	if string(got) != want {
+		t.Fatalf("got:\n%s\nwant:\n%s", got, want)
+	}
+}

@@ -4,6 +4,11 @@ accent = "{accent}"
 selection = "{selection}"
 selection_foreground = "{selection_foreground}"
 muted = "{muted}"
+cursor = "{cursor}"
+
+active_border = "{accent}"
+active_border_end = "{magenta}"
+inactive_border = "{selection}"
 
 background = "{background}"
 dark_background = "{dark_bg}"

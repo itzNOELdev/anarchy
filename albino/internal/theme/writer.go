@@ -605,9 +605,23 @@ func appendNativeColors(colorsPath string, native map[string]string) error {
 	if err != nil {
 		return fmt.Errorf("read generated Reynard colors: %w", err)
 	}
+	// A key the template writes too, such as a border, takes the theme's value
+	// in place, so no key is there twice.
+	lines := strings.Split(string(data), "\n")
+	written := make(map[string]bool)
+	for i, line := range lines {
+		name, _, found := strings.Cut(line, " = ")
+		if value, ok := native[name]; found && ok {
+			lines[i] = fmt.Sprintf("%s = %q", name, value)
+			written[name] = true
+		}
+	}
+	data = []byte(strings.Join(lines, "\n"))
 	keys := make([]string, 0, len(native))
 	for key := range native {
-		keys = append(keys, key)
+		if !written[key] {
+			keys = append(keys, key)
+		}
 	}
 	sort.Strings(keys)
 
@@ -617,8 +631,9 @@ func appendNativeColors(colorsPath string, native map[string]string) error {
 	if len(data) > 0 && data[len(data)-1] != '\n' {
 		content.WriteByte('\n')
 	}
-	content.WriteByte('\n')
-	content.WriteString("# Preserved native Reynard values.\n")
+	if len(keys) > 0 {
+		content.WriteString("\n# Preserved native Reynard values.\n")
+	}
 	for _, key := range keys {
 		fmt.Fprintf(&content, "%s = %q\n", key, native[key])
 	}
