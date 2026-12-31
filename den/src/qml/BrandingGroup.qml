@@ -1,27 +1,48 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import QtQuick.Layouts
 
-// The ASCII art Reynard shows on the screensaver or the About screen, with
-// the ways to change it: edit the text, make it from a picture, or go back
-// to Reynard's.
+// The logo Reynard shows on the screensaver or the About screen, a picture or
+// the user's own text, with the ways to change it.
 SettingsGroup {
     id: group
     property string which: "screensaver"
     readonly property string art: (backend.lists.branding || {})[which] || ""
+    readonly property string picture: (backend.lists.branding || {})[which + "Picture"] || ""
 
     Rectangle {
         width: parent.width
-        implicitHeight: Math.min(artText.implicitHeight, ui.s(220)) + ui.s(24)
+        implicitHeight: (group.picture ? ui.s(140) : Math.min(artText.implicitHeight, ui.s(220))) + ui.s(24)
         radius: theme.radius
         color: ui.normalFill
         border.width: 1
         border.color: ui.normalBorder
         clip: true
+        Image {
+            id: artPicture
+            anchors.fill: parent
+            anchors.margins: ui.s(20)
+            source: group.picture
+            sourceSize: Qt.size(ui.s(640), ui.s(200))
+            fillMode: Image.PreserveAspectFit
+            visible: false
+        }
+        // The shape in the accent. Reynard's own is black and needs lifting to
+        // white first; the user's is kept white, and has its time in the address.
+        MultiEffect {
+            anchors.fill: artPicture
+            source: artPicture
+            visible: group.picture !== ""
+            brightness: group.picture.includes("?") ? 0 : 1
+            colorization: 1
+            colorizationColor: ui.accent
+        }
         // Art taller than the box scrolls inside it rather than losing its
         // top and bottom.
         Flickable {
             id: artView
+            visible: group.picture === ""
             anchors.fill: parent
             anchors.margins: ui.s(12)
             contentWidth: width

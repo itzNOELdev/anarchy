@@ -242,6 +242,6 @@ SettingsPage {
     BrandingGroup {
         which: "screensaver"
         title: qsTr("Screensaver Art")
-        footer: qsTr("The screensaver draws this text. Make it from a picture, or write your own.")
+        footer: qsTr("The screensaver plays its effects on this. Choose a picture, or write your own text.")
     }
 }

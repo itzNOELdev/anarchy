@@ -1770,6 +1770,28 @@ private slots:
         QVERIFY(store.write("general.agent", "rm -rf").contains("not one of"));
     }
 
+    void brandingShowsWhicheverIsNewer() {
+        QTemporaryDir dir;
+        FakeSystem sys;
+        const Paths paths = pathsIn(dir);
+        Store store(paths, sys.exec());
+        const QString base = paths.config + "/reynard/branding/";
+        QVERIFY(QDir().mkpath(base));
+        const auto picture = [&] { return store.list("branding").toMap().value("screensaverPicture").toString(); };
+        const auto put = [&](const QString &name, int age) {
+            QFile file(base + name);
+            QVERIFY(file.open(QIODevice::WriteOnly) && file.write("x") == 1 && file.flush());
+            QVERIFY(file.setFileTime(QDateTime::currentDateTime().addSecs(-age), QFileDevice::FileModificationTime));
+        };
+        QVERIFY(picture().endsWith("/reynard/logo.svg"));
+        put("screensaver.txt", 60);
+        QCOMPARE(picture(), QString());
+        put("screensaver.png", 60);
+        QVERIFY(picture().contains("/branding/screensaver.png?"));
+        put("screensaver.txt", 0);
+        QCOMPARE(picture(), QString());
+    }
+
     void securityStatusIsReadBack() {
         QTemporaryDir dir;
         FakeSystem sys;

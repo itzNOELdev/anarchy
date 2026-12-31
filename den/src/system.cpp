@@ -398,8 +398,21 @@ QVariant Store::listSystem(const QString &name) {
         return out;
     }
     if (name == "branding") {
-        return QVariantMap{{"about", readText(m_paths.config + "/reynard/branding/about.txt")},
-                           {"screensaver", readText(m_paths.config + "/reynard/branding/screensaver.txt")}};
+        QVariantMap out;
+        for (const auto &[which, own] : {std::pair("about", "reynard-logo.svg"), std::pair("screensaver", "logo.svg")}) {
+            const QString base = m_paths.config + "/reynard/branding/" + which;
+            const QFileInfo text(base + ".txt"), picture(base + ".png");
+            out[which] = readText(text.filePath());
+            // What is drawn in its place: the user's image unless they edited its text since, or Reynard's own logo.
+            // Its time goes along for a new one to be seen as new.
+            QString shown;
+            if (picture.isFile() && (!text.isFile() || picture.lastModified() >= text.lastModified()))
+                shown = QUrl::fromLocalFile(picture.filePath()).toString() + "?" + QString::number(picture.lastModified().toMSecsSinceEpoch());
+            else if (!text.isFile())
+                shown = QUrl::fromLocalFile(m_paths.reynard + "/" + own).toString();
+            out[QString(which) + "Picture"] = shown;
+        }
+        return out;
     }
     if (name == "avatars") {
         // Reynard's own pictures, and the one the account has. The accounts service keeps every picture under the same
