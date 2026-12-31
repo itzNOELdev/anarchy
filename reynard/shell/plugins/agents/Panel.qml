@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -694,16 +693,16 @@ Panel {
 
   // The desktop app a subscription has, when it's installed: the terminal
   // button starts the coding agent, this opens the app, which keeps its own
-  // sign-in.
+  // sign-in. They are Flatpaks, by the ids default/reynard/software.json has.
   readonly property var desktopApps: ({
-    agy: "antigravity",
-    claude: "com.anthropic.Claude",
-    codex: "chatgpt",
-    cursor: "cursor",
-    grok: "grok-bot",
-    grokbot: "grok-bot",
+    agy: "com.google.Antigravity",
+    claude: "com.anthropic.ClaudeDesktop",
+    codex: "com.openai.ChatGPT",
+    cursor: "co.anysphere.cursor",
+    grok: "ai.x.GrokBot",
+    grokbot: "ai.x.GrokBot",
     hermes: "hermes-desktop",
-    opencode: "ai.opencode.desktop"
+    opencode: "ai.opencode.opencode"
   })
 
   function desktopFor(provider) {
@@ -712,23 +711,13 @@ Panel {
     return DesktopEntries.byId(id)
   }
 
-  // Focuses the app's window when it's open, else launches it.
-  function launchDesktop(provider) {
-    var entry = desktopFor(provider)
-    if (!entry) return
+  // Opens the app on the line's account, or brings its window forward.
+  function launchDesktop(line) {
+    if (!desktopFor(line)) return
+    var command = ["reynard-agent-desktop", line.providerId]
+    if (line.account) command.push("--account", String(line.account.id))
+    Util.execArgv(command)
     root.close()
-    var id = entry.id.toLowerCase()
-    var startupClass = entry.startupClass.toLowerCase()
-    for (var win of ToplevelManager.toplevels.values) {
-      var appId = win.appId.toLowerCase()
-      // ChatGPT also uses the Codex app id. The harness lives in a terminal
-      // with its own id (org.reynard.codex), which must never claim this.
-      if (!win.parent && appId && (appId === id || appId === startupClass || (id === "chatgpt" && appId === "codex"))) {
-        win.activate()
-        return
-      }
-    }
-    Util.execArgv(["uwsm-app", "--", "gtk-launch", entry.id + ".desktop"])
   }
 
   // Starts a line's agent, or has it make `kind` when one is given, first

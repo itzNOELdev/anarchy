@@ -264,12 +264,12 @@ Not needed after reading: `703823e85` and `0449e1074` undo each other, `8f1586fd
 
 **Agents as desktop apps, sign-in help**
 
-- [ ] `12ac45b9e` Open a requested account's desktop app without switching to it (#24671)
-- [ ] `28a6604f0` Move desktop app launching into omarchy agent desktop (#24694)
+- [x] `12ac45b9e` Open a requested account's desktop app without switching to it (#24671)
+- [x] `28a6604f0` Move desktop app launching into omarchy agent desktop (#24694)
 - [ ] `1e117a474` Pin a new AI subscription's desktop app to the dock, without a terminal launcher beside it (#24659)
 - [ ] `e0aac9e9d` Shorten the message when no local model fits
 - [ ] `03ffe599d` Say how much memory a local model is short in the agents panel
-- [ ] `08cd5a0aa` Default OpenCode to its desktop app (#24895)
+- [x] `08cd5a0aa` Default OpenCode to its desktop app (#24895)
 - [ ] `930633983` Explain Claude's two sign-ins as they happen (#25883)
 
 **Window list, menu bar, desktop icons**

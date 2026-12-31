@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # reynard:summary=Read and change the registry of Claude, Codex, Grok, and Gemini subscription accounts
-# reynard:args=<registry|home|homes|list|refresh|begin|register|relogin|recover|use|rename|remove|threshold|link|alert> [provider] [args...]
+# reynard:args=<registry|home|homes|desktop|list|refresh|begin|register|relogin|recover|use|rename|remove|threshold|link|alert> [provider] [args...]
 # reynard:hidden=true
 """The account registry behind `reynard agent account`.
 
@@ -94,6 +94,12 @@ LOGIN_RECEIPT = ".reynard-login.json"
 # file changes, so running sessions follow; agy can't start anywhere else.
 SEATED = {"claude", "agy"}
 
+# The desktop apps, as the Flatpaks they come as.
+DESKTOP_APPS = {"claude": "com.anthropic.ClaudeDesktop", "codex": "com.openai.ChatGPT", "agy": "com.google.Antigravity"}
+# Electron profiles live beside the managed account homes. The original
+# primary uses the app's default profile until its sign-in is removed.
+DESKTOP_PROFILES = {"claude": "Claude", "codex": "Codex"}
+
 # Where agy keeps its sign-in beneath a HOME, and the keyring entries it keeps
 # it in when there is one: older releases use the first, newer the second.
 AGY_TOKEN = Path(".gemini") / "antigravity-cli" / "antigravity-oauth-token"
@@ -155,6 +161,62 @@ def store_home(provider: str, account: dict[str, Any]) -> Path:
   if provider in SEATED and account.get("primary"):
     return accounts_root() / provider / ".primary"
   return account_home(provider, account)
+
+
+def desktop_default_dir(provider: str) -> Path | None:
+  name = DESKTOP_PROFILES.get(provider)
+  if not name:
+    return None
+  return Path.home() / ".var" / "app" / DESKTOP_APPS[provider] / "config" / name
+
+
+def desktop_dir(provider: str, account: dict[str, Any]) -> Path | None:
+  if provider not in DESKTOP_PROFILES:
+    return None
+  explicit = str(account.get("desktop") or "")
+  if explicit:
+    return Path(explicit)
+  if account.get("primary"):
+    return None
+  return accounts_root() / provider / ".desktop" / account["id"]
+
+
+def new_desktop_dir(provider: str, base_id: str, registry: dict[str, Any] | None = None) -> str:
+  root = accounts_root() / provider / ".desktop"
+  taken = {
+    str(desktop_dir(provider, a) or "")
+    for a in (registry["accounts"] if registry else [])
+  }
+  candidate, n = base_id, 2
+  while (root / candidate).exists() or str(root / candidate) in taken:
+    candidate, n = f"{base_id}-{n}", n + 1
+  return str(root / candidate)
+
+
+def remove_desktop_profile(provider: str, profile: Path | None) -> None:
+  if not profile:
+    return
+  root = (accounts_root() / provider / ".desktop").resolve()
+  if profile.resolve().parent == root:
+    shutil.rmtree(profile, ignore_errors=True)
+
+
+def desktop_info(provider: str, target: str = "") -> dict[str, Any]:
+  registry = load(provider)
+  account = find(registry, target) if target else active(registry)
+  if not account:
+    raise AccountError(f"No {PROVIDERS[provider]['name']} account named {target}")
+  if not account.get("email"):
+    account.update(identity(provider, login_home(provider, registry, account)))
+  profile = desktop_dir(provider, account)
+  return {
+    "id": account["id"],
+    "label": label_of(account),
+    "email": str(account.get("email") or ""),
+    "primary": bool(account.get("primary")),
+    "home": "" if account.get("primary") else str(account_home(provider, account)),
+    "desktopDir": str(profile) if profile else "",
+  }
 
 
 # Where an account's login is right now.
@@ -492,6 +554,8 @@ def register(provider: str, label: str, pending: Path) -> dict[str, Any]:
     carry_settings(provider, pending)
     home = accounts_root() / provider / account_id
     entry = {"id": account_id, "label": label, "home": str(home), "primary": False}
+    if provider in DESKTOP_PROFILES:
+      entry["desktop"] = new_desktop_dir(provider, account_id, registry)
     entry.update(found)
     receipt = read_json(pending / LOGIN_RECEIPT) or {}
     receipt["entry"] = entry
@@ -586,11 +650,17 @@ def recover(provider: str) -> list[dict[str, Any]]:
 # that has since been renamed.
 def unique_id(provider: str, registry: dict[str, Any], label: str, keep: dict[str, Any] | None = None) -> str:
   base = slug(label) or "account"
+  taken_desktops = {str(desktop_dir(provider, a) or "") for a in registry["accounts"] if a is not keep}
   account_id, n = base, 2
   while True:
     taken = find(registry, account_id)
     if account_id not in RESERVED_IDS and (taken is None or taken is keep):
-      if keep is not None or not (accounts_root() / provider / account_id).exists():
+      desktop_path = accounts_root() / provider / ".desktop" / account_id
+      if keep is not None or (
+        not (accounts_root() / provider / account_id).exists()
+        and not desktop_path.exists()
+        and str(desktop_path) not in taken_desktops
+      ):
         return account_id
     account_id, n = f"{base}-{n}", n + 1
 
@@ -605,14 +675,19 @@ def rename(provider: str, target: str, label: str) -> dict[str, Any]:
     account = find(registry, target)
     if not account:
       raise AccountError(f"No {PROVIDERS[provider]['name']} account named {target}")
+    old_id = account["id"]
     new_id = unique_id(provider, registry, label, keep=account)
     if not account.get("primary") and not account.get("home"):
       account["home"] = str(account_home(provider, account))
-    if registry["active"] == account["id"]:
+    if not account.get("desktop"):
+      profile = desktop_dir(provider, account)
+      if profile:
+        account["desktop"] = str(profile)
+    if registry["active"] == old_id:
       registry["active"] = new_id
-    if registry["held"] == account["id"]:
+    if registry["held"] == old_id:
       registry["held"] = new_id
-    if registry.get("seated") == account["id"]:
+    if registry.get("seated") == old_id:
       registry["seated"] = new_id
     registry["alert"] = ""
     account["id"] = new_id
@@ -711,6 +786,58 @@ def primary_users(provider: str) -> list[int]:
 
 def home_in_use(provider: str, home: Path) -> bool:
   return bool(home_users(provider, home))
+
+
+# Electron processes running with --user-data-dir pointed at this profile. One
+# can rewrite its command line as a single string joined with spaces.
+def desktop_profile_users(profile: Path) -> list[int]:
+  resolved = profile.resolve()
+  users = []
+  for cmdline in Path("/proc").glob("[0-9]*/cmdline"):
+    pid = int(cmdline.parent.name)
+    if pid == os.getpid():
+      continue
+    try:
+      args = [a.decode(errors="replace") for a in cmdline.read_bytes().split(b"\0") if a]
+    except OSError:
+      continue
+    for index, arg in enumerate(args):
+      value = ""
+      if arg.startswith("--user-data-dir="):
+        value = arg[len("--user-data-dir="):]
+      elif arg == "--user-data-dir" and index + 1 < len(args):
+        value = args[index + 1]
+      elif " --user-data-dir=" in arg:
+        value = arg.split(" --user-data-dir=", 1)[1].split(" ", 1)[0]
+      if value and Path(value).resolve() == resolved:
+        users.append(pid)
+        break
+  return users
+
+
+# The command lines in each running copy of a desktop app. Flatpak puts every
+# copy in a scope named after the app; the pids an app writes down itself are
+# its sandbox's own.
+def desktop_copies(provider: str) -> dict[str, list[str]]:
+  copies: dict[str, list[str]] = {}
+  for cgroup in Path("/proc").glob("[0-9]*/cgroup"):
+    try:
+      scope = re.search(rf"/app-flatpak-{re.escape(DESKTOP_APPS[provider])}-[^/]*\.scope", cgroup.read_text())
+      if scope:
+        copies.setdefault(scope[0], []).append((cgroup.parent / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace"))
+    except OSError:
+      continue
+  return copies
+
+
+# A copy opened for an added account has its profile on its command line.
+def desktop_default_in_use(provider: str) -> bool:
+  managed = f"--user-data-dir={accounts_root()}"
+  return any(not any(managed in line for line in lines) for lines in desktop_copies(provider).values())
+
+
+def agy_in_use() -> bool:
+  return bool(primary_users("agy") or desktop_copies("agy"))
 
 
 # ----------------------------------------------------------------- seating
@@ -1083,13 +1210,22 @@ def follow(provider: str, registry: dict[str, Any], account: dict[str, Any]) -> 
   before = registry["seated"]
   holders = seat(provider, registry, account)
   running = label_of(find(registry, registry["seated"]))
-  # agy sessions already running keep the account they started on.
-  staying = provider == "agy" and registry["seated"] != before and bool(primary_users(provider))
+  # agy sessions and Antigravity Desktop keep the account they started on.
+  staying = provider == "agy" and registry["seated"] != before and agy_in_use()
   return {"seated": registry["seated"] == account["id"], "moved": registry["seated"] != before, "holders": holders, "running": running, "staying": staying}
 
 
+def desktop_in_use(provider: str, account: dict[str, Any]) -> bool:
+  if provider not in DESKTOP_PROFILES:
+    return False
+  profile = desktop_dir(provider, account)
+  if profile:
+    return profile.exists() and bool(desktop_profile_users(profile))
+  return desktop_default_in_use(provider)
+
+
 def refuse_in_use(provider: str, home: Path, account: dict[str, Any]) -> None:
-  if home_in_use(provider, home):
+  if home_in_use(provider, home) or desktop_in_use(provider, account):
     raise AccountError(f"A running {PROVIDERS[provider]['name']} session uses {label_of(account)}. Quit it first, then remove the account.")
 
 
@@ -1109,7 +1245,7 @@ LOGIN_FILES = {"codex": ["auth.json"], "grok": ["auth.json", "settings_cache.jso
 # everywhere else it's used too.
 def forget_login(provider: str, home: Path) -> None:
   if provider == "agy":
-    if home == primary_home(provider) and primary_users(provider):
+    if home == primary_home(provider) and agy_in_use():
       raise AccountError("A running Gemini session uses this sign-in. Quit it first, then remove the account.")
     agy_clear(home)
   elif provider == "claude":
@@ -1133,6 +1269,8 @@ def forget_login(provider: str, home: Path) -> None:
 def promote(provider: str, registry: dict[str, Any], old: dict[str, Any], successor: dict[str, Any]) -> list[Path]:
   own = account_home(provider, successor)
   refuse_in_use(provider, own, successor)
+  if desktop_in_use(provider, old):
+    raise AccountError(f"A running {PROVIDERS[provider]['name']} session uses {label_of(old)}. Quit it first, then remove the account.")
   if provider in SEATED:
     # Seated already, so its login is in ~/.claude and the old primary's in
     # the store primaries keep theirs in, which goes with it.
@@ -1155,6 +1293,12 @@ def promote(provider: str, registry: dict[str, Any], old: dict[str, Any], succes
       else:
         target.unlink(missing_ok=True)
     gone = [own]
+  # Keep the promoted account on its own isolated desktop profile so we neither
+  # destroy the app's default one nor inherit the removed
+  # primary's GUI login.
+  if provider in DESKTOP_PROFILES:
+    successor_desktop = desktop_dir(provider, successor)
+    successor["desktop"] = str(successor_desktop) if successor_desktop else new_desktop_dir(provider, successor["id"], registry)
   successor.update({"home": "", "primary": True})
   return gone
 
@@ -1169,23 +1313,33 @@ def remove(provider: str, target: str) -> dict[str, Any]:
     if not account:
       raise AccountError(f"No {PROVIDERS[provider]['name']} account named {target}")
     others = [a for a in registry["accounts"] if a["id"] != account["id"]]
-    # A running agy stays on whichever account it started on, which may be
-    # this one, seated or not, and would go on using it.
-    if provider == "agy" and others and primary_users(provider):
+    # A running agy or Antigravity desktop app stays on whichever account it
+    # started on, which may be this one, seated or not, and would go on using it.
+    if provider == "agy" and others and agy_in_use():
       raise AccountError(f"A running Gemini session may still use {label_of(account)}. Quit every agy first, then remove it.")
+    if desktop_in_use(provider, account):
+      raise AccountError(f"A running {PROVIDERS[provider]['name']} session uses {label_of(account)}. Quit it first, then remove the account.")
     if not others:
       # The only account is the primary, its login in the primary home.
       home = primary_home(provider)
+      old_desktop = desktop_dir(provider, account)
       forget_login(provider, home)
       account.update(identity(provider, home))
+      if provider in DESKTOP_PROFILES and not old_desktop:
+        default_desktop = desktop_default_dir(provider)
+        if default_desktop and default_desktop.exists():
+          account["desktop"] = new_desktop_dir(provider, account["id"], registry)
       registry.update({"alert": "", "held": ""})
       save(provider, registry)
+      remove_desktop_profile(provider, old_desktop)
       return dict(account, last=True)
 
     # The account seated in ~/.claude takes over, so no login moves twice;
     # else the primary, else the next one.
     successor = (next((a for a in others if provider in SEATED and a["id"] == registry["seated"]), None)
                  or next((a for a in others if a.get("primary")), None) or others[0])
+    if account.get("primary") and desktop_in_use(provider, successor):
+      raise AccountError(f"A running {PROVIDERS[provider]['name']} session uses {label_of(successor)}. Quit it first, then remove the account.")
     if provider in SEATED and registry["seated"] == account["id"]:
       holders = seat(provider, registry, successor)
       if registry["seated"] == account["id"]:
@@ -1193,6 +1347,7 @@ def remove(provider: str, target: str) -> dict[str, Any]:
           raise AccountError(f"A running {PROVIDERS[provider]['name']} session uses {label_of(successor)}, so sessions can't move to it. Quit it first, then remove {label_of(account)}.")
         raise AccountError(f"{label_of(successor)} isn't signed in, so sessions can't move to it. Sign it in again first, then remove {label_of(account)}.")
 
+    old_desktop = desktop_dir(provider, account)
     if account.get("primary"):
       gone = promote(provider, registry, account, successor)
     else:
@@ -1206,6 +1361,7 @@ def remove(provider: str, target: str) -> dict[str, Any]:
     if registry["held"] == account["id"]:
       registry["held"] = ""
     save(provider, registry)
+    remove_desktop_profile(provider, old_desktop)
     for home in gone:
       remove_home(provider, home)
     return dict(account, last=False)
@@ -1536,6 +1692,9 @@ def main(argv: list[str]) -> int:
       registry = load(provider)
       for account in registry["accounts"]:
         print("\t".join([account["id"], str(login_home(provider, registry, account)), "1" if account["id"] == registry["active"] else "0", "1" if account.get("primary") else "0"]))
+    elif command == "desktop":
+      provider = provider_arg(args)
+      print(json.dumps(desktop_info(provider, args[1] if len(args) > 1 else "")))
     elif command == "refresh":
       for provider in ([provider_arg(args)] if args else list(PROVIDERS)):
         if registry_path(provider).exists() or (accounts_root() / provider).is_dir():

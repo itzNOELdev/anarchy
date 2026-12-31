@@ -9,6 +9,8 @@
   "agents.addedNotSelectedBody": "Couldn't switch new sessions to it",
   "agents.addedNotSelectedTitle": "%1 account added",
   "agents.allOver": "All %1 accounts are over %2%",
+  "agents.antigravityOpen": "Antigravity is still running",
+  "agents.antigravityOpenBody": "Quit it and open it again to use %1.",
   "agents.apiKeyHint": "It's checked with %1, then saved in OpenCode.",
   "agents.atLimit": "%1 is at %2% of a %3 limit",
   "agents.chooseForPrompt": "Choose an agent for this task",

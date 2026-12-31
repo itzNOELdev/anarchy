@@ -1,0 +1,45 @@
+#!/bin/bash
+
+# reynard:summary=Print the id of an agent's desktop app, failing unless it is installed
+# reynard:args=[--software] <agent>
+# reynard:hidden=true
+
+# --software prints what the software catalog calls the app instead, installed or
+# not. Fails with 3 for an agent without a desktop app.
+software=false
+if [[ ${1:-} == "--software" ]]; then
+  software=true
+  shift
+fi
+
+case "${1:?Usage: reynard-agent-app-id [--software] <agent>}" in
+  agy) entry=antigravity-desktop ;;
+  claude) entry=claude-desktop ;;
+  codex) entry=chatgpt ;;
+  cursor | cursor-agent) entry=cursor ;;
+  grok | grokbot) entry=grok-bot ;;
+  hermes) entry=hermes ;;
+  opencode) entry=opencode-desktop ;;
+  *) exit 3 ;;
+esac
+
+if [[ $software == "true" ]]; then
+  echo "$entry"
+  exit 0
+fi
+
+# A Flatpak's launcher is named after the app. Hermes' own installer isn't one.
+if [[ $entry == "hermes" ]]; then
+  id=hermes-desktop
+else
+  id=$(jq -r --arg id "$entry" '.[] | select(.id == $id) | .ref' "$REYNARD_PATH/default/reynard/software.json")
+fi
+
+IFS=: read -r -a dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:$HOME/.local/share/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:/var/lib/flatpak/exports/share"
+for dir in "${dirs[@]}"; do
+  if [[ -n $dir && -f $dir/applications/$id.desktop ]]; then
+    echo "$id"
+    exit 0
+  fi
+done
+exit 1

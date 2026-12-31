@@ -1253,4 +1253,53 @@ pass "any account can be removed, the primary handing its role on"
   reynard-agent-account-remove agy </dev/null >/dev/null
   [[ ! -e $keyring && ! -e $live_file ]] || fail "removing the last Gemini account signs agy out here"
   pass "Gemini accounts are removed like any other"
+
+  # Each Claude account has a profile of its own in the desktop app. The one it
+  # opens by itself is never touched, whatever happens to the accounts.
+  app="$HOME/.var/app/com.anthropic.ClaudeDesktop/config/Claude" profiles="$accounts/claude/.desktop"
+  mkdir -p "$HOME/.claude" "$app" "$accounts/claude/work" "$profiles/work"
+  echo '{"oauthAccount":{"accountUuid":"u-main","emailAddress":"main@example.com"}}' >"$HOME/.claude.json"
+  echo '{"claudeAiOauth":{"refreshToken":"main"}}' >"$HOME/.claude/.credentials.json"
+  echo '{"oauthAccount":{"accountUuid":"u-work","emailAddress":"work@example.com"}}' >"$accounts/claude/work/.claude.json"
+  echo '{"claudeAiOauth":{"refreshToken":"work"}}' >"$accounts/claude/work/.credentials.json"
+  echo main-profile >"$app/marker"
+  echo work-profile >"$profiles/work/marker"
+  jq -n --arg home "$accounts/claude/work" \
+    '{active: "work", seated: "main", accounts: [{id: "main", label: "Main", home: "", primary: true, email: "main@example.com"}, {id: "work", label: "Work", home: $home, primary: false, email: "work@example.com"}]}' \
+    >"$accounts/claude.json"
+  profile_of() { reynard-agent-account-state desktop claude "$1" | jq -r .desktopDir; }
+  [[ -z $(profile_of main) && $(profile_of work) == "$profiles/work" ]] || fail "an added Claude account gets a desktop profile of its own"
+
+  # Electron can join its command line into one string.
+  for joined in false true; do
+    if [[ $joined == "true" ]]; then
+      (exec -a "claude-desktop --user-data-dir=$profiles/work" sleep 30) &
+    else
+      python3 -c 'import time; time.sleep(30)' "--user-data-dir=$profiles/work" &
+    fi
+    holder=$!
+    sleep 0.2
+    if reynard-agent-account-remove claude work </dev/null >/dev/null 2>&1; then
+      kill "$holder"
+      fail "an account whose desktop app is open is not removed (joined command line: $joined)"
+    fi
+    kill "$holder"
+    wait "$holder" 2>/dev/null || true
+  done
+
+  reynard-agent-account-rename claude work Day >/dev/null
+  [[ $(profile_of day) == "$profiles/work" ]] || fail "a renamed account keeps its desktop profile"
+  reynard-agent-account-use claude day >/dev/null
+  reynard-agent-account-remove claude main </dev/null >/dev/null
+  [[ $(<"$app/marker") == "main-profile" && $(profile_of day) == "$profiles/work" && $(<"$profiles/work/marker") == "work-profile" ]] ||
+    fail "the account that takes over keeps its own desktop profile"
+  reynard-agent-account-remove claude day </dev/null >/dev/null
+  [[ ! -e $profiles/work ]] || fail "an account's desktop profile goes with it"
+
+  jq -n '{active: "main", seated: "main", accounts: [{id: "main", label: "Main", home: "", primary: true, email: "main@example.com"}]}' >"$accounts/claude.json"
+  echo '{"oauthAccount":{"accountUuid":"u-main","emailAddress":"main@example.com"}}' >"$HOME/.claude.json"
+  echo '{"claudeAiOauth":{"refreshToken":"main"}}' >"$HOME/.claude/.credentials.json"
+  reynard-agent-account-remove claude main </dev/null >/dev/null
+  [[ $(<"$app/marker") == "main-profile" && -n $(profile_of main) ]] || fail "whoever signs in next does not land in the removed account's desktop app"
+  pass "each Claude account keeps a desktop profile of its own"
 )

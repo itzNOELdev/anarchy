@@ -985,3 +985,85 @@ HOME="$instructions_existing_home" reynard-agent-instructions >"$test_tmp/instru
 
 rm "$mock_bin/reynard-launch-editor"
 pass "reynard-agent-instructions refuses unknown harnesses and accepts every known one"
+
+# The desktop apps: Claude and ChatGPT open the account asked for beside the one
+# in use, and Antigravity, with its one sign-in, starts again on it.
+apps="$test_tmp/apps"
+opened="$apps/opened" switched="$apps/switched"
+mkdir -p "$apps/bin" "$apps/home" "$apps/data/applications" "$apps/state/reynard/agents/accounts"
+touch "$apps/data/applications/"{com.anthropic.ClaudeDesktop,com.openai.ChatGPT,com.google.Antigravity}.desktop
+registry="$apps/state/reynard/agents/accounts"
+for provider in claude codex agy; do
+  jq -n --arg home "$registry/$provider/work" '{active: "work", seated: "work", accounts: [
+    {id: "main", label: "Main", home: "", primary: true, email: "main@example.com"},
+    {id: "work", label: "Work\nTeam", home: $home, primary: false, email: "work@example.com"}]}' >"$registry/$provider.json"
+done
+cat >"$apps/bin/uwsm-app" <<SH
+#!/bin/bash
+[[ \$1 == "--" ]] && shift
+printf '%s ' "\$@" >"$opened"
+SH
+printf '#!/bin/bash\necho "$*" >"%s"\n' "$switched" >"$apps/bin/reynard-agent-account-use"
+printf '#!/bin/bash\necho "install $*" >>"%s"\nexit 1\n' "$opened" >"$apps/bin/reynard-software-progress"
+printf '#!/bin/bash\nif [[ $1 == "clients" ]]; then echo "${WINDOWS:-[]}"; else echo "focus $*" >>"%s"; fi\n' "$opened" >"$apps/bin/hyprctl"
+chmod +x "$apps/bin/"*
+desktop() {
+  : >"$opened"
+  : >"$switched"
+  env -u CLAUDE_CONFIG_DIR PATH="$apps/bin:$PATH" HOME="$apps/home" XDG_STATE_HOME="$apps/state" XDG_DATA_HOME="$apps/data" XDG_DATA_DIRS="$apps/data" \
+    REYNARD_PROC_PATH="$apps/proc" REYNARD_PATH="$ROOT" reynard-agent-desktop "$@"
+}
+# The apps' processes, as Linux tells of them. Electron can join a command line
+# into one string.
+running() {
+  mkdir -p "$apps/proc/$1"
+  echo "0::/user.slice/app.slice/app-flatpak-$2-12345.scope" >"$apps/proc/$1/cgroup"
+  printf '%s\0' "$3" >"$apps/proc/$1/cmdline"
+}
+sleep 60 &
+antigravity_pid=$!
+trap 'kill "$antigravity_pid" 2>/dev/null || true; rm -rf "$test_tmp"' EXIT
+running 1 com.anthropic.ClaudeDesktop "claude-desktop --ozone-platform-hint=auto"
+running 2 com.anthropic.ClaudeDesktop "claude-desktop --user-data-dir=$registry/claude/.desktop/work claude://code/new"
+running 3 org.example.Other "claude-desktop"
+running "$antigravity_pid" com.google.Antigravity antigravity-app
+main_window='{"class":"com.anthropic.Claude","address":"0xmain","pid":1}'
+work_window='{"class":"com.anthropic.Claude","address":"0xwork","pid":2}'
+other_window='{"class":"com.anthropic.ClaudeDesktop","address":"0xother","pid":3}'
+
+WINDOWS="[$main_window]" desktop claude
+[[ $(<"$opened") == *" flatpak run com.anthropic.ClaudeDesktop --user-data-dir=$registry/claude/.desktop/work " ]] ||
+  fail "an added account opens in a profile of its own, beside the main one's window" "$(<"$opened")"
+WINDOWS="[$other_window,$work_window]" desktop claude --account main
+[[ $(<"$opened") == *" flatpak run com.anthropic.ClaudeDesktop " && ! -s $switched ]] || fail "the main account opens beside another's window, without a switch" "$(<"$opened")"
+WINDOWS="[$other_window,$main_window,$work_window]" desktop claude --account work
+[[ $(<"$opened") == "focus "*0xwork* && $(<"$opened") != *flatpak* ]] || fail "an account's open window comes forward" "$(<"$opened")"
+desktop claude --prompt "Fix a & b" --dir "$apps"
+[[ $(<"$opened") == *" claude://code/new?prompt=Fix%20a%20%26%20b&folder=%2F"* ]] || fail "a prompt opens as a new session in its folder" "$(<"$opened")"
+if desktop claude --account nobody 2>/dev/null || [[ -s $opened ]]; then fail "an account that isn't there opens nothing" "$(<"$opened")"; fi
+
+desktop codex
+[[ $(<"$opened") == *" CODEX_HOME=$registry/codex/work "* ]] || fail "ChatGPT gets the account's Codex home" "$(<"$opened")"
+CODEX_HOME=/elsewhere desktop codex --account main
+[[ $(<"$opened") == "env -u CODEX_HOME "* ]] || fail "ChatGPT's main account keeps to Codex's own home" "$(<"$opened")"
+
+antigravity="{\"class\":\"Antigravity\",\"address\":\"0xagy\",\"pid\":$antigravity_pid}"
+WINDOWS="[$antigravity]" desktop agy --account main
+[[ $(<"$switched") == "agy main" && $(<"$opened") == *" flatpak run com.google.Antigravity "* ]] && ! kill -0 "$antigravity_pid" 2>/dev/null ||
+  fail "Antigravity on another account starts again on the one asked for" "$(<"$opened")"
+
+if desktop opencode 2>/dev/null; then fail "an app that did not install does not open"; fi
+[[ $(<"$opened") == "install --foreground --quiet install opencode-desktop" ]] || fail "a missing app is installed first" "$(<"$opened")"
+status=0
+desktop pi 2>/dev/null || status=$?
+(( status == 3 )) || fail "an agent without a desktop app says so"
+pass "desktop apps open on the account asked for"
+
+# The panel's button shows for the Flatpaks the catalog installs.
+sed -n '/desktopApps: ({/,/})/p' "$ROOT/shell/plugins/agents/Panel.qml" | sed -n 's/^ *\([a-z]*\): "\(.*\..*\)",\?$/\1 \2/p' >"$apps/panel"
+(( $(wc -l <"$apps/panel") > 4 )) || fail "the panel's desktop apps can be read"
+while read -r agent id; do
+  entry=$(reynard-agent-app-id --software "$agent")
+  [[ $(jq -r --arg id "$entry" '.[] | select(.id == $id) | .ref' "$ROOT/default/reynard/software.json") == "$id" ]] || fail "the panel knows $agent's desktop app by the id it installs as" "$id"
+done <"$apps/panel"
+pass "the panel knows each desktop app by the id it installs as"

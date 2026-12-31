@@ -1,0 +1,178 @@
+#!/bin/bash
+
+# reynard:summary=Open a coding agent's desktop app, on the account you name
+# reynard:args=[agy|claude|codex|cursor-agent|grok|hermes|opencode] [--account <id>] [--prompt <text>] [--dir <path>]
+# reynard:examples=reynard agent desktop | reynard agent desktop claude --account work
+
+# Brings the app's window forward when it is open already, and installs the app
+# first when it isn't there. Exits with 3 when the agent has no desktop app, or
+# its app can't be handed a prompt.
+
+set -o pipefail
+
+agent="" account="" prompt="" folder=""
+while (( $# > 0 )); do
+  case "$1" in
+    --account | --prompt | --dir)
+      [[ -n ${2:-} ]] || { echo "$1 needs a value" >&2; exit 2; }
+      case "$1" in
+        --account) account=$2 ;;
+        --prompt) prompt=$2 ;;
+        --dir) folder=$2 ;;
+      esac
+      shift 2
+      ;;
+    -*)
+      echo "Unexpected argument: $1" >&2
+      exit 2
+      ;;
+    *)
+      [[ -z $agent ]] || { echo "Unexpected argument: $1" >&2; exit 2; }
+      agent=$1
+      shift
+      ;;
+  esac
+done
+
+case "$agent" in
+  cursor) agent=cursor-agent ;;
+  grokbot) agent=grok ;;
+  "") agent=$(reynard-default-agent) ;;
+esac
+if [[ -z $agent ]]; then
+  echo "Choose default agent with: reynard default agent <name>" >&2
+  exit 1
+fi
+if [[ -n $folder ]]; then
+  folder=$(realpath -e -- "$folder") && [[ -d $folder ]] || { echo "Directory not found" >&2; exit 1; }
+fi
+
+if ! software=$(reynard-agent-app-id --software "$agent"); then
+  echo "$agent has no desktop app" >&2
+  exit 3
+fi
+
+uri() {
+  jq -rn --arg value "$1" '$value | @uri'
+}
+
+# What the app opens a new session with, as the link its own site would use.
+url=()
+if [[ -n $prompt ]]; then
+  case "$agent" in
+    agy) url=("antigravity://open?prompt=$(uri "$prompt")") ;;
+    claude) url=("claude://code/new?prompt=$(uri "$prompt")${folder:+&folder=$(uri "$folder")}") ;;
+    codex) url=("codex://threads/new?prompt=$(uri "$prompt")${folder:+&path=$(uri "$folder")}") ;;
+    # OpenCode only takes a prompt along with the folder to start it in.
+    opencode) url=("opencode://new-session?directory=$(uri "${folder:-$PWD}")&prompt=$(uri "$prompt")") ;;
+    *)
+      echo "$agent's desktop app can't be handed a prompt" >&2
+      exit 3
+      ;;
+  esac
+fi
+
+# An account that isn't there is refused before anything is installed or opened.
+info="{}"
+case "$agent" in
+  claude | codex | agy | grok) info=$(reynard-agent-account-state desktop "$agent" ${account:+"$account"}) || exit 1 ;;
+esac
+
+if ! id=$(reynard-agent-app-id "$agent"); then
+  # In the foreground, since the app opens once it is there. A failure says so itself.
+  reynard-software-progress --foreground --quiet install "$software" || exit 1
+  id=$(reynard-agent-app-id "$agent") || exit 1
+  reynard-dock pin "$id" >/dev/null 2>&1 || true
+fi
+
+# Claude and ChatGPT keep a profile per account, so any account's window opens
+# while the account in use, and the sessions on it, stay as they are. The other
+# apps have a single sign-in, which takes switching to the account.
+if [[ -n $account && ( $agent == "agy" || $agent == "grok" ) ]]; then
+  if [[ $(reynard-agent-account-state desktop "$agent" | jq -r .id) != "$(jq -r .id <<<"$info")" ]]; then
+    reynard-agent-account-use "$agent" "$account" >/dev/null || exit 1
+  fi
+fi
+
+read_info() {
+  jq -r --arg key "$1" '.[$key] // ""' <<<"$info"
+}
+account_id=$(read_info id)
+email=$(read_info email)
+profile=$(read_info desktopDir)
+
+# The apps name their windows as they please (Claude's is neither its Flatpak's
+# id nor what its launcher says), so a window is known by the Flatpak it runs in.
+proc=${REYNARD_PROC_PATH:-/proc}
+app_window() {
+  if [[ $agent == "hermes" ]]; then
+    [[ ${2,,} == "$id" ]]
+  else
+    grep -q "/app-flatpak-$id-" "$proc/$1/cgroup" 2>/dev/null
+  fi
+}
+
+# The profile a window's app runs with, and nothing for the app's own. Electron
+# can rewrite its command line as one string joined with spaces.
+window_profile() {
+  tr '\0' ' ' 2>/dev/null <"$proc/$1/cmdline" | sed -n 's/.* --user-data-dir[= ]\([^ ]*\).*/\1/p'
+}
+
+window="" window_pid=""
+while IFS=$'\t' read -r address pid class; do
+  app_window "$pid" "$class" || continue
+  if [[ $agent == "claude" || $agent == "codex" ]] && [[ $(window_profile "$pid") != "$profile" ]]; then continue; fi
+  window=$address window_pid=$pid
+  break
+done < <(hyprctl clients -j 2>/dev/null | jq -r '.[]? | "\(.address)\t\(.pid)\t\(.class // "")"')
+
+# Antigravity reads its sign-in once, as it starts, so one that is running on
+# another account has to start again.
+if [[ $agent == "agy" && -n $window && -n $email ]]; then
+  running=$(tr '\0' '\n' 2>/dev/null <"$proc/$window_pid/environ" | sed -n 's/^REYNARD_AGENT_ACCOUNT_EMAIL=//p')
+  [[ -n $running ]] || running=$(jq -r '.["agy.onboarding.lastLoginUsername"] // ""' "$HOME/.var/app/$id/config/Antigravity/app_storage.json" 2>/dev/null)
+  if [[ ${running,,} != "${email,,}" ]]; then
+    kill -TERM "$window_pid" 2>/dev/null
+    for (( i = 0; i < 50; i++ )); do
+      kill -0 "$window_pid" 2>/dev/null || break
+      sleep 0.1
+    done
+    if kill -0 "$window_pid" 2>/dev/null; then
+      reynard-notification-send -g 󰚩 --image "$(reynard-agent-logo agy)" "$(reynard-i18n agents.antigravityOpen)" "$(reynard-i18n agents.antigravityOpenBody "$(read_info label)")"
+      exit 0
+    fi
+    window=""
+  fi
+fi
+
+if [[ -n $window ]]; then
+  hyprctl dispatch "hl.dsp.focus({ window = \"address:$window\" })" >/dev/null 2>&1 || hyprctl dispatch focuswindow "address:$window" >/dev/null 2>&1
+  (( ${#url[@]} > 0 )) || exit 0
+fi
+
+# Apps started through uwsm don't inherit this environment, so what the app is to
+# know about the account goes in the command.
+environment=()
+options=()
+case "$agent" in
+  claude) environment=(-u CLAUDE_CONFIG_DIR REYNARD_AGENT_CLAUDE_HOME=) ;;
+  codex)
+    home=$(read_info home)
+    if [[ -n $home ]]; then
+      environment=("CODEX_HOME=$home" "REYNARD_AGENT_CODEX_HOME=$home")
+    else
+      environment=(-u CODEX_HOME REYNARD_AGENT_CODEX_HOME=)
+    fi
+    ;;
+  agy) environment=("REYNARD_AGENT_ACCOUNT_EMAIL=$email") ;;
+esac
+if [[ -n $profile ]]; then
+  mkdir -p "$profile" && chmod 700 "$profile" || exit 1
+  options=("--user-data-dir=$profile")
+fi
+
+if [[ $agent == "hermes" ]]; then
+  exec setsid uwsm-app -- gtk-launch "$id.desktop"
+else
+  exec setsid uwsm-app -- env "${environment[@]}" ${account_id:+"REYNARD_AGENT_ACCOUNT=$account_id"} flatpak run "$id" "${options[@]}" "${url[@]}"
+fi
