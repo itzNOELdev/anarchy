@@ -37,7 +37,13 @@ fn with(lines: &str) -> Result<String> {
     // A finger or a security key keeps its place: after ours, its line would
     // still wait for a touch when the password was already typed.
     let touch = |line: &str| line.contains("pam_fprintd.so") || line.contains("pam_u2f.so");
-    let after = clean.lines().enumerate().filter(|(_, l)| !l.starts_with('#') && touch(l)).map(|(at, _)| at + 1).last().unwrap_or(0);
+    let after = clean
+        .lines()
+        .enumerate()
+        .filter(|(_, l)| !l.starts_with('#') && touch(l))
+        .map(|(at, _)| at + 1)
+        .last()
+        .unwrap_or(0);
     for (at, line) in clean.lines().enumerate() {
         let kind = line.trim_start_matches('-').split_whitespace().next().unwrap_or("");
         if kind == "auth" && !auth && at >= after {
