@@ -656,6 +656,9 @@ void Store::build() {
         strings({"stash", "yazi"}),
         [this] { return output("reynard-default-file-manager", {}); },
         [this](const QString &v) { return runOk("reynard-default-file-manager", {v}, 15000); }));
+    add(commandSetting("general.qconsole", "general", "Quake console", strings({"terminal", "agent"}),
+        [this] { return output("reynard-default-qconsole", {}); },
+        [this](const QString &v) { return runOk("reynard-default-qconsole", {v}); }));
 
     // ---- Appearance --------------------------------------------------------------------
     add(commandSetting("appearance.theme", "appearance", "Theme", {},

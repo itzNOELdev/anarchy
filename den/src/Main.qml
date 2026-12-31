@@ -101,7 +101,7 @@ ApplicationWindow {
         { id: "software", group: 1, title: qsTr("Apps"), glyph: "\u{F003B}", show: true,
           keywords: qsTr("apps install remove uninstall software packages cli browser editor terminal gaming steam development ai coding agents appimage appimages") },
         { id: "defaults", group: 1, title: qsTr("Default Apps"), glyph: "\u{F0A49}", show: true,
-          keywords: qsTr("default browser terminal shell zsh bash fish nushell editor coding agent file manager types open with") },
+          keywords: qsTr("default browser terminal shell zsh bash fish nushell editor coding agent file manager types open with quake console") },
         { id: "startup", group: 1, title: qsTr("Startup"), glyph: "\u{F0459}", show: true,
           keywords: qsTr("startup autostart login items session restore reopen last apps commands windows continue") },
         { id: "backstage", group: 1, title: qsTr("Backstage"), glyph: "\u{F205B}", glyphFamily: "reynard", show: true,

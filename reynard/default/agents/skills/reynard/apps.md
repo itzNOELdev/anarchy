@@ -11,6 +11,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Editor (GUI and `$EDITOR`) | Neovim | `reynard default editor <nvim\|code\|cursor\|zed\|sublime\|helix\|vim\|emacs>` |
 | Dictation | Voxtype | `reynard dictation model high` |
 | Coding agent | chosen at first use | `reynard default agent <claude\|codex\|opencode\|pi\|...>` |
+| Quake console | a terminal | `reynard default qconsole <terminal\|agent>` |
 | Files | Stash | `reynard default file-manager <stash\|yazi>`; Super+Shift+F follows the choice, and removing Yazi falls back to Stash |
 | Images | imv | `xdg-mime default <app>.desktop image/png` (and the other image types) |
 | Video and audio | mpv | `xdg-mime default <app>.desktop video/mp4` (and the other media types) |

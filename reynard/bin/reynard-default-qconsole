@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# reynard:summary=Show or choose what the Quake console starts when it first opens
+# reynard:args=[terminal|agent]
+# reynard:examples=reynard default qconsole | reynard default qconsole agent
+
+qconsole_file="$HOME/.config/reynard/defaults/qconsole"
+
+case "${1:-}" in
+"")
+  choice=""
+  [[ -f $qconsole_file ]] && read -r choice <"$qconsole_file"
+  if [[ $choice == "agent" ]]; then
+    echo agent
+  else
+    echo terminal
+  fi
+  ;;
+terminal | agent)
+  mkdir -p "${qconsole_file%/*}"
+  printf '%s\n' "$1" >"$qconsole_file"
+  ;;
+*)
+  echo "Usage: reynard default qconsole [terminal|agent]" >&2
+  exit 1
+  ;;
+esac

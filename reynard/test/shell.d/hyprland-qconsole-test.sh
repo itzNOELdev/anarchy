@@ -10,7 +10,12 @@ require_command lua
 # on a scaled display, so it is worth pinning down.
 # base-test.sh does not set -e, so the assertions have to fail the file
 # themselves rather than leaving the pass below to run regardless.
-REYNARD_PATH="$ROOT" lua - <<'LUA' || fail "the console is a centered panel until a second app joins it"
+stubs=$(mktemp -d)
+trap 'rm -rf "$stubs"' EXIT
+printf '#!/bin/bash\necho terminal\n' >"$stubs/reynard-launch-terminal"
+printf '#!/bin/bash\necho "agent $*"\n' >"$stubs/reynard-agent"
+chmod +x "$stubs/"*
+HOME="$stubs/home" PATH="$stubs:$ROOT/bin:$PATH" REYNARD_PATH="$ROOT" lua - <<'LUA' || fail "the console is a centered panel until a second app joins it"
 local rules, handlers, spawned = {}, {}, {}
 local monitor = nil
 local workspace = nil
@@ -57,7 +62,15 @@ handlers["workspace.created"]({ name = "special:qconsole", is_empty = false })
 handlers["workspace.created"]({ name = "special:scratchpad", is_empty = true })
 assert(#spawned == 0, "only an empty console is seeded")
 handlers["workspace.created"]({ name = "special:qconsole", is_empty = true })
-assert(#spawned == 1 and spawned[1].cmd == "reynard-agent --pick", "console is seeded with the default agent")
+local function seeds(choice)
+  os.execute("mkdir -p $HOME/.config/reynard/defaults && printf '%s\\n' '" .. choice .. "' >$HOME/.config/reynard/defaults/qconsole")
+  local pipe = io.popen(spawned[1].cmd)
+  local ran = pipe:read("a")
+  pipe:close()
+  return ran
+end
+assert(#spawned == 1 and seeds("") == "terminal\n", "console is seeded with a terminal")
+assert(seeds("agent") == "agent --pick\n", "or with the default agent, once picked")
 assert(spawned[1].rules.workspace == "special:qconsole silent",
   "the seed is pinned to the console rather than trusting the spawn to inherit it")
 

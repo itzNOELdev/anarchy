@@ -316,10 +316,10 @@ Not needed after reading: `703823e85` and `0449e1074` undo each other, `8f1586fd
 
 **Small extras**
 
-- [ ] `d034ad8d5` Move the Google web apps to Install > Service > Google, and add Gmail, Meet and more (#24648)
+- [x] `d034ad8d5` Move the Google web apps to Install > Service > Google, and add Gmail, Meet and more (#24648)
 - [ ] `ec6f603f4` Show Mistral's mark for Mistral local models (#24691)
 - [ ] `1a7edf967` Let the balanced CPU floor follow the smallest core (#19590)
-- [ ] `9b6fdf937` Pick agent or terminal for the Quake console (#24966)
+- [x] `9b6fdf937` Pick agent or terminal for the Quake console (#24966)
 - [ ] `b3334acf7` Pause music while dictating (#25337)
 - [ ] `eb1a51d77` Add Install > AI > Service for Claude Code, Codex, and Antigravity (#25693)
 - [ ] `b2d88d965` Bypass dm-crypt workqueues on existing NVMe installs (#24423)

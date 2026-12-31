@@ -91,6 +91,15 @@ SettingsPage {
                 { value: "kilo", text: "Kilo" }, { value: "devin", text: "Devin" }, { value: "amp", text: "Amp" }
             ])
         }
+        ChoiceRow {
+            setting: "general.qconsole"
+            label: qsTr("Quake console")
+            sublabel: qsTr("What it starts with when it first opens")
+            options: [
+                { value: "terminal", text: qsTr("Terminal") },
+                { value: "agent", text: qsTr("Coding agent") }
+            ]
+        }
     }
 
     SettingsGroup {
