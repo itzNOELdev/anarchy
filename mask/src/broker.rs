@@ -184,8 +184,11 @@ impl Broker<'_> {
                     self.sweep()?;
                     return Ok(Tell::Done);
                 }
-                if r#for == Use::Try || state.looks.is_empty() {
+                if r#for == Use::Try {
                     return no(Not::Refused);
+                }
+                if state.looks.is_empty() {
+                    return no(Not::Off);
                 }
                 let password = self.checked(own, password)?;
                 state.password_used(self.outside.now());
@@ -204,7 +207,10 @@ impl Broker<'_> {
                 let _held = self.hold(own)?;
                 let mut state = self.state(own)?;
                 if on {
-                    if state.looks.is_empty() || state.infrared() {
+                    if state.looks.is_empty() {
+                        return no(Not::Off);
+                    }
+                    if state.infrared() {
                         return no(Not::Refused);
                     }
                     self.checked(own, password)?;
@@ -232,7 +238,11 @@ impl Broker<'_> {
                 let _held = self.hold(own)?;
                 let mut state = self.state(own)?;
                 let mut looks = self.looks(own, &state)?;
+                let had = looks.len();
                 looks.retain(|l| l.name != name);
+                if looks.len() == had {
+                    return no(Not::Refused);
+                }
                 if looks.is_empty() {
                     drop(_held);
                     return self.answer(to, peer, Ask::Forget { name: None });

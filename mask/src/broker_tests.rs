@@ -384,6 +384,7 @@ fn up_to_three_looks_of_one_person() {
         assert_eq!(made.ask(OWNER, &format!(r#"{{"do":"forget","name":"{name}"}}"#)), Tell::Done);
     }
     assert_eq!(made.unlock(), Tell::Found);
+    assert_eq!(made.ask(OWNER, r#"{"do":"forget","name":"Hat"}"#), NOT(Not::Refused));
     // Without the last one nothing is left at all.
     assert_eq!(made.ask(OWNER, r#"{"do":"forget","name":"Glasses"}"#), Tell::Done);
     assert_eq!(made.unlock(), NOT(Not::Off));
