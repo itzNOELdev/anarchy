@@ -23,6 +23,8 @@ Item {
 
   property bool lockRequested: false
   property bool pendingSessionLock: false
+  // When a monitor last came or went, in epoch milliseconds.
+  property real screensChangedAt: Date.now()
   property bool authenticatingPassword: false
   property bool fingerprintAuthenticating: false
   // The reader has a finger and is matching it. pam_fprintd says nothing until
@@ -255,8 +257,15 @@ Item {
     return realScreenCount() > 0
   }
 
+  // Locking while a monitor is coming or going waits for the screens to
+  // settle. Any other time it locks at once: until it does, what is typed,
+  // a password included, goes to the window in front.
   function queueSessionLock() {
     pendingSessionLock = true
+    if (Date.now() - screensChangedAt > 2000) {
+      requestSessionLock()
+      return
+    }
     if (!sessionLockStabilizeTimer.running) logEvent("lock-pending: screen-stabilizing")
     sessionLockStabilizeTimer.restart()
     if (!pendingSessionLockTimer.running) pendingSessionLockTimer.start()
@@ -1355,6 +1364,7 @@ Item {
   Connections {
     target: Quickshell
     function onScreensChanged() {
+      root.screensChangedAt = Date.now()
       var screens = root.realScreenCount()
       if (screens > root.knownScreenCount) {
         root.resumeFingerprint()
