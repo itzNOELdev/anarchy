@@ -324,10 +324,10 @@ ChromeTheme loadChromeTheme(const QString &directory) {
   theme.activeBorder = border(
       values, QStringLiteral("popups.border"),
       border(values, QStringLiteral("hyprland.active-border"),
-             border(values, QStringLiteral("hyprland_active_border"), accent)),
+             border(values, QStringLiteral("active_border"), accent)),
       alpha(values, QStringLiteral("popups.border-alpha"), 1.0));
   theme.inactiveBorder =
-      border(values, QStringLiteral("hyprland_inactive_border"),
+      border(values, QStringLiteral("inactive_border"),
              {{chromeAlpha(foreground, 75)}});
   theme.selectionBorder = theme.activeBorder;
   theme.panelBorder = theme.activeBorder;
