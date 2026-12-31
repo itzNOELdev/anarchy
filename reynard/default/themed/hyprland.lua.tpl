@@ -1,5 +1,5 @@
-local active_border_color = {{ hypr_gradient hyprland_active_border accent }}
-local inactive_border_color = {{ hypr_gradient hyprland_inactive_border rgba(595959aa) }}
+local active_border_color = { colors = { "{{ active_border }}", "{{ active_border_end }}" }, angle = 45 }
+local inactive_border_color = "{{ inactive_border }}"
 
 hl.config({
   general = {

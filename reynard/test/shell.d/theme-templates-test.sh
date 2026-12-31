@@ -18,7 +18,6 @@ foreground = "#e0e0e0"
 background = "#000000"
 red = "#ff0000"
 blue = "#0000ff"
-hyprland_active_border = "0xffa8b0c0 rgb(10,20,300,0.5) accent -12.5deg"
 EOF
 
 cat >"$themed/probe.txt.tpl" <<'EOF'
@@ -27,9 +26,6 @@ round={{ mix background accent 30% }} {{ mix background accent 0.3 }} {{ mix bac
 variants={{ mix_strip background accent 30% }} {{ mix_rgb red blue 50% }}
 spacing={{  mix   background   accent   30%  }} {{accent}}
 untouched={{ mix nope accent 30% }} {{ mix background accent }} {{ unknown_key }} {{{ accent }}}
-hypr={{ hypr_gradient hyprland_active_border accent }} {{ hypr_gradient missing_border rgba(00000000) }} {{ hypr_gradient missing_border }}
-start={{ gradient_start hyprland_active_border accent }} {{ gradient_start missing_border 0xff112233 }}
-shell={{ shell_gradient hyprland_active_border accent }}
 EOF
 
 # A user template shadows the built-in of the same name, a file the theme ships
@@ -39,7 +35,7 @@ printf 'shipped\n' >"$next/foot.ini"
 : >"$themed/empty.txt.tpl"
 printf 'no newline {{ accent }}' >"$themed/tail.txt.tpl"
 # Function arguments may be separated by any whitespace, tabs included.
-printf '{{ mix\tbackground accent 30%% }} {{\tmix_rgb red\tblue 50%%\t}} {{ gradient_start\thyprland_active_border accent }}\n' >"$themed/tabs.txt.tpl"
+printf '{{ mix\tbackground accent 30%% }} {{\tmix_rgb red\tblue 50%%\t}}\n' >"$themed/tabs.txt.tpl"
 
 HOME="$home" XDG_STATE_HOME="$home/.local/state" REYNARD_PATH="$ROOT" PATH="$ROOT/bin:$PATH" "$ROOT/bin/reynard-theme-set-templates"
 
@@ -51,17 +47,14 @@ round=#4d0000 #4d0000 #200000 #ff0000
 variants=4d0000 128,0,128
 spacing=#4d0000 {{accent}}
 untouched={{ mix nope accent 30% }} {{ mix background accent }} {{ unknown_key }} {#ff0000}
-hypr={ colors = { "0xffa8b0c0", "rgb(10,20,300,0.5)", "#ff0000" }, angle = -12.5 } "rgba(00000000)" "missing_border"
-start=#a8b0c0 #112233
-shell=0xffa8b0c0 rgb(10,20,300,0.5) #ff0000 -12.5deg
 EOF
 )
 
 [[ $(<"$next/probe.txt") == "$expected" ]] ||
-  fail "theme templates render values, mixes and gradients as before: $(diff <(printf '%s\n' "$expected") "$next/probe.txt")"
-pass "theme templates render values, mixes and gradients as before"
+  fail "theme templates render values and mixes as before: $(diff <(printf '%s\n' "$expected") "$next/probe.txt")"
+pass "theme templates render values and mixes as before"
 
-[[ $(<"$next/tabs.txt") == "#4d0000 128,0,128 #a8b0c0" ]] || fail "theme templates resolve function tokens separated by tabs"
+[[ $(<"$next/tabs.txt") == "#4d0000 128,0,128" ]] || fail "theme templates resolve function tokens separated by tabs"
 pass "theme templates resolve function tokens separated by tabs"
 
 [[ $(<"$next/kitty.conf") == "user #ff0000" ]] || fail "a user template shadows the built-in of the same name"
@@ -399,37 +392,15 @@ background = "#111111"
 foreground = "#eeeeee"
 accent = ""
 blue = "#336699"
-hyprland_active_border = ""
 EOF
-cat >"$empty_themed/empty-fallback.txt.tpl" <<'EOF'
-hypr={{ hypr_gradient hyprland_active_border blue }}
-shell={{ shell_gradient hyprland_active_border blue }}
-start={{ gradient_start hyprland_active_border blue }}
-literal={{ gradient_start hyprland_active_border 0xff112233 }}
-EOF
+printf '%s\n' '{{ accent }} {{ active_border }} {{ active_border_end }}' >"$empty_themed/empty-fallback.txt.tpl"
 HOME="$empty_home" XDG_STATE_HOME="$empty_home/.local/state" REYNARD_PATH="$ROOT" PATH="$ROOT/bin:$PATH" \
   "$ROOT/bin/reynard-theme-set-templates" 2>"$test_tmp/empty.err"
 [[ ! -s $test_tmp/empty.err ]] ||
   fail "empty theme colors render without errors" "$(cat "$test_tmp/empty.err")"
-expected_empty=$(cat <<'EOF'
-hypr="#336699"
-shell=#336699
-start=#336699
-literal=#112233
-EOF
-)
-[[ $(<"$empty_next/empty-fallback.txt") == "$expected_empty" ]] ||
-  fail "empty theme colors use their gradient fallbacks: $(diff <(printf '%s\n' "$expected_empty") "$empty_next/empty-fallback.txt")"
-pass "empty theme colors fall back cleanly in gradient helpers"
-
-# An empty fallback alias keeps the literal name, as a missing fallback does.
-printf 'background = "#111111"\nforeground = "#eeeeee"\n' >"$empty_next/colors.toml"
-printf '{{ gradient_start missing_border accent }}\n' >"$empty_themed/empty-alias.txt.tpl"
-HOME="$empty_home" XDG_STATE_HOME="$empty_home/.local/state" REYNARD_PATH="$ROOT" PATH="$ROOT/bin:$PATH" \
-  "$ROOT/bin/reynard-theme-set-templates" 2>"$test_tmp/empty-alias.err"
-[[ ! -s $test_tmp/empty-alias.err ]] || fail "an empty fallback alias renders without errors" "$(cat "$test_tmp/empty-alias.err")"
-[[ $(<"$empty_next/empty-alias.txt") == "accent" ]] || fail "an empty fallback alias keeps its literal name"
-pass "an empty fallback alias keeps its literal name"
+[[ $(<"$empty_next/empty-fallback.txt") == "#336699 #336699 #336699" ]] ||
+  fail "empty theme colors fall back to the theme's others" "$(<"$empty_next/empty-fallback.txt")"
+pass "empty theme colors fall back to the theme's others"
 
 if timeout 2s "$ROOT/bin/reynard-theme-color" --file >/dev/null 2>&1; then
   fail "reynard-theme-color rejects --file without a value"

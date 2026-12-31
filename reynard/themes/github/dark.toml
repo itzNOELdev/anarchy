@@ -2,7 +2,13 @@ name = "GitHub"
 
 accent = "#2f81f7"
 selection = "#30363d"
+selection_foreground = "#e6edf3"
 muted = "#6e7681"
+cursor = "#2f81f7"
+
+active_border = "#2f81f7"
+active_border_end = "#bc8cff"
+inactive_border = "#30363d"
 
 background = "#0d1117"
 dark_background = "#090c10"

@@ -2,7 +2,13 @@ name = "Rosé Pine"
 
 accent = "#b4637a"
 selection = "#dfdad9"
+selection_foreground = "#464261"
 muted = "#9893a5"
+cursor = "#b4637a"
+
+active_border = "#b4637a"
+active_border_end = "#907aa9"
+inactive_border = "#dfdad9"
 
 background = "#faf4ed"
 dark_background = "#f2e9e1"

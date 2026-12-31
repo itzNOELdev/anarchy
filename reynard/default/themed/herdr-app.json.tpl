@@ -2,7 +2,7 @@
   "background": "{{ background }}",
   "foreground": "{{ foreground }}",
   "selection": "{{ selection }}",
-  "cursor": "{{ bright_foreground }}",
+  "cursor": "{{ cursor }}",
   "ansi": [
     "{{ background }}", "{{ red }}", "{{ green }}", "{{ yellow }}",
     "{{ blue }}", "{{ magenta }}", "{{ cyan }}", "{{ foreground }}",

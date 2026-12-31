@@ -1,4 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="JetBrainsMono Nerd Font" xml:space="preserve">
+  <defs>
+    <linearGradient id="border" gradientUnits="userSpaceOnUse" x1="72" y1="42" x2="732" y2="704">
+      <stop offset="0" stop-color="{{ active_border }}"/>
+      <stop offset="1" stop-color="{{ active_border_end }}"/>
+    </linearGradient>
+  </defs>
   <!-- The bar -->
   <rect x="74" y="11" width="13" height="13" fill="{{ foreground }}" rx="3"/>
   <text x="104" y="23" font-size="14" fill="{{ foreground }}" fill-opacity="0.6">2</text>
@@ -11,7 +17,7 @@
   <text x="1172" y="23" font-size="15" fill="{{ foreground }}" text-anchor="middle">&#xf0928;</text>
   <text x="1199" y="23" font-size="15" fill="{{ foreground }}" text-anchor="middle">&#xf0079;</text>
   <!-- The editor -->
-  <rect x="72" y="42" width="660" height="662" fill="{{ background }}" stroke="{{ accent }}" stroke-width="2"/>
+  <rect x="72" y="42" width="660" height="662" fill="{{ background }}" stroke="url(#border)" stroke-width="3"/>
   <rect x="73" y="405" width="658" height="30" fill="{{ lighter_background }}"/>
   <path d="M147.0 276V594" stroke="{{ muted }}" stroke-opacity="0.6"/>
   <path d="M192.6 436V562" stroke="{{ muted }}" stroke-opacity="0.6"/>
@@ -51,7 +57,7 @@
   <text x="146.0" y="618" font-size="19"><tspan fill="{{ foreground }}">desk = </tspan><tspan fill="{{ yellow }}">Desk</tspan><tspan fill="{{ muted }}">(</tspan><tspan fill="{{ green }}">"you"</tspan><tspan fill="{{ foreground }}">, [], </tspan><tspan fill="{{ orange }}">True</tspan><tspan fill="{{ muted }}">)</tspan></text>
   <text x="126" y="650" font-size="17" fill="{{ muted }}" text-anchor="end">19</text>
   <text x="146.0" y="650" font-size="19"><tspan fill="{{ foreground }}">desk.</tspan><tspan fill="{{ blue }}">open</tspan><tspan fill="{{ muted }}">(</tspan><tspan fill="{{ green }}">"Files"</tspan><tspan fill="{{ muted }}">)</tspan></text>
-  <rect x="431.0" y="408" width="11" height="24" fill="{{ foreground }}"/>
+  <rect x="431.0" y="408" width="11" height="24" fill="{{ cursor }}"/>
   <rect x="73" y="671" width="658" height="32" fill="{{ lighter_background }}"/>
   <path d="M73 671H159L171 687L159 703H73Z" fill="{{ accent }}"/>
   <text x="119.0" y="692" font-size="14" fill="{{ background }}" text-anchor="middle" font-weight="700">NORMAL</text>
@@ -62,7 +68,7 @@
   <path d="M641 671H731V703H641L629 687Z" fill="{{ accent }}"/>
   <text x="686.0" y="692" font-size="14" fill="{{ background }}" text-anchor="middle" font-weight="700">&#xf0954; 14:40</text>
   <!-- Files -->
-  <rect x="742" y="42" width="466" height="350" fill="{{ background }}" stroke="{{ muted }}" stroke-width="2"/>
+  <rect x="742" y="42" width="466" height="350" fill="{{ background }}" stroke="{{ inactive_border }}" stroke-width="3"/>
   <text x="764" y="74" font-size="16" fill="{{ foreground }}" fill-opacity="0.6">~</text>
   <text x="780" y="74" font-size="16" fill="{{ muted }}">/</text>
   <text x="794" y="74" font-size="16" fill="{{ foreground }}" font-weight="700">Projects</text>
@@ -104,7 +110,7 @@
   <text x="954" y="366" font-size="16" fill="{{ foreground }}">photos.zip</text>
   <text x="1184" y="365" font-size="13" fill="{{ foreground }}" text-anchor="end" fill-opacity="0.6">81 MB</text>
   <!-- Music -->
-  <rect x="742" y="402" width="466" height="302" fill="{{ background }}" stroke="{{ muted }}" stroke-width="2"/>
+  <rect x="742" y="402" width="466" height="302" fill="{{ background }}" stroke="{{ inactive_border }}" stroke-width="3"/>
   <rect x="764" y="424" width="52" height="52" fill="{{ accent }}"/>
   <text x="790" y="460" font-size="30" fill="{{ background }}" text-anchor="middle">&#xf075a;</text>
   <text x="832" y="446" font-size="17" fill="{{ foreground }}" font-weight="700">Organised Chaos</text>

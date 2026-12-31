@@ -34,7 +34,7 @@ return {
         bright_magenta = "{{ bright_magenta }}",
 
         accent = "{{ accent }}",
-        cursor = "{{ bright_foreground }}",
+        cursor = "{{ cursor }}",
         foreground = "{{ foreground }}",
         background = "{{ background }}",
         selection = "{{ selection }}",

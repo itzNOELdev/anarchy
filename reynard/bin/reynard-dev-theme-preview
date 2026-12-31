@@ -426,6 +426,7 @@ fi
 print_gradient background bright_foreground
 print_neutral_ramp "$mode"
 print_group "Foundation" background foreground accent selection
+print_group "Cursor and borders" cursor active_border active_border_end inactive_border
 print_selection_sample
 print_practical_samples
 print_ansi_palette

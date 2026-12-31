@@ -3,14 +3,15 @@ background {{ background }}
 selection_foreground {{ selection_foreground }}
 selection_background {{ selection }}
 
-cursor {{ bright_foreground }}
+cursor {{ cursor }}
 cursor_text_color {{ background }}
 
 # Lets a reload change the background opacity, as Glassy windows do, since
 # kitty only allows that when this is on from launch.
 dynamic_background_opacity yes
 
-active_border_color {{ accent }}
+active_border_color {{ active_border }}
+inactive_border_color {{ inactive_border }}
 active_tab_background {{ accent }}
 
 color0 {{ background }}

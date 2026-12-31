@@ -238,7 +238,7 @@ Rectangle {
 The unqualified import can remain for `Style`, `Util`, and `Border`. Existing third-party plugins that use bare `Color` must make the same change; fixing the host shell does not change a plugin's import scope.
 
 See [`theming.md`](theming.md) for the full theme/template workflow,
-including generated `*.tpl` files, gradient helpers, and shell border syntax.
+including generated `*.tpl` files, and shell border syntax.
 
 Themes ship colors in `themes/<name>/dark.toml` or `light.toml` and surface roles +
 sizing in `themes/<name>/shell.toml`. Defaults are generated from

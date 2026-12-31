@@ -20,8 +20,8 @@ size-vertical    = 28
 # Shared Hyprland-derived border tokens. Surface sections reference these so
 # lock, notifications, popups, and menu-style cards stay aligned with the
 # current Hyprland active-border gradient.
-active-border            = "{{ shell_gradient hyprland_active_border accent }}"
-active-border-foreground = "{{ shell_gradient hyprland_active_border foreground }}"
+active-border            = "{{ active_border }} {{ active_border_end }} 45deg"
+active-border-foreground = "{{ foreground }}"
 
 [controls]
 # Shared state tokens for interactive control chrome (buttons, dropdowns,

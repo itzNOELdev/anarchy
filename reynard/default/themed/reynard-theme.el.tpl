@@ -5,7 +5,7 @@
 (custom-theme-set-faces
  'reynard
  '(default ((t (:foreground "{{ foreground }}" :background "{{ background }}"))))
- '(cursor ((t (:background "{{ bright_foreground }}"))))
+ '(cursor ((t (:background "{{ cursor }}"))))
  '(region ((t (:foreground "{{ selection_foreground }}" :background "{{ selection }}" :extend t))))
  '(highlight ((t (:background "{{ lighter_background }}"))))
  '(hl-line ((t (:background "{{ lighter_background }}" :extend t))))

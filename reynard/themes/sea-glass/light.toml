@@ -1,6 +1,12 @@
 accent = "#396355"
 selection = "#bad6c9"
+selection_foreground = "#142f27"
 muted = "#536e65"
+cursor = "#396355"
+
+active_border = "#396355"
+active_border_end = "#2d5577"
+inactive_border = "#bad6c9"
 
 background = "#dcede5"
 dark_background = "#cde3d9"

@@ -7,7 +7,7 @@ blur=yes
 selection-foreground={{ selection_foreground_strip }}
 selection-background={{ selection_strip }}
 
-cursor={{ background_strip }} {{ bright_foreground_strip }}
+cursor={{ background_strip }} {{ cursor_strip }}
 
 regular0={{ background_strip }}
 regular1={{ red_strip }}

@@ -88,13 +88,19 @@ What this does not cover: a theme distributed as an archive rather than a git re
 ## Color files
 
 `dark.toml` and `light.toml` provide the palette keys used by templates. Keys are grouped
-semantic-first: accent/selection/muted, then the backgrounds, then the
+semantic-first: accent/selection/muted/cursor, then the window borders, then the backgrounds, then the
 foregrounds, then the named colors:
 
 ```toml
 accent = "#7aa2f7"
 selection = "#292e42"
+selection_foreground = "#c0caf5"
 muted = "#414868"
+cursor = "#7aa2f7"
+
+active_border = "#7aa2f7"
+active_border_end = "#ad8ee6"
+inactive_border = "#292e42"
 
 background = "#1a1b26"
 dark_background = "#13141c"
@@ -110,6 +116,10 @@ red = "#f7768e"
 blue = "#7aa2f7"
 ```
 
+Every theme Reynard ships sets the same 30 colors. A key another theme leaves out is worked out from the rest by `reynard-theme-color`: the borders from `accent` and `selection`, `cursor` and `selection_foreground` from `bright_foreground`.
+
+The focused window's border blends from `active_border` to `active_border_end` at 45 degrees, and `inactive_border` is every other window's. A theme that wants another angle, more colors or see-through borders ships its own `hyprland.lua`.
+
 Any key can be referenced from a template with `{{ key }}`. The foundational
 shell palette is loaded from:
 
@@ -121,10 +131,8 @@ shell palette is loaded from:
 
 The neutral ramp is centered on `background -> bright_foreground`. Dark themes
 should read from darkest to lightest; light themes should read from lightest to
-darkest. Terminal and editor cursors use `bright_foreground`; there is no
-separate cursor palette key. `selection` is the text-selection background stop
-in that ramp; Reynard derives `selection_background = selection` and
-`selection_foreground = bright_foreground`. Use
+darkest. Terminal and editor cursors use `cursor`. `selection` is the
+text-selection background stop in that ramp, and `selection_foreground` the text on it. Use
 `reynard dev theme-preview [theme]` to inspect that ramp, including
 `dark_background`, `darker_background`, and a selected-text sample.
 
@@ -153,27 +161,6 @@ percentage:
 {{ mix_strip background accent 0.35 }}
 {{ mix_rgb background foreground 50 }}
 ```
-
-### Gradient helpers
-
-Some theme keys can be either a solid color or a Hyprland-style gradient:
-
-```toml
-hyprland_active_border = "rgba(33ccffee) rgba(00ff99ee) 45deg"
-```
-
-Gradient helper placeholders understand those values:
-
-| Helper | Use | Example output |
-|--------|-----|----------------|
-| `{{ hypr_gradient hyprland_active_border accent }}` | Hyprland Lua config | `{ colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 }` |
-| `{{ shell_gradient hyprland_active_border accent }}` | shell border tokens | `rgba(33ccffee) rgba(00ff99ee) 45deg` |
-| `{{ gradient_start hyprland_active_border accent }}` | flat-color-only consumers | `#33ccff` |
-
-The second argument is a fallback. For example,
-`{{ shell_gradient hyprland_active_border accent }}` means: use
-`hyprland_active_border` if the theme defines it; otherwise use `accent`.
-The helper does not choose the first color unless you use `gradient_start`.
 
 ## `shell.toml`
 
@@ -353,24 +340,7 @@ flat first-stop color for consumers that cannot render full border specs.
 ## Hyprland templates
 
 Hyprland theme output is generated from `default/themed/hyprland.lua.tpl`.
-Use `hypr_gradient` for border values because Hyprland's Lua config wants a
-Lua string for solid colors and a Lua table for gradients:
-
-```lua
-local active_border_color = {{ hypr_gradient hyprland_active_border accent }}
-```
-
-For a solid fallback this renders:
-
-```lua
-local active_border_color = "#7aa2f7"
-```
-
-For a gradient it renders:
-
-```lua
-local active_border_color = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 }
-```
+It sets the window and group borders from `active_border`, `active_border_end` and `inactive_border`.
 
 ## Fcitx candidate window
 

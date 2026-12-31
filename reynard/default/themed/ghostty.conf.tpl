@@ -1,6 +1,6 @@
 background = {{ background }}
 foreground = {{ foreground }}
-cursor-color = {{ bright_foreground }}
+cursor-color = {{ cursor }}
 selection-background = {{ selection }}
 selection-foreground = {{ selection_foreground }}
 

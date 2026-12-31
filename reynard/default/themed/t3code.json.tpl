@@ -43,7 +43,7 @@
 
     "terminalBackground": "{{ background }}",
     "terminalForeground": "{{ foreground }}",
-    "terminalCursor": "{{ bright_foreground }}",
+    "terminalCursor": "{{ cursor }}",
     "terminalSelection": "{{ selection }}",
     "terminalScrollbar": "{{ muted }}",
     "terminalScrollbarHover": "{{ dark_foreground }}"

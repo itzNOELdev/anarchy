@@ -19,9 +19,10 @@ if not args or args[0].startswith("-") or args[-1] == "--out":
     sys.exit(2)
 theme = args[0]
 chosen_out = args[args.index("--out") + 1] if "--out" in args else None
-REQUIRED = ["accent", "selection", "muted", "background", "dark_background", "darker_background",
+REQUIRED = ["accent", "selection", "selection_foreground", "muted", "cursor", "active_border",
+            "active_border_end", "inactive_border", "background", "dark_background", "darker_background",
             "lighter_background", "foreground", "dark_foreground", "light_foreground", "bright_foreground",
-            "red", "yellow", "green", "cyan", "blue", "magenta", "bright_red", "bright_yellow", "bright_green",
+            "red", "yellow", "orange", "green", "cyan", "blue", "magenta", "brown", "bright_red", "bright_yellow", "bright_green",
             "bright_cyan", "bright_blue", "bright_magenta"]
 
 halves = [half for half in ("dark", "light") if os.path.isfile(os.path.join(theme, f"{half}.toml"))]
@@ -123,7 +124,7 @@ def look(mode, out):
     text(W // 2 - 60, 21, "Sunday 21:14", c("foreground"), 13)
     text(W - 150, 21, "wifi  vol  bat", c("dark_foreground"), 13)
     # Focused terminal
-    rect(80, 70, 760, 640, c("background") + "f2", c("accent"), 3)
+    rect(80, 70, 760, 640, c("background") + "f2", c("active_border"), 3)
     lines = [
         [("~/Projects", "blue"), (" ❯ ", "accent"), ("ls -la", "foreground")],
         [("drwxr-xr-x", "dark_foreground"), (" src/", "blue"), ("  README.md", "foreground"), ("  build.sh", "green")],

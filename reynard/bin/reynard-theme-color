@@ -187,7 +187,11 @@ resolve_theme_colors() {
   default_to_color light_foreground foreground
   default_to_color bright_foreground foreground
   default_to_color selection_foreground bright_foreground
-  THEME_COLORS[cursor]="${THEME_COLORS[bright_foreground]}"
+  default_to_color cursor bright_foreground
+
+  default_to_color active_border accent
+  default_to_color active_border_end active_border
+  default_to_color inactive_border selection
 
   default_to_color orange yellow
   default_to_mix brown orange "#000000" 50%
