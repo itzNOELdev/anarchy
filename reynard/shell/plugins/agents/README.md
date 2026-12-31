@@ -67,7 +67,8 @@ them into: a line per subscription account and per pay-as-you-go provider.
   `reynard agent desktop`. Claude and ChatGPT keep a profile per account, so
   an account's line opens that account without switching to it; Antigravity
   and Grok Bot have one sign-in, so theirs switches first. The app keeps its
-  own sign-in.
+  own sign-in. A first sign-in also keeps the app in the dock when it's
+  installed.
 - **Spend** — pay-as-you-go agents show what the account spent in the last
   30 days, a bar a day, or, against a monthly cap when there is one, this
   month's spend as a meter. Hovering a bar lights it up and names its day,

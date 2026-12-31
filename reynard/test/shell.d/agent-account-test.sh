@@ -1302,4 +1302,32 @@ pass "any account can be removed, the primary handing its role on"
   reynard-agent-account-remove claude main </dev/null >/dev/null
   [[ $(<"$app/marker") == "main-profile" && -n $(profile_of main) ]] || fail "whoever signs in next does not land in the removed account's desktop app"
   pass "each Claude account keeps a desktop profile of its own"
+
+  # The desktop app needs a sign-in of its own, so a first one says so up front
+  # and its notification becomes the way on to the app. An app that is signed in
+  # already leaves the usual one, and a sign-in that fails takes its own down.
+  two="$test_tmp/two"
+  mkdir -p "$two/bin"
+  printf '#!/bin/bash\nif [[ $1 == "--software" ]]; then echo claude-desktop; else echo com.anthropic.ClaudeDesktop; fi\n' >"$two/bin/reynard-agent-app-id"
+  printf '#!/bin/bash\nprintf "dock %%s\\n" "$*" >>"$REYNARD_TEST_NOTIFICATIONS"\n' >"$two/bin/reynard-dock"
+  printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"$REYNARD_TEST_NOTIFICATIONS"\n[[ $1 != -p ]] || echo 7\n' >"$two/bin/reynard-notification-send"
+  printf '#!/bin/bash\nprintf "shell %%s\\n" "$*" >>"$REYNARD_TEST_NOTIFICATIONS"\n' >"$two/bin/reynard-shell"
+  chmod +x "$two/bin/"*
+  first_sign_in() {
+    local cookies="$two/$1/.var/app/com.anthropic.ClaudeDesktop/config/Claude"
+    : >"$notifications"
+    mkdir -p "$two/$1/.claude" "$cookies"
+    [[ -z ${3:-} ]] || sqlite3 "$cookies/Cookies" "CREATE TABLE cookies (name TEXT); INSERT INTO cookies VALUES ('$3')"
+    env -u XDG_CONFIG_HOME HOME="$two/$1" XDG_STATE_HOME="$two/$1/state" PATH="$two/bin:$PATH" REYNARD_TEST_LOGIN_UUID="$2" \
+      REYNARD_TEST_LOGIN_EMAIL=two@example.com reynard-agent-account-add --events claude </dev/null >/dev/null 2>&1
+  }
+  first_sign_in out u-two ajs_anonymous_id || fail "a first Claude sign-in with the app signed out finishes"
+  [[ $(head -1 "$notifications") == "-p "* ]] && grep -q -- "^-r 7 .*--action .* reynard-agent-desktop claude --action .* reynard-agent --agent claude" "$notifications" &&
+    grep -qx "dock pin com.anthropic.ClaudeDesktop" "$notifications" ||
+    fail "the first sign-in leads on to the desktop app, and keeps it in the dock" "$(<"$notifications")"
+  first_sign_in in u-two sessionKey || fail "a first Claude sign-in with the app signed in finishes"
+  if grep -qE -- "^-p |^-r 7 " "$notifications"; then fail "a desktop app that is signed in needs no second step" "$(<"$notifications")"; fi
+  if first_sign_in failed ""; then fail "a sign-in that doesn't finish fails"; fi
+  grep -qx "shell -q notifications dismissId 7" "$notifications" || fail "a failed sign-in takes its notification down" "$(<"$notifications")"
+  pass "a first Claude sign-in leads on to the desktop app's"
 )
