@@ -12,7 +12,10 @@ import Quickshell.Wayland
 // `phase`, `progress`, `colors`, `password` (Password.qml), `layouts`
 // (Layouts.qml), `submit()`, `dismiss()`, `showPointer()` and `power(action)`,
 // and optionally a `message`, and `face` with a `faceMode` for Face Unlock's
-// eyes under the field, which a click or an empty password opens. The clock and the power button in the bottom
+// eyes under the field, which a click or an empty password opens. Where there
+// are several `people`, the logo makes way for them (People.qml), with
+// `current` the one the password is for and `choose(index)` another, and
+// `switching` offers the way back to the desktop it opened over. The clock and the power button in the bottom
 // corners are the login screen's alone, so they fade in once it is up.
 PanelWindow {
   id: window
@@ -69,13 +72,49 @@ PanelWindow {
     password.revealed = shown && field.visible
   }
 
+  // The logo makes way for several people once the login screen is up, where
+  // the boot splash left it until then. The field never moves.
+  readonly property bool crowded: extras.wanted && (shell.people?.length ?? 0) > 1
+  property real lift: crowded ? 1 : 0
+  Behavior on lift {
+    NumberAnimation {
+      duration: 290
+      easing.type: Easing.InOutCubic
+    }
+  }
+  // Narrower than the logo on a portrait screen at scale 2.
+  readonly property real logoWidth: Math.min(840, width - 80)
+  readonly property real logoHeight: logoWidth * 18 / 84
+  readonly property real fieldTop: (height + logoHeight) / 2 + 40
+
   Logo {
     id: logo
-    anchors.centerIn: parent
-    // Narrower than the logo on a portrait screen at scale 2.
-    width: Math.min(840, parent.width - 80)
-    height: width * 18 / 84
+    width: window.logoWidth
+    height: window.logoHeight
+    x: (parent.width - width) / 2
+    // Scaled rather than resized, so it is drawn once.
+    scale: 1 - 0.58 * window.lift
+    y: (parent.height - height) / 2 + (parent.height * 0.19 - parent.height / 2) * window.lift
     color: window.colors.accent
+  }
+
+  Loader {
+    id: crowd
+    active: window.crowded
+    anchors.horizontalCenter: parent.horizontalCenter
+    width: parent.width
+    y: window.fieldTop - 32 - height
+    // Once the logo has left the room.
+    opacity: Math.max(0, window.lift * 2 - 1)
+
+    sourceComponent: People {
+      list: window.shell.people
+      current: window.shell.current
+      colors: window.colors
+      family: mono.name
+      Component.onCompleted: settled = true
+      onPicked: index => window.shell.choose(index)
+    }
   }
 
   // The time and the date, where the lock screen has its music, so the logo
@@ -172,7 +211,7 @@ PanelWindow {
     width: 286
     height: 48
     x: (parent.width - width) / 2
-    y: logo.y + logo.height + 40
+    y: window.fieldTop
 
     readonly property color color: window.password.failed ? window.colors.error : window.colors.foreground
     // Where the dots or the shown password stop, 8px before the eye.
@@ -281,7 +320,7 @@ PanelWindow {
   // What there is to say under the field, or under the eyes.
   readonly property string words: {
     if (shell.message) return shell.message
-    if (!eyes.visible) return ""
+    if (!eyes.visible) return shell.switching && field.visible ? "Escape goes back" : ""
     return shell.faceMode === "waiting" ? "Press Enter, or click the eyes" : shell.faceMode === "looking" ? "Looking" : ""
   }
 
@@ -408,6 +447,10 @@ PanelWindow {
       if (power.visible && power.handleKey(event.key)) return
       // Anything else is the password's.
       power.open = false
+      if (window.crowded && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+        window.shell.choose(window.shell.current + (event.key === Qt.Key_Left ? -1 : 1))
+        return
+      }
       const action = window.password.actionForKey(
         event.key, event.modifiers, event.text, event.isAutoRepeat,
         field.visible, window.layouts.count

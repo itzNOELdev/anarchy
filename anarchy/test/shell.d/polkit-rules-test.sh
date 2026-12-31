@@ -46,7 +46,7 @@ const bin = '/usr/share/anarchy/bin/anarchy-'
 
 for (const line of ['/usr/bin/iw dev wlan0 scan abort', '/usr/bin/iw dev wifi_0.1-a scan abort', '/usr/bin/chronyc burst 4/4',
   '/usr/bin/chronyc makestep', bin + 'restart-trackpad-driver', bin + 'theme-set-browser-policy 1c2027',
-  bin + 'theme-set-edge-policy 1a1b26 a9b1d6'])
+  bin + 'theme-set-edge-policy 1a1b26 a9b1d6', bin + 'theme-set-login-colors 1a1b26 c0caf5 a8cd76 f7768e'])
   run(line, anyone)
 for (const line of [bin + 'dns Cloudflare', bin + 'dns DHCP', bin + 'theme-set-splash-scale',
   bin + 'theme-set-splash-colors 1a1b26 c0caf5 a8cd76 f7768e'])
@@ -57,6 +57,7 @@ for (const line of ['/usr/bin/iw dev wlan0 scan', '/usr/bin/iw dev wlan0 scan ab
   bin + 'restart-trackpad-driver --anything', bin + 'theme-set-browser-policy', bin + 'theme-set-browser-policy 1C2027',
   bin + 'theme-set-browser-policy 1c2027 /etc/shadow', bin + 'theme-set-edge-policy 1a1b26', bin + 'dns Custom 1.1.1.1',
   bin + 'dns Quad9', bin + 'dns', bin + 'theme-set-splash-scale /etc/shadow', bin + 'theme-set-splash-colors 1a1b26',
+  bin + 'theme-set-login-colors 1a1b26 c0caf5 a8cd76', bin + 'theme-set-login-colors 1a1b26 c0caf5 a8cd76 f7768e 1000',
   '/bin/sh', ''])
   run(line, nobody)
 run('/usr/bin/chronyc makestep', nobody, 'postgres')
@@ -67,6 +68,11 @@ const units = 'org.freedesktop.systemd1.manage-units'
 for (const verb of ['start', 'stop'])
   check(units, unit('bluetooth.service', verb), ['yes', 'yes', 'yes', 'ask', 'ask'], `bluetooth.service can be told to ${verb}`)
 check(units, unit('bluetooth.service', 'restart'), nobody, 'only starting and stopping Bluetooth is allowed')
+for (const vt of [7, 12])
+  check(units, unit(`anarchy-switch-user@${vt}.service`, 'start'), ['yes', 'ask', 'yes', 'ask', 'ask'], `a login screen opens on console ${vt}`)
+for (const [name, verb] of [['anarchy-switch-user@1.service', 'start'], ['anarchy-switch-user@13.service', 'start'],
+  ['anarchy-switch-user@7.service', 'stop'], ['anarchy-switch-user@7.service.d', 'start']])
+  check(units, unit(name, verb), nobody, `${verb} ${name} asks`)
 check(units, unit('sshd.service', 'start'), nobody, 'no other unit is allowed')
 check('org.freedesktop.timedate1.set-timezone', {}, administrators, 'an administrator changes the time zone')
 check('org.freedesktop.timedate1.set-time', {}, nobody, 'setting the time asks')

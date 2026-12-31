@@ -951,6 +951,7 @@
   "lock.restart": "Restart",
   "lock.shutDown": "Shut down",
   "lock.sleep": "Sleep",
+  "lock.switchUser": "Switch user",
   "lock.updating": "An update is being installed",
   "lock.wrongCapsLock": "Wrong. Caps Lock is on",
   "media.mediaSource": "Media source",

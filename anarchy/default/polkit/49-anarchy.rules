@@ -22,7 +22,9 @@
     bin + "restart-trackpad-driver",
     // Chromium's and Edge's colors are set by policy files, only root's to write.
     bin + "theme-set-browser-policy " + color,
-    bin + "theme-set-edge-policy " + color + " " + color
+    bin + "theme-set-edge-policy " + color + " " + color,
+    // The login screen's colors while this person is chosen on it.
+    bin + "theme-set-login-colors " + [color, color, color, color].join(" ")
   ];
 
   // For administrators, wherever they are: these are the computer's, not the
@@ -59,6 +61,13 @@
     if (action.id == "org.freedesktop.systemd1.manage-units" && (administrator || here) &&
         action.lookup("unit") == "bluetooth.service" &&
         (action.lookup("verb") == "start" || action.lookup("verb") == "stop")) {
+      return polkit.Result.YES;
+    }
+
+    // A second login screen, over a desktop anarchy-system-switch-user locked.
+    if (action.id == "org.freedesktop.systemd1.manage-units" && here &&
+        /^anarchy-switch-user@([7-9]|1[0-2])\.service$/.test(action.lookup("unit")) &&
+        action.lookup("verb") == "start") {
       return polkit.Result.YES;
     }
 

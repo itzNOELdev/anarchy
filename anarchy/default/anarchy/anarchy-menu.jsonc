@@ -42,6 +42,7 @@
   "system.screensaver": {"icon":"󱄄","label":"Screensaver","action":"anarchy-launch-screensaver force"},
   "system.lock": {"icon":"","label":"Lock","searchTerms":["screen"],"action":"anarchy-system-lock"},
   "system.suspend": {"icon":"󰤄","label":"Suspend","searchTerms":["sleep"],"when":"! anarchy-toggle-enabled suspend-off && ! anarchy-sleep-disabled","action":"anarchy-system suspend"},
+  "system.switchUser": {"icon":"󰀔","label":"Switch User","searchTerms":["account","person","login"],"description":"Locks this desktop and lets someone else sign in","when":"anarchy-system-switch-user --available","action":"anarchy-system-switch-user"},
   "system.logout": {"icon":"󰍃","label":"Logout","action":"anarchy-system logout"},
   "system.logoutFresh": {"icon":"󰍃","label":"Logout and Start Fresh","searchTerms":["session","clean","empty"],"description":"The next login opens nothing from this session. The one after it does again","action":"anarchy-session fresh on && anarchy-system logout"},
   "system.reboot": {"icon":"","label":"Reboot","searchTerms":["restart"],"alt":"system.firmware","ctrl":"system.tiny","action":"anarchy-system reboot"},

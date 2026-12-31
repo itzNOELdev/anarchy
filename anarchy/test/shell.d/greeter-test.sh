@@ -104,6 +104,55 @@ wtype -s 100 -k Return -s 300
 logged $'user alice\nlooked\ncancelled\nuser alice\nrefused\ncancelled\nuser alice\nlooked\nstart login-session' "a face starts the session"
 pass "Enter alone looks for a face, and typing is still the password"
 
+# With several people: the login screen starts on the last one, the arrows
+# choose, and somebody who left their desktop open gets it back.
+kill $greetd $greeter 2>/dev/null || true
+wait $greetd $greeter 2>/dev/null || true
+cat >"$test_tmp/bin/getent" <<'SH'
+#!/bin/bash
+printf '%s\n' "root:x:0:0::/root:/bin/bash" "alice:x:1000:1000::/home/alice:/bin/bash" "daemon:x:1500:1500::/:/usr/sbin/nologin" "bob:x:1001:1001::/home/bob:/bin/bash" "gone:x:1002:1002::/home/gone:/bin/bash"
+SH
+cat >"$test_tmp/bin/busctl" <<'SH'
+#!/bin/bash
+locked=false
+[[ $* == *User1002* ]] && locked=true
+printf '{"type":"s","data":"%s"}\n' "Bob O'Neil" ""
+printf '{"type":"b","data":%s}\n' "$locked" false
+SH
+cat >"$test_tmp/bin/loginctl" <<'SH'
+#!/bin/bash
+case $1 in
+  list-sessions) echo "4 1001 bob seat0 tty7" ;;
+  show-session) printf 'User=1001\nClass=user\nSeat=seat0\nType=wayland\nState=online\n' ;;
+esac
+SH
+chmod +x "$test_tmp/bin/"{getent,busctl,loginctl}
+people=$(PATH=$test_tmp/bin:$PATH ANARCHY_LOGIN_COLORS_DIR="$test_tmp/none" "$ROOT/default/splash/people")
+[[ $(jq -r 'map("\(.user) \(.name) \(.session)") | join("|")' <<<"$people") == "alice Bob O'Neil |bob Bob O'Neil 4" ]] ||
+  fail "the login screen offers people, and neither services nor locked accounts" "$people"
+pass "the login screen offers people, and neither services nor locked accounts"
+
+: >"$test_tmp/log"
+python3 "$SHELL_TEST_DIR/fixtures/greeter/greetd.py" "$test_tmp/people.sock" "$test_tmp/log" &
+greetd=$!
+for (( i = 0; i < 100; i++ )); do
+  [[ -S $test_tmp/people.sock ]] && ! shown && break
+  sleep 0.05
+done
+PATH=$test_tmp/bin:$PATH GREETD_SOCK=$test_tmp/people.sock ANARCHY_GREETER_USER=alice ANARCHY_GREETER_LAST="$test_tmp/last" \
+  quickshell -n -p "$ROOT/default/splash/ui/greeter.qml" >>"$test_tmp/greeter.log" 2>&1 &
+greeter=$!
+for (( i = 0; i < 100; i++ )); do
+  shown && break
+  sleep 0.05
+done
+sleep 1
+# What was typed for alice isn't tried for bob.
+wtype -s 100 "typed" -s 60 -k Right -s 60 -k Right -s 60 "open sesame" -s 60 -k Return -s 100
+logged $'user bob\nstart resume' "a person who is still signed in is taken back to their desktop"
+[[ $(<"$test_tmp/last") == "bob" ]] || fail "the login screen remembers who signed in" "$(cat "$test_tmp/last")"
+pass "the login screen chooses between people and remembers the last"
+
 if grep -E "TypeError|ReferenceError|is not a type|Cannot assign|Binding loop" "$test_tmp/greeter.log"; then
   fail "the login screen runs without errors"
 fi

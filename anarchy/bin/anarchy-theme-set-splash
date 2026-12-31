@@ -8,14 +8,8 @@
 # /var/lib/anarchy/login; all of them are root's to write, which
 # anarchy-theme-set-splash-colors does.
 SYSTEM_COPY=${ANARCHY_SPLASH_COLORS_PATH:-/var/lib/anarchy/login/colors}
+OWN_COPIES=${SYSTEM_COPY%/*}/users
 SHUTDOWN_ICON=${SYSTEM_COPY%/*}/shutdown.png
-
-# These are the machine's, and the passwordless grant to write them
-# (default/polkit/49-anarchy.rules) is wheel's. Anyone else would be asked to
-# authenticate on every theme change; their theme stays their own.
-if (( EUID != 0 )) && [[ " $(id -Gn) " != *" wheel "* ]]; then
-  exit 0
-fi
 
 declare -A palette=()
 while IFS=$'\t' read -r key value; do
@@ -47,12 +41,24 @@ foreground=$(hex splash_foreground foreground c0caf5)
 accent=$(hex splash_accent accent a8cd76)
 error=$(hex splash_error red f7768e)
 
+# The login screen's while this person is chosen on it, which are their own.
+expected="background=#$background"$'\n'"foreground=#$foreground"$'\n'"accent=#$accent"$'\n'"error=#$error"
+if (( EUID != 0 )) && [[ $(cat "$OWN_COPIES/$EUID" 2>/dev/null) != "$expected" ]]; then
+  anarchy-theme-set-login-colors "$background" "$foreground" "$accent" "$error" || true
+fi
+
+# The rest are the machine's, and the passwordless grant to write them
+# (default/polkit/49-anarchy.rules) is wheel's. Anyone else would be asked to
+# authenticate on every theme change.
+if (( EUID != 0 )) && [[ " $(id -Gn) " != *" wheel "* ]]; then
+  exit 0
+fi
+
 # Skip the privileged write when the colors and shutdown icon are already in
 # place: this must match what the writer writes (anarchy-theme-set-splash-colors),
 # or every theme change writes again. The writer adds a line when the boot
 # splash's copy or the shutdown icon did not take them, so they are written
 # again.
-expected="background=#$background"$'\n'"foreground=#$foreground"$'\n'"accent=#$accent"$'\n'"error=#$error"
 if [[ -f $SYSTEM_COPY && -f $SHUTDOWN_ICON && $(<"$SYSTEM_COPY") == "$expected" ]]; then
   exit 0
 fi

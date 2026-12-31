@@ -1448,8 +1448,31 @@ Item {
     checkStrandedLock()
   }
 
+  // Someone who left this desktop for another's has come back through the login
+  // screen, which had their password. The word of a program isn't enough for
+  // that, so logind is asked for the session the password opened: this user's,
+  // greetd's, at this screen, and seconds old.
+  Process {
+    id: resumedCheck
+    property string session: ""
+    command: ["bash", "-c", "declare -A is; while IFS='=' read -r key value; do is[$key]=$value; done < <(loginctl show-session \"$1\" -p User -p Service -p Class -p Seat -p TimestampMonotonic); read -r up _ </proc/uptime; (( is[User] == UID )) && [[ ${is[Service]} == greetd && ${is[Class]} == user && ${is[Seat]} == seat0 ]] && (( ${up%.*} - is[TimestampMonotonic] / 1000000 < 20 ))", "bash", session]
+    onExited: code => {
+      if (code !== 0) root.logEvent("resume-refused")
+      else root.finishUnlock()
+    }
+  }
+
   ShellIpc {
     target: "lock"
+
+    // default/splash/resume.
+    function resumed(session: string): string {
+      if (!root.currentlyLocked()) return "unlocked"
+      if (!/^[A-Za-z0-9]+$/.test(session) || resumedCheck.running) return "refused"
+      resumedCheck.session = session
+      resumedCheck.running = true
+      return "ok"
+    }
 
     function lock(): string {
       if (!root.passwordPamConfigured) return "missing-pam"

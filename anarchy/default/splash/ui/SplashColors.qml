@@ -10,6 +10,8 @@ Scope {
   id: root
 
   required property string path
+  // Colors to take over the file's, in the same form, as a person's own.
+  property string over: ""
 
   readonly property var colors: {
     const result = {
@@ -18,7 +20,7 @@ Scope {
       accent: "#a8cd76",
       error: "#f7768e"
     }
-    for (const line of file.text().split("\n")) {
+    for (const line of (file.text() + "\n" + over).split("\n")) {
       const match = /^(background|foreground|accent|error)=(#[0-9a-fA-F]{6})$/.exec(line.trim())
       if (match) result[match[1]] = match[2]
     }

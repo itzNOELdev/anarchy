@@ -22,11 +22,15 @@ cat >"$test_tmp/bin/anarchy-theme-set-splash-colors" <<'SH'
 printf '%s\n' "$*" >>"$TEST_CALL_LOG"
 SH
 chmod +x "$test_tmp/bin/anarchy-theme-set-splash-colors"
+own_log="$test_tmp/login-colors.log"
+sed "s/TEST_CALL_LOG/TEST_OWN_LOG/" "$test_tmp/bin/anarchy-theme-set-splash-colors" >"$test_tmp/bin/anarchy-theme-set-login-colors"
+chmod +x "$test_tmp/bin/anarchy-theme-set-login-colors"
+export TEST_OWN_LOG=$own_log
 
 cat >"$test_tmp/bin/id" <<'SH'
 #!/bin/bash
 if [[ ${1:-} == "-Gn" ]]; then
-  echo "wheel"
+  echo "${TEST_GROUPS:-wheel}"
 else
   exec /usr/bin/id "$@"
 fi
@@ -54,6 +58,14 @@ assert_args() {
 cp "$ROOT/themes/tokyo-night/colors.toml" "$colors_file"
 run_set_splash
 assert_args "Tokyo Night resolves to its Plymouth splash colors" "1a1b26 c0caf5 a8cd76 f7768e"
+
+# Anybody's own colors on the login screen follow their theme; the computer's
+# are an administrator's.
+rm -f "$own_log"
+TEST_GROUPS="alice" run_set_splash
+assert_args "someone who isn't an administrator leaves the computer's colors alone" ""
+[[ $(cat "$own_log") == "1a1b26 c0caf5 a8cd76 f7768e" ]] || fail "their own login screen colors are written" "$(cat "$own_log")"
+pass "their own login screen colors are written"
 
 # A theme with no splash_* keys falls through to its standard palette.
 cp "$ROOT/themes/catppuccin/colors.toml" "$colors_file"

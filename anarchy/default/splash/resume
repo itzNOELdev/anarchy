@@ -1,0 +1,26 @@
+#!/bin/bash
+# What the login screen starts for someone who is already signed in: it takes
+# them back to that desktop instead of opening another, and ends. greetd runs it
+# as them, once their password was right, so their lock screen can let them in
+# on the strength of this session (lock's `resumed`).
+
+target=${1:?resume: which session?}
+
+[[ $(loginctl show-session "$target" -p User --value) == "$UID" ]] || exit 1
+loginctl activate "$target" || exit 1
+
+# Hyprland drops what it draws until its console is in front, and then shows
+# the last frame from before: unlocked any earlier, the desktop would go on
+# looking locked until something on it moved.
+for (( i = 0; i < 40; i++ )); do
+  [[ $(loginctl show-session "$target" -p Active --value) != "yes" ]] || break
+  sleep 0.05
+done
+sleep 0.3
+
+export ANARCHY_PATH=/usr/share/anarchy
+export PATH=$ANARCHY_PATH/bin:$PATH
+timeout 5 anarchy-shell -q lock resumed "$XDG_SESSION_ID"
+# The browsers' color is the computer's, and follows who is in front of it.
+timeout 10 anarchy-theme-set-browser
+exit 0

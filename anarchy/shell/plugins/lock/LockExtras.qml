@@ -42,11 +42,13 @@ Item {
   signal used()
 
   property bool sleepOffered: false
+  property bool othersHere: false
   property bool updating: false
   readonly property var powerRows: {
     var list = []
     if (updating) list.push({ note: true, glyph: "󰚰", text: I18n.t("lock.updating") })
     if (sleepOffered) list.push({ action: "suspend", glyph: "󰖔", text: I18n.t("lock.sleep") })
+    if (othersHere) list.push({ action: "switch-user", glyph: "󰀔", text: I18n.t("lock.switchUser") })
     list.push({ action: "logout", glyph: "󰍃", text: I18n.t("lock.logOut") })
     list.push({ action: "reboot", glyph: "󰜉", text: I18n.t("lock.restart") })
     list.push({ action: "shutdown", glyph: "󰐥", text: I18n.t("lock.shutDown") })
@@ -95,7 +97,7 @@ Item {
   }
 
   // Out here so a test can stand in for it.
-  property var run: function(action) { Quickshell.execDetached(["anarchy-system", action]) }
+  property var run: function(action) { Quickshell.execDetached(action === "switch-user" ? ["anarchy-system-switch-user"] : ["anarchy-system", action]) }
 
   // Enter, on whatever the keyboard is on.
   function activate() {
@@ -109,11 +111,12 @@ Item {
 
   Process {
     id: powerState
-    command: ["bash", "-c", "anarchy-toggle-enabled suspend-off || anarchy-sleep-disabled || echo sleep; lock=\"${XDG_RUNTIME_DIR:-/tmp/anarchy-$EUID}/anarchy-update.lock\"; [[ -f $lock && ! -L $lock ]] && ! flock -n \"$lock\" true && echo updating"]
+    command: ["bash", "-c", "anarchy-toggle-enabled suspend-off || anarchy-sleep-disabled || echo sleep; anarchy-system-switch-user --available && echo others; lock=\"${XDG_RUNTIME_DIR:-/tmp/anarchy-$EUID}/anarchy-update.lock\"; [[ -f $lock && ! -L $lock ]] && ! flock -n \"$lock\" true && echo updating"]
     stdout: StdioCollector { id: powerText; waitForEnd: true }
     onExited: {
       var lines = String(powerText.text || "").split("\n")
       root.sleepOffered = lines.indexOf("sleep") !== -1
+      root.othersHere = lines.indexOf("others") !== -1
       root.updating = lines.indexOf("updating") !== -1
     }
   }

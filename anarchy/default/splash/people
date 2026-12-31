@@ -1,0 +1,45 @@
+#!/bin/bash
+# The people the login screen offers, as a JSON list: everyone with an account
+# the accounts service calls a person's, by the name and picture set for them,
+# their login screen's colors, and the desktop they are still signed in to.
+
+shopt -s inherit_errexit
+colors_dir=${ANARCHY_LOGIN_COLORS_DIR:-/var/lib/anarchy/login/users}
+
+# uid and session of each desktop on this computer's screen.
+declare -A session=()
+while read -r id; do
+  uid="" class="" seat="" type="" state=""
+  while IFS='=' read -r key value; do
+    case $key in
+      User) uid=$value ;;
+      Class) class=$value ;;
+      Seat) seat=$value ;;
+      Type) type=$value ;;
+      State) state=$value ;;
+    esac
+  done < <(loginctl show-session "$id" -p User -p Class -p Seat -p Type -p State 2>/dev/null)
+  if [[ $class == user && $seat == seat0 && $type == wayland && $state != closing ]]; then
+    session[$uid]=$id
+  fi
+done < <(loginctl list-sessions --no-legend 2>/dev/null | awk '{ print $1 }')
+
+accounts=org.freedesktop.Accounts
+while IFS=: read -r user _ uid _ _ _ shell; do
+  (( uid >= 1000 && uid < 60000 )) || continue
+  [[ $shell != */nologin && $shell != */false ]] || continue
+
+  name="" picture="" locked=false hidden=false
+  # Busctl prints a JSON line for each property, in the order asked.
+  if properties=$(busctl --timeout=3 --json=short get-property "$accounts" "/org/freedesktop/Accounts/User$uid" \
+    "$accounts.User" RealName IconFile Locked SystemAccount 2>/dev/null); then
+    IFS=$'\t' read -r name picture locked hidden < <(jq -rs 'map(.data | tostring | gsub("[\t\n]"; " ") | if . == "" then " " else . end) | @tsv' <<<"$properties")
+  fi
+  [[ $locked != true && $hidden != true ]] || continue
+  [[ -f $picture && -r $picture ]] || picture=""
+  colors=""
+  [[ -r $colors_dir/$uid ]] && colors=$(<"$colors_dir/$uid")
+
+  jq -nc --arg user "$user" --arg name "${name# }" --arg picture "$picture" --arg colors "$colors" --arg session "${session[$uid]:-}" \
+    '{user: $user, name: (if $name == "" then $user else $name end), picture: $picture, colors: $colors, session: $session}'
+done < <(getent passwd) | jq -sc .

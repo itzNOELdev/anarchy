@@ -92,12 +92,15 @@ mkdir -p "${config%/*}"
 # to the desktop" in docs/boot-splash.md). Sessions run under greetd's own PAM
 # service, which the image extends with the session type. The login screen
 # runs as Fedora's greetd account.
+# switch = false: a login screen that starts again while somebody is at another
+# console, as when they went back to their desktop there, leaves them at it.
 {
   echo "# The login screen and autologin, written by anarchy-system-login: run it"
   echo "# again to change them rather than editing this file."
   echo
   echo "[terminal]"
   echo "vt = 1"
+  echo "switch = false"
   echo "text_mode = false"
   echo
   echo "[default_session]"

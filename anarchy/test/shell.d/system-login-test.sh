@@ -50,6 +50,9 @@ pass "the login screen runs as Fedora's greetd account"
 [[ $(sed -n '/^\[terminal\]/,/^\[/ s/^text_mode = //p' "$config") == "false" ]] ||
   fail "greetd leaves the console in the boot splash's graphics mode" "$(cat "$config")"
 pass "greetd leaves the console in the boot splash's graphics mode"
+[[ $(sed -n '/^\[terminal\]/,/^\[/ s/^switch = //p' "$config") == "false" ]] ||
+  fail "the login screen never takes the display from somebody at another console" "$(cat "$config")"
+pass "the login screen never takes the display from somebody at another console"
 
 # Settings asks whether the account it runs as is signed in by itself.
 autologin_active() {
