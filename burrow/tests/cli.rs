@@ -29,7 +29,7 @@ fn seeded_headless_render_has_content() {
             "--seed",
             "1",
             "--input",
-            "assets/screensaver.txt",
+            "assets/logo.png",
         ])
         .output()
         .unwrap();
@@ -60,7 +60,7 @@ fn headless_render_survives_closed_standard_streams() {
             "--seed",
             "1",
             "--input",
-            "assets/screensaver.txt",
+            "assets/logo.png",
         ])
         .stdin(Stdio::null())
         .stdout(Stdio::null())

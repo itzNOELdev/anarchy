@@ -1,3 +1,5 @@
+use std::{borrow::Cow, rc::Rc};
+
 use anyhow::{Context, Result, anyhow, bail};
 use clap::{CommandFactory, Parser};
 use dook::{
@@ -13,6 +15,7 @@ use dook::{
 
 use crate::{
     options::Options,
+    picture::Picture,
     vt::{self, Cell},
 };
 
@@ -22,8 +25,17 @@ struct RunningEffect {
     name: String,
 }
 
+/// What the effects are played on.
+#[derive(Clone, Debug)]
+pub enum Input {
+    Text(String),
+    Picture(Rc<Picture>),
+}
+
 pub struct Animation {
-    input: String,
+    input: Input,
+    /// A cell's width and height, which a picture is cut by.
+    cell: (i32, i32),
     options: Options,
     running: RunningEffect,
     cells: Vec<Cell>,
@@ -33,12 +45,19 @@ pub struct Animation {
 }
 
 impl Animation {
-    pub fn new(input: String, options: Options, cols: i32, rows: i32) -> Result<Self> {
+    pub fn new(
+        input: Input,
+        options: Options,
+        cols: i32,
+        rows: i32,
+        cell: (i32, i32),
+    ) -> Result<Self> {
         let cols = cols.max(1);
         let rows = rows.max(1);
-        let running = build_effect(&input, &options, cols, rows)?;
+        let running = build_effect(&input, &options, cols, rows, cell)?;
         Ok(Self {
             input,
+            cell,
             options,
             running,
             cells: vec![Cell::default(); cols as usize * rows as usize],
@@ -58,7 +77,7 @@ impl Animation {
         self.cells
             .resize(cols as usize * rows as usize, Cell::default());
         self.pending_frame = None;
-        self.running = build_effect(&self.input, &self.options, cols, rows)?;
+        self.running = build_effect(&self.input, &self.options, cols, rows, self.cell)?;
         Ok(())
     }
 
@@ -88,7 +107,8 @@ impl Animation {
         match self.running.effect.next_frame(&mut self.running.ctx) {
             Some(frame) => Ok(frame),
             None => {
-                self.running = build_effect(&self.input, &self.options, self.cols, self.rows)?;
+                self.running =
+                    build_effect(&self.input, &self.options, self.cols, self.rows, self.cell)?;
                 self.running
                     .effect
                     .next_frame(&mut self.running.ctx)
@@ -114,7 +134,17 @@ impl Animation {
     }
 }
 
-fn build_effect(input: &str, options: &Options, cols: i32, rows: i32) -> Result<RunningEffect> {
+fn build_effect(
+    input: &Input,
+    options: &Options,
+    cols: i32,
+    rows: i32,
+    cell: (i32, i32),
+) -> Result<RunningEffect> {
+    let text = match input {
+        Input::Text(text) => Cow::Borrowed(text.as_str()),
+        Input::Picture(picture) => Cow::Owned(picture.text(cols, rows, cell)),
+    };
     let mut rng = options
         .seed
         .map(Rng::seeded)
@@ -127,7 +157,7 @@ fn build_effect(input: &str, options: &Options, cols: i32, rows: i32) -> Result<
     )?;
     let config = terminal_config(options, cols, rows);
     let clock = Clock::virtual_with_frame_rate(config.frame_rate);
-    let mut ctx = EngineCtx::new(input, config, rng, clock)
+    let mut ctx = EngineCtx::new(&text, config, rng, clock)
         .map_err(|error| anyhow!("EngineCtx::new: {error}"))?;
     let mut effect = command.build_effect();
     effect

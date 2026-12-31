@@ -43,7 +43,7 @@ use wayland_client::{
 };
 
 use crate::{
-    engine::{Animation, FRAME_RATE},
+    engine::{Animation, FRAME_RATE, Input},
     options::Options,
     raster::{Damage, Rasterizer},
     vt::Cell,
@@ -99,7 +99,7 @@ struct App {
     last_pointer: Option<(f64, f64)>,
     rasterizer: Rasterizer,
     animation: Option<Animation>,
-    input: String,
+    input: Input,
     options: Options,
     next_engine_tick: Instant,
     next_present: Instant,
@@ -117,7 +117,7 @@ pub fn termination_flag() -> Result<Arc<AtomicBool>> {
     Ok(terminated)
 }
 
-pub fn run(input: String, options: Options, terminated: Arc<AtomicBool>) -> Result<()> {
+pub fn run(input: Input, options: Options, terminated: Arc<AtomicBool>) -> Result<()> {
     let connection = Connection::connect_to_env().context("connecting to Wayland")?;
     let (globals, event_queue) =
         registry_queue_init(&connection).context("reading Wayland globals")?;
@@ -131,6 +131,8 @@ pub fn run(input: String, options: Options, terminated: Arc<AtomicBool>) -> Resu
     let layer_shell = LayerShell::bind(&globals, &qh).context("wlr-layer-shell unavailable")?;
     let shm = Shm::bind(&globals, &qh).context("wl_shm unavailable")?;
     let pool = SlotPool::new(4, &shm).context("creating shared-memory pool")?;
+    let mut rasterizer = Rasterizer::load()?;
+    rasterizer.show(&input);
     let now = Instant::now();
     let mut app = App {
         registry_state: RegistryState::new(&globals),
@@ -144,7 +146,7 @@ pub fn run(input: String, options: Options, terminated: Arc<AtomicBool>) -> Resu
         keyboard: None,
         pointer: None,
         last_pointer: None,
-        rasterizer: Rasterizer::load()?,
+        rasterizer,
         animation: None,
         input,
         options,
@@ -303,8 +305,13 @@ impl App {
         match &mut self.animation {
             Some(animation) => animation.resize(cols, rows)?,
             None => {
-                let mut animation =
-                    Animation::new(self.input.clone(), self.options.clone(), cols, rows)?;
+                let mut animation = Animation::new(
+                    self.input.clone(),
+                    self.options.clone(),
+                    cols,
+                    rows,
+                    self.rasterizer.cell(),
+                )?;
                 // The overlay is opaque from its first commit, so that commit needs the first frame on it.
                 animation.advance()?;
                 self.animation = Some(animation);
@@ -375,7 +382,9 @@ fn present_surface(
         let (buffer, canvas) = pool
             .create_buffer(width, height, stride, wl_shm::Format::Argb8888)
             .context("creating layer buffer")?;
-        let damage = raster_surface(rasterizer, surface, canvas, width, height, cells, cols, rows)?;
+        let damage = raster_surface(
+            rasterizer, surface, canvas, width, height, cells, cols, rows,
+        )?;
         buffer
             .attach_to(surface.layer.wl_surface())
             .context("attaching layer buffer")?;
@@ -385,7 +394,9 @@ fn present_surface(
         let Some(canvas) = pool.canvas(surface.buffer.as_ref().expect("buffer exists")) else {
             return Ok(false);
         };
-        let damage = raster_surface(rasterizer, surface, canvas, width, height, cells, cols, rows)?;
+        let damage = raster_surface(
+            rasterizer, surface, canvas, width, height, cells, cols, rows,
+        )?;
         let Some(damage) = damage else {
             surface.dirty = false;
             return Ok(false);
@@ -447,8 +458,8 @@ fn raster_surface(
     cols: i32,
     rows: i32,
 ) -> Result<Option<Damage>> {
-    let can_update_incrementally = surface.rendered_grid == (cols, rows)
-        && surface.rendered_cells.len() == cells.len();
+    let can_update_incrementally =
+        surface.rendered_grid == (cols, rows) && surface.rendered_cells.len() == cells.len();
     let damage = if can_update_incrementally {
         rasterizer.render_delta(
             pixels,
@@ -461,15 +472,7 @@ fn raster_surface(
             surface.scale,
         )?
     } else {
-        rasterizer.render(
-            pixels,
-            width,
-            height,
-            cells,
-            cols,
-            rows,
-            surface.scale,
-        )?;
+        rasterizer.render(pixels, width, height, cells, cols, rows, surface.scale)?;
         Some(Damage {
             x: 0,
             y: 0,

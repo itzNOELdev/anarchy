@@ -1,6 +1,11 @@
-use std::{env, fs, path::PathBuf};
+use std::{
+    env, fs,
+    path::{Path, PathBuf},
+};
 
 use anyhow::{Context, Result, bail};
+
+use crate::{engine::Input, picture::Picture};
 
 #[derive(Clone, Debug)]
 pub struct Options {
@@ -125,24 +130,38 @@ fn split_list(value: &str) -> Vec<String> {
         .collect()
 }
 
-pub fn load_input(options: &Options) -> Result<String> {
+pub fn load_input(options: &Options) -> Result<Input> {
     if let Some(path) = &options.input_path {
+        if path.extension().is_some_and(|end| end == "png") {
+            return Ok(Input::Picture(Picture::open(path)?.into()));
+        }
         let value = fs::read_to_string(path)
             .with_context(|| format!("cannot read --input {}", path.display()))?;
         if value.is_empty() {
             bail!("cannot read --input {}", path.display());
         }
-        return Ok(value);
+        return Ok(Input::Text(value));
     }
-    if let Some(home) = env::var_os("HOME") {
-        let path = PathBuf::from(home).join(".config/reynard/branding/screensaver.txt");
-        if let Ok(value) = fs::read_to_string(path)
-            && !value.is_empty()
-        {
-            return Ok(value);
-        }
+    let own = env::var_os("HOME")
+        .and_then(|home| own_art(&PathBuf::from(home).join(".config/reynard/branding")));
+    Ok(own.unwrap_or_else(|| Input::Picture(Picture::reynard().into())))
+}
+
+/// The user's own logo. An image they picked is kept as a picture and as text, and text edited
+/// since is what they mean.
+fn own_art(folder: &Path) -> Option<Input> {
+    let (picture, text) = (
+        folder.join("screensaver.png"),
+        folder.join("screensaver.txt"),
+    );
+    let changed = |path: &Path| fs::metadata(path).and_then(|file| file.modified()).ok();
+    if changed(&picture) >= changed(&text)
+        && let Ok(picture) = Picture::open(&picture)
+    {
+        return Some(Input::Picture(picture.into()));
     }
-    Ok(include_str!("../assets/screensaver.txt").to_owned())
+    let text = fs::read_to_string(text).ok()?;
+    (!text.is_empty()).then_some(Input::Text(text))
 }
 
 pub fn print_help() {
@@ -157,7 +176,7 @@ Frames are committed only after content invalidation and compositor readiness.
 
   force, --force          launch even if screensaver toggle is off
   -h, --help              show this help
-  -i, --input PATH        input text (also --input-file)
+  -i, --input PATH        input text, or a .png picture (also --input-file)
   --effect NAME           pin one effect (still loops it)
   -R, --random-effect     pick a random effect (default)
   --include-effects LIST  limit random pick (comma-separated)
@@ -174,8 +193,8 @@ Frames are committed only after content invalidation and compositor readiness.
   --frames N              headless only (default 30)
   --cols N --rows N       headless canvas (default 80x24)
 
-Input file default: ~/.config/reynard/branding/screensaver.txt
-then the bundled assets/screensaver.txt.
+Input default: ~/.config/reynard/branding/screensaver.png or
+screensaver.txt, whichever is newer, then the REYNARD lettering.
 "#
     );
 }
@@ -186,13 +205,33 @@ mod tests {
 
     #[test]
     fn parses_force_and_effect() {
-        let options = parse_from([
-            "force".into(),
-            "--effect=print".into(),
-        ])
-        .unwrap()
-        .expect("unexpected help");
+        let options = parse_from(["force".into(), "--effect=print".into()])
+            .unwrap()
+            .expect("unexpected help");
         assert!(options.force);
         assert_eq!(options.effect.as_deref(), Some("print"));
+    }
+
+    #[test]
+    fn text_edited_after_the_picture_was_made_is_drawn() {
+        let folder = env::temp_dir().join(format!("burrow-art-{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        assert!(own_art(&folder).is_none());
+        fs::write(folder.join("screensaver.txt"), "mine").unwrap();
+        assert!(matches!(own_art(&folder), Some(Input::Text(text)) if text == "mine"));
+        fs::write(
+            folder.join("screensaver.png"),
+            include_bytes!("../assets/logo.png"),
+        )
+        .unwrap();
+        assert!(matches!(own_art(&folder), Some(Input::Picture(_))));
+        let later = std::time::SystemTime::now() + std::time::Duration::from_secs(60);
+        let text = fs::File::options()
+            .write(true)
+            .open(folder.join("screensaver.txt"))
+            .unwrap();
+        text.set_modified(later).unwrap();
+        assert!(matches!(own_art(&folder), Some(Input::Text(_))));
+        fs::remove_dir_all(&folder).unwrap();
     }
 }

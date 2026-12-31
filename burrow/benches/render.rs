@@ -5,7 +5,12 @@ use std::{
     time::Instant,
 };
 
-use burrow::{engine::Animation, options::Options, raster::Rasterizer};
+use burrow::{
+    engine::{Animation, Input},
+    options::Options,
+    picture::Picture,
+    raster::Rasterizer,
+};
 
 const WIDTH: i32 = 2560;
 const HEIGHT: i32 = 1440;
@@ -56,12 +61,9 @@ fn main() {
         seed: Some(1),
         ..Options::default()
     };
-    let mut animation = Animation::new(
-        include_str!("../assets/screensaver.txt").to_owned(),
-        options,
-        cols,
-        rows,
-    )
+    let input = Input::Picture(Picture::reynard().into());
+    rasterizer.show(&input);
+    let mut animation = Animation::new(input, options, cols, rows, rasterizer.cell())
     .expect("create animation");
     let mut pixels = vec![0u8; physical_width as usize * physical_height as usize * 4];
     let mut previous_cells = Vec::new();

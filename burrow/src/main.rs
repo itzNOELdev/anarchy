@@ -1,7 +1,12 @@
 use std::{env, process::ExitCode};
 
 use anyhow::{Context, Result};
-use burrow::{engine::Animation, launch, options, options::Options, wayland};
+use burrow::{
+    engine::{Animation, Input},
+    launch, options,
+    options::Options,
+    wayland,
+};
 
 fn main() -> ExitCode {
     let parsed = match options::parse() {
@@ -38,7 +43,7 @@ fn report(result: Result<i32>) -> ExitCode {
     }
 }
 
-fn run_overlay(options: Options, input: String) -> Result<i32> {
+fn run_overlay(options: Options, input: Input) -> Result<i32> {
     if launch::already_running() {
         return Ok(0);
     }
@@ -61,11 +66,14 @@ fn run_overlay(options: Options, input: String) -> Result<i32> {
     Ok(0)
 }
 
-fn run_headless(options: Options, input: String) -> Result<i32> {
+/// About the shape of a cell in the font the overlay uses, which nothing has loaded here.
+const HEADLESS_CELL: (i32, i32) = (14, 32);
+
+fn run_headless(options: Options, input: Input) -> Result<i32> {
     let cols = if options.cols > 0 { options.cols } else { 80 };
     let rows = if options.rows > 0 { options.rows } else { 24 };
     let frame_count = options.frames;
-    let mut animation = Animation::new(input, options, cols, rows)?;
+    let mut animation = Animation::new(input, options, cols, rows, HEADLESS_CELL)?;
     let mut frames = 0;
     while frames < frame_count {
         animation.advance()?;

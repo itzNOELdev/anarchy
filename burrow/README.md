@@ -1,12 +1,12 @@
 # burrow
 
-The [Reynard](https://github.com/ferret-linux/reynard) screensaver: a native Wayland overlay on every display that animates your branding text with [dook](../dook) effects. A key press, click, scroll or mouse movement dismisses it.
+The [Reynard](https://github.com/ferret-linux/reynard) screensaver: a native Wayland overlay on every display that animates the logo, a picture or text, with [dook](../dook) effects. A key press, click, scroll or mouse movement dismisses it.
 
 ## In Reynard
 
 Reynard installs it as the `burrow` package, at `/usr/lib/burrow/burrow`, and starts it through `burrow`, both when the session goes idle and from _System > Screensaver_. It:
 
-- draws the text in `~/.config/reynard/branding/screensaver.txt`, falling back to the bundled `assets/screensaver.txt`
+- draws the logo in `~/.config/reynard/branding/`, `screensaver.png` or the text in `screensaver.txt`, whichever is newer, falling back to the REYNARD lettering in `assets/logo.png`
 - stays off while the `screensaver-off` toggle is set (`reynard toggle screensaver`), or while the session is locked
 - maps one layer surface per display under the namespace `org.reynard.screensaver`, which is how Reynard's tools find it
 - runs one instance at a time, and on Hyprland hides the cursor while it is up and restores it when it exits
@@ -19,7 +19,7 @@ burrow [force] [options]
 ```
 
 - `force`: start even when the toggle is set or the session is locked
-- `--input PATH`: draw this file instead of the branding text
+- `--input PATH`: draw this text file or `.png` picture instead of the branding
 - `--effect NAME`: pin one effect instead of picking at random; the names are dook's effects (`dook --help`)
 - `--include-effects LIST`, `--exclude-effects LIST`: narrow the random pick
 - `--seed N`: repeat the same effect and animation

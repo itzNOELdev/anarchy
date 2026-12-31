@@ -1,9 +1,13 @@
-use std::{collections::HashMap, env, fs, path::PathBuf, process::Command};
+use std::{collections::HashMap, env, fs, path::PathBuf, process::Command, rc::Rc};
 
 use anyhow::{Context, Result, anyhow};
 use fontdue::{Font, FontSettings, Metrics};
 
-use crate::vt::Cell;
+use crate::{
+    engine::Input,
+    picture::{Layout, Picture, tile_index},
+    vt::Cell,
+};
 
 const FONT_PX: f32 = 24.0; // Qt's 18 pt terminal font at the standard 96 DPI.
 
@@ -22,7 +26,9 @@ pub struct Damage {
 
 pub struct Rasterizer {
     font: Font,
-    glyphs: HashMap<(char, i32), Glyph>,
+    /// By character and scale, and by how wide a picture is in tiles, which screens differ in.
+    glyphs: HashMap<(char, i32, i32), Glyph>,
+    picture: Option<Rc<Picture>>,
     cell_width: i32,
     cell_height: i32,
     ascent: i32,
@@ -51,10 +57,24 @@ impl Rasterizer {
         Ok(Self {
             font,
             glyphs: HashMap::new(),
+            picture: None,
             cell_width,
             cell_height,
             ascent,
         })
+    }
+
+    /// The picture whose tiles the cells hold, if they hold any.
+    pub fn show(&mut self, input: &Input) {
+        self.glyphs.clear();
+        self.picture = match input {
+            Input::Text(_) => None,
+            Input::Picture(picture) => Some(picture.clone()),
+        };
+    }
+
+    pub fn cell(&self) -> (i32, i32) {
+        (self.cell_width, self.cell_height)
     }
 
     pub fn grid_size(&self, width: i32, height: i32, scale: i32) -> (i32, i32) {
@@ -169,6 +189,10 @@ impl Rasterizer {
         let cell_height = self.cell_height * scale;
         let origin_x = (width - cols * cell_width) / 2;
         let origin_y = (height - rows * cell_height) / 2;
+        let picture = self
+            .picture
+            .clone()
+            .map(|picture| (picture.layout(cols, rows, self.cell()), picture));
         for row in row_start..row_end {
             for col in col_start..col_end {
                 let cell = cells[row as usize * cols as usize + col as usize];
@@ -206,14 +230,28 @@ impl Rasterizer {
                     );
                     continue;
                 }
-                let key = (cell.ch, scale);
-                let font = &self.font;
+                let tile = picture.as_ref().zip(tile_index(cell.ch));
+                let key = (
+                    cell.ch,
+                    scale,
+                    tile.map_or(0, |((layout, _), _)| layout.cols),
+                );
+                let (font, ascent) = (&self.font, self.ascent * scale);
                 let glyph = self.glyphs.entry(key).or_insert_with(|| {
+                    if let Some(((layout, picture), index)) = tile {
+                        return tile_glyph(
+                            picture,
+                            *layout,
+                            index,
+                            (cell_width, cell_height),
+                            ascent,
+                        );
+                    }
                     let (metrics, coverage) = font.rasterize(cell.ch, FONT_PX * scale as f32);
                     Glyph { metrics, coverage }
                 });
                 let glyph_x = x + glyph.metrics.xmin;
-                let baseline = y + self.ascent * scale;
+                let baseline = y + ascent;
                 let glyph_y = baseline - glyph.metrics.ymin - glyph.metrics.height as i32;
                 draw_glyph(
                     pixels,
@@ -234,6 +272,26 @@ impl Rasterizer {
         }
     }
 }
+/// A tile of the picture as a glyph that fills its cell.
+fn tile_glyph(
+    picture: &Picture,
+    layout: Layout,
+    index: u32,
+    cell: (i32, i32),
+    ascent: i32,
+) -> Glyph {
+    Glyph {
+        metrics: Metrics {
+            xmin: 0,
+            ymin: ascent - cell.1,
+            width: cell.0 as usize,
+            height: cell.1 as usize,
+            ..Metrics::default()
+        },
+        coverage: picture.tile(layout, index, cell),
+    }
+}
+
 fn resolve_monospace_font() -> Result<PathBuf> {
     let mut candidates = vec![PathBuf::from(
         "/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf",
