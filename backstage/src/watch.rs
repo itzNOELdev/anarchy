@@ -206,8 +206,8 @@ fn power_now(bus: &Bus) -> Event {
     }
 }
 
-/// Calls `changed` when anything in these folders is made, replaced or removed.
-fn folders(paths: &[PathBuf], mut changed: impl FnMut(&str)) -> Result<()> {
+/// Calls `changed` once, and then when anything in these folders is made, replaced or removed, until it answers false.
+fn folders(paths: &[PathBuf], mut changed: impl FnMut(&str) -> bool) -> Result<()> {
     let fd = unsafe { libc::inotify_init1(libc::IN_CLOEXEC) };
     if fd < 0 {
         return Err(std::io::Error::last_os_error()).context("inotify");
@@ -220,6 +220,10 @@ fn folders(paths: &[PathBuf], mut changed: impl FnMut(&str)) -> Result<()> {
             bail!("{} can't be watched", path.display());
         }
     }
+    // Asked once before anything is heard, for what happened until the watch was set.
+    if !changed("") {
+        return Ok(());
+    }
     let mut buffer = [0u8; 4096];
     loop {
         let read = std::io::Read::read(&mut file, &mut buffer)?;
@@ -228,7 +232,9 @@ fn folders(paths: &[PathBuf], mut changed: impl FnMut(&str)) -> Result<()> {
             let size =
                 u32::from_ne_bytes([buffer[at + 12], buffer[at + 13], buffer[at + 14], buffer[at + 15]]) as usize;
             let name = buffer.get(at + 16..at + 16 + size).unwrap_or_default();
-            changed(std::str::from_utf8(name).unwrap_or_default().trim_end_matches('\0'));
+            if !changed(std::str::from_utf8(name).unwrap_or_default().trim_end_matches('\0')) {
+                return Ok(());
+            }
             at += 16 + size;
         }
     }
@@ -254,7 +260,7 @@ pub fn units(tell: Sender<Event>, slice: String) {
 fn folders_until_slice(paths: &[PathBuf], tell: &Sender<Event>) -> Result<()> {
     let (heard, names) = channel::<String>();
     let paths = paths.to_vec();
-    thread::spawn(move || folders(&paths, |name| drop(heard.send(name.to_owned()))));
+    thread::spawn(move || folders(&paths, |name| name.is_empty() || heard.send(name.to_owned()).is_ok()));
     for name in names {
         let _ = tell.send(Event::Units);
         if name.ends_with(".slice") {
@@ -268,13 +274,27 @@ pub fn settings(tell: Sender<Event>) {
     again("The settings", move || {
         let file = settings::file();
         let folder = file.parent().context("no folder")?.to_owned();
-        fs::create_dir_all(&folder)?;
+        until_there(&folder)?;
+        // They may have come with the folder.
+        let _ = tell.send(Event::Settings);
         folders(&[folder], |name| {
             if name == "backstage.json" {
                 let _ = tell.send(Event::Settings);
             }
+            true
         })
     });
+}
+
+/// Waits for a folder that nobody has needed yet, without making it: a new user's home stays as it is until they change
+/// something.
+fn until_there(folder: &Path) -> Result<()> {
+    while !folder.is_dir() {
+        let above = folder.ancestors().find(|path| path.is_dir()).context("no folder")?.to_owned();
+        let next = folder.ancestors().take_while(|path| *path != above).last().unwrap_or(folder).to_owned();
+        folders(&[above], |_| !next.is_dir())?;
+    }
+    Ok(())
 }
 
 struct Input {
@@ -369,3 +389,23 @@ delegate_noop!(Input: ignore WlSeat);
 delegate_noop!(Input: ExtIdleNotifierV1);
 delegate_noop!(Input: ExtDataControlManagerV1);
 delegate_noop!(Input: ignore ExtDataControlOfferV1);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_missing_folder_is_waited_for_and_never_made() {
+        let home = tempfile::tempdir().unwrap();
+        let folder = home.path().join(".config/reynard");
+        let (tell, told) = channel();
+        let wanted = folder.clone();
+        thread::spawn(move || tell.send(until_there(&wanted).is_ok()));
+        assert!(told.recv_timeout(Duration::from_millis(300)).is_err());
+        assert!(!home.path().join(".config").exists());
+        fs::create_dir(home.path().join(".config")).unwrap();
+        assert!(told.recv_timeout(Duration::from_millis(300)).is_err());
+        fs::create_dir(&folder).unwrap();
+        assert_eq!(told.recv_timeout(Duration::from_secs(5)), Ok(true));
+    }
+}
