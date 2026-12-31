@@ -345,6 +345,28 @@ private slots:
         QCOMPARE(store.read("lock.screensaverAfter").toInt(), 150);
     }
 
+    void lockScreenSettingsTakeTheShellsDefaults() {
+        QTemporaryDir dir;
+        FakeSystem sys;
+        writeText(dir.path() + "/anarchy/config/anarchy/shell.json", R"({"idle":{"screensaver":150,"lock":300}})");
+        writeText(dir.path() + "/config/anarchy/shell.json", R"({"version":1,"lock":{"blur":0.35,"power":false}})");
+        Store store(pathsIn(dir), sys.exec());
+        QCOMPARE(store.read("lock.blur").toInt(), 35);
+        QCOMPARE(store.read("lock.power").toBool(), false);
+        QCOMPARE(store.read("lock.media").toBool(), true);
+        QCOMPARE(store.read("lock.screenOff").toInt(), 30);
+        QCOMPARE(store.read("lock.sleep").toInt(), 0);
+        // A hint is one line, and 0 means never, not the default.
+        QCOMPARE(store.write("lock.hint", "  the first\ncat  "), QString());
+        QCOMPARE(store.read("lock.hint").toString(), QString("the first cat"));
+        QCOMPARE(store.write("lock.screenOff", 0), QString());
+        QCOMPARE(store.read("lock.screenOff").toInt(), 0);
+        QVERIFY(!store.write("lock.sleep", 7).isEmpty());
+        QCOMPARE(store.write("lock.blur", 0), QString());
+        QCOMPARE(store.read("lock.blur").toInt(), 0);
+        QCOMPARE(store.read("lock.power").toBool(), false);
+    }
+
     void shellTomlKeepsEverythingElse() {
         const QString text = "# my look\n[font]\nbase-size = 14 # bigger\n\n[bar]\nbackground = \"#000\" # dark\nsize-horizontal = 30\n";
         QCOMPARE(Store::tomlValue(text, "bar", "size-horizontal"), QString("30"));

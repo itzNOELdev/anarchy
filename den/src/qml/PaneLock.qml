@@ -9,22 +9,75 @@ SettingsPage {
     title: qsTr("Lock Screen")
     tagline: backend.values["lock.stayAwake"] === true ? qsTr("Staying awake") : backend.values["lock.lockAfter"] !== undefined ? qsTr("Locks after %1").arg(page.idleText(backend.values["lock.lockAfter"])) : ""
     glyph: "\u{F033E}"
-    description: qsTr("Decide when the screensaver starts and the screen locks while you are away.")
+    description: qsTr("Decide what is on the lock screen, and when it comes while you are away.")
     lists: ["branding", "screensavers"]
 
     readonly property var idleOptions: {
         return [0, 60, 120, 150, 300, 600, 900, 1200, 1800, 3600].map(s => ({ value: s, text: page.idleText(s) }))
     }
+    readonly property var screenOffOptions: [0, 5, 15, 30, 60, 120, 300, 600].map(s => ({ value: s, text: page.idleText(s) }))
+    readonly property var sleepOptions: [0, 300, 600, 900, 1800, 3600, 7200].map(s => ({ value: s, text: page.idleText(s) }))
     function idleText(seconds) {
         if (seconds === 0) return qsTr("Never")
         if (seconds >= 3600) return qsTr("%n hours", "", seconds / 3600)
+        if (seconds < 60) return qsTr("%n seconds", "", seconds)
         if (seconds % 60 !== 0)
             return qsTr("%1 minutes").arg((seconds / 60).toLocaleString(Qt.locale(), 'f', 1))
         return qsTr("%n minutes", "", seconds / 60)
     }
 
     SettingsGroup {
-        footer: qsTr("Both count from the moment you stop using the keyboard and mouse.")
+        title: qsTr("On the Lock Screen")
+        SettingRow {
+            label: qsTr("Password hint")
+            sublabel: qsTr("Anyone at this computer can read it")
+            busy: backend.busy.indexOf("lock.hint") >= 0
+            DenField {
+                width: ui.s(260)
+                maximumLength: 120
+                placeholderText: qsTr("None")
+                text: backend.values["lock.hint"] || ""
+                onAccepted: save()
+                // Written for a lock screen, so leaving the field is enough.
+                onActiveFocusChanged: {
+                    if (activeFocus) return
+                    save()
+                    text = Qt.binding(() => backend.values["lock.hint"] || "")
+                }
+                function save() {
+                    if (text !== (backend.values["lock.hint"] || "")) backend.set("lock.hint", text)
+                }
+                Accessible.name: qsTr("Password hint")
+            }
+        }
+        ToggleRow { setting: "lock.media"; label: qsTr("What is playing") }
+        ToggleRow {
+            setting: "lock.layout"
+            label: qsTr("Keyboard layout")
+            sublabel: qsTr("Only when you have more than one")
+        }
+        ToggleRow {
+            setting: "lock.power"
+            label: qsTr("Power button")
+            sublabel: qsTr("Sleep, log out, restart, and shut down, without the password")
+        }
+        SliderRow {
+            setting: "lock.blur"
+            label: qsTr("Blur the wallpaper")
+            stepSize: 5
+            format: v => qsTr("%1%").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
+        }
+        ButtonRow {
+            label: qsTr("See it without locking")
+            sublabel: qsTr("A click closes it")
+            text: qsTr("Show")
+            onClicked: backend.act("lock.preview", [])
+        }
+    }
+
+    SettingsGroup {
+        title: qsTr("While You Are Away")
+        footer: qsTr("All of them count from the moment you stop using the keyboard and mouse.")
         ChoiceRow {
             setting: "lock.screensaverAfter"
             label: qsTr("Start the screensaver when idle for")
@@ -34,6 +87,16 @@ SettingsPage {
             setting: "lock.lockAfter"
             label: qsTr("Lock the screen when idle for")
             options: page.idleOptions
+        }
+        ChoiceRow {
+            setting: "lock.screenOff"
+            label: qsTr("Once locked, turn the screen off after")
+            options: page.screenOffOptions
+        }
+        ChoiceRow {
+            setting: "lock.sleep"
+            label: qsTr("Once locked, sleep after")
+            options: page.sleepOptions
         }
         ToggleRow {
             setting: "lock.screensaver"

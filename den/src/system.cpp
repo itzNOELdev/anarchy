@@ -1020,6 +1020,7 @@ static const QHash<QString, QVariant> &anarchyDefaults() {
         {"desktop.dimInactive", false}, {"desktop.cursorWarps", true},
         {"desktop.hideCursor", 0.0}, {"desktop.oneWindowRatio", false},
         {"lock.screensaverAfter", 150.0}, {"lock.lockAfter", 300.0}, {"lock.screensaver", true}, {"lock.stayAwake", false},
+        {"lock.hint", ""}, {"lock.media", true}, {"lock.layout", true}, {"lock.power", true}, {"lock.blur", 100}, {"lock.screenOff", 30.0}, {"lock.sleep", 0.0},
         {"power.suspendInMenu", true},
         {"notifications.doNotDisturb", false}, {"notifications.crashReports", true},
         {"display.nightLight", false}, {"display.nightSchedule", false}, {"display.nightStart", "20:00"},

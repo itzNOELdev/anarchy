@@ -83,6 +83,10 @@
     "one": "%n minute",
     "other": "%n minutes"
   },
+  "%n seconds": {
+    "one": "%n second",
+    "other": "%n seconds"
+  },
   "%n other settings": {
     "one": "%n other setting",
     "other": "%n other settings"

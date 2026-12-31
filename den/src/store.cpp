@@ -1072,6 +1072,50 @@ void Store::build() {
         s.write = [this](const QVariant &v) { return shellSet("idle.lock", v.toInt()); };
         add(s);
     }
+    // What the lock screen shows, and when it gives up waiting. The shell reads it all from shell.json.
+    {
+        Setting s;
+        s.id = "lock.hint"; s.pane = "lock"; s.type = "text"; s.label = "Password hint on the lock screen";
+        s.read = [this] { return QVariant(shellGet("lock.hint", "").toString()); };
+        s.write = [this](const QVariant &v) { return shellSet("lock.hint", v.toString().simplified().left(120)); };
+        add(s);
+    }
+    const QList<QPair<QString, QString>> lockParts = {
+        {"media", "What is playing on the lock screen"},
+        {"layout", "Keyboard layout on the lock screen"},
+        {"power", "Power button on the lock screen"},
+    };
+    for (const auto &[name, label] : lockParts) {
+        Setting s;
+        s.id = "lock." + name; s.pane = "lock"; s.type = "bool"; s.label = label;
+        s.read = [this, name] { return QVariant(shellGet("lock." + name, true).toBool(true)); };
+        s.write = [this, name](const QVariant &v) { return shellSet("lock." + name, v.toBool()); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "lock.blur"; s.pane = "lock"; s.type = "int"; s.label = "Blur the wallpaper behind the lock screen (%)";
+        s.min = 0; s.max = 100;
+        s.read = [this] { return QVariant(qRound(shellGet("lock.blur", 1).toDouble(1) * 100)); };
+        s.write = [this](const QVariant &v) { return shellSet("lock.blur", v.toInt() / 100.0); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "lock.screenOff"; s.pane = "lock"; s.type = "choice"; s.label = "Turn the screen off when locked and idle";
+        s.choices = numbers({0, 5, 15, 30, 60, 120, 300, 600});
+        s.read = [this] { return QVariant(shellGet("lock.screenOff", 30).toDouble(30)); };
+        s.write = [this](const QVariant &v) { return shellSet("lock.screenOff", v.toInt()); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "lock.sleep"; s.pane = "lock"; s.type = "choice"; s.label = "Sleep when locked and idle";
+        s.choices = numbers({0, 300, 600, 900, 1800, 3600, 7200});
+        s.read = [this] { return QVariant(shellGet("lock.sleep", 0).toDouble(0)); };
+        s.write = [this](const QVariant &v) { return shellSet("lock.sleep", v.toInt()); };
+        add(s);
+    }
     {
         Setting s;
         s.id = "lock.screensaver"; s.pane = "lock"; s.type = "bool"; s.label = "Screensaver";
@@ -2096,6 +2140,8 @@ QString Store::act(const QString &action, const QVariantList &args) {
         return resetHypr(a0);
     if (action == "system.lock")
         return runOk("anarchy-system-lock", {}, 5000);
+    if (action == "lock.preview")
+        return runOk("anarchy-shell", {"lock", "preview"}, 5000);
     if (action == "system.firmware")
         return runOk("anarchy-system", {"firmware"}, 10000);
     if (action == "theme.refresh")
