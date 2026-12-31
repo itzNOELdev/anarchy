@@ -6,16 +6,21 @@ set -euo pipefail
 
 shopt -s inherit_errexit
 # ── CONFIG — add or remove groups here as needed ──────────────
+# Never input: it reads every keyboard, so a program left running in one account
+# would get what the next person types, passwords included. Nor video, the same
+# for the camera. Whoever sits at the screen gets the devices they need from
+# logind instead (uaccess in /usr/lib/udev/rules.d).
 GROUPS_TO_ADD=(
     i2c         # low-latency peripherals
     kvm         # kernel virtual machine
     incus       # basic Incus options
-    input       # input device access (/dev/input/*)
     plugdev     # openrazer needs it
-    libvirt     # kvm/libvirt needs it
     gamemode    # gamemode needs it
-    render      # GPU compute (/dev/dri/renderD*): Vulkan, Level Zero, ROCm
-    video       # video devices and GPU access on older setups
+)
+# Only administrators: whoever runs the system's virtual machines can read and
+# write any file on the computer.
+ADMIN_GROUPS_TO_ADD=(
+    libvirt     # kvm/libvirt needs it
 )
 UID_MIN=1000
 UID_MAX=60000   # exclusive — effective human range: 1000–59999
@@ -35,18 +40,32 @@ fi
 echo "Users found: ${USERS[*]}"
 
 # ── Apply groups ──────────────────────────────────────────────
-for group in "${GROUPS_TO_ADD[@]}"; do
+in_group() {
+    [[ " $(id -nG -- "$2") " == *" $1 "* ]]
+}
+
+add_to_group() {
+    local group=$1 user=$2
     if ! getent group "$group" &>/dev/null; then
         echo "Group '${group}' not found — skipping"
-        continue
+    elif in_group "$group" "$user"; then
+        echo "${user} already in ${group} — skipping"
+    else
+        usermod -aG "$group" "$user"
+        echo "Added ${user} -> ${group}"
     fi
-    for user in "${USERS[@]}"; do
-        user_groups=$(id -nG -- "$user")
-        if grep -qw "$group" <<<"$user_groups"; then
-            echo "${user} already in ${group} — skipping"
-        else
-            usermod -aG "$group" "$user"
-            echo "Added ${user} -> ${group}"
+}
+
+for user in "${USERS[@]}"; do
+    for group in "${GROUPS_TO_ADD[@]}"; do
+        add_to_group "$group" "$user"
+    done
+    for group in "${ADMIN_GROUPS_TO_ADD[@]}"; do
+        if in_group wheel "$user"; then
+            add_to_group "$group" "$user"
+        elif in_group "$group" "$user"; then
+            gpasswd -d "$user" "$group" >/dev/null
+            echo "Removed ${user} from ${group}: not an administrator"
         fi
     done
 done
