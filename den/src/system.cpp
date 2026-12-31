@@ -405,7 +405,7 @@ QVariant Store::listSystem(const QString &name) {
 QString Store::actSystem(const QString &action, const QVariantList &args) {
     const QString a0 = args.value(0).toString();
     if (action.startsWith("branding.")) {
-        if (a0 != "about" && a0 != "screensaver")
+        if (a0 != "about" && a0 != "screensaver" && a0 != "picture")
             return tr("Unknown branding %1").arg(a0);
         const QString command = "anarchy-branding-" + a0;
         // Editing opens an editor and an image opens the file chooser; both

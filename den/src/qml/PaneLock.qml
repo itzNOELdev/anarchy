@@ -50,6 +50,20 @@ SettingsPage {
                 Accessible.name: qsTr("Password hint")
             }
         }
+        ToggleRow { setting: "lock.picture"; label: qsTr("Your name and picture") }
+        SettingRow {
+            visible: backend.values["lock.picture"] !== false
+            label: qsTr("Picture")
+            sublabel: qsTr("Without one, the first letter of your name")
+            keywords: qsTr("avatar face profile photo user account")
+            DenButton { text: qsTr("Remove"); flat: true; onClicked: backend.act("branding.reset", ["picture"]) }
+            DenButton { text: qsTr("Choose"); onClicked: backend.act("branding.image", ["picture"]) }
+        }
+        ToggleRow {
+            setting: "lock.rest"
+            label: qsTr("Settle when idle")
+            sublabel: qsTr("The time grows, and only your picture stays until you type or move")
+        }
         ToggleRow { setting: "lock.media"; label: qsTr("What is playing") }
         ToggleRow {
             setting: "lock.layout"

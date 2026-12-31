@@ -1084,6 +1084,8 @@ void Store::build() {
         {"media", "What is playing on the lock screen"},
         {"layout", "Keyboard layout on the lock screen"},
         {"power", "Power button on the lock screen"},
+        {"picture", "Your name and picture on the lock screen"},
+        {"rest", "Only the time and your picture on the lock screen when idle"},
     };
     for (const auto &[name, label] : lockParts) {
         Setting s;
