@@ -143,7 +143,20 @@ attend() {
   since[$repo]=$SECONDS
 }
 
+# ferret-linux/packages builds what main pins now. Once that is not what this
+# commit pins, its own packages never come; the newer commit has a run of its own.
+outdated() {
+  [[ -n ${GITHUB_REPOSITORY:-} && -n ${missing[packages]} ]] || return 1
+  gh api -H 'Accept: application/vnd.github.raw' \
+    "repos/$GITHUB_REPOSITORY/contents/packaging/pins?ref=main" >"$work/pins" || return 1
+  ! cmp -s "$work/pins" packaging/pins
+}
+
 while ((SECONDS < patience)); do
+  if outdated; then
+    echo "packages: main pins newer apps by now, so this commit gives way to it"
+    exit 1
+  fi
   for repo in packages kernel-modules; do
     [[ -z ${missing[$repo]} ]] || attend "$repo" || exit 1
   done

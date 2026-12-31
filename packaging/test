@@ -132,7 +132,7 @@ esac
 EOF
 cat >"$WORK/bin/gh" <<'EOF'
 case "$1 $2" in
-"api "*) cat "$WORK/web/recipes" ;;
+"api "*) if [[ $* == *packaging/pins* ]]; then cat "$WORK/web/pins"; else cat "$WORK/web/recipes"; fi ;;
 "workflow run") echo "$5 $GH_TOKEN" >>"$WORK/dispatched" ;;
 "run view") echo "1 of 2 jobs done" ;;
 "run list")
@@ -188,7 +188,14 @@ assert "it has tried twice" dispatched "ferret-linux/packages secret,ferret-linu
 scene "$WORK/web/built" "kmod-zfs-9.0" "-"
 refuse "ready gives up when a build never appears" packaging/ready --wait
 assert "it asks the kernel modules' own repository" grep -qx "ferret-linux/kernel-modules secret" "$WORK/dispatched"
-unset DISPATCH_TOKEN
+export GITHUB_REPOSITORY=someone/repo
+cp packaging/pins "$WORK/web/pins"
+scene "$WORK/web/old" "$all" "7 in_progress" "7 completed success"
+expect "ready goes on while main pins the same apps" packaging/ready --wait
+echo "c $head" >>"$WORK/web/pins"
+scene "$WORK/web/old" "$all" "7 in_progress" "7 completed success"
+refuse "ready gives way once main pins newer ones" packaging/ready --wait
+unset DISPATCH_TOKEN GITHUB_REPOSITORY
 scene "$WORK/web/old" "$all" "-"
 refuse "without a token ready gives up when no build comes" packaging/ready --wait
 scene "$WORK/web/old" "$all" "-" "7 in_progress" "7 completed success"
