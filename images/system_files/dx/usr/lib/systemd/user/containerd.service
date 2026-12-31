@@ -1,0 +1,39 @@
+# /usr/lib/systemd/user/containerd.service — rootless containerd for nerdctl.
+# Mirrors the unit containerd-rootless-setuptool.sh would write. A plain
+# `nerdctl` as a normal user talks to this one; `sudo nerdctl` uses the
+# rootful system containerd.service.
+[Unit]
+Description=containerd (Rootless)
+Documentation=https://github.com/containerd/nerdctl/blob/main/docs/rootless.md
+Requires=dbus.socket
+After=dbus.socket
+# Skip root and system accounts (display-manager greeters etc.): root has the
+# rootful daemon, and system users have no /etc/subuid ranges.
+ConditionUser=!@system
+
+[Service]
+Environment=PATH=/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
+# Listen on a dedicated socket instead of containerd-rootless.sh's default:
+# dockerd-rootless.sh adopts a containerd already listening at the default
+# address for its own use, which breaks when the two daemons run in
+# different namespaces. Rootless docker spawns its own containerd (under
+# $XDG_RUNTIME_DIR/docker/containerd/); nerdctl clients find this one via
+# CONTAINERD_ADDRESS (user-environment-generators/90-anarchy-containerd).
+# Plain path, no unix:// prefix: containerd's --address does not strip it.
+ExecStart=/usr/bin/containerd-rootless.sh --address /run/containerd/containerd-nerdctl.sock
+ExecReload=/bin/kill -s HUP $MAINPID
+TimeoutSec=0
+RestartSec=2
+Restart=always
+StartLimitBurst=3
+StartLimitInterval=60s
+LimitNOFILE=infinity
+LimitNPROC=infinity
+LimitCORE=infinity
+TasksMax=infinity
+Delegate=yes
+Type=simple
+KillMode=mixed
+
+[Install]
+WantedBy=default.target

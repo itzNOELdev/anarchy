@@ -1,3 +1,0 @@
-# Anarchy sets up Bash itself (/etc/profile.d/zz-anarchy.sh), so Mink's own
-# setup is turned off.
-FERRET_DISABLE_ALL=1

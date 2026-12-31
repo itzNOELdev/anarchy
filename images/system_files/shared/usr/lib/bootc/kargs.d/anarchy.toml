@@ -1,0 +1,14 @@
+kargs = [
+  # Hide the kernel's messages behind the boot splash.
+  "rhgb",
+  "quiet",
+  # The lockup detectors wake every processor all the time, for a report nobody
+  # on a desktop reads.
+  "nowatchdog",
+  # Don't slow a program down for a split lock, which some games and virtual
+  # machines cause constantly.
+  "split_lock_detect=off",
+  # Huge pages for programs that ask, such as virtual machines (see
+  # tmpfiles.d/anarchy-thp.conf).
+  "transparent_hugepage=madvise",
+]

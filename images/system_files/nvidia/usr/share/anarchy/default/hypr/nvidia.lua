@@ -5,7 +5,7 @@ local display = os.getenv("ANARCHY_HW_NVIDIA_DISPLAY") or "/usr/libexec/anarchy/
 -- GTK's Vulkan device isn't the GPU Hyprland composites on.
 hl.env("GSK_RENDERER", "gl")
 
--- Mink *-nvidia images ship the open-kernel GSP driver (620+).
+-- The *-nvidia images ship the open-kernel GSP driver (620+).
 hl.env("NVD_BACKEND", "direct")
 
 -- On hybrid laptops the display is wired to the iGPU, so forcing NVIDIA's

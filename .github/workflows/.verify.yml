@@ -57,7 +57,5 @@ jobs:
             sleep 15
           done
           podman pull --retry 3 "$candidate"
-          base=$(podman image inspect --format '{{index .Labels "org.opencontainers.image.base.name"}}@{{index .Labels "org.opencontainers.image.base.digest"}}' "$candidate")
-          podman pull --retry 3 --policy missing "$base"
           podman run --rm --pull=never "$candidate" echo ok
           images/test/image "$candidate"

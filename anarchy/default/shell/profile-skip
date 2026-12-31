@@ -10,7 +10,7 @@ case "$i" in
     ;;
   */lang.sh) [ -z "${LANG:-}" ] || return 0 ;;
   # Anarchy's own setup covers these.
-  */colorls.sh | */colorgrep.sh | */colorzgrep.sh | */colorxzgrep.sh | */which2.sh | */bash_completion.sh | */ferret.sh)
+  */colorls.sh | */colorgrep.sh | */colorzgrep.sh | */colorxzgrep.sh | */which2.sh | */bash_completion.sh)
     case $- in
       *i*) return 0 ;;
     esac

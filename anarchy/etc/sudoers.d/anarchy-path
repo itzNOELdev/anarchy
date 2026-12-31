@@ -1,0 +1,4 @@
+# sudo finds what the administrator's own shell does: mise's tools, Homebrew's
+# and Anarchy's commands.
+Defaults:%wheel !secure_path
+Defaults:%wheel env_keep += "PATH"

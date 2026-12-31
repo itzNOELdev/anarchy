@@ -1,0 +1,6 @@
+# Keep the kernel's own drivers off the card, so that NVIDIA's gets it: at boot,
+# and before that in the initramfs.
+kargs = [
+  "modprobe.blacklist=nouveau,nova_core",
+  "rd.driver.blacklist=nouveau,nova_core",
+]

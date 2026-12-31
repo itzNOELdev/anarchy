@@ -1,0 +1,21 @@
+# /usr/lib/systemd/system/anarchy-groups.service
+# Adds every human user (UID 1000-59999 with a login shell) to the groups in
+# /usr/libexec/anarchy/add-users-to-groups. Runs at every boot, before anyone can
+# log in, and again from anarchy-groups.path whenever a user is added.
+[Unit]
+Description=Add human users to Anarchy's system groups
+# systemd-sysusers creates any group that is missing first.
+After=local-fs.target systemd-sysusers.service
+Wants=systemd-sysusers.service
+# oneshot: these wait until it has finished, so the first login already has
+# the groups.
+Before=display-manager.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/anarchy/add-users-to-groups
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

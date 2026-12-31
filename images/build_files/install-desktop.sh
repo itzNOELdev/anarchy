@@ -66,6 +66,14 @@ for rc in /etc/bashrc /etc/zshrc; do
   sed -i 's|^\( *\)for i in /etc/profile\.d/\*\.sh; do$|&\n\1    . /usr/share/anarchy/default/shell/profile-skip \&\& continue|' "$rc"
   grep -Fq 'default/shell/profile-skip && continue' "$rc"
 done
+cat >>/etc/zshrc <<'EOF'
+
+# Anarchy's setup, for interactive zsh.
+if [[ -o interactive ]]; then
+  source /usr/share/anarchy/default/shell/common/env-bootstrap
+  source "$ANARCHY_PATH/default/zsh/rc"
+fi
+EOF
 # Keep Fedora's sshd PAM stack and add the environment rule at the end.
 [[ -f /etc/pam.d/sshd ]]
 ssh_pam_env="session    optional     pam_env.so conffile=/etc/security/anarchy-ssh-env.conf readenv=0"

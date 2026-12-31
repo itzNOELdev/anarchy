@@ -1,50 +1,27 @@
 #!/bin/bash
+# Builds the initramfs, with the boot splash and every image's kernel modules.
+source /ctx/common.sh
 
-set -ouex pipefail
+depmod -a "$kernel"
 
-shopt -s inherit_errexit
-### Rebuild initramfs
+# rpm-ostree puts a wrapper in dracut's place, which does nothing in a build.
+dracut=/usr/libexec/rpm-ostree/wrapped/dracut
+[[ -x $dracut ]] || dracut=/usr/bin/dracut
 
-# rpm-ostree wraps dracut for use inside the build; fall back to the
-# regular binary if that wrapper isn't present.
-if [[ -f "/usr/libexec/rpm-ostree/wrapped/dracut" ]]; then
-    DRACUT="/usr/libexec/rpm-ostree/wrapped/dracut"
-else
-    DRACUT="/usr/bin/dracut"
-fi
-
-# Quiet dracut's logging for the duration of this build only.
-temp_conf_file="$(mktemp '/etc/dracut.conf.d/zzz-loglevels-XXXXXXXXXX.conf')"
-cat >"${temp_conf_file}" <<'EOF'
+# Quiet, for this build only.
+quiet=/etc/dracut.conf.d/zzz-quiet-build.conf
+cat >"$quiet" <<'EOF'
 stdloglvl=4
 sysloglvl=0
 kmsgloglvl=0
 fileloglvl=0
 EOF
 
-for kernel_path in /usr/lib/modules/*/; do
-    kernel_path="${kernel_path%/}"
-    initramfs_image="${kernel_path}/initramfs.img"
-    qual_kernel="${kernel_path##*/}"
-    echo "Rebuilding initramfs for kernel: ${qual_kernel}"
-    "${DRACUT}" \
-        --force \
-        --strip \
-        --nolvmconf \
-        --nomdadmconf \
-        --no-hostonly \
-        --omit 'plymouth' \
-        --add 'ostree anarchy-splash' \
-        --reproducible \
-        --aggressive-strip \
-        --no-hostonly-i18n \
-        --no-hostonly-cmdline \
-        --kver "${qual_kernel}" \
-        --filesystems 'overlay' \
-        --no-hostonly-default-device \
-        --compress="zstd -22 --ultra -T0" \
-        "${initramfs_image}"
-    chmod 0600 "${initramfs_image}"
-done
-
-rm -- "${temp_conf_file}"
+initramfs=/usr/lib/modules/$kernel/initramfs.img
+"$dracut" --force --strip --aggressive-strip --reproducible \
+  --nolvmconf --nomdadmconf \
+  --no-hostonly --no-hostonly-i18n --no-hostonly-cmdline --no-hostonly-default-device \
+  --omit plymouth --add 'ostree anarchy-splash' --filesystems overlay \
+  --compress "zstd -22 --ultra -T0" --kver "$kernel" "$initramfs"
+chmod 0600 "$initramfs"
+rm "$quiet"

@@ -17,6 +17,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 # drop-in needs a row: the grant it carries is reviewed here or nowhere.
 declare -A expected=(
   [anarchy-passwd-tries]='Defaults passwd_tries=10'
+  [anarchy-path]=$'Defaults:%wheel !secure_path\nDefaults:%wheel env_keep += "PATH"'
   [anarchy-sudo-no-lecture]='Defaults lecture=never'
   [anarchy-sudo-timeout]='Defaults timestamp_timeout=10'
   [anarchy-update-image]='%wheel ALL=(root) NOPASSWD: /usr/bin/bootc upgrade, /usr/bin/bootc status --format json'

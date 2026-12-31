@@ -12,3 +12,4 @@ anarchy/scripts
 anarchy/logo-pngs
 anarchy/logo-svgs
 **/__pycache__
+!images/hostname

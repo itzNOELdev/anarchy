@@ -3,7 +3,7 @@
 # Usage: test/bootc-vm <image-ref> <out-dir> [test names, e.g. session]
 # The image may be in the caller's or root's Podman store. Image Builder
 # needs rootful Podman. Logs and screenshots are kept in out-dir.
-# With VM_SWITCH_FROM set to another image (a stock Mink image), the disk is
+# With VM_SWITCH_FROM set to another image (Fedora Silverblue, say), the disk is
 # built from that one instead, and the guest runs `bootc switch <image-ref>`
 # and reboots into it before the tests: image-ref must then be a registry
 # reference the guest can pull.

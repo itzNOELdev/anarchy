@@ -1,6 +1,6 @@
 # Single source of truth for ANARCHY_PATH + PATH adjustments. Sourced by:
 #   /etc/profile.d/anarchy.sh                 (Fedora Bash and login shells)
-#   /etc/zsh-ferret-overrides                 (interactive zsh)
+#   /etc/zshrc                                (interactive zsh)
 #   /usr/share/uwsm/env.d/10-anarchy          (Hyprland session via uwsm)
 #   legacy ~/.bashrc                          (via default/bash/env-bootstrap)
 

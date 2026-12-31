@@ -1,201 +1,93 @@
-# ==============================================================
-#  Anarchy container image build
-#  Base: ${BASE_IMAGE} (resolved from the matching Mink OS flavour)
+# Anarchy's images, built from Fedora's bootc image. One recipe makes all twelve:
+# IMAGE_NAME names the flavour, and each script in build_files/ asks common.sh
+# whether that flavour has its part.
 #
-#  Built from the repository root:
-#    podman build -f images/Containerfile \
-#      --build-arg BASE_IMAGE=ghcr.io/ferret-linux/mink-os@sha256:... \
-#      --build-arg BASE_NAME=ghcr.io/ferret-linux/mink-os \
-#      --build-arg BASE_DIGEST=sha256:... \
-#      --build-arg ANARCHY_IMAGE_NAME=anarchy --build-arg SOURCE_SHA=$(git rev-parse HEAD) .
-# ==============================================================
+#   podman build -f images/Containerfile --build-arg IMAGE_NAME=anarchy \
+#     --build-arg SOURCE_SHA=$(git rev-parse HEAD) -t localhost/anarchy .
 
-ARG BASE_IMAGE
+ARG BASE_IMAGE=quay.io/fedora/fedora-bootc:latest
 
-# ── Build context ─────────────────────────────────────────────
+# What the package steps read, apart from the desktop, so that a change to the
+# desktop doesn't install every package again.
+FROM scratch AS packages
+COPY images/build_files/*.sh /
+
 FROM scratch AS ctx
 COPY images/build_files /
 COPY images/system_files /system_files
 COPY LICENSE NOTICE /src/
 COPY anarchy /src/anarchy
 
-FROM scratch AS rpm-scripts
-COPY images/build_files/packages.sh images/build_files/gx-set.sh images/build_files/ai-set.sh images/build_files/ax-set.sh images/build_files/dx-set.sh images/build_files/vx-set.sh /
-
-# ── Base image ───────────────────────────────────────────────
 FROM ${BASE_IMAGE}
+ARG IMAGE_NAME
+ENV IMAGE_NAME=${IMAGE_NAME}
 
-# ── OS release metadata ─────────────────────────────────────
-RUN sed -i 's/^NAME=.*/NAME="Anarchy"/' /usr/lib/os-release && \
-    sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Anarchy Linux"/' /usr/lib/os-release
-
-# Make /opt a real directory before package install (some packages
-# expect to write here directly).
-RUN rm -rf /opt && mkdir -p /opt
-
-# ── Repositories ─────────────────────────────────────────────
-RUN dnf config-manager addrepo --from-repofile=https://ferret-linux.github.io/repo/ferret-pkgs.repo && \
-    dnf config-manager addrepo --from-repofile=https://negativo17.org/repos/fedora-multimedia.repo && \
-    dnf config-manager setopt ferret-pkgs.enabled=1 && \
-    dnf config-manager setopt fedora-multimedia.enabled=1 && \
-    dnf config-manager setopt fedora-multimedia.priority=80 && \
-    dnf config-manager setopt ferret-pkgs.priority=60 && \
-    dnf -y --refresh makecache
+# Some packages install into /opt, which leads to /var in Fedora's image and
+# would be lost. finish.sh moves what they put there.
+RUN rm -rf /opt && mkdir /opt
 
 # ── Packages ─────────────────────────────────────────────────
-RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
+RUN --mount=type=bind,from=packages,target=/ctx \
     --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
-    --mount=type=cache,dst=/var/log \
-    --mount=type=tmpfs,dst=/tmp \
+    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/repos.sh
+RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/system.sh
+RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/nvidia.sh
+RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/dx.sh
+RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/vx.sh
+RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/gx.sh
+RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/ai.sh
+RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/packages.sh
 
-# Mink already sets IMAGE_NAME in its environment. Give the build argument
-# its own name so the inherited environment cannot override it.
-ARG ANARCHY_IMAGE_NAME
-ENV IMAGE_NAME=${ANARCHY_IMAGE_NAME}
-
-# ── Install flavour specific packages ────────────────────────
-RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
-    --mount=type=cache,dst=/var/log \
-    --mount=type=tmpfs,dst=/tmp \
-    case "${IMAGE_NAME}" in \
-        *-gx|*-gx-*) bash /ctx/gx-set.sh ;; \
-        *) : ;; \
-    esac
-
-RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
-    --mount=type=cache,dst=/var/log \
-    --mount=type=tmpfs,dst=/tmp \
-    case "${IMAGE_NAME}" in \
-        *-ai|*-ai-*|*-ax|*-ax-*) bash /ctx/ai-set.sh ;; \
-        *) : ;; \
-    esac
-
-RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
-    --mount=type=cache,dst=/var/log \
-    --mount=type=tmpfs,dst=/tmp \
-    case "${IMAGE_NAME}" in \
-        *-dx|*-dx-*|*-vx|*-vx-*|*-ax|*-ax-*) bash /ctx/dx-set.sh ;; \
-        *) : ;; \
-    esac
-
-RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
-    --mount=type=cache,dst=/var/log \
-    --mount=type=tmpfs,dst=/tmp \
-    case "${IMAGE_NAME}" in \
-        *-vx|*-vx-*|*-ax|*-ax-*) bash /ctx/vx-set.sh ;; \
-        *) : ;; \
-    esac
-
-RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
-    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
-    --mount=type=cache,dst=/var/log \
-    --mount=type=tmpfs,dst=/tmp \
-    case "${IMAGE_NAME}" in \
-        *-ax|*-ax-*) bash /ctx/ax-set.sh ;; \
-        *) : ;; \
-    esac
-
-# ── The desktop ──────────────────────────────────────────────
+# ── The desktop, and the files of the image ──────────────────
 ARG SOURCE_SHA
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    --mount=type=tmpfs,dst=/tmp \
-    SOURCE_SHA="${SOURCE_SHA}" bash /ctx/install-desktop.sh
+RUN --mount=type=bind,from=ctx,target=/ctx --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/install-desktop.sh
+RUN --mount=type=bind,from=ctx,target=/ctx --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/system-files.sh && bash /ctx/services.sh
+# Not from a script: the build has a hostname file of its own in the way.
+COPY images/hostname /etc/hostname
 
-# ── Package version lock ─────────────────────────────────────
-# Lock every installed package to its current version, so rebase and
-# upgrade behaviour is deterministic for this image.
-RUN dnf versionlock add $(rpm -qa --qf '%{NAME}\n')
+# ── Finishing ────────────────────────────────────────────────
+RUN --mount=type=bind,from=ctx,target=/ctx \
+    --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/finish.sh && bash /ctx/initramfs.sh
 
-# ── System files ─────────────────────────────────────────────
-# `cp -a src/. /` merges directory contents onto root.
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    if [ -d /ctx/system_files/shared ]; then cp -a /ctx/system_files/shared/. /; fi && \
-    case "${IMAGE_NAME}" in \
-        *-nvidia) cp -a /ctx/system_files/nvidia/. / ;; \
-        *) : ;; \
-    esac && \
-    semodule -i /usr/share/selinux/packages/anarchy-splash-hold.cil /usr/share/selinux/packages/anarchy-mask.cil
-
-# ── Firewall ─────────────────────────────────────────────────
-# Fedora's public zone lets SSH in, which anarchy security sshd opens itself, and
-# ports published by rootful containers skip the firewall unless it is strict.
-RUN sed -i '/<service name="ssh"\/>/d' /usr/lib/firewalld/zones/public.xml && \
-    sed -i 's/^StrictForwardPorts=.*/StrictForwardPorts=yes/' /etc/firewalld/firewalld.conf && \
-    systemctl preset sshd.service
-
-# The user services every session runs. Opt-in ones (speaker and camera
-# tuning, Tailscale receive) are enabled per user by the commands that turn
-# them on.
-RUN systemctl set-default graphical.target && \
-    systemctl enable greetd cardwired anarchy-tpm-unlock-status.service anarchy-mask.socket anarchy-mask-scan.socket && \
-    systemctl --global enable gcr-ssh-agent.socket bt-agent.service peltd.service \
-        anarchy-recover-internal-monitor.service anarchy-sleep-lock.service \
-        anarchy-fcitx5.service anarchy-backstage.service anarchy-crash-watch.service anarchy-clock-resync.timer voxtype.service \
-        anarchy-theme-set-splash-scale.service anarchy-theme-set-splash-scale.path \
-        anarchy-browser.socket anarchy-flatpak-browsers.path anarchy-flatpak-browsers.service
-
-# ── /opt → immutable tree migration ───────────────────────────
-RUN mkdir -p /usr/lib/opt && \
-    for entry in /opt/* /opt/.[!.]* /opt/..?*; do \
-        if [ -e "$entry" ] || [ -L "$entry" ]; then mv "$entry" /usr/lib/opt/ || exit; fi; \
-    done && \
-    rm -f /usr/lib/tmpfiles.d/99-optfix-*.conf && \
-    for dir in /usr/lib/opt/*/; do \
-        [ -d "$dir" ] || continue; \
-        opt=$(basename "$dir"); \
-        echo "L+?  \"/var/opt/${opt}\"  -  -  -  -  /usr/lib/opt/${opt}" > "/usr/lib/tmpfiles.d/zz-optfix-${opt}.conf"; \
-    done
-
-# ── Directory fixes ──────────────────────────────────────────
-RUN rm -rf /opt && ln -s /var/opt /opt && \
-    mkdir -p /var/roothome && \
-    mkdir -p /var/tmp && \
-    chmod -R 1777 /var/tmp
-
-# ── Remove Purge worthy desktop entires ──────────────────────
-RUN rm -rf /usr/share/applications/nvtop.desktop && \
-    rm -rf /usr/share/applications/looking-glass-client.desktop
-
-# ── Repository cleanup ───────────────────────────────────────
-# Build-only repos don't ship in the image.
-RUN dnf config-manager setopt ferret-pkgs.enabled=0 && \
-    dnf config-manager setopt fedora-multimedia.enabled=0 && \
-    rm -f /etc/yum.repos.d/ferret-pkgs.repo && \
-    rm -f /etc/yum.repos.d/fedora-multimedia.repo && \
-    dnf5 clean all
-
-# ── Installed package count ──────────────────────────────────
-RUN echo "Total installed packages: $(rpm -qa | wc -l)"
-
-# ── Boot splash and initramfs ────────────────────────────────
-RUN plymouth-set-default-theme anarchy
-
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    --mount=type=cache,dst=/var/cache \
-    --mount=type=cache,dst=/var/log \
-    --mount=type=tmpfs,dst=/tmp \
-    bash /ctx/initramfs.sh
-
-# ── Image cleanup (for bootc) ────────────────────────────────
+# bootc keeps /usr and /etc. What the build left anywhere else goes.
 RUN find /run -mindepth 1 -maxdepth 1 ! -name .containerenv ! -name systemd -exec rm -rf -- {} + && \
-    find /tmp /var/cache /var/log -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + && \
-    find /var -mindepth 1 -maxdepth 1 -type d ! -name cache ! -name log -exec rm -rf -- {} + && \
-    rm -rf /boot && mkdir -p /boot && \
-    rm -rf /usr/etc
+    find /tmp /var -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + && \
+    rm -rf /boot /usr/etc && \
+    mkdir -p /boot /var/cache /var/log /var/roothome && mkdir -m 1777 /var/tmp
 
-ARG BASE_NAME
+ARG BASE_IMAGE
 ARG BASE_DIGEST
 LABEL containers.bootc="1" \
       org.opencontainers.image.title="${IMAGE_NAME}" \
+      org.opencontainers.image.description="Anarchy: organised chaos by Ferret Linux" \
       org.opencontainers.image.revision="${SOURCE_SHA}" \
-      org.opencontainers.image.base.name="${BASE_NAME}" \
+      org.opencontainers.image.base.name="${BASE_IMAGE}" \
       org.opencontainers.image.base.digest="${BASE_DIGEST}" \
       org.opencontainers.image.source="https://github.com/itzNOELdev/anarchy"
 
-# ── Linting ──────────────────────────────────────────────────
 RUN bootc container lint

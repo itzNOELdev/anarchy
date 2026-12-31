@@ -6,22 +6,9 @@ failures=0
 pass() { echo "ok - $1"; }
 fail() { echo "not ok - $1${2:+: $2}"; failures=$((failures + 1)); }
 in_image() { podman run --pull=never --rm --entrypoint /bin/bash "$IMAGE" -o pipefail -c "$1"; }
-in_base() { podman run --pull=never --rm --entrypoint /bin/bash "$BASE_IMAGE" -o pipefail -c "$1"; }
 
 image_name=$(in_image 'printf %s "$IMAGE_NAME"') || exit 1
 source_sha=$(podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' "$IMAGE") || exit 1
-base_name=${BASE_IMAGE%@*}
-base_name=${base_name##*/}
-base_name=${base_name%%:*}
-
-test_flavour_name() {
-  local expected="anarchy${base_name#mink-os}"
-  if [[ $image_name == "$expected" ]]; then
-    pass "image identifies its Anarchy flavour ($expected)"
-  else
-    fail "image identifies its Anarchy flavour" "expected $expected, got '$image_name'"
-  fi
-}
 
 test_os_release_names_anarchy() {
   if in_image 'grep -qx "NAME=\"Anarchy\"" /usr/lib/os-release'; then pass "os-release names Anarchy"; else fail "os-release names Anarchy"; fi
@@ -151,9 +138,14 @@ done <<<"$models"'); then
   fi
 }
 
-test_skel_unchanged_from_base() {
-  local list='cd /etc/skel && find . | sort' installed base
-  if installed=$(in_image "$list") && base=$(in_base "$list") && [[ $installed == "$base" ]]; then pass "/etc/skel is the base's"; else fail "/etc/skel is the base's"; fi
+# What Anarchy sets up for everyone is outside the home folder.
+test_skel_is_the_packages() {
+  local extra
+  if extra=$(in_image 'find /etc/skel -type f -exec rpm -qf {} + | grep "not owned"; true') && [[ -z $extra ]]; then
+    pass "/etc/skel holds only what packages put there"
+  else
+    fail "/etc/skel holds only what packages put there" "$extra"
+  fi
 }
 
 test_interactive_shells_load_anarchy() {
@@ -193,7 +185,7 @@ SHELL
 
 test_no_build_repos_left() {
   local left
-  if left=$(in_image 'find /etc/yum.repos.d -maxdepth 1 \( -name "ferret-pkgs*" -o -name "fedora-multimedia*" \)') && [[ -z $left ]]; then
+  if left=$(in_image 'find /etc/yum.repos.d /etc/dnf/repos.override.d -name "*.repo"') && [[ -z $left ]]; then
     pass "no build-only repos are left"
   else
     fail "no build-only repos are left" "$left"
@@ -369,16 +361,6 @@ test_nvidia_overlay_only_in_nvidia_image() {
   fi
 }
 
-test_flavour_base_kept() {
-  local query='rpm -qa --qf "%{NAME}\n" | LC_ALL=C sort -u' missing installed base
-  if ! installed=$(in_image "$query") || ! base=$(in_base "$query"); then
-    fail "query base and image RPMs"
-    return
-  fi
-  missing=$(LC_ALL=C comm -23 <(printf '%s\n' "$base") <(printf '%s\n' "$installed") | tr '\n' ' ')
-  if [[ -z $missing ]]; then pass "every base RPM is still installed"; else fail "every base RPM is still installed" "missing $missing"; fi
-}
-
 test_menu_commands_exist() {
   local missing
   if missing=$(in_image 'PATH=/usr/share/anarchy/bin:$PATH python3 - <<'\''PY'\''
@@ -530,7 +512,6 @@ PY'); then
 }
 
 test_os_release_names_anarchy
-test_flavour_name
 test_desktop_installed
 test_anarchy_icon_font_registered
 test_router_runs
@@ -542,7 +523,7 @@ test_core_rpms_present
 test_image_software_manifest
 test_voxtype_config_installed
 test_voxtype_runs_every_model
-test_skel_unchanged_from_base
+test_skel_is_the_packages
 test_interactive_shells_load_anarchy
 test_no_build_repos_left
 test_plymouth_theme_is_anarchy
@@ -556,7 +537,6 @@ test_default_apps_installed
 test_redundant_application_entries_hidden
 test_steam_only_in_gx
 test_nvidia_overlay_only_in_nvidia_image
-test_flavour_base_kept
 test_menu_commands_exist
 
 (( failures == 0 ))

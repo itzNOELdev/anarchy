@@ -22,7 +22,7 @@ jobs:
     # osbuild cannot mount container storage on the Ubuntu 26.04 runner.
     # https://github.com/osbuild/osbuild/issues/2579
     runs-on: ${{ inputs.session-test && 'ubuntu-24.04' || 'ubuntu-latest' }}
-    timeout-minutes: 90
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -42,25 +42,28 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf
           sudo chmod a+rw /dev/kvm
-      - name: Pull the current Mink base and build Anarchy
+      # Mirrors and downloads fail now and then, so it gets a second go.
+      - name: Build Anarchy on Fedora's current bootc image
         run: |
-          base="ghcr.io/ferret-linux/mink-os${IMAGE_NAME#anarchy}"
+          base=quay.io/fedora/fedora-bootc:latest
           # Ubuntu 24.04's podman 4.9 (the session-test runner) has neither
           # --retry nor --policy; pull always asks the registry.
           for attempt in 1 2 3; do
-            sudo podman pull "$base:latest" && break
+            sudo podman pull "$base" && break
             (( attempt < 3 )) || exit 1
             sleep 15
           done
-          details=$(sudo podman image inspect --format '{{.Id}} {{.Digest}}' "$base:latest")
-          read -r base_id digest <<<"$details"
-          sudo podman build --layers=false --pull=never --file images/Containerfile \
-            --build-arg BASE_IMAGE="$base_id" \
-            --build-arg BASE_NAME="$base" \
-            --build-arg BASE_DIGEST="$digest" \
-            --build-arg ANARCHY_IMAGE_NAME="$IMAGE_NAME" \
-            --build-arg SOURCE_SHA="$GITHUB_SHA" \
-            --tag "localhost/$IMAGE_NAME:ci" .
+          digest=$(sudo podman image inspect --format '{{.Digest}}' "$base")
+          for attempt in 1 2; do
+            sudo podman build --layers=false --pull=never --file images/Containerfile \
+              --build-arg BASE_DIGEST="$digest" \
+              --build-arg IMAGE_NAME="$IMAGE_NAME" \
+              --build-arg SOURCE_SHA="$GITHUB_SHA" \
+              --tag "localhost/$IMAGE_NAME:ci" . && break
+            (( attempt < 2 )) || exit 1
+            sudo podman system prune --force
+            sleep 30
+          done
       - name: Test installed image contents
         run: sudo images/test/image "localhost/$IMAGE_NAME:ci"
       - name: Check the image has the published apps
