@@ -43,6 +43,24 @@ ShellRoot {
 
   readonly property var colors: theme.colors
 
+  // Why the last thing asked for from the power button didn't happen, as when
+  // someone else is still logged in.
+  property string message: ""
+
+  function power(action) {
+    if (powerProc.running) return
+    message = ""
+    powerProc.command = ["systemctl", action, "--no-wall"]
+    powerProc.running = true
+  }
+
+  Process {
+    id: powerProc
+    onExited: code => {
+      if (code !== 0) root.message = "The system refused. Enter your password and try from the desktop."
+    }
+  }
+
   // There is no console to fall back to here, as there is at boot.
   function dismiss() {
     password.clear()
@@ -50,6 +68,7 @@ ShellRoot {
 
   function submit() {
     if (phase !== "password") return
+    message = ""
     pending = password.take()
     phase = "progress"
     fakeProgress.restart()

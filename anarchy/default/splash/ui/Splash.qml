@@ -10,8 +10,9 @@ import Quickshell.Wayland
 // the layout it is typed in. The login screen (greeter.qml) draws it as its
 // `shell`, which all its screens share:
 // `phase`, `progress`, `colors`, `password` (Password.qml), `layouts`
-// (Layouts.qml), `submit()`, `dismiss()` and `showPointer()`, and optionally
-// a `message`.
+// (Layouts.qml), `submit()`, `dismiss()`, `showPointer()` and `power(action)`,
+// and optionally a `message`. The clock over the logo and the power button in
+// the corner are the login screen's alone, so they fade in once it is up.
 PanelWindow {
   id: window
 
@@ -58,6 +59,7 @@ PanelWindow {
       if (field.visible && !isNaN(last.x) && (mouse.x !== last.x || mouse.y !== last.y)) moved = true
       last = Qt.point(mouse.x, mouse.y)
     }
+    onEntered: wall.look()
     onMovedChanged: if (moved) window.shell.showPointer()
   }
 
@@ -73,6 +75,93 @@ PanelWindow {
     width: Math.min(840, parent.width - 80)
     height: width * 18 / 84
     color: window.colors.accent
+  }
+
+  // The time and the date, midway between the logo and the top, where the lock
+  // screen has them. A screen too low for them goes without.
+  Column {
+    id: clock
+    readonly property real room: logo.y
+
+    anchors.horizontalCenter: parent.horizontalCenter
+    y: Math.round((room - height) / 2)
+    visible: room >= height + 48
+    opacity: extras.shown
+
+    // Ticks as each minute begins. A sleep stops the timer, so anyone back at
+    // the computer has it look again (`look()`).
+    Timer {
+      id: wall
+      property date date: new Date()
+
+      function look() {
+        date = new Date()
+        interval = 60050 - Date.now() % 60000
+        restart()
+      }
+
+      onTriggered: look()
+      Component.onCompleted: look()
+    }
+
+    Text {
+      anchors.horizontalCenter: parent.horizontalCenter
+      text: Qt.formatTime(wall.date, "HH:mm")
+      textFormat: Text.PlainText
+      font.family: mono.name
+      font.pixelSize: 96
+      color: window.colors.foreground
+    }
+
+    Text {
+      anchors.horizontalCenter: parent.horizontalCenter
+      text: Qt.formatDate(wall.date, "dddd, d MMMM")
+      textFormat: Text.PlainText
+      font.family: mono.name
+      font.pixelSize: 20
+      color: window.colors.foreground
+    }
+  }
+
+  QtObject {
+    id: extras
+    property real shown: 0
+    property bool ready: false
+    readonly property bool wanted: ready && window.backingWindowVisible
+
+    onWantedChanged: if (wanted) appear.restart()
+  }
+
+  NumberAnimation {
+    id: appear
+    target: extras
+    property: "shown"
+    to: 1
+    duration: 250
+    easing.type: Easing.OutCubic
+  }
+
+  Component.onCompleted: extras.ready = true
+
+  // A click beside the open list closes it.
+  MouseArea {
+    anchors.fill: parent
+    enabled: power.open
+    onClicked: power.open = false
+  }
+
+  Power {
+    id: power
+    z: 1 // Its list opens over the layout.
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    anchors.margins: 24
+    colors: window.colors
+    family: mono.name
+    visible: field.visible
+    opacity: extras.shown
+    onVisibleChanged: if (!visible) open = false
+    onPicked: action => window.shell.power(action)
   }
 
   Item {
@@ -168,8 +257,9 @@ PanelWindow {
   Item {
     id: layoutIndicator
     anchors.right: parent.right
+    anchors.rightMargin: power.anchors.margins * 2 + power.restSize
     anchors.bottom: parent.bottom
-    anchors.margins: 32
+    anchors.bottomMargin: power.anchors.margins + (power.restSize - height) / 2
     width: toggle.width
     height: toggle.height
     visible: field.visible && window.layouts.count > 1
@@ -281,6 +371,10 @@ PanelWindow {
     }
     Keys.onPressed: event => {
       event.accepted = true
+      wall.look()
+      if (power.visible && power.handleKey(event.key)) return
+      // Anything else is the password's.
+      power.open = false
       const action = window.password.actionForKey(
         event.key, event.modifiers, event.text, event.isAutoRepeat,
         field.visible, window.layouts.count
