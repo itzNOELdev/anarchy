@@ -137,11 +137,7 @@ func stripInlineComment(value string) string {
 // returns "light"/"dark" only when the file declares it; "" means the file was
 // silent.
 func resolveMode(kv map[string]string) string {
-	mode := kv["mode"]
-	if mode == "" {
-		mode = kv["theme_type"]
-	}
-	switch strings.ToLower(mode) {
+	switch strings.ToLower(kv["mode"]) {
 	case "light":
 		return "light"
 	case "dark":
@@ -247,59 +243,4 @@ func ParseNativeColors(content string) map[string]string {
 		native[key] = value
 	}
 	return native
-}
-
-// ParseKittyConf parses a kitty.conf for color definitions.
-func ParseKittyConf(content string) (colors [16]string, bg, fg string) {
-	for _, line := range strings.Split(content, "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		fields := strings.Fields(line)
-		if len(fields) < 2 {
-			continue
-		}
-		key, val := fields[0], fields[1]
-
-		switch key {
-		case "background":
-			bg = val
-		case "foreground":
-			fg = val
-		case "color0":
-			colors[0] = val
-		case "color1":
-			colors[1] = val
-		case "color2":
-			colors[2] = val
-		case "color3":
-			colors[3] = val
-		case "color4":
-			colors[4] = val
-		case "color5":
-			colors[5] = val
-		case "color6":
-			colors[6] = val
-		case "color7":
-			colors[7] = val
-		case "color8":
-			colors[8] = val
-		case "color9":
-			colors[9] = val
-		case "color10":
-			colors[10] = val
-		case "color11":
-			colors[11] = val
-		case "color12":
-			colors[12] = val
-		case "color13":
-			colors[13] = val
-		case "color14":
-			colors[14] = val
-		case "color15":
-			colors[15] = val
-		}
-	}
-	return
 }

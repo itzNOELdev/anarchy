@@ -14,10 +14,16 @@ export interface Capabilities {
 }
 
 /**
- * Theme represents a discovered Reynard theme.
+ * Theme represents a discovered Reynard theme, or one half of a theme that has
+ * both a dark and a light one.
  */
 export interface Theme {
     "name": string;
+
+    /**
+     * "dark" or "light", empty for a theme with one half
+     */
+    "half": string;
     "path": string;
     "sources": string[] | null;
     "colors": string[] | null;

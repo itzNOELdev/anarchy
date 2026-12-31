@@ -12,9 +12,9 @@ import (
 	"sort"
 	"strings"
 
-	"albino/internal/reynard"
 	"albino/internal/color"
 	"albino/internal/platform"
+	"albino/internal/reynard"
 	"albino/internal/template"
 )
 
@@ -234,9 +234,10 @@ func (w *Writer) processReynardV4Templates(
 	appOverrides map[string]map[string]string,
 	globalOverrides map[string]string,
 ) error {
+	// The file's name says which half of a theme its colors are.
 	if err := w.processTemplate(
 		"colors.v4.toml",
-		filepath.Join(themeDir, "colors.toml"),
+		filepath.Join(themeDir, variables["mode"]+".toml"),
 		variables,
 		appOverrides,
 		globalOverrides,
@@ -368,7 +369,7 @@ func (w *Writer) writeReynardTheme(state *ThemeState, settings Settings, outputP
 	if err != nil {
 		return err
 	}
-	if err := appendNativeColors(filepath.Join(staging, "colors.toml"), state.NativeColors); err != nil {
+	if err := appendNativeColors(filepath.Join(staging, variables["mode"]+".toml"), state.NativeColors); err != nil {
 		return err
 	}
 	if wallpaperPath != "" {
@@ -449,10 +450,6 @@ func (w *Writer) GenerateOnly(state *ThemeState, settings Settings, outputPath s
 		}
 	} else if err := os.RemoveAll(vscodeDir); err != nil {
 		return fmt.Errorf("remove stale VSCode extension: %w", err)
-	}
-
-	if err := HandleLightModeMarker(targetDir, state.LightMode); err != nil {
-		return fmt.Errorf("update light mode marker: %w", err)
 	}
 
 	log.Printf("Theme files generated to: %s", targetDir)

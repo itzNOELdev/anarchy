@@ -22,7 +22,7 @@ rm -rf ~/.cache/albino/wallhaven-thumbs
 
 ## Theme Does Not Apply
 
-1. Check `~/.config/reynard/themes/albino/` for `.albino-managed` and `colors.toml`.
+1. Check `~/.config/reynard/themes/albino/` for `.albino-managed` and `dark.toml` or `light.toml`.
 2. Check the active Reynard theme with `cat ~/.local/state/reynard/current/theme.name`.
 3. Run `reynard theme set albino` directly in a terminal and inspect any error output.
 

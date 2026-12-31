@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"albino/internal/reynard"
 	"albino/internal/platform"
+	"albino/internal/reynard"
 	"albino/internal/theme"
 )
 
@@ -56,8 +56,8 @@ func TestExportIgnoresOldIncludedAppsField(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "colors.toml")); err != nil {
-		t.Fatalf("export has no colors.toml: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, "dark.toml")); err != nil {
+		t.Fatalf("export has no dark.toml: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "icons.theme")); !os.IsNotExist(err) {
 		t.Fatalf("export has icons.theme: %v", err)

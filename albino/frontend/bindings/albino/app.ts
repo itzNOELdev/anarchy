@@ -59,10 +59,11 @@ export function AdjustPaletteColors(palette: string[] | null, adj: color$0.Adjus
 
 /**
  * ApplyReynardThemeByName activates an existing theme through Reynard without
- * processing it through Albino templates.
+ * processing it through Albino templates. half is "dark" or "light" for a theme
+ * that has both, and empty otherwise.
  */
-export function ApplyReynardThemeByName(name: string): $CancellablePromise<void> {
-    return $Call.ByID(1931074506, name);
+export function ApplyReynardThemeByName(name: string, half: string): $CancellablePromise<void> {
+    return $Call.ByID(1931074506, name, half);
 }
 
 /**

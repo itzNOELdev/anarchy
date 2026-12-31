@@ -56,7 +56,11 @@ func TestPreviewRolesMatchColorsToml(t *testing.T) {
 			if err := writer.GenerateReynardV4Only(state, theme.DefaultApplySettings(), out); err != nil {
 				t.Fatal(err)
 			}
-			raw, err := os.ReadFile(filepath.Join(out, "colors.toml"))
+			file := "dark.toml"
+			if c.LightMode {
+				file = "light.toml"
+			}
+			raw, err := os.ReadFile(filepath.Join(out, file))
 			if err != nil {
 				t.Fatal(err)
 			}

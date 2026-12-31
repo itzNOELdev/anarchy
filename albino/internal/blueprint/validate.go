@@ -3,8 +3,8 @@ package blueprint
 import (
 	"fmt"
 
-	"albino/internal/reynard"
 	"albino/internal/color"
+	"albino/internal/reynard"
 )
 
 func validateBlueprint(bp *Blueprint) error {

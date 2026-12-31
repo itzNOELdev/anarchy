@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	"albino/internal/reynard"
 	"albino/internal/events"
+	"albino/internal/reynard"
 )
 
 // Duplicated from template.semanticOrder; importing template here would

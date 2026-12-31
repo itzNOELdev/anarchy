@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"albino/internal/reynard"
 	"albino/internal/color"
 	"albino/internal/platform"
+	"albino/internal/reynard"
 	"albino/internal/wallpaper"
 )
 
@@ -227,6 +227,16 @@ func ImportColorsToml(filePath string) (*Blueprint, error) {
 	}
 
 	colors, bg, fg, parsedMode, extended := reynard.ParseColorsTomlFull(string(data))
+
+	// A theme's own file says which half it is by its name.
+	if parsedMode == "" {
+		switch filepath.Base(filePath) {
+		case "dark.toml":
+			parsedMode = "dark"
+		case "light.toml":
+			parsedMode = "light"
+		}
+	}
 
 	// Fill empty slots: use bg for dark colors (0,8), fg for light colors (7,15)
 	if bg == "" {

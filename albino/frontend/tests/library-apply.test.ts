@@ -251,14 +251,14 @@ test('a system theme Apply clears the mark', async () => {
     expect(badges(target)).toEqual(['Dusk Ridge']);
 
     vi.mocked(LoadReynardThemes).mockResolvedValue([
-        {name: 'Tokyo Night', colors: colors(5), canApply: true},
+        {name: 'github', half: 'light', colors: colors(5), canApply: true},
     ] as never);
     const system = render(ReynardThemes, {});
     await settle();
-    inCard(system.target, 'Tokyo Night', 'Apply').click();
+    inCard(system.target, 'github (light)', 'Apply').click();
     await settle();
 
-    expect(ApplyReynardThemeByName).toHaveBeenCalledWith('Tokyo Night');
+    expect(ApplyReynardThemeByName).toHaveBeenCalledWith('github', 'light');
     expect(badges(target)).toEqual([]);
 });
 

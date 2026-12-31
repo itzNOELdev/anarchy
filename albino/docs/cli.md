@@ -136,7 +136,7 @@ See [Base16 Schemes](base16.md) for the bundled 374 presets, YAML format, and co
 ### Import colors.toml
 
 ```bash
-albino --import-colors-toml /usr/share/reynard/themes/tokyo-night/colors.toml
+albino --import-colors-toml /usr/share/reynard/themes/tokyo-night/dark.toml
 albino --import-colors-toml ~/themes/colors.toml --wallpaper ~/wallpaper.jpg --light-mode
 ```
 

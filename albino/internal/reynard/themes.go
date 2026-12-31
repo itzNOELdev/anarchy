@@ -27,9 +27,11 @@ func SlugifyThemeName(name string) string {
 	return strings.Trim(s, "-_")
 }
 
-// Theme represents a discovered Reynard theme.
+// Theme represents a discovered Reynard theme, or one half of a theme that has
+// both a dark and a light one.
 type Theme struct {
 	Name              string            `json:"name"`
+	Half              string            `json:"half"` // "dark" or "light", empty for a theme with one half
 	Path              string            `json:"path"`
 	Sources           []string          `json:"sources"`
 	Colors            []string          `json:"colors"`
@@ -154,13 +156,30 @@ func firstThemeFile(sources []string, names ...string) string {
 	return ""
 }
 
-// LoadAllThemes discovers themes from user and system directories.
+// themeHalves returns which of dark.toml and light.toml a theme's folders hold.
+// A folder with neither isn't a theme.
+func themeHalves(sources []string) []string {
+	var halves []string
+	for _, half := range []string{"dark", "light"} {
+		if firstThemeFile(sources, half+".toml") != "" {
+			halves = append(halves, half)
+		}
+	}
+	return halves
+}
+
+// LoadAllThemes discovers themes from user and system directories. A theme with
+// both halves is listed once for each.
 func LoadAllThemes() ([]Theme, error) {
 	dirs := themeSearchDirs()
 	if dirs == nil {
 		return nil, os.ErrNotExist
 	}
 	currentName := GetCurrentThemeName()
+	currentMode := ""
+	if data, err := os.ReadFile(CurrentThemeColorsPath()); err == nil {
+		currentMode = resolveMode(ParseColorsKV(string(data)))
+	}
 
 	sourcesByName := make(map[string][]string)
 	for _, dir := range dirs {
@@ -188,50 +207,60 @@ func LoadAllThemes() ([]Theme, error) {
 	userRoot := filepath.Clean(UserThemesDir())
 	stockRoot := filepath.Clean(stockThemesDir())
 	for _, name := range names {
-		sources := sourcesByName[name]
-		primary := sources[0]
-		theme := Theme{
-			Name:              name,
-			Path:              primary,
-			Sources:           sources,
-			Wallpapers:        mergedBackgrounds(name, sources),
-			Preview:           firstThemeFile(sources, "preview.png", "preview.jpg", "preview.jpeg", "preview.webp", "preview.gif", "preview.bmp"),
-			IsOverlay:         len(sources) > 1,
-			IsUserTheme:       filepath.Clean(filepath.Dir(primary)) == userRoot,
-			IsCurrentTheme:    name == currentName,
-			IsAlbinoGenerated: IsManagedThemeDir(primary),
-		}
-		theme.CanApply = len(sources) > 0
-		for _, source := range sources {
-			parent := filepath.Clean(filepath.Dir(source))
+		folders := sourcesByName[name]
+		primary := folders[0]
+		canApply := true
+		for _, folder := range folders {
+			parent := filepath.Clean(filepath.Dir(folder))
 			if parent != userRoot && parent != stockRoot {
-				theme.CanApply = false
+				canApply = false
 				break
 			}
 		}
+		isSymlink := false
 		if info, err := os.Lstat(primary); err == nil {
-			theme.IsSymlink = info.Mode()&os.ModeSymlink != 0
+			isSymlink = info.Mode()&os.ModeSymlink != 0
 		}
 
-		if colorsPath := firstThemeFile(sources, "colors.toml"); colorsPath != "" {
-			if data, err := os.ReadFile(colorsPath); err == nil {
-				colors, bg, fg, mode, extended := ParseColorsTomlFull(string(data))
+		halves := themeHalves(folders)
+		for _, half := range halves {
+			// A half's own folder comes before what both halves share.
+			sources := folders
+			if len(halves) == 2 {
+				sources = nil
+				for _, folder := range folders {
+					sources = append(sources, filepath.Join(folder, half))
+				}
+				sources = append(sources, folders...)
+			}
+			theme := Theme{
+				Name:              name,
+				Path:              primary,
+				Sources:           folders,
+				Mode:              half,
+				Wallpapers:        mergedBackgrounds(name, sources),
+				Preview:           firstThemeFile(sources, "preview.png", "preview.jpg", "preview.jpeg", "preview.webp", "preview.gif", "preview.bmp"),
+				IsSymlink:         isSymlink,
+				IsOverlay:         len(folders) > 1,
+				IsUserTheme:       filepath.Clean(filepath.Dir(primary)) == userRoot,
+				CanApply:          canApply,
+				IsCurrentTheme:    name == currentName,
+				IsAlbinoGenerated: IsManagedThemeDir(primary),
+			}
+			if len(halves) == 2 {
+				theme.Half = half
+				theme.IsCurrentTheme = theme.IsCurrentTheme && half == currentMode
+			}
+			if data, err := os.ReadFile(firstThemeFile(folders, half+".toml")); err == nil {
+				colors, bg, fg, _, extended := ParseColorsTomlFull(string(data))
 				theme.Colors = colors[:]
 				theme.ExtendedColors = extended
 				theme.NativeColors = ParseNativeColors(string(data))
 				theme.Background = bg
 				theme.Foreground = fg
-				theme.Mode = mode
 			}
-		} else if kittyPath := firstThemeFile(sources, "kitty.conf"); kittyPath != "" {
-			if data, err := os.ReadFile(kittyPath); err == nil {
-				colors, bg, fg := ParseKittyConf(string(data))
-				theme.Colors = colors[:]
-				theme.Background = bg
-				theme.Foreground = fg
-			}
+			themes = append(themes, theme)
 		}
-		themes = append(themes, theme)
 	}
 
 	return themes, nil

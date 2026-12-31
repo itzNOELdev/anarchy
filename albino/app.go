@@ -17,7 +17,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"albino/internal/reynard"
 	"albino/internal/base16"
 	"albino/internal/batch"
 	"albino/internal/blueprint"
@@ -28,6 +27,7 @@ import (
 	"albino/internal/favorites"
 	"albino/internal/githubsource"
 	"albino/internal/platform"
+	"albino/internal/reynard"
 	"albino/internal/template"
 	"albino/internal/theme"
 	"albino/internal/wallhaven"
@@ -1082,12 +1082,13 @@ func (a *App) LoadReynardThemes() ([]reynard.Theme, error) {
 }
 
 // ApplyReynardThemeByName activates an existing theme through Reynard without
-// processing it through Albino templates.
-func (a *App) ApplyReynardThemeByName(name string) error {
+// processing it through Albino templates. half is "dark" or "light" for a theme
+// that has both, and empty otherwise.
+func (a *App) ApplyReynardThemeByName(name, half string) error {
 	if !reynard.ThemeExists(name) {
 		return fmt.Errorf("Reynard theme %q is available for editing only", name)
 	}
-	return reynard.ActivateTheme(name, "")
+	return reynard.ActivateTheme(name, half)
 }
 
 // GetReynardCapabilities returns native Reynard availability and state.

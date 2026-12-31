@@ -9,9 +9,9 @@ import (
 	"time"
 
 	"albino/cli"
-	"albino/internal/reynard"
 	"albino/internal/blueprint"
 	"albino/internal/pending"
+	"albino/internal/reynard"
 )
 
 // AC-O.39: custom apps run on each native apply and on no export.
@@ -176,7 +176,7 @@ func TestCustomAppsDoNotRunOnExportOrSystemThemeApply(t *testing.T) {
 		if err := os.MkdirAll(filepath.Join(reynard.UserThemesDir(), "sys"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := app.ApplyReynardThemeByName("sys"); err != nil {
+		if err := app.ApplyReynardThemeByName("sys", ""); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := os.Stat(filepath.Join(env.tmp, "reynard-done")); err != nil {

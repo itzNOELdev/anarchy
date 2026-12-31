@@ -83,7 +83,7 @@ bright_blue = "#0000ff"
 bright_magenta = "#ffffff"
 bright_cyan = "#add8e6"
 `
-	if err := os.WriteFile(filepath.Join(themeDir, "colors.toml"), []byte(content), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(themeDir, "dark.toml"), []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv(extraThemeDirsEnv, root)
@@ -124,8 +124,7 @@ func TestLoadAllThemesComposesNativeOverlay(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	colors := `mode = "light"
-background = "#eeeeee"
+	colors := `background = "#eeeeee"
 foreground = "#111111"
 red = "#aa0000"
 green = "#00aa00"
@@ -143,7 +142,7 @@ bright_cyan = "#00ffff"
 bright_foreground = "#ffffff"
 hyprland_active_border = "45deg #ff0000 #0000ff"
 `
-	if err := os.WriteFile(filepath.Join(stock, "colors.toml"), []byte(colors), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(stock, "light.toml"), []byte(colors), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(stock, "backgrounds", "same.png"), []byte("stock"), 0o644); err != nil {
@@ -217,5 +216,44 @@ func TestLoadAllThemesSkipsInvalidSymlinkTargets(t *testing.T) {
 		if theme.Name == "broken" || theme.Name == "file-link" {
 			t.Errorf("invalid symlink target was discovered: %s", theme.Name)
 		}
+	}
+}
+
+func TestLoadAllThemesListsBothHalves(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("REYNARD_PATH", filepath.Join(home, "reynard"))
+	theme := filepath.Join(home, "reynard", "themes", "github")
+	current := filepath.Join(home, ".local", "state", "reynard", "current")
+	for path, content := range map[string]string{
+		filepath.Join(theme, "dark.toml"):                        "background = \"#0d1117\"\n",
+		filepath.Join(theme, "light.toml"):                       "background = \"#ffffff\"\n",
+		filepath.Join(theme, "dark", "preview.png"):              "x",
+		filepath.Join(theme, "light", "preview.png"):             "x",
+		filepath.Join(theme, "light", "backgrounds", "1-a.webp"): "x",
+		filepath.Join(current, "theme.name"):                     "github\n",
+		filepath.Join(current, "theme", "colors.toml"):           "mode = \"light\"\n",
+	} {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	themes, err := LoadAllThemes()
+	if err != nil || len(themes) != 2 {
+		t.Fatalf("LoadAllThemes() = %+v, %v; want both halves", themes, err)
+	}
+	dark, light := themes[0], themes[1]
+	if dark.Half != "dark" || dark.Mode != "dark" || dark.Background != "#0d1117" || dark.IsCurrentTheme || len(dark.Wallpapers) != 0 {
+		t.Errorf("dark half = %+v", dark)
+	}
+	if light.Half != "light" || light.Mode != "light" || light.Background != "#ffffff" || !light.IsCurrentTheme || len(light.Wallpapers) != 1 {
+		t.Errorf("light half = %+v", light)
+	}
+	if light.Preview != filepath.Join(theme, "light", "preview.png") {
+		t.Errorf("light preview = %q", light.Preview)
 	}
 }

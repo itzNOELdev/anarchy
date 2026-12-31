@@ -65,7 +65,7 @@ Albino writes managed theme bundles into `~/.config/reynard/themes/`:
 ```text
 ~/.config/reynard/themes/albino/
 ├── .albino-managed
-├── colors.toml
+├── dark.toml or light.toml
 ├── backgrounds/
 ├── preview.png
 └── supported per-app override files

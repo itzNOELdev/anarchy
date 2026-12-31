@@ -32,7 +32,7 @@
     type Theme = reynard.Theme;
 
     let allThemes = $derived(getSystemThemes());
-    let themes = $derived(filterByQuery(allThemes, t => t.name));
+    let themes = $derived(filterByQuery(allThemes, titleOf));
     let query = $derived(getLibraryQuery());
     let isLoading = $derived(getSystemThemesLoading());
     let applyingName = $state('');
@@ -58,18 +58,23 @@
         );
     }
 
+    // A theme with both halves has a card for each.
+    function titleOf(theme: Theme): string {
+        return theme.half ? `${theme.name} (${theme.half})` : theme.name;
+    }
+
     async function handleApply(theme: Theme) {
         if (applyingName || !theme.canApply) return;
-        applyingName = theme.name;
+        applyingName = titleOf(theme);
         try {
             const {ApplyReynardThemeByName} = await import(
                 '../../../../bindings/albino/app'
             );
-            await ApplyReynardThemeByName(theme.name);
+            await ApplyReynardThemeByName(theme.name, theme.half);
             clearActive();
             await refreshReynardCapabilities();
             await loadSystemThemes();
-            showToast(`Applied theme: ${theme.name}`);
+            showToast(`Applied theme: ${titleOf(theme)}`);
         } catch (error: unknown) {
             const message =
                 typeof error === 'string'
@@ -142,18 +147,18 @@
             getLibraryCardSize()
         ]}px, 1fr))"
     >
-        {#each themes as theme, i (theme.name + '_' + i)}
+        {#each themes as theme, i (titleOf(theme) + '_' + i)}
             {@const preview = theme.preview || theme.wallpapers?.[0]}
             <ThemeCard
-                name={theme.name}
+                name={titleOf(theme)}
                 colors={theme.colors || []}
                 thumbnail={preview ? getCachedThumbnail(preview) || '' : ''}
-                slug={slugOf(theme.name)}
+                slug={slugOf(titleOf(theme))}
                 meta="Reynard · installed"
                 active={!!theme.isCurrentTheme}
                 editTitle="Open its colors in the editor"
                 onedit={() => loadSystemThemeIntoEditor(theme)}
-                applyLabel={applyingName === theme.name
+                applyLabel={applyingName === titleOf(theme)
                     ? 'Applying...'
                     : 'Apply'}
                 applyDisabled={!!applyingName || !theme.canApply}

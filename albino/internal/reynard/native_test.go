@@ -30,7 +30,7 @@ func TestActivateThemeUsesPublicCLIAndExplicitBackground(t *testing.T) {
 	}
 
 	wallpaper := filepath.Join(home, "wallpaper.png")
-	if err := ActivateTheme("albino", wallpaper); err != nil {
+	if err := ActivateThemeWithInstall("albino", wallpaper, runInstall); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(logPath)
@@ -75,7 +75,7 @@ func TestActivateForeignThemeDoesNotReplaceRevertTarget(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := ActivateTheme("foreign", ""); err != nil {
+	if err := ActivateThemeWithInstall("foreign", "", runInstall); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(previousThemeFile()); !os.IsNotExist(err) {
@@ -152,7 +152,7 @@ func TestActivateThemeReturnsCommandOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	err := ActivateTheme("albino", "")
+	err := ActivateThemeWithInstall("albino", "", runInstall)
 	if err == nil || !strings.Contains(err.Error(), "theme transaction failed") {
 		t.Fatalf("ActivateTheme() error = %v, want command stderr", err)
 	}
@@ -186,7 +186,7 @@ fi
 		t.Fatal(err)
 	}
 
-	err := ActivateTheme("albino", filepath.Join(home, "wallpaper.png"))
+	err := ActivateThemeWithInstall("albino", filepath.Join(home, "wallpaper.png"), runInstall)
 	if err == nil || !strings.Contains(err.Error(), "background failed") {
 		t.Fatalf("ActivateTheme() error = %v, want background error", err)
 	}
@@ -238,7 +238,7 @@ fi
 	}
 
 	newBackground := filepath.Join(home, "new.png")
-	err := ActivateTheme("albino", newBackground)
+	err := ActivateThemeWithInstall("albino", newBackground, runInstall)
 	if err == nil || !strings.Contains(err.Error(), "theme failed") {
 		t.Fatalf("ActivateTheme() error = %v, want theme activation error", err)
 	}
@@ -310,7 +310,7 @@ fi
 	if err := os.WriteFile(filepath.Join(binDir, "reynard"), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	err := ActivateTheme("albino", filepath.Join(home, "new.png"))
+	err := ActivateThemeWithInstall("albino", filepath.Join(home, "new.png"), runInstall)
 	if err == nil || !strings.Contains(err.Error(), "activation failed") || !strings.Contains(err.Error(), "restore previous background: background restore failed") {
 		t.Fatalf("ActivateTheme() error = %v, want activation and rollback errors", err)
 	}
@@ -429,7 +429,7 @@ fi
 	if err := os.WriteFile(filepath.Join(binDir, "reynard"), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	err := ActivateTheme("albino", "")
+	err := ActivateThemeWithInstall("albino", "", runInstall)
 	if err == nil || !strings.Contains(err.Error(), "activation failed") || strings.Contains(err.Error(), "restore previous background") {
 		t.Fatalf("ActivateTheme() error = %v, want activation failure with successful background restoration", err)
 	}
@@ -447,7 +447,7 @@ fi
 	// A later transaction must clean only its own snapshot, not the retained
 	// recovery file that can still be referenced by Reynard or another consumer.
 	t.Setenv("ALBINO_FAIL_ACTIVATION", "0")
-	if err := ActivateTheme("albino", oldBackground); err != nil {
+	if err := ActivateThemeWithInstall("albino", oldBackground, runInstall); err != nil {
 		t.Fatal(err)
 	}
 	if data, err := os.ReadFile(selected); err != nil || string(data) != "old wallpaper\n" {
@@ -476,3 +476,5 @@ func TestIsInstalledRequiresPublicCLI(t *testing.T) {
 		t.Fatal("IsInstalled() = false with public CLI")
 	}
 }
+
+func runInstall(activate func() error) error { return activate() }

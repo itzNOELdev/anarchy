@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"albino/internal/reynard"
 	"albino/internal/color"
 	"albino/internal/platform"
+	"albino/internal/reynard"
 	"albino/internal/template"
 )
 
@@ -95,7 +95,7 @@ func TestProcessReynardV4TemplatesWritesColorsOnly(t *testing.T) {
 		"mode":       "dark",
 	}, Settings{IncludedApps: map[string]bool{"icons": true}}, nil, nil)
 
-	colors, err := os.ReadFile(filepath.Join(themeDir, "colors.toml"))
+	colors, err := os.ReadFile(filepath.Join(themeDir, "dark.toml"))
 	if err != nil {
 		t.Fatalf("read colors.toml: %v", err)
 	}
@@ -126,7 +126,7 @@ func TestProcessReynardV4TemplatesDefaultsToColorsOnly(t *testing.T) {
 				"mode":       "dark",
 			}, settings, nil, nil)
 
-			if _, err := os.Stat(filepath.Join(themeDir, "colors.toml")); err != nil {
+			if _, err := os.Stat(filepath.Join(themeDir, "dark.toml")); err != nil {
 				t.Errorf("colors.toml was not generated: %v", err)
 			}
 			for _, name := range []string{"kitty.conf", "vscode-theme.json", "icons.theme"} {
@@ -320,7 +320,7 @@ func TestGenerateReynardV4OnlyRemovesLegacyFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, name := range []string{"colors.toml"} {
+	for _, name := range []string{"dark.toml"} {
 		if _, err := os.Stat(filepath.Join(themeDir, name)); err != nil {
 			t.Errorf("%s was not generated: %v", name, err)
 		}
@@ -634,8 +634,6 @@ func TestGenerateOnlyReturnsGenerationErrors(t *testing.T) {
 		{name: "template write", block: "kitty.conf", wantError: "write processed template kitty.conf", settings: Settings{IncludedApps: map[string]bool{"kitty": true}}},
 		{name: "stale template removal", block: "kitty.conf", wantError: "remove stale template kitty.conf", settings: Settings{IncludedApps: map[string]bool{}}},
 		{name: "neovim preset", block: "neovim.lua", wantError: "write custom neovim.lua", settings: Settings{IncludeNeovim: true, SelectedNeovimConfig: "preset"}},
-		{name: "light marker creation", block: "light.mode", wantError: "update light mode marker", lightMode: true},
-		{name: "light marker removal", block: "light.mode", wantError: "update light mode marker"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			setupWriterTestEnv(t)

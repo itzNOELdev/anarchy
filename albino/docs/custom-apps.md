@@ -110,7 +110,7 @@ Albino writes the Reynard theme bundle to `~/.config/reynard/themes/albino/`. A 
 
 | File in `~/.config/albino/custom/` | Changes the Reynard bundle | Note |
 |---|---|---|
-| `colors.v4.toml` | Yes, `colors.toml` | The bundle `colors.toml` comes from `colors.v4.toml`. A file named `colors.toml` changes only the output of `albino --generate --no-apply`. |
+| `colors.v4.toml` | Yes, `dark.toml` or `light.toml` | The bundle's color file comes from `colors.v4.toml`. A file named `colors.toml` changes only the output of `albino --generate --no-apply`. |
 | `alacritty.toml`, `btop.theme`, `chromium.theme`, `foot.ini`, `ghostty.conf`, `kitty.conf` | Yes, when the app has an override in the editor | Albino writes these files only for an app with an override. |
 | `neovim.lua` | Yes, when Neovim has an override in the editor | A Neovim pick with no override writes the pick, not the template. |
 | `vscode.json` | No | The bundle `vscode-theme.json` comes from the Albino VS Code theme, which reads no override. |
