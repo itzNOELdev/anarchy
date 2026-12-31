@@ -64,7 +64,7 @@ other_admin() {
 }
 
 account() {
-  busctl --timeout=60 --quiet call "$accounts" "$@"
+  busctl --timeout=600 --quiet call "$accounts" "$@"
 }
 
 list() {
