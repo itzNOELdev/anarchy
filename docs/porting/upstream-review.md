@@ -250,7 +250,7 @@ Not needed after reading: `703823e85` and `0449e1074` undo each other, `8f1586fd
 
 **Show pressed keys while recording**
 
-- [ ] `66c87aec3` Add visible hotkeys for screencasts (#25976)
+- [x] `66c87aec3` Add visible hotkeys for screencasts (#25976)
 
 **Dock shrinks, returns for minimized**
 

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "reynard.hotkeys",
+  "name": "Visible hotkeys",
+  "version": "1.0.0",
+  "author": "Reynard",
+  "description": "The hotkeys being pressed, for whoever is watching a recording",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Hotkeys.qml"
+  }
+}

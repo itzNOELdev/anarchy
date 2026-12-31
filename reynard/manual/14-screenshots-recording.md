@@ -52,6 +52,12 @@ While you're recording, a little indicator shows up in the top bar. Click it to 
 
 Stopping does a bit of tidying before it hands you the file: the first frame gets trimmed, and if there's audio, its loudness is evened out (to -14 LUFS) and the pop at the very start is muted out. Then a notification appears with a thumbnail from the recording so you can open or locate it right away.
 
+### Showing the hotkeys you press
+
+Making a video about how you do something? Turn on _Visible Hotkeys_ in the same menu (or run `reynard toggle visible-hotkeys`), and every hotkey you press shows up at the bottom of what you're recording, as the keys themselves. It works without a recording too, for a screen you share in a call. Turn it off in the same place when you're done.
+
+Only combinations with `Super`, `Ctrl` or `Alt` are shown, never what you type, so a password won't end up in the video.
+
 ### The webcam overlay
 
 When you record with a webcam, the camera appears as a pinned, cropped portrait window in the bottom-right corner of whatever you're recording. If it's sitting on top of something you need, resize it on the fly:

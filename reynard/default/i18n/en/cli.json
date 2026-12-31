@@ -516,6 +516,8 @@
   "update.restartingService": "Restarting %1",
   "update.restartingShell": "Restarting shell",
   "update.whatsNew": "What's new: %1",
+  "visibleHotkeys.off": "Hotkeys are no longer shown",
+  "visibleHotkeys.on": "Hotkeys you press are shown on screen",
   "weather.status": "%1  ·  Temp %2  ·  Wind %3",
   "weather.unavailable": "Weather unavailable",
   "webapp.iconPlaceholder": "Could not fetch favicon automatically. Enter PNG icon URL or icon name",

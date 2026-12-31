@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# reynard:summary=Show the hotkeys you press on screen, for recordings and shared screens
+# reynard:args=[toggle|on|off]
+# reynard:examples=reynard toggle visible-hotkeys | reynard toggle visible-hotkeys off
+
+action=${1:-toggle}
+if (( $# > 1 )) || [[ $action != "toggle" && $action != "on" && $action != "off" ]]; then
+  echo "Usage: reynard-toggle-visible-hotkeys [toggle|on|off]" >&2
+  exit 1
+fi
+
+reynard-hyprland-toggle visible-hotkeys "$action" >/dev/null || exit 1
+
+if reynard-hyprland-toggle-enabled visible-hotkeys; then
+  reynard-notification-send -u low -g 󰌌 "$(reynard-i18n visibleHotkeys.on)"
+else
+  reynard-notification-send -u low -g 󰌐 "$(reynard-i18n visibleHotkeys.off)"
+fi

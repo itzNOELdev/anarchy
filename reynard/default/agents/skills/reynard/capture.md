@@ -22,6 +22,7 @@ The first argument picks the Snare mode (`smart|region|windows|fullscreen|scroll
 reynard screenrecord --fullscreen             # Start recording the full screen
 # ...exercise whatever you want on film...
 reynard screenrecord --stop-recording         # Stop; prints the saved path
+reynard toggle visible-hotkeys on             # Show the hotkeys being pressed, never typing
 ```
 
 Optional flags: `--with-desktop-audio`, `--with-microphone-audio`,

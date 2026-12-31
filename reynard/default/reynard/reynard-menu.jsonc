@@ -120,6 +120,7 @@
   "trigger.capture.screenrecord.desktop-audio": {"icon":"󰕾","label":"With desktop audio","action":"reynard-capture-screenrecording --with-desktop-audio"},
   "trigger.capture.screenrecord.microphone": {"icon":"󰍬","label":"With desktop + microphone audio","action":"reynard-capture-screenrecording --with-desktop-audio --with-microphone-audio"},
   "trigger.capture.screenrecord.webcam": {"icon":"󰖠","label":"With desktop + microphone audio + webcam","when":"reynard-hw-webcam","action":"reynard-capture-screenrecording-with-webcam"},
+  "trigger.capture.screenrecord.hotkeys": {"icon":"󰌌","offIcon":"󰌐","label":"Visible Hotkeys","searchTerms":["show hotkeys","pressed keys","shortcuts","screencast","screenkey"],"switch":"reynard-hyprland-toggle-enabled visible-hotkeys","action":"reynard-toggle-visible-hotkeys"},
   "trigger.transcode": {"icon":"󰾴","label":"Transcode","action":"reynard-transcode"},
   "trigger.transcribe": {"icon":"󰨗","label":"Transcribe","searchTerms":["subtitles","captions","transcript","speech to text","audio to text","video to text"],"action":"reynard-transcribe"},
   "trigger.share": {"icon":"","label":"Share","aliases":["share"]},

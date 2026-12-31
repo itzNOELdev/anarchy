@@ -397,6 +397,12 @@ start_screenrecording() {
 
   [[ $WEBCAM == "true" ]] && start_webcam_overlay "$target"
   start_cancelled && return 1
+  # Hotkeys shown on screen keep to the part that is recorded.
+  if [[ $target == region:* ]]; then
+    echo "${target#region:}" >"$REGION_FILE"
+  else
+    rm -f "$REGION_FILE"
+  fi
 
   local filename="$OUTPUT_DIR/screenrecording-$(date +'%Y-%m-%d_%H-%M-%S').mp4"
   local backend pid=""
