@@ -458,10 +458,11 @@ Item {
   function completeUnlock() {
     if (!leaving) return
 
+    // First, or for a moment it looks locked again.
+    lockRequested = false
     leaving = false
     leaveLimit.stop()
     fadeOut.stop()
-    lockRequested = false
     pendingSessionLock = false
     sessionLockStabilizeTimer.stop()
     pendingSessionLockTimer.stop()
@@ -857,8 +858,16 @@ Item {
         passwordText: root.enteredPassword
         onPasswordTextEdited: function(password) { root.enteredPassword = password }
         onSubmitPassword: function(password) { root.submitPassword(password) }
+        faceConfigured: faceLook.configured
+        faceMode: faceLook.mode
+        faceMessage: faceLook.message
+        faceWrong: faceLook.wrong
+        onFaceRequested: faceLook.start()
         onClearFailureRequested: root.failureMessage = ""
-        onWakeRequested: root.runWake()
+        onWakeRequested: {
+          root.runWake()
+          faceLook.used()
+        }
       }
 
     }
@@ -916,6 +925,17 @@ Item {
     source: "LockKeyboard.qml"
   }
 
+  FaceLook {
+    id: faceLook
+    held: root.lockRequested && sessionLock.secure && !root.leaving
+    awake: !root.fingerprintPaused
+    typing: root.enteredPassword.length > 0 || root.authenticatingPassword
+    onMatched: {
+      root.logEvent("face-matched")
+      root.finishUnlock()
+    }
+  }
+
   PamContext {
     id: passwordPam
     config: "anarchy-lock-password"
@@ -933,6 +953,7 @@ Item {
       }
       if (result === PamResult.Success) {
         root.guardHint(root.pendingPassword)
+        faceLook.passwordRight(root.pendingPassword)
         root.authenticatingPassword = false
         root.pendingPassword = ""
         root.finishUnlock()
@@ -1459,6 +1480,8 @@ Item {
         passwordPam: root.passwordPamConfigured,
         fingerprint: root.fingerprintConfigured,
         fingerprintUnavailable: root.fingerprintUnavailable,
+        face: faceLook.configured,
+        faceLooking: faceLook.looking,
         authenticating: root.authenticating,
         lastEvent: root.lastEvent,
         lastEventAt: root.lastEventAt

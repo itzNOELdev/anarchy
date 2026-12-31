@@ -22,6 +22,11 @@ Item {
   property bool fingerprintRejected: false
   // Goes up by one with each rejected finger.
   property int fingerprintRejectCount: 0
+  // Face Unlock is set up, and what FaceLook has to say.
+  property bool faceConfigured: false
+  property string faceMode: "waiting"
+  property string faceMessage: ""
+  property bool faceWrong: false
   property bool authenticatingPassword: false
   property string failureMessage: ""
   property int failedAttempts: 0
@@ -67,6 +72,7 @@ Item {
   // Space to keep clear on each side of the field for the fingerprint icon
   // (icon width plus a gap) so the centered dots never run under it.
   readonly property real fingerprintReserve: fingerprintConfigured ? Math.round(fingerprintIcon.implicitWidth + 12) : 0
+  readonly property real faceReserve: faceConfigured ? Math.round(faceSymbol.width + 14) : 0
   readonly property real capsReserve: capsLock ? Math.round(capsIcon.implicitWidth + 12) : 0
   // Shrink the dots to fit once the password outgrows the field, so every
   // keystroke stays visible — otherwise long passwords clip with no feedback.
@@ -88,6 +94,7 @@ Item {
   signal submitPassword(string password)
   signal passwordTextEdited(string password)
   signal clearFailureRequested()
+  signal faceRequested()
   signal wakeRequested()
   // Somebody is at this screen.
   signal attended()
@@ -322,9 +329,9 @@ Item {
         anchors.topMargin: inputField.borderTop
         // Reserve the fingerprint icon's width on both sides so the centered
         // dots stay symmetric and never slide under the icon as they grow.
-        anchors.rightMargin: inputField.borderRight + 18 + root.fingerprintReserve + root.capsReserve
+        anchors.rightMargin: inputField.borderRight + 18 + root.fingerprintReserve + root.faceReserve + root.capsReserve
         anchors.bottomMargin: inputField.borderBottom
-        anchors.leftMargin: inputField.borderLeft + 18 + root.fingerprintReserve + root.capsReserve
+        anchors.leftMargin: inputField.borderLeft + 18 + root.fingerprintReserve + root.faceReserve + root.capsReserve
         verticalAlignment: TextInput.AlignVCenter
         horizontalAlignment: TextInput.AlignHCenter
         activeFocusOnPress: true
@@ -359,6 +366,7 @@ Item {
           var submitted = root.passwordText
           root.passwordTextEdited("")
           if (submitted.length > 0) root.submitPassword(submitted)
+          else if (root.faceConfigured) root.faceRequested()
         }
 
         Keys.onPressed: function(event) {
@@ -391,7 +399,7 @@ Item {
         anchors.fill: passwordInput
         text: busyDots.text
         visible: passwordInput.text.length === 0
-        color: root.checking ? Commons.Color.lock.text : (root.failureMessage.length > 0 ? Commons.Color.lock.textError : Commons.Color.lock.placeholder)
+        color: root.checking ? Commons.Color.lock.text : (root.failureMessage.length > 0 || root.faceWrong ? Commons.Color.lock.textError : Commons.Color.lock.placeholder)
         font.family: Style.font.family
         font.pixelSize: root.fieldFontSize
         horizontalAlignment: Text.AlignHCenter
@@ -400,7 +408,7 @@ Item {
 
         BusyDots {
           id: busyDots
-          message: root.checking ? Commons.I18n.t("lock.checking") : (root.failureMessage.length > 0 ? (root.capsLock ? Commons.I18n.t("lock.wrongCapsLock") : root.failureMessage) : root.placeholderText)
+          message: root.checking ? Commons.I18n.t("lock.checking") : (root.failureMessage.length > 0 ? (root.capsLock ? Commons.I18n.t("lock.wrongCapsLock") : root.failureMessage) : (root.faceMessage || root.placeholderText))
         }
       }
 
@@ -409,7 +417,7 @@ Item {
         objectName: "capsLockIndicator"
         textFormat: Text.PlainText
         anchors.right: parent.right
-        anchors.rightMargin: inputField.borderRight + 18 + root.fingerprintReserve
+        anchors.rightMargin: inputField.borderRight + 18 + root.fingerprintReserve + root.faceReserve
         anchors.verticalCenter: parent.verticalCenter
         opacity: root.capsLock ? 1 : 0
         visible: opacity > 0
@@ -418,6 +426,35 @@ Item {
         color: Commons.Color.lock.text
         font.family: Style.font.family
         font.pixelSize: Math.round(root.fieldFontSize * 1.1)
+      }
+
+      // Face Unlock's eyes, left of the fingerprint. Whenever the camera looks
+      // they do, so nobody is looked at without seeing it.
+      FaceSymbol {
+        id: faceSymbol
+        objectName: "faceSymbol"
+        anchors.right: parent.right
+        anchors.rightMargin: inputField.borderRight + 18 + root.fingerprintReserve
+        anchors.verticalCenter: parent.verticalCenter
+        height: Math.round(root.fieldFontSize * 1.25)
+        visible: root.faceConfigured
+        mode: root.faceMode
+        ink: mode === "no" ? Commons.Color.lock.textError : Commons.Color.lock.text
+        opacity: mode === "waiting" || mode === "asleep" ? 0.55 : 1
+        Behavior on opacity { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
+
+        MouseArea {
+          anchors.fill: parent
+          anchors.margins: -10
+          enabled: root.main && root.inputEnabled
+          cursorShape: Qt.PointingHandCursor
+          onClicked: {
+            root.used()
+            root.leaveSpot()
+            root.forcePasswordFocus()
+            root.faceRequested()
+          }
+        }
       }
 
       // Fingerprint hint pinned inside the field's right edge when a sensor is
