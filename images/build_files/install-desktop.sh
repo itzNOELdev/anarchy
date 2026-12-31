@@ -5,6 +5,7 @@
 # reads from a fixed path into /etc (docs/porting/configuration.md). Nothing
 # goes into /etc/skel.
 set -ouex pipefail
+source /ctx/date.sh
 
 SRC=/ctx/src/anarchy
 DEST=/usr/share/anarchy
@@ -22,7 +23,9 @@ shader="$DEST/shell/Ui/shaders/match-icon.frag"
 # in the Containerfile places it there, after this script runs): it starts
 # the router in its installed bin directory so it can discover its commands,
 # and also supports symlinks that deliberately select another directory.
-printf '%s %s\n' "${SOURCE_SHA:-unknown}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$DEST/build-id"
+# The commit and the packages: what is made from either is made again when this
+# changes (themes, zsh's completions).
+printf '%s %s\n' "${SOURCE_SHA:-unknown}" "$(rpm -qa | sort | sha256sum | cut -c1-16)" >"$DEST/build-id"
 
 # Copies every file under a source folder into a destination folder, keeping
 # the layout and modes.

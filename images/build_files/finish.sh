@@ -35,8 +35,26 @@ ln -s /var/opt /opt
 mapfile -t packages < <(rpm -qa --qf '%{NAME}\n' | sort -u)
 dnf5 versionlock add "${packages[@]}"
 echo "${#packages[@]} packages"
+# Each says at what second it was added.
+sed -i '/^comment = /d' /etc/dnf/versionlock.toml
+
+# Java's copy of the certificates says when it was made.
+update-ca-trust
+
+# Packages write these in another order every time.
+sort -o /etc/sgml/catalog /etc/sgml/catalog
+for catalog in /etc/sgml/*.cat; do
+  sort -o "$catalog" "$catalog"
+done
+lfs=$(git config --system --get-regexp '^filter\.lfs\.' | sort)
+git config --system --remove-section filter.lfs
+while read -r key value; do
+  git config --system "$key" "$value"
+done <<<"$lfs"
 
 # The repositories packages came from are for building only.
 rm -f /etc/yum.repos.d/{ferret-kmods,ferret-pkgs,fedora-multimedia,fedora-cdrtools,fedora-nvidia}.repo \
   /etc/dnf/repos.override.d/99-config_manager.repo
 dnf5 clean all
+# The build's own dnf history, by the clock.
+rm -f /usr/lib/sysimage/libdnf5/transaction_history.sqlite*

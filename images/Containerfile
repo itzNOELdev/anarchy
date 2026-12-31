@@ -77,10 +77,12 @@ RUN --mount=type=bind,from=ctx,target=/ctx \
     bash /ctx/finish.sh && bash /ctx/initramfs.sh
 
 # bootc keeps /usr and /etc. What the build left anywhere else goes.
-RUN find /run -mindepth 1 -maxdepth 1 ! -name .containerenv ! -name secrets ! -name systemd -exec rm -rf -- {} + && \
-    find /tmp /var -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + && \
+RUN --mount=type=bind,from=ctx,target=/ctx --mount=type=tmpfs,dst=/tmp \
+    find /run -mindepth 1 -maxdepth 1 ! -name .containerenv ! -name secrets ! -name systemd -exec rm -rf -- {} + && \
+    find /var -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + && \
     rm -rf /boot /usr/etc && \
-    mkdir -p /boot /var/cache /var/log /var/roothome && mkdir -m 1777 /var/tmp
+    mkdir -p /boot /var/cache /var/log /var/roothome && mkdir -m 1777 /var/tmp && \
+    bash /ctx/settle.sh
 
 ARG BASE_IMAGE
 ARG BASE_DIGEST

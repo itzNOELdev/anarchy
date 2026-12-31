@@ -2,6 +2,7 @@
 # Read first by every script that builds the image.
 set -ouex pipefail
 shopt -s inherit_errexit
+source /ctx/date.sh
 
 # Whether this image has a part: gx or dx, which IMAGE_NAME names, or nvidia,
 # which is at its end.

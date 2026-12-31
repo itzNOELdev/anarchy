@@ -30,7 +30,7 @@ repo path                                        installed in image
 anarchy/bin/, default/, shell/, themes/,
   icons/, config/, applications/, *.svg, *.txt ─► /usr/share/anarchy/
 /usr/bin/anarchy wrapper                       ─► /usr/bin/anarchy     (execs /usr/share/anarchy/bin/anarchy)
-source commit + UTC timestamp                  ─► /usr/share/anarchy/build-id
+source commit + hash of the package list       ─► /usr/share/anarchy/build-id
 
 anarchy/etc/{sysctl.d,tmpfiles.d,udev/rules.d,
   modprobe.d,sysusers.d,systemd/*.conf.d,
