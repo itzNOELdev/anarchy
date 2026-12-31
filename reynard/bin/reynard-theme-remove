@@ -52,7 +52,7 @@ if [[ $CURRENT_THEME_NAME == "$THEME_NAME" ]]; then
   if [[ -d $REYNARD_PATH/themes/$THEME_NAME ]]; then
     reynard-theme-set "$THEME_NAME"
   else
-    reynard-theme-set "tokyo-night"
+    reynard-theme-set "$(reynard-theme-default)"
   fi
 fi
 

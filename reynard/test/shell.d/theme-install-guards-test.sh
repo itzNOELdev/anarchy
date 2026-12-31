@@ -234,10 +234,10 @@ mkdir -p "$themes/other-theme" "$themes/my-theme" "$themes/gruvbox" "$state"
 printf 'my-theme\n' >"$state/theme.name"
 
 remove_theme "Other Theme" || fail "reynard-theme-remove removes a theme that is not in use" "$(cat "$test_tmp/out")"
-! grep -Fxq "tokyo-night" "$theme_calls" || fail "removing a theme that is not in use does not switch themes" "$(cat "$theme_calls")"
+! grep -Fxq "Tokyo Night" "$theme_calls" || fail "removing a theme that is not in use does not switch themes" "$(cat "$theme_calls")"
 
 remove_theme "My Theme" || fail "reynard-theme-remove removes the theme in use" "$(cat "$test_tmp/out")"
-grep -Fxq "tokyo-night" "$theme_calls" || fail "removing the theme in use switches to the default" "$(cat "$theme_calls")"
+grep -Fxq "Tokyo Night" "$theme_calls" || fail "removing the theme in use switches to the default" "$(cat "$theme_calls")"
 
 # Only the real reynard-theme-set shows whether the overlay was gone before the bundled theme was staged.
 notify_stub="$test_tmp/notify-bin"

@@ -62,6 +62,6 @@ The screen that asks for your drive password when the computer starts, and the l
 
 ### The themes
 
-Dark: Berserk Eclipse, Catppuccin, Cowboy Bebop, Cyberpunk, Darkroom, Demon Slayer, Ethereal, Evangelion, Everforest, Fullmetal Alchemist, Gruvbox, Hackerman, Jade Horse, Kanagawa, Lumon, Miasma, Nightwire, Nord, Null, Ristretto, Ronin, Solitude, Starship, Tokyo Night, Vantablack.
+Dark: Catppuccin, Everforest, Gruvbox, Kanagawa, Nord, Solitude, Tokyo Night, Vantablack.
 
-Light: Catppuccin Latte, Dragonfruit, Flexoki, Frieren, Hardcourt, Herbarium, Lemon, Newsprint, One Piece, Overcast, Papaya, Peach Fuzz, Pokemon, Rose Pine, Saffron, Sailor Moon, Sea Glass, Signal Paper, Spirited Away, Spy X Family, Sulfur, Tilework, Violet Evergarden, White, Your Name.
+Light: Catppuccin Latte, Dragonfruit, Flexoki, Hardcourt, Lemon, Overcast, Peach Fuzz, Rose Pine, Sea Glass, White.
