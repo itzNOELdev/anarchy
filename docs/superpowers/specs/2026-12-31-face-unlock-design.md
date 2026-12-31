@@ -33,7 +33,7 @@ Login after a restart comes with a warning of its own, for every camera: a face 
 
 ## How it is used
 
-- **Lock screen.** It looks when someone comes back: a key, the mouse, or the lid. Not right after locking, and never while nobody is there. The symbol sits in the password field. Its eyes move while it looks, it becomes a tick when it is you, and it turns red when not, with the reason in the field: "Not recognized", "Eyes closed", "Look at the screen", "Too dark", "Camera in use". Typing works all along and stops the camera.
+- **Lock screen.** It looks when someone comes back: a key, the mouse, or the lid. Not right after locking, and never while nobody is there. The symbol sits in the password field: two eyes that look about, find you and unlock, or go flat and red, with the reason in the field: "Not recognized", "Eyes closed", "Look at the screen", "Too dark", "Camera in use". Typing works all along and stops the camera.
 - **Prompts.** Nothing is ever approved by just sitting there. The prompt first shows what is asked, and looks only after Enter or a click on the symbol.
 - **`sudo`.** "Press Enter and look at the camera, or type your password". Enter looks, any other key is the password's first.
 - **Setup.** Full screen, like the fingerprint's, and drawn as described below. A ring fills while the head turns, and the head on the screen turns with it. The camera's own picture is not shown. It ends with a real try. It needs the password.
@@ -41,12 +41,20 @@ Login after a restart comes with a warning of its own, for every camera: a face 
 
 ## How it is drawn
 
-Everything is made of the square pixels of Anarchy's lettering, shaded in its five bands from the theme's accent (`Logo.qml`). In a light theme the bands go darker from the accent, so that nothing gets lost.
+**The symbol** is two eyes between square brackets, in the text's color, with no mouth and nothing else.
 
-- **The symbol** is the lettering's A, with two eyes looking out of its window. They glance left and right while a light runs down the letter; they become a tick when it is you; the letter turns red, with its eyes narrowed, when not. It has no mouth. It is readable from 16 pixels on.
-- **Setup** has one grid for all: the ring, and a head like a statue's, whose pixels are larger where light falls on it. It follows the real head's angle, and is the same head for everybody. When the ring is full, the head's pixels shrink and the symbol's grow in the same places, from top to bottom.
-- Pixels only grow, shrink or change their shade where they are. None of them travels.
-- The head is a small shader that draws only while setup is open. Where that isn't possible, the symbol is shown instead.
+| | Eyes | Brackets |
+| --- | --- | --- |
+| Waiting | Open, dimmed | Still |
+| Looking | Glance about, with a quick move, a moment there, and a blink now and then | Still |
+| Found you | Straight at you, and wider | Close in on them |
+| Unlocked | Happy arcs | Let go |
+| Not you | Two flat lines, all in red | Still |
+| Asleep | Shut, dimmed | Still |
+
+It moves only while the camera looks, and each change takes at most 300 ms. Found and unlocked follow what really happens and never hold up the unlocking. It is readable from 16 pixels on. With reduced motion the eyes stay still, and the states change at once.
+
+**Setup** shows a ferret's head from Jill's family, on a round piece of paper with a ring around it that fills. It is made of the very shapes of `jill/Figure.js`, laid around a solid head and turned with it, so the nose, the eyes and the ears each move as far as they would on a real one. It follows the angle of the user's head, its eyes a little ahead, and blinks. When the ring is full it is pleased, and a tick appears at the ring. Its colors are Jill's, from the theme. It needs no model and no shader, and is drawn only while setup is open.
 
 ## What Omafaze has, and what becomes of it
 
@@ -89,7 +97,7 @@ Look-alikes and twins may get in, and Settings says so. So does everyone who can
 - SELinux needs a small policy on images where it is on. Nothing is turned off for it.
 - `anarchy security face` with `setup`, `add`, `try`, `check`, `remove` and `poker`.
 - **Settings:** Security > Unlocking gets a Face row beside Fingerprint, which opens its page: looks, what it is used for, safety with Poker Face. A computer without a camera doesn't show it. No hotkey, no bar icon.
-- **Symbol:** its own, also in `anarchy.ttf` in one color.
+- **Symbol:** its own, the eyes between brackets, also in `anarchy.ttf`.
 
 ## Order
 
