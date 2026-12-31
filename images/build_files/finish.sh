@@ -54,7 +54,7 @@ while read -r key value; do
 done <<<"$lfs"
 
 # The repositories packages came from are for building only.
-rm -f /etc/yum.repos.d/{ferret-kmods,ferret-pkgs,fedora-multimedia,fedora-cdrtools,fedora-nvidia}.repo \
+rm -f /etc/yum.repos.d/{reynard-kmods,reynard-pkgs,fedora-multimedia,fedora-cdrtools,fedora-nvidia}.repo \
   /etc/dnf/repos.override.d/99-config_manager.repo
 dnf5 clean all
 # The build's own dnf history, by the clock.

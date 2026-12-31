@@ -2,7 +2,7 @@
 # The desktop, and what its commands call, on top of system.sh. Every image has it.
 source /ctx/common.sh
 
-# Hyprland, the session and the shell (ferret-pkgs' wm-hyprland set).
+# Hyprland, the session and the shell (reynard-pkgs' wm-hyprland set).
 DESKTOP=(
   hyprland hyprutils hyprlang hyprcursor hyprgraphics hyprwire aquamarine hyprtoolkit
   hyprland-guiutils xdg-desktop-portal-hyprland hyprpicker hyprsunset uwsm quickshell
@@ -28,7 +28,7 @@ REYNARD=(
   trail jill backstage mask reynard-nvim
 )
 
-# Default apps from ferret-pkgs, vendor repos and Fedora: imv shows images,
+# Default apps from reynard-pkgs, vendor repos and Fedora: imv shows images,
 # mpv plays video and audio, Papers reads PDFs.
 APPS=(
   ghostty foot kitty helium-drm imv mpv papers voxtype kde-partitionmanager

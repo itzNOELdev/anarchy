@@ -108,7 +108,7 @@
   <rect x="764" y="424" width="52" height="52" fill="{{ accent }}"/>
   <text x="790" y="460" font-size="30" fill="{{ background }}" text-anchor="middle">&#xf075a;</text>
   <text x="832" y="446" font-size="17" fill="{{ foreground }}" font-weight="700">Organised Chaos</text>
-  <text x="832" y="468" font-size="14" fill="{{ foreground }}" fill-opacity="0.6">Ferret Linux</text>
+  <text x="832" y="468" font-size="14" fill="{{ foreground }}" fill-opacity="0.6">Reynard Linux</text>
   <text x="1112" y="459" font-size="23" fill="{{ foreground }}" text-anchor="middle">&#xf04ae;</text>
   <text x="1148" y="459" font-size="23" fill="{{ accent }}" text-anchor="middle">&#xf03e4;</text>
   <text x="1184" y="459" font-size="23" fill="{{ foreground }}" text-anchor="middle">&#xf04ad;</text>

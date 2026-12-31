@@ -88,7 +88,7 @@ ARG BASE_IMAGE
 ARG BASE_DIGEST
 LABEL containers.bootc="1" \
       org.opencontainers.image.title="${IMAGE_NAME}" \
-      org.opencontainers.image.description="Reynard: organised chaos by Ferret Linux" \
+      org.opencontainers.image.description="Reynard: organised chaos" \
       org.opencontainers.image.revision="${SOURCE_SHA}" \
       org.opencontainers.image.base.name="${BASE_IMAGE}" \
       org.opencontainers.image.base.digest="${BASE_DIGEST}" \

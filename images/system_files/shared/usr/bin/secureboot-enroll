@@ -14,8 +14,8 @@
 set -euo pipefail
 
 shopt -s inherit_errexit
-MOK="/etc/pki/akmods/certs/ferret-mok.der"
-PASSWORD="ferret"
+MOK="/etc/pki/akmods/certs/reynard-mok.der"
+PASSWORD="reynard"
 
 ok()   { printf '\033[1;32m%s\033[0m\n' "$*"; }
 info() { printf '\033[1;36m%s\033[0m\n' "$*"; }

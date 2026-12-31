@@ -11,7 +11,7 @@
 set -euo pipefail
 
 # shellcheck source=/dev/null # lib.sh from reynard-linux/packages, which its runner passes in
-source "${FERRET_LIB:?}"
+source "${REYNARD_LIB:?}"
 
 STARTER_COMMIT=803bc181d7c0d6d5eeba9274d9be49b287294d99
 STARTER_SHA256=b580d0bdb1654342dcf9f24fa1d4584bb91046a06dc1b6c866cbd06719b9dc7a

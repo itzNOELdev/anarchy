@@ -76,4 +76,4 @@ Press `Super + Space` and open _Learn > Reynard_ to read the manual on the deskt
 
 ## Credits & License
 
-Reynard is downstream of [Omarchy](https://github.com/omacom/omarchy) by DHH and contributors. Its system began as [Mink OS](https://github.com/reynard-linux/mink-os), also by Ferret Linux. Reynard is free software under the [GPL-3.0](LICENSE); the notices of the work it builds on are kept in [`NOTICE`](NOTICE).
+Reynard is downstream of [Omarchy](https://github.com/omacom/omarchy) by DHH and contributors. Its system began as [Mink OS](https://github.com/reynard-linux/mink-os), also by Reynard Linux. Reynard is free software under the [GPL-3.0](LICENSE); the notices of the work it builds on are kept in [`NOTICE`](NOTICE).

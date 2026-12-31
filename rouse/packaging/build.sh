@@ -11,7 +11,7 @@
 set -euo pipefail
 
 # shellcheck source=/dev/null # lib.sh from reynard-linux/packages, which its runner passes in
-source "${FERRET_LIB:?}"
+source "${REYNARD_LIB:?}"
 
 if [[ $MODE == "build" ]]; then
     rm -rf /root
