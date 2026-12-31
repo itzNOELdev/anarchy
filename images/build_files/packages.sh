@@ -27,7 +27,7 @@ LOGIN=(
 # Anarchy's own programs (soft forks in this repository) and the editor.
 ANARCHY=(
   snare pelt burrow kit-background kit-launcher kit-status warren
-  stash albino den rouse trail jill backstage anarchy-nvim
+  stash albino den rouse trail jill backstage mask anarchy-nvim
 )
 
 # Default apps from ferret-pkgs, vendor repos and Fedora: imv shows images,
