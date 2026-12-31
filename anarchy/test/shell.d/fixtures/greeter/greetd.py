@@ -1,11 +1,16 @@
-"""A greetd that knows one password, for greeter-test.sh: greetd.py SOCKET LOG."""
+"""A greetd that knows one password, for greeter-test.sh: greetd.py SOCKET LOG [FACE].
+
+With FACE, a file, it asks as Face Unlock's PAM line does, and an empty answer
+looks: whoever the file says "found" about is let in.
+"""
 import json
 import os
 import socket
 import struct
 import sys
 
-path, log = sys.argv[1:]
+path, log = sys.argv[1:3]
+face = sys.argv[3] if len(sys.argv) > 3 else None
 server = socket.socket(socket.AF_UNIX)
 server.bind(path)
 server.listen()
@@ -29,14 +34,28 @@ def read(connection, size):
 while True:
     connection, _ = server.accept()
     try:
+        asked = None
         while True:
             request = json.loads(read(connection, struct.unpack("=I", read(connection, 4))[0]))
             kind = request["type"]
             answer = {"type": "success"}
             if kind == "create_session":
                 note("user " + request["username"])
-                answer = {"type": "auth_message", "auth_message_type": "secret", "auth_message": "Password:"}
-            elif kind == "post_auth_message_response" and request["response"] != "open sesame":
+                asked = "Password:"
+                if face:
+                    asked = "Press Enter and look at the camera, or type your password: "
+                answer = {"type": "auth_message", "auth_message_type": "secret", "auth_message": asked}
+            elif kind == "cancel_session" and face:
+                note("cancelled")
+            elif kind == "post_auth_message_response" and asked == "info":
+                asked = "Password:"
+                answer = {"type": "auth_message", "auth_message_type": "secret", "auth_message": asked}
+            elif kind == "post_auth_message_response" and face and not request["response"] and asked != "Password:":
+                note("looked")
+                if open(face).read().strip() != "found":
+                    asked = "info"
+                    answer = {"type": "auth_message", "auth_message_type": "info", "auth_message": "Not recognized."}
+            elif kind == "post_auth_message_response" and request.get("response") != "open sesame":
                 note("refused")
                 answer = {"type": "error", "error_type": "auth_error", "description": "no"}
             elif kind == "start_session":

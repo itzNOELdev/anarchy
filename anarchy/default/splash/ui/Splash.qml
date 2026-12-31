@@ -11,7 +11,8 @@ import Quickshell.Wayland
 // `shell`, which all its screens share:
 // `phase`, `progress`, `colors`, `password` (Password.qml), `layouts`
 // (Layouts.qml), `submit()`, `dismiss()`, `showPointer()` and `power(action)`,
-// and optionally a `message`. The clock and the power button in the bottom
+// and optionally a `message`, and `face` with a `faceMode` for Face Unlock's
+// eyes under the field, which a click or an empty password opens. The clock and the power button in the bottom
 // corners are the login screen's alone, so they fade in once it is up.
 PanelWindow {
   id: window
@@ -163,7 +164,7 @@ PanelWindow {
 
   Item {
     id: field
-    visible: window.shell.phase === "password"
+    visible: window.shell.phase === "password" || window.shell.phase === "looking"
     onVisibleChanged: if (!visible) {
       pointer.moved = false
       window.reveal(false)
@@ -249,6 +250,41 @@ PanelWindow {
     }
   }
 
+  // Face Unlock's eyes, drawn by the shell's own file. Without it there are
+  // none, and the password is as ever.
+  Loader {
+    id: eyes
+    active: window.shell.face === true
+    source: "file://" + Quickshell.shellDir + "/../../../shell/Ui/FaceEyes.qml"
+    anchors.horizontalCenter: parent.horizontalCenter
+    y: field.y + field.height + 32
+    height: 36
+    width: height * 60 / 44
+    visible: status === Loader.Ready && field.visible
+    opacity: extras.shown * (window.shell.faceMode === "waiting" ? 0.6 : 1)
+    onLoaded: {
+      item.ink = Qt.binding(() => window.colors.foreground)
+      item.mode = Qt.binding(() => window.shell.faceMode)
+    }
+
+    MouseArea {
+      anchors.fill: parent
+      anchors.margins: -10
+      enabled: window.shell.phase === "password"
+      onClicked: {
+        window.password.clear()
+        window.shell.submit()
+      }
+    }
+  }
+
+  // What there is to say under the field, or under the eyes.
+  readonly property string words: {
+    if (shell.message) return shell.message
+    if (!eyes.visible) return ""
+    return shell.faceMode === "waiting" ? "Press Enter, or click the eyes" : shell.faceMode === "looking" ? "Looking" : ""
+  }
+
   // The layout the password is typed in, while there is another to switch to,
   // which a click, tap or Shift+Tab does.
   Item {
@@ -328,9 +364,9 @@ PanelWindow {
   // A message from the shell, under the field or the bar.
   Text {
     x: (parent.width - width) / 2
-    y: field.y + field.height + 24
+    y: field.y + field.height + (eyes.visible ? 84 : 24)
     width: Math.min(implicitWidth, parent.width - 80)
-    text: window.shell.message ?? ""
+    text: window.words
     textFormat: Text.PlainText
     elide: Text.ElideRight
     font.family: mono.name

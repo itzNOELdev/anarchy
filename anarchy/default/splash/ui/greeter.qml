@@ -15,8 +15,8 @@ ShellRoot {
   // default/splash/login-session, which autologin starts too.
   readonly property var session: ["/usr/share/anarchy/default/splash/login-session"]
 
-  // password: the field. progress: while greetd checks it and starts the
-  // session.
+  // password: the field. looking: the same, while the camera looks. progress:
+  // while greetd checks the password and starts the session.
   property string phase: "password"
   readonly property Password password: Password {
     editable: root.phase === "password"
@@ -61,6 +61,18 @@ ShellRoot {
     }
   }
 
+  // Face Unlock, once somebody let their face log them in: that puts its line
+  // in greetd's login file. An empty password has it look, and the line's own
+  // words say how that went.
+  property bool face: false
+  property string faceMode: "waiting"
+
+  FileView {
+    path: "/etc/pam.d/greetd"
+    printErrors: false
+    onLoaded: root.face = /^[^#\n]*pam_mask\.so/m.test(text())
+  }
+
   // There is no console to fall back to here, as there is at boot.
   function dismiss() {
     password.clear()
@@ -70,8 +82,13 @@ ShellRoot {
     if (phase !== "password") return
     message = ""
     pending = password.take()
-    phase = "progress"
-    fakeProgress.restart()
+    if (face && pending === "") {
+      phase = "looking"
+      faceMode = "looking"
+    } else {
+      phase = "progress"
+      fakeProgress.restart()
+    }
     Greetd.createSession(user)
   }
 
@@ -86,7 +103,24 @@ ShellRoot {
     command: ["hyprctl", "eval", "hl.config({ cursor = { invisible = false } })"]
   }
 
+  function lookedInVain() {
+    phase = "password"
+    faceMode = "no"
+    faceRest.restart()
+  }
+
+  Timer {
+    id: faceRest
+    interval: 4000
+    onTriggered: {
+      if (root.faceMode !== "no") return
+      root.faceMode = "waiting"
+      root.message = ""
+    }
+  }
+
   function refuse() {
+    if (phase === "looking") return lookedInVain()
     pending = ""
     password.failed = true
     phase = "password"
@@ -98,6 +132,18 @@ ShellRoot {
     target: Greetd
 
     function onAuthMessage(message, error, responseRequired, echoResponse) {
+      if (root.phase === "looking") {
+        if (!responseRequired) {
+          root.message = message.replace(/\.$/, "")
+        } else if (message.indexOf("look at the camera") !== -1) {
+          Greetd.respond("")
+        } else {
+          // It didn't let them in, and this is the password's turn.
+          Greetd.cancelSession()
+          root.lookedInVain()
+        }
+        return
+      }
       if (!responseRequired) return
       // PAM asks for the password once. Anything it asks after that (a new
       // password for an expired one, say) has no answer here.
@@ -111,6 +157,7 @@ ShellRoot {
     }
 
     function onReadyToLaunch() {
+      if (root.phase === "looking") root.faceMode = "open"
       Greetd.launch(root.session, [], true)
     }
 

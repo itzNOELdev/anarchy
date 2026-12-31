@@ -16,6 +16,7 @@ HeroButton 1.0 HeroButton.qml
 CursorSurface 1.0 CursorSurface.qml
 Dropdown 1.0 Dropdown.qml
 EdgeMist 1.0 EdgeMist.qml
+FaceEyes 1.0 FaceEyes.qml
 FaceSymbol 1.0 FaceSymbol.qml
 FilterInput 1.0 FilterInput.qml
 IconContentBounds 1.0 IconContentBounds.qml
