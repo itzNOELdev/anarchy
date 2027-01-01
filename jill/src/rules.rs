@@ -475,6 +475,7 @@ const REYNARD: &[&str] = &[
     "system-stats",
     "system-stats-memory",
     "toggle-nightlight",
+    "nightlight",
     "toggle-bar",
     "toggle-animations",
     "toggle-blur",
