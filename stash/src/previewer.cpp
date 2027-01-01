@@ -3,12 +3,16 @@
 #include "fileops.h"
 #include <QDeadlineTimer>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QFutureWatcher>
 #include <QImageReader>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QStringDecoder>
+#include <algorithm>
+#include <cstring>
 #include <QKeyEvent>
 #include <QKeySequence>
 #include <QQuickItem>
@@ -31,6 +35,8 @@ Previewer::Previewer(Opener opener, QObject *parent) : QObject(parent), m_opener
 Previewer::~Previewer() {
     *m_listing = 0;
     *m_reading = 0;
+    if (!m_archiveTempDir.isEmpty())
+        QDir(m_archiveTempDir).removeRecursively();
 }
 
 QString Previewer::viewerFor(const QString &mime, bool isDir, const QString &extension) {
@@ -550,6 +556,223 @@ QString Previewer::previewArchiveMemberText(const QString &memberPath) {
     return readText(extracted, 64 * 1024);
 }
 
+void Previewer::setGpsRevealed(bool reveal) {
+    if (m_gpsRevealed == reveal)
+        return;
+    m_gpsRevealed = reveal;
+    emit changed();
+}
+
+void Previewer::detach() {
+    if (m_detached)
+        return;
+    m_detached = true;
+    m_reporting = false;
+    m_overStdio = false;
+    if (m_stdin) {
+        m_stdin->setEnabled(false);
+        m_stdin->deleteLater();
+        m_stdin = nullptr;
+    }
+    emit detachedChanged();
+}
+
+void Previewer::openAtPosition(qint64 seconds) {
+    if (m_index < 0 || m_index >= m_entries.size() || isInvalidLink(m_entries.at(m_index)))
+        return;
+    const QString path = m_entries.at(m_index).path;
+    if (seconds > 0) {
+        const QString mpv = QStandardPaths::findExecutable(QStringLiteral("mpv"));
+        if (!mpv.isEmpty()) {
+            if (QProcess::startDetached(mpv, {QStringLiteral("--start=%1").arg(seconds), QStringLiteral("--"), path})) {
+                emit opened();
+                return;
+            }
+        }
+        const QString vlc = QStandardPaths::findExecutable(QStringLiteral("vlc"));
+        if (!vlc.isEmpty()) {
+            if (QProcess::startDetached(vlc, {QStringLiteral("--start-time=%1").arg(seconds), path})) {
+                emit opened();
+                return;
+            }
+        }
+    }
+    open();
+}
+
+void Previewer::unlockArchive(const QString &passphrase) {
+    if (m_index < 0 || m_index >= m_entries.size() || passphrase.isEmpty())
+        return;
+    const QString archivePath = m_entries.at(m_index).path;
+    const quint64 generation = ++*m_reading;
+    auto *watcher = new QFutureWatcher<ArchiveBrowser::ListResult>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, generation] {
+        watcher->deleteLater();
+        if (generation != *m_reading)
+            return;
+        const auto res = watcher->result();
+        m_archiveMembers = res.members;
+        m_archiveTruncated = res.truncated;
+        m_archiveEncrypted = res.encrypted;
+        m_archiveError = res.error;
+        m_archiveStatus = res.ok ? tr("Unlocked (password kept in memory only).") : QString();
+        emit archiveChanged();
+    });
+    // Passphrase is used once in memory and never stored to disk or member fields.
+    watcher->setFuture(QtConcurrent::run([archivePath, passphrase, latest = m_reading, generation] {
+        return ArchiveBrowser::listMembers(archivePath, 2000, [&] { return *latest != generation; }, passphrase);
+    }));
+}
+
+QString Previewer::stageArchiveMemberForDrag(const QString &memberPath) {
+    if (m_index < 0 || m_index >= m_entries.size())
+        return {};
+    if (m_archiveTempDir.isEmpty()) {
+        const QString base = QDir::temp().filePath(QStringLiteral("stash-arc-%1").arg(QCoreApplication::applicationPid()));
+        if (!QDir().mkpath(base))
+            return {};
+        m_archiveTempDir = base;
+    }
+    return ArchiveBrowser::extractMemberToTemp(m_entries.at(m_index).path, m_archiveMembers, memberPath, m_archiveTempDir);
+}
+
+static QVariantMap parseElfHeader(const QString &path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    const QByteArray hdr = f.read(64);
+    if (hdr.size() < 20 || hdr[0] != 0x7f || hdr[1] != 'E' || hdr[2] != 'L' || hdr[3] != 'F')
+        return {};
+    const uchar cls = uchar(hdr[4]);
+    const uchar data = uchar(hdr[5]);
+    const bool le = (data == 1);
+    const auto u16 = [&](int off) -> quint16 {
+        const uchar a = uchar(hdr[off]);
+        const uchar b = uchar(hdr[off + 1]);
+        return le ? quint16(a | (b << 8)) : quint16((a << 8) | b);
+    };
+    const quint16 machine = u16(18);
+    QString arch = QStringLiteral("Unknown (%1)").arg(machine);
+    if (machine == 0x3E) arch = QStringLiteral("x86_64");
+    else if (machine == 0x03) arch = QStringLiteral("x86");
+    else if (machine == 0xB7) arch = QStringLiteral("aarch64");
+    else if (machine == 0x28) arch = QStringLiteral("ARM");
+    else if (machine == 0xF3) arch = QStringLiteral("RISC-V");
+    return {
+        {QStringLiteral("elfClass"), cls == 2 ? QStringLiteral("64-bit ELF") : cls == 1 ? QStringLiteral("32-bit ELF") : QStringLiteral("ELF")},
+        {QStringLiteral("elfArch"), arch},
+    };
+}
+
+// Lightweight read-only EXIF scanner for JPEG APP1 segments. Never modifies files
+// and detects GPS IFD presence separately so coordinates stay hidden by default.
+static QVariantMap parseJpegExif(const QString &path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    const QByteArray buf = f.read(65536);
+    if (buf.size() < 16 || uchar(buf[0]) != 0xFF || uchar(buf[1]) != 0xD8)
+        return {};
+    int pos = 2;
+    while (pos + 4 < buf.size() && uchar(buf[pos]) == 0xFF) {
+        const uchar marker = uchar(buf[pos + 1]);
+        const int segLen = (uchar(buf[pos + 2]) << 8) | uchar(buf[pos + 3]);
+        if (segLen < 2 || pos + 2 + segLen > buf.size())
+            break;
+        if (marker == 0xE1 && segLen > 14 && buf.mid(pos + 4, 6) == QByteArray("Exif\0\0", 6)) {
+            const QByteArray tiff = buf.mid(pos + 10, segLen - 8);
+            if (tiff.size() < 8)
+                return {};
+            const bool le = (tiff[0] == 'I' && tiff[1] == 'I');
+            if (!le && !(tiff[0] == 'M' && tiff[1] == 'M'))
+                return {};
+            const auto u16 = [&](int o) -> quint16 {
+                if (o + 2 > tiff.size()) return 0;
+                return le ? quint16(uchar(tiff[o]) | (uchar(tiff[o + 1]) << 8))
+                          : quint16((uchar(tiff[o]) << 8) | uchar(tiff[o + 1]));
+            };
+            const auto u32 = [&](int o) -> quint32 {
+                if (o + 4 > tiff.size()) return 0;
+                return le ? (quint32(uchar(tiff[o])) | (quint32(uchar(tiff[o + 1])) << 8)
+                             | (quint32(uchar(tiff[o + 2])) << 16) | (quint32(uchar(tiff[o + 3])) << 24))
+                          : ((quint32(uchar(tiff[o])) << 24) | (quint32(uchar(tiff[o + 1])) << 16)
+                             | (quint32(uchar(tiff[o + 2])) << 8) | quint32(uchar(tiff[o + 3])));
+            };
+            const quint32 ifdOff = u32(4);
+            const quint16 count = u16(int(ifdOff));
+            QVariantMap exif;
+            for (int i = 0; i < count && i < 128; ++i) {
+                const int eOff = int(ifdOff) + 2 + i * 12;
+                if (eOff + 12 > tiff.size())
+                    break;
+                const quint16 tag = u16(eOff);
+                const quint16 type = u16(eOff + 2);
+                const quint32 valCount = u32(eOff + 4);
+                const quint32 valOff = u32(eOff + 8);
+                auto readAscii = [&]() -> QString {
+                    if (type != 2 || valCount == 0 || valCount > 256)
+                        return {};
+                    if (valCount <= 4)
+                        return QString::fromLatin1(tiff.mid(eOff + 8, int(valCount))).trimmed().remove(QChar('\0'));
+                    if (int(valOff) + int(valCount) > tiff.size())
+                        return {};
+                    return QString::fromLatin1(tiff.mid(int(valOff), int(valCount))).trimmed().remove(QChar('\0'));
+                };
+                if (tag == 0x010F) exif.insert(QStringLiteral("cameraMake"), readAscii());
+                else if (tag == 0x0110) exif.insert(QStringLiteral("cameraModel"), readAscii());
+                else if (tag == 0x0132) exif.insert(QStringLiteral("exifDate"), readAscii());
+                else if (tag == 0x8825) exif.insert(QStringLiteral("hasGps"), true);
+            }
+            return exif;
+        }
+        pos += 2 + segLen;
+    }
+    return {};
+}
+
+static QVariantList computeFolderBreakdown(const QString &dirPath, const std::function<bool()> &stop) {
+    QDir dir(dirPath);
+    if (!dir.isReadable())
+        return {};
+    struct Row { QString name; qint64 bytes; bool isDir; };
+    QList<Row> rows;
+    const auto entries = dir.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot, QDir::Name);
+    int walked = 0;
+    for (const QFileInfo &fi : entries) {
+        if (stop && stop())
+            return {};
+        if (fi.isSymLink())
+            continue;
+        qint64 total = 0;
+        if (fi.isDir()) {
+            QDirIterator it(fi.absoluteFilePath(), QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                if ((stop && stop()) || ++walked > 5000)
+                    break;
+                it.next();
+                total += it.fileInfo().size();
+            }
+        } else {
+            total = fi.size();
+        }
+        rows.append({fi.fileName(), total, fi.isDir()});
+        if (walked > 5000)
+            break;
+    }
+    std::sort(rows.begin(), rows.end(), [](const Row &a, const Row &b) { return a.bytes > b.bytes; });
+    const qint64 maxBytes = rows.isEmpty() ? 1 : qMax<qint64>(1, rows.first().bytes);
+    QVariantList out;
+    for (int i = 0; i < qMin(12, int(rows.size())); ++i) {
+        out.append(QVariantMap{
+            {QStringLiteral("name"), rows.at(i).name},
+            {QStringLiteral("bytes"), rows.at(i).bytes},
+            {QStringLiteral("isDir"), rows.at(i).isDir},
+            {QStringLiteral("ratio"), double(rows.at(i).bytes) / double(maxBytes)},
+        });
+    }
+    return out;
+}
+
 static QVariantMap buildMetadata(const FolderModel::Entry &e, const QString &effectiveMime) {
     const QFileInfo fi(e.path);
     const auto perms = fi.permissions();
@@ -580,6 +803,16 @@ static QVariantMap buildMetadata(const FolderModel::Entry &e, const QString &eff
             meta.insert(QStringLiteral("width"), sz.width());
             meta.insert(QStringLiteral("height"), sz.height());
         }
+        if (effectiveMime == QLatin1String("image/jpeg")) {
+            const QVariantMap exif = parseJpegExif(e.path);
+            for (auto it = exif.cbegin(); it != exif.cend(); ++it)
+                meta.insert(it.key(), it.value());
+        }
+    } else if (!e.isDir && (e.kind == QLatin1String("executable") || effectiveMime.contains(QStringLiteral("executable"))
+                            || effectiveMime.contains(QStringLiteral("sharedlib")))) {
+        const QVariantMap elf = parseElfHeader(e.path);
+        for (auto it = elf.cbegin(); it != elf.cend(); ++it)
+            meta.insert(it.key(), it.value());
     }
     return meta;
 }
@@ -598,6 +831,12 @@ void Previewer::setIndex(int index, bool report) {
     m_archiveEncrypted = false;
     m_archiveError.clear();
     m_archiveStatus.clear();
+    m_folderBreakdown.clear();
+    m_gpsRevealed = false;
+    if (!m_archiveTempDir.isEmpty()) {
+        QDir(m_archiveTempDir).removeRecursively();
+        m_archiveTempDir.clear();
+    }
     m_metadata = buildMetadata(e, e.mime);
     m_linkTarget = isInvalidLink(e) ? QFileInfo(e.path).readSymLink() : QString();
     m_readingText = false;
@@ -619,6 +858,7 @@ void Previewer::setIndex(int index, bool report) {
             QString read;
             QString encoding;
             ArchiveBrowser::ListResult archive;
+            QVariantList breakdown;
         };
         auto *watcher = new QFutureWatcher<LoadOut>(this);
         connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, generation, unnamed] {
@@ -634,6 +874,8 @@ void Previewer::setIndex(int index, bool report) {
             m_encodingUsed = out.encoding;
             m_viewer = viewerFor(out.entry.mime, out.entry.isDir, out.entry.extension);
             m_metadata = buildMetadata(out.entry, out.entry.mime);
+            if (!out.breakdown.isEmpty())
+                m_folderBreakdown = out.breakdown;
             if (m_viewer == "archive") {
                 m_archiveMembers = out.archive.members;
                 m_archiveTruncated = out.archive.truncated;
@@ -655,8 +897,10 @@ void Previewer::setIndex(int index, bool report) {
             const auto cancelled = [&] { return *latest != generation; };
             if (cancelled())
                 return out;
-            if (count)
+            if (count) {
                 FolderModel::summarize(out.entry, showHidden);
+                out.breakdown = computeFolderBreakdown(out.entry.path, cancelled);
+            }
             if (cancelled())
                 return out;
             out.entry.mime = FolderModel::typeByContent(out.entry.path, out.entry.mime);

@@ -49,7 +49,8 @@ public:
     // Lists archive members via `bsdtar -tvf` without extracting anything.
     // Bounded by `maxEntries` and 5-second wall clock.
     static ListResult listMembers(const QString &archivePath, int maxEntries = 2000,
-                                  const std::function<bool()> &stop = {});
+                                  const std::function<bool()> &stop = {},
+                                  const QString &passphrase = {});
 
     // Returns direct children (folders + files) under `folder` ("" = archive root),
     // optionally filtered by case-insensitive substring `query`.
@@ -60,7 +61,8 @@ public:
     // Rejects traversal/links/specials and refuses overwriting existing files.
     static ExtractResult extractSelected(const QString &archivePath, const QList<Member> &members,
                                          const QStringList &memberPaths, const QString &destinationDir,
-                                         qint64 maxTotalBytes = 512LL * 1024 * 1024);
+                                         qint64 maxTotalBytes = 512LL * 1024 * 1024,
+                                         const QString &passphrase = {});
 
     // Extracts one validated safe regular member (bounded to `maxBytes`) into
     // `tempDir` for read-only Quick Look preview. Returns empty string on failure.

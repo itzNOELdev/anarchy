@@ -140,6 +140,22 @@ Item {
                     color: theme.secondaryForeground
                     size: 12
                 }
+                PlainButton {
+                    visible: player.audioTracks && player.audioTracks.length > 1
+                    text: qsTr("Audio %1").arg(player.activeAudioTrack + 1)
+                    onClicked: player.activeAudioTrack = (player.activeAudioTrack + 1) % player.audioTracks.length
+                }
+                PlainButton {
+                    visible: player.subtitleTracks && player.subtitleTracks.length > 0
+                    text: player.activeSubtitleTrack >= 0 ? qsTr("Sub %1").arg(player.activeSubtitleTrack + 1) : qsTr("Subs Off")
+                    onClicked: player.activeSubtitleTrack = player.activeSubtitleTrack + 1 >= player.subtitleTracks.length ? -1 : player.activeSubtitleTrack + 1
+                }
+                IconButton {
+                    visible: player.duration > 0
+                    glyph: "open"
+                    text: qsTr("Open in external player at current position")
+                    onClicked: previewer.openAtPosition(Math.floor(player.position / 1000))
+                }
                 StashText {
                     visible: text.length > 0
                     size: 11

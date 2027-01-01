@@ -15,6 +15,7 @@ Item {
     property var activeSelection: null
     property int activeSelectionPage: -1
     property bool searchOpen: false
+    property bool thumbsOpen: false
     readonly property var tracked: new WeakSet()
 
     function toggleSearch() {
@@ -141,9 +142,57 @@ Item {
             }
         }
     }
+    // Collapsible PDF page thumbnail rail (Phase 12.3).
+    Rectangle {
+        id: thumbRail
+        visible: pdf.thumbsOpen && doc.pageCount > 1
+        z: 8
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: Math.round(112 * theme.textScale)
+        color: theme.background
+        border.width: 1
+        border.color: Qt.alpha(theme.foreground, 0.12)
+        ListView {
+            anchors.fill: parent
+            anchors.margins: 8
+            spacing: 8
+            clip: true
+            model: doc.pageCount
+            delegate: Rectangle {
+                required property int index
+                width: ListView.view.width
+                height: Math.round(116 * theme.textScale)
+                color: view.currentPage === index ? Qt.alpha(theme.accent, 0.16) : "transparent"
+                border.width: view.currentPage === index ? 1 : 0
+                border.color: theme.accent
+                PdfPageImage {
+                    anchors.centerIn: parent
+                    width: parent.width - 8
+                    height: parent.height - 20
+                    document: doc
+                    currentFrame: index
+                    fillMode: Image.PreserveAspectFit
+                    sourceSize: Qt.size(96, 96)
+                }
+                StashText {
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    size: 10
+                    color: theme.secondaryForeground
+                    text: String(index + 1)
+                }
+                TapHandler { onTapped: view.goToPage(index) }
+            }
+        }
+    }
     PdfMultiPageView {
         id: view
-        anchors.fill: parent
+        anchors.left: thumbRail.visible ? thumbRail.right : parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
         document: doc
         searchModel: searchModel
         visible: doc.status === PdfDocument.Ready
@@ -157,24 +206,31 @@ Item {
         color: theme.foreground
     }
 
-    Rectangle {
+    Row {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 16
+        spacing: 8
         visible: doc.pageCount > 1
-        width: pageLabel.implicitWidth + 20
-        height: pageLabel.implicitHeight + 10
-        radius: Math.min(4, theme.radius)
-        color: theme.background
-        StashText {
-            id: pageLabel
-            anchors.centerIn: parent
-            text: {
-                return qsTr("Page %1 of %2").arg(Format.integer(view.currentPage + 1))
-                                            .arg(Format.integer(doc.pageCount))
+        PlainButton {
+            text: pdf.thumbsOpen ? qsTr("Hide Pages") : qsTr("Pages")
+            onClicked: pdf.thumbsOpen = !pdf.thumbsOpen
+        }
+        Rectangle {
+            width: pageLabel.implicitWidth + 20
+            height: pageLabel.implicitHeight + 10
+            radius: Math.min(4, theme.radius)
+            color: theme.background
+            StashText {
+                id: pageLabel
+                anchors.centerIn: parent
+                text: {
+                    return qsTr("Page %1 of %2").arg(Format.integer(view.currentPage + 1))
+                                                .arg(Format.integer(doc.pageCount))
+                }
+                color: theme.secondaryForeground
+                size: 12
             }
-            color: theme.secondaryForeground
-            size: 12
         }
     }
 }

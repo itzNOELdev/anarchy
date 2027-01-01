@@ -177,11 +177,28 @@ ApplicationWindow {
                     }
                     // Mirrored, Next sits left of Previous; each points away
                     // from the other, at the key that does the same.
+                    PlainButton {
+                        visible: win.viewer === "image" || win.viewer === "animated"
+                        primary: win.preserveZoom
+                        text: qsTr("Keep Zoom")
+                        onClicked: win.preserveZoom = !win.preserveZoom
+                    }
                     IconButton {
                         visible: win.viewer === "image" || win.viewer === "animated"
                         glyph: "swap"
                         text: qsTr("Rotate 90° (R)")
                         onClicked: win.imageRotation = (win.imageRotation + 90) % 360
+                    }
+                    PlainButton {
+                        visible: win.viewer === "animated"
+                        text: win.view && win.view.animPaused ? qsTr("Play") : qsTr("Pause")
+                        onClicked: if (win.view && win.view.toggleAnim) win.view.toggleAnim()
+                    }
+                    IconButton {
+                        visible: !previewer.detached
+                        glyph: "pin"
+                        text: qsTr("Detach Preview")
+                        onClicked: previewer.detach()
                     }
                     PlainButton {
                         visible: win.viewer === "markdown"
@@ -277,10 +294,14 @@ ApplicationWindow {
                                     if (m.mime) rows.push([qsTr("Type"), m.mime])
                                     if (m.size !== undefined && !win.item.isDir) rows.push([qsTr("Size"), Format.size(m.size)])
                                     if (m.width > 0 && m.height > 0) rows.push([qsTr("Dimensions"), m.width + " × " + m.height])
+                                    if (m.cameraMake || m.cameraModel) rows.push([qsTr("Camera"), [m.cameraMake, m.cameraModel].filter(Boolean).join(" ")])
+                                    if (m.exifDate) rows.push([qsTr("Captured"), m.exifDate])
+                                    if (m.elfClass) rows.push([qsTr("Executable"), m.elfClass + (m.elfArch ? (" · " + m.elfArch) : "")])
                                     if (m.permissions) rows.push([qsTr("Permissions"), m.permissions])
                                     if (previewer.encodingUsed) rows.push([qsTr("Encoding"), previewer.encodingUsed])
                                     if (m.path) rows.push([qsTr("Location"), Format.homeless(m.path, previewer.home)])
-                                    if (m.gpsHidden) rows.push([qsTr("Location data (GPS)"), qsTr("Hidden by default")])
+                                    if (m.hasGps) rows.push([qsTr("Location data (GPS)"), previewer.gpsRevealed ? qsTr("Present (hidden coordinate summary)") : qsTr("Present · hidden by default")])
+                                    else if (m.gpsHidden) rows.push([qsTr("Location data (GPS)"), qsTr("Hidden by default")])
                                     return rows
                                 }
                                 ColumnLayout {
@@ -365,21 +386,25 @@ ApplicationWindow {
             boundsBehavior: Flickable.StopAtBounds
 
             readonly property bool animated: win.viewer === "animated"
+            readonly property bool animPaused: moving.paused
+            function toggleAnim() { moving.paused = !moving.paused }
             readonly property var source: animated ? moving : still
             readonly property bool canZoom: animated || still.status === Image.Ready
             readonly property size natural: source.status === Image.Ready ? Qt.size(source.implicitWidth, source.implicitHeight)
                                             : quick.visible ? Qt.size(quick.implicitWidth, quick.implicitHeight) : Qt.size(1, 1)
             readonly property real fitScale: Math.min(1, (width - 48) / natural.width, (height - 48) / natural.height)
-            property real zoom: fitScale
+            property real zoom: win.preserveZoom ? win.savedImageZoom : fitScale
 
-            onFitScaleChanged: if (!zoomed) zoom = fitScale
-            property bool zoomed: false
+            onFitScaleChanged: if (!zoomed && !win.preserveZoom) zoom = fitScale
+            onZoomChanged: if (zoomed) win.savedImageZoom = zoom
+            property bool zoomed: win.preserveZoom
 
             function zoomBy(factor) {
                 if (!canZoom)
                     return
                 zoomed = true
                 zoom = Math.max(0.05, Math.min(16, zoom * factor))
+                win.savedImageZoom = zoom
             }
             function fit() { zoomed = false; zoom = fitScale }
             function scroll(direction) { contentY = Math.max(0, Math.min(contentHeight - height, contentY + direction * 80)) }
@@ -409,7 +434,10 @@ ApplicationWindow {
                 target: previewer
                 function onChanged() {
                     flick.loadStill()
-                    flick.fit()
+                    if (!win.preserveZoom)
+                        flick.fit()
+                    else
+                        flick.zoom = win.savedImageZoom
                 }
             }
 
@@ -657,6 +685,24 @@ ApplicationWindow {
                     }
                     StashText { size: 12; color: theme.accent; text: modelData.label + ":" }
                     StashText { size: 12; color: modelData.expandable ? theme.secondaryForeground : theme.foreground; text: modelData.summary }
+                    Keys.onPressed: (event) => {
+                        if (event.key === Qt.Key_Backspace) { previewer.upArchiveFolder(); event.accepted = true }
+                    }
+                    DragHandler {
+                        enabled: mRow.modelData.safe && !mRow.modelData.isDir
+                        target: null
+                        onActiveChanged: {
+                            if (active) {
+                                const staged = previewer.stageArchiveMemberForDrag(mRow.modelData.path)
+                                if (staged) {
+                                    mRow.Drag.mimeData = { "text/uri-list": "file://" + staged }
+                                    mRow.Drag.active = true
+                                }
+                            } else {
+                                mRow.Drag.active = false
+                            }
+                        }
+                    }
                     TapHandler {
                         enabled: modelData.expandable
                         onTapped: {
@@ -763,6 +809,35 @@ ApplicationWindow {
                     onClicked: extractDest.open()
                 }
             }
+            // In-memory password prompt for encrypted archives (never persisted, Phase 12.4).
+            RowLayout {
+                visible: previewer.archiveEncrypted
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                spacing: 8
+                PlainField {
+                    id: arcPass
+                    Layout.fillWidth: true
+                    echoMode: TextInput.Password
+                    placeholderText: qsTr("Enter archive password (never saved)…")
+                    onAccepted: {
+                        const p = text
+                        text = ""
+                        previewer.unlockArchive(p)
+                    }
+                }
+                PlainButton {
+                    text: qsTr("Unlock")
+                    primary: true
+                    enabled: arcPass.text.length > 0
+                    onClicked: {
+                        const p = arcPass.text
+                        arcPass.text = ""
+                        previewer.unlockArchive(p)
+                    }
+                }
+            }
             StashText {
                 visible: previewer.archiveError.length > 0 || previewer.archiveStatus.length > 0 || previewer.archiveTruncated
                 Layout.fillWidth: true
@@ -808,6 +883,24 @@ ApplicationWindow {
                             size: 11
                             color: theme.secondaryForeground
                             text: modelData.isDir ? "" : Format.size(modelData.size)
+                        }
+                    }
+                    Keys.onPressed: (event) => {
+                        if (event.key === Qt.Key_Backspace) { previewer.upArchiveFolder(); event.accepted = true }
+                    }
+                    DragHandler {
+                        enabled: mRow.modelData.safe && !mRow.modelData.isDir
+                        target: null
+                        onActiveChanged: {
+                            if (active) {
+                                const staged = previewer.stageArchiveMemberForDrag(mRow.modelData.path)
+                                if (staged) {
+                                    mRow.Drag.mimeData = { "text/uri-list": "file://" + staged }
+                                    mRow.Drag.active = true
+                                }
+                            } else {
+                                mRow.Drag.active = false
+                            }
                         }
                     }
                     TapHandler {
@@ -890,6 +983,35 @@ ApplicationWindow {
                     return Format.count(win.item.itemCount)
                 }
                 color: theme.secondaryForeground
+            }
+            // Cancellable subfolder storage breakdown (Phase 12.3).
+            Column {
+                visible: previewer.folderBreakdown.length > 0
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: Math.min(460, Math.max(240, win.width * 0.5))
+                spacing: 6
+                Repeater {
+                    model: previewer.folderBreakdown
+                    RowLayout {
+                        required property var modelData
+                        width: parent.width
+                        spacing: 8
+                        StashText { Layout.preferredWidth: 140; elide: Text.ElideRight; size: 11; color: theme.foreground; text: modelData.name }
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 6
+                            radius: 3
+                            color: Qt.alpha(theme.foreground, 0.1)
+                            Rectangle {
+                                width: Math.max(3, parent.width * modelData.ratio)
+                                height: parent.height
+                                radius: 3
+                                color: modelData.isDir ? theme.accent : theme.blue
+                            }
+                        }
+                        StashText { Layout.preferredWidth: 70; horizontalAlignment: Text.AlignRight; size: 11; color: theme.secondaryForeground; text: Format.size(modelData.bytes) }
+                    }
+                }
             }
             Item { Layout.fillHeight: true }
         }

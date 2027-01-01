@@ -70,7 +70,8 @@ static QString cleanRelPath(QString raw) {
 }
 
 ArchiveBrowser::ListResult ArchiveBrowser::listMembers(const QString &archivePath, int maxEntries,
-                                                       const std::function<bool()> &stop) {
+                                                       const std::function<bool()> &stop,
+                                                       const QString &passphrase) {
     ListResult res;
     if (stop && stop()) {
         res.error = QStringLiteral("Cancelled");
@@ -88,8 +89,9 @@ ArchiveBrowser::ListResult ArchiveBrowser::listMembers(const QString &archivePat
     bsdtar.setProcessEnvironment(env);
     bsdtar.setStandardInputFile(QProcess::nullDevice());
     bsdtar.setChildProcessModifier([] { ::setpgid(0, 0); });
+    const QString pass = passphrase.isEmpty() ? QStringLiteral("stash") : passphrase;
     bsdtar.start(QStringLiteral("bsdtar"),
-                 {QStringLiteral("--passphrase"), QStringLiteral("stash"),
+                 {QStringLiteral("--passphrase"), pass,
                   QStringLiteral("-tvf"), fi.absoluteFilePath()});
 
     const QDeadlineTimer deadline(5000);
@@ -252,7 +254,8 @@ ArchiveBrowser::ExtractResult ArchiveBrowser::extractSelected(const QString &arc
                                                               const QList<Member> &members,
                                                               const QStringList &memberPaths,
                                                               const QString &destinationDir,
-                                                              qint64 maxTotalBytes) {
+                                                              qint64 maxTotalBytes,
+                                                              const QString &passphrase) {
     ExtractResult res;
     const QFileInfo archiveInfo(archivePath);
     if (!archiveInfo.isFile()) {
@@ -289,7 +292,21 @@ ArchiveBrowser::ExtractResult ArchiveBrowser::extractSelected(const QString &arc
                     return res;
                 } else {
                     const QString target = canonicalDest + QLatin1Char('/') + m.path;
-                    if (QFileInfo::exists(target)) {
+                    // Symlink-race guard (12.5): reject any existing symlink parent component under destination.
+                    bool parentEscapes = false;
+                    QString checkDir = canonicalDest;
+                    const QStringList parts = m.path.split(QLatin1Char('/'));
+                    for (int pi = 0; pi + 1 < parts.size(); ++pi) {
+                        checkDir += QLatin1Char('/') + parts.at(pi);
+                        const QFileInfo pInfo(checkDir);
+                        if (pInfo.isSymLink()) {
+                            parentEscapes = true;
+                            break;
+                        }
+                    }
+                    if (parentEscapes) {
+                        ++res.rejected;
+                    } else if (QFileInfo::exists(target)) {
                         ++res.skipped;
                     } else {
                         safeTargets.append(m.path);
@@ -330,7 +347,8 @@ ArchiveBrowser::ExtractResult ArchiveBrowser::extractSelected(const QString &arc
     env.insert(QStringLiteral("LC_ALL"), QStringLiteral("C.UTF-8"));
     bsdtar.setProcessEnvironment(env);
     bsdtar.setStandardInputFile(QProcess::nullDevice());
-    QStringList args{QStringLiteral("--passphrase"), QStringLiteral("stash"),
+    const QString pass = passphrase.isEmpty() ? QStringLiteral("stash") : passphrase;
+    QStringList args{QStringLiteral("--passphrase"), pass,
                      QStringLiteral("-xkp"),
                      QStringLiteral("--no-same-owner"),
                      QStringLiteral("-C"), canonicalDest,

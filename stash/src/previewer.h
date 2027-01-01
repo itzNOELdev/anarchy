@@ -35,7 +35,10 @@ class Previewer : public QObject {
     Q_PROPERTY(QString url READ url NOTIFY changed)
     Q_PROPERTY(QString text READ text NOTIFY changed)
     Q_PROPERTY(QVariantMap metadata READ metadata NOTIFY changed)
+    Q_PROPERTY(QVariantList folderBreakdown READ folderBreakdown NOTIFY changed)
     Q_PROPERTY(QString encodingUsed READ encodingUsed NOTIFY changed)
+    Q_PROPERTY(bool detached READ detached NOTIFY detachedChanged)
+    Q_PROPERTY(bool gpsRevealed READ gpsRevealed WRITE setGpsRevealed NOTIFY changed)
     // Safe read-only archive browser state (Phase 12.4–12.5).
     Q_PROPERTY(QString archiveFolder READ archiveFolder NOTIFY archiveChanged)
     Q_PROPERTY(QString archiveFilter READ archiveFilter WRITE setArchiveFilter NOTIFY archiveChanged)
@@ -80,7 +83,13 @@ public:
     QString url() const;
     QString text() const { return m_text; }
     QVariantMap metadata() const { return m_metadata; }
+    QVariantList folderBreakdown() const { return m_folderBreakdown; }
     QString encodingUsed() const { return m_encodingUsed; }
+    bool detached() const { return m_detached; }
+    bool gpsRevealed() const { return m_gpsRevealed; }
+    void setGpsRevealed(bool reveal);
+    Q_INVOKABLE void detach();
+    Q_INVOKABLE void openAtPosition(qint64 seconds);
     QString archiveFolder() const { return m_archiveFolder; }
     QString archiveFilter() const { return m_archiveFilter; }
     void setArchiveFilter(const QString &filter);
@@ -95,6 +104,8 @@ public:
     Q_INVOKABLE void upArchiveFolder();
     Q_INVOKABLE bool extractArchiveSelection(const QStringList &memberPaths, const QString &destinationDir);
     Q_INVOKABLE QString previewArchiveMemberText(const QString &memberPath);
+    Q_INVOKABLE void unlockArchive(const QString &passphrase);
+    Q_INVOKABLE QString stageArchiveMemberForDrag(const QString &memberPath);
     bool readingText() const { return m_readingText; }
     QString type() const;
     QString home() const;
@@ -137,6 +148,7 @@ public:
 
 signals:
     void changed();
+    void detachedChanged();
     void archiveChanged();
     void listed();
     // The item was handed to its app, and the preview has done its part.
@@ -159,6 +171,10 @@ private:
     QString m_text;
     QString m_encodingUsed;
     QVariantMap m_metadata;
+    QVariantList m_folderBreakdown;
+    bool m_detached = false;
+    bool m_gpsRevealed = false;
+    QString m_archiveTempDir;
     QList<ArchiveBrowser::Member> m_archiveMembers;
     QString m_archiveFolder;
     QString m_archiveFilter;

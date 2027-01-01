@@ -2871,6 +2871,55 @@ private slots:
         const QString mediaSrc = QString::fromUtf8(mediaQml.readAll());
         QVERIFY(mediaSrc.contains(QStringLiteral("autoPlay: false")));
         QVERIFY(!mediaSrc.contains(QStringLiteral("autoPlay: true")));
+
+        // 6. Detach stops reporting back to Stash (Phase 12.1).
+        Previewer det;
+        det.start(jsonPath, false, "name");
+        det.connectToStash(false);
+        QSignalSpy reported(&det, &Previewer::reported);
+        QVERIFY(!det.detached());
+        det.detach();
+        QVERIFY(det.detached());
+        det.next();
+        QCOMPARE(reported.count(), 0);
+
+        // 7. Safe ELF header summary without executing (Phase 12.3).
+        const QString elfPath = dir.filePath("fake.elf");
+        {
+            QByteArray elf(64, '\0');
+            elf[0] = 0x7f; elf[1] = 'E'; elf[2] = 'L'; elf[3] = 'F';
+            elf[4] = 2; // 64-bit
+            elf[5] = 1; // little-endian
+            elf[18] = 0x3E; // EM_X86_64
+            QFile f(elfPath);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(elf);
+        }
+        Previewer elfPv;
+        elfPv.start(elfPath, false, "name");
+        QTRY_VERIFY(!elfPv.readingText());
+        QCOMPARE(elfPv.metadata().value("elfClass").toString(), QStringLiteral("64-bit ELF"));
+        QCOMPARE(elfPv.metadata().value("elfArch").toString(), QStringLiteral("x86_64"));
+
+        // 8. Symlink-parent guard blocks extraction through a symlinked parent dir (Phase 12.5).
+        const QString raceDest = dir.filePath("race-out");
+        const QString outside = dir.filePath("outside");
+        QVERIFY(QDir().mkpath(raceDest) && QDir().mkpath(outside));
+        QVERIFY(QFile::link(outside, raceDest + "/sub"));
+        const auto raceRes = ArchiveBrowser::extractSelected(archive, listed.members, {QStringLiteral("sub/inner.txt")}, raceDest);
+        QVERIFY(!raceRes.ok);
+        QCOMPARE(raceRes.rejected, 1);
+        QVERIFY(!QFileInfo::exists(outside + "/inner.txt"));
+
+        // 9. Folder storage breakdown sorts immediate children largest-first (Phase 12.3).
+        const QString bdDir = dir.filePath("breakdown");
+        QVERIFY(QDir().mkpath(bdDir));
+        write(bdDir + "/small.txt", "12");
+        write(bdDir + "/big.bin", QByteArray(1024, 'A'));
+        Previewer bdPv;
+        bdPv.start(bdDir, false, "name");
+        QTRY_VERIFY(!bdPv.folderBreakdown().isEmpty());
+        QCOMPARE(bdPv.folderBreakdown().first().toMap().value("name").toString(), QStringLiteral("big.bin"));
     }
 };
 
