@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -291,6 +292,7 @@ Item {
             }
 
             delegate: Rectangle {
+              id: emojiCell
               required property int index
               required property var modelData
 
@@ -319,12 +321,12 @@ Item {
                 onPositionChanged: function(mouse) {
                   if (!pointerGate.moved(mouseArea, mouse)) return
                   root.cursorActive = true
-                  root.selectedIndex = index
+                  root.selectedIndex = emojiCell.index
                 }
                 onClicked: {
                   root.cursorActive = true
-                  root.selectedIndex = index
-                  root.activateIndex(index)
+                  root.selectedIndex = emojiCell.index
+                  root.activateIndex(emojiCell.index)
                 }
               }
             }

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
 import Quickshell.Services.UPower
@@ -397,7 +398,7 @@ Panel {
   // waits for multi-user.target). Defer touching PowerProfiles until startup
   // finishes so the bar never stalls on slow background services during login.
   Loader {
-    active: !(bar && bar.shell && bar.shell.startupDeferring)
+    active: !(root.bar && root.bar.shell && root.bar.shell.startupDeferring)
     sourceComponent: Connections {
       target: PowerProfiles
       function onProfileChanged() { root.syncActiveProfile(root.profileName(PowerProfiles.profile)) }

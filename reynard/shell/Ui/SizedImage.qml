@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // An image fitted inside this item, or with `crop` covering it, preserving

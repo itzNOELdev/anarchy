@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Detached widget-catalogue snapshot for third-party full-bar implementations.

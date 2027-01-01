@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -711,7 +712,7 @@ QtObject {
   property Process watcherReaper: Process {
     onExited: {
       if (registry.destroying) return
-      localPluginWatcher.running = true
+      registry.localPluginWatcher.running = true
       registry.rescan()
     }
   }
@@ -755,7 +756,7 @@ QtObject {
       }
     }
     onExited: {
-      if (!registry.destroying) localPluginWatcherRestart.restart()
+      if (!registry.destroying) registry.localPluginWatcherRestart.restart()
     }
   }
 

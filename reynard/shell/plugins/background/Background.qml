@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -644,7 +645,7 @@ Item {
 
       WorkspaceWallpapers {
         anchors.fill: parent
-        screen: modelData
+        screen: panel.modelData
         wallpapers: root.workspaceWallpapers
         active: !root.suspended
       }
@@ -661,6 +662,7 @@ Item {
     model: Quickshell.screens
 
     PanelWindow {
+      id: revealWindow
       required property var modelData
 
       screen: modelData
@@ -674,7 +676,7 @@ Item {
 
       WorkspaceWallpapers {
         anchors.fill: parent
-        screen: modelData
+        screen: revealWindow.modelData
         wallpapers: root.workspaceWallpapers
         active: root.suspended
       }

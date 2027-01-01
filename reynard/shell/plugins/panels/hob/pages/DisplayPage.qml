@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -190,8 +191,8 @@ Flickable {
               Text {
                 textFormat: Text.PlainText
                 text: page.activeMon ? page.activeMon.title : I18n.t("hob.display.screen")
-                color: theme.fg
-                font.family: theme.uiFontFamily
+                color: page.theme.fg
+                font.family: page.theme.uiFontFamily
                 font.pixelSize: Style.font.body
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
@@ -204,8 +205,8 @@ Flickable {
                 text: page.activeMon && page.activeMon.hasEdid
                   ? (page.activeMon.diagonal + "\" · " + page.activeMon.nativePpi + " PPI")
                   : ""
-                color: theme.accent
-                font.family: theme.fontFamily
+                color: page.theme.accent
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption - 1
                 font.weight: Font.DemiBold
               }
@@ -217,8 +218,8 @@ Flickable {
               text: page.activeMon
                 ? (page.activeMon.name + " · " + page.activeMon.currentRes + " @ " + page.activeMon.refreshWhole + " Hz")
                 : ""
-              color: theme.dimFg
-              font.family: theme.fontFamily
+              color: page.theme.dimFg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.caption - 1
               elide: Text.ElideRight
             }
@@ -230,8 +231,8 @@ Flickable {
                 ? (I18n.t("hob.display.looksLike").arg(page.activeMon.logicalLabel)
                   + (page.activeMon.effectivePpi > 0 ? (" · " + page.activeMon.effectivePpi + " eff. PPI") : ""))
                 : ""
-              color: theme.subtleFg
-              font.family: theme.fontFamily
+              color: page.theme.subtleFg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.caption - 1
               elide: Text.ElideRight
             }
@@ -241,7 +242,7 @@ Flickable {
         Rectangle {
           width: parent.width
           height: 1
-          color: theme.cardBorder
+          color: page.theme.cardBorder
         }
 
         // Smart Ergonomic Recommendation Strip
@@ -252,8 +253,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: page.isOptimal ? "󰄬" : "󰌵"
-            color: page.isOptimal ? theme.secondaryAccent : theme.accent
-            font.family: theme.fontFamily
+            color: page.isOptimal ? page.theme.secondaryAccent : page.theme.accent
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.body
             Layout.alignment: Qt.AlignVCenter
           }
@@ -265,8 +266,8 @@ Flickable {
                 ? I18n.t("hob.display.optimal").arg(page.activeMon.recommendedScale + "×").arg(page.activeMon.recommendedTextPx)
                 : I18n.t("hob.display.recommended").arg(page.activeMon.recommendedScale + "× (" + page.activeMon.recommendedLogical + ")").arg(page.activeMon.recommendedTextPx)
             )
-            color: page.isOptimal ? theme.dimFg : theme.fg
-            font.family: theme.uiFontFamily
+            color: page.isOptimal ? page.theme.dimFg : page.theme.fg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: page.isOptimal ? Font.Normal : Font.Medium
             elide: Text.ElideRight
@@ -290,14 +291,14 @@ Flickable {
           width: parent.width
           items: page.monitorPickerItems
           currentValue: page.activeMon ? page.activeMon.name : ""
-          onSelected: function(idx, val) { root.selectedMonitorName = String(val) }
+          onSelected: function(idx, val) { page.root.selectedMonitorName = String(val) }
         }
       }
     }
 
     // --- 2. Brightness Slider Card ---
     BentoCard {
-      visible: page.activeMon ? page.activeMon.brightnessAvailable : root.brightnessAvailable
+      visible: page.activeMon ? page.activeMon.brightnessAvailable : page.root.brightnessAvailable
       theme: page.theme
       width: parent.width
       implicitHeight: brCol.implicitHeight + Style.space(20)
@@ -310,9 +311,9 @@ Flickable {
 
         Text {
           textFormat: Text.PlainText
-          text: I18n.t("hob.display.brightness").arg(Math.round(dispBrightSlider.dragging ? dispBrightSlider.liveValue : root.activeMonitorBrightness))
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          text: I18n.t("hob.display.brightness").arg(Math.round(dispBrightSlider.dragging ? dispBrightSlider.liveValue : page.root.activeMonitorBrightness))
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption
           font.weight: Font.Bold
           font.letterSpacing: 0.8
@@ -328,21 +329,21 @@ Flickable {
             anchors.verticalCenter: parent.verticalCenter
             size: Style.space(28)
             iconText: "󰃟"
-            active: root.activeMonitorBrightness >= 50
-            onClicked: root.setBrightness(root.activeMonitorBrightness >= 75 ? 35 : 100, page.activeMon ? page.activeMon.name : "")
+            active: page.root.activeMonitorBrightness >= 50
+            onClicked: page.root.setBrightness(page.root.activeMonitorBrightness >= 75 ? 35 : 100, page.activeMon ? page.activeMon.name : "")
           }
 
           ControlSlider {
             id: dispBrightSlider
-            bar: root.bar
+            bar: page.root.bar
             width: parent.width - brBadge.width - parent.spacing
             anchors.verticalCenter: parent.verticalCenter
             minimum: 1
             maximum: 100
             step: 5
             integer: true
-            value: root.activeMonitorBrightness
-            onMoved: function(v) { root.setBrightness(v, page.activeMon ? page.activeMon.name : "") }
+            value: page.root.activeMonitorBrightness
+            onMoved: function(v) { page.root.setBrightness(v, page.activeMon ? page.activeMon.name : "") }
           }
         }
       }
@@ -366,9 +367,9 @@ Flickable {
 
           Text {
             textFormat: Text.PlainText
-            text: I18n.t("hob.display.scale").arg(page.activeMon ? page.activeMon.scale : root.monitorScale)
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            text: I18n.t("hob.display.scale").arg(page.activeMon ? page.activeMon.scale : page.root.monitorScale)
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Bold
             font.letterSpacing: 0.8
@@ -379,8 +380,8 @@ Flickable {
             visible: page.activeMon !== null
             textFormat: Text.PlainText
             text: page.activeMon ? I18n.t("hob.display.looksLike").arg(page.activeMon.logicalLabel) : ""
-            color: theme.dimFg
-            font.family: theme.fontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption - 1
           }
         }
@@ -396,34 +397,35 @@ Flickable {
           Repeater {
             model: page.scaleTiles
             delegate: Rectangle {
+              id: scaleChoice
               required property var modelData
               readonly property bool isCurrent: page.activeMon
                 ? (page.activeMon.scale === modelData.value)
-                : (root.monitorScale === modelData.value)
+                : (page.root.monitorScale === modelData.value)
 
               width: scaleTilesRow.tileW
               height: Style.space(40)
-              radius: Math.min(theme.radius, Style.space(4))
+              radius: Math.min(page.theme.radius, Style.space(4))
               color: isCurrent
-                ? theme.badgeOnFill
-                : (stMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06))
+                ? page.theme.badgeOnFill
+                : (stMouse.containsMouse ? page.theme.cardHoverFill : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.06))
               border.width: isCurrent ? 0 : 1
               border.color: stMouse.containsMouse && !isCurrent
-                ? theme.cardHoverBorder
-                : (modelData.recommended && !isCurrent ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.45) : theme.cardBorder)
+                ? page.theme.cardHoverBorder
+                : (modelData.recommended && !isCurrent ? Qt.rgba(page.theme.accent.r, page.theme.accent.g, page.theme.accent.b, 0.45) : page.theme.cardBorder)
 
               Behavior on color { ColorAnimation { duration: Style.duration(110) } }
 
               // Subtle recommended indicator dot in top-right corner
               Rectangle {
-                visible: modelData.recommended
+                visible: scaleChoice.modelData.recommended
                 anchors.top: parent.top
                 anchors.right: parent.right
                 anchors.margins: Style.space(4)
                 width: Style.space(4)
                 height: Style.space(4)
                 radius: 2
-                color: isCurrent ? theme.badgeOnText : theme.accent
+                color: scaleChoice.isCurrent ? page.theme.badgeOnText : page.theme.accent
               }
 
               Column {
@@ -433,19 +435,19 @@ Flickable {
                 Text {
                   anchors.horizontalCenter: parent.horizontalCenter
                   textFormat: Text.PlainText
-                  text: modelData.label
-                  color: isCurrent ? theme.badgeOnText : theme.fg
-                  font.family: theme.fontFamily
+                  text: scaleChoice.modelData.label
+                  color: scaleChoice.isCurrent ? page.theme.badgeOnText : page.theme.fg
+                  font.family: page.theme.fontFamily
                   font.pixelSize: Style.font.caption
-                  font.weight: isCurrent ? Font.Bold : Font.DemiBold
+                  font.weight: scaleChoice.isCurrent ? Font.Bold : Font.DemiBold
                 }
 
                 Text {
                   anchors.horizontalCenter: parent.horizontalCenter
                   textFormat: Text.PlainText
-                  text: modelData.logicalShort
-                  color: isCurrent ? Qt.rgba(theme.badgeOnText.r, theme.badgeOnText.g, theme.badgeOnText.b, 0.78) : theme.subtleFg
-                  font.family: theme.fontFamily
+                  text: scaleChoice.modelData.logicalShort
+                  color: scaleChoice.isCurrent ? Qt.rgba(page.theme.badgeOnText.r, page.theme.badgeOnText.g, page.theme.badgeOnText.b, 0.78) : page.theme.subtleFg
+                  font.family: page.theme.fontFamily
                   font.pixelSize: Style.font.caption - 2
                 }
               }
@@ -455,7 +457,7 @@ Flickable {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.setDisplayScale(modelData.value, page.activeMon ? page.activeMon.name : "")
+                onClicked: page.root.setDisplayScale(scaleChoice.modelData.value, page.activeMon ? page.activeMon.name : "")
               }
             }
           }
@@ -469,17 +471,17 @@ Flickable {
           Rectangle {
             Layout.preferredWidth: Style.space(28)
             Layout.preferredHeight: Style.space(26)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: scaleDecMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: scaleDecMouse.containsMouse ? page.theme.cardHoverFill : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.06)
             border.width: 1
-            border.color: scaleDecMouse.containsMouse ? theme.cardHoverBorder : theme.cardBorder
+            border.color: scaleDecMouse.containsMouse ? page.theme.cardHoverBorder : page.theme.cardBorder
 
             Text {
               anchors.centerIn: parent
               textFormat: Text.PlainText
               text: "−"
-              color: theme.fg
-              font.family: theme.fontFamily
+              color: page.theme.fg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.body
               font.weight: Font.Bold
             }
@@ -495,21 +497,21 @@ Flickable {
           Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: Style.space(26)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: page.editingScale ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.04)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: page.editingScale ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.04)
             border.width: 1
-            border.color: page.editingScale ? theme.accent : (scaleEditMouse.containsMouse ? theme.cardHoverBorder : theme.cardBorder)
+            border.color: page.editingScale ? page.theme.accent : (scaleEditMouse.containsMouse ? page.theme.cardHoverBorder : page.theme.cardBorder)
 
             Text {
               visible: !page.editingScale
               anchors.centerIn: parent
               textFormat: Text.PlainText
               text: {
-                var s = Number(page.activeMon ? page.activeMon.scale : root.monitorScale) || 1
+                var s = Number(page.activeMon ? page.activeMon.scale : page.root.monitorScale) || 1
                 return I18n.t("hob.display.customScale").arg(s + "×").arg(Math.round(s * 100))
               }
-              color: theme.dimFg
-              font.family: theme.fontFamily
+              color: page.theme.dimFg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.caption - 1
             }
 
@@ -520,7 +522,7 @@ Flickable {
               hoverEnabled: true
               cursorShape: Qt.IBeamCursor
               onClicked: {
-                page.scaleDraft = String(page.activeMon ? page.activeMon.scale : root.monitorScale)
+                page.scaleDraft = String(page.activeMon ? page.activeMon.scale : page.root.monitorScale)
                 page.editingScale = true
                 customScaleInput.forceActiveFocus()
                 customScaleInput.selectAll()
@@ -536,8 +538,8 @@ Flickable {
               horizontalAlignment: Text.AlignHCenter
               verticalAlignment: Text.AlignVCenter
               text: page.scaleDraft
-              color: theme.fg
-              font.family: theme.fontFamily
+              color: page.theme.fg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.caption
               selectByMouse: true
               onAccepted: page.submitCustomScale(text)
@@ -549,17 +551,17 @@ Flickable {
           Rectangle {
             Layout.preferredWidth: Style.space(28)
             Layout.preferredHeight: Style.space(26)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: scaleIncMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: scaleIncMouse.containsMouse ? page.theme.cardHoverFill : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.06)
             border.width: 1
-            border.color: scaleIncMouse.containsMouse ? theme.cardHoverBorder : theme.cardBorder
+            border.color: scaleIncMouse.containsMouse ? page.theme.cardHoverBorder : page.theme.cardBorder
 
             Text {
               anchors.centerIn: parent
               textFormat: Text.PlainText
               text: "+"
-              color: theme.fg
-              font.family: theme.fontFamily
+              color: page.theme.fg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.body
               font.weight: Font.Bold
             }
@@ -594,8 +596,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.display.font").arg(page.textLockstep.px)
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Bold
             font.letterSpacing: 0.8
@@ -605,8 +607,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: page.textLockstep.termPt + "pt term · " + page.textLockstep.gtkFactor + "× GTK"
-            color: theme.subtleFg
-            font.family: theme.fontFamily
+            color: page.theme.subtleFg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption - 1
           }
         }
@@ -619,18 +621,18 @@ Flickable {
           Rectangle {
             Layout.preferredWidth: Style.space(26)
             Layout.preferredHeight: Style.space(26)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: txtDecMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: txtDecMouse.containsMouse ? page.theme.cardHoverFill : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.06)
             border.width: 1
-            border.color: txtDecMouse.containsMouse ? theme.cardHoverBorder : theme.cardBorder
+            border.color: txtDecMouse.containsMouse ? page.theme.cardHoverBorder : page.theme.cardBorder
             opacity: page.curTextPx > 9 ? 1.0 : 0.4
 
             Text {
               anchors.centerIn: parent
               textFormat: Text.PlainText
               text: "−"
-              color: theme.fg
-              font.family: theme.fontFamily
+              color: page.theme.fg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.body
               font.weight: Font.Bold
             }
@@ -640,13 +642,13 @@ Flickable {
               hoverEnabled: true
               enabled: page.curTextPx > 9
               cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-              onClicked: root.setTextSizePx(Math.max(9, page.curTextPx - 1))
+              onClicked: page.root.setTextSizePx(Math.max(9, page.curTextPx - 1))
             }
           }
 
           ControlSlider {
             id: textSlider
-            bar: root.bar
+            bar: page.root.bar
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             minimum: 9
@@ -654,24 +656,24 @@ Flickable {
             step: 1
             integer: true
             value: page.curTextPx
-            onMoved: function(v) { root.setTextSizePx(Math.round(v)) }
+            onMoved: function(v) { page.root.setTextSizePx(Math.round(v)) }
           }
 
           Rectangle {
             Layout.preferredWidth: Style.space(26)
             Layout.preferredHeight: Style.space(26)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: txtIncMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: txtIncMouse.containsMouse ? page.theme.cardHoverFill : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.06)
             border.width: 1
-            border.color: txtIncMouse.containsMouse ? theme.cardHoverBorder : theme.cardBorder
+            border.color: txtIncMouse.containsMouse ? page.theme.cardHoverBorder : page.theme.cardBorder
             opacity: page.curTextPx < 20 ? 1.0 : 0.4
 
             Text {
               anchors.centerIn: parent
               textFormat: Text.PlainText
               text: "+"
-              color: theme.fg
-              font.family: theme.fontFamily
+              color: page.theme.fg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.body
               font.weight: Font.Bold
             }
@@ -681,7 +683,7 @@ Flickable {
               hoverEnabled: true
               enabled: page.curTextPx < 20
               cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-              onClicked: root.setTextSizePx(Math.min(20, page.curTextPx + 1))
+              onClicked: page.root.setTextSizePx(Math.min(20, page.curTextPx + 1))
             }
           }
         }
@@ -697,42 +699,43 @@ Flickable {
           Repeater {
             model: page.textQuickStops
             delegate: Rectangle {
+              id: sizeChoice
               required property int modelData
               readonly property bool isCurrent: page.curTextPx === modelData
               readonly property bool isRec: !!(page.activeMon && page.activeMon.recommendedTextPx === modelData)
 
               width: txtStopsRow.pillW
               height: Style.space(26)
-              radius: Math.min(theme.radius, Style.space(4))
+              radius: Math.min(page.theme.radius, Style.space(4))
               color: isCurrent
-                ? theme.badgeOnFill
-                : (tsMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06))
+                ? page.theme.badgeOnFill
+                : (tsMouse.containsMouse ? page.theme.cardHoverFill : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.06))
               border.width: isCurrent ? 0 : 1
               border.color: tsMouse.containsMouse && !isCurrent
-                ? theme.cardHoverBorder
-                : (isRec && !isCurrent ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.45) : theme.cardBorder)
+                ? page.theme.cardHoverBorder
+                : (isRec && !isCurrent ? Qt.rgba(page.theme.accent.r, page.theme.accent.g, page.theme.accent.b, 0.45) : page.theme.cardBorder)
 
               Behavior on color { ColorAnimation { duration: Style.duration(110) } }
 
               Rectangle {
-                visible: isRec
+                visible: sizeChoice.isRec
                 anchors.top: parent.top
                 anchors.right: parent.right
                 anchors.margins: Style.space(3)
                 width: Style.space(4)
                 height: Style.space(4)
                 radius: 2
-                color: isCurrent ? theme.badgeOnText : theme.accent
+                color: sizeChoice.isCurrent ? page.theme.badgeOnText : page.theme.accent
               }
 
               Text {
                 anchors.centerIn: parent
                 textFormat: Text.PlainText
-                text: modelData + " px"
-                color: isCurrent ? theme.badgeOnText : theme.fg
-                font.family: theme.fontFamily
+                text: sizeChoice.modelData + " px"
+                color: sizeChoice.isCurrent ? page.theme.badgeOnText : page.theme.fg
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption - 1
-                font.weight: isCurrent ? Font.Bold : Font.Medium
+                font.weight: sizeChoice.isCurrent ? Font.Bold : Font.Medium
               }
 
               MouseArea {
@@ -740,7 +743,7 @@ Flickable {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.setTextSizePx(modelData)
+                onClicked: page.root.setTextSizePx(sizeChoice.modelData)
               }
             }
           }
@@ -769,8 +772,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.display.resolution").arg(page.activeMon ? page.activeMon.currentRes : "")
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Bold
             font.letterSpacing: 0.8
@@ -784,7 +787,7 @@ Flickable {
             items: page.resolutionItems
             currentValue: page.activeMon ? page.activeMon.currentRes : ""
             onSelected: function(idx, val) {
-              if (page.activeMon) root.setMonitorResolution(page.activeMon.name, String(val))
+              if (page.activeMon) page.root.setMonitorResolution(page.activeMon.name, String(val))
             }
           }
         }
@@ -793,7 +796,7 @@ Flickable {
           visible: page.resolutionItems.length > 1 && page.refreshItems.length > 1
           width: parent.width
           height: 1
-          color: theme.cardBorder
+          color: page.theme.cardBorder
         }
 
         Column {
@@ -804,8 +807,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.display.refreshRate").arg(page.activeMon ? page.activeMon.refreshWhole : 60)
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Bold
             font.letterSpacing: 0.8
@@ -819,7 +822,7 @@ Flickable {
             items: page.refreshItems
             currentIndex: page.activeRefreshIndex
             onSelected: function(idx, val) {
-              if (page.activeMon) root.setMonitorResolution(page.activeMon.name, page.activeMon.currentRes + "@" + String(val))
+              if (page.activeMon) page.root.setMonitorResolution(page.activeMon.name, page.activeMon.currentRes + "@" + String(val))
             }
           }
         }
@@ -828,7 +831,7 @@ Flickable {
           visible: !!page.activeHdr.capable
           width: parent.width
           height: 1
-          color: theme.cardBorder
+          color: page.theme.cardBorder
         }
 
         // HDR 10-bit Row (opens HDR & Color configuration sub-page)
@@ -840,8 +843,8 @@ Flickable {
           Rectangle {
             anchors.fill: parent
             anchors.margins: -Style.space(4)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: hdrNavMouse.containsMouse ? theme.cardHoverFill : "transparent"
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: hdrNavMouse.containsMouse ? page.theme.cardHoverFill : "transparent"
             Behavior on color { ColorAnimation { duration: Style.duration(110) } }
           }
 
@@ -859,8 +862,8 @@ Flickable {
               Text {
                 textFormat: Text.PlainText
                 text: I18n.t("hob.display.hdr")
-                color: theme.fg
-                font.family: theme.uiFontFamily
+                color: page.theme.fg
+                font.family: page.theme.uiFontFamily
                 font.pixelSize: Style.font.bodySmall
                 font.weight: Font.Medium
               }
@@ -869,9 +872,9 @@ Flickable {
                 textFormat: Text.PlainText
                 text: page.activeHdr.enabled
                   ? I18n.t("hob.display.hdrOn").arg(page.activeHdr.cm === "hdr" ? "HDR" : "EDID").arg(Math.round(Number(page.activeHdr.sdrMaxLuminance || 220)))
-                  : (root.hdrAutoMode > 0 ? I18n.t("hob.display.hdrAuto") : I18n.t("hob.display.hdrOff"))
-                color: (page.activeHdr.enabled || root.hdrAutoMode > 0) ? theme.accent : theme.dimFg
-                font.family: theme.fontFamily
+                  : (page.root.hdrAutoMode > 0 ? I18n.t("hob.display.hdrAuto") : I18n.t("hob.display.hdrOff"))
+                color: (page.activeHdr.enabled || page.root.hdrAutoMode > 0) ? page.theme.accent : page.theme.dimFg
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption - 1
               }
             }
@@ -879,8 +882,8 @@ Flickable {
             Text {
               textFormat: Text.PlainText
               text: "󰅂"
-              color: hdrNavMouse.containsMouse ? theme.fg : theme.subtleFg
-              font.family: theme.fontFamily
+              color: hdrNavMouse.containsMouse ? page.theme.fg : page.theme.subtleFg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.bodySmall
               Layout.alignment: Qt.AlignVCenter
             }
@@ -892,7 +895,7 @@ Flickable {
             anchors.margins: -Style.space(4)
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.navigateTo("display-hdr")
+            onClicked: page.root.navigateTo("display-hdr")
           }
         }
       }
@@ -916,11 +919,11 @@ Flickable {
 
           Text {
             textFormat: Text.PlainText
-            text: root.nightlightEnabled
-              ? I18n.t("hob.display.nightLightOn").arg(Math.round(nlSlider.dragging ? nlSlider.liveValue : root.nightlightTemp))
+            text: page.root.nightlightEnabled
+              ? I18n.t("hob.display.nightLightOn").arg(Math.round(nlSlider.dragging ? nlSlider.liveValue : page.root.nightlightTemp))
               : I18n.t("hob.display.nightLightOff")
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Bold
             font.letterSpacing: 0.8
@@ -929,23 +932,23 @@ Flickable {
           }
 
           ToggleSwitch {
-            checked: root.nightlightEnabled
-            foreground: theme.fg
+            checked: page.root.nightlightEnabled
+            foreground: page.theme.fg
             Layout.alignment: Qt.AlignVCenter
-            onToggled: root.toggleNightlight()
+            onToggled: page.root.toggleNightlight()
           }
         }
 
         ControlSlider {
           id: nlSlider
-          bar: root.bar
+          bar: page.root.bar
           width: parent.width
           minimum: 2500
           maximum: 5500
           step: 100
           integer: true
-          value: Math.max(2500, Math.min(5500, root.nightlightEnabled ? root.nightlightTemp : 4000))
-          onReleased: function(v) { root.setNightlightTemp(Math.round(v / 100) * 100) }
+          value: Math.max(2500, Math.min(5500, page.root.nightlightEnabled ? page.root.nightlightTemp : 4000))
+          onReleased: function(v) { page.root.setNightlightTemp(Math.round(v / 100) * 100) }
         }
 
         SegmentedPills {
@@ -959,8 +962,8 @@ Flickable {
             { label: "4000K", value: "4000" },
             { label: "5000K", value: "5000" }
           ]
-          currentValue: root.nightlightEnabled ? String(Math.round(root.nightlightTemp / 100) * 100) : ""
-          onSelected: function(idx, val) { root.setNightlightTemp(Number(val)) }
+          currentValue: page.root.nightlightEnabled ? String(Math.round(page.root.nightlightTemp / 100) * 100) : ""
+          onSelected: function(idx, val) { page.root.setNightlightTemp(Number(val)) }
         }
       }
     }
@@ -981,8 +984,8 @@ Flickable {
         Text {
           textFormat: Text.PlainText
           text: I18n.t("hob.display.rotation").arg(page.activeMon ? page.activeMon.rotation : 0)
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption
           font.weight: Font.Bold
           font.letterSpacing: 0.8
@@ -996,7 +999,7 @@ Flickable {
           items: page.rotationItems
           currentValue: page.activeMon ? String(page.activeMon.rotation) : "0"
           onSelected: function(idx, val) {
-            if (page.activeMon) root.setMonitorRotation(page.activeMon.name, String(val))
+            if (page.activeMon) page.root.setMonitorRotation(page.activeMon.name, String(val))
           }
         }
       }

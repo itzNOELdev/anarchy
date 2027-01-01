@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Capability-scoped shell surface for installed third-party plugins.

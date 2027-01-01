@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls as QQC
 import qs.Commons
@@ -339,8 +340,8 @@ Item {
 
                   Text {
                     textFormat: Text.PlainText
-                    text: root.optionLabel(modelData)
-                    color: index === resultList.currentIndex ? Style.hoverStateColor(root.foreground, root.accent) : root.foreground
+                    text: root.optionLabel(resultRow.modelData)
+                    color: resultRow.index === resultList.currentIndex ? Style.hoverStateColor(root.foreground, root.accent) : root.foreground
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.body
                     elide: Text.ElideRight
@@ -349,7 +350,7 @@ Item {
                   Text {
                     textFormat: Text.PlainText
                     visible: text !== ""
-                    text: root.optionDescription(modelData)
+                    text: root.optionDescription(resultRow.modelData)
                     color: Qt.darker(root.foreground, 1.5)
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.caption

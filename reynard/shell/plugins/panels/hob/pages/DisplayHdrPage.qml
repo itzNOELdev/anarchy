@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -69,8 +70,8 @@ Flickable {
             width: parent.width
             textFormat: Text.PlainText
             text: page.activeMon ? (page.activeMon.title || page.activeMon.name) : I18n.t("hob.display.title")
-            color: theme.fg
-            font.family: theme.uiFontFamily
+            color: page.theme.fg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.body
             font.weight: Font.DemiBold
             elide: Text.ElideRight
@@ -84,8 +85,8 @@ Flickable {
               : (page.currentMode === "auto"
                 ? "SDR desktop · Auto 10-bit HDR in fullscreen"
                 : "Standard sRGB · 8-bit" + (page.activeHdr.bt2020 ? " · BT.2020 ready" : ""))
-            color: page.currentMode !== "off" ? theme.accent : theme.dimFg
-            font.family: theme.fontFamily
+            color: page.currentMode !== "off" ? page.theme.accent : page.theme.dimFg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption - 1
             elide: Text.ElideRight
           }
@@ -108,8 +109,8 @@ Flickable {
         Text {
           textFormat: Text.PlainText
           text: I18n.t("hob.display.hdrMode")
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption
           font.weight: Font.Bold
           font.letterSpacing: 0.8
@@ -128,11 +129,11 @@ Flickable {
           onSelected: function(idx, val) {
             if (!page.activeMon) return
             if (val === "off") {
-              root.setHdrAutoMode(page.activeMon, 0)
+              page.root.setHdrAutoMode(page.activeMon, 0)
             } else if (val === "auto") {
-              root.setHdrAutoMode(page.activeMon, 2)
+              page.root.setHdrAutoMode(page.activeMon, 2)
             } else if (val === "on") {
-              root.applyMonitorHdr(page.activeMon, { enabled: true })
+              page.root.applyMonitorHdr(page.activeMon, { enabled: true })
             }
           }
         }
@@ -146,8 +147,8 @@ Flickable {
             : (page.currentMode === "on"
               ? "Desktop SDR apps are tone-mapped using the controls below so they stay bright and avoid washed-out blacks."
               : "Recommended for daily desktop work on edge-lit IPS displays. Choose Auto to enable HDR only for fullscreen games & video.")
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption - 1
           lineHeight: 1.25
         }
@@ -174,8 +175,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.display.hdrSdrTuning")
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Bold
             font.letterSpacing: 0.8
@@ -186,7 +187,7 @@ Flickable {
           PillButton {
             theme: page.theme
             text: I18n.t("hob.display.hdrReset")
-            onClicked: if (page.activeMon) root.resetMonitorHdrPrefs(page.activeMon)
+            onClicked: if (page.activeMon) page.root.resetMonitorHdrPrefs(page.activeMon)
           }
         }
 
@@ -200,23 +201,23 @@ Flickable {
             Text {
               textFormat: Text.PlainText
               text: I18n.t("hob.display.hdrWhiteLevel")
-              color: theme.fg
-              font.family: theme.uiFontFamily
+              color: page.theme.fg
+              font.family: page.theme.uiFontFamily
               font.pixelSize: Style.font.bodySmall
               Layout.fillWidth: true
             }
             Text {
               textFormat: Text.PlainText
               text: Math.round(whiteSlider.dragging ? whiteSlider.liveValue : page.liveWhiteNits) + " nits"
-              color: theme.accent
-              font.family: theme.fontFamily
+              color: page.theme.accent
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.caption
             }
           }
 
           ControlSlider {
             id: whiteSlider
-            bar: root.bar
+            bar: page.root.bar
             width: parent.width
             minimum: 80
             maximum: 350
@@ -224,7 +225,7 @@ Flickable {
             integer: true
             value: Math.max(80, Math.min(350, page.liveWhiteNits))
             onReleased: function(v) {
-              if (page.activeMon) root.applyMonitorHdr(page.activeMon, { enabled: true, sdrMaxLuminance: Math.round(v / 10) * 10 })
+              if (page.activeMon) page.root.applyMonitorHdr(page.activeMon, { enabled: true, sdrMaxLuminance: Math.round(v / 10) * 10 })
             }
           }
         }
@@ -239,23 +240,23 @@ Flickable {
             Text {
               textFormat: Text.PlainText
               text: I18n.t("hob.display.hdrBrightness")
-              color: theme.fg
-              font.family: theme.uiFontFamily
+              color: page.theme.fg
+              font.family: page.theme.uiFontFamily
               font.pixelSize: Style.font.bodySmall
               Layout.fillWidth: true
             }
             Text {
               textFormat: Text.PlainText
               text: (brightSlider.dragging ? brightSlider.liveValue : page.liveBright).toFixed(2) + "×"
-              color: theme.fg
-              font.family: theme.fontFamily
+              color: page.theme.fg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.caption
             }
           }
 
           ControlSlider {
             id: brightSlider
-            bar: root.bar
+            bar: page.root.bar
             width: parent.width
             minimum: 0.8
             maximum: 1.8
@@ -263,7 +264,7 @@ Flickable {
             integer: false
             value: Math.max(0.8, Math.min(1.8, page.liveBright))
             onReleased: function(v) {
-              if (page.activeMon) root.applyMonitorHdr(page.activeMon, { enabled: true, sdrBrightness: Math.round(v * 20) / 20 })
+              if (page.activeMon) page.root.applyMonitorHdr(page.activeMon, { enabled: true, sdrBrightness: Math.round(v * 20) / 20 })
             }
           }
         }
@@ -278,23 +279,23 @@ Flickable {
             Text {
               textFormat: Text.PlainText
               text: I18n.t("hob.display.hdrSaturation")
-              color: theme.fg
-              font.family: theme.uiFontFamily
+              color: page.theme.fg
+              font.family: page.theme.uiFontFamily
               font.pixelSize: Style.font.bodySmall
               Layout.fillWidth: true
             }
             Text {
               textFormat: Text.PlainText
               text: (satSlider.dragging ? satSlider.liveValue : page.liveSat).toFixed(2) + "×"
-              color: theme.fg
-              font.family: theme.fontFamily
+              color: page.theme.fg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.caption
             }
           }
 
           ControlSlider {
             id: satSlider
-            bar: root.bar
+            bar: page.root.bar
             width: parent.width
             minimum: 0.8
             maximum: 1.3
@@ -302,12 +303,12 @@ Flickable {
             integer: false
             value: Math.max(0.8, Math.min(1.3, page.liveSat))
             onReleased: function(v) {
-              if (page.activeMon) root.applyMonitorHdr(page.activeMon, { enabled: true, sdrSaturation: Math.round(v * 20) / 20 })
+              if (page.activeMon) page.root.applyMonitorHdr(page.activeMon, { enabled: true, sdrSaturation: Math.round(v * 20) / 20 })
             }
           }
         }
 
-        Rectangle { width: parent.width; height: 1; color: theme.cardBorder }
+        Rectangle { width: parent.width; height: 1; color: page.theme.cardBorder }
 
         // Color Profile (EDID vs Standard)
         Column {
@@ -317,8 +318,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.display.hdrProfile")
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption - 1
             font.weight: Font.Bold
             font.letterSpacing: 0.6
@@ -334,7 +335,7 @@ Flickable {
             ]
             currentValue: page.liveCm
             onSelected: function(idx, val) {
-              if (page.activeMon) root.applyMonitorHdr(page.activeMon, { enabled: true, cm: String(val) })
+              if (page.activeMon) page.root.applyMonitorHdr(page.activeMon, { enabled: true, cm: String(val) })
             }
           }
         }
@@ -347,8 +348,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.display.hdrEotf")
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption - 1
             font.weight: Font.Bold
             font.letterSpacing: 0.6
@@ -364,7 +365,7 @@ Flickable {
             ]
             currentValue: page.liveEotf
             onSelected: function(idx, val) {
-              if (page.activeMon) root.applyMonitorHdr(page.activeMon, { enabled: true, sdrEotf: String(val) })
+              if (page.activeMon) page.root.applyMonitorHdr(page.activeMon, { enabled: true, sdrEotf: String(val) })
             }
           }
         }
@@ -377,8 +378,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.display.hdrBlackFloor")
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption - 1
             font.weight: Font.Bold
             font.letterSpacing: 0.6
@@ -395,7 +396,7 @@ Flickable {
             ]
             currentValue: page.liveBlackKey
             onSelected: function(idx, val) {
-              if (page.activeMon) root.applyMonitorHdr(page.activeMon, { enabled: true, sdrMinLuminance: Number(val) })
+              if (page.activeMon) page.root.applyMonitorHdr(page.activeMon, { enabled: true, sdrMinLuminance: Number(val) })
             }
           }
         }

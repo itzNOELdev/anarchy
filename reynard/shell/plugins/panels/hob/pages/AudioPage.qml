@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -41,7 +42,7 @@ Flickable {
     interval: 120
     repeat: false
     onTriggered: {
-      if (root.opened && root.currentPage === "audio" && !root.inputMuted && !!root.source) micMeterProc.running = true
+      if (page.root.opened && page.root.currentPage === "audio" && !page.root.inputMuted && !!page.root.source) micMeterProc.running = true
     }
   }
 
@@ -49,9 +50,9 @@ Flickable {
   Process {
     id: micMeterProc
     command: page.activeSourceName
-      ? ["/usr/bin/python3", root.micMeterScript, page.activeSourceName]
-      : ["/usr/bin/python3", root.micMeterScript]
-    running: root.opened && root.currentPage === "audio" && !root.inputMuted && !!root.source
+      ? ["/usr/bin/python3", page.root.micMeterScript, page.activeSourceName]
+      : ["/usr/bin/python3", page.root.micMeterScript]
+    running: page.root.opened && page.root.currentPage === "audio" && !page.root.inputMuted && !!page.root.source
     stdout: SplitParser {
       onRead: function(line) {
         try {
@@ -98,8 +99,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: "󰓃"
-            color: theme.accent
-            font.family: theme.fontFamily
+            color: page.theme.accent
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.body
             Layout.alignment: Qt.AlignVCenter
           }
@@ -107,8 +108,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: String(page.hwInfo.name || I18n.t("hob.sound.usbInterface"))
-            color: theme.fg
-            font.family: theme.uiFontFamily
+            color: page.theme.fg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.bodySmall
             font.weight: Font.DemiBold
             elide: Text.ElideRight
@@ -119,8 +120,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.sound.hardwareDsp")
-            color: theme.subtleFg
-            font.family: theme.fontFamily
+            color: page.theme.subtleFg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption - 1
             Layout.alignment: Qt.AlignVCenter
           }
@@ -136,6 +137,7 @@ Flickable {
           Repeater {
             model: page.hwControls
             delegate: Rectangle {
+              id: hwToggle
               required property var modelData
               readonly property bool isBool: modelData.kind === "bool"
               readonly property bool isOn: isBool ? !!modelData.value : (String(modelData.value).toLowerCase() === "inst")
@@ -146,12 +148,12 @@ Flickable {
 
               width: dspRow.pillW
               height: Style.space(28)
-              radius: Math.min(theme.radius, Style.space(4))
+              radius: Math.min(page.theme.radius, Style.space(4))
               color: isWarn
-                ? theme.urgent
-                : (isOn ? theme.badgeOnFill : (dspMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06)))
+                ? page.theme.urgent
+                : (isOn ? page.theme.badgeOnFill : (dspMouse.containsMouse ? page.theme.cardHoverFill : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.06)))
               border.width: isOn ? 0 : 1
-              border.color: dspMouse.containsMouse && !isOn ? theme.cardHoverBorder : theme.cardBorder
+              border.color: dspMouse.containsMouse && !isOn ? page.theme.cardHoverBorder : page.theme.cardBorder
 
               Behavior on color { ColorAnimation { duration: Style.duration(110) } }
 
@@ -161,11 +163,11 @@ Flickable {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 textFormat: Text.PlainText
-                text: displayLbl
-                color: isOn ? theme.badgeOnText : theme.fg
-                font.family: theme.fontFamily
+                text: hwToggle.displayLbl
+                color: hwToggle.isOn ? page.theme.badgeOnText : page.theme.fg
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption - 1
-                font.weight: isOn ? Font.Bold : Font.Medium
+                font.weight: hwToggle.isOn ? Font.Bold : Font.Medium
                 elide: Text.ElideRight
               }
 
@@ -174,7 +176,7 @@ Flickable {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.toggleAudioHwControl(modelData)
+                onClicked: page.root.toggleAudioHwControl(hwToggle.modelData)
               }
             }
           }
@@ -189,20 +191,20 @@ Flickable {
     }
 
     Text {
-      visible: root.filteredSinks.length === 0
+      visible: page.root.filteredSinks.length === 0
       width: parent.width
       textFormat: Text.PlainText
       text: I18n.t("hob.sound.noOutputs")
-      color: theme.dimFg
-      font.family: theme.uiFontFamily
+      color: page.theme.dimFg
+      font.family: page.theme.uiFontFamily
       font.pixelSize: Style.font.caption
     }
 
     Repeater {
-      model: root.filteredSinks
+      model: page.root.filteredSinks
       delegate: DeviceRow {
         required property var modelData
-        readonly property bool isDefault: !!(root.sink && modelData && root.sink.name === modelData.name)
+        readonly property bool isDefault: !!(page.root.sink && modelData && page.root.sink.name === modelData.name)
         readonly property var meta: Model.describeAudioNode(modelData, false, page.hwInfo)
         theme: page.theme
         width: col.width
@@ -212,19 +214,19 @@ Flickable {
         active: isDefault
         opacity: meta.isVirtual && !isDefault ? 0.72 : 1.0
         showCheck: true
-        onClicked: root.setDefaultSink(modelData)
+        onClicked: page.root.setDefaultSink(modelData)
       }
     }
 
     // --- Microphone Section ---
     SectionLabel {
-      visible: root.filteredSources.length > 0 || !!root.source
+      visible: page.root.filteredSources.length > 0 || !!page.root.source
       theme: page.theme
-      text: I18n.t("hob.sound.mic").arg(root.inputMuted ? I18n.t("hob.common.off") : Math.round(root.inputVolume * 100) + "%")
+      text: I18n.t("hob.sound.mic").arg(page.root.inputMuted ? I18n.t("hob.common.off") : Math.round(page.root.inputVolume * 100) + "%")
     }
 
     BentoCard {
-      visible: !!root.source
+      visible: !!page.root.source
       theme: page.theme
       width: col.width
       implicitHeight: micCtrlCol.implicitHeight + Style.space(20)
@@ -244,21 +246,21 @@ Flickable {
             theme: page.theme
             anchors.verticalCenter: parent.verticalCenter
             size: Style.space(28)
-            iconText: root.inputMuted ? "󰍭" : "󰍬"
-            active: !root.inputMuted
-            onClicked: root.toggleInputMute()
+            iconText: page.root.inputMuted ? "󰍭" : "󰍬"
+            active: !page.root.inputMuted
+            onClicked: page.root.toggleInputMute()
           }
 
           ControlSlider {
-            bar: root.bar
+            bar: page.root.bar
             width: parent.width - micBadge.width - parent.spacing
             anchors.verticalCenter: parent.verticalCenter
             minimum: 0
             maximum: 1
             step: 0.05
-            value: root.inputVolume
-            onMoved: function(v) { root.setInputVolume(v) }
-            onRightClicked: root.toggleInputMute()
+            value: page.root.inputVolume
+            onMoved: function(v) { page.root.setInputVolume(v) }
+            onRightClicked: page.root.toggleInputMute()
           }
         }
 
@@ -266,26 +268,26 @@ Flickable {
           id: vuMeter
           theme: page.theme
           width: parent.width
-          muted: root.inputMuted
+          muted: page.root.inputMuted
         }
       }
     }
 
     Text {
-      visible: root.filteredSources.length === 0
+      visible: page.root.filteredSources.length === 0
       width: parent.width
       textFormat: Text.PlainText
       text: I18n.t("hob.sound.noMics")
-      color: theme.dimFg
-      font.family: theme.uiFontFamily
+      color: page.theme.dimFg
+      font.family: page.theme.uiFontFamily
       font.pixelSize: Style.font.caption
     }
 
     Repeater {
-      model: root.filteredSources
+      model: page.root.filteredSources
       delegate: DeviceRow {
         required property var modelData
-        readonly property bool isDefaultSrc: !!(root.source && modelData && root.source.name === modelData.name)
+        readonly property bool isDefaultSrc: !!(page.root.source && modelData && page.root.source.name === modelData.name)
         readonly property var meta: Model.describeAudioNode(modelData, true, page.hwInfo)
         theme: page.theme
         width: col.width
@@ -295,13 +297,13 @@ Flickable {
         active: isDefaultSrc
         opacity: meta.isVirtual && !isDefaultSrc ? 0.72 : 1.0
         showCheck: true
-        onClicked: root.setDefaultSource(modelData)
+        onClicked: page.root.setDefaultSource(modelData)
       }
     }
 
     // --- Per-App Streams Section ---
     SectionLabel {
-      visible: root.candidateStreams.length > 0
+      visible: page.root.candidateStreams.length > 0
       theme: page.theme
       text: I18n.t("hob.sound.apps")
     }
@@ -317,7 +319,7 @@ Flickable {
         // QML never wraps PwNode pointers or arrays in QVariantList/QVariantMap.
         readonly property var streams: {
           var out = []
-          var nodes = root.candidateStreams
+          var nodes = page.root.candidateStreams
           if (!nodes) return out
           for (var i = 0; i < nodes.length; i++) {
             var n = nodes[i]
@@ -417,8 +419,8 @@ Flickable {
                     Layout.maximumWidth: parent.width - (appCard.multiStream ? countPill.implicitWidth + Style.space(8) : 0)
                     text: appCard.appName
                     textFormat: Text.PlainText
-                    color: theme.fg
-                    font.family: theme.uiFontFamily
+                    color: page.theme.fg
+                    font.family: page.theme.uiFontFamily
                     font.pixelSize: Style.font.bodySmall
                     font.weight: Font.Medium
                     maximumLineCount: 1
@@ -430,10 +432,10 @@ Flickable {
                     visible: appCard.multiStream
                     implicitWidth: countPillRow.implicitWidth + Style.space(10)
                     implicitHeight: Style.space(18)
-                    radius: Math.min(theme.radius, height / 2)
-                    color: headerMouse.containsMouse || appCard.expanded ? theme.cardActiveFill : theme.cardHoverFill
+                    radius: Math.min(page.theme.radius, height / 2)
+                    color: headerMouse.containsMouse || appCard.expanded ? page.theme.cardActiveFill : page.theme.cardHoverFill
                     border.width: 1
-                    border.color: appCard.expanded ? theme.accent : theme.cardBorder
+                    border.color: appCard.expanded ? page.theme.accent : page.theme.cardBorder
                     Layout.alignment: Qt.AlignVCenter
 
                     Behavior on color { ColorAnimation { duration: Style.duration(110) } }
@@ -447,8 +449,8 @@ Flickable {
                         anchors.verticalCenter: parent.verticalCenter
                         textFormat: Text.PlainText
                         text: appCard.streams.length
-                        color: appCard.expanded ? theme.accent : theme.dimFg
-                        font.family: theme.uiFontFamily
+                        color: appCard.expanded ? page.theme.accent : page.theme.dimFg
+                        font.family: page.theme.uiFontFamily
                         font.pixelSize: Style.font.caption - 1
                         font.weight: Font.DemiBold
                       }
@@ -457,8 +459,8 @@ Flickable {
                         anchors.verticalCenter: parent.verticalCenter
                         textFormat: Text.PlainText
                         text: "󰅀"
-                        color: appCard.expanded ? theme.accent : theme.dimFg
-                        font.family: theme.fontFamily
+                        color: appCard.expanded ? page.theme.accent : page.theme.dimFg
+                        font.family: page.theme.fontFamily
                         font.pixelSize: Style.font.caption
                         rotation: appCard.expanded ? 180 : 0
                         Behavior on rotation { NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic } }
@@ -474,8 +476,8 @@ Flickable {
                   width: parent.width
                   text: appCard.singleTitle
                   textFormat: Text.PlainText
-                  color: theme.dimFg
-                  font.family: theme.uiFontFamily
+                  color: page.theme.dimFg
+                  font.family: page.theme.uiFontFamily
                   font.pixelSize: Style.font.caption - 1
                   maximumLineCount: 1
                   elide: Text.ElideRight
@@ -487,8 +489,8 @@ Flickable {
                 Layout.alignment: Qt.AlignVCenter
                 textFormat: Text.PlainText
                 text: appCard.allMuted ? I18n.t("hob.common.off") : Math.round(appCard.masterVolume * 100) + "%"
-                color: appCard.allMuted ? theme.dimFg : theme.accent
-                font.family: theme.fontFamily
+                color: appCard.allMuted ? page.theme.dimFg : page.theme.accent
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption
               }
             }
@@ -519,7 +521,7 @@ Flickable {
             }
 
             ControlSlider {
-              bar: root.bar
+              bar: page.root.bar
               width: parent.width - streamMuteBtn.width - parent.spacing
               anchors.verticalCenter: parent.verticalCenter
               minimum: 0
@@ -541,7 +543,7 @@ Flickable {
             Rectangle {
               width: parent.width
               height: 1
-              color: theme.cardBorder
+              color: page.theme.cardBorder
             }
 
             Repeater {
@@ -569,8 +571,8 @@ Flickable {
                     anchors.verticalCenter: parent.verticalCenter
                     text: tabItem.tabTitle
                     textFormat: Text.PlainText
-                    color: theme.dimFg
-                    font.family: theme.uiFontFamily
+                    color: page.theme.dimFg
+                    font.family: page.theme.uiFontFamily
                     font.pixelSize: Style.font.caption
                     maximumLineCount: 1
                     elide: Text.ElideRight
@@ -584,8 +586,8 @@ Flickable {
                     text: tabItem.streamNode && tabItem.streamNode.audio
                       ? (tabItem.streamNode.audio.muted ? I18n.t("hob.common.off") : Math.round(tabItem.streamNode.audio.volume * 100) + "%")
                       : ""
-                    color: tabItem.streamNode && tabItem.streamNode.audio && tabItem.streamNode.audio.muted ? theme.subtleFg : theme.dimFg
-                    font.family: theme.fontFamily
+                    color: tabItem.streamNode && tabItem.streamNode.audio && tabItem.streamNode.audio.muted ? page.theme.subtleFg : page.theme.dimFg
+                    font.family: page.theme.fontFamily
                     font.pixelSize: Style.font.caption - 1
                   }
                 }
@@ -609,7 +611,7 @@ Flickable {
                   }
 
                   ControlSlider {
-                    bar: root.bar
+                    bar: page.root.bar
                     width: parent.width - tabMuteBtn.width - parent.spacing
                     anchors.verticalCenter: parent.verticalCenter
                     minimum: 0

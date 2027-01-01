@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -2910,6 +2911,7 @@ Panel {
             Repeater {
               model: root.visibleQuickActions
               delegate: BentoCard {
+                id: quickTile
                 required property var modelData
                 theme: themeTokens
                 width: footerActionsRow.actionW
@@ -2928,7 +2930,7 @@ Panel {
                   Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     textFormat: Text.PlainText
-                    text: modelData.icon
+                    text: quickTile.modelData.icon
                     color: themeTokens.fg
                     font.family: themeTokens.fontFamily
                     font.pixelSize: Style.font.title
@@ -2938,7 +2940,7 @@ Panel {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     textFormat: Text.PlainText
-                    text: modelData.label
+                    text: quickTile.modelData.label
                     color: themeTokens.dimFg
                     font.family: themeTokens.uiFontFamily
                     font.pixelSize: Style.font.caption

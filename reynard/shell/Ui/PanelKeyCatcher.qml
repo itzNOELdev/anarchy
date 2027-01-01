@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Drop-in key dispatcher for keyboard-driven panels. Wraps panel content

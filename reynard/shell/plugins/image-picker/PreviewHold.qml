@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Decides when the picker keeps its decoded previews. Each card's preview is a

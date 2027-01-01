@@ -1,5 +1,6 @@
 pragma Singleton
 
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // The layouts a workspace can have, as default/hypr/workspace-modes.lua names

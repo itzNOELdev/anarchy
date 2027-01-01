@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -136,8 +137,8 @@ Flickable {
             width: parent.width
             textFormat: Text.PlainText
             text: page.ssid || "Wi-Fi"
-            color: theme.fg
-            font.family: theme.uiFontFamily
+            color: page.theme.fg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.body
             font.weight: Font.DemiBold
             elide: Text.ElideRight
@@ -154,8 +155,8 @@ Flickable {
               if (page.d.band) parts.push(page.d.band)
               return parts.join(" · ")
             }
-            color: page.isConnected ? theme.accent : theme.dimFg
-            font.family: theme.fontFamily
+            color: page.isConnected ? page.theme.accent : page.theme.dimFg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption - 1
             elide: Text.ElideRight
           }
@@ -168,7 +169,7 @@ Flickable {
           iconText: "󰐲"
           active: false
           Layout.alignment: Qt.AlignVCenter
-          onClicked: root.openWifiQr()
+          onClicked: page.root.openWifiQr()
         }
       }
     }
@@ -188,8 +189,8 @@ Flickable {
         Text {
           textFormat: Text.PlainText
           text: I18n.t("hob.net.radioDetails")
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption
           font.weight: Font.Bold
           font.letterSpacing: 0.8
@@ -256,8 +257,8 @@ Flickable {
         Text {
           textFormat: Text.PlainText
           text: I18n.t("hob.net.ipRouting")
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption
           font.weight: Font.Bold
           font.letterSpacing: 0.8
@@ -289,8 +290,8 @@ Flickable {
         Text {
           textFormat: Text.PlainText
           text: I18n.t("hob.net.profileSettings")
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption
           font.weight: Font.Bold
           font.letterSpacing: 0.8
@@ -305,8 +306,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.net.password")
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             Layout.alignment: Qt.AlignVCenter
           }
@@ -315,9 +316,9 @@ Flickable {
             textFormat: Text.PlainText
             text: page.copiedKey === "psk"
               ? I18n.t("hob.net.copied")
-              : (page.showPassword && root.wifiDetailPsk !== "" ? root.wifiDetailPsk : "••••••••••")
-            color: page.copiedKey === "psk" ? theme.accent : theme.fg
-            font.family: theme.fontFamily
+              : (page.showPassword && page.root.wifiDetailPsk !== "" ? page.root.wifiDetailPsk : "••••••••••")
+            color: page.copiedKey === "psk" ? page.theme.accent : page.theme.fg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             horizontalAlignment: Text.AlignRight
             elide: Text.ElideRight
@@ -333,8 +334,8 @@ Flickable {
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
               page.showPassword = !page.showPassword
-              if (page.showPassword) root.fetchWifiDetailPsk(false)
-              else root.wifiDetailPsk = ""
+              if (page.showPassword) page.root.fetchWifiDetailPsk(false)
+              else page.root.wifiDetailPsk = ""
             }
           }
 
@@ -345,7 +346,7 @@ Flickable {
             active: false
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
-              root.fetchWifiDetailPsk(true)
+              page.root.fetchWifiDetailPsk(true)
               page.copiedKey = "psk"
               copiedTimer.restart()
             }
@@ -360,8 +361,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.net.autoConnect")
-            color: theme.fg
-            font.family: theme.uiFontFamily
+            color: page.theme.fg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.bodySmall
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
@@ -369,9 +370,9 @@ Flickable {
 
           ToggleSwitch {
             checked: !!page.d.autoConnect
-            foreground: theme.fg
+            foreground: page.theme.fg
             Layout.alignment: Qt.AlignVCenter
-            onToggled: root.setWifiDetailAutoConnect(!page.d.autoConnect)
+            onToggled: page.root.setWifiDetailAutoConnect(!page.d.autoConnect)
           }
         }
 
@@ -383,8 +384,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.net.metered")
-            color: theme.fg
-            font.family: theme.uiFontFamily
+            color: page.theme.fg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.bodySmall
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
@@ -392,9 +393,9 @@ Flickable {
 
           ToggleSwitch {
             checked: !!page.d.metered
-            foreground: theme.fg
+            foreground: page.theme.fg
             Layout.alignment: Qt.AlignVCenter
-            onToggled: root.setWifiDetailMetered(!page.d.metered)
+            onToggled: page.root.setWifiDetailMetered(!page.d.metered)
           }
         }
       }
@@ -410,19 +411,19 @@ Flickable {
       Rectangle {
         width: parent.btnW
         height: Style.space(34)
-        radius: Math.min(theme.radius, Style.space(4))
+        radius: Math.min(page.theme.radius, Style.space(4))
         color: !page.isConnected
-          ? theme.badgeOnFill
-          : (connBtnMouse.containsMouse ? theme.cardHoverFill : theme.cardFill)
+          ? page.theme.badgeOnFill
+          : (connBtnMouse.containsMouse ? page.theme.cardHoverFill : page.theme.cardFill)
         border.width: !page.isConnected ? 0 : 1
-        border.color: connBtnMouse.containsMouse ? theme.cardHoverBorder : theme.cardBorder
+        border.color: connBtnMouse.containsMouse ? page.theme.cardHoverBorder : page.theme.cardBorder
 
         Text {
           anchors.centerIn: parent
           textFormat: Text.PlainText
           text: page.isConnected ? I18n.t("hob.net.disconnect") : I18n.t("hob.bt.connect")
-          color: !page.isConnected ? theme.badgeOnText : theme.fg
-          font.family: theme.uiFontFamily
+          color: !page.isConnected ? page.theme.badgeOnText : page.theme.fg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.bodySmall
           font.weight: Font.DemiBold
         }
@@ -432,7 +433,7 @@ Flickable {
           anchors.fill: parent
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
-          onClicked: root.toggleWifiDetailConnection()
+          onClicked: page.root.toggleWifiDetailConnection()
         }
       }
 
@@ -440,21 +441,21 @@ Flickable {
         visible: page.isSaved
         width: parent.btnW
         height: Style.space(34)
-        radius: Math.min(theme.radius, Style.space(4))
+        radius: Math.min(page.theme.radius, Style.space(4))
         color: page.confirmForget
-          ? theme.urgent
-          : (forgetBtnMouse.containsMouse ? Qt.rgba(theme.urgent.r, theme.urgent.g, theme.urgent.b, 0.16) : theme.cardFill)
+          ? page.theme.urgent
+          : (forgetBtnMouse.containsMouse ? Qt.rgba(page.theme.urgent.r, page.theme.urgent.g, page.theme.urgent.b, 0.16) : page.theme.cardFill)
         border.width: page.confirmForget ? 0 : 1
         border.color: page.confirmForget || forgetBtnMouse.containsMouse
-          ? theme.urgent
-          : Qt.rgba(theme.urgent.r, theme.urgent.g, theme.urgent.b, 0.40)
+          ? page.theme.urgent
+          : Qt.rgba(page.theme.urgent.r, page.theme.urgent.g, page.theme.urgent.b, 0.40)
 
         Text {
           anchors.centerIn: parent
           textFormat: Text.PlainText
           text: page.confirmForget ? I18n.t("hob.net.confirmForget") : I18n.t("hob.net.forget")
-          color: page.confirmForget ? theme.badgeOnText : theme.urgent
-          font.family: theme.uiFontFamily
+          color: page.confirmForget ? page.theme.badgeOnText : page.theme.urgent
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.bodySmall
           font.weight: Font.DemiBold
         }
@@ -470,7 +471,7 @@ Flickable {
               forgetResetTimer.restart()
             } else {
               page.confirmForget = false
-              root.forgetWifiDetail()
+              page.root.forgetWifiDetail()
             }
           }
         }

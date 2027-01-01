@@ -1,4 +1,5 @@
 pragma Singleton
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons as Commons
 import "BorderGeometry.js" as Geometry

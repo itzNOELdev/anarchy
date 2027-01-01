@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -1181,7 +1182,7 @@ Item {
       root.watchLater()
     }
     Component.onDestruction: {
-      count(false)
+      window.count(false)
       root.pictures = root.pictures.filter(function(picture) { return picture !== window })
     }
     readonly property bool active: space.modelData.id === root.currentId && ToplevelManager.activeToplevel === handle && !!handle
@@ -1244,8 +1245,8 @@ Item {
       counted = now
       overlay.waiting += now ? 1 : -1
     }
-    onHoldingChanged: count(holding)
-    Component.onCompleted: count(holding)
+    onHoldingChanged: window.count(holding)
+    Component.onCompleted: window.count(holding)
 
     // One taken of a window still changing its size fails.
     Timer {

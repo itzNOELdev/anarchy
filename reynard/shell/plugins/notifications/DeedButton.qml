@@ -2,6 +2,7 @@
 // name centred, filled on hover. It draws its own hairlines, above and on its
 // leading side, so the bar lets the card's colour through.
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
 import qs.Commons as Commons

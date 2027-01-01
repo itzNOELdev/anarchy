@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -126,8 +127,8 @@ Flickable {
               if (page.gpu.available && page.gpu.name) parts.push(page.gpu.name)
               return parts.length > 0 ? parts.join(" · ") : I18n.t("hob.sys.resources")
             }
-            color: theme.fg
-            font.family: theme.uiFontFamily
+            color: page.theme.fg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.DemiBold
             elide: Text.ElideRight
@@ -138,8 +139,8 @@ Flickable {
             visible: page.uptimeStr !== ""
             textFormat: Text.PlainText
             text: I18n.t("hob.sys.uptime").arg(page.uptimeStr)
-            color: theme.dimFg
-            font.family: theme.fontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
           }
         }
@@ -148,10 +149,10 @@ Flickable {
           theme: page.theme
           width: parent.width
           height: Style.space(96)
-          primaryHistory: root.sysCpuHistory
-          secondaryHistory: root.sysGpuHistory
+          primaryHistory: page.root.sysCpuHistory
+          secondaryHistory: page.root.sysGpuHistory
           secondaryVisible: !!page.gpu.available
-          historyVersion: root.sysHistoryVersion
+          historyVersion: page.root.sysHistoryVersion
           primaryLabel: "CPU"
           secondaryLabel: "GPU"
           primaryColor: page.cpuHot ? theme.urgent : theme.accent
@@ -170,10 +171,10 @@ Flickable {
           Rectangle {
             width: parent.tileW
             height: Style.space(32)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.04)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.04)
             border.width: 1
-            border.color: theme.cardBorder
+            border.color: page.theme.cardBorder
 
             Column {
               anchors.centerIn: parent
@@ -183,8 +184,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: "TEMP"
-                color: theme.subtleFg
-                font.family: theme.uiFontFamily
+                color: page.theme.subtleFg
+                font.family: page.theme.uiFontFamily
                 font.pixelSize: Style.font.caption - 2
                 font.weight: Font.Bold
                 font.letterSpacing: 0.5
@@ -193,8 +194,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: Number(page.cpu.temp || 0) > 0 ? (Math.round(Number(page.cpu.temp)) + "°C") : "—"
-                color: Number(page.cpu.temp || 0) >= 80 ? theme.urgent : theme.fg
-                font.family: theme.fontFamily
+                color: Number(page.cpu.temp || 0) >= 80 ? page.theme.urgent : page.theme.fg
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption - 1
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
@@ -205,10 +206,10 @@ Flickable {
           Rectangle {
             width: parent.tileW
             height: Style.space(32)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.04)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.04)
             border.width: 1
-            border.color: theme.cardBorder
+            border.color: page.theme.cardBorder
 
             Column {
               anchors.centerIn: parent
@@ -218,8 +219,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: "CLOCK"
-                color: theme.subtleFg
-                font.family: theme.uiFontFamily
+                color: page.theme.subtleFg
+                font.family: page.theme.uiFontFamily
                 font.pixelSize: Style.font.caption - 2
                 font.weight: Font.Bold
                 font.letterSpacing: 0.5
@@ -228,8 +229,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: Number(page.cpu.freqGhz || 0) > 0 ? (Number(page.cpu.freqGhz).toFixed(2) + " GHz") : "—"
-                color: theme.fg
-                font.family: theme.fontFamily
+                color: page.theme.fg
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption - 1
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
@@ -240,10 +241,10 @@ Flickable {
           Rectangle {
             width: parent.tileW
             height: Style.space(32)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.04)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.04)
             border.width: 1
-            border.color: theme.cardBorder
+            border.color: page.theme.cardBorder
 
             Column {
               anchors.centerIn: parent
@@ -253,8 +254,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: "LOAD"
-                color: theme.subtleFg
-                font.family: theme.uiFontFamily
+                color: page.theme.subtleFg
+                font.family: page.theme.uiFontFamily
                 font.pixelSize: Style.font.caption - 2
                 font.weight: Font.Bold
                 font.letterSpacing: 0.5
@@ -263,8 +264,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: Number(page.cpu.load1 || 0).toFixed(2)
-                color: page.cores.length > 0 && Number(page.cpu.load1 || 0) >= page.cores.length ? theme.urgent : theme.fg
-                font.family: theme.fontFamily
+                color: page.cores.length > 0 && Number(page.cpu.load1 || 0) >= page.cores.length ? page.theme.urgent : page.theme.fg
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption - 1
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
@@ -282,10 +283,10 @@ Flickable {
           Rectangle {
             width: parent.tileW
             height: Style.space(34)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.04)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.04)
             border.width: 1
-            border.color: theme.cardBorder
+            border.color: page.theme.cardBorder
 
             RowLayout {
               anchors.fill: parent
@@ -297,7 +298,7 @@ Flickable {
                 Layout.preferredWidth: Style.space(3)
                 Layout.preferredHeight: Style.space(18)
                 radius: 1
-                color: page.cpuHot ? theme.urgent : theme.accent
+                color: page.cpuHot ? page.theme.urgent : page.theme.accent
                 Layout.alignment: Qt.AlignVCenter
               }
 
@@ -309,8 +310,8 @@ Flickable {
                 Text {
                   textFormat: Text.PlainText
                   text: "CPU"
-                  color: theme.fg
-                  font.family: theme.fontFamily
+                  color: page.theme.fg
+                  font.family: page.theme.fontFamily
                   font.pixelSize: Style.font.caption
                   font.weight: Font.Bold
                 }
@@ -319,8 +320,8 @@ Flickable {
                   textFormat: Text.PlainText
                   text: (Number(page.cpu.temp || 0) > 0 ? (Math.round(Number(page.cpu.temp)) + "°C") : "—")
                     + (Number(page.cpu.freqGhz || 0) > 0 ? (" · " + Number(page.cpu.freqGhz).toFixed(2) + " GHz") : "")
-                  color: page.cpuHot ? theme.urgent : theme.dimFg
-                  font.family: theme.fontFamily
+                  color: page.cpuHot ? page.theme.urgent : page.theme.dimFg
+                  font.family: page.theme.fontFamily
                   font.pixelSize: Style.font.caption - 1
                 }
               }
@@ -330,10 +331,10 @@ Flickable {
           Rectangle {
             width: parent.tileW
             height: Style.space(34)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.04)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.04)
             border.width: 1
-            border.color: theme.cardBorder
+            border.color: page.theme.cardBorder
 
             RowLayout {
               anchors.fill: parent
@@ -345,7 +346,7 @@ Flickable {
                 Layout.preferredWidth: Style.space(3)
                 Layout.preferredHeight: Style.space(18)
                 radius: 1
-                color: page.gpuHot ? theme.urgent : theme.secondaryAccent
+                color: page.gpuHot ? page.theme.urgent : page.theme.secondaryAccent
                 Layout.alignment: Qt.AlignVCenter
               }
 
@@ -357,8 +358,8 @@ Flickable {
                 Text {
                   textFormat: Text.PlainText
                   text: "GPU"
-                  color: theme.fg
-                  font.family: theme.fontFamily
+                  color: page.theme.fg
+                  font.family: page.theme.fontFamily
                   font.pixelSize: Style.font.caption
                   font.weight: Font.Bold
                 }
@@ -367,8 +368,8 @@ Flickable {
                   textFormat: Text.PlainText
                   text: (Number(page.gpu.temp || 0) > 0 ? (Math.round(Number(page.gpu.temp)) + "°C") : "—")
                     + (Number(page.gpu.powerW || 0) > 0 ? (" · " + Math.round(Number(page.gpu.powerW)) + "W") : "")
-                  color: page.gpuHot ? theme.urgent : theme.dimFg
-                  font.family: theme.fontFamily
+                  color: page.gpuHot ? page.theme.urgent : page.theme.dimFg
+                  font.family: page.theme.fontFamily
                   font.pixelSize: Style.font.caption - 1
                 }
               }
@@ -398,8 +399,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.sys.threads").arg(page.cores.length)
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Bold
             font.letterSpacing: 0.8
@@ -410,8 +411,8 @@ Flickable {
             visible: page.cores.length > 0
             textFormat: Text.PlainText
             text: I18n.t("hob.sys.peak").arg(page.peakCorePercent)
-            color: page.peakCorePercent >= 90 ? theme.urgent : theme.dimFg
-            font.family: theme.fontFamily
+            color: page.peakCorePercent >= 90 ? page.theme.urgent : page.theme.dimFg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
           }
         }
@@ -420,7 +421,7 @@ Flickable {
           theme: page.theme
           width: parent.width
           cores: page.cores
-          updateVersion: root.sysHistoryVersion
+          updateVersion: page.root.sysHistoryVersion
         }
       }
     }
@@ -444,8 +445,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.sys.networkIo")
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Bold
             font.letterSpacing: 0.8
@@ -455,8 +456,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: "↓ " + page.fmtNetRate(page.net.rxKbps)
-            color: theme.accent
-            font.family: theme.fontFamily
+            color: page.theme.accent
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Medium
           }
@@ -464,8 +465,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: "↑ " + page.fmtNetRate(page.net.txKbps)
-            color: theme.secondaryAccent
-            font.family: theme.fontFamily
+            color: page.theme.secondaryAccent
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Medium
           }
@@ -475,9 +476,9 @@ Flickable {
           theme: page.theme
           width: parent.width
           height: Style.space(54)
-          upHistory: root.sysNetRxHistory
-          downHistory: root.sysNetTxHistory
-          historyVersion: root.sysHistoryVersion
+          upHistory: page.root.sysNetRxHistory
+          downHistory: page.root.sysNetTxHistory
+          historyVersion: page.root.sysHistoryVersion
         }
       }
     }
@@ -501,8 +502,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: "STORAGE" + (page.disk.model ? (" · " + String(page.disk.model)) : "")
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Bold
             font.letterSpacing: 0.8
@@ -513,8 +514,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: "R " + page.fmtNetRate(page.disk.readKbps !== undefined ? page.disk.readKbps : (Number(page.disk.readMbps || 0) * 1024))
-            color: theme.accent
-            font.family: theme.fontFamily
+            color: page.theme.accent
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Medium
           }
@@ -522,8 +523,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: "W " + page.fmtNetRate(page.disk.writeKbps !== undefined ? page.disk.writeKbps : (Number(page.disk.writeMbps || 0) * 1024))
-            color: theme.secondaryAccent
-            font.family: theme.fontFamily
+            color: page.theme.secondaryAccent
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Medium
           }
@@ -533,9 +534,9 @@ Flickable {
           theme: page.theme
           width: parent.width
           height: Style.space(50)
-          upHistory: root.sysDiskReadHistory
-          downHistory: root.sysDiskWriteHistory
-          historyVersion: root.sysHistoryVersion
+          upHistory: page.root.sysDiskReadHistory
+          downHistory: page.root.sysDiskWriteHistory
+          historyVersion: page.root.sysHistoryVersion
           softFloorKbps: 256.0
         }
 
@@ -548,10 +549,10 @@ Flickable {
           Rectangle {
             width: parent.statW
             height: Style.space(32)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.04)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.04)
             border.width: 1
-            border.color: theme.cardBorder
+            border.color: page.theme.cardBorder
 
             Column {
               anchors.centerIn: parent
@@ -561,8 +562,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: "LATENCY"
-                color: theme.subtleFg
-                font.family: theme.uiFontFamily
+                color: page.theme.subtleFg
+                font.family: page.theme.uiFontFamily
                 font.pixelSize: Style.font.caption - 2
                 font.weight: Font.Bold
                 font.letterSpacing: 0.5
@@ -571,8 +572,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: page.fmtLatency(page.disk.latencyMs)
-                color: Number(page.disk.latencyMs || 0) >= 20 ? theme.urgent : theme.fg
-                font.family: theme.fontFamily
+                color: Number(page.disk.latencyMs || 0) >= 20 ? page.theme.urgent : page.theme.fg
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption - 1
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
@@ -583,10 +584,10 @@ Flickable {
           Rectangle {
             width: parent.statW
             height: Style.space(32)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.04)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.04)
             border.width: 1
-            border.color: theme.cardBorder
+            border.color: page.theme.cardBorder
 
             Column {
               anchors.centerIn: parent
@@ -596,8 +597,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: "IOPS"
-                color: theme.subtleFg
-                font.family: theme.uiFontFamily
+                color: page.theme.subtleFg
+                font.family: page.theme.uiFontFamily
                 font.pixelSize: Style.font.caption - 2
                 font.weight: Font.Bold
                 font.letterSpacing: 0.5
@@ -606,8 +607,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: page.fmtIops(page.disk.iops) + "/s"
-                color: theme.fg
-                font.family: theme.fontFamily
+                color: page.theme.fg
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption - 1
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
@@ -618,10 +619,10 @@ Flickable {
           Rectangle {
             width: parent.statW
             height: Style.space(32)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.04)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.04)
             border.width: 1
-            border.color: theme.cardBorder
+            border.color: page.theme.cardBorder
 
             Column {
               anchors.centerIn: parent
@@ -631,8 +632,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: "BUSY"
-                color: theme.subtleFg
-                font.family: theme.uiFontFamily
+                color: page.theme.subtleFg
+                font.family: page.theme.uiFontFamily
                 font.pixelSize: Style.font.caption - 2
                 font.weight: Font.Bold
                 font.letterSpacing: 0.5
@@ -641,8 +642,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: Math.round(Number(page.disk.busyPercent || 0)) + "%"
-                color: Number(page.disk.busyPercent || 0) >= 85 ? theme.urgent : theme.fg
-                font.family: theme.fontFamily
+                color: Number(page.disk.busyPercent || 0) >= 85 ? page.theme.urgent : page.theme.fg
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption - 1
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
@@ -653,10 +654,10 @@ Flickable {
           Rectangle {
             width: parent.statW
             height: Style.space(32)
-            radius: Math.min(theme.radius, Style.space(4))
-            color: Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.04)
+            radius: Math.min(page.theme.radius, Style.space(4))
+            color: Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.04)
             border.width: 1
-            border.color: theme.cardBorder
+            border.color: page.theme.cardBorder
 
             Column {
               anchors.centerIn: parent
@@ -666,8 +667,8 @@ Flickable {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: Number(page.disk.temp || 0) > 0 ? "TEMP" : "QUEUE"
-                color: theme.subtleFg
-                font.family: theme.uiFontFamily
+                color: page.theme.subtleFg
+                font.family: page.theme.uiFontFamily
                 font.pixelSize: Style.font.caption - 2
                 font.weight: Font.Bold
                 font.letterSpacing: 0.5
@@ -678,8 +679,8 @@ Flickable {
                 text: Number(page.disk.temp || 0) > 0
                   ? (Math.round(Number(page.disk.temp)) + "°C")
                   : String(Math.round(Number(page.disk.queueDepth || 0)))
-                color: Number(page.disk.temp || 0) >= 70 ? theme.urgent : theme.fg
-                font.family: theme.fontFamily
+                color: Number(page.disk.temp || 0) >= 70 ? page.theme.urgent : page.theme.fg
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption - 1
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
@@ -741,8 +742,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: "MEMORY"
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Bold
             font.letterSpacing: 0.8
@@ -753,8 +754,8 @@ Flickable {
             visible: Number(page.ram.cachedGb || 0) > 0
             textFormat: Text.PlainText
             text: Number(page.ram.cachedGb || 0).toFixed(1) + "G cached"
-            color: theme.subtleFg
-            font.family: theme.fontFamily
+            color: page.theme.subtleFg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption - 1
           }
         }
@@ -804,8 +805,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.sys.processes")
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Bold
             font.letterSpacing: 0.8
@@ -815,8 +816,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: page.procSort === "cpu" ? "CPU ▼" : "CPU"
-            color: page.procSort === "cpu" ? theme.accent : (cpuHdrMouse.containsMouse ? theme.fg : theme.subtleFg)
-            font.family: theme.fontFamily
+            color: page.procSort === "cpu" ? page.theme.accent : (cpuHdrMouse.containsMouse ? page.theme.fg : page.theme.subtleFg)
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             font.weight: page.procSort === "cpu" ? Font.Bold : Font.Normal
             horizontalAlignment: Text.AlignRight
@@ -834,8 +835,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: page.procSort === "mem" ? "MEM ▼" : "MEM"
-            color: page.procSort === "mem" ? theme.accent : (memHdrMouse.containsMouse ? theme.fg : theme.subtleFg)
-            font.family: theme.fontFamily
+            color: page.procSort === "mem" ? page.theme.accent : (memHdrMouse.containsMouse ? page.theme.fg : page.theme.subtleFg)
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             font.weight: page.procSort === "mem" ? Font.Bold : Font.Normal
             horizontalAlignment: Text.AlignRight
@@ -878,11 +879,11 @@ Flickable {
               anchors.left: parent.left
               anchors.top: parent.top
               anchors.bottom: parent.bottom
-              width: Math.max(barRatio > 0.005 ? Style.space(3) : 0, parent.width * barRatio)
-              radius: Math.min(theme.radius, Style.space(3))
-              color: activeMetric >= 50
-                ? Qt.rgba(theme.urgent.r, theme.urgent.g, theme.urgent.b, 0.16)
-                : Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.12)
+              width: Math.max(procRow.barRatio > 0.005 ? Style.space(3) : 0, parent.width * procRow.barRatio)
+              radius: Math.min(page.theme.radius, Style.space(3))
+              color: procRow.activeMetric >= 50
+                ? Qt.rgba(page.theme.urgent.r, page.theme.urgent.g, page.theme.urgent.b, 0.16)
+                : Qt.rgba(page.theme.accent.r, page.theme.accent.g, page.theme.accent.b, 0.12)
             }
 
             RowLayout {
@@ -893,9 +894,9 @@ Flickable {
 
               Text {
                 textFormat: Text.PlainText
-                text: String(modelData.name || "")
-                color: theme.fg
-                font.family: theme.fontFamily
+                text: String(procRow.modelData.name || "")
+                color: page.theme.fg
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption
                 elide: Text.ElideRight
                 Layout.fillWidth: true
@@ -903,9 +904,9 @@ Flickable {
 
               Text {
                 textFormat: Text.PlainText
-                text: cpuVal.toFixed(1) + "%"
-                color: cpuVal >= 50 ? theme.urgent : (page.procSort === "cpu" ? theme.accent : theme.dimFg)
-                font.family: theme.fontFamily
+                text: procRow.cpuVal.toFixed(1) + "%"
+                color: procRow.cpuVal >= 50 ? page.theme.urgent : (page.procSort === "cpu" ? page.theme.accent : page.theme.dimFg)
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption
                 horizontalAlignment: Text.AlignRight
                 Layout.preferredWidth: Style.space(52)
@@ -913,9 +914,9 @@ Flickable {
 
               Text {
                 textFormat: Text.PlainText
-                text: memVal.toFixed(1) + "%"
-                color: memVal >= 25 ? theme.urgent : (page.procSort === "mem" ? theme.accent : theme.dimFg)
-                font.family: theme.fontFamily
+                text: procRow.memVal.toFixed(1) + "%"
+                color: procRow.memVal >= 25 ? page.theme.urgent : (page.procSort === "mem" ? page.theme.accent : page.theme.dimFg)
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption
                 horizontalAlignment: Text.AlignRight
                 Layout.preferredWidth: Style.space(52)
@@ -926,17 +927,17 @@ Flickable {
                 Layout.preferredWidth: procRow.confirming ? Style.space(36) : Style.space(18)
                 Layout.preferredHeight: Style.space(18)
                 Layout.alignment: Qt.AlignVCenter
-                radius: Math.min(theme.radius, Style.space(3))
+                radius: Math.min(page.theme.radius, Style.space(3))
                 color: procRow.confirming
-                  ? theme.urgent
-                  : (killMouse.containsMouse ? Qt.rgba(theme.urgent.r, theme.urgent.g, theme.urgent.b, 0.22) : "transparent")
+                  ? page.theme.urgent
+                  : (killMouse.containsMouse ? Qt.rgba(page.theme.urgent.r, page.theme.urgent.g, page.theme.urgent.b, 0.22) : "transparent")
 
                 Text {
                   anchors.centerIn: parent
                   textFormat: Text.PlainText
                   text: procRow.confirming ? "Kill" : "×"
-                  color: procRow.confirming ? theme.badgeOnText : theme.urgent
-                  font.family: theme.fontFamily
+                  color: procRow.confirming ? page.theme.badgeOnText : page.theme.urgent
+                  font.family: page.theme.fontFamily
                   font.pixelSize: procRow.confirming ? (Style.font.caption - 2) : Style.font.bodySmall
                   font.weight: Font.Bold
                 }
@@ -959,7 +960,7 @@ Flickable {
                       page.confirmKillPid = -1
                       page.confirmKillStart = ""
                       page.confirmKillName = ""
-                      root.killProcess(p, st, nm)
+                      page.root.killProcess(p, st, nm)
                     }
                   }
                 }
@@ -977,8 +978,8 @@ Flickable {
           visible: page.procs.length === 0
           textFormat: Text.PlainText
           text: busyDots.text
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption
 
           BusyDots { id: busyDots; message: I18n.t("hob.sys.loading") }
@@ -988,7 +989,7 @@ Flickable {
 
     // --- 6. Power Profile Card (laptops / battery devices only) ---
     BentoCard {
-      visible: root.batteryPresent && root.powerProfileItems.length > 0
+      visible: page.root.batteryPresent && page.root.powerProfileItems.length > 0
       theme: page.theme
       width: parent.width
       implicitHeight: pwrCol.implicitHeight + Style.space(20)
@@ -1002,8 +1003,8 @@ Flickable {
         Text {
           textFormat: Text.PlainText
           text: I18n.t("hob.sys.powerProfile")
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption
           font.weight: Font.Bold
           font.letterSpacing: 0.8
@@ -1012,9 +1013,9 @@ Flickable {
         SegmentedPills {
           theme: page.theme
           width: parent.width
-          items: root.powerProfileItems
-          currentValue: root.activePowerProfile
-          onSelected: function(idx, val) { root.setPowerProfile(String(val)) }
+          items: page.root.powerProfileItems
+          currentValue: page.root.activePowerProfile
+          onSelected: function(idx, val) { page.root.setPowerProfile(String(val)) }
         }
       }
     }

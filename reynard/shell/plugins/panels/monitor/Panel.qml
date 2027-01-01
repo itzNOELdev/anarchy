@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import Quickshell
@@ -1442,6 +1443,7 @@ Panel {
             ]
 
             delegate: PopupMenuRow {
+              id: rotateRow
               required property var modelData
               required property int index
 
@@ -1449,7 +1451,7 @@ Panel {
               checked: root.rotateMenuTransform === modelData[0] / 90
               // Hover and the keyboard share one lit row.
               highlighted: root.rotateMenuIndex === index
-              HoverHandler { onHoveredChanged: if (hovered) root.rotateMenuIndex = index }
+              HoverHandler { onHoveredChanged: if (hovered) root.rotateMenuIndex = rotateRow.index }
               onTriggered: {
                 root.setRotation(root.rotateMenuName, modelData[0])
                 root.closeRotateMenu()

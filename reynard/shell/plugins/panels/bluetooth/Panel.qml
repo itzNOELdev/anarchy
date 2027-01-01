@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import Quickshell
@@ -843,6 +844,7 @@ Panel {
           }
 
           delegate: Item {
+            id: deviceEntry
             required property string deviceKey
             required property int index
             readonly property var rowData: root.scrollRowsByKey.get(deviceKey)
@@ -856,25 +858,25 @@ Panel {
               width: parent.width
               spacing: Style.space(10)
               // Rows sit close; a section break keeps the wider gap.
-              topPadding: index > 0 && sectionTitle !== "" ? Style.space(6) : 0
+              topPadding: deviceEntry.index > 0 && deviceEntry.sectionTitle !== "" ? Style.space(6) : 0
 
               PanelSeparator {
-                visible: index > 0 && sectionTitle !== ""
+                visible: deviceEntry.index > 0 && deviceEntry.sectionTitle !== ""
                 foreground: root.bar.foreground
               }
 
               PanelSectionHeader {
-                visible: sectionTitle !== ""
-                text: sectionTitle
+                visible: deviceEntry.sectionTitle !== ""
+                text: deviceEntry.sectionTitle
                 foreground: root.bar.foreground
                 fontFamily: root.bar.fontFamily
               }
 
               DeviceRow {
                 width: parent.width
-                dev: rowData ? rowData.dev : null
-                rowIndex: rowData ? rowData.indexInSection : -1
-                sectionName: rowData ? rowData.section : ""
+                dev: deviceEntry.rowData ? deviceEntry.rowData.dev : null
+                rowIndex: deviceEntry.rowData ? deviceEntry.rowData.indexInSection : -1
+                sectionName: deviceEntry.rowData ? deviceEntry.rowData.section : ""
                 isDiscovered: sectionName === "discovered"
               }
             }

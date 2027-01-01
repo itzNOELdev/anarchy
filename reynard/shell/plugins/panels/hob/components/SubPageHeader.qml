@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Ui
@@ -31,10 +32,10 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     height: Style.space(28)
     width: backRow.implicitWidth + Style.space(14)
-    radius: Math.min(theme.radius, height / 2)
-    color: backMouse.containsMouse ? theme.cardHoverFill : theme.cardFill
+    radius: Math.min(nav.theme.radius, height / 2)
+    color: backMouse.containsMouse ? nav.theme.cardHoverFill : nav.theme.cardFill
     border.width: 1
-    border.color: backMouse.containsMouse ? theme.cardHoverBorder : theme.cardBorder
+    border.color: backMouse.containsMouse ? nav.theme.cardHoverBorder : nav.theme.cardBorder
 
     Behavior on color { ColorAnimation { duration: Style.duration(110) } }
     Behavior on border.color { ColorAnimation { duration: Style.duration(110) } }
@@ -47,8 +48,8 @@ Item {
       Text {
         textFormat: Text.PlainText
         text: "󰅁"
-        color: theme.fg
-        font.family: theme.fontFamily
+        color: nav.theme.fg
+        font.family: nav.theme.fontFamily
         font.pixelSize: Style.font.body
         verticalAlignment: Text.AlignVCenter
         Layout.alignment: Qt.AlignVCenter
@@ -57,8 +58,8 @@ Item {
       Text {
         textFormat: Text.PlainText
         text: nav.backLabel
-        color: theme.fg
-        font.family: theme.uiFontFamily
+        color: nav.theme.fg
+        font.family: nav.theme.uiFontFamily
         font.pixelSize: Style.font.bodySmall
         font.weight: Font.Medium
         verticalAlignment: Text.AlignVCenter
@@ -82,8 +83,8 @@ Item {
     verticalAlignment: Text.AlignVCenter
     textFormat: Text.PlainText
     text: nav.title
-    color: theme.fg
-    font.family: theme.uiFontFamily
+    color: nav.theme.fg
+    font.family: nav.theme.uiFontFamily
     font.pixelSize: Style.font.subtitle
     font.weight: Font.DemiBold
     elide: Text.ElideRight

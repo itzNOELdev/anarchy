@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Bar surface exposed to an installed third-party widget. Scalar presentation

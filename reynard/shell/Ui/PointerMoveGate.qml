@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Filters synthetic hover churn from moving delegates under a stationary

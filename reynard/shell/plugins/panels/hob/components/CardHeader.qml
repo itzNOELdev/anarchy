@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -28,8 +29,8 @@ Rectangle {
     Text {
       textFormat: Text.PlainText
       text: hdr.title
-      color: hdrMouse.containsMouse && hdr.clickable ? theme.fg : theme.dimFg
-      font.family: theme.uiFontFamily
+      color: hdrMouse.containsMouse && hdr.clickable ? hdr.theme.fg : hdr.theme.dimFg
+      font.family: hdr.theme.uiFontFamily
       font.pixelSize: Style.font.caption
       font.weight: Font.Bold
       font.letterSpacing: 0.8
@@ -43,8 +44,8 @@ Rectangle {
       visible: hdr.summary !== ""
       textFormat: Text.PlainText
       text: hdr.summary
-      color: hdrMouse.containsMouse && hdr.clickable ? theme.fg : theme.dimFg
-      font.family: theme.fontFamily
+      color: hdrMouse.containsMouse && hdr.clickable ? hdr.theme.fg : hdr.theme.dimFg
+      font.family: hdr.theme.fontFamily
       font.pixelSize: Style.font.caption
       elide: Text.ElideMiddle
       verticalAlignment: Text.AlignVCenter
@@ -56,8 +57,8 @@ Rectangle {
       visible: hdr.clickable
       textFormat: Text.PlainText
       text: "󰅂"
-      color: hdrMouse.containsMouse ? theme.accent : theme.dimFg
-      font.family: theme.fontFamily
+      color: hdrMouse.containsMouse ? hdr.theme.accent : hdr.theme.dimFg
+      font.family: hdr.theme.fontFamily
       font.pixelSize: Style.font.body
       verticalAlignment: Text.AlignVCenter
       Layout.alignment: Qt.AlignVCenter

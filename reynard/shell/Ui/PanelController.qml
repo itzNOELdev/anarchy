@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 // Stores the open state for a shell panel. Panel owns the public lifecycle
 // methods and IPC wiring; this object only keeps state separate from the

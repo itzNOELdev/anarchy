@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -1846,6 +1847,7 @@ Panel {
               model: root.bandAvailable
 
               delegate: Item {
+                id: bandChoice
                 required property var modelData
                 required property int index
                 width: bandRow.cellWidth
@@ -1853,8 +1855,8 @@ Panel {
 
                 BandPill {
                   id: bandPill
-                  band: modelData
-                  slot: index
+                  band: bandChoice.modelData
+                  slot: bandChoice.index
                   width: parent.width
                 }
               }
@@ -2028,6 +2030,7 @@ Panel {
         // (which doesn't bind into nested `component` declarations like
         // NetworkRow) and passes them down explicitly.
         delegate: Item {
+          id: networkEntry
           required property var modelData
           required property int index
           readonly property string sectionTitle: root.wifiSectionTitle(index)
@@ -2037,9 +2040,9 @@ Panel {
           // Opening the passphrase prompt grows the row, which can push the
           // field below the list's clip on the bottom rows; scroll it in.
           function revealPrompt() {
-            if (row.isPasswordOpen) networkList.positionViewAtIndex(index, ListView.Contain)
+            if (networkRow.isPasswordOpen) networkList.positionViewAtIndex(index, ListView.Contain)
           }
-          onHeightChanged: if (row.isPasswordOpen) Qt.callLater(revealPrompt)
+          onHeightChanged: if (networkRow.isPasswordOpen) Qt.callLater(revealPrompt)
 
           Column {
             id: delegateColumn
@@ -2047,20 +2050,20 @@ Panel {
             spacing: Style.space(4)
             // A header that follows rows needs air above it, or it reads as
             // a caption for the row it sits under.
-            topPadding: index > 0 && sectionTitle !== "" ? Style.space(8) : 0
+            topPadding: networkEntry.index > 0 && networkEntry.sectionTitle !== "" ? Style.space(8) : 0
 
             PanelSectionHeader {
-              visible: sectionTitle !== ""
-              text: sectionTitle
+              visible: networkEntry.sectionTitle !== ""
+              text: networkEntry.sectionTitle
               foreground: root.bar.foreground
               fontFamily: root.bar.fontFamily
               height: visible ? implicitHeight : 0
             }
 
             NetworkRow {
-              id: row
+              id: networkRow
               width: parent.width
-              net: modelData
+              net: networkEntry.modelData
               index: parent.parent.index
             }
           }
@@ -2515,6 +2518,7 @@ Panel {
 
 
   component DetailValue: InfoValue {
+    id: infoValue
     property bool copyable: false
     property string tooltipText: Commons.I18n.t("network.copyToClipboard")
 
@@ -2524,7 +2528,7 @@ Panel {
     MouseArea {
       id: valueMouse
       anchors.fill: parent
-      enabled: copyable && parent.text !== ""
+      enabled: infoValue.copyable && parent.text !== ""
       hoverEnabled: enabled
       cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
       onClicked: root.copyToClipboard(parent.text)
@@ -2532,7 +2536,7 @@ Panel {
 
     PanelToolTip {
       visible: valueMouse.enabled && valueMouse.containsMouse
-      text: tooltipText
+      text: infoValue.tooltipText
       fontFamily: root.bar.fontFamily
     }
   }

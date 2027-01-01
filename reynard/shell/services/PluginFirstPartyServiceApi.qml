@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Narrow proxy for the non-authentication first-party services used by the

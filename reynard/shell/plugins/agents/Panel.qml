@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import Quickshell
@@ -1474,7 +1475,7 @@ Panel {
   SequentialAnimation {
     id: phraseSwap
     PropertyAnimation {
-      target: hero; property: "metaOpacity"
+      target: root.hero; property: "metaOpacity"
       to: 0.0; duration: Style.duration(150); easing.type: Easing.OutCubic
     }
     ScriptAction {
@@ -1484,7 +1485,7 @@ Panel {
       }
     }
     PropertyAnimation {
-      target: hero; property: "metaOpacity"
+      target: root.hero; property: "metaOpacity"
       to: 1.0; duration: Style.duration(200); easing.type: Easing.OutCubic
     }
   }
@@ -2658,6 +2659,7 @@ Panel {
             model: spendDays.days.length
 
             Rectangle {
+              required property int index
               readonly property real cost: spendDays.days[index]
               width: (spendDays.width - spendDays.gap * (spendDays.days.length - 1)) / spendDays.days.length
               height: cost > 0 && spendDays.busiest > 0 ? Math.max(spendDays.stub, spendDays.height * cost / spendDays.busiest) : spendDays.stub

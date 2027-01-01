@@ -1,4 +1,5 @@
 //@ pragma ReynardLoadPatch
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQml.Models
 import Quickshell

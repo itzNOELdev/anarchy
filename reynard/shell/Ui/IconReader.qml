@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Reads an icon's pixels for services/IconMatch, which has no window to do it

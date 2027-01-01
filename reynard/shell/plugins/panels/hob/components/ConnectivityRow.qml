@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
 
@@ -16,8 +17,8 @@ Item {
   Rectangle {
     anchors.fill: parent
     anchors.margins: -Style.space(3)
-    radius: Math.min(theme.radius, height / 2)
-    color: rowMouse.containsMouse ? theme.cardHoverFill : "transparent"
+    radius: Math.min(connRow.theme.radius, height / 2)
+    color: rowMouse.containsMouse ? connRow.theme.cardHoverFill : "transparent"
 
     Behavior on color { ColorAnimation { duration: Style.duration(110) } }
   }
@@ -53,8 +54,8 @@ Item {
         width: parent.width
         text: connRow.title
         textFormat: Text.PlainText
-        color: theme.fg
-        font.family: theme.uiFontFamily
+        color: connRow.theme.fg
+        font.family: connRow.theme.uiFontFamily
         font.pixelSize: Style.font.bodySmall
         font.weight: Font.DemiBold
         elide: Text.ElideRight
@@ -64,8 +65,8 @@ Item {
         width: parent.width
         text: connRow.subtitle
         textFormat: Text.PlainText
-        color: connRow.active ? theme.accent : theme.dimFg
-        font.family: theme.uiFontFamily
+        color: connRow.active ? connRow.theme.accent : connRow.theme.dimFg
+        font.family: connRow.theme.uiFontFamily
         font.pixelSize: Style.font.caption
         elide: Text.ElideRight
       }
@@ -78,8 +79,8 @@ Item {
       anchors.verticalCenter: parent.verticalCenter
       textFormat: Text.PlainText
       text: "󰅂"
-      color: rowMouse.containsMouse ? theme.accent : theme.dimFg
-      font.family: theme.fontFamily
+      color: rowMouse.containsMouse ? connRow.theme.accent : connRow.theme.dimFg
+      font.family: connRow.theme.fontFamily
       font.pixelSize: Style.font.body
       verticalAlignment: Text.AlignVCenter
     }

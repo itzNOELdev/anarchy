@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
@@ -681,8 +682,8 @@ Item {
           anchors.fill: parent
           source: root.themeBackground ? Util.fileUrl(root.themeBackground) : ""
           sourceSize: {
-            var w = Math.ceil((parent.width || modelData.width) * modelData.devicePixelRatio)
-            var h = Math.ceil((parent.height || modelData.height) * modelData.devicePixelRatio)
+            var w = Math.ceil((parent.width || panel.modelData.width) * panel.modelData.devicePixelRatio)
+            var h = Math.ceil((parent.height || panel.modelData.height) * panel.modelData.devicePixelRatio)
             var native = root.themeNativeSize
             return native && (native.width < w || native.height < h) ? Qt.size(native.width, native.height) : Qt.size(w, h)
           }

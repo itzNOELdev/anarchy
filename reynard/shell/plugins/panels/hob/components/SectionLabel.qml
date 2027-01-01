@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
 
@@ -19,8 +20,8 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     textFormat: Text.PlainText
     text: sec.text
-    color: sec.accentColor ? theme.accent : theme.dimFg
-    font.family: theme.uiFontFamily
+    color: sec.accentColor ? sec.theme.accent : sec.theme.dimFg
+    font.family: sec.theme.uiFontFamily
     font.pixelSize: Style.font.caption
     font.weight: Font.Bold
     font.letterSpacing: 0.8

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -63,11 +64,11 @@ Flickable {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         textFormat: Text.PlainText
-        text: root.btEnabled
-          ? (root.btConnected.length > 0 ? I18n.t("hob.bt.connected").arg(root.btConnected.length) : I18n.t("hob.bt.devices").arg(page.totalCount))
+        text: page.root.btEnabled
+          ? (page.root.btConnected.length > 0 ? I18n.t("hob.bt.connected").arg(page.root.btConnected.length) : I18n.t("hob.bt.devices").arg(page.totalCount))
           : I18n.t("hob.bt.off")
-        color: theme.dimFg
-        font.family: theme.uiFontFamily
+        color: page.theme.dimFg
+        font.family: page.theme.uiFontFamily
         font.pixelSize: Style.font.caption
         font.weight: Font.Bold
         font.letterSpacing: 0.8
@@ -76,19 +77,19 @@ Flickable {
 
       Rectangle {
         id: scanBtn
-        visible: root.btEnabled
+        visible: page.root.btEnabled
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         height: Style.space(24)
         width: scanRow.implicitWidth + Style.space(16)
-        radius: Math.min(theme.radius, height / 2)
+        radius: Math.min(page.theme.radius, height / 2)
         color: scanMouse.containsMouse
-          ? theme.cardHoverFill
-          : (root.btDiscovering ? theme.cardFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06))
+          ? page.theme.cardHoverFill
+          : (page.root.btDiscovering ? page.theme.cardFill : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.06))
         border.width: 1
-        border.color: root.btDiscovering
-          ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.55)
-          : (scanMouse.containsMouse ? theme.cardHoverBorder : theme.cardBorder)
+        border.color: page.root.btDiscovering
+          ? Qt.rgba(page.theme.accent.r, page.theme.accent.g, page.theme.accent.b, 0.55)
+          : (scanMouse.containsMouse ? page.theme.cardHoverBorder : page.theme.cardBorder)
 
         Behavior on color { ColorAnimation { duration: Style.duration(110) } }
         Behavior on border.color { ColorAnimation { duration: Style.duration(130) } }
@@ -100,7 +101,7 @@ Flickable {
 
           // Crisp minimal rotating arc loader while scanning
           Item {
-            visible: root.btDiscovering
+            visible: page.root.btDiscovering
             width: Style.space(12)
             height: width
             anchors.verticalCenter: parent.verticalCenter
@@ -115,7 +116,7 @@ Flickable {
               // Subtle full ring track
               ShapePath {
                 fillColor: "transparent"
-                strokeColor: Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.18)
+                strokeColor: Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.18)
                 strokeWidth: 1.6
                 PathAngleArc {
                   centerX: scanSpinner.width / 2
@@ -130,7 +131,7 @@ Flickable {
               // Active spinning arc
               ShapePath {
                 fillColor: "transparent"
-                strokeColor: theme.accent
+                strokeColor: page.theme.accent
                 strokeWidth: 1.8
                 capStyle: ShapePath.RoundCap
                 PathAngleArc {
@@ -148,18 +149,18 @@ Flickable {
                 to: 360
                 duration: Style.duration(850)
                 loops: Animation.Infinite
-                running: root.btDiscovering && root.opened && root.currentPage === "bluetooth" && !Style.reduceMotion
+                running: page.root.btDiscovering && page.root.opened && page.root.currentPage === "bluetooth" && !Style.reduceMotion
               }
             }
           }
 
           Text {
-            visible: !root.btDiscovering
+            visible: !page.root.btDiscovering
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
             text: "󰂯"
-            color: theme.dimFg
-            font.family: theme.fontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
           }
 
@@ -167,12 +168,12 @@ Flickable {
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
             text: busyDots.text
-            color: root.btDiscovering ? theme.accent : theme.fg
-            font.family: theme.uiFontFamily
+            color: page.root.btDiscovering ? page.theme.accent : page.theme.fg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Medium
 
-            BusyDots { id: busyDots; message: root.btDiscovering ? I18n.t("hob.bt.searching") : I18n.t("hob.bt.search") }
+            BusyDots { id: busyDots; message: page.root.btDiscovering ? I18n.t("hob.bt.searching") : I18n.t("hob.bt.search") }
           }
         }
 
@@ -181,31 +182,31 @@ Flickable {
           anchors.fill: parent
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
-          onClicked: root.toggleBtScan()
+          onClicked: page.root.toggleBtScan()
         }
       }
     }
 
     Text {
-      visible: root.btEnabled && page.totalCount === 0
+      visible: page.root.btEnabled && page.totalCount === 0
       width: parent.width
       textFormat: Text.PlainText
       text: busyDots2.text
-      color: theme.dimFg
-      font.family: theme.uiFontFamily
+      color: page.theme.dimFg
+      font.family: page.theme.uiFontFamily
       font.pixelSize: Style.font.caption
 
-      BusyDots { id: busyDots2; message: root.btDiscovering ? I18n.t("hob.bt.searching") : I18n.t("hob.bt.empty") }
+      BusyDots { id: busyDots2; message: page.root.btDiscovering ? I18n.t("hob.bt.searching") : I18n.t("hob.bt.empty") }
     }
 
     // --- 1. Connected Devices (rich telemetry, battery bar, codec/link, trust, forget) ---
     Repeater {
-      model: root.btEnabled ? root.btConnected : []
+      model: page.root.btEnabled ? page.root.btConnected : []
       delegate: BentoCard {
         id: btCard
         required property var modelData
         readonly property var info: page.detailFor(modelData.address)
-        readonly property string pendingTxt: root.btPending[modelData.address] ? String(root.btPending[modelData.address]) : ""
+        readonly property string pendingTxt: page.root.btPending[modelData.address] ? String(page.root.btPending[modelData.address]) : ""
         readonly property int effectiveBattery: {
           if (modelData.batteryAvailable && Number(modelData.batteryPercent) >= 0) return Number(modelData.batteryPercent)
           if (info && info.battery !== undefined && Number(info.battery) >= 0) return Number(info.battery)
@@ -261,7 +262,7 @@ Flickable {
               IconBadge {
                 theme: page.theme
                 size: Style.space(30)
-                iconText: modelData.glyph
+                iconText: btCard.modelData.glyph
                 active: true
                 interactive: false
                 Layout.alignment: Qt.AlignVCenter
@@ -279,9 +280,9 @@ Flickable {
                   Text {
                     Layout.fillWidth: true
                     textFormat: Text.PlainText
-                    text: modelData.name
-                    color: theme.fg
-                    font.family: theme.uiFontFamily
+                    text: btCard.modelData.name
+                    color: page.theme.fg
+                    font.family: page.theme.uiFontFamily
                     font.pixelSize: Style.font.bodySmall
                     font.weight: Font.DemiBold
                     maximumLineCount: 1
@@ -291,8 +292,8 @@ Flickable {
                   Text {
                     textFormat: Text.PlainText
                     text: "󰅀"
-                    color: theme.dimFg
-                    font.family: theme.fontFamily
+                    color: page.theme.dimFg
+                    font.family: page.theme.fontFamily
                     font.pixelSize: Style.font.caption
                     rotation: btCard.expanded ? 180 : 0
                     Behavior on rotation { NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic } }
@@ -303,8 +304,8 @@ Flickable {
                   width: parent.width
                   textFormat: Text.PlainText
                   text: btCard.statusSummary
-                  color: btCard.lowBatt ? theme.urgent : theme.accent
-                  font.family: theme.fontFamily
+                  color: btCard.lowBatt ? page.theme.urgent : page.theme.accent
+                  font.family: page.theme.fontFamily
                   font.pixelSize: Style.font.caption - 1
                   maximumLineCount: 1
                   elide: Text.ElideRight
@@ -316,7 +317,7 @@ Flickable {
                 theme: page.theme
                 text: I18n.t("hob.net.disconnect")
                 Layout.alignment: Qt.AlignVCenter
-                onClicked: root.toggleBtDevice(modelData)
+                onClicked: page.root.toggleBtDevice(btCard.modelData)
               }
             }
 
@@ -328,7 +329,7 @@ Flickable {
               anchors.rightMargin: discBtn.width + Style.space(10)
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
-              onClicked: page.toggleExpanded(modelData.address)
+              onClicked: page.toggleExpanded(btCard.modelData.address)
             }
           }
 
@@ -337,14 +338,14 @@ Flickable {
             visible: btCard.hasBattery
             width: parent.width
             height: Style.space(4)
-            radius: Math.min(theme.radius, 2)
-            color: Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.12)
+            radius: Math.min(page.theme.radius, 2)
+            color: Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.12)
             clip: true
 
             Rectangle {
               height: parent.height
               width: Math.max(Style.space(3), parent.width * Math.max(0, Math.min(1, btCard.effectiveBattery / 100.0)))
-              color: btCard.lowBatt ? theme.urgent : theme.accent
+              color: btCard.lowBatt ? page.theme.urgent : page.theme.accent
               Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
             }
           }
@@ -358,7 +359,7 @@ Flickable {
             Rectangle {
               width: parent.width
               height: 1
-              color: theme.cardBorder
+              color: page.theme.cardBorder
             }
 
             // 2-column metadata grid
@@ -375,8 +376,8 @@ Flickable {
                 Text {
                   textFormat: Text.PlainText
                   text: "DEVICE"
-                  color: theme.subtleFg
-                  font.family: theme.uiFontFamily
+                  color: page.theme.subtleFg
+                  font.family: page.theme.uiFontFamily
                   font.pixelSize: Style.font.caption - 2
                   font.weight: Font.Bold
                   font.letterSpacing: 0.6
@@ -385,8 +386,8 @@ Flickable {
                   width: parent.width
                   textFormat: Text.PlainText
                   text: btCard.typeSummary !== "" ? btCard.typeSummary : "Bluetooth"
-                  color: theme.fg
-                  font.family: theme.uiFontFamily
+                  color: page.theme.fg
+                  font.family: page.theme.uiFontFamily
                   font.pixelSize: Style.font.caption
                   maximumLineCount: 1
                   elide: Text.ElideRight
@@ -400,8 +401,8 @@ Flickable {
                 Text {
                   textFormat: Text.PlainText
                   text: "BATTERY"
-                  color: theme.subtleFg
-                  font.family: theme.uiFontFamily
+                  color: page.theme.subtleFg
+                  font.family: page.theme.uiFontFamily
                   font.pixelSize: Style.font.caption - 2
                   font.weight: Font.Bold
                   font.letterSpacing: 0.6
@@ -410,8 +411,8 @@ Flickable {
                   width: parent.width
                   textFormat: Text.PlainText
                   text: btCard.hasBattery ? (btCard.effectiveBattery + "%") : "Not reported"
-                  color: btCard.hasBattery ? (btCard.lowBatt ? theme.urgent : theme.fg) : theme.dimFg
-                  font.family: theme.uiFontFamily
+                  color: btCard.hasBattery ? (btCard.lowBatt ? page.theme.urgent : page.theme.fg) : page.theme.dimFg
+                  font.family: page.theme.uiFontFamily
                   font.pixelSize: Style.font.caption
                   maximumLineCount: 1
                   elide: Text.ElideRight
@@ -425,8 +426,8 @@ Flickable {
                 Text {
                   textFormat: Text.PlainText
                   text: btCard.info && btCard.info.codec ? "AUDIO CODEC" : "PROFILE"
-                  color: theme.subtleFg
-                  font.family: theme.uiFontFamily
+                  color: page.theme.subtleFg
+                  font.family: page.theme.uiFontFamily
                   font.pixelSize: Style.font.caption - 2
                   font.weight: Font.Bold
                   font.letterSpacing: 0.6
@@ -439,8 +440,8 @@ Flickable {
                     : (btCard.info && btCard.info.rssi !== null && btCard.info.rssi !== undefined
                         ? (btCard.info.rssi + " dBm")
                         : "Standard")
-                  color: theme.fg
-                  font.family: theme.uiFontFamily
+                  color: page.theme.fg
+                  font.family: page.theme.uiFontFamily
                   font.pixelSize: Style.font.caption
                   maximumLineCount: 1
                   elide: Text.ElideRight
@@ -453,9 +454,9 @@ Flickable {
                 spacing: 1
                 Text {
                   textFormat: Text.PlainText
-                  text: page.copiedAddr === modelData.address ? "COPIED" : "ADDRESS"
-                  color: page.copiedAddr === modelData.address ? theme.accent : theme.subtleFg
-                  font.family: theme.uiFontFamily
+                  text: page.copiedAddr === btCard.modelData.address ? "COPIED" : "ADDRESS"
+                  color: page.copiedAddr === btCard.modelData.address ? page.theme.accent : page.theme.subtleFg
+                  font.family: page.theme.uiFontFamily
                   font.pixelSize: Style.font.caption - 2
                   font.weight: Font.Bold
                   font.letterSpacing: 0.6
@@ -467,9 +468,9 @@ Flickable {
                     id: addrText
                     width: parent.width
                     textFormat: Text.PlainText
-                    text: modelData.address
-                    color: addrMouse.containsMouse ? theme.accent : theme.dimFg
-                    font.family: theme.fontFamily
+                    text: btCard.modelData.address
+                    color: addrMouse.containsMouse ? page.theme.accent : page.theme.dimFg
+                    font.family: page.theme.fontFamily
                     font.pixelSize: Style.font.caption - 1
                     maximumLineCount: 1
                     elide: Text.ElideRight
@@ -480,8 +481,8 @@ Flickable {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                      root.copyTextToClipboard(modelData.address)
-                      page.copiedAddr = modelData.address
+                      page.root.copyTextToClipboard(btCard.modelData.address)
+                      page.copiedAddr = btCard.modelData.address
                       copyToastTimer.restart()
                     }
                   }
@@ -497,8 +498,8 @@ Flickable {
               Text {
                 textFormat: Text.PlainText
                 text: "SIGNAL"
-                color: theme.subtleFg
-                font.family: theme.uiFontFamily
+                color: page.theme.subtleFg
+                font.family: page.theme.uiFontFamily
                 font.pixelSize: Style.font.caption - 2
                 font.weight: Font.Bold
                 font.letterSpacing: 0.6
@@ -506,8 +507,8 @@ Flickable {
               Text {
                 textFormat: Text.PlainText
                 text: btCard.info && btCard.info.rssi !== null && btCard.info.rssi !== undefined ? (btCard.info.rssi + " dBm") : ""
-                color: theme.dimFg
-                font.family: theme.fontFamily
+                color: page.theme.dimFg
+                font.family: page.theme.fontFamily
                 font.pixelSize: Style.font.caption - 1
               }
               Item { Layout.fillWidth: true }
@@ -516,7 +517,7 @@ Flickable {
             Rectangle {
               width: parent.width
               height: 1
-              color: theme.cardBorder
+              color: page.theme.cardBorder
             }
 
             // Inline actions: Auto-connect (Trusted) + Forget
@@ -527,17 +528,17 @@ Flickable {
               Text {
                 textFormat: Text.PlainText
                 text: I18n.t("hob.bt.trusted")
-                color: theme.dimFg
-                font.family: theme.uiFontFamily
+                color: page.theme.dimFg
+                font.family: page.theme.uiFontFamily
                 font.pixelSize: Style.font.caption
                 Layout.alignment: Qt.AlignVCenter
               }
 
               ToggleSwitch {
                 checked: btCard.info ? !!btCard.info.trusted : true
-                foreground: theme.fg
+                foreground: page.theme.fg
                 Layout.alignment: Qt.AlignVCenter
-                onToggled: root.setBtTrusted(modelData.address, !(btCard.info ? !!btCard.info.trusted : true))
+                onToggled: page.root.setBtTrusted(btCard.modelData.address, !(btCard.info ? !!btCard.info.trusted : true))
               }
 
               Item { Layout.fillWidth: true }
@@ -546,7 +547,7 @@ Flickable {
                 theme: page.theme
                 text: I18n.t("hob.bt.forget")
                 Layout.alignment: Qt.AlignVCenter
-                onClicked: root.forgetBtDevice(modelData)
+                onClicked: page.root.forgetBtDevice(btCard.modelData)
               }
             }
           }
@@ -556,23 +557,24 @@ Flickable {
 
     // --- 2. Paired Devices (click to Connect, hover × to Forget) ---
     SectionLabel {
-      visible: root.btEnabled && root.btPaired.length > 0
+      visible: page.root.btEnabled && page.root.btPaired.length > 0
       theme: page.theme
-      text: I18n.t("hob.bt.pairedSection").arg(root.btPaired.length)
+      text: I18n.t("hob.bt.pairedSection").arg(page.root.btPaired.length)
     }
 
     Repeater {
-      model: root.btEnabled ? root.btPaired : []
+      model: page.root.btEnabled ? page.root.btPaired : []
       delegate: BentoCard {
+        id: pairedCard
         required property var modelData
-        readonly property string pendingTxt: root.btPending[modelData.address] ? String(root.btPending[modelData.address]) : ""
+        readonly property string pendingTxt: page.root.btPending[modelData.address] ? String(page.root.btPending[modelData.address]) : ""
 
         theme: page.theme
         width: col.width
         height: Style.space(46)
         padding: Style.space(10)
         clickable: true
-        onClicked: root.toggleBtDevice(modelData)
+        onClicked: page.root.toggleBtDevice(modelData)
 
         RowLayout {
           anchors.fill: parent
@@ -580,9 +582,9 @@ Flickable {
 
           Text {
             textFormat: Text.PlainText
-            text: modelData.glyph
-            color: theme.fg
-            font.family: theme.fontFamily
+            text: pairedCard.modelData.glyph
+            color: page.theme.fg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.title
             Layout.alignment: Qt.AlignVCenter
           }
@@ -595,9 +597,9 @@ Flickable {
             Text {
               width: parent.width
               textFormat: Text.PlainText
-              text: modelData.name
-              color: theme.fg
-              font.family: theme.uiFontFamily
+              text: pairedCard.modelData.name
+              color: page.theme.fg
+              font.family: page.theme.uiFontFamily
               font.pixelSize: Style.font.bodySmall
               maximumLineCount: 1
               elide: Text.ElideRight
@@ -607,13 +609,13 @@ Flickable {
               width: parent.width
               textFormat: Text.PlainText
               text: busyDots3.text
-              color: pendingTxt !== "" ? theme.accent : theme.dimFg
-              font.family: theme.fontFamily
+              color: pairedCard.pendingTxt !== "" ? page.theme.accent : page.theme.dimFg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.caption - 1
               maximumLineCount: 1
               elide: Text.ElideRight
 
-              BusyDots { id: busyDots3; message: pendingTxt !== "" ? pendingTxt : I18n.t("hob.bt.paired") }
+              BusyDots { id: busyDots3; message: pairedCard.pendingTxt !== "" ? pairedCard.pendingTxt : I18n.t("hob.bt.paired") }
             }
           }
 
@@ -623,7 +625,7 @@ Flickable {
             iconText: "󰅖"
             active: false
             Layout.alignment: Qt.AlignVCenter
-            onClicked: root.forgetBtDevice(modelData)
+            onClicked: page.root.forgetBtDevice(pairedCard.modelData)
           }
         }
       }
@@ -631,13 +633,13 @@ Flickable {
 
     // --- 3. Nearby Discovered Devices ---
     SectionLabel {
-      visible: root.btEnabled && root.btDiscovered.length > 0
+      visible: page.root.btEnabled && page.root.btDiscovered.length > 0
       theme: page.theme
-      text: I18n.t("hob.bt.nearbySection").arg(root.btDiscovered.length)
+      text: I18n.t("hob.bt.nearbySection").arg(page.root.btDiscovered.length)
     }
 
     Repeater {
-      model: root.btEnabled ? root.btDiscovered : []
+      model: page.root.btEnabled ? page.root.btDiscovered : []
       delegate: DeviceRow {
         required property var modelData
         theme: page.theme
@@ -645,8 +647,8 @@ Flickable {
         iconText: modelData.glyph
         title: modelData.name
         active: false
-        statusText: root.btPending[modelData.address] ? String(root.btPending[modelData.address]) : I18n.t("hob.bt.pair")
-        onClicked: root.toggleBtDevice(modelData)
+        statusText: page.root.btPending[modelData.address] ? String(page.root.btPending[modelData.address]) : I18n.t("hob.bt.pair")
+        onClicked: page.root.toggleBtDevice(modelData)
       }
     }
   }

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -121,7 +122,7 @@ Flickable {
           IconBadge {
             theme: page.theme
             size: Style.space(32)
-            iconText: root.wifiCardGlyph
+            iconText: page.root.wifiCardGlyph
             active: true
             interactive: false
             Layout.alignment: Qt.AlignVCenter
@@ -135,9 +136,9 @@ Flickable {
             Text {
               width: parent.width
               textFormat: Text.PlainText
-              text: String(page.info.ssid || root.connectedWifiSsid || (root.isEthernetActive ? "Ethernet" : I18n.t("hob.net.wiredTunnel")))
-              color: theme.fg
-              font.family: theme.uiFontFamily
+              text: String(page.info.ssid || page.root.connectedWifiSsid || (page.root.isEthernetActive ? "Ethernet" : I18n.t("hob.net.wiredTunnel")))
+              color: page.theme.fg
+              font.family: page.theme.uiFontFamily
               font.pixelSize: Style.font.bodySmall
               font.weight: Font.DemiBold
               elide: Text.ElideRight
@@ -149,13 +150,13 @@ Flickable {
               text: {
                 var parts = []
                 if (page.info.bitrate) parts.push(String(page.info.bitrate).replace(/\s*MBit\/s/i, " Mbps"))
-                if (root.netBandCurrent) parts.push(root.netBandCurrent + " GHz")
+                if (page.root.netBandCurrent) parts.push(page.root.netBandCurrent + " GHz")
                 if (page.info.signal_dbm) parts.push(String(page.info.signal_dbm) + " dBm")
                 if (parts.length === 0 && page.info.iface) parts.push(String(page.info.iface))
                 return parts.join(" · ")
               }
-              color: theme.dimFg
-              font.family: theme.fontFamily
+              color: page.theme.dimFg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.caption - 1
               elide: Text.ElideRight
             }
@@ -167,12 +168,12 @@ Flickable {
 
             IconBadge {
               id: qrBtn
-              visible: root.wifiEnabled && (String(page.info.type || "") === "wifi" || root.connectedWifiSsid !== "")
+              visible: page.root.wifiEnabled && (String(page.info.type || "") === "wifi" || page.root.connectedWifiSsid !== "")
               theme: page.theme
               size: Style.space(30)
               iconText: "󰐲"
               active: false
-              onClicked: root.openWifiQr()
+              onClicked: page.root.openWifiQr()
             }
 
             IconBadge {
@@ -181,7 +182,7 @@ Flickable {
               size: Style.space(30)
               iconText: "󰓅"
               active: false
-              onClicked: root.openSpeedTest()
+              onClicked: page.root.openSpeedTest()
             }
           }
         }
@@ -189,7 +190,7 @@ Flickable {
         Rectangle {
           width: parent.width
           height: 1
-          color: theme.cardBorder
+          color: page.theme.cardBorder
         }
 
         // 2x4 Live Network Telemetry Grid (matches reynard.network)
@@ -200,78 +201,78 @@ Flickable {
           rowSpacing: Style.space(5)
 
           // Row 1: Ping | Router
-          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.ping"); color: theme.dimFg; font.family: theme.uiFontFamily; font.pixelSize: Style.font.caption }
+          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.ping"); color: page.theme.dimFg; font.family: page.theme.uiFontFamily; font.pixelSize: Style.font.caption }
           Text {
             textFormat: Text.PlainText
             text: page.formatPing(page.info.internet_ping_ms)
-            color: theme.fg
-            font.family: theme.fontFamily
+            color: page.theme.fg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             horizontalAlignment: Text.AlignRight
             Layout.fillWidth: true
           }
-          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.router"); color: theme.dimFg; font.family: theme.uiFontFamily; font.pixelSize: Style.font.caption }
+          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.router"); color: page.theme.dimFg; font.family: page.theme.uiFontFamily; font.pixelSize: Style.font.caption }
           Text {
             textFormat: Text.PlainText
             text: page.formatPing(page.info.router_ping_ms)
-            color: theme.fg
-            font.family: theme.fontFamily
+            color: page.theme.fg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             horizontalAlignment: Text.AlignRight
             Layout.fillWidth: true
           }
 
           // Row 2: Receiving | Sending
-          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.receiving"); color: theme.dimFg; font.family: theme.uiFontFamily; font.pixelSize: Style.font.caption }
+          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.receiving"); color: page.theme.dimFg; font.family: page.theme.uiFontFamily; font.pixelSize: Style.font.caption }
           Text {
             textFormat: Text.PlainText
             text: page.formatRate(page.netRate.rxKbps)
-            color: theme.accent
-            font.family: theme.fontFamily
+            color: page.theme.accent
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             horizontalAlignment: Text.AlignRight
             Layout.fillWidth: true
           }
-          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.sending"); color: theme.dimFg; font.family: theme.uiFontFamily; font.pixelSize: Style.font.caption }
+          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.sending"); color: page.theme.dimFg; font.family: page.theme.uiFontFamily; font.pixelSize: Style.font.caption }
           Text {
             textFormat: Text.PlainText
             text: page.formatRate(page.netRate.txKbps)
-            color: theme.secondaryAccent
-            font.family: theme.fontFamily
+            color: page.theme.secondaryAccent
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             horizontalAlignment: Text.AlignRight
             Layout.fillWidth: true
           }
 
           // Row 3: Downloaded | Uploaded
-          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.downloaded"); color: theme.dimFg; font.family: theme.uiFontFamily; font.pixelSize: Style.font.caption }
+          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.downloaded"); color: page.theme.dimFg; font.family: page.theme.uiFontFamily; font.pixelSize: Style.font.caption }
           Text {
             textFormat: Text.PlainText
             text: page.formatBytes(page.info.rx_bytes)
-            color: theme.fg
-            font.family: theme.fontFamily
+            color: page.theme.fg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             horizontalAlignment: Text.AlignRight
             Layout.fillWidth: true
           }
-          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.uploaded"); color: theme.dimFg; font.family: theme.uiFontFamily; font.pixelSize: Style.font.caption }
+          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.uploaded"); color: page.theme.dimFg; font.family: page.theme.uiFontFamily; font.pixelSize: Style.font.caption }
           Text {
             textFormat: Text.PlainText
             text: page.formatBytes(page.info.tx_bytes)
-            color: theme.fg
-            font.family: theme.fontFamily
+            color: page.theme.fg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             horizontalAlignment: Text.AlignRight
             Layout.fillWidth: true
           }
 
           // Row 4: IP Address (click to copy) | Gateway (click to copy)
-          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.ipAddress"); color: theme.dimFg; font.family: theme.uiFontFamily; font.pixelSize: Style.font.caption }
+          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.ipAddress"); color: page.theme.dimFg; font.family: page.theme.uiFontFamily; font.pixelSize: Style.font.caption }
           Text {
             textFormat: Text.PlainText
             text: page.copiedField === "ip" ? I18n.t("hob.net.copied") : String(page.info.ip || "--")
-            color: page.copiedField === "ip" ? theme.accent : (ipCopyMouse.containsMouse ? theme.accent : theme.fg)
-            font.family: theme.fontFamily
+            color: page.copiedField === "ip" ? page.theme.accent : (ipCopyMouse.containsMouse ? page.theme.accent : page.theme.fg)
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             horizontalAlignment: Text.AlignRight
             Layout.fillWidth: true
@@ -283,12 +284,12 @@ Flickable {
               onClicked: page.copyField("ip", page.info.ip)
             }
           }
-          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.gateway"); color: theme.dimFg; font.family: theme.uiFontFamily; font.pixelSize: Style.font.caption }
+          Text { textFormat: Text.PlainText; text: I18n.t("hob.net.gateway"); color: page.theme.dimFg; font.family: page.theme.uiFontFamily; font.pixelSize: Style.font.caption }
           Text {
             textFormat: Text.PlainText
             text: page.copiedField === "gw" ? I18n.t("hob.net.copied") : String(page.info.gateway || "--")
-            color: page.copiedField === "gw" ? theme.accent : (gwCopyMouse.containsMouse ? theme.accent : theme.fg)
-            font.family: theme.fontFamily
+            color: page.copiedField === "gw" ? page.theme.accent : (gwCopyMouse.containsMouse ? page.theme.accent : page.theme.fg)
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption
             horizontalAlignment: Text.AlignRight
             Layout.fillWidth: true
@@ -306,7 +307,7 @@ Flickable {
 
     // --- 2. Wi-Fi Band Selector (matches reynard.network) ---
     BentoCard {
-      visible: root.canSelectNetBand
+      visible: page.root.canSelectNetBand
       theme: page.theme
       width: parent.width
       implicitHeight: bandCol.implicitHeight + Style.space(20)
@@ -324,8 +325,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: page.bandHeaderTitle
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Bold
             font.letterSpacing: 0.8
@@ -336,8 +337,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.net.automatic")
-            color: theme.dimFg
-            font.family: theme.uiFontFamily
+            color: page.theme.dimFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption - 1
             font.weight: Font.Bold
             font.letterSpacing: 0.6
@@ -345,23 +346,23 @@ Flickable {
           }
 
           ToggleSwitch {
-            checked: !root.netBandPinned
-            busy: root.netBandBusy
-            foreground: theme.fg
+            checked: !page.root.netBandPinned
+            busy: page.root.netBandBusy
+            foreground: page.theme.fg
             Layout.alignment: Qt.AlignVCenter
-            onToggled: root.toggleNetBandAuto()
+            onToggled: page.root.toggleNetBandAuto()
           }
         }
 
         SegmentedPills {
-          visible: root.netBandPinned && page.bandItems.length > 0
+          visible: page.root.netBandPinned && page.bandItems.length > 0
           theme: page.theme
           width: parent.width
           monospace: true
           itemHeight: Style.space(28)
           items: page.bandItems
-          currentValue: root.netBandSelected
-          onSelected: function(idx, val) { root.setNetBand(String(val)) }
+          currentValue: page.root.netBandSelected
+          onSelected: function(idx, val) { page.root.setNetBand(String(val)) }
         }
       }
     }
@@ -381,8 +382,8 @@ Flickable {
         Text {
           textFormat: Text.PlainText
           text: I18n.t("hob.net.dnsProvider")
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption
           font.weight: Font.Bold
           font.letterSpacing: 0.8
@@ -393,33 +394,34 @@ Flickable {
           width: parent.width
           itemHeight: Style.space(28)
           items: ["DHCP", "Cloudflare", "Google", "Custom"]
-          currentValue: root.dnsProvider
-          onSelected: function(idx, val) { root.setDnsProvider(String(val)) }
+          currentValue: page.root.dnsProvider
+          onSelected: function(idx, val) { page.root.setDnsProvider(String(val)) }
         }
       }
     }
 
     // --- 4. Wi-Fi Off / Empty Notice ---
     Text {
-      visible: !root.wifiEnabled || root.wifiRows.length === 0
+      visible: !page.root.wifiEnabled || page.root.wifiRows.length === 0
       width: parent.width
       textFormat: Text.PlainText
-      text: !root.wifiEnabled ? I18n.t("hob.net.wifiOff") : I18n.t("hob.net.noNetworks")
-      color: theme.dimFg
-      font.family: theme.uiFontFamily
+      text: !page.root.wifiEnabled ? I18n.t("hob.net.wifiOff") : I18n.t("hob.net.noNetworks")
+      color: page.theme.dimFg
+      font.family: page.theme.uiFontFamily
       font.pixelSize: Style.font.caption
     }
 
     // --- 5. Known Networks ---
     SectionLabel {
-      visible: root.wifiEnabled && page.knownRows.length > 0
+      visible: page.root.wifiEnabled && page.knownRows.length > 0
       theme: page.theme
       text: I18n.t("hob.net.knownNetworks")
     }
 
     Repeater {
-      model: root.wifiEnabled ? page.knownRows : []
+      model: page.root.wifiEnabled ? page.knownRows : []
       delegate: BentoCard {
+        id: knownCard
         required property var modelData
         theme: page.theme
         width: col.width
@@ -428,8 +430,8 @@ Flickable {
         active: modelData.connected
         clickable: true
         onClicked: {
-          if (modelData.connected) root.openWifiDetail(modelData.ssid)
-          else root.connectWifiRow(modelData)
+          if (modelData.connected) page.root.openWifiDetail(modelData.ssid)
+          else page.root.connectWifiRow(modelData)
         }
 
         RowLayout {
@@ -438,9 +440,9 @@ Flickable {
 
           Text {
             textFormat: Text.PlainText
-            text: modelData.glyph
-            color: modelData.connected ? theme.accent : theme.fg
-            font.family: theme.fontFamily
+            text: knownCard.modelData.glyph
+            color: knownCard.modelData.connected ? page.theme.accent : page.theme.fg
+            font.family: page.theme.fontFamily
             font.pixelSize: Style.font.title
             Layout.alignment: Qt.AlignVCenter
           }
@@ -453,20 +455,20 @@ Flickable {
             Text {
               width: parent.width
               textFormat: Text.PlainText
-              text: modelData.ssid + (modelData.secure ? " 󰌾" : "")
-              color: theme.fg
-              font.family: theme.uiFontFamily
+              text: knownCard.modelData.ssid + (knownCard.modelData.secure ? " 󰌾" : "")
+              color: page.theme.fg
+              font.family: page.theme.uiFontFamily
               font.pixelSize: Style.font.bodySmall
-              font.weight: modelData.connected ? Font.DemiBold : Font.Normal
+              font.weight: knownCard.modelData.connected ? Font.DemiBold : Font.Normal
               elide: Text.ElideRight
             }
 
             Text {
               width: parent.width
               textFormat: Text.PlainText
-              text: modelData.connected ? I18n.t("hob.common.connected") : (I18n.t("hob.net.saved") + " · " + modelData.percent + "%")
-              color: theme.dimFg
-              font.family: theme.fontFamily
+              text: knownCard.modelData.connected ? I18n.t("hob.common.connected") : (I18n.t("hob.net.saved") + " · " + knownCard.modelData.percent + "%")
+              color: page.theme.dimFg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.caption
               elide: Text.ElideRight
             }
@@ -479,7 +481,7 @@ Flickable {
             active: false
             ghost: true
             Layout.alignment: Qt.AlignVCenter
-            onClicked: root.openWifiDetail(modelData.ssid)
+            onClicked: page.root.openWifiDetail(knownCard.modelData.ssid)
           }
         }
       }
@@ -487,14 +489,15 @@ Flickable {
 
     // --- 6. Other Networks (with info inspector + inline password prompt) ---
     SectionLabel {
-      visible: root.wifiEnabled && page.otherRows.length > 0
+      visible: page.root.wifiEnabled && page.otherRows.length > 0
       theme: page.theme
       text: I18n.t("hob.net.otherNetworks")
     }
 
     Repeater {
-      model: root.wifiEnabled ? page.otherRows : []
+      model: page.root.wifiEnabled ? page.otherRows : []
       delegate: Column {
+        id: otherNetwork
         required property var modelData
         width: col.width
         spacing: Style.space(6)
@@ -505,7 +508,7 @@ Flickable {
           height: Style.space(40)
           padding: Style.space(10)
           clickable: true
-          onClicked: root.connectWifiRow(modelData)
+          onClicked: page.root.connectWifiRow(otherNetwork.modelData)
 
           RowLayout {
             anchors.fill: parent
@@ -513,18 +516,18 @@ Flickable {
 
             Text {
               textFormat: Text.PlainText
-              text: modelData.glyph
-              color: theme.fg
-              font.family: theme.fontFamily
+              text: otherNetwork.modelData.glyph
+              color: page.theme.fg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.title
               Layout.alignment: Qt.AlignVCenter
             }
 
             Text {
               textFormat: Text.PlainText
-              text: modelData.ssid + (modelData.secure ? " 󰌾" : "")
-              color: theme.fg
-              font.family: theme.uiFontFamily
+              text: otherNetwork.modelData.ssid + (otherNetwork.modelData.secure ? " 󰌾" : "")
+              color: page.theme.fg
+              font.family: page.theme.uiFontFamily
               font.pixelSize: Style.font.bodySmall
               elide: Text.ElideRight
               Layout.fillWidth: true
@@ -533,9 +536,9 @@ Flickable {
 
             Text {
               textFormat: Text.PlainText
-              text: modelData.percent + "%"
-              color: theme.dimFg
-              font.family: theme.fontFamily
+              text: otherNetwork.modelData.percent + "%"
+              color: page.theme.dimFg
+              font.family: page.theme.fontFamily
               font.pixelSize: Style.font.caption
               Layout.alignment: Qt.AlignVCenter
             }
@@ -547,14 +550,14 @@ Flickable {
               active: false
               ghost: true
               Layout.alignment: Qt.AlignVCenter
-              onClicked: root.openWifiDetail(modelData.ssid)
+              onClicked: page.root.openWifiDetail(otherNetwork.modelData.ssid)
             }
           }
         }
 
         // Inline password prompt for secured new networks
         BentoCard {
-          visible: root.wifiPasswordSsid === modelData.ssid
+          visible: page.root.wifiPasswordSsid === otherNetwork.modelData.ssid
           theme: page.theme
           width: parent.width
           height: Style.space(42)
@@ -569,20 +572,20 @@ Flickable {
               id: pskField
               width: parent.width - joinBtn.width - parent.spacing
               height: parent.height
-              placeholderText: "Password for " + modelData.ssid
+              placeholderText: "Password for " + otherNetwork.modelData.ssid
               echoMode: TextInput.Password
-              color: theme.fg
-              placeholderTextColor: theme.subtleFg
-              font.family: theme.uiFontFamily
+              color: page.theme.fg
+              placeholderTextColor: page.theme.subtleFg
+              font.family: page.theme.uiFontFamily
               font.pixelSize: Style.font.caption
               verticalAlignment: TextInput.AlignVCenter
               background: Rectangle {
                 color: Qt.rgba(0, 0, 0, 0.25)
-                radius: Math.min(theme.radius, Style.space(4))
+                radius: Math.min(page.theme.radius, Style.space(4))
                 border.width: 1
-                border.color: pskField.activeFocus ? theme.accent : theme.cardBorder
+                border.color: pskField.activeFocus ? page.theme.accent : page.theme.cardBorder
               }
-              onAccepted: root.submitWifiPassword(modelData, text)
+              onAccepted: page.root.submitWifiPassword(otherNetwork.modelData, text)
               onVisibleChanged: if (visible) { text = ""; forceActiveFocus() }
             }
 
@@ -590,14 +593,14 @@ Flickable {
               id: joinBtn
               width: Style.space(60)
               height: parent.height
-              radius: Math.min(theme.radius, Style.space(4))
-              color: joinMouse.containsMouse ? theme.accent : theme.badgeOnFill
+              radius: Math.min(page.theme.radius, Style.space(4))
+              color: joinMouse.containsMouse ? page.theme.accent : page.theme.badgeOnFill
               Text {
                 anchors.centerIn: parent
                 textFormat: Text.PlainText
                 text: I18n.t("hob.net.join")
-                color: theme.badgeOnText
-                font.family: theme.uiFontFamily
+                color: page.theme.badgeOnText
+                font.family: page.theme.uiFontFamily
                 font.pixelSize: Style.font.caption
                 font.weight: Font.DemiBold
               }
@@ -606,7 +609,7 @@ Flickable {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.submitWifiPassword(modelData, pskField.text)
+                onClicked: page.root.submitWifiPassword(otherNetwork.modelData, pskField.text)
               }
             }
           }

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // The search line of a keyboard-driven panel. It is a TextInput because Qt

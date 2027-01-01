@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import Quickshell
@@ -979,6 +980,7 @@ Item {
       }
 
       Row {
+        id: stepRow
         required property var modelData
         spacing: Style.space(10)
         width: turnItem.width
@@ -989,15 +991,15 @@ Item {
           width: Style.space(18)
           horizontalAlignment: Text.AlignHCenter
           textFormat: Text.PlainText
-          text: String.fromCodePoint(modelData.state === "done" ? 0xF012C : modelData.state === "running" ? 0xF0142 : 0xF0156)
-          color: modelData.state === "done" ? Commons.Color.accent : modelData.state === "running" ? root.foreground : Commons.Color.urgent
+          text: String.fromCodePoint(stepRow.modelData.state === "done" ? 0xF012C : stepRow.modelData.state === "running" ? 0xF0142 : 0xF0156)
+          color: stepRow.modelData.state === "done" ? Commons.Color.accent : stepRow.modelData.state === "running" ? root.foreground : Commons.Color.urgent
           font.family: root.fontFamily
           font.pixelSize: Style.font.title
         }
         Label {
           width: parent.width - stateMark.width - parent.spacing
-          text: modelData.why
-          color: modelData.state === "running" ? root.foreground : root.quiet
+          text: stepRow.modelData.why
+          color: stepRow.modelData.state === "running" ? root.foreground : root.quiet
           maximumLineCount: 1
         }
       }

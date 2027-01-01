@@ -4,6 +4,7 @@
 // The engine began as Omapager, Copyright (c) 2026 Neil Jagdish Patel, under
 // the MIT License (https://github.com/omacom/omapager).
 
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io

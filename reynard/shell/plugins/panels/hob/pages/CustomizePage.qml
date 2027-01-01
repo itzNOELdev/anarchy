@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -153,8 +154,8 @@ Flickable {
         Text {
           textFormat: Text.PlainText
           text: I18n.t("hob.custom.widgetsOrder")
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption
           font.weight: Font.Bold
           font.letterSpacing: 0.8
@@ -164,8 +165,8 @@ Flickable {
           width: parent.width
           textFormat: Text.PlainText
           text: I18n.t("hob.custom.widgetsHint")
-          color: theme.subtleFg
-          font.family: theme.uiFontFamily
+          color: page.theme.subtleFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption - 1
           elide: Text.ElideRight
         }
@@ -176,18 +177,18 @@ Flickable {
           readonly property int rowHeight: Style.space(42)
           readonly property int rowSpacing: Style.space(5)
           readonly property int rowStep: rowHeight + rowSpacing
-          implicitHeight: Math.max(0, root.defaultSectionOrder.length * rowStep - rowSpacing)
+          implicitHeight: Math.max(0, page.root.defaultSectionOrder.length * rowStep - rowSpacing)
           height: implicitHeight
 
           // Fixed immutable model so delegates are never destroyed mid-drag.
           Repeater {
-            model: root.defaultSectionOrder
+            model: page.root.defaultSectionOrder
             delegate: Rectangle {
               id: secRow
               required property string modelData
               required property int index
               readonly property var meta: page.sectionMeta(modelData)
-              readonly property bool enabledVal: root.isSectionEnabled(modelData)
+              readonly property bool enabledVal: page.root.isSectionEnabled(modelData)
               readonly property bool isDragging: page.draggingKey === modelData
               readonly property bool isGrabbed: dragMouse.pressed || isDragging
               readonly property int slotIndex: {
@@ -200,12 +201,12 @@ Flickable {
               z: isGrabbed ? 100 : 1
               y: isDragging ? page.dragCurrentRowY : slotIndex * orderList.rowStep
               scale: isGrabbed ? 1.02 : 1.0
-              radius: Math.min(theme.radius, Style.space(4))
+              radius: Math.min(page.theme.radius, Style.space(4))
               color: isGrabbed
-                ? Qt.tint(theme.bg, theme.cardActiveFill)
-                : (dragMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.04))
+                ? Qt.tint(page.theme.bg, page.theme.cardActiveFill)
+                : (dragMouse.containsMouse ? page.theme.cardHoverFill : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.04))
               border.width: 1
-              border.color: isGrabbed ? theme.accent : (dragMouse.containsMouse ? theme.cardHoverBorder : theme.cardBorder)
+              border.color: isGrabbed ? page.theme.accent : (dragMouse.containsMouse ? page.theme.cardHoverBorder : page.theme.cardBorder)
               opacity: enabledVal || isGrabbed ? 1.0 : 0.62
 
               Behavior on y {
@@ -245,8 +246,8 @@ Flickable {
                         height: Style.space(16)
                         readonly property int dotSize: Math.max(2, Math.round(width * 4 / 24))
                         readonly property color dotColor: (dragMouse.containsMouse || dragMouse.pressed || secRow.isDragging)
-                          ? theme.fg
-                          : theme.subtleFg
+                          ? page.theme.fg
+                          : page.theme.subtleFg
 
                         Repeater {
                           model: [
@@ -285,8 +286,8 @@ Flickable {
                         width: parent.width
                         textFormat: Text.PlainText
                         text: secRow.meta.title
-                        color: theme.fg
-                        font.family: theme.uiFontFamily
+                        color: page.theme.fg
+                        font.family: page.theme.uiFontFamily
                         font.pixelSize: Style.font.bodySmall
                         font.weight: Font.Medium
                         maximumLineCount: 1
@@ -297,8 +298,8 @@ Flickable {
                         width: parent.width
                         textFormat: Text.PlainText
                         text: secRow.meta.sub
-                        color: theme.dimFg
-                        font.family: theme.uiFontFamily
+                        color: page.theme.dimFg
+                        font.family: page.theme.uiFontFamily
                         font.pixelSize: Style.font.caption - 2
                         maximumLineCount: 1
                         elide: Text.ElideRight
@@ -332,7 +333,7 @@ Flickable {
                     onPressed: function(mouse) {
                       if (mouse.button !== Qt.LeftButton) return
                       dragActive = false
-                      var startIdx = root.layoutOrder.indexOf(secRow.modelData)
+                      var startIdx = page.root.layoutOrder.indexOf(secRow.modelData)
                       pressRowY = Math.max(0, startIdx) * orderList.rowStep
                       pressMouseY = mapToItem(orderList, mouse.x, mouse.y).y
                     }
@@ -343,7 +344,7 @@ Flickable {
                       if (!dragActive) {
                         if (Math.abs(dy) < 3) return
                         dragActive = true
-                        page.dragOrder = root.layoutOrder.slice()
+                        page.dragOrder = page.root.layoutOrder.slice()
                         page.dragStartRowY = pressRowY
                         page.dragStartMouseY = pressMouseY
                         page.dragCurrentRowY = pressRowY
@@ -367,8 +368,8 @@ Flickable {
                       dragActive = false
                       if (page.draggingKey !== secRow.modelData) return
                       var committed = page.dragOrder.slice()
-                      if (orderChanged(committed, root.layoutOrder)) {
-                        root.setSectionOrder(committed)
+                      if (orderChanged(committed, page.root.layoutOrder)) {
+                        page.root.setSectionOrder(committed)
                       }
                       page.draggingKey = ""
                       page.dragOrder = []
@@ -390,16 +391,16 @@ Flickable {
                   Rectangle {
                     width: Style.space(22)
                     height: Style.space(22)
-                    radius: Math.min(theme.radius, Style.space(3))
-                    color: upMouse.containsMouse && secRow.slotIndex > 0 ? theme.cardHoverFill : "transparent"
+                    radius: Math.min(page.theme.radius, Style.space(3))
+                    color: upMouse.containsMouse && secRow.slotIndex > 0 ? page.theme.cardHoverFill : "transparent"
                     opacity: secRow.slotIndex > 0 ? 1.0 : 0.25
 
                     Text {
                       anchors.centerIn: parent
                       textFormat: Text.PlainText
                       text: "󰅃"
-                      color: upMouse.containsMouse && secRow.slotIndex > 0 ? theme.fg : theme.dimFg
-                      font.family: theme.fontFamily
+                      color: upMouse.containsMouse && secRow.slotIndex > 0 ? page.theme.fg : page.theme.dimFg
+                      font.family: page.theme.fontFamily
                       font.pixelSize: Style.font.bodySmall
                     }
 
@@ -409,23 +410,23 @@ Flickable {
                       enabled: secRow.slotIndex > 0 && page.draggingKey === ""
                       hoverEnabled: true
                       cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                      onClicked: root.moveSection(secRow.slotIndex, secRow.slotIndex - 1)
+                      onClicked: page.root.moveSection(secRow.slotIndex, secRow.slotIndex - 1)
                     }
                   }
 
                   Rectangle {
                     width: Style.space(22)
                     height: Style.space(22)
-                    radius: Math.min(theme.radius, Style.space(3))
-                    color: downMouse.containsMouse && secRow.slotIndex < page.effectiveOrder.length - 1 ? theme.cardHoverFill : "transparent"
+                    radius: Math.min(page.theme.radius, Style.space(3))
+                    color: downMouse.containsMouse && secRow.slotIndex < page.effectiveOrder.length - 1 ? page.theme.cardHoverFill : "transparent"
                     opacity: secRow.slotIndex < page.effectiveOrder.length - 1 ? 1.0 : 0.25
 
                     Text {
                       anchors.centerIn: parent
                       textFormat: Text.PlainText
                       text: "󰅀"
-                      color: downMouse.containsMouse && secRow.slotIndex < page.effectiveOrder.length - 1 ? theme.fg : theme.dimFg
-                      font.family: theme.fontFamily
+                      color: downMouse.containsMouse && secRow.slotIndex < page.effectiveOrder.length - 1 ? page.theme.fg : page.theme.dimFg
+                      font.family: page.theme.fontFamily
                       font.pixelSize: Style.font.bodySmall
                     }
 
@@ -435,16 +436,16 @@ Flickable {
                       enabled: secRow.slotIndex < page.effectiveOrder.length - 1 && page.draggingKey === ""
                       hoverEnabled: true
                       cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                      onClicked: root.moveSection(secRow.slotIndex, secRow.slotIndex + 1)
+                      onClicked: page.root.moveSection(secRow.slotIndex, secRow.slotIndex + 1)
                     }
                   }
                 }
 
                 ToggleSwitch {
                   checked: secRow.enabledVal
-                  foreground: theme.fg
+                  foreground: page.theme.fg
                   Layout.alignment: Qt.AlignVCenter
-                  onToggled: root.setSectionVisible(secRow.modelData, !secRow.enabledVal)
+                  onToggled: page.root.setSectionVisible(secRow.modelData, !secRow.enabledVal)
                 }
               }
             }
@@ -468,8 +469,8 @@ Flickable {
         Text {
           textFormat: Text.PlainText
           text: I18n.t("hob.custom.tiles")
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption
           font.weight: Font.Bold
           font.letterSpacing: 0.8
@@ -483,8 +484,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.custom.connectivity")
-            color: theme.subtleFg
-            font.family: theme.uiFontFamily
+            color: page.theme.subtleFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption - 1
           }
 
@@ -497,15 +498,15 @@ Flickable {
               width: parent.w2
               iconText: "󰤨"
               label: "Wi-Fi"
-              checked: root.tileVisible("wifi")
-              onToggled: root.setTileVisible("wifi", !root.tileVisible("wifi"))
+              checked: page.root.tileVisible("wifi")
+              onToggled: page.root.setTileVisible("wifi", !page.root.tileVisible("wifi"))
             }
             TileChip {
               width: parent.w2
               iconText: "󰂯"
               label: "Bluetooth"
-              checked: root.tileVisible("bluetooth")
-              onToggled: root.setTileVisible("bluetooth", !root.tileVisible("bluetooth"))
+              checked: page.root.tileVisible("bluetooth")
+              onToggled: page.root.setTileVisible("bluetooth", !page.root.tileVisible("bluetooth"))
             }
           }
         }
@@ -518,8 +519,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.custom.focusModes")
-            color: theme.subtleFg
-            font.family: theme.uiFontFamily
+            color: page.theme.subtleFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption - 1
           }
 
@@ -532,22 +533,22 @@ Flickable {
               width: parent.w3
               iconText: "󰂛"
               label: "DND"
-              checked: root.tileVisible("dnd")
-              onToggled: root.setTileVisible("dnd", !root.tileVisible("dnd"))
+              checked: page.root.tileVisible("dnd")
+              onToggled: page.root.setTileVisible("dnd", !page.root.tileVisible("dnd"))
             }
             TileChip {
               width: parent.w3
               iconText: "󰔎"
               label: I18n.t("hob.nightlight.title")
-              checked: root.tileVisible("nightlight")
-              onToggled: root.setTileVisible("nightlight", !root.tileVisible("nightlight"))
+              checked: page.root.tileVisible("nightlight")
+              onToggled: page.root.setTileVisible("nightlight", !page.root.tileVisible("nightlight"))
             }
             TileChip {
               width: parent.w3
               iconText: "󰅶"
               label: I18n.t("hob.stayAwake.title")
-              checked: root.tileVisible("stayawake")
-              onToggled: root.setTileVisible("stayawake", !root.tileVisible("stayawake"))
+              checked: page.root.tileVisible("stayawake")
+              onToggled: page.root.setTileVisible("stayawake", !page.root.tileVisible("stayawake"))
             }
           }
         }
@@ -560,8 +561,8 @@ Flickable {
           Text {
             textFormat: Text.PlainText
             text: I18n.t("hob.custom.quickActions")
-            color: theme.subtleFg
-            font.family: theme.uiFontFamily
+            color: page.theme.subtleFg
+            font.family: page.theme.uiFontFamily
             font.pixelSize: Style.font.caption - 1
           }
 
@@ -574,29 +575,29 @@ Flickable {
               width: parent.w4
               iconText: "󰄀"
               label: "Shot"
-              checked: root.tileVisible("screenshot")
-              onToggled: root.setTileVisible("screenshot", !root.tileVisible("screenshot"))
+              checked: page.root.tileVisible("screenshot")
+              onToggled: page.root.setTileVisible("screenshot", !page.root.tileVisible("screenshot"))
             }
             TileChip {
               width: parent.w4
               iconText: "󰕧"
               label: I18n.t("hob.action.record")
-              checked: root.tileVisible("record")
-              onToggled: root.setTileVisible("record", !root.tileVisible("record"))
+              checked: page.root.tileVisible("record")
+              onToggled: page.root.setTileVisible("record", !page.root.tileVisible("record"))
             }
             TileChip {
               width: parent.w4
               iconText: "󰸌"
               label: I18n.t("hob.action.style")
-              checked: root.tileVisible("style")
-              onToggled: root.setTileVisible("style", !root.tileVisible("style"))
+              checked: page.root.tileVisible("style")
+              onToggled: page.root.setTileVisible("style", !page.root.tileVisible("style"))
             }
             TileChip {
               width: parent.w4
               iconText: "󰌾"
               label: I18n.t("hob.action.lock")
-              checked: root.tileVisible("lock")
-              onToggled: root.setTileVisible("lock", !root.tileVisible("lock"))
+              checked: page.root.tileVisible("lock")
+              onToggled: page.root.setTileVisible("lock", !page.root.tileVisible("lock"))
             }
           }
         }
@@ -618,8 +619,8 @@ Flickable {
         Text {
           textFormat: Text.PlainText
           text: I18n.t("hob.custom.behavior")
-          color: theme.dimFg
-          font.family: theme.uiFontFamily
+          color: page.theme.dimFg
+          font.family: page.theme.uiFontFamily
           font.pixelSize: Style.font.caption
           font.weight: Font.Bold
           font.letterSpacing: 0.8
@@ -628,8 +629,8 @@ Flickable {
         PrefSwitchRow {
           title: I18n.t("hob.custom.keyNav")
           subtitle: I18n.t("hob.custom.keyNavSub")
-          checked: root.keyboardShortcutsEnabled
-          onToggled: root.setLayoutPref("keyboardShortcuts", !root.keyboardShortcutsEnabled)
+          checked: page.root.keyboardShortcutsEnabled
+          onToggled: page.root.setLayoutPref("keyboardShortcuts", !page.root.keyboardShortcutsEnabled)
         }
       }
     }

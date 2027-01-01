@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Read-only, self-scoped registry view for an installed third-party plugin.

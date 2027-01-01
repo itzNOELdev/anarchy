@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -23,6 +24,7 @@ Row {
   Repeater {
     model: seg.items
     delegate: Rectangle {
+      id: segment
       required property var modelData
       required property int index
       readonly property bool isObj: modelData !== null && typeof modelData === "object"
@@ -35,12 +37,12 @@ Row {
 
       width: seg.pillW
       height: seg.itemHeight
-      radius: Math.min(theme.radius, height / 2)
+      radius: Math.min(seg.theme.radius, height / 2)
       color: isCurrent
-        ? theme.badgeOnFill
-        : (segMouse.containsMouse ? theme.cardHoverFill : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.06))
+        ? seg.theme.badgeOnFill
+        : (segMouse.containsMouse ? seg.theme.cardHoverFill : Qt.rgba(seg.theme.fg.r, seg.theme.fg.g, seg.theme.fg.b, 0.06))
       border.width: isCurrent ? 0 : 1
-      border.color: segMouse.containsMouse && !isCurrent ? theme.cardHoverBorder : theme.cardBorder
+      border.color: segMouse.containsMouse && !isCurrent ? seg.theme.cardHoverBorder : seg.theme.cardBorder
 
       Behavior on color { ColorAnimation { duration: Style.duration(110) } }
 
@@ -50,11 +52,11 @@ Row {
         spacing: Style.space(5)
 
         Text {
-          visible: itemIcon !== ""
+          visible: segment.itemIcon !== ""
           textFormat: Text.PlainText
-          text: itemIcon
-          color: isCurrent ? theme.badgeOnText : theme.fg
-          font.family: theme.fontFamily
+          text: segment.itemIcon
+          color: segment.isCurrent ? seg.theme.badgeOnText : seg.theme.fg
+          font.family: seg.theme.fontFamily
           font.pixelSize: Style.font.bodySmall
           verticalAlignment: Text.AlignVCenter
           Layout.alignment: Qt.AlignVCenter
@@ -62,11 +64,11 @@ Row {
 
         Text {
           textFormat: Text.PlainText
-          text: itemLbl
-          color: isCurrent ? theme.badgeOnText : theme.fg
-          font.family: seg.monospace ? theme.fontFamily : theme.uiFontFamily
+          text: segment.itemLbl
+          color: segment.isCurrent ? seg.theme.badgeOnText : seg.theme.fg
+          font.family: seg.monospace ? seg.theme.fontFamily : seg.theme.uiFontFamily
           font.pixelSize: Style.font.caption
-          font.weight: isCurrent ? Font.DemiBold : Font.Medium
+          font.weight: segment.isCurrent ? Font.DemiBold : Font.Medium
           verticalAlignment: Text.AlignVCenter
           elide: Text.ElideRight
           Layout.alignment: Qt.AlignVCenter
@@ -80,7 +82,7 @@ Row {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: seg.selected(index, itemVal, modelData)
+        onClicked: seg.selected(segment.index, segment.itemVal, segment.modelData)
       }
     }
   }

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Instance, not a singleton — instantiated once by shell.qml and injected into

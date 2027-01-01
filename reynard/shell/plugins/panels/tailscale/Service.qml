@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -656,7 +657,7 @@ Item {
           root.accountsAccessDenied = true
           root.lastError = I18n.t("tailscale.authorizeToShowConnections")
         } else {
-          root.lastError = elideStatus(stderr || stdout || I18n.t("tailscale.listConnectionsFailed"))
+          root.lastError = root.elideStatus(stderr || stdout || I18n.t("tailscale.listConnectionsFailed"))
         }
       }
     }
@@ -686,7 +687,7 @@ Item {
       var stderr = String(actionStderr.text || root._actionError || "")
       if (exitCode !== 0) {
         root._desired = -1
-        root.lastError = elideStatus(stderr || stdout || I18n.t("tailscale.commandFailed"))
+        root.lastError = root.elideStatus(stderr || stdout || I18n.t("tailscale.commandFailed"))
         root.actionStatus = root.lastError
         actionStatusTimer.restart()
       } else {
@@ -734,7 +735,7 @@ Item {
         root._loginUrlOpened = false
         if (!opened) {
           root._desired = -1
-          root.lastError = elideStatus(combined) || (wasAdding ? I18n.t("tailscale.addAccountFailed") : (wasLogin ? I18n.t("tailscale.loginLinkUnavailable") : I18n.t("tailscale.upFailed")))
+          root.lastError = root.elideStatus(combined) || (wasAdding ? I18n.t("tailscale.addAccountFailed") : (wasLogin ? I18n.t("tailscale.loginLinkUnavailable") : I18n.t("tailscale.upFailed")))
           root.actionStatus = root.lastError
           actionStatusTimer.restart()
         }
@@ -754,7 +755,7 @@ Item {
       var stdout = String(switchStdout.text || root._switchOutput || "")
       var stderr = String(switchStderr.text || root._switchError || "")
       if (exitCode !== 0) {
-        root.lastError = elideStatus(stderr || stdout || I18n.t("tailscale.switchFailed"))
+        root.lastError = root.elideStatus(stderr || stdout || I18n.t("tailscale.switchFailed"))
         root.actionStatus = root.lastError
         actionStatusTimer.restart()
       } else {
@@ -780,7 +781,7 @@ Item {
       var stdout = String(renameStdout.text || root._renameOutput || "")
       var stderr = String(renameStderr.text || root._renameError || "")
       if (exitCode !== 0) {
-        root.lastError = elideStatus(stderr || stdout || I18n.t("tailscale.renameFailed"))
+        root.lastError = root.elideStatus(stderr || stdout || I18n.t("tailscale.renameFailed"))
         root.actionStatus = root.lastError
         actionStatusTimer.restart()
       } else {
@@ -803,7 +804,7 @@ Item {
       var stdout = String(exitNodeStdout.text || root._exitNodeOutput || "")
       var stderr = String(exitNodeStderr.text || root._exitNodeError || "")
       if (exitCode !== 0) {
-        root.lastError = elideStatus(stderr || stdout || I18n.t("tailscale.exitNodeFailed"))
+        root.lastError = root.elideStatus(stderr || stdout || I18n.t("tailscale.exitNodeFailed"))
         root.actionStatus = root.lastError
         actionStatusTimer.restart()
       } else {
@@ -825,7 +826,7 @@ Item {
       var stdout = String(operatorStdout.text || root._operatorOutput || "")
       var stderr = String(operatorStderr.text || root._operatorError || "")
       if (exitCode !== 0) {
-        root.lastError = elideStatus(stderr || stdout || I18n.t("tailscale.authorizationFailed"))
+        root.lastError = root.elideStatus(stderr || stdout || I18n.t("tailscale.authorizationFailed"))
         root.actionStatus = root.lastError
         actionStatusTimer.restart()
       } else {

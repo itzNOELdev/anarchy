@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.Ui
@@ -33,14 +34,14 @@ Rectangle {
     visible: !badge.hasSvg && badge.iconText !== ""
     anchors.fill: parent
     text: badge.iconText
-    fontFamily: theme.fontFamily
+    fontFamily: badge.theme.fontFamily
     fontSize: Math.round(badge.size * 0.50)
     paintedSize: Math.round(badge.size * 0.52)
     color: badge.urgent
-      ? theme.urgent
+      ? badge.theme.urgent
       : (badge.active
-        ? theme.badgeOnText
-        : (badge.ghost ? (badgeMouse.containsMouse ? theme.fg : theme.dimFg) : theme.badgeOffText))
+        ? badge.theme.badgeOnText
+        : (badge.ghost ? (badgeMouse.containsMouse ? badge.theme.fg : badge.theme.dimFg) : badge.theme.badgeOffText))
   }
 
   Item {
@@ -61,7 +62,7 @@ Rectangle {
 
     Rectangle {
       anchors.fill: parent
-      color: badge.active ? theme.badgeOnText : theme.badgeOffText
+      color: badge.active ? badge.theme.badgeOnText : badge.theme.badgeOffText
       layer.enabled: badge.hasSvg
       layer.effect: MultiEffect {
         maskEnabled: true

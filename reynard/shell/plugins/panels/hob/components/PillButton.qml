@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
 
@@ -38,8 +39,8 @@ Rectangle {
     verticalAlignment: Text.AlignVCenter
     textFormat: Text.PlainText
     text: pill.text
-    color: pill.active ? theme.badgeOnText : theme.fg
-    font.family: theme.uiFontFamily
+    color: pill.active ? pill.theme.badgeOnText : pill.theme.fg
+    font.family: pill.theme.uiFontFamily
     font.pixelSize: Style.font.caption
     font.weight: pill.active ? Font.DemiBold : Font.Medium
     elide: Text.ElideMiddle
