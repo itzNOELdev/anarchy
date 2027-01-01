@@ -108,15 +108,7 @@ run_set_splash
 helper_defaults=$(cat "$call_log")
 assert_args "omitted colors fall back to Tokyo Night splash defaults" "1a1b26 a9b1d6 7aa2f7 f7768e"
 
-qml_test_runner=""
-for candidate in /usr/lib/qt6/bin/qmltestrunner /usr/lib/qt6/qmltestrunner; do
-  if [[ -x $candidate ]]; then
-    qml_test_runner=$candidate
-    break
-  fi
-done
-
-if [[ -n $qml_test_runner ]]; then
+if qml_test_runner=$(find_qml_test_runner); then
   qml_fixture="$test_tmp/qml"
   mkdir -p "$qml_fixture/Quickshell/Io"
   cat >"$qml_fixture/Quickshell/qmldir" <<'EOF'

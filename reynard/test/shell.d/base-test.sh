@@ -51,6 +51,19 @@ skip() {
   printf 'ok - %s # SKIP\n' "$1"
 }
 
+# The unversioned qmltestrunner can be Qt 5 and exit successfully without
+# running any tests. Fedora installs the Qt 6 runner under lib64.
+find_qml_test_runner() {
+  local candidate
+  for candidate in /usr/lib64/qt6/bin/qmltestrunner /usr/lib/qt6/bin/qmltestrunner /usr/lib/qt6/qmltestrunner; do
+    if [[ -x $candidate ]]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
 fail() {
   local description="$1"
   local detail="${2:-}"

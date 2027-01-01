@@ -4,15 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-qml_test_runner=""
-for candidate in /usr/lib/qt6/bin/qmltestrunner /usr/lib/qt6/qmltestrunner; do
-  if [[ -x $candidate ]]; then
-    qml_test_runner=$candidate
-    break
-  fi
-done
-
-if [[ -z $qml_test_runner ]]; then
+if ! qml_test_runner=$(find_qml_test_runner); then
   skip "Qt6 qmltestrunner not found; skipping Color.loadColors tests"
   exit 0
 fi
@@ -42,6 +34,7 @@ import QtQuick
 QtObject {
   property string path: ""
   property bool watchChanges: false
+  property bool blockLoading: false
   property bool printErrors: false
   signal loaded()
   signal loadFailed()

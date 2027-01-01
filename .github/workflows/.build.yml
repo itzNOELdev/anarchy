@@ -79,6 +79,13 @@ jobs:
           sudo REYNARD_TEST_IMAGE=localhost/lint:ci reynard/test/in-image bash test/shell.d/qmllint-test.sh | tee "$RUNNER_TEMP/qmllint.log"
           # Skipped is not passed.
           grep -q '^ok - all' "$RUNNER_TEMP/qmllint.log"
+          # These Qt tests can only run in the image with development tools.
+          sudo REYNARD_TEST_IMAGE=localhost/lint:ci reynard/test/in-image bash -ec '
+            [[ -x /usr/lib64/qt6/bin/qmltestrunner ]]
+            for area in color-palette dropdown filter-input panel-key-catcher sized-image theme-set-splash; do
+              bash "test/shell.d/$area-test.sh"
+            done
+          '
           sudo podman rmi localhost/lint:ci
 
       # ── A pull request: boot what was built ──
