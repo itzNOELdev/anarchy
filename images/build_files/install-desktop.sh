@@ -93,7 +93,6 @@ for login in /etc/pam.d/sudo:reynard-sudo /usr/lib/pam.d/polkit-1:reynard-polkit
   done
 done
 install -d /etc/pam.d /etc/security /etc/sudoers.d /etc/mise/conf.d /etc/xdg/kitty /etc/xkb
-install -m644 "$SRC/etc/security/faillock.conf" /etc/security/faillock.conf
 install -m440 "$SRC"/etc/sudoers.d/* /etc/sudoers.d/
 install -m644 "$SRC"/etc/mise/conf.d/* /etc/mise/conf.d/
 install -m644 "$SRC/etc/xdg/kitty/kitty.conf" /etc/xdg/kitty/kitty.conf

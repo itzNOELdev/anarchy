@@ -25,7 +25,7 @@ If the broken deployment won't reach a terminal, select the previous boot entry 
 
 ### My password is rejected at login or sudo
 
-After too many wrong password attempts, `pam_faillock` temporarily locks the account (it clears after the lockout window). From another admin console (`Ctrl + Alt + F2`), run `sudo faillock --reset --user <your-username>`.
+Check `Caps Lock` and the keyboard layout first: a password with symbols in it reads differently on another layout. Wrong attempts never lock the account, they only make the next prompt wait two seconds. If the password is forgotten, another administrator on the computer can set a new one with `sudo passwd <your-username>`.
 
 ### My password is accepted, but I return to the login screen
 
