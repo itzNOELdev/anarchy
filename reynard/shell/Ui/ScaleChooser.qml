@@ -415,8 +415,9 @@ Column {
       font.bold: true
     }
     Note {
-      text: (warning.big ? Commons.I18n.t("monitor.scaleWarnBig") : Commons.I18n.t("monitor.scaleWarnSmall"))
-        .arg(root.shown(warning.about)).arg(root.room(warning.about))
+      text: warning.big
+        ? Commons.I18n.t("monitor.scaleWarnBig").arg(root.shown(warning.about)).arg(root.room(warning.about))
+        : Commons.I18n.t("monitor.scaleWarnSmall").arg(root.shown(warning.about))
     }
     Answers {
       yes: Commons.I18n.t("monitor.scaleAnyway")
