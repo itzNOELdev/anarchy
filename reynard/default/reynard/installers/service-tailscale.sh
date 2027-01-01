@@ -51,7 +51,8 @@ resolve_bins() {
 # Root runs a copy only root can change: mise's own is writable by the user, so
 # any program running as them could replace it and be started as root.
 install_service() {
-  sudo install -D -o root -g root -m 755 "$daemon_bin" "$service_bin"
+  # -Z labels it as a program: SELinux keeps systemd from starting it otherwise.
+  sudo install -Z -D -o root -g root -m 755 "$daemon_bin" "$service_bin"
   sudo tee "$unit" >/dev/null <<'EOF'
 [Unit]
 Description=Tailscale node agent
