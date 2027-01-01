@@ -146,4 +146,4 @@ To pick between Japanese character choices, switch to Japanese, type a word such
 
 ### From the terminal
 
-`reynard setup keyboard` and `reynard setup input` open the same pickers as the menu. To add one language directly, use `reynard setup input mozc`, `hangul`, `pinyin`, `chewing`, or `cangjie5`.
+`reynard setup keyboard` and `reynard setup input` open the same pickers as the menu. `reynard setup keyboard us de:nodeadkeys` sets the layouts directly, and `default` instead of them goes back to those you installed with. To add one language directly, use `reynard setup input mozc`, `hangul`, `pinyin`, `chewing`, or `cangjie5`.
