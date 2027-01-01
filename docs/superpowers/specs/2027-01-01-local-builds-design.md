@@ -24,6 +24,34 @@ On any of them you can add or remove packages. On Stable that is one layer on to
 
 The list is JSON. Once there is an own Containerfile, `add` and `remove` change nothing and say where to edit it; no command ever edits a Containerfile. Removing something the desktop needs is refused, naming what would go with it. `rpm-ostree install` is turned off with `LockLayering=true` and points here.
 
+## An own Containerfile
+
+It always starts from a finished Reynard image, never from Fedora's:
+
+| Channel | What it starts from |
+| --- | --- |
+| Stable | The tested image, as published, of this computer's edition and graphics card |
+| Latest, Dev | The image just built from the code |
+
+`reynard image custom` writes this, which builds as it is:
+
+```dockerfile
+# Reynard fills this in: the tested image on Stable, the one built here otherwise.
+ARG REYNARD_IMAGE
+FROM ${REYNARD_IMAGE}
+
+# Your changes go here.
+RUN dnf -y install htop
+
+RUN bootc container lint
+```
+
+- The packages already added and removed are written into it, as the list no longer counts once there is a Containerfile. Without any, the example line is a comment.
+- `reynard update` looks for a newer image to start from, and builds the same changes on top of it. Nothing has to be edited for an update, a switch of edition, or a change of channel.
+- The tested image's signature is checked before anything is built on it.
+- Before the result is used, it is checked to still be Reynard: the desktop's packages, its kernel and its boot files are there, and `bootc container lint` passes. A Containerfile that starts from something else, or removes part of the desktop, stops there with the reason, and the running system stays as it is.
+- When a new image makes the Containerfile fail, the update says so and keeps the current system. `reynard image custom --off` goes back to the image without it, and keeps the file.
+
 ## Files
 
 | Path | What |
