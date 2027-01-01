@@ -12,7 +12,7 @@ Item {
   property string appKey: ""
   property real rowHeight: 50
   property real openness: 0
-  readonly property real limitsHeight: limits.item ? limits.item.implicitHeight + Style.space(10) : 0
+  readonly property real limitsHeight: limits.item ? limits.implicitHeight + Style.space(10) : 0
   height: rowHeight + openness * limitsHeight
 
   readonly property var found: {

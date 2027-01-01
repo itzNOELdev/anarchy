@@ -12,15 +12,18 @@ Panel {
   moduleName: "reynard.camera"
   ipcTarget: "reynard.camera"
 
+  // What the panel shows, while it is loaded.
+  readonly property PanelContent panelContent: panel.loadedContent as PanelContent
+
   readonly property bool previewMode: moduleName === "preview"
   readonly property string homeDir: Quickshell.env("HOME") || ""
   readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (homeDir + "/.config")
   readonly property string envFilePath: configHome + "/reynard/camera-relay.env"
 
   // Items inside the panel's lazily built content, null until it first opens.
-  readonly property Item panelFlick: panel.loadedContent ? panel.loadedContent.panelFlick : null
-  readonly property Item panelColumn: panel.loadedContent ? panel.loadedContent.panelColumn : null
-  readonly property bool anyDragging: panel.loadedContent ? panel.loadedContent.anyDragging : false
+  readonly property Flickable panelFlick: panelContent ? panelContent.panelFlick : null
+  readonly property Column panelColumn: panelContent ? panelContent.panelColumn : null
+  readonly property bool anyDragging: root.panelContent ? root.panelContent.anyDragging : false
 
   readonly property color foreground: bar ? bar.foreground : Commons.Color.popups.text
   readonly property color accent: Commons.Color.accent
@@ -549,7 +552,9 @@ Panel {
     contentWidth: panel.fittedContentWidth(Style.space(320))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight)
 
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias panelFlick: contentFlick
       property alias panelColumn: contentColumn

@@ -24,7 +24,7 @@ PopupWindow {
   property string triggerMode: "click"
 
   readonly property var coordinatorKey: owner || root
-  readonly property var anchorWindow: anchorItem ? anchorItem.QsWindow.window : null
+  readonly property QsWindow anchorWindow: anchorItem ? anchorItem.QsWindow.window as QsWindow : null
   readonly property var popupScreen: anchorWindow ? anchorWindow.screen : null
   readonly property bool containsMouse: cardHover.hovered
   readonly property real screenW: popupScreen ? popupScreen.width : 0
@@ -94,7 +94,7 @@ PopupWindow {
   }
 
   anchor {
-    window: anchorItem ? anchorItem.QsWindow.window : null
+    window: root.anchorWindow
     adjustment: PopupAdjustment.Slide
     edges: Edges.Top | Edges.Left
     gravity: Edges.Bottom | Edges.Right
@@ -120,7 +120,7 @@ PopupWindow {
         localY = target.height / 2 - popupHeight / 2
       }
 
-      var window = target.QsWindow.window
+      var window = root.anchorWindow
       if (!window) return
 
       if (root.centerOnBar) {

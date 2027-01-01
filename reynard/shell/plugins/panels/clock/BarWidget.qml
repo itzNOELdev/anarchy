@@ -36,9 +36,13 @@ BarWidget {
   readonly property string displayText: formatted(displayDate)
   readonly property var verticalLines: displayText.split("\n")
 
+  // The panel, which loads after the bar. Untyped, as naming its type would
+  // compile it along with this widget.
+  readonly property var calendar: panelLoader.item
+
   function refresh() {
     displayDate = new Date()
-    if (panelLoader.item && panelLoader.item.refresh) panelLoader.item.refresh()
+    if (calendar && calendar.refresh) calendar.refresh()
   }
 
   // The timer stops during suspend, so after a wake the label kept the time
@@ -48,7 +52,7 @@ BarWidget {
   // calendar where it is.
   function resync() {
     clock.resync()
-    if (panelLoader.item && panelLoader.item.resync) panelLoader.item.resync()
+    if (calendar && calendar.resync) calendar.resync()
   }
 
   function cycleFormat() {
@@ -81,22 +85,22 @@ BarWidget {
   // ---- Calendar popup. Shape contract for shell.summon/hide/toggle
   //      routing: Bar.findPanelWidget requires open/close/opened on the
   //      bar-widget root.
-  readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
+  readonly property bool opened: calendar ? calendar.opened === true : false
 
   function open() {
-    if (panelLoader.item) panelLoader.item.open()
+    if (calendar) calendar.open()
   }
 
   function close() {
-    if (panelLoader.item) panelLoader.item.close()
+    if (calendar) calendar.close()
   }
 
   function togglePanel() {
-    if (panelLoader.item) panelLoader.item.toggle()
+    if (calendar) calendar.toggle()
   }
 
   function toggleWeekStart() {
-    if (panelLoader.item) panelLoader.item.toggleWeekStart()
+    if (calendar) calendar.toggleWeekStart()
   }
 
   // The clock fills more slot than it paints a mark for, at both
@@ -110,14 +114,14 @@ BarWidget {
   // Forwarded so this widget can stand in for the panel as the bar's popout
   // identity: Bar.requestPopout prefers closeForPopoutSwitch over close, and
   // KeyboardPanel reads popoutSwitchClosing back off its owner.
-  readonly property bool popoutSwitchClosing: panelLoader.item ? panelLoader.item.popoutSwitchClosing === true : false
+  readonly property bool popoutSwitchClosing: calendar ? calendar.popoutSwitchClosing === true : false
 
   function closeForPopoutSwitch() {
-    if (panelLoader.item) panelLoader.item.closeForPopoutSwitch()
+    if (calendar) calendar.closeForPopoutSwitch()
   }
 
   function injectPanel() {
-    var target = panelLoader.item
+    var target = calendar
     if (!target) return
     if ("bar" in target) target.bar = root.bar
     if ("settings" in target) target.settings = root.settings

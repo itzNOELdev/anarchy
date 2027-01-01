@@ -7,8 +7,12 @@ BarWidget {
   id: root
   moduleName: "reynard.weather"
 
+  // The panel, which loads after the bar. Untyped, as naming its type would
+  // compile it along with this widget.
+  readonly property var forecast: panelLoader.item
+
   function injectPanel() {
-    var target = panelLoader.item
+    var target = forecast
     if (!target) return
     if ("bar" in target) target.bar = root.bar
     if ("settings" in target) target.settings = root.settings
@@ -17,37 +21,37 @@ BarWidget {
   }
 
   function refresh() {
-    if (panelLoader.item && panelLoader.item.refresh) panelLoader.item.refresh()
+    if (forecast && forecast.refresh) forecast.refresh()
   }
 
   function togglePanel() {
-    if (panelLoader.item && panelLoader.item.toggle) panelLoader.item.toggle()
+    if (forecast && forecast.toggle) forecast.toggle()
   }
 
   // Shape contract for shell.summon/hide/toggle routing (Bar.findPanelWidget
   // requires open/close/opened on the bar-widget root). Open maps to the
   // panel's hotkey path so summoning suppresses the center hover reveal,
   // matching what the old per-plugin IpcHandler did.
-  readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
+  readonly property bool opened: forecast ? forecast.opened === true : false
 
   function open() {
-    if (panelLoader.item && panelLoader.item.openFromHotkey) panelLoader.item.openFromHotkey()
+    if (forecast && forecast.openFromHotkey) forecast.openFromHotkey()
   }
 
   function close() {
-    if (panelLoader.item && panelLoader.item.close) panelLoader.item.close()
+    if (forecast && forecast.close) forecast.close()
   }
 
   // Forwarded so this widget can stand in for the panel as the bar's popout
   // identity: Bar.requestPopout prefers closeForPopoutSwitch over close, and
   // KeyboardPanel reads popoutSwitchClosing back off its owner.
-  readonly property bool popoutSwitchClosing: panelLoader.item ? panelLoader.item.popoutSwitchClosing === true : false
+  readonly property bool popoutSwitchClosing: forecast ? forecast.popoutSwitchClosing === true : false
 
   function closeForPopoutSwitch() {
-    if (panelLoader.item) panelLoader.item.closeForPopoutSwitch()
+    if (forecast) forecast.closeForPopoutSwitch()
   }
 
-  readonly property string label: panelLoader.item ? panelLoader.item.label : ""
+  readonly property string label: forecast ? forecast.label : ""
   // Kept to leave with.
   property string lastLabel: ""
   onLabelChanged: if (label !== "") lastLabel = label
@@ -83,7 +87,7 @@ BarWidget {
 
     onPressed: function(b) {
       if (!root.bar) return
-      if (b === Qt.RightButton) Util.notify(panelLoader.item.status, "", "low")
+      if (b === Qt.RightButton) Util.notify(root.forecast.status, "", "low")
       else if (b === Qt.MiddleButton) root.refresh()
       else root.togglePanel()
     }

@@ -3054,14 +3054,14 @@ Panel {
             width: parent.width
             property real lastMeasuredHeight: Style.space(320)
             readonly property real activeLoaderHeight: {
-              if (wifiPageLoader.active && wifiPageLoader.item) return wifiPageLoader.item.implicitHeight
-              if (wifiDetailPageLoader.active && wifiDetailPageLoader.item) return wifiDetailPageLoader.item.implicitHeight
-              if (bluetoothPageLoader.active && bluetoothPageLoader.item) return bluetoothPageLoader.item.implicitHeight
-              if (audioPageLoader.active && audioPageLoader.item) return audioPageLoader.item.implicitHeight
-              if (displayPageLoader.active && displayPageLoader.item) return displayPageLoader.item.implicitHeight
-              if (displayHdrPageLoader.active && displayHdrPageLoader.item) return displayHdrPageLoader.item.implicitHeight
-              if (systemPageLoader.active && systemPageLoader.item) return systemPageLoader.item.implicitHeight
-              if (customizePageLoader.active && customizePageLoader.item) return customizePageLoader.item.implicitHeight
+              if (wifiPageLoader.active && wifiPageLoader.item) return (wifiPageLoader.item as Item).implicitHeight
+              if (wifiDetailPageLoader.active && wifiDetailPageLoader.item) return (wifiDetailPageLoader.item as Item).implicitHeight
+              if (bluetoothPageLoader.active && bluetoothPageLoader.item) return (bluetoothPageLoader.item as Item).implicitHeight
+              if (audioPageLoader.active && audioPageLoader.item) return (audioPageLoader.item as Item).implicitHeight
+              if (displayPageLoader.active && displayPageLoader.item) return (displayPageLoader.item as Item).implicitHeight
+              if (displayHdrPageLoader.active && displayHdrPageLoader.item) return (displayHdrPageLoader.item as Item).implicitHeight
+              if (systemPageLoader.active && systemPageLoader.item) return (systemPageLoader.item as Item).implicitHeight
+              if (customizePageLoader.active && customizePageLoader.item) return (customizePageLoader.item as Item).implicitHeight
               return 0
             }
             onActiveLoaderHeightChanged: {

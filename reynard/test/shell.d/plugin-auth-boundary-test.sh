@@ -52,7 +52,7 @@ JS
 
 qml_matches "$shell_qml" 'inst\.shell *= *shell\.pluginShellFor\( *manifest *\)' ||
   fail "service plugins receive a scoped shell facade"
-qml_matches "$shell_qml" 'item\.shell *= *shell\.pluginShellFor\( *panelEntry\.manifest *\)' ||
+qml_matches "$shell_qml" 'panel\.shell *= *shell\.pluginShellFor\( *panelEntry\.manifest *\)' ||
   fail "panel plugins receive a scoped shell facade"
 qml_matches "$shell_qml" 'target\.shell *= *shell\.pluginShellFor\( *manifest *\)' ||
   fail "full-bar plugins receive a scoped shell facade"

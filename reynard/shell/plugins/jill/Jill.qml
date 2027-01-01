@@ -642,12 +642,12 @@ Item {
                   width: parent.width
                   spacing: Style.space(root.expanded ? 8 : 5)
 
-                  Label {
+                  Line {
                     text: root.question ? root.question.title : ""
                     size: root.expanded ? Style.font.heading : Style.font.title
                     color: root.foreground
                   }
-                  Label {
+                  Line {
                     visible: text !== ""
                     text: !root.question ? "" : root.view.notice && !root.expanded ? root.earText : root.question.why
                     color: root.quiet
@@ -659,7 +659,7 @@ Item {
                     radius: Style.cornerRadius
                     color: root.panelFill
 
-                    Label {
+                    Line {
                       id: whatText
                       x: Style.space(12)
                       y: Style.space(root.expanded ? 8 : 5)
@@ -670,7 +670,7 @@ Item {
                       maximumLineCount: 4000
                     }
                   }
-                  Label {
+                  Line {
                     visible: text !== ""
                     text: !root.question ? "" : root.ear && root.expanded ? (root.question.note + "\n" + (root.view.notice ? root.earText : I18n.t("jill.sayYes"))).trim() : root.question.note
                     color: root.quiet
@@ -949,7 +949,7 @@ Item {
       height: askedText.height + Style.space(18)
       radius: Style.cornerRadius
       color: Util.alpha(root.foreground, 0.1)
-      Label {
+      Line {
         id: askedText
         x: Style.space(14)
         y: Style.space(9)
@@ -961,7 +961,7 @@ Item {
     }
 
     // What was asked, while she works on it.
-    Label {
+    Line {
       visible: !root.expanded && turnItem.working && !root.view.said
       text: turnItem.turn.asked || ""
       size: Style.font.title
@@ -996,7 +996,7 @@ Item {
           font.family: root.fontFamily
           font.pixelSize: Style.font.title
         }
-        Label {
+        Line {
           width: parent.width - stateMark.width - parent.spacing
           text: stepRow.modelData.why
           color: stepRow.modelData.state === "running" ? root.foreground : root.quiet
@@ -1020,7 +1020,7 @@ Item {
       }
     }
 
-    Label {
+    Line {
       visible: text !== "" && (!turnItem.now || root.finished)
       text: turnItem.turn.note || ""
       color: Commons.Color.urgent
@@ -1038,7 +1038,7 @@ Item {
     return true
   }
 
-  component Label: Text {
+  component Line: Text {
     property real size: Style.font.subtitle
     width: parent ? parent.width : implicitWidth
     textFormat: Text.PlainText

@@ -72,7 +72,7 @@ Item {
     if (registeredBar && registeredBar.unregisterClickTarget) registeredBar.unregisterClickTarget(root)
   }
 
-  readonly property bool melting: melt.item !== null && melt.item.active
+  readonly property bool melting: (melt.item as MeltingLabel)?.active ?? false
   readonly property bool vertical: bar ? bar.vertical : false
   readonly property int barSize: bar ? bar.barSize : Style.bar.sizeHorizontal
   readonly property real scaledHorizontalMargin: Style.spaceReal(horizontalMargin)
@@ -82,12 +82,13 @@ Item {
   // text rather than with the slot it sits in. Zero on icon-only buttons.
   readonly property real labelWidth: label.visible ? label.implicitWidth : 0
   readonly property bool iconLabel: labelVisible && isIconGlyph(text)
-  readonly property real iconPaintedWidth: iconLabel && iconLoader.item ? iconLoader.item.paintedWidth : 0
-  readonly property real iconPaintedHeight: iconLabel && iconLoader.item ? iconLoader.item.paintedHeight : 0
-  readonly property real iconCenterErrorX: iconLabel && iconLoader.item
-    ? iconLoader.x + iconLoader.item.paintedCenterX - width / 2 : 0
-  readonly property real iconCenterErrorY: iconLabel && iconLoader.item
-    ? iconLoader.y + iconLoader.item.paintedCenterY - height / 2 : 0
+  readonly property OpticalGlyph paintedIcon: iconLoader.item as OpticalGlyph
+  readonly property real iconPaintedWidth: iconLabel && paintedIcon ? paintedIcon.paintedWidth : 0
+  readonly property real iconPaintedHeight: iconLabel && paintedIcon ? paintedIcon.paintedHeight : 0
+  readonly property real iconCenterErrorX: iconLabel && paintedIcon
+    ? iconLoader.x + paintedIcon.paintedCenterX - width / 2 : 0
+  readonly property real iconCenterErrorY: iconLabel && paintedIcon
+    ? iconLoader.y + paintedIcon.paintedCenterY - height / 2 : 0
 
   function isIconGlyph(value) {
     var text = String(value || "")
@@ -187,21 +188,7 @@ Item {
     id: melt
     active: root.melts && root.labelVisible
     anchors.fill: parent
-    sourceComponent: Component {
-      Item {
-        readonly property bool active: glyph.active
-
-        MeltingGlyph {
-          id: glyph
-          readonly property var icon: root.iconLabel ? iconLoader.item : null
-          color: icon ? icon.color : label.color
-          scale: root.pressScale
-          place: icon
-            ? { text: icon.text, family: icon.fontFamily, size: icon.renderedFontSize, scale: icon.paintedScale, x: iconLoader.x + icon.originX, baseline: iconLoader.y + icon.baselineY, native: false }
-            : { text: label.text, family: root.fontFamily, size: Math.round(root.fontSize), scale: 1, x: label.x, baseline: label.y + label.baselineOffset, native: true }
-        }
-      }
-    }
+    sourceComponent: MeltingLabel { }
   }
 
   MouseArea {
@@ -227,5 +214,19 @@ Item {
     }
     onClicked: function(mouse) { if (root.pressable) root.triggerPress(mouse.button) }
     onWheel: function(wheel) { root.wheelMoved(wheel.angleDelta.y) }
+  }
+
+  component MeltingLabel: Item {
+    readonly property bool active: glyph.active
+
+    MeltingGlyph {
+      id: glyph
+      readonly property OpticalGlyph icon: root.iconLabel ? root.paintedIcon : null
+      color: icon ? icon.color : label.color
+      scale: root.pressScale
+      place: icon
+        ? { text: icon.text, family: icon.fontFamily, size: icon.renderedFontSize, scale: icon.paintedScale, x: iconLoader.x + icon.originX, baseline: iconLoader.y + icon.baselineY, native: false }
+        : { text: label.text, family: root.fontFamily, size: Math.round(root.fontSize), scale: 1, x: label.x, baseline: label.y + label.baselineOffset, native: true }
+    }
   }
 }

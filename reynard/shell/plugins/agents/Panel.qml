@@ -14,12 +14,15 @@ Panel {
   ipcTarget: "reynard.agents"
   manageIpc: false
 
+  // What the panel shows, while it is loaded.
+  readonly property PanelContent panelContent: panel.loadedContent as PanelContent
+
   // Items inside the panel's lazily built content, null until it first
   // opens. Code inside the content reaches its own ids directly.
-  readonly property Item panelFlick: panel.loadedContent ? panel.loadedContent.panelFlick : null
-  readonly property Item hero: panel.loadedContent ? panel.loadedContent.hero : null
-  readonly property Item column: panel.loadedContent ? panel.loadedContent.column : null
-  readonly property Item providerSections: panel.loadedContent ? panel.loadedContent.providerSections : null
+  readonly property Flickable panelFlick: panelContent ? panelContent.panelFlick : null
+  readonly property PanelHero hero: panelContent ? panelContent.hero : null
+  readonly property Column column: panelContent ? panelContent.column : null
+  readonly property Repeater providerSections: panelContent ? panelContent.providerSections : null
 
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
@@ -1526,7 +1529,9 @@ Panel {
     contentWidth: panel.fittedContentWidth(Style.space(380))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(860))
 
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       HoverHandler { onPointChanged: if (hovered) root.pointerMoved(point.scenePosition) }
       property alias panelFlick: panelFlick
@@ -1576,7 +1581,7 @@ Panel {
       // A text field keeps its own keys: Qt passes Return on after accepting
       // it, and here that would press the Cancel under the cursor too, or
       // steal letters like j/k/x from an account name.
-      blocked: root.renaming || root.deleteTarget !== null || (!!addViewLoader.item && addViewLoader.item.inputFocused)
+      blocked: root.renaming || root.deleteTarget !== null || ((addViewLoader.item as AddView)?.inputFocused ?? false)
       onActivateRequested: root.activateSelection()
       onCloseRequested: {
         if (root.dragIndex >= 0) root.settleProviderDrag(true)

@@ -18,6 +18,9 @@ Panel {
   // permits — needed for the toggleNetwork method below.
   manageIpc: false
 
+  // What the panel shows, while it is loaded.
+  readonly property PanelContent panelContent: panel.loadedContent as PanelContent
+
   // Centralized close so callers can't forget to drop the passphrase prompt.
   function close() {
     root.controller.hide()
@@ -639,7 +642,7 @@ Panel {
   }
   onRestrictedChanged: {
     connectionPhraseSwap.stop()
-    if (panel.loadedContent) panel.loadedContent.heroMeta.opacity = 1.0
+    if (root.panelContent) root.panelContent.heroMeta.opacity = 1.0
   }
 
   function checkConnectivity() {
@@ -1297,14 +1300,14 @@ Panel {
   SequentialAnimation {
     id: connectionPhraseSwap
     PropertyAnimation {
-      target: panel.loadedContent ? panel.loadedContent.heroMeta : null; property: "opacity"
+      target: root.panelContent ? root.panelContent.heroMeta : null; property: "opacity"
       to: 0.0; duration: Style.duration(150); easing.type: Easing.OutCubic
     }
     ScriptAction {
       script: root.connectionPhraseIndex = (root.connectionPhraseIndex + 1) % root.connectionPhrases.length
     }
     PropertyAnimation {
-      target: panel.loadedContent ? panel.loadedContent.heroMeta : null; property: "opacity"
+      target: root.panelContent ? root.panelContent.heroMeta : null; property: "opacity"
       to: 1.0; duration: Style.duration(200); easing.type: Easing.OutCubic
     }
   }
@@ -1314,7 +1317,7 @@ Panel {
     function onInfoChanged() {
       if (!(root.info.type === "ethernet" || (root.info.type === "wifi" && root.canDisconnect))) {
         connectionPhraseSwap.stop()
-        if (panel.loadedContent) panel.loadedContent.heroMeta.opacity = 1.0
+        if (root.panelContent) root.panelContent.heroMeta.opacity = 1.0
       }
     }
   }
@@ -1404,7 +1407,9 @@ Panel {
     // Catches all unhandled keys for keyboard navigation. AfterItem priority
     // lets the passphrase TextField (a child via focus chain) get its keys
     // first; only events the focused subtree ignores bubble back here.
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias heroMeta: heroMeta
       implicitHeight: column.implicitHeight
@@ -2064,7 +2069,7 @@ Panel {
               id: networkRow
               width: parent.width
               net: networkEntry.modelData
-              index: parent.parent.index
+              index: networkEntry.index
             }
           }
         }
@@ -2528,10 +2533,10 @@ Panel {
     MouseArea {
       id: valueMouse
       anchors.fill: parent
-      enabled: infoValue.copyable && parent.text !== ""
+      enabled: infoValue.copyable && infoValue.text !== ""
       hoverEnabled: enabled
       cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-      onClicked: root.copyToClipboard(parent.text)
+      onClicked: root.copyToClipboard(infoValue.text)
     }
 
     PanelToolTip {

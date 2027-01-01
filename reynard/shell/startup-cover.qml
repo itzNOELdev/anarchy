@@ -138,7 +138,7 @@ ShellRoot {
         // A window cursor set before the window shows is the answer itself; the
         // window is made only after this, once the cover is visible. Set where
         // Quickshell has it, so the cover still loads where it doesn't.
-        if ("cursorShape" in WlrLayershell) WlrLayershell.cursorShape = Qt.BlankCursor
+        if ("cursorShape" in WlrLayershell) WlrLayershell["cursorShape"] = Qt.BlankCursor
       }
 
       Rectangle {
@@ -154,8 +154,10 @@ ShellRoot {
           width: Math.min(880, Math.max(0, parent.width / cover.splashUnit - 80)) * cover.splashUnit
           height: width * 156 / 880
           source: Util.fileUrl(Quickshell.env("REYNARD_PATH") + "/default/splash/ui/Logo.qml")
+          // The boot screen's own logo, outside the shell.
+          readonly property var logoItem: item
           onLoaded: {
-            item.color = Qt.binding(() => Commons.Color.splashAccent)
+            logoItem.color = Qt.binding(() => Commons.Color.splashAccent)
           }
         }
       }

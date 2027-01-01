@@ -20,9 +20,10 @@ Item {
     sourceComponent: root.sourceComponent
     onLoaded: {
       // Keep declared dimensions. Empty wrapper items receive a source canvas.
-      if (!(item instanceof Image)) {
-        if (item.width <= 0) item.width = Qt.binding(function() { return root.sourceSize })
-        if (item.height <= 0) item.height = Qt.binding(function() { return root.sourceSize })
+      var drawn = item as Item
+      if (!(drawn instanceof Image)) {
+        if (drawn.width <= 0) drawn.width = Qt.binding(function() { return root.sourceSize })
+        if (drawn.height <= 0) drawn.height = Qt.binding(function() { return root.sourceSize })
       }
     }
     transformOrigin: Item.TopLeft
@@ -33,7 +34,7 @@ Item {
 
   IconContentBounds {
     id: bounds
-    sourceItem: content.item
+    sourceItem: content.item as Item
     boundsParent: content
   }
 }

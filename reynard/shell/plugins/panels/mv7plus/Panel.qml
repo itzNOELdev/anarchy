@@ -13,10 +13,13 @@ Panel {
   moduleName: "reynard.mv7plus"
   ipcTarget: "reynard.mv7plus"
 
+  // What the panel shows, while it is loaded.
+  readonly property PanelContent panelContent: panel.loadedContent as PanelContent
+
   // Items inside the panel's lazily built content, null until it first opens.
-  readonly property Item panelFlick: panel.loadedContent ? panel.loadedContent.panelFlick : null
-  readonly property Item panelColumn: panel.loadedContent ? panel.loadedContent.panelColumn : null
-  readonly property Item hpfDropdown: panel.loadedContent ? panel.loadedContent.hpfDropdown : null
+  readonly property Flickable panelFlick: panelContent ? panelContent.panelFlick : null
+  readonly property Column panelColumn: panelContent ? panelContent.panelColumn : null
+  readonly property DropdownRow hpfDropdown: panelContent ? panelContent.hpfDropdown : null
 
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color background: bar ? bar.background : Commons.Color.background
@@ -683,7 +686,9 @@ Panel {
     contentWidth: root.panelWidth
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(840))
 
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias panelFlick: panelFlick
       property alias panelColumn: column

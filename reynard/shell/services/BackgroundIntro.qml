@@ -109,11 +109,11 @@ Item {
 
   function revealStartup() {
     if (!startupPending || startupRevealing || sessionWaiting || !startupMediaReady || !desktopReady || startupReadyFrames < 2) return
-    if (startupCoverLoader.active && (!startupCoverLoader.item || !startupCoverLoader.item.readyToReveal)) return
+    if (startupCoverLoader.active && (!startupCover || !startupCover.readyToReveal)) return
     startupRevealing = true
     console.log("reynard-shell startup-reveal-start")
-    if (startupCoverLoader.item) {
-      startupCoverLoader.item.startReveal()
+    if (startupCover) {
+      startupCover.revealRequested()
     } else {
       endStartup()
     }
@@ -183,17 +183,25 @@ Item {
     }
   }
 
+  // What the intro needs of the cover, which is gone once it has lifted.
+  component StartupCover: Item {
+    property bool readyToReveal: false
+    signal revealRequested()
+  }
+
+  readonly property StartupCover startupCover: startupCoverLoader.item as StartupCover
+
   Loader {
     id: startupCoverLoader
     active: root.startupPending
-    sourceComponent: Item {
+    sourceComponent: StartupCover {
       id: startupCoverRoot
 
       property real logoOpacity: 1
       property real coverOpacity: 1
       property bool coverGraceElapsed: false
 
-      readonly property bool readyToReveal: {
+      readyToReveal: {
         if (coverGraceElapsed || startupCovers.instances.length === 0) return true
         for (var panel of startupCovers.instances) {
           if (!panel.presented) return false
@@ -208,7 +216,7 @@ Item {
         }
       }
 
-      function startReveal() {
+      onRevealRequested: {
         if (Style.reduceMotion) {
           root.endStartup()
           return
@@ -323,13 +331,13 @@ Item {
 
           Component.onCompleted: {
             Commons.Color.colorsFile.waitForJob()
-            if ("cursorShape" in WlrLayershell) WlrLayershell.cursorShape = Qt.BlankCursor
+            if ("cursorShape" in WlrLayershell) WlrLayershell["cursorShape"] = Qt.BlankCursor
           }
 
           Connections {
             target: root
             function onSessionShownChanged() {
-              if ("cursorShape" in startupCoverPanel.WlrLayershell) startupCoverPanel.WlrLayershell.cursorShape = Qt.ArrowCursor
+              if ("cursorShape" in startupCoverPanel.WlrLayershell) startupCoverPanel.WlrLayershell["cursorShape"] = Qt.ArrowCursor
             }
           }
 
@@ -356,8 +364,10 @@ Item {
               width: Math.min(880, Math.max(0, parent.width / startupCoverPanel.splashUnit - 80)) * startupCoverPanel.splashUnit
               height: width * 156 / 880
               source: Util.fileUrl(Quickshell.env("REYNARD_PATH") + "/default/splash/ui/Logo.qml")
+              // The boot screen's own logo, outside the shell.
+              readonly property var logoItem: item
               onLoaded: {
-                item.color = Qt.binding(() => Commons.Color.splashAccent)
+                logoItem.color = Qt.binding(() => Commons.Color.splashAccent)
               }
             }
 

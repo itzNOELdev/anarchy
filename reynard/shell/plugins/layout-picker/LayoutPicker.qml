@@ -105,8 +105,8 @@ Item {
 
         function at(x, y) {
           var spot = mapToItem(grid, x, y)
-          var cell = grid.childAt(spot.x, spot.y)
-          return cell && cell.index !== undefined ? cell.index : -1
+          var cell = grid.childAt(spot.x, spot.y) as Cell
+          return cell ? cell.index : -1
         }
 
         onPositionChanged: function(event) {
@@ -131,10 +131,9 @@ Item {
         Repeater {
           model: root.cells
 
-          Rectangle {
+          Cell {
             id: cell
             required property var modelData
-            required property int index
             readonly property bool chosen: index === root.selected
 
             width: Style.space(96)
@@ -223,5 +222,9 @@ Item {
         font.pixelSize: Style.font.body
       }
     }
+  }
+
+  component Cell: Rectangle {
+    required property int index
   }
 }

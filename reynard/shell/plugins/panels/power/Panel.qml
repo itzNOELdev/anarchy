@@ -50,6 +50,9 @@ Panel {
   readonly property string standbyRemaining: Model.formatStandbyRemaining(root.batteryInfo, Commons.I18n.t, Commons.I18n.formatNumber)
   readonly property bool sleepLowS0ix: Model.isLowS0ix(root.batteryInfo)
 
+  // What the panel shows, while it is loaded.
+  readonly property PanelContent panelContent: panel.loadedContent as PanelContent
+
   function upowerStates() {
     return {
       Charging: UPowerDeviceState.Charging,
@@ -488,7 +491,7 @@ Panel {
   SequentialAnimation {
     id: phraseSwap
     PropertyAnimation {
-      target: panel.loadedContent ? panel.loadedContent.heroStatus : null; property: "opacity"
+      target: root.panelContent ? root.panelContent.heroStatus : null; property: "opacity"
       to: 0.0; duration: Style.duration(150); easing.type: Easing.OutCubic
     }
     ScriptAction {
@@ -498,7 +501,7 @@ Panel {
       }
     }
     PropertyAnimation {
-      target: panel.loadedContent ? panel.loadedContent.heroStatus : null; property: "opacity"
+      target: root.panelContent ? root.panelContent.heroStatus : null; property: "opacity"
       to: 1.0; duration: Style.duration(200); easing.type: Easing.OutCubic
     }
   }
@@ -511,7 +514,7 @@ Panel {
     function onRotatingPhrasesChanged() {
       if (!root.rotatingPhrases) {
         phraseSwap.stop()
-        if (panel.loadedContent) panel.loadedContent.heroStatus.opacity = 1.0
+        if (root.panelContent) root.panelContent.heroStatus.opacity = 1.0
       }
     }
   }
@@ -541,7 +544,9 @@ Panel {
     contentWidth: panel.fittedContentWidth(Style.space(380))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight)
 
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias heroStatus: heroStatus
       anchors.fill: parent

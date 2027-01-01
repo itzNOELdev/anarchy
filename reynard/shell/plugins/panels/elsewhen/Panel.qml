@@ -17,17 +17,20 @@ Panel {
   ipcTarget: "reynard.elsewhen"
   manageIpc: false
 
+  // What the panel shows, while it is loaded.
+  readonly property PanelContent panelContent: panel.loadedContent as PanelContent
+
   // Items inside the panel's lazily built content, null until it first
   // opens. Code inside the content reaches its own ids directly.
-  readonly property Item scroller: panel.loadedContent ? panel.loadedContent.scroller : null
-  readonly property Item scrollContent: panel.loadedContent ? panel.loadedContent.scrollContent : null
-  readonly property Item hero: panel.loadedContent ? panel.loadedContent.hero : null
-  readonly property Item stage: panel.loadedContent ? panel.loadedContent.stage : null
-  readonly property Item listWrap: panel.loadedContent ? panel.loadedContent.listWrap : null
-  readonly property Item cityRows: panel.loadedContent ? panel.loadedContent.cityRows : null
-  readonly property Item citySearch: panel.loadedContent ? panel.loadedContent.citySearch : null
-  readonly property Item hereSearch: panel.loadedContent ? panel.loadedContent.hereSearch : null
-  readonly property Item globeLoader: panel.loadedContent ? panel.loadedContent.globeLoader : null
+  readonly property EasedFlickable scroller: panelContent ? panelContent.scroller : null
+  readonly property Column scrollContent: panelContent ? panelContent.scrollContent : null
+  readonly property HeroTitle hero: panelContent ? panelContent.hero : null
+  readonly property Item stage: panelContent ? panelContent.stage : null
+  readonly property Column listWrap: panelContent ? panelContent.listWrap : null
+  readonly property Repeater cityRows: panelContent ? panelContent.cityRows : null
+  readonly property CitySearch citySearch: panelContent ? panelContent.citySearch : null
+  readonly property CitySearch hereSearch: panelContent ? panelContent.hereSearch : null
+  readonly property var globeLoader: panelContent ? panelContent.globeLoader : null
 
 
   // ---- settings
@@ -170,7 +173,9 @@ Panel {
 
   // The globe opens on the list's focus, when its coordinates are known.
   function showFocusOnGlobe() {
-    var g = globeLoader ? globeLoader.item : null
+    // Untyped, as everywhere the globe is reached: naming its type would
+    // compile it along with the panel.
+    var g = globeLoader ? globeLoader.globe : null
     if (!g) return
     if (focusIndex >= 0 && focusKnown) g.goTo(focusZone.label, focusZone.id)
     else g.showHome()
@@ -1034,7 +1039,9 @@ Panel {
     contentWidth: panel.fittedContentWidth(Style.space(340))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(680))
 
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias scroller: scroller
       property alias scrollContent: scrollContent
@@ -1082,7 +1089,7 @@ Panel {
         else if (key === "t" && (modifiers & Qt.AltModifier)) root.toggleUnits()
         else if (key === "t") root.toggleHour24()
         else if (root.globeMode && (key === "+" || key === "j")) {
-          if (globeLoader.item) globeLoader.item.startJump()
+          if (globeLoader.globe) globeLoader.globe.startJump()
         } else if (!root.globeMode && (key === "+" || key === "a")) {
           root.startAdding()
         } else if (!root.globeMode && key === "w") {
@@ -1093,7 +1100,7 @@ Panel {
       }
 
       // Clipped to the card and scrolled by the wheel only: the rows own drags.
-      Flickable {
+      EasedFlickable {
         id: scroller
         anchors.fill: parent
         anchors.rightMargin: -Style.space(12)
@@ -1103,32 +1110,10 @@ Panel {
         contentHeight: scrollContent.implicitHeight
         boundsBehavior: Flickable.StopAtBounds
 
-        readonly property real maxScroll: Math.max(0, contentHeight - height)
-
-        function clamp() { contentY = Util.clamp(contentY, 0, maxScroll) }
-        onHeightChanged: clamp()
-        onContentHeightChanged: clamp()
-
-        function scrollTo(y) {
-          scrollAnim.stop()
-          scrollAnim.from = contentY
-          scrollAnim.to = y
-          scrollAnim.start()
-        }
-        function scrollToTop() { scrollTo(0) }
-
         // Follows maxScroll: the results arrive over several frames after the
         // search opens, so a one-shot scroll lands short.
         onMaxScrollChanged: if (root.adding) scrollTo(maxScroll)
 
-        // Not a Behavior: the wheel writes contentY too and must track directly.
-        NumberAnimation {
-          id: scrollAnim
-          target: scroller
-          property: "contentY"
-          duration: Style.duration(160)
-          easing.type: Easing.OutCubic
-        }
 
         WheelHandler {
           acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
@@ -1274,11 +1259,12 @@ Panel {
               width: parent.width
               height: root.globeStageHeight
               source: "Globe.qml"
+              readonly property var globe: item
 
               // The disc's center, above the globe's footer and jump bar.
               readonly property real discCX: width / 2
-              readonly property real discCY: item ? (height - item.footerHeight - item.jumpHeight) / 2 : height / 2
-              readonly property real discR: item && item.radius > 0 ? item.radius : 1
+              readonly property real discCY: globe ? (height - globe.footerHeight - globe.jumpHeight) / 2 : height / 2
+              readonly property real discR: globe && globe.radius > 0 ? globe.radius : 1
               readonly property real startScale: root.heroDiscRadius / discR
               readonly property real zoomScale: startScale + (1 - startScale) * root.zoom
 
@@ -1297,38 +1283,38 @@ Panel {
               ]
 
               onLoaded: {
-                item.foreground = Qt.binding(function() { return root.foreground })
-                item.dim = Qt.binding(function() { return root.dim })
-                item.fainter = Qt.binding(function() { return root.fainter })
-                item.daylightMarker = Qt.binding(function() { return root.daylightMarker })
-                item.moonPhase = Qt.binding(function() { return root.moonPhase })
-                item.fontFamily = Qt.binding(function() { return root.fontFamily })
-                item.hour24 = Qt.binding(function() { return root.hour24 })
-                item.words = Qt.binding(function() { return root.words })
-                item.trackedNames = Qt.binding(function() { return root.trackedNames })
-                item.trackedCities = Qt.binding(function() { return root.trackedCities })
-                item.sessionCities = Qt.binding(function() { return root.sessionPlaces })
-                item.homeRow = Qt.binding(function() {
+                globe.foreground = Qt.binding(function() { return root.foreground })
+                globe.dim = Qt.binding(function() { return root.dim })
+                globe.fainter = Qt.binding(function() { return root.fainter })
+                globe.daylightMarker = Qt.binding(function() { return root.daylightMarker })
+                globe.moonPhase = Qt.binding(function() { return root.moonPhase })
+                globe.fontFamily = Qt.binding(function() { return root.fontFamily })
+                globe.hour24 = Qt.binding(function() { return root.hour24 })
+                globe.words = Qt.binding(function() { return root.words })
+                globe.trackedNames = Qt.binding(function() { return root.trackedNames })
+                globe.trackedCities = Qt.binding(function() { return root.trackedCities })
+                globe.sessionCities = Qt.binding(function() { return root.sessionPlaces })
+                globe.homeRow = Qt.binding(function() {
                   var home = root.homePlace
                   return home ? [root.homeCity, root.localZone, home.lat, home.lon, 0] : []
                 })
-                item.offsetMode = Qt.binding(function() { return root.offsetMode })
-                item.homeOffsetMinutes = Qt.binding(function() { return root.localOffsetMinutes })
-                item.smoothMotion = Qt.binding(function() { return root.smoothMotion })
-                item.transitioning = Qt.binding(function() { return !root.zoomIdle })
-                item.zoomLevel = Qt.binding(function() { return root.zoom })
+                globe.offsetMode = Qt.binding(function() { return root.offsetMode })
+                globe.homeOffsetMinutes = Qt.binding(function() { return root.localOffsetMinutes })
+                globe.smoothMotion = Qt.binding(function() { return root.smoothMotion })
+                globe.transitioning = Qt.binding(function() { return !root.zoomIdle })
+                globe.zoomLevel = Qt.binding(function() { return root.zoom })
                 // The footer and jump bar arrive once the globe has landed.
-                item.chromeOpacity = Qt.binding(function() { return Util.clamp((root.zoom - 0.74) / 0.26, 0, 1) })
-                item.jumpOptions = Qt.binding(function() { return root.allZoneOptions })
-                item.placesFor = function(text) { return root.placesFor(text) }
-                item.placesPending = function(text) { return root.placesPending(text) }
-                item.placeSearchRequested.connect(function(text) { root.requestPlaces(text) })
-                item.offsetModeToggleRequested.connect(function() { root.toggleOffsetMode() })
-                item.jumpRequested.connect(function(label, zone, place) { root.addSessionCity(label, zone, place) })
-                item.exitRequested.connect(function() { root.setGlobeMode(false, false) })
-                item.jumpDismissed.connect(function() { Qt.callLater(function() { if (panel.loadedContent) panel.loadedContent.forceActiveFocus() }) })
-                item.citySelected.connect(function(label, zone) { root.focusFromGlobe(label, zone) })
-                item.cityTapped.connect(function(label, zone) { root.claimHome(label, zone) })
+                globe.chromeOpacity = Qt.binding(function() { return Util.clamp((root.zoom - 0.74) / 0.26, 0, 1) })
+                globe.jumpOptions = Qt.binding(function() { return root.allZoneOptions })
+                globe.placesFor = function(text) { return root.placesFor(text) }
+                globe.placesPending = function(text) { return root.placesPending(text) }
+                globe.placeSearchRequested.connect(function(text) { root.requestPlaces(text) })
+                globe.offsetModeToggleRequested.connect(function() { root.toggleOffsetMode() })
+                globe.jumpRequested.connect(function(label, zone, place) { root.addSessionCity(label, zone, place) })
+                globe.exitRequested.connect(function() { root.setGlobeMode(false, false) })
+                globe.jumpDismissed.connect(function() { Qt.callLater(function() { if (panel.loadedContent) panel.loadedContent.forceActiveFocus() }) })
+                globe.citySelected.connect(function(label, zone) { root.focusFromGlobe(label, zone) })
+                globe.cityTapped.connect(function(label, zone) { root.claimHome(label, zone) })
                 // A cold start can finish loading after the mode switched on.
                 if (root.globeMode) root.showFocusOnGlobe()
               }
@@ -1336,6 +1322,34 @@ Panel {
           }
         }
       }
+    }
+  }
+
+  // A list that eases to where it is sent.
+  component EasedFlickable: Flickable {
+    id: easedFlick
+
+    readonly property real maxScroll: Math.max(0, contentHeight - height)
+
+    function clamp() { contentY = Util.clamp(contentY, 0, maxScroll) }
+    onHeightChanged: clamp()
+    onContentHeightChanged: clamp()
+
+    function scrollTo(y) {
+      scrollAnim.stop()
+      scrollAnim.from = contentY
+      scrollAnim.to = y
+      scrollAnim.start()
+    }
+    function scrollToTop() { scrollTo(0) }
+
+    // Not a Behavior: the wheel writes contentY too and must track directly.
+    NumberAnimation {
+      id: scrollAnim
+      target: easedFlick
+      property: "contentY"
+      duration: Style.duration(160)
+      easing.type: Easing.OutCubic
     }
   }
 }

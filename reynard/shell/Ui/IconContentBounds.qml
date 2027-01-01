@@ -50,27 +50,29 @@ Item {
     if (!item || !item.visible || item.opacity <= 0) return bounds
     if (textItem) {
       var ink = textMetrics.tightBoundingRect
-      var spareWidth = item.width - item.leftPadding - item.rightPadding - item.contentWidth
-      var textX = item.leftPadding
-      if (item.effectiveHorizontalAlignment === Text.AlignHCenter) textX += spareWidth / 2
-      else if (item.effectiveHorizontalAlignment === Text.AlignRight) textX += spareWidth
+      var label = item as Text
+      var spareWidth = label.width - label.leftPadding - label.rightPadding - label.contentWidth
+      var textX = label.leftPadding
+      if (label.effectiveHorizontalAlignment === Text.AlignHCenter) textX += spareWidth / 2
+      else if (label.effectiveHorizontalAlignment === Text.AlignRight) textX += spareWidth
       bounds = Qt.rect(textX + ink.x, item.baselineOffset + ink.y, ink.width, ink.height)
     } else if (imageItem) {
-      var w = item.paintedWidth
-      var h = item.paintedHeight
-      var x = item.horizontalAlignment === Image.AlignLeft ? 0
-        : (item.horizontalAlignment === Image.AlignRight ? item.width - w : (item.width - w) / 2)
-      var y = item.verticalAlignment === Image.AlignTop ? 0
-        : (item.verticalAlignment === Image.AlignBottom ? item.height - h : (item.height - h) / 2)
-      if (item.fillMode === Image.PreserveAspectFit) {
+      var image = item as Image
+      var w = image.paintedWidth
+      var h = image.paintedHeight
+      var x = image.horizontalAlignment === Image.AlignLeft ? 0
+        : (image.horizontalAlignment === Image.AlignRight ? image.width - w : (image.width - w) / 2)
+      var y = image.verticalAlignment === Image.AlignTop ? 0
+        : (image.verticalAlignment === Image.AlignBottom ? image.height - h : (image.height - h) / 2)
+      if (image.fillMode === Image.PreserveAspectFit) {
         bounds = Qt.rect(x, y, w, h)
-      } else if (item.fillMode === Image.Pad) {
+      } else if (image.fillMode === Image.Pad) {
         var left = Math.max(0, x)
         var top = Math.max(0, y)
-        bounds = Qt.rect(left, top, Math.max(0, Math.min(item.width, x + w) - left),
-          Math.max(0, Math.min(item.height, y + h) - top))
+        bounds = Qt.rect(left, top, Math.max(0, Math.min(image.width, x + w) - left),
+          Math.max(0, Math.min(image.height, y + h) - top))
       } else {
-        bounds = Qt.rect(0, 0, item.width, item.height)
+        bounds = Qt.rect(0, 0, image.width, image.height)
       }
     } else if (shapeItem) {
       bounds = shapeBounds(item)
@@ -78,7 +80,7 @@ Item {
       bounds = Qt.rect(0, 0, item.width, item.height)
     }
     for (var i = 0; i < childrenBounds.count; i++) {
-      var child = childrenBounds.itemAt(i)
+      var child = childrenBounds.itemAt(i) as ChildBounds
       if (child) bounds = unionBounds(bounds, child.mappedBounds)
     }
     if (item.clip && bounds.width > 0 && bounds.height > 0) {
@@ -99,7 +101,7 @@ Item {
   }
 
   function configureSource() {
-    if (sourceItem instanceof Text) sourceItem.renderType = Text.CurveRendering
+    if (sourceItem instanceof Text) (sourceItem as Text).renderType = Text.CurveRendering
     updateMappedBounds()
   }
 
@@ -110,8 +112,8 @@ Item {
 
   TextMetrics {
     id: textMetrics
-    font: root.textItem ? root.sourceItem.font : Qt.font({ pixelSize: 12 })
-    text: root.textItem ? root.sourceItem.text : ""
+    font: root.textItem ? (root.sourceItem as Text).font : Qt.font({ pixelSize: 12 })
+    text: root.textItem ? (root.sourceItem as Text).text : ""
   }
 
   Connections {
@@ -128,15 +130,19 @@ Item {
   Repeater {
     id: childrenBounds
     model: root.sourceItem ? root.sourceItem.children : []
-    delegate: Loader {
-      id: childLoader
-      required property var modelData
-      readonly property rect mappedBounds: item ? item.mappedBounds : Qt.rect(0, 0, 0, 0)
-      source: Qt.resolvedUrl("IconContentBounds.qml")
-      onLoaded: {
-        item.sourceItem = Qt.binding(function() { return childLoader.modelData })
-        item.boundsParent = Qt.binding(function() { return root.sourceItem })
-      }
+    delegate: ChildBounds { }
+  }
+
+  component ChildBounds: Loader {
+    id: childLoader
+    required property var modelData
+    // Another of these, which can't name its own type.
+    readonly property var nested: item
+    readonly property rect mappedBounds: nested ? nested.mappedBounds : Qt.rect(0, 0, 0, 0)
+    source: Qt.resolvedUrl("IconContentBounds.qml")
+    onLoaded: {
+      nested.sourceItem = Qt.binding(function() { return childLoader.modelData })
+      nested.boundsParent = Qt.binding(function() { return root.sourceItem })
     }
   }
 }

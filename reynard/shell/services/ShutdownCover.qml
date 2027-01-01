@@ -149,7 +149,7 @@ Item {
       }
 
       Component.onCompleted: {
-        if ("cursorShape" in WlrLayershell) WlrLayershell.cursorShape = Qt.BlankCursor
+        if ("cursorShape" in WlrLayershell) WlrLayershell["cursorShape"] = Qt.BlankCursor
         root.startFadeIfReady()
       }
 

@@ -14,6 +14,9 @@ Panel {
   ipcTarget: "reynard.weather"
   manageIpc: false
 
+  // What the panel shows, while it is loaded.
+  readonly property PanelContent panelContent: panel.loadedContent as PanelContent
+
   property var anchorItem: null
   property bool openedFromHotkey: false
 
@@ -202,7 +205,7 @@ Panel {
   //      the module's shell.json entry. An empty commit returns to auto.
   // The search field lives in the panel's lazily built content.
   function locationInput() {
-    return panel.loadedContent ? panel.loadedContent.locationField : null
+    return root.panelContent ? root.panelContent.locationField : null
   }
 
   function startEditingLocation() {
@@ -534,7 +537,9 @@ Panel {
     contentWidth: panel.fittedContentWidth(Style.space(480))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight)
 
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias locationField: locationField
       implicitHeight: weatherColumn.implicitHeight

@@ -14,6 +14,9 @@ Panel {
   ipcTarget: "reynard.monitor"
   manageIpc: false
 
+  // What the panel shows, while it is loaded.
+  readonly property PanelContent panelContent: panel.loadedContent as PanelContent
+
   // manageIpc: false so this panel can own the single IpcHandler the target
   // permits — needed for the brightness + state methods below.
   // brightnessPercent and brightnessAvailable are the focused display's, which
@@ -331,11 +334,11 @@ Panel {
   // Keep the keyboard-focused row inside the viewport when the panel grows
   // taller than its allotted height. Mirrors audio's ensureCursorVisible helper.
   function ensureCursorVisible(item) {
-    var scrollArea = panel.loadedContent ? panel.loadedContent.scrollArea : null
+    var scrollArea = root.panelContent ? root.panelContent.scrollArea : null
     if (!item || !scrollArea) return
-    var flick = scrollArea.contentItem
-    if (!flick || flick.contentY === undefined) return
-    var pt = item.mapToItem(flick.contentItem || flick, 0, 0)
+    var flick = scrollArea.contentItem as Flickable
+    if (!flick) return
+    var pt = item.mapToItem(flick.contentItem, 0, 0)
     var top = pt.y
     var bottom = top + (item.height || 0)
     var viewTop = flick.contentY
@@ -564,7 +567,7 @@ Panel {
 
   // r: the shown display's rotate menu, opened over the middle of the map.
   function openRotateMenuForShown() {
-    var content = panel.loadedContent
+    var content = panelContent
     if (!current || !content) return
     var map = content.layoutMap
     // A lone display has no map, so the menu opens near the top instead.
@@ -855,7 +858,9 @@ Panel {
     contentWidth: panel.fittedContentWidth(Style.space(380))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(860))
 
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias scrollArea: scrollArea
       property alias layoutMap: layoutMap

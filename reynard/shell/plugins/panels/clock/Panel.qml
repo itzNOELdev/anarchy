@@ -170,7 +170,7 @@ Panel {
   function startEditingLife() {
     root.editingLife = true
     Qt.callLater(function() {
-      var content = panel.loadedContent
+      var content = panel.loadedContent as PanelContent
       if (!content) return
       var bornField = content.bornField
       var expectancyField = content.expectancyField
@@ -211,7 +211,7 @@ Panel {
   }
 
   function commitLife() {
-    var content = panel.loadedContent
+    var content = panel.loadedContent as PanelContent
     if (!content) return
     var bornField = content.bornField
     var expectancyField = content.expectancyField
@@ -254,7 +254,9 @@ Panel {
     contentWidth: panel.fittedContentWidth(Style.space(560))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight)
 
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias bornField: bornField
       property alias expectancyField: expectancyField

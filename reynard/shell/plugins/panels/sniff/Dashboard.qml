@@ -10,6 +10,8 @@ FocusScope {
   id: page
   signal dismiss()
   readonly property var dataNow: feed.frame
+  readonly property Processes processes: list.item as Processes
+  readonly property Manage manager: management.item as Manage
   readonly property bool paused: feed.paused
   readonly property string section: feed.page
   readonly property bool compact: width < Style.space(790) || height < Style.space(465)
@@ -17,7 +19,7 @@ FocusScope {
   readonly property int gap: Style.space(dense ? 10 : 14)
   readonly property bool hasBattery: !!dataNow?.batteries?.length
   readonly property bool managing: section === "startup" || section === "services"
-  readonly property bool confirming: !!list.item?.pending || !!management.item?.pending
+  readonly property bool confirming: !!processes?.pending || !!manager?.pending
   readonly property var navigation: [
     ["processes", "󰉹"], ["cpu", "󰻠"], ["memory", "󰍛"],
     ["gpu", "󰢮"], ["disk", "󰋊"], ["network", "󰈀"]
@@ -35,7 +37,7 @@ FocusScope {
   Preferences { id: prefs }
   readonly property alias preferences: prefs
   property string previous: "processes"
-  Feed { id: feed; full: true; preferences: prefs; columns: list.item?.fields || [] }
+  Feed { id: feed; full: true; preferences: prefs; columns: page.processes?.fields || [] }
 
   function openSearch(text) {
     const term = text.trim().slice(0,128)
@@ -45,17 +47,17 @@ FocusScope {
       go(tab ? tab[0] : key)
     } else {
       go("processes")
-      list.item?.filterBy(term)
+      processes?.filterBy(term)
     }
   }
   function go(key) {
     if (confirming || feed.failed) return
     if (key === "settings" && section !== key) previous = section
     feed.page = key
-    if (key === "processes") list.item?.focusSearch()
-    else if (managing) management.item?.forceActiveFocus()
-    else if (key === "settings") options.item?.forceActiveFocus()
-    else detail.item?.forceActiveFocus()
+    if (key === "processes") processes?.focusSearch()
+    else if (managing) manager?.forceActiveFocus()
+    else if (key === "settings") (options.item as Item)?.forceActiveFocus()
+    else (detail.item as Item)?.forceActiveFocus()
   }
   function back() { dismiss() }
   function value(key) {

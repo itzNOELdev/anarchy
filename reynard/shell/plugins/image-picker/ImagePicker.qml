@@ -128,7 +128,7 @@ Item {
   function allPreviewsSettled() {
     if (!opened || !imagesLoaded || layoutSettled || imageArray.length === 0 || imageCards.count === 0) return false
     for (var i = 0; i < imageCards.count; i++) {
-      var item = imageCards.itemAt(i)
+      var item = imageCards.itemAt(i) as PreviewCard
       if (!item || !item.previewSettled) return false
     }
     return true
@@ -434,7 +434,7 @@ Item {
 
   function enableNeighborsWhenReady() {
     for (var i = 0; i < imageCards.count; i++) {
-      var item = imageCards.itemAt(i)
+      var item = imageCards.itemAt(i) as PreviewCard
       if (item && item.selected && item.previewReady) neighborImagesEnabled = true
     }
   }
@@ -980,7 +980,7 @@ Item {
             model: visibleImages
             onCountChanged: root.maybeReveal()
 
-            delegate: Item {
+            delegate: PreviewCard {
               id: item
               required property int imageIndex
               required property int relativeIndex
@@ -992,8 +992,8 @@ Item {
 
               readonly property string lightThumbnailPath: imageData && imageData.lightThumbnailPath || ""
 
-              readonly property bool selected: imageIndex === root.selectedIndex
-              readonly property bool previewReady: decoded(image) && (!lightThumbnailPath || decoded(lightImage))
+              selected: imageIndex === root.selectedIndex
+              previewReady: decoded(image) && (!lightThumbnailPath || decoded(lightImage))
               function decoded(picture) { return picture.status === Image.Ready || picture.status === Image.Error }
 
               // How much of a theme with both halves is its light one. A slice
@@ -1010,7 +1010,7 @@ Item {
                 function onSelectedIndexChanged() { item.sweeps = false; Qt.callLater(function() { item.sweeps = true }) }
               }
               Component.onCompleted: Qt.callLater(function() { item.sweeps = true })
-              readonly property bool previewSettled: !thumbnailPath || previewReady
+              previewSettled: !thumbnailPath || previewReady
               onPreviewSettledChanged: if (previewSettled) root.maybeReveal()
               onSelectedChanged: if (selected && previewReady) root.neighborImagesEnabled = true
               onPreviewReadyChanged: if (selected && previewReady) root.neighborImagesEnabled = true
@@ -1228,5 +1228,13 @@ Item {
       onCanceled: root.cancelDeleteTheme()
       onConfirmed: root.confirmDeleteTheme()
     }
+  }
+
+  // What the picker asks of a card: whether it is the chosen one, its picture
+  // has come, and nothing is left to wait for.
+  component PreviewCard: Item {
+    property bool selected: false
+    property bool previewReady: false
+    property bool previewSettled: false
   }
 }

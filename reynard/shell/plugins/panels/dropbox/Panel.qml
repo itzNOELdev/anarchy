@@ -14,11 +14,14 @@ Panel {
   ipcTarget: "reynard.dropbox"
   manageIpc: false
 
+  // What the panel shows, while it is loaded.
+  readonly property PanelContent panelContent: panel.loadedContent as PanelContent
+
   // Items inside the panel's lazily built content, null until it first
   // opens. Code inside the content reaches its own ids directly.
-  readonly property Item panelFlick: panel.loadedContent ? panel.loadedContent.panelFlick : null
-  readonly property Item hero: panel.loadedContent ? panel.loadedContent.hero : null
-  readonly property Item fileColumn: panel.loadedContent ? panel.loadedContent.fileColumn : null
+  readonly property Flickable panelFlick: panelContent ? panelContent.panelFlick : null
+  readonly property PanelHero hero: panelContent ? panelContent.hero : null
+  readonly property Column fileColumn: panelContent ? panelContent.fileColumn : null
 
   property string reynardPath: Quickshell.env("REYNARD_PATH")
   property string focusSection: "login"
@@ -210,7 +213,9 @@ Panel {
     contentWidth: panel.fittedContentWidth(Style.space(380))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(560))
 
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias panelFlick: panelFlick
       property alias hero: hero

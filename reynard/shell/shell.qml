@@ -519,7 +519,7 @@ ShellRoot {
 
   function pluginBarStateFor(cacheKey, pluginId) {
     if (_pluginBarStateApis[cacheKey]) return _pluginBarStateApis[cacheKey]
-    var api = pluginBarStateApiComponent.createObject(null, { ownerPluginId: pluginId })
+    var api = pluginBarStateApiComponent.createObject(null, { ownerPluginId: pluginId }) as PluginBarStateApi
     if (!api) return null
     api.barHidden = Qt.binding(function() { return shell.bar ? shell.bar.barHidden === true : false })
     api.barSize = Qt.binding(function() { return shell.bar ? Math.max(0, shell.bar.barSize || 0) : 0 })
@@ -574,7 +574,7 @@ ShellRoot {
         var target = service()
         if (target && typeof target.refresh === "function") target.refresh()
       }
-    })
+    }) as PluginFirstPartyServiceApi
     if (!api) return null
     api.stayAwake = Qt.binding(function() {
       var target = service()
@@ -740,7 +740,7 @@ ShellRoot {
       _mutateBarConfig: function(mutator) {
         return hasCurrentBarCapabilities() ? shell.mutatePluginBarConfig(mutator) : false
       }
-    })
+    }) as PluginShellApi
     if (!api) return null
     if (barCapabilities)
       api.sessionLocked = Qt.binding(function() { return shell.sessionLocked })
@@ -1604,20 +1604,22 @@ ShellRoot {
       readonly property var manifest: shell.pluginRegistry.installedPlugins[pluginId]
 
       property Loader panelLoader: Loader {
+        readonly property var panel: item
         source: panelEntry.sourceUrl
         active: panelEntry.sourceUrl !== "" && ((panelEntry.keepLoaded && !shell.startupDeferring) || shell.openPanelIds[panelEntry.pluginId] === true)
         asynchronous: true
         onLoaded: {
-          if (!item) return
-          if ("reynardPath" in item) item.reynardPath = shell.reynardPath
-          if ("shell" in item) item.shell = shell.pluginShellFor(panelEntry.manifest)
-          if ("manifest" in item) item.manifest = shell.publicPluginManifest(panelEntry.manifest)
-          if ("barWidgetRegistry" in item) item.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(panelEntry.manifest)
-          if ("pluginRegistry" in item) item.pluginRegistry = shell.pluginRegistryFor(panelEntry.manifest)
+          // Any plugin's own type, so it is asked what it takes.
+          if (!panel) return
+          if ("reynardPath" in panel) panel.reynardPath = shell.reynardPath
+          if ("shell" in panel) panel.shell = shell.pluginShellFor(panelEntry.manifest)
+          if ("manifest" in panel) panel.manifest = shell.publicPluginManifest(panelEntry.manifest)
+          if ("barWidgetRegistry" in panel) panel.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(panelEntry.manifest)
+          if ("pluginRegistry" in panel) panel.pluginRegistry = shell.pluginRegistryFor(panelEntry.manifest)
           // Plugins that pair a panel UI with a service entry read shared
           // state off `service`. Hand them the matching singleton if one was
           // loaded.
-          if ("service" in item) item.service = shell.serviceFor(panelEntry.pluginId)
+          if ("service" in panel) panel.service = shell.serviceFor(panelEntry.pluginId)
           shell.registerPanelLoader(panelEntry.pluginId, this)
         }
         onStatusChanged: {

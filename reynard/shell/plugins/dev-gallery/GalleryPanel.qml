@@ -263,9 +263,9 @@ Item {
   // hasCursor change handler of every cursor target below.
   function ensureCursorVisible(item) {
     if (!item || !scrollArea) return
-    var flick = scrollArea.contentItem
-    if (!flick || flick.contentY === undefined) return
-    var pt = item.mapToItem(flick.contentItem || flick, 0, 0)
+    var flick = scrollArea.contentItem as Flickable
+    if (!flick) return
+    var pt = item.mapToItem(flick.contentItem, 0, 0)
     var top = pt.y
     var bottom = top + (item.height || 0)
     var viewTop = flick.contentY

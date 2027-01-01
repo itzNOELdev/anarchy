@@ -340,7 +340,7 @@ BarWidget {
 
     Arrival {
       id: arrival
-      button: indicatorSource.item
+      button: indicatorSource.item as Item
       vertical: root.vertical
       edge: root.fixedEdge
       settled: root.settled
@@ -360,7 +360,7 @@ BarWidget {
     }
 
     function injectProps() {
-      var target = indicatorSource.item
+      var target = item
       if (!target) return
       if ("bar" in target) target.bar = root.bar
       if ("moduleName" in target) target.moduleName = indicatorId

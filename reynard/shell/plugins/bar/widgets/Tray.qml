@@ -38,7 +38,7 @@ BarWidget {
   // width, height }), or null while it shows none of it. It moves with the
   // drawer's contents as they slide in and out, and is cut to the drawer as
   // they are, so the bar's outline of it never reaches past the tray.
-  readonly property var sectionShown: trayContent.item ? trayContent.item.sectionShown : null
+  readonly property var sectionShown: trayContent.item ? (trayContent.item as TrayLine).sectionShown : null
   readonly property int sectionCount: bar && bar.layoutConfig && Array.isArray(bar.layoutConfig.tray) ? bar.layoutConfig.tray.length : 0
   readonly property real sectionExtent: sectionHost ? (vertical ? sectionHost.implicitHeight : sectionHost.implicitWidth) : 0
   readonly property bool hasDrawer: allItems.length > 0 || sectionCount > 0 || barDragging
@@ -250,7 +250,7 @@ BarWidget {
     id: trayMark
 
     Arrival {
-      property QtObject item: null
+      property SystemTrayItem item: null
       // The last one it had, to leave with.
       property var icon: ""
       readonly property var currentIcon: item ? item.icon : ""
@@ -352,11 +352,11 @@ BarWidget {
   Component {
     id: horizontalTray
 
-    Item {
+    TrayLine {
       id: horizontalTrayRoot
 
       readonly property real chevronWidth: chevron.wide(expandIcon.implicitWidth)
-      readonly property var sectionShown: root.shownSection(drawerArea.x + trayClip.x, trayClip.width, drawerArea.x + trayClip.x + drawerContent.x + section.x, section.width)
+      sectionShown: root.shownSection(drawerArea.x + trayClip.x, trayClip.width, drawerArea.x + trayClip.x + drawerContent.x + section.x, section.width)
 
       implicitWidth: pinnedRow.implicitWidth + chevronWidth + root.revealExtent
       implicitHeight: root.barSize
@@ -441,11 +441,11 @@ BarWidget {
   Component {
     id: verticalTray
 
-    Item {
+    TrayLine {
       id: verticalTrayRoot
 
       readonly property real chevronHeight: chevron.high(expandIcon.implicitHeight)
-      readonly property var sectionShown: root.shownSection(drawerArea.y + trayClip.y, trayClip.height, drawerArea.y + trayClip.y + drawerContent.y + section.y, section.height)
+      sectionShown: root.shownSection(drawerArea.y + trayClip.y, trayClip.height, drawerArea.y + trayClip.y + drawerContent.y + section.y, section.height)
 
       implicitWidth: root.barSize
       implicitHeight: pinnedCol.implicitHeight + chevronHeight + root.revealExtent
@@ -1063,5 +1063,10 @@ BarWidget {
     }
 
     readonly property bool tooltipHovered: visible && opacity > 0 && mouseArea.containsMouse
+  }
+
+  // The tray along the bar or down it.
+  component TrayLine: Item {
+    property var sectionShown: null
   }
 }

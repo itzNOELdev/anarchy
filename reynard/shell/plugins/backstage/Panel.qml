@@ -270,7 +270,7 @@ Panel {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        implicitHeight: page.item ? page.item.implicitHeight : 0
+        implicitHeight: (page.item as Item)?.implicitHeight ?? 0
         contentWidth: width
         contentHeight: implicitHeight
         clip: true

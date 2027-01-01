@@ -12,17 +12,20 @@ Panel {
   ipcTarget: "reynard.tailscale"
   manageIpc: false
 
+  // What the panel shows, while it is loaded.
+  readonly property PanelContent panelContent: panel.loadedContent as PanelContent
+
   // Items inside the panel's lazily built content, null until it first
   // opens. Code inside the content reaches its own ids directly.
-  readonly property Item hero: panel.loadedContent ? panel.loadedContent.hero : null
-  readonly property Item accountFlick: panel.loadedContent ? panel.loadedContent.accountFlick : null
-  readonly property var accountRepeater: panel.loadedContent ? panel.loadedContent.accountRepeater : null
-  readonly property var exitNodeList: panel.loadedContent ? panel.loadedContent.exitNodeList : null
-  readonly property Item mullvadSearch: panel.loadedContent ? panel.loadedContent.mullvadSearch : null
-  readonly property var mullvadRegionList: panel.loadedContent ? panel.loadedContent.mullvadRegionList : null
-  readonly property Item peerSearch: panel.loadedContent ? panel.loadedContent.peerSearch : null
-  readonly property Item peerList: panel.loadedContent ? panel.loadedContent.peerList : null
-  readonly property var sharedCopyPopup: panel.loadedContent ? panel.loadedContent.sharedCopyPopup : null
+  readonly property PanelHero hero: panelContent ? panelContent.hero : null
+  readonly property Flickable accountFlick: panelContent ? panelContent.accountFlick : null
+  readonly property Repeater accountRepeater: panelContent ? panelContent.accountRepeater : null
+  readonly property ListView exitNodeList: panelContent ? panelContent.exitNodeList : null
+  readonly property TextField mullvadSearch: panelContent ? panelContent.mullvadSearch : null
+  readonly property ListView mullvadRegionList: panelContent ? panelContent.mullvadRegionList : null
+  readonly property TextField peerSearch: panelContent ? panelContent.peerSearch : null
+  readonly property SteadyList peerList: panelContent ? panelContent.peerList : null
+  readonly property PhasedPopup sharedCopyPopup: panelContent ? panelContent.sharedCopyPopup : null
 
   property string focusSection: "header"
   property int headerIndex: 0
@@ -430,7 +433,7 @@ Panel {
   }
 
   function beginAccountRenameAt(index) {
-    var row = accountRepeater ? accountRepeater.itemAt(index) : null
+    var row = accountRepeater ? accountRepeater.itemAt(index) as AccountRow : null
     if (row) row.beginRename()
   }
 
@@ -569,7 +572,9 @@ Panel {
     contentWidth: panel.fittedContentWidth(Style.space(380))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight)
 
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias hero: hero
       property alias accountFlick: accountFlick
@@ -1002,7 +1007,7 @@ Panel {
 
           // Virtualized: only the visible slice of the tailnet exists as
           // delegates, and rows are pooled instead of destroyed on refresh.
-          ListView {
+          SteadyList {
             id: peerList
             visible: root.showPeers
             Layout.fillWidth: true
@@ -1016,16 +1021,6 @@ Panel {
             boundsBehavior: Flickable.StopAtBounds
             flickableDirection: Flickable.VerticalFlick
             interactive: contentHeight > height
-            // Qt resets contentY whenever a JS-array model is reassigned,
-            // and any poll where a peer changed publishes a new array — so
-            // without this a background refresh scrolls the list to the top
-            // under the user's finger. Remember the position the user (or
-            // keyboard cursor) chose and put it back; filter changes and
-            // panel opens reset it explicitly instead.
-            property real rememberedY: 0
-            function rememberPosition() { rememberedY = contentY }
-            onContentYChanged: if (moving || dragging) rememberedY = contentY
-            onModelChanged: contentY = Math.max(0, Math.min(rememberedY, Math.max(0, contentHeight - height)))
             ScrollBar.vertical: ScrollBar {
               policy: ScrollBar.AsNeeded
               onPressedChanged: if (!pressed) peerList.rememberPosition()
@@ -1196,6 +1191,19 @@ Panel {
       }
 
     }
+  }
+
+  component SteadyList: ListView {
+    // Qt resets contentY whenever a JS-array model is reassigned,
+    // and any poll where a peer changed publishes a new array — so
+    // without this a background refresh scrolls the list to the top
+    // under the user's finger. Remember the position the user (or
+    // keyboard cursor) chose and put it back; filter changes and
+    // panel opens reset it explicitly instead.
+    property real rememberedY: 0
+    function rememberPosition() { rememberedY = contentY }
+    onContentYChanged: if (moving || dragging) rememberedY = contentY
+    onModelChanged: contentY = Math.max(0, Math.min(rememberedY, Math.max(0, contentHeight - height)))
   }
 
   component AccountRow: CursorSurface {

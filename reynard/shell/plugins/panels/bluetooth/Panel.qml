@@ -17,6 +17,9 @@ Panel {
   // permits — needed for the toggleBluetooth method below.
   manageIpc: false
 
+  // What the panel shows, while it is loaded.
+  readonly property PanelContent panelContent: panel.loadedContent as PanelContent
+
   // Address -> "connecting" | "disconnecting" | "forgetting".
   // The actual Bluetooth sequencing lives in bin/reynard-bluetooth;
   // this map only keeps the panel responsive while BlueZ catches up.
@@ -359,7 +362,7 @@ Panel {
   }
 
   function revealCursor() {
-    if (panel.loadedContent) panel.loadedContent.revealDeviceCursor()
+    if (root.panelContent) root.panelContent.revealDeviceCursor()
   }
 
   function setHeaderCursor() {
@@ -592,14 +595,14 @@ Panel {
   SequentialAnimation {
     id: phraseSwap
     PropertyAnimation {
-      target: panel.loadedContent ? panel.loadedContent.heroStatus : null; property: "opacity"
+      target: root.panelContent ? root.panelContent.heroStatus : null; property: "opacity"
       to: 0.0; duration: Style.duration(150); easing.type: Easing.OutCubic
     }
     ScriptAction {
       script: root.phraseIndex = (root.phraseIndex + 1) % root.activePhrases.length
     }
     PropertyAnimation {
-      target: panel.loadedContent ? panel.loadedContent.heroStatus : null; property: "opacity"
+      target: root.panelContent ? root.panelContent.heroStatus : null; property: "opacity"
       to: 1.0; duration: Style.duration(200); easing.type: Easing.OutCubic
     }
   }
@@ -609,7 +612,7 @@ Panel {
     function onRotatingPhrasesChanged() {
       if (!root.rotatingPhrases) {
         phraseSwap.stop()
-        if (panel.loadedContent) panel.loadedContent.heroStatus.opacity = 1.0
+        if (root.panelContent) root.panelContent.heroStatus.opacity = 1.0
       }
     }
   }
@@ -661,7 +664,9 @@ Panel {
     contentWidth: panel.fittedContentWidth(Style.space(380))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight)
 
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias heroStatus: heroStatus
       function revealDeviceCursor() { Qt.callLater(deviceListView.revealCursor) }

@@ -18,7 +18,7 @@ BarWidget {
   readonly property int slots: 10
 
   readonly property var monitor: {
-    var window = root.QsWindow.window
+    var window = root.QsWindow.window as QsWindow
     var screen = window ? window.screen : null
     return screen ? Hyprland.monitorFor(screen) : Hyprland.focusedMonitor
   }

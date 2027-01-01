@@ -15,6 +15,9 @@ Panel {
   moduleName: "reynard.audio"
   ipcTarget: "reynard.audio"
 
+  // What the panel shows, while it is loaded.
+  readonly property PanelContent panelContent: panel.loadedContent as PanelContent
+
   readonly property var sink: Pipewire.defaultAudioSink
   readonly property var source: Pipewire.defaultAudioSource
   readonly property var nodes: Pipewire.nodes ? Pipewire.nodes.values : []
@@ -417,24 +420,24 @@ Panel {
   // walk the selection off-screen — wifi uses ListView.positionViewAtIndex
   // for this; we don't have that affordance with a multi-section Column.
   function resetScroll() {
-    var scrollArea = panel.loadedContent ? panel.loadedContent.scrollArea : null
+    var scrollArea = root.panelContent ? root.panelContent.scrollArea : null
     if (!scrollArea) return
-    var flick = scrollArea.contentItem
-    if (flick && flick.contentY !== undefined) flick.contentY = 0
+    var flick = scrollArea.contentItem as Flickable
+    if (flick) flick.contentY = 0
   }
 
   function ensureCursorVisible(item) {
-    var scrollArea = panel.loadedContent ? panel.loadedContent.scrollArea : null
+    var scrollArea = root.panelContent ? root.panelContent.scrollArea : null
     if (!item || !scrollArea) return
-    var flick = scrollArea.contentItem
-    if (!flick || flick.contentY === undefined) return
+    var flick = scrollArea.contentItem as Flickable
+    if (!flick) return
     var margin = 6
-    var maxY = Math.max(0, (flick.contentHeight || 0) - flick.height)
+    var maxY = Math.max(0, flick.contentHeight - flick.height)
     if (maxY <= Style.space(24) || (root.focusSection === "output" && root.selectedIndex === -1)) {
       flick.contentY = 0
       return
     }
-    var pt = item.mapToItem(flick.contentItem || flick, 0, 0)
+    var pt = item.mapToItem(flick.contentItem, 0, 0)
     var top = pt.y
     var bottom = top + (item.height || 0)
     var viewTop = flick.contentY
@@ -743,7 +746,9 @@ Panel {
     contentWidth: panel.fittedContentWidth(Style.space(380))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(560))
 
-    content: PanelKeyCatcher {
+    content: PanelContent { }
+
+    component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias scrollArea: scrollArea
       implicitHeight: panelColumn.implicitHeight

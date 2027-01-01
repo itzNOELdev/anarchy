@@ -71,7 +71,7 @@ Item {
   // little below the middle, and the time keeps to itself above them.
   readonly property real pictureSize: Math.round(Math.max(56, Math.min(190, height * 0.175, width * 0.28)))
   readonly property real gap: Math.round(Math.max(12, Math.min(24, height * 0.022)))
-  readonly property real personHeight: userLoader.item ? userLoader.item.height + gap * 1.25 : 0
+  readonly property real personHeight: userLoader.item ? (userLoader.item as Item).height + gap * 1.25 : 0
   readonly property real groupTop: height * (settings.picture ? 0.57 : 0.6) - (personHeight + fieldHeight) / 2
   readonly property int outlineThickness: 2
   readonly property int fieldFontSize: Math.round(Style.font.heading * 1.125)

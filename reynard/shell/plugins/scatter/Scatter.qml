@@ -187,9 +187,9 @@ Item {
         objectProp: "address"
       }
 
-      Item {
+      Card {
         id: card
-        readonly property Item closer: closer
+        closer: cross
         required property var modelData
         required property int index
 
@@ -289,7 +289,7 @@ Item {
 
           Text {
             id: number
-            anchors.right: card.chosen ? closer.left : parent.right
+            anchors.right: card.chosen ? cross.left : parent.right
             anchors.rightMargin: card.chosen ? 0 : Style.spacing.sm
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
@@ -300,7 +300,7 @@ Item {
           }
 
           Item {
-            id: closer
+            id: cross
             visible: card.chosen
             anchors.right: parent.right
             width: overlay.bar
@@ -410,7 +410,7 @@ Item {
       }
 
       function overCloser(x, y) {
-        var card = cards.itemAt(root.selected)
+        var card = cards.itemAt(root.selected) as Card
         return !!card && card.closer.contains(card.closer.mapFromItem(mouse, x, y))
       }
 
@@ -437,5 +437,10 @@ Item {
         wheel = 0
       }
     }
+  }
+
+  // One window, with the button that closes it.
+  component Card: Item {
+    property Item closer: null
   }
 }

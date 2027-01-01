@@ -27,8 +27,8 @@ Rectangle {
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.topMargin: 1
-    anchors.leftMargin: Math.max(1, parent.radius * 0.65)
-    anchors.rightMargin: Math.max(1, parent.radius * 0.65)
+    anchors.leftMargin: Math.max(1, card.radius * 0.65)
+    anchors.rightMargin: Math.max(1, card.radius * 0.65)
     height: 1
     color: Qt.rgba(1, 1, 1, 0.05)
   }

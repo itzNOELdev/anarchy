@@ -338,7 +338,7 @@ PanelWindow {
   }
   // The slot whose name shows beside it: a moment after the pointer comes to
   // the dock, then at once from slot to slot. A press or a menu puts it away.
-  property Item hoverSlot: null
+  property Slot hoverSlot: null
   property bool hoverShown: false
 
   function enterSlot(slot) {
@@ -1040,6 +1040,8 @@ PanelWindow {
       transformOrigin: window.popOrigin
 
       Grid {
+        id: squares
+
         // Snapped to device pixels, so a scaled display can use its half steps.
         readonly property real square: Math.round(window.iconSize * 0.185 * Screen.devicePixelRatio) / Screen.devicePixelRatio
         // A theme change fades it with the bar's palette.
@@ -1055,10 +1057,10 @@ PanelWindow {
           model: 9
 
           delegate: Rectangle {
-            width: parent.square
-            height: parent.square
-            radius: Math.max(1, Math.round(parent.square * 0.2))
-            color: parent.tint
+            width: squares.square
+            height: squares.square
+            radius: Math.max(1, Math.round(squares.square * 0.2))
+            color: squares.tint
           }
         }
       }
@@ -1481,11 +1483,11 @@ PanelWindow {
     readonly property bool shown: window.hoverReady && window.hoverWindows.length > 0
     // What it showed stays while it fades out.
     property var windows: []
-    property Item slot: null
+    property AppSlot slot: null
     readonly property var current: shown ? window.hoverWindows : null
     onCurrentChanged: if (current) {
       windows = current
-      slot = window.hoverSlot
+      slot = window.hoverSlot as AppSlot
     }
 
     // As many as fit along the screen, smaller past that.

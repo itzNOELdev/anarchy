@@ -114,8 +114,8 @@ PanelWindow {
   property Component content: null
   property bool contentRequested: false
   property int contentKeptFor: 60000
-  readonly property Item loadedContent: contentLoader.item
-  readonly property real loadedContentHeight: contentLoader.item ? contentLoader.item.implicitHeight : 0
+  readonly property Item loadedContent: contentLoader.item as Item
+  readonly property real loadedContentHeight: loadedContent ? loadedContent.implicitHeight : 0
 
   // Build the content without opening the panel, for callers that need to
   // reach it first.
