@@ -24,6 +24,9 @@ Column {
   property color accent: Commons.Color.accent
   property string fontFamily: Style.font.family
   property int cursor: -1
+  // Hob's theme, where its buttons are drawn its own way.
+  property var look: null
+  readonly property real gap: look ? Style.space(6) : Style.spacing.xs
 
   signal chosen(string scale)
   signal kept()
@@ -41,6 +44,22 @@ Column {
   readonly property int currentIndex: {
     var index = Model.indexOf(buttons, current)
     return index >= 0 ? index : buttons.length
+  }
+
+  readonly property int recommendedIndex: scales ? Model.indexOf(buttons, scales.recommended) : -1
+
+  // What the button under the cursor or pointer leaves room for, or the scale
+  // in use: for the section's title, as the resolution's has the exact mode.
+  property int hoveredIndex: -1
+  readonly property string note: {
+    var index = hoveredIndex >= 0 ? hoveredIndex : cursor
+    if (index < 0 || index > buttons.length) return room(current)
+    if (index === buttons.length) {
+      const all = scales ? scales.all : []
+      return all.length > 0 ? Commons.I18n.t("monitor.scaleRange").arg(shown(all[0])).arg(shown(all[all.length - 1])) : ""
+    }
+    var size = room(buttons[index])
+    return index === recommendedIndex ? Commons.I18n.t("monitor.scaleRecommended") + " · " + size : size
   }
 
   property bool customOpen: false
@@ -194,13 +213,24 @@ Column {
   }
 
   component Choice: Button {
+    id: choice
     fontSize: Style.font.caption
-    foreground: root.foreground
+    foreground: root.look && active ? root.look.badgeOnText : root.foreground
     accent: root.accent
     fontFamily: root.fontFamily
     horizontalPadding: Style.spacing.sm
     verticalPadding: Style.spacing.controlPaddingY
     bordered: true
+
+    Binding on color {
+      when: root.look !== null
+      value: root.look ? (choice.active ? root.look.badgeOnFill : choice.hot ? root.look.cardHoverFill
+        : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)) : "transparent"
+    }
+    Binding on borderSpec {
+      when: root.look !== null
+      value: !root.look || choice.active ? Border.none() : Border.flat(choice.hot ? root.look.cardHoverBorder : root.look.cardBorder, 1)
+    }
   }
 
   // Two answers side by side; the second always goes back.
@@ -208,7 +238,7 @@ Column {
     id: answers
     property string yes: ""
     property string no: ""
-    spacing: Style.spacing.xs
+    spacing: root.gap
 
     Repeater {
       model: [answers.yes, answers.no]
@@ -232,9 +262,16 @@ Column {
   Item {
     id: grid
     width: root.width
-    readonly property real gap: Style.spacing.xs
-    readonly property real cellHeight: Style.space(38)
+    readonly property real gap: root.gap
+    // As tall as any other button in the panel.
+    readonly property real cellHeight: root.look ? Style.space(28) : sample.implicitHeight
     height: Model.rows(root.count) * (cellHeight + gap) - gap
+
+    Choice {
+      id: sample
+      visible: false
+      text: "1x"
+    }
 
     Repeater {
       model: root.count
@@ -244,57 +281,35 @@ Column {
         required property int index
 
         readonly property bool custom: index === root.buttons.length
-        readonly property real value: custom ? 0 : Number(root.buttons[index])
         readonly property bool lit: root.currentIndex === index
-        readonly property bool recommended: !custom && root.scales !== null && Model.same(value, root.scales.recommended)
         readonly property var place: Model.cell(index, root.count, grid.width, grid.cellHeight, grid.gap)
 
         x: place.x
         y: place.y
         width: place.w
         height: grid.cellHeight
+        text: !custom ? root.shown(root.buttons[index])
+          : Commons.I18n.t("monitor.scaleCustom") + (lit ? " " + root.shown(root.current) : "")
         active: lit || (custom && root.customOpen)
         hasCursor: root.cursor === index
         onHasCursorChanged: if (hasCursor) root.reveal(tile)
         onClicked: root.activate(index)
-        onHovered: function(isHovered) { if (isHovered) root.pointed(index) }
+        onHovered: function(isHovered) {
+          if (isHovered) root.hoveredIndex = index
+          else if (root.hoveredIndex === index) root.hoveredIndex = -1
+          if (isHovered) root.pointed(index)
+        }
 
-        Column {
-          anchors.centerIn: parent
-          width: parent.width - Style.spacing.xs * 2
-
-          Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            textFormat: Text.PlainText
-            text: tile.custom ? Commons.I18n.t("monitor.scaleCustom") : root.shown(tile.value)
-            color: root.foreground
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.caption
-            font.bold: tile.lit
-            elide: Text.ElideRight
-          }
-
-          // What each leaves room for. The one that suits the screen says so,
-          // and Custom says what it is at, or how far it goes.
-          Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            textFormat: Text.PlainText
-            text: {
-              if (tile.recommended) return Commons.I18n.t("monitor.scaleRecommended")
-              if (!tile.custom) return root.room(tile.value)
-              if (tile.lit) return root.shown(root.current)
-              const all = root.scales ? root.scales.all : []
-              return all.length > 0 ? Commons.I18n.t("monitor.scaleRange").arg(root.shown(all[0])).arg(root.shown(all[all.length - 1])) : ""
-            }
-            color: tile.recommended ? root.accent : Qt.darker(root.foreground, 1.5)
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.caption - 2
-            fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: Style.font.caption - 4
-            elide: Text.ElideRight
-          }
+        // The one that suits the screen.
+        Rectangle {
+          visible: tile.index === root.recommendedIndex
+          anchors.top: parent.top
+          anchors.right: parent.right
+          anchors.margins: Style.space(5)
+          width: Style.space(4)
+          height: width
+          radius: width / 2
+          color: root.look && tile.active ? tile.foreground : root.accent
         }
       }
     }
@@ -307,7 +322,7 @@ Column {
     Row {
       id: editor
       width: root.width
-      spacing: Style.spacing.xs
+      spacing: root.gap
 
       Choice {
         text: "−"
@@ -317,7 +332,7 @@ Column {
       }
       TextField {
         id: field
-        width: editor.width - Style.spacing.xs * 3 - height * 2 - apply.width
+        width: editor.width - editor.spacing * 3 - height * 2 - apply.width
         horizontalAlignment: TextInput.AlignHCenter
         foreground: root.foreground
         accent: root.accent
@@ -362,7 +377,7 @@ Column {
       id: nearest
       readonly property var offers: [customPart.typed.below, customPart.typed.above].filter(function(scale) { return scale > 0 })
       visible: offers.length > 0
-      spacing: Style.spacing.xs
+      spacing: root.gap
 
       Repeater {
         model: nearest.offers

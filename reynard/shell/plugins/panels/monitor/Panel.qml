@@ -1182,10 +1182,31 @@ Panel {
             spacing: Style.space(6) + panelColumn.sliderInset
             bottomPadding: panelColumn.sliderInset
 
-            PanelSectionHeader {
-              text: Commons.I18n.t("monitor.scale")
-              foreground: root.bar.foreground
-              fontFamily: root.bar.fontFamily
+            Item {
+              width: parent.width
+              implicitHeight: Math.max(scaleHeader.implicitHeight, scaleNote.implicitHeight)
+
+              PanelSectionHeader {
+                id: scaleHeader
+                text: Commons.I18n.t("monitor.scale")
+                foreground: root.bar.foreground
+                fontFamily: root.bar.fontFamily
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+              }
+
+              Text {
+                id: scaleNote
+                textFormat: Text.PlainText
+                text: chooser.note
+                color: Qt.darker(root.bar.foreground, 1.4)
+                font.family: root.bar.fontFamily
+                font.pixelSize: Style.font.caption
+                font.bold: true
+                anchors.right: parent.right
+                anchors.rightMargin: Style.space(6)
+                anchors.verticalCenter: parent.verticalCenter
+              }
             }
 
             ScaleChooser {

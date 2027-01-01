@@ -343,7 +343,7 @@ Flickable {
           Text {
             visible: page.activeMon !== null
             textFormat: Text.PlainText
-            text: page.activeMon ? I18n.t("hob.display.looksLike").arg(page.activeMon.logicalLabel) : ""
+            text: scaleChooser.note
             color: page.theme.dimFg
             font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption - 1
@@ -357,6 +357,7 @@ Flickable {
           foreground: page.theme.fg
           accent: page.theme.accent
           fontFamily: page.theme.fontFamily
+          look: page.theme
           onChosen: function(scale) { page.root.setDisplayScale(scale, page.activeMon ? page.activeMon.name : "") }
           onKept: page.root.settleDisplayScale("keep")
           onUndone: page.root.settleDisplayScale("undo")
