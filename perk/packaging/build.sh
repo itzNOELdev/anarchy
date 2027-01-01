@@ -53,7 +53,7 @@ cmake -S "$SRC" -B "$WORKDIR/perk-build" \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build "$WORKDIR/perk-build" -j"$(nproc)"
 DESTDIR="$WORKDIR/perk-stage" cmake --install "$WORKDIR/perk-build"
-[[ -f "$WORKDIR/perk-stage/usr/lib/perk/perk.so" ]] || die "perk.so was not installed"
+[[ -f "$WORKDIR/perk-stage/usr/lib64/perk/perk.so" ]] || die "perk.so was not installed"
 
 RPMBUILD="$WORKDIR/rpmbuild"
 mkdir -p "$RPMBUILD"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
@@ -74,13 +74,13 @@ and can have it lean as it moves. It loads only into the Hyprland build it was
 compiled against.
 
 %install
-install -Dm755 "$WORKDIR/perk-stage/usr/lib/perk/perk.so" %{buildroot}/usr/lib/perk/perk.so
+install -Dm755 "$WORKDIR/perk-stage/usr/lib64/perk/perk.so" %{buildroot}/usr/lib64/perk/perk.so
 install -Dm644 "$SRC/LICENSE" %{buildroot}/usr/share/licenses/perk/LICENSE
 install -Dm644 "$SRC/NOTICE" %{buildroot}/usr/share/licenses/perk/NOTICE
 
 %files
-%dir /usr/lib/perk
-/usr/lib/perk/perk.so
+%dir /usr/lib64/perk
+/usr/lib64/perk/perk.so
 %license /usr/share/licenses/perk/LICENSE
 %license /usr/share/licenses/perk/NOTICE
 

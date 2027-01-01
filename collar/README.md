@@ -5,7 +5,7 @@ A native Hyprland plugin that gives Reynard's floating workspace mode its window
 Reynard core has no build step, so the plugin ships as its own RPM package, `collar`, which [reynard-linux/packages](https://github.com/reynard-linux/packages) builds from this folder. Reynard loads it from its Lua config only while a workspace floats, from a fixed path:
 
 ```lua
-hl.plugin.load("/usr/lib/collar/collar.so")
+hl.plugin.load("/usr/lib64/collar/collar.so")
 ```
 
 That path is a contract with Reynard core. The plugin still registers itself with Hyprland as `hyprbars` and keeps the `hl.plugin.hyprbars.add_button()` Lua interface and the `plugin.hyprbars.*` options, because Reynard's config is written against those names.

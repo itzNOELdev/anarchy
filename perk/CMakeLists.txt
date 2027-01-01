@@ -11,7 +11,7 @@ project(perk
 set(CMAKE_CXX_STANDARD 23)
 
 # Built as perk.so (no lib prefix). Reynard loads it from the fixed path
-# /usr/lib/perk/perk.so.
+# /usr/lib64/perk/perk.so.
 add_library(perk SHARED main.cpp cursor.cpp picture.cpp melt.cpp motion.cpp)
 set_target_properties(perk PROPERTIES PREFIX "")
 # Hyprland exposes inline globals through its headers, so whole-library hidden
@@ -34,4 +34,4 @@ pkg_check_modules(deps REQUIRED IMPORTED_TARGET
 )
 target_link_libraries(perk PRIVATE PkgConfig::deps)
 
-install(TARGETS perk LIBRARY DESTINATION lib/perk)
+install(TARGETS perk LIBRARY DESTINATION lib64/perk)

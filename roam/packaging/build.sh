@@ -53,7 +53,7 @@ cmake -S "$SRC" -B "$WORKDIR/roam-build" \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build "$WORKDIR/roam-build" -j"$(nproc)"
 DESTDIR="$WORKDIR/roam-stage" cmake --install "$WORKDIR/roam-build"
-[[ -f "$WORKDIR/roam-stage/usr/lib/roam/roam.so" ]] || die "roam.so was not installed"
+[[ -f "$WORKDIR/roam-stage/usr/lib64/roam/roam.so" ]] || die "roam.so was not installed"
 
 RPMBUILD="$WORKDIR/rpmbuild"
 mkdir -p "$RPMBUILD"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
@@ -74,13 +74,13 @@ and moves over them from the touchpad, the mouse and the keyboard. It loads only
 into the Hyprland build it was compiled against.
 
 %install
-install -Dm755 "$WORKDIR/roam-stage/usr/lib/roam/roam.so" %{buildroot}/usr/lib/roam/roam.so
+install -Dm755 "$WORKDIR/roam-stage/usr/lib64/roam/roam.so" %{buildroot}/usr/lib64/roam/roam.so
 install -Dm644 "$SRC/LICENSE" %{buildroot}/usr/share/licenses/roam/LICENSE
 install -Dm644 "$SRC/NOTICE" %{buildroot}/usr/share/licenses/roam/NOTICE
 
 %files
-%dir /usr/lib/roam
-/usr/lib/roam/roam.so
+%dir /usr/lib64/roam
+/usr/lib64/roam/roam.so
 %license /usr/share/licenses/roam/LICENSE
 %license /usr/share/licenses/roam/NOTICE
 

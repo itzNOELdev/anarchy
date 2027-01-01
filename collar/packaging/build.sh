@@ -52,7 +52,7 @@ cmake -S "$SRC" -B "$WORKDIR/collar-build" \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build "$WORKDIR/collar-build" -j"$(nproc)"
 DESTDIR="$WORKDIR/collar-stage" cmake --install "$WORKDIR/collar-build"
-[[ -f "$WORKDIR/collar-stage/usr/lib/collar/collar.so" ]] || die "collar.so was not installed"
+[[ -f "$WORKDIR/collar-stage/usr/lib64/collar/collar.so" ]] || die "collar.so was not installed"
 
 RPMBUILD="$WORKDIR/rpmbuild"
 mkdir -p "$RPMBUILD"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
@@ -73,13 +73,13 @@ windows. It is Reynard's copy of omarchy-hyprland-titlebars, and loads only
 into the Hyprland build it was compiled against.
 
 %install
-install -Dm755 "$WORKDIR/collar-stage/usr/lib/collar/collar.so" %{buildroot}/usr/lib/collar/collar.so
+install -Dm755 "$WORKDIR/collar-stage/usr/lib64/collar/collar.so" %{buildroot}/usr/lib64/collar/collar.so
 install -Dm644 "$SRC/LICENSE" %{buildroot}/usr/share/licenses/collar/LICENSE
 install -Dm644 "$SRC/NOTICE" %{buildroot}/usr/share/licenses/collar/NOTICE
 
 %files
-%dir /usr/lib/collar
-/usr/lib/collar/collar.so
+%dir /usr/lib64/collar
+/usr/lib64/collar/collar.so
 %license /usr/share/licenses/collar/LICENSE
 %license /usr/share/licenses/collar/NOTICE
 

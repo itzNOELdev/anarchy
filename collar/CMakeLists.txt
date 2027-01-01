@@ -14,7 +14,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(SRC main.cpp barDeco.cpp BarPassElement.cpp appName.cpp iconMatch.cpp decorationMode.cpp redraws.cpp)
 
 # Built as collar.so (no lib prefix). Reynard loads it from the fixed path
-# /usr/lib/collar/collar.so. The Hyprland-facing plugin
+# /usr/lib64/collar/collar.so. The Hyprland-facing plugin
 # name stays "hyprbars" so the hl.plugin.hyprbars Lua namespace is unchanged.
 add_library(collar SHARED ${SRC})
 set_target_properties(collar PROPERTIES PREFIX "")
@@ -35,4 +35,4 @@ pkg_check_modules(deps REQUIRED IMPORTED_TARGET
 )
 target_link_libraries(collar PRIVATE rt PkgConfig::deps)
 
-install(TARGETS collar LIBRARY DESTINATION lib/collar)
+install(TARGETS collar LIBRARY DESTINATION lib64/collar)
