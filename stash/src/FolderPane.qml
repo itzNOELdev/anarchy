@@ -541,6 +541,7 @@ FocusScope {
         active: false
         visible: false
         source: "FileMenu.qml"
+        onLoaded: item.isRightPane = Qt.binding(() => pane.isRight)
     }
     Connections {
         target: fileMenuLoader.item
@@ -560,6 +561,19 @@ FocusScope {
         function onRunRequested(path, inTerminal) { pane.openRun(path, inTerminal) }
         function onOpenWithRequested(path, mime) { pane.openOpenWith(path, mime) }
         function onNewTabRequested(path, activate) { if (pane.host) windows.newTab(pane.host, pane.isRight, path, activate) }
+        function onOpenInOtherPaneRequested(path) { if (pane.host) windows.openInOtherPane(pane.host, pane.isRight, path) }
+        function onCopyToOtherPaneRequested(paths) {
+            if (!pane.host) return
+            const dest = windows.otherPanePath(pane.host, pane.isRight)
+            if (dest) fileOps.copyTo(paths, dest)
+        }
+        function onMoveToOtherPaneRequested(paths) {
+            if (!pane.host) return
+            const dest = windows.otherPanePath(pane.host, pane.isRight)
+            if (dest) fileOps.moveTo(paths, dest)
+        }
+        function onCompareRequested() { if (pane.host) pane.host.openCompare() }
+        function onSwapPanesRequested() { if (pane.host) pane.host.swapPanes() }
     }
 
     ColumnLayout {

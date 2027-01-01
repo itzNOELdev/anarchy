@@ -30,6 +30,14 @@ StashMenu {
     // in an app other than those that say they can.
     signal openWithRequested(string path, string mime)
     signal newTabRequested(string path, bool activate)
+    signal openInOtherPaneRequested(string path)
+    signal copyToOtherPaneRequested(var paths)
+    signal moveToOtherPaneRequested(var paths)
+    signal compareRequested()
+    signal swapPanesRequested()
+    property bool isRightPane: false
+    readonly property var hostWindow: ApplicationWindow.window
+    readonly property string otherDest: !!hostWindow && hostWindow.split ? windows.otherPanePath(hostWindow, isRightPane) : ""
     // A program, and whether to run it in a terminal.
     signal runRequested(string path, bool inTerminal)
     // A disk image, and the drive (from fileOps.burnTargets) to burn it to.
@@ -164,6 +172,33 @@ StashMenu {
         text: qsTr("New Tab")
         keys: "Ctrl+T"
         onTriggered: fileMenu.newTabRequested(fileMenu.folder, true)
+    }
+    StashMenuItem {
+        shown: (typeof chooser === "undefined" || !chooser) && (fileMenu.forFolder || !fileMenu.forItem)
+        text: fileMenu.forFolder ? qsTr("Open in Other Pane") : qsTr("Show This Location in Other Pane")
+        onTriggered: fileMenu.openInOtherPaneRequested(fileMenu.forFolder ? fileMenu.target.path : fileMenu.folder)
+    }
+    StashMenuItem {
+        shown: (typeof chooser === "undefined" || !chooser) && fileMenu.forItem && fileMenu.forFiles && !fileMenu.trashView && !!fileMenu.hostWindow && fileMenu.hostWindow.split
+        enabled: fileMenu.otherDest.length > 0
+        text: qsTr("Copy to Other Pane")
+        onTriggered: fileMenu.copyToOtherPaneRequested(fileMenu.paths)
+    }
+    StashMenuItem {
+        shown: (typeof chooser === "undefined" || !chooser) && fileMenu.forItem && fileMenu.forFiles && !fileMenu.trashView && !!fileMenu.hostWindow && fileMenu.hostWindow.split
+        enabled: fileMenu.otherDest.length > 0
+        text: qsTr("Move to Other Pane")
+        onTriggered: fileMenu.moveToOtherPaneRequested(fileMenu.paths)
+    }
+    StashMenuItem {
+        shown: (typeof chooser === "undefined" || !chooser) && !fileMenu.forItem && !!fileMenu.hostWindow && fileMenu.hostWindow.split
+        text: qsTr("Compare Folders…")
+        onTriggered: fileMenu.compareRequested()
+    }
+    StashMenuItem {
+        shown: (typeof chooser === "undefined" || !chooser) && !fileMenu.forItem && !!fileMenu.hostWindow && fileMenu.hostWindow.split
+        text: qsTr("Swap Panes")
+        onTriggered: fileMenu.swapPanesRequested()
     }
     StashMenuItem {
         shown: fileMenu.isProgram

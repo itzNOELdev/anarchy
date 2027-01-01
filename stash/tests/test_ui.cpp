@@ -8592,6 +8592,103 @@ private slots:
         QTRY_COMPARE(f.backend->path(), other);
         QTRY_COMPARE(tabs->lockedAncestor(pageId), QString());
     }
+
+    // Phase 7.4 (T7-06): independent split panes, swap preserving tab groups
+    // and logical focus, orientation ratios, compact collapse, linked navigation,
+    // copy/move preserving clipboard, and read-only folder comparison.
+    void splitSwapOrientationsLinkedNavAndCompare()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        const QString leftRoot = home.filePath("Left");
+        const QString rightRoot = home.filePath("Right");
+        const QString leftSub = leftRoot + "/shared";
+        const QString rightSub = rightRoot + "/shared";
+        const QString leftOnlySub = leftRoot + "/only-left";
+        QVERIFY(QDir().mkpath(leftSub) && QDir().mkpath(rightSub) && QDir().mkpath(leftOnlySub));
+        write(leftRoot + "/same.txt", "hello");
+        write(rightRoot + "/same.txt", "hello");
+        write(leftRoot + "/diff.txt", "short");
+        write(rightRoot + "/diff.txt", "much longer content");
+        write(leftRoot + "/left.txt", "L");
+        write(rightRoot + "/right.txt", "R");
+        const QDateTime fixedTime = QDateTime::fromSecsSinceEpoch(1700000000);
+        for (const QString &p : {leftRoot + "/same.txt", rightRoot + "/same.txt"}) {
+            QFile f(p);
+            QVERIFY(f.open(QIODevice::ReadWrite));
+            QVERIFY(f.setFileTime(fixedTime, QFileDevice::FileModificationTime));
+        }
+
+        // Compare folders: immediate children classified clearly.
+        const QVariantMap cmp = Windows::compareFolders(leftRoot, rightRoot);
+        QCOMPARE(cmp.value("leftOnly").toInt(), 2); // left.txt, only-left
+        QCOMPARE(cmp.value("rightOnly").toInt(), 1); // right.txt
+        QCOMPARE(cmp.value("changed").toInt(), 1); // diff.txt
+        QCOMPARE(cmp.value("equal").toInt(), 1); // same.txt
+        QCOMPARE(cmp.value("uncertain").toInt(), 1); // shared folder
+
+        StashWindowFixture f(home.path(), leftRoot, QStringLiteral("columns"), QSize(1280, 800), 5);
+        QVERIFY(f.ready);
+        QMetaObject::invokeMethod(f.window, "openSplit");
+        QTRY_VERIFY(f.window->property("split").toBool());
+        auto *rightTabs = qobject_cast<TabModel *>(f.windows->tabsFor(f.window, true));
+        auto *leftTabs = qobject_cast<TabModel *>(f.windows->tabsFor(f.window, false));
+        QVERIFY(rightTabs && leftTabs);
+        rightTabs->activeBackend()->navigate(rightRoot);
+        QTRY_COMPARE(rightTabs->activeBackend()->path(), rightRoot);
+        // Give right pane a second tab to confirm whole tab groups swap.
+        const quint64 extraRightId = f.windows->newTab(f.window, true, rightSub, true);
+        QVERIFY(extraRightId != 0);
+        QCOMPARE(rightTabs->count(), 2);
+        QVERIFY(f.windows->activateTab(f.window, true, rightTabs->backendAt(0)->pageId()));
+        QTRY_COMPARE(rightTabs->activeBackend()->path(), rightRoot);
+
+        // Remember independent ratios per orientation.
+        f.window->setProperty("splitRatioHorizontal", 0.6);
+        f.window->setProperty("splitOrientation", QStringLiteral("vertical"));
+        f.window->setProperty("splitRatioVertical", 0.35);
+        f.window->setProperty("splitOrientation", QStringLiteral("horizontal"));
+        QCOMPARE(f.window->property("splitRatioHorizontal").toReal(), 0.6);
+        QCOMPARE(f.window->property("splitRatioVertical").toReal(), 0.35);
+
+        // Swap panes moves full tab groups and keeps focus on the same logical page.
+        const quint64 leftActiveId = leftTabs->activePageId();
+        QVERIFY(f.windows->swapPanes(f.window));
+        QCOMPARE(f.windows->pageCount(f.window, false), 2);
+        QCOMPARE(f.windows->pageCount(f.window, true), 1);
+        QCOMPARE(qobject_cast<TabModel *>(f.windows->tabsFor(f.window, true))->activePageId(), leftActiveId);
+        // Swap back for linked nav check.
+        QVERIFY(f.windows->swapPanes(f.window));
+
+        // Linked navigation mirrors relative subpaths and stops when target is missing.
+        QVERIFY(f.windows->toggleLinkedNav(f.window));
+        QVERIFY(f.windows->linkedNavActive(f.window));
+        leftTabs->activeBackend()->navigate(leftSub);
+        QTRY_COMPARE(rightTabs->activeBackend()->path(), rightSub);
+        leftTabs->activeBackend()->navigate(leftOnlySub);
+        QTRY_VERIFY(!f.windows->linkedNavActive(f.window));
+        QVERIFY(!f.windows->linkedNavMessage(f.window).isEmpty());
+
+        // Copy to Other Pane leaves clipboard intact.
+        QGuiApplication::clipboard()->setText(QStringLiteral("keep-clipboard"));
+        auto *ops = f.windows->paneView(f.window, false)->property("paneFileOps").value<FileOps *>();
+        QVERIFY(ops);
+        const QString dest = f.windows->otherPanePath(f.window, false);
+        QCOMPARE(dest, rightSub);
+        ops->copyTo({leftRoot + "/left.txt"}, dest);
+        QTRY_VERIFY(QFileInfo::exists(rightSub + "/left.txt"));
+        QCOMPARE(QGuiApplication::clipboard()->text(), QStringLiteral("keep-clipboard"));
+
+        // Compact viewport collapses visually while keeping both groups alive.
+        f.window->resize(720, 460);
+        QTRY_VERIFY(f.window->property("compactSplit").toBool());
+        QCOMPARE(f.windows->pageCount(f.window, false), 1);
+        QCOMPARE(f.windows->pageCount(f.window, true), 2);
+        f.window->resize(1280, 800);
+        QTRY_VERIFY(!f.window->property("compactSplit").toBool());
+        QCOMPARE(f.windows->pageCount(f.window, false), 1);
+        QCOMPARE(f.windows->pageCount(f.window, true), 2);
+    }
 };
 
 QTEST_MAIN(UiTests)

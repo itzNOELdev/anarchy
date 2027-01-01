@@ -900,6 +900,26 @@ void FileOps::paste(const QString &folder) {
     transferOrQueue(paths, folder, cut ? Move : Copy, cut);
 }
 
+void FileOps::copyTo(const QStringList &paths, const QString &folder) {
+    if (paths.isEmpty())
+        return;
+    if (!QFileInfo(folder).isDir() || inTrash(folder)) {
+        emit failed(tr("Files can't be copied here."));
+        return;
+    }
+    transferOrQueue(paths, folder, Copy, false);
+}
+
+void FileOps::moveTo(const QStringList &paths, const QString &folder) {
+    if (paths.isEmpty())
+        return;
+    if (!QFileInfo(folder).isDir() || inTrash(folder)) {
+        emit failed(tr("Files can't be moved here."));
+        return;
+    }
+    transferOrQueue(paths, folder, Move, false);
+}
+
 bool FileOps::sameDrive(const QString &path, const QString &folder) {
     // QStorageInfo follows a link, but a link is on the drive of the folder
     // it's in, wherever it leads.

@@ -1,5 +1,6 @@
 #include "windows.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
 #include <QQmlContext>
@@ -7,6 +8,7 @@
 #include <QQmlProperty>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QSet>
 #include <QUrl>
 #include <utility>
 
@@ -104,18 +106,37 @@ bool Windows::initPane(Pane &pane, QQmlContext *parentContext, bool isRight, boo
 
 void Windows::connectPane(Window &w, Pane &pane) {
     QPointer<QQuickWindow> winPtr = w.window;
-    const bool isRight = pane.isRight;
-    connect(pane.tabs, &TabModel::activeChanged, this, [this, winPtr, isRight] {
+    TabModel *tabsPtr = pane.tabs;
+    connect(tabsPtr, &TabModel::activeChanged, this, [this, winPtr, tabsPtr] {
         if (!winPtr)
             return;
         Window *found = find(winPtr.data());
         if (!found)
             return;
-        Pane &target = isRight ? found->right : found->left;
+        Pane &target = (found->right.tabs == tabsPtr) ? found->right : found->left;
         if (!target.tabs)
             return;
         if (target.tabs->activePageId() != target.mountedPageId)
             mountActivePage(*found, target);
+    });
+    auto wireBackend = [this, winPtr, tabsPtr](Backend *b) {
+        if (!b)
+            return;
+        connect(b, &Backend::pathChanged, this, [this, winPtr, tabsPtr, b] {
+            if (!winPtr)
+                return;
+            Window *wNow = find(winPtr.data());
+            if (!wNow || !wNow->linked.active || wNow->linked.syncing)
+                return;
+            const bool isRight = (wNow->right.tabs == tabsPtr);
+            if (tabsPtr->activeBackend() == b)
+                handleLinkedNavigation(winPtr.data(), isRight, b->path());
+        });
+    };
+    for (int i = 0; i < tabsPtr->count(); ++i)
+        wireBackend(tabsPtr->backendAt(i));
+    connect(tabsPtr, &TabModel::pageAdded, this, [tabsPtr, wireBackend](quint64 pageId, int) {
+        wireBackend(tabsPtr->backendFor(pageId));
     });
 }
 
@@ -306,6 +327,266 @@ const Windows::Pane *Windows::findPane(const Window &w, bool right) const {
 bool Windows::isRightPane(QObject *window, QObject *paneItem) const {
     const Window *w = find(window);
     return w && w->right.item.data() == paneItem && paneItem != nullptr;
+}
+
+bool Windows::swapPanes(QObject *window) {
+    Window *w = find(window);
+    if (!w || !w->right.tabs || !w->left.tabs)
+        return false;
+
+    QObject *prevActive = w->window ? w->window->property("activePane").value<QObject *>() : nullptr;
+    const bool wasLeftFocused = (prevActive == w->left.item.data());
+
+    std::swap(w->left, w->right);
+    w->left.isRight = false;
+    w->right.isRight = true;
+    std::swap(w->linked.leftRoot, w->linked.rightRoot);
+
+    if (w->context) {
+        w->context->setContextProperty("backend", w->left.tabs->activeBackend());
+        w->context->setContextProperty("fileOps", w->left.fileOps);
+        w->context->setContextProperty("tabs", w->left.tabs);
+    }
+
+    if (w->window) {
+        QMetaObject::invokeMethod(w->window.data(), "attachLeftPane",
+                                  Q_ARG(QVariant, QVariant::fromValue(w->left.item.data())));
+        QMetaObject::invokeMethod(w->window.data(), "attachRightPane",
+                                  Q_ARG(QVariant, QVariant::fromValue(w->right.item.data())));
+        // Keep focus on the same logical page after swapping.
+        QObject *keep = wasLeftFocused ? w->right.item.data() : w->left.item.data();
+        if (keep) {
+            w->window->setProperty("activePane", QVariant::fromValue(keep));
+            QMetaObject::invokeMethod(keep, "focusView");
+        }
+    }
+    emit panesSwapped(window);
+    return true;
+}
+
+QString Windows::otherPanePath(QObject *window, bool fromRight) const {
+    const Window *w = find(window);
+    if (!w || !w->right.tabs)
+        return {};
+    const Pane *other = findPane(*w, !fromRight);
+    if (!other || !other->tabs)
+        return {};
+    const Backend *b = other->tabs->activeBackend();
+    if (!b)
+        return {};
+    const QString p = b->path();
+    if (p.isEmpty() || FolderModel::isView(p) || FileOps::inTrash(p) || !QFileInfo(p).isDir())
+        return {};
+    return p;
+}
+
+bool Windows::openInOtherPane(QObject *window, bool fromRight, const QString &path) {
+    Window *w = find(window);
+    if (!w || path.isEmpty())
+        return false;
+    const QFileInfo info(path);
+    const bool isDir = FolderModel::isView(path) || info.isDir();
+    const QString targetDir = isDir ? path : info.absolutePath();
+    if (!w->right.tabs) {
+        if (w->window)
+            QMetaObject::invokeMethod(w->window.data(), "openSplit");
+        if (!w->right.tabs)
+            return false;
+        fromRight = false;
+    }
+    Pane *other = findPane(*w, !fromRight);
+    if (!other || !other->tabs || !other->tabs->activeBackend())
+        return false;
+    Backend *b = other->tabs->activeBackend();
+    if (isDir)
+        b->navigate(targetDir);
+    else
+        b->showItem(path);
+    return true;
+}
+
+bool Windows::toggleLinkedNav(QObject *window) {
+    Window *w = find(window);
+    if (!w || !w->right.tabs)
+        return false;
+    if (w->linked.active) {
+        w->linked = {};
+        emit linkedNavChanged(window);
+        return false;
+    }
+    Backend *leftB = w->left.tabs ? w->left.tabs->activeBackend() : nullptr;
+    Backend *rightB = w->right.tabs ? w->right.tabs->activeBackend() : nullptr;
+    if (!leftB || !rightB || !isLocalSafePath(leftB->path()) || !isLocalSafePath(rightB->path())) {
+        w->linked.message = tr("Linked navigation needs local folders in both panes.");
+        if (leftB)
+            leftB->showMessage(w->linked.message);
+        emit linkedNavChanged(window);
+        return false;
+    }
+    w->linked.active = true;
+    w->linked.leftRoot = QDir::cleanPath(leftB->path());
+    w->linked.rightRoot = QDir::cleanPath(rightB->path());
+    w->linked.message.clear();
+    emit linkedNavChanged(window);
+    return true;
+}
+
+bool Windows::linkedNavActive(QObject *window) const {
+    const Window *w = find(window);
+    return w && w->linked.active;
+}
+
+QString Windows::linkedNavMessage(QObject *window) const {
+    const Window *w = find(window);
+    return w ? w->linked.message : QString();
+}
+
+void Windows::handleLinkedNavigation(QObject *window, bool fromRight, const QString &newPath) {
+    Window *w = find(window);
+    if (!w || !w->linked.active || w->linked.syncing || !w->right.tabs)
+        return;
+    const QString srcRoot = fromRight ? w->linked.rightRoot : w->linked.leftRoot;
+    const QString dstRoot = fromRight ? w->linked.leftRoot : w->linked.rightRoot;
+    Pane *srcPane = findPane(*w, fromRight);
+    Pane *dstPane = findPane(*w, !fromRight);
+    Backend *srcB = srcPane && srcPane->tabs ? srcPane->tabs->activeBackend() : nullptr;
+    Backend *dstB = dstPane && dstPane->tabs ? dstPane->tabs->activeBackend() : nullptr;
+    if (!srcB || !dstB)
+        return;
+
+    const QString clean = QDir::cleanPath(newPath);
+    if (clean != srcRoot && !clean.startsWith(srcRoot + '/')) {
+        w->linked.active = false;
+        w->linked.message = tr("Linked navigation stopped because you left the anchor folder.");
+        srcB->showMessage(w->linked.message);
+        emit linkedNavChanged(window);
+        return;
+    }
+    if (!QFileInfo(dstRoot).isDir()) {
+        w->linked.active = false;
+        w->linked.message = tr("Linked navigation stopped because the other anchor folder is unavailable.");
+        srcB->showMessage(w->linked.message);
+        emit linkedNavChanged(window);
+        return;
+    }
+    const QString rel = clean == srcRoot ? QString() : clean.mid(srcRoot.size());
+    const QString target = QDir::cleanPath(dstRoot + rel);
+    if (!QFileInfo(target).isDir()) {
+        w->linked.active = false;
+        w->linked.message = tr("Linked navigation stopped: %1 doesn't exist in the other pane.").arg(rel.isEmpty() ? target : rel);
+        srcB->showMessage(w->linked.message);
+        emit linkedNavChanged(window);
+        return;
+    }
+    if (QDir::cleanPath(dstB->path()) != target) {
+        w->linked.syncing = true;
+        dstB->navigate(target);
+        w->linked.syncing = false;
+    }
+}
+
+QVariantMap Windows::compareFolders(const QString &leftPath, const QString &rightPath) {
+    QVariantMap out;
+    if (!QFileInfo(leftPath).isDir() || !QFileInfo(rightPath).isDir()) {
+        out.insert("error", tr("Both panes must show accessible folders to compare."));
+        return out;
+    }
+    auto listChildren = [](const QString &dirPath) {
+        QHash<QString, QFileInfo> map;
+        QDir dir(dirPath);
+        const QFileInfoList entries = dir.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System, QDir::Name);
+        for (const QFileInfo &info : entries)
+            map.insert(info.fileName(), info);
+        return map;
+    };
+    const auto leftMap = listChildren(leftPath);
+    const auto rightMap = listChildren(rightPath);
+    QSet<QString> allNames;
+    for (auto it = leftMap.cbegin(); it != leftMap.cend(); ++it)
+        allNames.insert(it.key());
+    for (auto it = rightMap.cbegin(); it != rightMap.cend(); ++it)
+        allNames.insert(it.key());
+    QStringList sorted = allNames.values();
+    sorted.sort(Qt::CaseInsensitive);
+
+    QVariantList rows;
+    int leftOnly = 0, rightOnly = 0, changed = 0, equal = 0, uncertain = 0;
+    auto kindOf = [](const QFileInfo &info) {
+        if (info.isSymLink())
+            return QStringLiteral("symlink");
+        if (info.isDir())
+            return QStringLiteral("folder");
+        return QStringLiteral("file");
+    };
+    for (const QString &name : sorted) {
+        const bool inLeft = leftMap.contains(name);
+        const bool inRight = rightMap.contains(name);
+        QVariantMap row{{"name", name}};
+        if (inLeft && !inRight) {
+            const QFileInfo &l = leftMap[name];
+            row.insert("status", QStringLiteral("left-only"));
+            row.insert("leftKind", kindOf(l));
+            row.insert("leftSize", l.isDir() ? -1 : l.size());
+            row.insert("note", tr("Only in left"));
+            ++leftOnly;
+        } else if (!inLeft && inRight) {
+            const QFileInfo &r = rightMap[name];
+            row.insert("status", QStringLiteral("right-only"));
+            row.insert("rightKind", kindOf(r));
+            row.insert("rightSize", r.isDir() ? -1 : r.size());
+            row.insert("note", tr("Only in right"));
+            ++rightOnly;
+        } else {
+            const QFileInfo &l = leftMap[name];
+            const QFileInfo &r = rightMap[name];
+            const QString lk = kindOf(l);
+            const QString rk = kindOf(r);
+            row.insert("leftKind", lk);
+            row.insert("rightKind", rk);
+            row.insert("leftSize", l.isDir() ? -1 : l.size());
+            row.insert("rightSize", r.isDir() ? -1 : r.size());
+            if (lk != rk) {
+                row.insert("status", QStringLiteral("changed"));
+                row.insert("note", tr("Different kind"));
+                ++changed;
+            } else if (lk == "symlink") {
+                if (l.symLinkTarget() == r.symLinkTarget()) {
+                    row.insert("status", QStringLiteral("equal"));
+                    row.insert("note", tr("Same link target"));
+                    ++equal;
+                } else {
+                    row.insert("status", QStringLiteral("changed"));
+                    row.insert("note", tr("Different link target"));
+                    ++changed;
+                }
+            } else if (lk == "folder") {
+                row.insert("status", QStringLiteral("uncertain"));
+                row.insert("note", tr("Folder (not compared recursively)"));
+                ++uncertain;
+            } else if (l.size() != r.size()) {
+                row.insert("status", QStringLiteral("changed"));
+                row.insert("note", tr("Different size"));
+                ++changed;
+            } else if (l.lastModified().isValid() && r.lastModified().isValid()
+                       && l.lastModified().toSecsSinceEpoch() == r.lastModified().toSecsSinceEpoch()) {
+                row.insert("status", QStringLiteral("equal"));
+                row.insert("note", tr("Apparently equal (size and time)"));
+                ++equal;
+            } else {
+                row.insert("status", QStringLiteral("uncertain"));
+                row.insert("note", tr("Same size, different or unknown time"));
+                ++uncertain;
+            }
+        }
+        rows.append(row);
+    }
+    out.insert("rows", rows);
+    out.insert("leftOnly", leftOnly);
+    out.insert("rightOnly", rightOnly);
+    out.insert("changed", changed);
+    out.insert("equal", equal);
+    out.insert("uncertain", uncertain);
+    return out;
 }
 
 QObject *Windows::tabsFor(QObject *window, bool right) const {

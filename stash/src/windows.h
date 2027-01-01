@@ -93,14 +93,30 @@ public:
     Q_INVOKABLE bool hasActiveTabDrag() const { return m_dragPageId != 0 && !m_dragWindow.isNull(); }
     Q_INVOKABLE bool dropActiveTabDrag(QObject *toWindow, bool toRight, int toIndex = -1);
 
-    // Split/pane actions (7.4 helpers hooked later).
+    // Split/pane actions (7.4).
     Q_INVOKABLE bool isRightPane(QObject *window, QObject *paneItem) const;
+    Q_INVOKABLE bool swapPanes(QObject *window);
+    Q_INVOKABLE QString otherPanePath(QObject *window, bool fromRight) const;
+    Q_INVOKABLE bool openInOtherPane(QObject *window, bool fromRight, const QString &path);
+    Q_INVOKABLE bool toggleLinkedNav(QObject *window);
+    Q_INVOKABLE bool linkedNavActive(QObject *window) const;
+    Q_INVOKABLE QString linkedNavMessage(QObject *window) const;
+    Q_INVOKABLE static QVariantMap compareFolders(const QString &leftPath, const QString &rightPath);
 
 signals:
     void pinnedCloseRequested(QObject *window, bool right, quint64 pageId, const QString &title);
     void tabDragChanged();
+    void linkedNavChanged(QObject *window);
+    void panesSwapped(QObject *window);
 
 private:
+    struct LinkedNav {
+        bool active = false;
+        QString leftRoot;
+        QString rightRoot;
+        QString message;
+        bool syncing = false;
+    };
     struct ClosedTab {
         QString path;
         int index = 0;
@@ -125,7 +141,10 @@ private:
         Pane left;
         Pane right;
         QList<ClosedTab> closedTabs;
+        LinkedNav linked;
     };
+
+    void handleLinkedNavigation(QObject *window, bool fromRight, const QString &newPath);
 
     Backend *makeBackend(bool choosing);
     bool initPane(Pane &pane, QQmlContext *parentContext, bool isRight, bool choosing);

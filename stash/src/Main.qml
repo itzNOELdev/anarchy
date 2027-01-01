@@ -91,12 +91,18 @@ ApplicationWindow {
     // Remembers the view between launches (~/.config/stash/stash.conf).
     property real sidebarSize: 190
     property bool hoverPeek: false
+    property string splitOrientation: "horizontal"
+    property real splitRatioHorizontal: 0.5
+    property real splitRatioVertical: 0.5
     property var columnRatios: ({})
     onColumnRatiosChanged: preferences.widths = JSON.stringify(columnRatios)
     Settings {
         id: preferences
         property alias sidebarSize: win.sidebarSize
         property alias hoverPeek: win.hoverPeek
+        property alias splitOrientation: win.splitOrientation
+        property alias splitRatioHorizontal: win.splitRatioHorizontal
+        property alias splitRatioVertical: win.splitRatioVertical
         property string widths: ""
         Component.onCompleted: {
             try { win.columnRatios = JSON.parse(widths || "{}") || {} }
@@ -130,9 +136,33 @@ ApplicationWindow {
             return
         pane.parent = splitHost
         pane.anchors.fill = splitHost
+        pane.barLeft = Qt.binding(() => (win.splitOrientation === "vertical" || win.compactSplit) ? sidebar.width + 1 : 0)
         pane.tabStripHeight = Qt.binding(() => rightTabStrip.height)
         pane.closable = true
         pane.closeRequested.connect(closeSplit)
+    }
+    readonly property int minSplitPaneSize: Math.round(300 * theme.textScale)
+    readonly property bool compactSplit: split && (
+        splitOrientation === "horizontal"
+            ? splitArea.width < minSplitPaneSize * 2 + 1
+            : splitArea.height < Math.round(180 * theme.textScale) * 2 + 1
+    )
+    readonly property real activeSplitRatio: splitOrientation === "horizontal" ? splitRatioHorizontal : splitRatioVertical
+    function setSplitRatio(r) {
+        const clamped = Math.max(0.2, Math.min(0.8, r))
+        if (splitOrientation === "horizontal")
+            splitRatioHorizontal = clamped
+        else
+            splitRatioVertical = clamped
+    }
+    function resetSplitRatio() { setSplitRatio(0.5) }
+    function toggleSplitOrientation() { splitOrientation = splitOrientation === "horizontal" ? "vertical" : "horizontal" }
+    function swapPanes() { if (split) windows.swapPanes(win) }
+    function openCompare() {
+        if (!split || !leftPane || !rightPane)
+            return
+        compareLoader.active = true
+        compareLoader.item.openFor(leftPane.paneBackend.path, rightPane.paneBackend.path)
     }
 
     readonly property bool activeIsRight: split && activePane === rightPane
@@ -303,39 +333,158 @@ ApplicationWindow {
             }
 
             Item {
-                id: leftHost
+                id: splitArea
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                TabStrip {
-                    id: leftTabStrip
-                    objectName: "leftTabStrip"
-                    z: 20
-                    x: 0
-                    y: Math.round(60 * theme.textScale)
-                    width: parent.width
-                    isRight: false
-                    tabModel: windows.tabsFor(win, false)
-                }
-            }
 
-            // openSplit() puts the right pane of a split here. Between the
-            // panes the divider runs up through the top bar, so each path
-            // reads as belonging to the files below it.
-            Rectangle { visible: win.split; Layout.fillHeight: true; implicitWidth: 1; color: Qt.alpha(theme.foreground, 0.12) }
-            Item {
-                id: splitHost
-                visible: win.split
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                TabStrip {
-                    id: rightTabStrip
-                    objectName: "rightTabStrip"
-                    z: 20
+                Item {
+                    id: leftHost
+                    readonly property bool shown: !win.compactSplit || !win.activeIsRight
+                    visible: shown
                     x: 0
-                    y: Math.round(60 * theme.textScale)
-                    width: parent.width
-                    isRight: true
-                    tabModel: win.split ? windows.tabsFor(win, true) : null
+                    y: 0
+                    width: !win.split || win.compactSplit || win.splitOrientation === "vertical"
+                           ? splitArea.width
+                           : Math.round((splitArea.width - 1) * win.splitRatioHorizontal)
+                    height: !win.split || win.compactSplit || win.splitOrientation === "horizontal"
+                            ? splitArea.height
+                            : Math.round((splitArea.height - 1) * win.splitRatioVertical)
+                    TabStrip {
+                        id: leftTabStrip
+                        objectName: "leftTabStrip"
+                        z: 20
+                        x: 0
+                        y: Math.round(60 * theme.textScale)
+                        width: parent.width
+                        isRight: false
+                        tabModel: windows.tabsFor(win, false)
+                    }
+                }
+
+                // Draggable, keyboard-adjustable divider between split panes (7.4.1).
+                Rectangle {
+                    id: splitDivider
+                    objectName: "splitDivider"
+                    visible: win.split && !win.compactSplit
+                    z: 25
+                    x: win.splitOrientation === "horizontal" ? leftHost.width : 0
+                    y: win.splitOrientation === "horizontal" ? 0 : leftHost.height
+                    width: win.splitOrientation === "horizontal" ? 1 : splitArea.width
+                    height: win.splitOrientation === "horizontal" ? splitArea.height : 1
+                    color: splitDragArea.containsMouse || splitDragArea.pressed || activeFocus ? theme.accent : Qt.alpha(theme.foreground, 0.12)
+                    Accessible.role: Accessible.Separator
+                    Accessible.name: qsTr("Split pane divider")
+
+                    Keys.onLeftPressed: if (win.splitOrientation === "horizontal") win.setSplitRatio(win.splitRatioHorizontal - 0.05)
+                    Keys.onRightPressed: if (win.splitOrientation === "horizontal") win.setSplitRatio(win.splitRatioHorizontal + 0.05)
+                    Keys.onUpPressed: if (win.splitOrientation === "vertical") win.setSplitRatio(win.splitRatioVertical - 0.05)
+                    Keys.onDownPressed: if (win.splitOrientation === "vertical") win.setSplitRatio(win.splitRatioVertical + 0.05)
+
+                    MouseArea {
+                        id: splitDragArea
+                        anchors.fill: parent
+                        anchors.margins: -4
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: win.splitOrientation === "horizontal" ? Qt.SplitHCursor : Qt.SplitVCursor
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton)
+                                splitMenu.openAt(null, mapToItem(null, mouse.x, mouse.y))
+                        }
+                        onPositionChanged: (mouse) => {
+                            if (!pressed || !(mouse.buttons & Qt.LeftButton))
+                                return
+                            const pt = mapToItem(splitArea, mouse.x, mouse.y)
+                            if (win.splitOrientation === "horizontal" && splitArea.width > 1)
+                                win.setSplitRatio(pt.x / splitArea.width)
+                            else if (win.splitOrientation === "vertical" && splitArea.height > 1)
+                                win.setSplitRatio(pt.y / splitArea.height)
+                        }
+                        onDoubleClicked: (mouse) => {
+                            if (mouse.button === Qt.LeftButton)
+                                win.resetSplitRatio()
+                        }
+                    }
+
+                    StashMenu {
+                        id: splitMenu
+                        StashMenuItem {
+                            text: qsTr("Swap Panes")
+                            onTriggered: win.swapPanes()
+                        }
+                        StashMenuItem {
+                            text: win.splitOrientation === "horizontal" ? qsTr("Stack Panes Vertically") : qsTr("Show Panes Side by Side")
+                            onTriggered: win.toggleSplitOrientation()
+                        }
+                        StashMenuItem {
+                            text: qsTr("Reset Split Ratio")
+                            onTriggered: win.resetSplitRatio()
+                        }
+                        MenuLine { }
+                        StashMenuItem {
+                            text: windows.linkedNavActive(win) ? qsTr("Unlink Navigation") : qsTr("Link Navigation")
+                            onTriggered: windows.toggleLinkedNav(win)
+                        }
+                        StashMenuItem {
+                            text: qsTr("Compare Folders…")
+                            onTriggered: win.openCompare()
+                        }
+                    }
+                }
+
+                Item {
+                    id: splitHost
+                    readonly property bool shown: win.split && (!win.compactSplit || win.activeIsRight)
+                    visible: shown
+                    x: win.compactSplit || win.splitOrientation === "vertical" ? 0 : leftHost.width + 1
+                    y: win.compactSplit || win.splitOrientation === "horizontal" ? 0 : leftHost.height + 1
+                    width: win.compactSplit || win.splitOrientation === "vertical"
+                           ? splitArea.width
+                           : Math.max(0, splitArea.width - leftHost.width - 1)
+                    height: win.compactSplit || win.splitOrientation === "horizontal"
+                            ? splitArea.height
+                            : Math.max(0, splitArea.height - leftHost.height - 1)
+                    TabStrip {
+                        id: rightTabStrip
+                        objectName: "rightTabStrip"
+                        z: 20
+                        x: 0
+                        y: Math.round(60 * theme.textScale)
+                        width: parent.width
+                        isRight: true
+                        tabModel: win.split ? windows.tabsFor(win, true) : null
+                    }
+                }
+
+                // Compact-viewport switch pill when both split panes can't fit (7.4.4).
+                Rectangle {
+                    id: compactSplitSwitch
+                    objectName: "compactSplitSwitch"
+                    visible: win.compactSplit
+                    z: 40
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    anchors.margins: 12
+                    width: switchLabel.implicitWidth + 24
+                    height: Math.round(30 * theme.textScale)
+                    radius: Math.min(height / 2, theme.radius > 0 ? height / 2 : 0)
+                    color: theme.tooltipBackground
+                    border.width: 1
+                    border.color: theme.accent
+                    StashText {
+                        id: switchLabel
+                        anchors.centerIn: parent
+                        size: 12
+                        color: theme.tooltipForeground
+                        text: win.activeIsRight ? qsTr("Switch to Left Pane") : qsTr("Switch to Right Pane")
+                    }
+                    TapHandler {
+                        onTapped: {
+                            const target = win.activeIsRight ? win.leftPane : win.rightPane
+                            if (target) target.focusView()
+                        }
+                    }
                 }
             }
         }
@@ -365,6 +514,13 @@ ApplicationWindow {
         ConfirmDialog {
             id: windowConfirm
             anchors.fill: parent
+        }
+
+        Loader {
+            id: compareLoader
+            anchors.fill: parent
+            active: false
+            source: "CompareDialog.qml"
         }
     }
 }
