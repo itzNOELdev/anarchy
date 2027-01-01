@@ -99,7 +99,7 @@ install -m644 "$SRC"/etc/mise/conf.d/* /etc/mise/conf.d/
 install -m644 "$SRC/etc/xdg/kitty/kitty.conf" /etc/xdg/kitty/kitty.conf
 install -Dm644 "$SRC/config/foot/foot.ini" /etc/xdg/foot/foot.ini
 install -Dm644 "$SRC/config/tmux/tmux.conf" /etc/tmux.conf
-install -Dm644 "$SRC/etc/gitconfig.d/reynard.conf" /etc/gitconfig.d/reynard.conf
+git config --system include.path /usr/share/reynard/config/git/config
 install -Dm644 "$SRC/config/lazygit/config.yml" /etc/xdg/lazygit/config.yml
 install -Dm644 "$SRC/config/hypr/hyprsunset.conf" /etc/xdg/hypr/hyprsunset.conf
 install -Dm644 "$SRC/config/qtengine/config.json" /etc/xdg/qtengine/config.json
