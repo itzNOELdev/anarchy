@@ -30,6 +30,11 @@ export PATH="$ROOT/bin:$PATH"
 # they follow HOME. A test that wants one sets it itself.
 unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
 
+# Commands ask an administrator for their own password and anyone else for one
+# (default/helpers/as-root.sh). Tests stand in for sudo, so they are one.
+REYNARD_ADMIN_GROUP=$(id -gn)
+export REYNARD_ADMIN_GROUP
+
 # gsettings writes through the session bus to the real user's settings whatever
 # HOME is, so a command under test keeps them in memory.
 export GSETTINGS_BACKEND=memory

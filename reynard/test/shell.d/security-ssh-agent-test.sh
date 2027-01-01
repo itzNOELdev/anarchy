@@ -145,3 +145,10 @@ if PATH="$test_dir/bin:$PATH" REYNARD_TPM_DEVICE="$test_dir/locked-tpm" \
   fail "the queued setup stays queued while the TPM can't be opened"
 fi
 pass "a TPM this session can't open leaves SSH as it is until the next login"
+
+: >"$CALL_LOG"
+REYNARD_ADMIN_GROUP=nobody-here auto disabled disabled "$test_dir/locked-tpm"
+[[ ! -s $CALL_LOG ]] || fail "--auto leaves someone who isn't an administrator without the TPM agent, for good" "$(<"$CALL_LOG")"
+PATH="$test_dir/bin:$PATH" REYNARD_TPM_DEVICE="$test_dir/locked-tpm" REYNARD_ADMIN_GROUP=nobody-here \
+  bash "$ROOT/bin/reynard-security-ssh-agent-auto" >/dev/null 2>&1 || fail "a setup queued before then leaves the queue"
+pass "--auto leaves someone who isn't an administrator without the TPM agent"

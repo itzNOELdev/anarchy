@@ -5,6 +5,8 @@
 
 set -e
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+
 TPM_DEVICE=${REYNARD_TPM_DEVICE:-/dev/tpmrm0}
 AGENT_SOCKET="$XDG_RUNTIME_DIR/ssh-tpm-agent.sock"
 ENV_FILE="$HOME/.config/environment.d/95-ssh-tpm-agent.conf"
@@ -40,8 +42,12 @@ enable_tpm_agent() (
 
   # Socket activation alone doesn't establish that this session can use the TPM.
   if [[ ! -r $TPM_DEVICE || ! -w $TPM_DEVICE ]]; then
+    if ! is_admin; then
+      echo "Only administrators can use this computer's TPM, so SSH stays as it is." >&2
+      exit 1
+    fi
     echo "This computer has a TPM, but this session can't use it, so SSH stays as it is." >&2
-    echo "Reboot and log in at the computer, then try again." >&2
+    echo "Reboot, then try again." >&2
     exit 1
   fi
 
@@ -118,8 +124,11 @@ auto_setup() {
     fi
   done
 
-  # Only a login at the computer can open the TPM, so setup over SSH is queued
-  # for the next one.
+  # Only administrators can open the TPM. One who can't yet became one after this
+  # session began, so the setup is queued for the next.
+  if ! is_admin; then
+    return 0
+  fi
   if [[ ! -r $TPM_DEVICE || ! -w $TPM_DEVICE ]]; then
     reynard-provision-next-boot add reynard-security-ssh-agent-auto
     echo "The TPM SSH agent will be set up at the next login at this computer."

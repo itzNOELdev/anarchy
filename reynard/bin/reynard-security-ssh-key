@@ -4,6 +4,8 @@
 
 set -e
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+
 # A TPM key signs inside the chip and its file is useless on any other machine,
 # so it needs no passphrase to be safe to leave unattended. Without a TPM there
 # is no such key to make, and a passphrase-less key file is not one to make for
@@ -68,8 +70,12 @@ fi
 
 if [[ ! -f $TPM_KEY.tpm ]]; then
   if [[ ! -r $TPM_DEVICE || ! -w $TPM_DEVICE ]]; then
+    if ! is_admin; then
+      echo "Only administrators can use this computer's TPM. Run ssh-keygen for a key of your own." >&2
+      exit 1
+    fi
     echo "reynard-security-ssh-key: this computer has a TPM, but this session can't use it." >&2
-    echo "Reboot and log in at the computer, then run this again." >&2
+    echo "Reboot, then run this again." >&2
     exit 1
   fi
 
