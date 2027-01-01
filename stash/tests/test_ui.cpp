@@ -1,7 +1,11 @@
 #include "test_helpers.h"
 #include "actionregistry.h"
+#include "searchquery.h"
 #include "shelfmodel.h"
+#include "sidebarconfig.h"
+#include "smartfolders.h"
 #include "tabmodel.h"
+#include "tagstore.h"
 
 #include <QClipboard>
 #include <QImage>
@@ -9104,6 +9108,263 @@ private slots:
             if (w != f.window.data())
                 w->close();
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    }
+
+    void phase10SearchQueryTagsAndSmartFolders()
+    {
+        QTemporaryDir stateDir;
+        QVERIFY(stateDir.isValid());
+        const QString tagsFile = stateDir.filePath("tags.json");
+        const QString smartFile = stateDir.filePath("smart-folders.json");
+        TagStore::setTagsFile(tagsFile);
+        SmartFolderStore::setStoreFile(smartFile);
+        const auto reset = qScopeGuard([] {
+            TagStore::setTagsFile({});
+            SmartFolderStore::setStoreFile({});
+        });
+
+        // 1. SearchQuery parsing: SI vs IEC sizes, calendar dates, unknown prefix literal, warnings.
+        const QDate wed(2026, 11, 18); // Wednesday
+        const SearchQuery q1 = SearchQuery::parse(QStringLiteral("beach ext:jpg,png type:image -ext:gif size:>1KB path:\"Projects/Anarchy\" notes:v2"), wed);
+        QVERIFY(q1.warnings.isEmpty());
+        QCOMPARE(q1.extensions.size(), 2);
+        QCOMPARE(q1.types.size(), 1);
+        QCOMPARE(q1.sizes.size(), 1);
+        QCOMPARE(q1.sizes.first().bytes, 1000LL); // Decimal SI
+        bool ok = false;
+        QCOMPARE(SearchQuery::parseSizeBytes(QStringLiteral("1KiB"), &ok), 1024LL); // Binary IEC
+        QVERIFY(ok);
+        // Unknown prefix stays plain literal text.
+        bool foundLiteral = false;
+        for (const auto &t : q1.terms)
+            if (t.text == QStringLiteral("notes:v2"))
+                foundLiteral = true;
+        QVERIFY(foundLiteral);
+
+        // Local calendar boundaries: last-week = previous Mon..Sun (2026-11-09..2026-11-15).
+        QDateTime from, to;
+        QVERIFY(SearchQuery::parseDateRange(QStringLiteral("last-week"), wed, &from, &to));
+        QCOMPARE(from.date(), QDate(2026, 11, 9));
+        QCOMPARE(to.date(), QDate(2026, 11, 15));
+
+        // Malformed recognized filters produce inline warnings.
+        const SearchQuery bad = SearchQuery::parse(QStringLiteral("size:huge modified:soon ext: type: tag: path: content: is:weird"), wed);
+        QVERIFY(bad.warnings.size() >= 7);
+
+        // 2. Unknown folder size never satisfies numeric size comparison; unknown birth time never substitutes modified.
+        const QDateTime now = QDateTime::currentDateTime();
+        const SearchQuery sizeQ = SearchQuery::parse(QStringLiteral("size:>0B"), wed);
+        QCOMPARE(sizeQ.matchEntry("/tmp/dir", "dir", "dir", true, 0, now, now, "inode/directory", "folder"), 0);
+        const SearchQuery createdQ = SearchQuery::parse(QStringLiteral("created:today"), wed);
+        QCOMPARE(createdQ.matchEntry("/tmp/f.txt", "f.txt", "f.txt", false, 10, now, QDateTime(), "text/plain", "text"), 0);
+
+        // 3. Ranking order: exact > stem > prefix > word boundary > substring > fuzzy > path-only.
+        const SearchQuery rankQ = SearchQuery::parse(QStringLiteral("plan"), wed);
+        const int sExact = rankQ.matchEntry("/a/plan", "plan", "plan", false, 1, now, now, "text/plain", "text");
+        const int sStem = rankQ.matchEntry("/a/plan.md", "plan.md", "plan.md", false, 1, now, now, "text/plain", "text");
+        const int sPrefix = rankQ.matchEntry("/a/planner.md", "planner.md", "planner.md", false, 1, now, now, "text/plain", "text");
+        const int sWord = rankQ.matchEntry("/a/my plan.md", "my plan.md", "my plan.md", false, 1, now, now, "text/plain", "text");
+        const int sSub = rankQ.matchEntry("/a/airplane.md", "airplane.md", "airplane.md", false, 1, now, now, "text/plain", "text");
+        const int sFuzzy = rankQ.matchEntry("/a/p_l_a_n.md", "p_l_a_n.md", "p_l_a_n.md", false, 1, now, now, "text/plain", "text");
+        const int sPath = rankQ.matchEntry("/plan/doc.md", "doc.md", "plan/doc.md", false, 1, now, now, "text/plain", "text");
+        QVERIFY(sExact > sStem && sStem > sPrefix && sPrefix > sWord && sWord > sSub && sSub > sFuzzy && sFuzzy > sPath && sPath > 0);
+
+        // Unicode highlight spans.
+        const QVariantList spans = SearchQuery::highlightSpans(QStringLiteral("café-notes.txt"), QStringLiteral("CAFÉ"));
+        QCOMPARE(spans.size(), 1);
+        QCOMPARE(spans.first().toList().at(0).toInt(), 0);
+        QCOMPARE(spans.first().toList().at(1).toInt(), 4);
+
+        // Content search skips binary files and returns escaped line-numbered snippet.
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString textFile = root.filePath("note.txt");
+        {
+            QFile f(textFile);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("line one\n<tag>hello world</tag>\n");
+        }
+        const QString binFile = root.filePath("blob.bin");
+        {
+            QFile f(binFile);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QByteArray("abc\0hello world", 15));
+        }
+        int lineNo = 0;
+        QString snippet;
+        QVERIFY(SearchQuery::findInFile(textFile, QStringLiteral("hello world"), 1024 * 1024, &lineNo, &snippet));
+        QCOMPARE(lineNo, 2);
+        QVERIFY(snippet.contains(QStringLiteral("&lt;tag&gt;")));
+        bool skippedBin = false;
+        QVERIFY(!SearchQuery::findInFile(binFile, QStringLiteral("hello world"), 1024 * 1024, nullptr, nullptr, &skippedBin));
+        QVERIFY(skippedBin);
+
+        // 4. TagStore: 7 starter colors, create/rename/recolor/merge/delete, dev/ino guard, relocate, persistence.
+        TagStore tags;
+        QCOMPARE(tags.allTags().size(), 7);
+        QVERIFY(!tags.writeXattr()); // Off by default
+        const QString workId = tags.createTag(QStringLiteral("Work"), QStringLiteral("blue"));
+        QVERIFY(!workId.isEmpty());
+        QVERIFY(tags.assign({textFile}, workId));
+        QCOMPARE(tags.tagNamesFor(textFile), QStringList{QStringLiteral("Work")});
+
+        // Search finds tagged file via tag:"Work" and respects explicit truncation.
+        bool truncated = false;
+        const auto tagged = FolderModel::search(root.path(), QStringLiteral("tag:Work"), false, QStringLiteral("name"),
+                                                {}, 10, QLocale(), {}, {}, false, &truncated, &tags);
+        QCOMPARE(tagged.size(), 1);
+        QCOMPARE(tagged.first().name, QStringLiteral("note.txt"));
+        QVERIFY(!truncated);
+
+        // Relocate preserves tag across move.
+        const QString movedFile = root.filePath("note-moved.txt");
+        QVERIFY(QFile::rename(textFile, movedFile));
+        tags.relocate(textFile, movedFile);
+        QCOMPARE(tags.tagNamesFor(movedFile), QStringList{QStringLiteral("Work")});
+
+        // Replacing a file at the same path with a new inode rejects stale tags!
+        const QString replaced = root.filePath("note-moved-tmp.txt");
+        {
+            QFile f(replaced);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("brand new inode");
+        }
+        QVERIFY(QFile::remove(movedFile));
+        QVERIFY(QFile::rename(replaced, movedFile));
+        QVERIFY(tags.tagNamesFor(movedFile).isEmpty());
+
+        // Rename, merge & persistence round-trip.
+        const QString reviewId = tags.createTag(QStringLiteral("To Review"), QStringLiteral("yellow"));
+        QVERIFY(tags.assign({binFile}, reviewId));
+        QVERIFY(tags.renameTag(reviewId, QStringLiteral("Reviewing")));
+        QVERIFY(tags.mergeTags(reviewId, workId));
+        QCOMPARE(tags.tagNamesFor(binFile), QStringList{QStringLiteral("Work")});
+        TagStore reloadedTags;
+        QVERIFY(reloadedTags.load());
+        QCOMPARE(reloadedTags.tagNamesFor(binFile), QStringList{QStringLiteral("Work")});
+
+        // Truncation flag: exact match == limit is NOT truncated; limit + 1 IS truncated.
+        QTemporaryDir manyDir;
+        QVERIFY(manyDir.isValid());
+        for (int i = 0; i < 3; ++i) {
+            QFile f(manyDir.filePath(QString("item-%1.txt").arg(i)));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("x");
+        }
+        bool truncExact = true;
+        const auto exactHits = FolderModel::search(manyDir.path(), QStringLiteral("item"), false, QStringLiteral("name"),
+                                                   {}, 3, QLocale(), {}, {}, false, &truncExact);
+        QCOMPARE(exactHits.size(), 3);
+        QVERIFY(!truncExact);
+        bool truncMore = false;
+        const auto capHits = FolderModel::search(manyDir.path(), QStringLiteral("item"), false, QStringLiteral("name"),
+                                                 {}, 2, QLocale(), {}, {}, false, &truncMore);
+        QCOMPARE(capHits.size(), 2);
+        QVERIFY(truncMore);
+
+        // 5. SmartFolderStore: starter presets, CRUD, duplicate, pin, persistence, never touches real files.
+        SmartFolderStore smart;
+        QCOMPARE(smart.count(), 4);
+        const QString sid = smart.create(QStringLiteral("My PDFs"), QStringLiteral("ext:pdf"), {root.path()}, QStringLiteral("modified"));
+        QVERIFY(!sid.isEmpty());
+        const QString dupId = smart.duplicate(sid);
+        QVERIFY(!dupId.isEmpty());
+        QVERIFY(smart.setPinned(sid, true));
+        QVERIFY(smart.remove(dupId));
+        QVERIFY(QFileInfo::exists(binFile)); // Removing smart folder never touches real files
+        SmartFolderStore reloadedSmart;
+        QVERIFY(reloadedSmart.load());
+        QCOMPARE(reloadedSmart.get(sid).value("name").toString(), QStringLiteral("My PDFs"));
+        QVERIFY(reloadedSmart.get(sid).value("pinned").toBool());
+    }
+
+    void phase11SidebarConfigAndAppearance()
+    {
+        QTemporaryDir stateDir;
+        QVERIFY(stateDir.isValid());
+        const QString cfgFile = stateDir.filePath("sidebar.json");
+        SidebarConfig::setConfigFile(cfgFile);
+        const auto reset = qScopeGuard([] { SidebarConfig::setConfigFile({}); });
+
+        QTemporaryDir realDir;
+        QVERIFY(realDir.isValid());
+        const QString folderPath = realDir.filePath("Projects");
+        QVERIFY(QDir().mkpath(folderPath));
+
+        SidebarConfig cfg;
+        // Hide & restore default sections.
+        QVERIFY(cfg.isDefaultVisible(QStringLiteral("tags")));
+        cfg.setDefaultVisible(QStringLiteral("tags"), false);
+        QVERIFY(!cfg.isDefaultVisible(QStringLiteral("tags")));
+
+        // Custom sections & rich bookmarks (refuse remote URLs for non-network kinds).
+        const QString s1 = cfg.createSection(QStringLiteral("Workspaces"));
+        const QString s2 = cfg.createSection(QStringLiteral("Archive"));
+        QVERIFY(!s1.isEmpty() && !s2.isEmpty());
+        QVERIFY(cfg.addBookmark(s1, QStringLiteral("folder"), QStringLiteral("https://evil.example/x")).isEmpty());
+        const QString b1 = cfg.addBookmark(s1, QStringLiteral("folder"), folderPath, QStringLiteral("Main Proj"));
+        QVERIFY(!b1.isEmpty());
+        QVERIFY(cfg.moveBookmark(s1, b1, s2));
+        QCOMPARE(cfg.customSections().at(0).toMap().value("items").toList().size(), 0);
+        QCOMPARE(cfg.customSections().at(1).toMap().value("items").toList().size(), 1);
+        QVERIFY(cfg.setSectionCollapsed(s2, true));
+        QVERIFY(cfg.moveSection(s2, -1));
+        QCOMPARE(cfg.customSections().at(0).toMap().value("id").toString(), s2);
+
+        // Removing section can collect local folders for Pinned and never deletes real files.
+        QStringList moved;
+        QVERIFY(cfg.removeSection(s2, true, &moved));
+        QCOMPARE(moved, QStringList{folderPath});
+        QVERIFY(QFileInfo::exists(folderPath));
+
+        // Label override.
+        cfg.setLabelOverride(folderPath, QStringLiteral("My Code"));
+        QCOMPARE(cfg.labelOverride(folderPath), QStringLiteral("My Code"));
+
+        // Safe local per-item icon/color overrides reject remote URLs, data URIs & traversal.
+        QVERIFY(!cfg.setItemStyle(folderPath, QStringLiteral("green"), QStringLiteral("https://example.com/a.svg")));
+        QVERIFY(!cfg.setItemStyle(folderPath, QStringLiteral("green"), QStringLiteral("data:image/svg+xml;base64,AA==")));
+        QVERIFY(!cfg.setItemStyle(folderPath, QStringLiteral("green"), QStringLiteral("/etc/../passwd.svg")));
+        QVERIFY(!cfg.setItemStyle(folderPath, QStringLiteral("not-a-color"), QStringLiteral("folder")));
+        QVERIFY(cfg.setItemStyle(folderPath, QStringLiteral("green"), QStringLiteral("folder")));
+        QCOMPARE(cfg.itemStyle(folderPath).value("color").toString(), QStringLiteral("green"));
+
+        // Per-folder view override inheritance & reset.
+        cfg.setFolderView(folderPath, QStringLiteral("list"), 1.25, QStringLiteral("compact"));
+        const QVariantMap resolved = cfg.resolveFolderView(folderPath, QStringLiteral("columns"), 1.0, QStringLiteral("standard"));
+        QCOMPARE(resolved.value("viewMode").toString(), QStringLiteral("list"));
+        QCOMPARE(resolved.value("zoom").toDouble(), 1.25);
+        QCOMPARE(resolved.value("density").toString(), QStringLiteral("compact"));
+        QVERIFY(resolved.value("hasOverride").toBool());
+        const QVariantMap inherited = cfg.resolveFolderView(realDir.path(), QStringLiteral("columns"), 1.0, QStringLiteral("standard"));
+        QCOMPARE(inherited.value("viewMode").toString(), QStringLiteral("columns"));
+        QCOMPARE(inherited.value("density").toString(), QStringLiteral("standard"));
+        QVERIFY(!inherited.value("hasOverride").toBool());
+
+        // Atomic JSON persistence round-trip.
+        SidebarConfig reloaded;
+        QVERIFY(reloaded.load());
+        QVERIFY(!reloaded.isDefaultVisible(QStringLiteral("tags")));
+        QCOMPARE(reloaded.labelOverride(folderPath), QStringLiteral("My Code"));
+        QCOMPARE(reloaded.itemStyle(folderPath).value("color").toString(), QStringLiteral("green"));
+        QCOMPARE(reloaded.folderView(folderPath).value("density").toString(), QStringLiteral("compact"));
+        reloaded.resetAllFolderViews();
+        QVERIFY(!reloaded.resolveFolderView(folderPath, QStringLiteral("columns"), 1.0, QStringLiteral("standard")).value("hasOverride").toBool());
+        reloaded.restoreAllDefaults();
+        QVERIFY(reloaded.isDefaultVisible(QStringLiteral("tags")));
+
+        // Verify live preference broadcast for compactSidebar & density.
+        StashWindowFixture f(realDir.path(), realDir.path(), QStringLiteral("columns"), QSize(1024, 700), 0);
+        QVERIFY(f.ready);
+        f.windows->broadcastPreference(QStringLiteral("compactSidebar"), true);
+        f.windows->broadcastPreference(QStringLiteral("density"), QStringLiteral("comfortable"));
+        QVERIFY(f.window->property("compactSidebar").toBool());
+        QCOMPARE(f.window->property("density").toString(), QStringLiteral("comfortable"));
+        f.windows->broadcastPreference(QStringLiteral("distractionFree"), true);
+        QVERIFY(f.window->property("distractionFree").toBool());
+        f.windows->broadcastPreference(QStringLiteral("distractionFree"), false);
+        f.windows->broadcastPreference(QStringLiteral("compactSidebar"), false);
+        f.windows->broadcastPreference(QStringLiteral("density"), QStringLiteral("standard"));
     }
 };
 

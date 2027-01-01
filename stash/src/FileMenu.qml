@@ -35,6 +35,7 @@ StashMenu {
     signal moveToOtherPaneRequested(var paths)
     signal compareRequested()
     signal swapPanesRequested()
+    signal manageTagsRequested()
     property bool isRightPane: false
     property var hostWindow: null
     readonly property string otherDest: !!hostWindow && hostWindow.split ? windows.otherPanePath(hostWindow, isRightPane) : ""
@@ -126,6 +127,7 @@ StashMenu {
                 entry.shown = entry.subMenu === shareMenu ? canShare
                             : entry.subMenu === burnMenu ? canBurn
                             : entry.subMenu === copyAsMenu ? (forFiles && !trashView)
+                            : entry.subMenu === tagsMenu ? (forItem && forFiles && !trashView && typeof tagStore !== "undefined" && !!tagStore)
                             : entry.subMenu === documentMenu ? !forItem && !trashView && folder.startsWith("/")
                             : entry.subMenu === openWithMenu ? canOpenWith : true
         }
@@ -276,6 +278,42 @@ StashMenu {
         shown: fileMenu.forItem && fileMenu.forFiles && !fileMenu.trashView && (typeof chooser === "undefined" || !chooser) && typeof shelf !== "undefined" && !!shelf && fileMenu.menuShown("file.addToShelf")
         text: qsTr("Add to Shelf")
         onTriggered: shelf.add(fileMenu.paths)
+    }
+    StashMenu {
+        id: tagsMenu
+        title: qsTr("Tags")
+        function tagColor(name) {
+            switch (name) {
+            case "red": return theme.red
+            case "orange": return "#d9822b"
+            case "yellow": return theme.yellow
+            case "green": return theme.green
+            case "cyan": return theme.cyan
+            case "magenta": return theme.magenta
+            default: return theme.accent
+            }
+        }
+        function isAssigned(tagName) {
+            if (typeof tagStore === "undefined" || !tagStore || !fileMenu.target || !fileMenu.target.path)
+                return false
+            void tagStore.revision
+            return tagStore.tagNamesFor(fileMenu.target.path).indexOf(tagName) >= 0
+        }
+        Repeater {
+            model: typeof tagStore !== "undefined" && tagStore ? tagStore.tags : []
+            StashMenuItem {
+                required property var modelData
+                checkable: true
+                checked: tagsMenu.isAssigned(modelData.name)
+                text: modelData.name
+                onTriggered: if (typeof tagStore !== "undefined" && tagStore) tagStore.toggle(fileMenu.paths, modelData.id)
+            }
+        }
+        MenuLine { shown: typeof tagStore !== "undefined" && !!tagStore && tagStore.tags.length > 0 }
+        StashMenuItem {
+            text: qsTr("Manage Tags…")
+            onTriggered: fileMenu.manageTagsRequested()
+        }
     }
     StashMenuItem {
         shown: fileMenu.forItem && fileMenu.forFiles

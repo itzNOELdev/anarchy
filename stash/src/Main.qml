@@ -90,6 +90,9 @@ ApplicationWindow {
 
     // Remembers the view between launches (~/.config/stash/stash.conf).
     property real sidebarSize: 190
+    property bool compactSidebar: false
+    property string density: "standard"
+    property bool distractionFree: false
     property bool hoverPeek: false
     property string startupMode: "home"
     property string startupFolder: ""
@@ -101,6 +104,8 @@ ApplicationWindow {
     Settings {
         id: preferences
         property alias sidebarSize: win.sidebarSize
+        property alias compactSidebar: win.compactSidebar
+        property alias density: win.density
         property alias hoverPeek: win.hoverPeek
         property alias startupMode: win.startupMode
         property alias startupFolder: win.startupFolder
@@ -178,6 +183,7 @@ ApplicationWindow {
     readonly property bool activeIsRight: split && activePane === rightPane
     readonly property bool anyModalOpen: (!!activePane && activePane.modalOpen) || (!!rightPane && rightPane.modalOpen) || helpVisible || chooserAsking || windowConfirm.up
                                          || (!!paletteLoader.item && paletteLoader.item.up) || (!!prefsLoader.item && prefsLoader.item.up)
+                                         || (!!tagDialogLoader.item && tagDialogLoader.item.up) || (!!smartFolderDialogLoader.item && smartFolderDialogLoader.item.up)
 
     function openCommandPalette() {
         if (chooser) return
@@ -188,6 +194,20 @@ ApplicationWindow {
         if (chooser) return
         prefsLoader.active = true
         prefsLoader.item.openPrefs(initialCategory || "general")
+    }
+    function openTagDialog() {
+        if (chooser) return
+        tagDialogLoader.active = true
+        tagDialogLoader.item.openTags()
+    }
+    function openSmartFolderDialog(item) {
+        if (chooser) return
+        smartFolderDialogLoader.active = true
+        if (item)
+            smartFolderDialogLoader.item.openEdit(item)
+        else
+            smartFolderDialogLoader.item.openNew(activePane ? activePane.paneBackend.path : places.home,
+                                                 activePane ? activePane.paneBackend.folder.query : "")
     }
     function actionContext() {
         const p = activePane
@@ -370,6 +390,7 @@ ApplicationWindow {
 
     Shortcut { sequence: "?"; enabled: !win.typing || win.helpVisible; onActivated: win.helpVisible = !win.helpVisible }
     Shortcut { sequence: "Ctrl+Shift+P"; enabled: !chooser && !win.anyModalOpen; onActivated: win.openCommandPalette() }
+    Shortcut { sequence: "Ctrl+Shift+F"; enabled: !chooser && !win.anyModalOpen; onActivated: win.distractionFree = !win.distractionFree }
     Shortcut { sequence: "Ctrl+,"; enabled: !chooser && !win.anyModalOpen; onActivated: win.openPreferences("general") }
     Shortcut { sequence: "Escape"; enabled: win.helpVisible; onActivated: win.helpVisible = false }
     Shortcut { sequence: "Escape"; enabled: !chooser && typeof shelf !== "undefined" && !!shelf && shelf.open && !win.anyModalOpen; onActivated: shelfDrawer.closeDrawer() }
@@ -445,11 +466,16 @@ ApplicationWindow {
             Sidebar {
                 id: sidebar
                 pane: win.activePane
+                compact: win.compactSidebar
+                visible: !win.distractionFree
                 Layout.topMargin: parent.parent.barHeight
-                Layout.preferredWidth: Math.round(Math.min(win.width * 0.4, Math.max(154, win.sidebarSize) * theme.textScale))
+                Layout.preferredWidth: win.distractionFree ? 0
+                    : win.compactSidebar ? Math.round(56 * theme.textScale)
+                    : Math.round(Math.min(win.width * 0.4, Math.max(154, win.sidebarSize) * theme.textScale))
                 Layout.fillHeight: true
             }
             ResizeHandle {
+                visible: !win.distractionFree && !win.compactSidebar
                 Layout.topMargin: parent.parent.barHeight
                 Layout.fillHeight: true
                 implicitWidth: 1
@@ -731,6 +757,46 @@ ApplicationWindow {
             z: 51
             active: false
             source: "PreferencesDialog.qml"
+        }
+
+        Loader {
+            id: tagDialogLoader
+            anchors.fill: parent
+            z: 52
+            active: false
+            source: "TagDialog.qml"
+        }
+
+        Loader {
+            id: smartFolderDialogLoader
+            anchors.fill: parent
+            z: 53
+            active: false
+            source: "SmartFolderDialog.qml"
+        }
+
+        // Obvious way out of distraction-free mode (Phase 11).
+        Rectangle {
+            objectName: "distractionFreeExit"
+            visible: win.distractionFree
+            z: 60
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.topMargin: 10
+            width: dfLabel.implicitWidth + 24
+            height: Math.round(28 * theme.textScale)
+            radius: theme.radius > 0 ? height / 2 : 0
+            color: theme.tooltipBackground
+            border.width: 1
+            border.color: theme.accent
+            StashText {
+                id: dfLabel
+                anchors.centerIn: parent
+                size: 12
+                color: theme.tooltipForeground
+                text: qsTr("Exit Distraction-Free · Ctrl+Shift+F")
+            }
+            TapHandler { onTapped: win.distractionFree = false }
         }
     }
 }

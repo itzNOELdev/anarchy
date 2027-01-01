@@ -23,11 +23,13 @@ StashDialog {
     readonly property var categories: [
         { id: "general", label: qsTr("General & Navigation") },
         { id: "views", label: qsTr("Appearance & Views") },
+        { id: "sidebar", label: qsTr("Sidebar & Chrome") },
         { id: "shelf", label: qsTr("Shelf") },
         { id: "keyboard", label: qsTr("Keyboard & Actions") },
         { id: "menus", label: qsTr("Context Menus") },
         { id: "advanced", label: qsTr("Advanced") }
     ]
+    property string newSectionName: ""
 
     title: qsTr("Preferences")
     cardWidth: 780
@@ -84,12 +86,19 @@ StashDialog {
         } else if (category === "views") {
             setPref("viewMode", "columns")
             setPref("zoom", 1.0)
+            setPref("density", "standard")
+            setPref("distractionFree", false)
             setPref("sidebarSize", 190)
             setPref("splitOrientation", "horizontal")
             setPref("splitRatioHorizontal", 0.5)
             setPref("splitRatioVertical", 0.5)
             setPref("columnRatios", ({}))
             statusNotice = qsTr("Reset Appearance & Views settings.")
+        } else if (category === "sidebar") {
+            setPref("compactSidebar", false)
+            if (typeof sidebarConfig !== "undefined" && sidebarConfig)
+                sidebarConfig.restoreAllDefaults()
+            statusNotice = qsTr("Reset Sidebar settings.")
         } else if (category === "keyboard" && typeof actionRegistry !== "undefined" && actionRegistry) {
             actionRegistry.resetKeymap()
             pendingProfile = ""
@@ -316,6 +325,125 @@ StashDialog {
                             onClicked: {
                                 prefs.setPref("columnRatios", ({}))
                                 prefs.statusNotice = qsTr("Column proportions reset.")
+                            }
+                        }
+                    }
+                    RowLayout {
+                        visible: prefs.matches("density compact standard comfortable spacing rows")
+                        Layout.fillWidth: true
+                        StashText { Layout.fillWidth: true; text: qsTr("Row density"); color: theme.foreground }
+                        PlainButton {
+                            text: qsTr("Compact")
+                            primary: !!prefs.host && prefs.host.density === "compact"
+                            onClicked: prefs.setPref("density", "compact")
+                        }
+                        PlainButton {
+                            text: qsTr("Standard")
+                            primary: !prefs.host || prefs.host.density === "standard"
+                            onClicked: prefs.setPref("density", "standard")
+                        }
+                        PlainButton {
+                            text: qsTr("Comfortable")
+                            primary: !!prefs.host && prefs.host.density === "comfortable"
+                            onClicked: prefs.setPref("density", "comfortable")
+                        }
+                    }
+                    StashCheckBox {
+                        visible: prefs.matches("distraction free hide sidebar chrome")
+                        text: qsTr("Distraction-free mode (hide sidebar, Ctrl+Shift+F)")
+                        checked: !!prefs.host && prefs.host.distractionFree
+                        onToggled: prefs.setPref("distractionFree", checked)
+                    }
+                    RowLayout {
+                        visible: prefs.matches("per folder view overrides reset")
+                        Layout.fillWidth: true
+                        StashText { Layout.fillWidth: true; text: qsTr("Per-folder view overrides"); color: theme.foreground }
+                        PlainButton {
+                            text: qsTr("Reset Folder Views")
+                            onClicked: {
+                                if (typeof sidebarConfig !== "undefined" && sidebarConfig)
+                                    sidebarConfig.resetAllFolderViews()
+                                prefs.statusNotice = qsTr("All per-folder view overrides cleared.")
+                            }
+                        }
+                    }
+                }
+
+                // ── Sidebar & Chrome (Phase 11) ──
+                ColumnLayout {
+                    visible: prefs.category === "sidebar"
+                    Layout.fillWidth: true
+                    spacing: 8
+                    StashCheckBox {
+                        text: qsTr("Icon-only compact sidebar")
+                        checked: !!prefs.host && prefs.host.compactSidebar
+                        onToggled: prefs.setPref("compactSidebar", checked)
+                    }
+                    Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.alpha(theme.foreground, 0.12) }
+                    StashText { text: qsTr("Default sections"); size: 12; color: theme.secondaryForeground }
+                    Repeater {
+                        model: [
+                            { id: "home", label: qsTr("Home") },
+                            { id: "pinned", label: qsTr("Pinned") },
+                            { id: "views", label: qsTr("Views") },
+                            { id: "devices", label: qsTr("Devices") },
+                            { id: "smartFolders", label: qsTr("Smart Folders") },
+                            { id: "tags", label: qsTr("Tags") }
+                        ]
+                        StashCheckBox {
+                            required property var modelData
+                            text: modelData.label
+                            checked: {
+                                if (typeof sidebarConfig === "undefined" || !sidebarConfig) return true
+                                void sidebarConfig.revision
+                                return sidebarConfig.isDefaultVisible(modelData.id)
+                            }
+                            onToggled: if (typeof sidebarConfig !== "undefined" && sidebarConfig)
+                                sidebarConfig.setDefaultVisible(modelData.id, checked)
+                        }
+                    }
+                    PlainButton {
+                        text: qsTr("Restore All Default Sections")
+                        onClicked: if (typeof sidebarConfig !== "undefined" && sidebarConfig) {
+                            sidebarConfig.restoreAllDefaults()
+                            prefs.statusNotice = qsTr("Restored all default sidebar sections.")
+                        }
+                    }
+                    Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.alpha(theme.foreground, 0.12) }
+                    StashText { text: qsTr("Custom sections"); size: 12; color: theme.secondaryForeground }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        PlainField {
+                            Layout.fillWidth: true
+                            placeholderText: qsTr("New section name…")
+                            text: prefs.newSectionName
+                            onTextEdited: prefs.newSectionName = text
+                        }
+                        PlainButton {
+                            text: qsTr("Add Section")
+                            enabled: prefs.newSectionName.trim().length > 0 && typeof sidebarConfig !== "undefined" && !!sidebarConfig
+                            onClicked: {
+                                sidebarConfig.createSection(prefs.newSectionName.trim())
+                                prefs.newSectionName = ""
+                            }
+                        }
+                    }
+                    Repeater {
+                        model: typeof sidebarConfig !== "undefined" && sidebarConfig ? sidebarConfig.customSections : []
+                        RowLayout {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            spacing: 6
+                            StashText { Layout.fillWidth: true; text: modelData.title; color: theme.foreground; elide: Text.ElideRight }
+                            PlainButton {
+                                text: modelData.hidden ? qsTr("Show") : qsTr("Hide")
+                                onClicked: sidebarConfig.setSectionHidden(modelData.id, !modelData.hidden)
+                            }
+                            PlainButton {
+                                text: qsTr("Remove")
+                                destructive: true
+                                onClicked: sidebarConfig.removeSection(modelData.id, false)
                             }
                         }
                     }

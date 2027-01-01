@@ -1,5 +1,7 @@
 #include "foldermodel.h"
 #include "fileops.h"
+#include "searchquery.h"
+#include "tagstore.h"
 
 #include <QCache>
 #include <QCollator>
@@ -269,6 +271,11 @@ void FolderModel::setQuery(const QString &query) {
     if (query == m_query)
         return;
     m_query = query;
+    m_searchWarnings = query.isEmpty() ? QStringList() : SearchQuery::parse(query).warnings;
+    if (query.isEmpty()) {
+        m_searchTruncated = false;
+        m_searchLimit = 1000;
+    }
     // A search lists matches of its own, from every folder below.
     const bool clearedNarrow = !m_query.isEmpty() && !m_narrow.isEmpty();
     if (clearedNarrow) {
@@ -281,6 +288,7 @@ void FolderModel::setQuery(const QString &query) {
     if (clearedNarrow)
         emit narrowChanged();
     emit queryChanged();
+    emit searchStateChanged();
     setSelected({});
     if (m_parsing)
         return;
@@ -290,6 +298,57 @@ void FolderModel::setQuery(const QString &query) {
             setEntries(*cached);
     }
     reload();
+}
+
+void FolderModel::setSearchScope(const QString &scope) {
+    const QString norm = (scope == QLatin1String("here") || scope == QLatin1String("home"))
+        ? scope : QStringLiteral("below");
+    if (norm == m_searchScope)
+        return;
+    m_searchScope = norm;
+    m_searchTruncated = false;
+    emit searchStateChanged();
+    if (!m_parsing && !m_query.isEmpty())
+        reload();
+}
+
+void FolderModel::setSearchLimit(int limit) {
+    const int clamped = qMax(100, limit);
+    if (clamped == m_searchLimit)
+        return;
+    m_searchLimit = clamped;
+    emit searchStateChanged();
+}
+
+QString FolderModel::searchRoot() const {
+    if (m_searchScope == QLatin1String("home"))
+        return QDir::homePath();
+    return m_path;
+}
+
+void FolderModel::continueSearch() {
+    if (m_searchLimit < 5000)
+        m_searchLimit = 5000;
+    else if (m_searchLimit < 20000)
+        m_searchLimit = 20000;
+    else
+        m_searchLimit += 20000;
+    m_searchTruncated = false;
+    emit searchStateChanged();
+    if (!m_query.isEmpty())
+        reload();
+}
+
+void FolderModel::resetSearchLimit() {
+    if (m_searchLimit == 1000 && !m_searchTruncated)
+        return;
+    m_searchLimit = 1000;
+    m_searchTruncated = false;
+    emit searchStateChanged();
+}
+
+QVariantList FolderModel::highlightSpans(const QString &name, const QString &query) {
+    return SearchQuery::highlightSpans(name, query);
 }
 
 bool FolderModel::startsNarrowing(const QString &text) {
@@ -1127,12 +1186,38 @@ QVector<FolderModel::Entry> FolderModel::narrowed(const QVector<Entry> &entries,
     return rows;
 }
 
+static bool hasStructuredClauses(const SearchQuery &sq, const QString &raw) {
+    if (!sq.types.isEmpty() || !sq.tags.isEmpty() || !sq.paths.isEmpty()
+        || !sq.contents.isEmpty() || !sq.sizes.isEmpty() || !sq.dates.isEmpty()
+        || sq.requireEmpty || sq.excludeEmpty)
+        return true;
+    for (const auto &r : sq.extensions)
+        if (r.negated)
+            return true;
+    for (const auto &t : sq.terms)
+        if (t.negated)
+            return true;
+    if (raw.contains(QLatin1Char('"')))
+        return true;
+    return false;
+}
+
 QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QString &query, bool showHidden,
                                                 const QString &sort, const std::function<bool()> &stop,
                                                 int limit, const QLocale &locale, const QStringList &filter,
                                                 const std::function<void(const QVector<Entry> &)> &found,
-                                                bool foldersFirst) {
+                                                bool foldersFirst, bool *truncatedOut,
+                                                const TagStore *tagStore, QStringList *warningsOut,
+                                                int maxDepth) {
+    if (truncatedOut)
+        *truncatedOut = false;
+    const SearchQuery structured = SearchQuery::parse(query);
+    if (warningsOut)
+        *warningsOut = structured.warnings;
+    const bool useStructured = hasStructuredClauses(structured, query);
+
     QVector<Entry> entries;
+    bool truncated = false;
     // What's been found since `found` was last told.
     qsizetype told = 0;
     QElapsedTimer since;
@@ -1155,11 +1240,11 @@ QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QStri
     // more matches than the limit.
     QMimeDatabase mimes;
     const QString rootPrefix = absRoot.endsWith(QLatin1Char('/')) ? absRoot : absRoot + QLatin1Char('/');
-    std::deque<QString> folders{absRoot};
-    while (!folders.empty() && entries.size() < limit) {
+    std::deque<std::pair<QString, int>> folders{{absRoot, 0}};
+    while (!folders.empty() && !truncated) {
         if (stop && stop())
             return {};
-        const QString currentDir = std::move(folders.front());
+        const auto [currentDir, depth] = std::move(folders.front());
         folders.pop_front();
         DIR *dir = ::opendir(QFile::encodeName(currentDir).constData());
         if (!dir)
@@ -1182,7 +1267,6 @@ QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QStri
             if (name.isNull())
                 continue;
 
-            // Check name match before stating, when we know it's not a dir (or no ext: filter).
             bool statLoaded = false;
             bool lstatLoaded = false;
             int linkError = 0;
@@ -1199,7 +1283,29 @@ QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QStri
                 return lstatLoaded;
             };
 
-            if (entries.size() < limit) {
+            bool matched = false;
+            Entry matchedEntry;
+            if (useStructured) {
+                const QString fullPath = dirPrefix + name;
+                const QString relPath = fullPath.startsWith(rootPrefix) ? fullPath.mid(rootPrefix.size()) : fullPath;
+                const bool ok = loadStat();
+                matchedEntry = entryFromStat(name, fullPath, ok ? &st : nullptr, mimes, linkError);
+                QDateTime created;
+                if (ok && !structured.dates.isEmpty()) {
+                    // Use birth time only if the kernel provides a real one (never substitute modified!).
+                    const QFileInfo fi(fullPath);
+                    const QDateTime bt = fi.birthTime();
+                    if (bt.isValid())
+                        created = bt;
+                }
+                const int score = structured.matchEntry(
+                    fullPath, name, relPath, matchedEntry.isDir, matchedEntry.size,
+                    matchedEntry.modified, created, matchedEntry.mime, matchedEntry.kind, tagStore);
+                if (score > 0) {
+                    matchedEntry.name = relPath;
+                    matched = compiledFilter.matches(matchedEntry);
+                }
+            } else {
                 bool candidate = false;
                 if (definitelyNonDir) {
                     candidate = wanted.matchesName(name, false);
@@ -1212,12 +1318,18 @@ QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QStri
                 if (candidate) {
                     const QString fullPath = dirPrefix + name;
                     const bool ok = loadStat();
-                    Entry e = entryFromStat(name, fullPath, ok ? &st : nullptr, mimes, linkError);
-                    e.name = fullPath.startsWith(rootPrefix) ? fullPath.mid(rootPrefix.size()) : fullPath;
-                    // Only what fits a file chooser's filter uses up the limit.
-                    if (compiledFilter.matches(e))
-                        entries.push_back(std::move(e));
+                    matchedEntry = entryFromStat(name, fullPath, ok ? &st : nullptr, mimes, linkError);
+                    matchedEntry.name = fullPath.startsWith(rootPrefix) ? fullPath.mid(rootPrefix.size()) : fullPath;
+                    matched = compiledFilter.matches(matchedEntry);
                 }
+            }
+
+            if (matched) {
+                if (entries.size() >= limit) {
+                    truncated = true;
+                    break;
+                }
+                entries.push_back(std::move(matchedEntry));
             }
             // At every entry, not just at matches: a match found early isn't
             // held back by a long stretch of folders with none.
@@ -1225,13 +1337,15 @@ QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QStri
                 tell(false);
             // Other filesystems (a mounted drive, another machine, /proc
             // from /) and symlinked folders aren't walked into.
-            if (definitelyDir || dtype == DT_UNKNOWN) {
+            if ((maxDepth < 0 || depth < maxDepth) && (definitelyDir || dtype == DT_UNKNOWN)) {
                 if (loadLstat() && S_ISDIR(lst.st_mode) && !S_ISLNK(lst.st_mode) && lst.st_dev == top.st_dev)
-                    folders.push_back(dirPrefix + name);
+                    folders.push_back({dirPrefix + name, depth + 1});
             }
         }
         ::closedir(dir);
     }
+    if (truncatedOut)
+        *truncatedOut = truncated;
     tell(true);
     sortEntries(entries, sort, locale, foldersFirst);
     return entries;
@@ -2357,21 +2471,30 @@ int FolderModel::indexOf(const QString &name) const {
 }
 
 void FolderModel::searchHere(quint64 generation) {
-    const QString path = m_path, query = m_query, sort = m_sort;
+    const QString path = searchRoot(), query = m_query, sort = m_sort;
+    const QString scope = m_searchScope;
+    const int limit = m_searchLimit;
+    const int maxDepth = (scope == QLatin1String("here")) ? 0 : -1;
     const bool showHidden = m_showHidden;
     const bool foldersFirst = m_foldersFirst;
     const QStringList filter = m_filter;
+    const TagStore *tagStore = m_tagStore;
     const QLocale locale;
     const auto latest = m_latest;
     // A new search starts empty and fills in as matches are found. The same
     // one again (the folder changed under it) leaves its matches up, and
     // replaces them only if they've changed once it's done.
-    const bool fresh = query != m_shownQuery;
-    m_shownQuery = query;
+    const QString key = scope + '\n' + QString::number(limit) + '\n' + query;
+    const bool fresh = key != m_shownQuery;
+    m_shownQuery = key;
+    m_searchTruncated = false;
+    m_searchWarnings = SearchQuery::parse(query).warnings;
+    emit searchStateChanged();
     m_staleClear.stop();
     if (fresh)
         clearEntries();
     setError({});
+    auto truncatedFlag = std::make_shared<bool>(false);
     auto *watcher = new QFutureWatcher<QVector<Entry>>(this);
     // Told once, at its first matches, so the cursor goes to the first.
     auto announced = std::make_shared<bool>(false);
@@ -2385,7 +2508,7 @@ void FolderModel::searchHere(quint64 generation) {
             emit loaded();
         }
     });
-    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, generation, fresh, announced] {
+    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, generation, fresh, truncatedFlag] {
         watcher->deleteLater();
         if (generation != m_generation)
             return;
@@ -2399,13 +2522,20 @@ void FolderModel::searchHere(quint64 generation) {
             // What was selected and is no longer found isn't selected.
             pruneSelection();
         }
+        if (m_searchTruncated != *truncatedFlag) {
+            m_searchTruncated = *truncatedFlag;
+            emit searchStateChanged();
+        }
         setLoading(false);
         emit loaded();
         countFolders(generation, std::exchange(m_recountAll, false));
     });
-    watcher->setFuture(QtConcurrent::run(&FolderModel::listingPool(), [path, query, showHidden, sort, foldersFirst, filter, locale, latest, generation](QPromise<QVector<Entry>> &promise) {
-        search(path, query, showHidden, sort, [&] { return *latest != generation; }, 1000, locale, filter,
-               [&](const QVector<Entry> &found) { promise.addResult(found); }, foldersFirst);
+    watcher->setFuture(QtConcurrent::run(&FolderModel::listingPool(), [path, query, showHidden, sort, foldersFirst, filter, locale, latest, generation, limit, truncatedFlag, tagStore, maxDepth](QPromise<QVector<Entry>> &promise) {
+        bool truncated = false;
+        search(path, query, showHidden, sort, [&] { return *latest != generation; }, limit, locale, filter,
+               [&](const QVector<Entry> &found) { promise.addResult(found); }, foldersFirst,
+               &truncated, tagStore, nullptr, maxDepth);
+        *truncatedFlag = truncated;
     }));
 }
 

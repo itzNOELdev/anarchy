@@ -584,6 +584,7 @@ FocusScope {
         }
         function onCompareRequested() { if (pane.host) pane.host.openCompare() }
         function onSwapPanesRequested() { if (pane.host) pane.host.swapPanes() }
+        function onManageTagsRequested() { if (pane.host && pane.host.openTagDialog) pane.host.openTagDialog() }
     }
 
     ColumnLayout {

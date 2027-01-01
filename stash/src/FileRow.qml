@@ -41,13 +41,44 @@ Item {
     // The pane's size step: the row's height and picture grow with it, the
     // name and details don't, as with the grid's tiles.
     property real zoom: 1
+    // Row density from Preferences (Phase 11): "compact", "standard", "comfortable".
+    property string density: {
+        const win = row.Window.window
+        return (win && win.density) ? win.density : "standard"
+    }
+    readonly property int baseRowHeight: density === "compact" ? 26 : density === "comfortable" ? 40 : 32
     readonly property int picture: Math.round(20 * zoom * theme.textScale)
+    readonly property var itemTags: {
+        if (typeof tagStore === "undefined" || !tagStore || !row.path)
+            return []
+        void tagStore.revision
+        return tagStore.tagsFor(row.path).slice(0, 3)
+    }
+    readonly property string styleColorToken: {
+        if (typeof sidebarConfig === "undefined" || !sidebarConfig || !row.path)
+            return ""
+        void sidebarConfig.revision
+        const s = sidebarConfig.itemStyle(row.path)
+        return (s && s.color) ? s.color : ""
+    }
+    function tokenColor(name) {
+        switch (name) {
+        case "red": return theme.red
+        case "orange": return "#d9822b"
+        case "yellow": return theme.yellow
+        case "green": return theme.green
+        case "cyan": return theme.cyan
+        case "magenta": return theme.magenta
+        case "blue": case "accent": return theme.accent
+        default: return name && name.startsWith("#") ? name : theme.accent
+        }
+    }
 
     signal clicked(int modifiers)
     signal activated()
     signal toggled()
 
-    implicitHeight: Math.round(32 * zoom * theme.textScale)
+    implicitHeight: Math.round(row.baseRowHeight * zoom * theme.textScale)
 
     readonly property int metaWidth: Math.round(96 * theme.textScale)
     readonly property int leadingInset: row.tree ? 4 + row.depth * (Math.round(row.picture / 2) + 10) : 14
@@ -177,7 +208,7 @@ Item {
                 kind: row.kind
                 mime: row.mime
                 size: Math.round(20 * row.zoom)
-                color: row.isDir && !row.cut ? theme.accent : theme.secondaryForeground
+                color: row.isDir && !row.cut ? (row.styleColorToken ? row.tokenColor(row.styleColorToken) : theme.accent) : theme.secondaryForeground
             }
         }
         // The name and the date are aligned explicitly, so that they're
@@ -191,6 +222,24 @@ Item {
             text: row.name
             color: row.cut ? theme.secondaryForeground : row.current ? theme.accent : theme.foreground
             elide: Text.ElideMiddle
+        }
+        // Subtle tag dots on tagged items (Phase 10.6).
+        Row {
+            visible: row.itemTags.length > 0
+            spacing: 4
+            Accessible.name: row.itemTags.map(t => t.name).join(", ")
+            Repeater {
+                model: row.itemTags
+                Rectangle {
+                    required property var modelData
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: row.tokenColor(modelData.color)
+                    Accessible.role: Accessible.Indicator
+                    Accessible.name: modelData.name
+                }
+            }
         }
         // The size and date columns grow with the text, so the system's text
         // size doesn't push them into the name.

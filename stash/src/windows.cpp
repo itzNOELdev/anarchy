@@ -26,7 +26,10 @@
 #include "foreignparent.h"
 #include "mounter.h"
 #include "shelfmodel.h"
+#include "sidebarconfig.h"
+#include "smartfolders.h"
 #include "tabmodel.h"
+#include "tagstore.h"
 
 static void initQmlCache() {
     Q_INIT_RESOURCE(qmlcache_stash_core);
@@ -69,12 +72,21 @@ Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *
     : QObject(parent), m_engine(engine), m_plugins(plugins), m_places(places),
       m_shelf(new ShelfModel(this)),
       m_actions(new ActionRegistry(this)),
+      m_tags(new TagStore(this)),
+      m_smartFolders(new SmartFolderStore(this)),
+      m_sidebarConfig(new SidebarConfig(this)),
       m_component((initQmlCache(), engine), QUrl("qrc:/StashUI/Main.qml")),
       m_pane(engine, QUrl("qrc:/StashUI/FolderPane.qml")) {
     m_shelf->loadPins();
+    m_tags->load();
+    m_smartFolders->load();
+    m_sidebarConfig->load();
     engine->rootContext()->setContextProperty("windows", this);
     engine->rootContext()->setContextProperty("shelf", m_shelf);
     engine->rootContext()->setContextProperty("actionRegistry", m_actions);
+    engine->rootContext()->setContextProperty("tagStore", m_tags);
+    engine->rootContext()->setContextProperty("smartFolders", m_smartFolders);
+    engine->rootContext()->setContextProperty("sidebarConfig", m_sidebarConfig);
     // Only a file chooser's windows have one.
     engine->rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
 }
@@ -102,6 +114,7 @@ Backend *Windows::makeBackend(bool choosing) {
     backend->setPlugins(m_plugins);
     if (m_places)
         backend->setPlaces(m_places);
+    backend->folder()->setTagStore(m_tags);
     backend->setChoosing(choosing);
     connect(backend, &Backend::newWindowRequested, this, [this](const QString &path) { open(path); });
     return backend;
@@ -111,6 +124,7 @@ bool Windows::initPane(Pane &pane, QQmlContext *parentContext, bool isRight, boo
     pane.isRight = isRight;
     pane.choosing = choosing;
     pane.fileOps = new FileOps(this);
+    connect(pane.fileOps, &FileOps::renamed, m_tags, &TagStore::relocate);
     pane.tabs = new TabModel(pane.fileOps, this);
     pane.context = new QQmlContext(parentContext, this);
     pane.context->setContextProperty("fileOps", pane.fileOps);

@@ -120,7 +120,11 @@ Rectangle {
     property int sidebarWidth: 0
     readonly property int barHeight: Math.round(60 * theme.textScale)
     property int tabStripHeight: 0
-    implicitHeight: barHeight + tabStripHeight + (searchRow.visible ? searchRow.height + 12 : 0)
+    readonly property bool hasSearchWarnings: backend.folder.query.length > 0 && backend.folder.searchWarnings.length > 0
+    readonly property bool showPartialBanner: backend.folder.query.length > 0 && backend.folder.searchTruncated
+    readonly property int extraSearchHeight: (hasSearchWarnings ? warningsRow.implicitHeight + 6 : 0)
+                                             + (showPartialBanner ? partialRow.implicitHeight + 6 : 0)
+    implicitHeight: barHeight + tabStripHeight + (searchRow.visible ? searchRow.height + 12 + extraSearchHeight : 0)
 
     RowLayout {
         id: searchRow
@@ -174,7 +178,10 @@ Rectangle {
                 visible: width >= 40
                 elide: Text.ElideRight
                 // Narrowing, like a plugin's view, looks no deeper than here.
-                text: bar.narrowing || backend.path.startsWith("plugin:") ? qsTr("Search %1").arg(here) : qsTr("Search %1 and below").arg(here)
+                text: bar.narrowing || backend.path.startsWith("plugin:") || backend.folder.searchScope === "here"
+                      ? qsTr("Search %1").arg(here)
+                      : backend.folder.searchScope === "home" ? qsTr("Search Home")
+                      : qsTr("Search %1 and below").arg(here)
                 color: scopeHover.hovered ? theme.accent : theme.secondaryForeground
                 size: 12
                 readonly property bool switchable: backend.path !== "recent:" && !backend.path.startsWith("plugin:")
@@ -182,15 +189,16 @@ Rectangle {
                 TapHandler {
                     enabled: scope.switchable
                     onTapped: {
+                        // Preserve typed query while cycling scope: below -> here -> home -> below.
                         if (bar.narrowing) {
+                            backend.folder.searchScope = "below"
                             bar.search()
+                        } else if (backend.folder.searchScope === "below") {
+                            backend.folder.searchScope = "here"
+                        } else if (backend.folder.searchScope === "here") {
+                            backend.folder.searchScope = "home"
                         } else {
-                            searchDelay.stop()
-                            const query = searchField.text
-                            searchField.forceActiveFocus()
-                            backend.folder.query = ""
-                            bar.narrowing = true
-                            backend.folder.narrow = query
+                            backend.folder.searchScope = "below"
                         }
                     }
                 }
@@ -251,6 +259,74 @@ Rectangle {
             glyph: "close"
             text: qsTr("Close search")
             onClicked: bar.endSearch()
+        }
+    }
+
+    // Inline query correction hints for malformed recognized filters (Phase 10).
+    Rectangle {
+        id: warningsRow
+        objectName: "searchWarningsBanner"
+        visible: bar.hasSearchWarnings
+        y: searchRow.y + searchRow.height + 6
+        anchors.left: parent.left
+        anchors.leftMargin: bar.sidebarWidth + 12
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        implicitHeight: warnText.implicitHeight + 10
+        radius: Math.min(4, theme.radius)
+        color: Qt.alpha(theme.yellow, 0.14)
+        StashText {
+            id: warnText
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            wrapMode: Text.Wrap
+            size: 12
+            color: theme.yellow
+            text: backend.folder.searchWarnings.join(" · ")
+        }
+    }
+
+    // Explicit partial-results indicator replacing the silent cap (Phase 10.3).
+    Rectangle {
+        id: partialRow
+        objectName: "searchPartialBanner"
+        visible: bar.showPartialBanner
+        y: (bar.hasSearchWarnings ? warningsRow.y + warningsRow.height : searchRow.y + searchRow.height) + 6
+        anchors.left: parent.left
+        anchors.leftMargin: bar.sidebarWidth + 12
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        implicitHeight: Math.max(Math.round(32 * theme.textScale), partialLayout.implicitHeight + 8)
+        radius: Math.min(4, theme.radius)
+        color: Qt.alpha(theme.accent, 0.12)
+        RowLayout {
+            id: partialLayout
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 8
+            spacing: 8
+            StashText {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                elide: Text.ElideRight
+                size: 12
+                color: theme.foreground
+                text: qsTr("Partial results — showing first %1 matches").arg(backend.folder.searchLimit)
+            }
+            PlainButton {
+                text: qsTr("Continue")
+                onClicked: backend.folder.continueSearch()
+            }
+            PlainButton {
+                text: qsTr("Refine")
+                onClicked: {
+                    searchField.forceActiveFocus()
+                    searchField.cursorPosition = searchField.text.length
+                }
+            }
         }
     }
 

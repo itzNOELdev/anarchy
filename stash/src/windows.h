@@ -12,7 +12,10 @@ class FileOps;
 class Places;
 class Plugins;
 class ShelfModel;
+class SidebarConfig;
+class SmartFolderStore;
 class TabModel;
+class TagStore;
 class QQmlContext;
 class QQmlEngine;
 class QQuickWindow;
@@ -55,6 +58,9 @@ public:
     // Shared Shelf and ActionRegistry across normal windows (Phases 8 & 9).
     ShelfModel *shelf() const { return m_shelf; }
     ActionRegistry *actions() const { return m_actions; }
+    TagStore *tagStore() const { return m_tags; }
+    SmartFolderStore *smartFolders() const { return m_smartFolders; }
+    SidebarConfig *sidebarConfig() const { return m_sidebarConfig; }
     // Broadcasts a preference change live to all open normal windows (9.2).
     Q_INVOKABLE void broadcastPreference(const QString &key, const QVariant &value);
 
@@ -180,6 +186,9 @@ private:
     Places *m_places;
     ShelfModel *m_shelf = nullptr;
     ActionRegistry *m_actions = nullptr;
+    TagStore *m_tags = nullptr;
+    SmartFolderStore *m_smartFolders = nullptr;
+    SidebarConfig *m_sidebarConfig = nullptr;
     QQmlComponent m_component;
     QQmlComponent m_pane;
     // Most recently used first.

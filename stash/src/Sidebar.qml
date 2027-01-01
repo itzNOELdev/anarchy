@@ -14,6 +14,8 @@ Rectangle {
     // status bar below it.
     clip: true
 
+    // Compact icon-only sidebar mode (Phase 11).
+    property bool compact: false
     // Keyboard: Tab moves here from the files and back. ↑ ↓ move between
     // rows, ⏎ (or →, toward the files) opens one and hands the keyboard
     // back to the files, and Delete does what a row's ✕ does.
@@ -227,6 +229,49 @@ Rectangle {
         }
     }
 
+    function defaultVisible(id) {
+        if (typeof sidebarConfig === "undefined" || !sidebarConfig)
+            return true
+        void sidebarConfig.revision
+        return sidebarConfig.isDefaultVisible(id)
+    }
+    function labelFor(path, fallback) {
+        if (typeof sidebarConfig === "undefined" || !sidebarConfig || !path)
+            return fallback
+        void sidebarConfig.revision
+        const ov = sidebarConfig.labelOverride(path)
+        return ov ? ov : fallback
+    }
+    function tagColor(name) {
+        switch (name) {
+        case "red": return theme.red
+        case "orange": return "#d9822b"
+        case "yellow": return theme.yellow
+        case "green": return theme.green
+        case "cyan": return theme.cyan
+        case "magenta": return theme.magenta
+        default: return theme.accent
+        }
+    }
+    function openSmartFolder(sf) {
+        if (!sf || !sidebar.target)
+            return
+        const root = (sf.roots && sf.roots.length > 0 && sf.roots[0]) ? sf.roots[0] : places.home
+        sidebar.target.folder.searchScope = "below"
+        if (sf.sort)
+            sidebar.target.chooseSort(sf.sort)
+        sidebar.go(root)
+        sidebar.target.folder.query = sf.query || ""
+        sidebar.finish()
+    }
+    function openTagFilter(tag) {
+        if (!tag || !sidebar.target)
+            return
+        sidebar.target.folder.searchScope = "home"
+        sidebar.target.folder.query = "tag:\"" + tag.name + "\""
+        sidebar.finish()
+    }
+
     component OrderedPlace: PlaceRow {
         id: pinRow
         required property bool pinned
@@ -235,7 +280,7 @@ Rectangle {
         required property int index
         rowIndex: (pinned ? sidebar.pinnedAt : 0) + index
         dropPath: modelData.path
-        text: modelData.name
+        text: sidebar.labelFor(modelData.path, modelData.name)
         glyph: modelData.icon
         active: sidebar.activePath === modelData.path
         onClicked: sidebar.go(modelData.path)
@@ -391,6 +436,7 @@ Rectangle {
     component PlaceRow: AbstractButton {
         id: row
         property string glyph
+        property color dotColor: "transparent"
         property bool active: false
         property bool dimmed: false
         // Position in `sidebar.rows`, so the keyboard highlight and scroll-into-view
@@ -439,8 +485,8 @@ Rectangle {
         implicitHeight: detail.length > 0
                         ? Math.max(44, Math.round(40 * theme.textScale), Math.ceil(implicitContentHeight) + 8)
                         : Math.max(34, Math.round(28 * theme.textScale), Math.ceil(implicitContentHeight) + 8)
-        leftPadding: mirrored ? endPadding : 14
-        rightPadding: mirrored ? 14 : endPadding
+        leftPadding: sidebar.compact ? 0 : (mirrored ? endPadding : 14)
+        rightPadding: sidebar.compact ? 0 : (mirrored ? 14 : endPadding)
         hoverEnabled: true
         focusPolicy: Qt.NoFocus
         Accessible.name: text
@@ -461,10 +507,29 @@ Rectangle {
             onOpened: row.clicked()
         }
         contentItem: RowLayout {
-            spacing: 14
+            spacing: sidebar.compact ? 0 : 14
+            // Tag color dot (used by the Tags section so it aligns identically
+            // to glyphs in both full and compact icon-only sidebar modes).
+            Item {
+                visible: row.dotColor.a > 0
+                Layout.alignment: Qt.AlignVCenter | (sidebar.compact ? Qt.AlignHCenter : Qt.AlignLeft)
+                Layout.fillWidth: sidebar.compact
+                implicitWidth: 20
+                implicitHeight: 20
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 10
+                    height: 10
+                    radius: 5
+                    color: row.dotColor
+                }
+            }
             // Kept in its place, but empty, while the row shows a button
             // over it. A plugin's mark can give the row an icon of its own.
             Glyph {
+                visible: row.dotColor.a === 0
+                Layout.alignment: Qt.AlignVCenter | (sidebar.compact ? Qt.AlignHCenter : Qt.AlignLeft)
+                Layout.fillWidth: sidebar.compact
                 name: row.mark && row.mark.icon ? row.mark.icon : row.glyph
                 folder: ["folder", "downloads", "documents", "pictures", "videos", "music"].includes(name)
                 size: 20
@@ -473,6 +538,7 @@ Rectangle {
                      : row.dimmed && !row.pointerHovered && !row.keyed ? theme.secondaryForeground : theme.foreground
             }
             ColumnLayout {
+                visible: !sidebar.compact
                 Layout.fillWidth: true
                 spacing: 2
                 // Set, so that they're mirrored: left as they are, Latin
@@ -497,12 +563,17 @@ Rectangle {
             }
             StashText {
                 readonly property string said: row.mark ? row.mark.status : row.status
-                visible: said.length > 0
+                visible: !sidebar.compact && said.length > 0
                 text: said
                 color: !row.mark ? row.statusColor : row.mark.tone === "error" ? theme.red
                      : row.mark.tone === "warning" ? theme.yellow : theme.secondaryForeground
                 size: 11
             }
+        }
+        StashToolTip {
+            visible: sidebar.compact && row.hovered && InputMode.pointer
+            delay: 300
+            text: row.text
         }
         IconButton {
             id: dismiss
@@ -510,7 +581,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: Math.round(28 * theme.textScale)
             implicitHeight: Math.round(28 * theme.textScale)
-            visible: row.dismissText.length > 0 && (row.pointerHovered || pointerHovered || row.keyed)
+            visible: !sidebar.compact && row.dismissText.length > 0 && (row.pointerHovered || pointerHovered || row.keyed)
             glyph: "close"
             text: row.dismissText
             onClicked: row.dismissed()
@@ -525,10 +596,10 @@ Rectangle {
         keys: ["text/uri-list"]
     }
 
-    // Once there's a pane for them to act on.
+    // Once there's a pane for them to act on (hidden in compact icon-only mode).
     Loader {
         id: viewButtons
-        active: !!sidebar.pane
+        active: !!sidebar.pane && !sidebar.compact
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 12
@@ -563,14 +634,15 @@ Rectangle {
         ColumnLayout {
             id: column
             opacity: placesMotion.amount
-            x: 12
+            x: sidebar.compact ? 6 : 12
             y: 20
-            width: sidebar.width - 24
+            width: sidebar.compact ? sidebar.width - 12 : sidebar.width - 24
             spacing: 1
 
             // The section's label is home itself: click it to go there.
             SectionLabel {
                 Layout.topMargin: 0
+                visible: !sidebar.compact && sidebar.defaultVisible("home")
                 text: qsTr("Home")
                 color: sidebar.target && sidebar.target.path === places.home ? theme.accent
                      : homeHover.hovered && InputMode.pointer ? theme.foreground : theme.secondaryForeground
@@ -580,17 +652,17 @@ Rectangle {
             }
             Repeater {
                 id: homeRows
-                model: places.places
+                model: sidebar.defaultVisible("home") ? places.places : []
                 OrderedPlace { pinned: false }
             }
 
             // Pinned folders from anywhere, kept in Stash's bookmarks. While a
             // folder is dragged over the sidebar, the section shows (even
             // empty) as the place to drop it.
-            SectionLabel { text: qsTr("Pinned"); visible: places.pinned.length > 0 || sidebar.dragging }
+            SectionLabel { text: qsTr("Pinned"); visible: !sidebar.compact && sidebar.defaultVisible("pinned") && (places.pinned.length > 0 || sidebar.dragging) }
             Repeater {
                 id: pinRows
-                model: places.pinned
+                model: sidebar.defaultVisible("pinned") ? places.pinned : []
                 OrderedPlace { pinned: true }
             }
             Rectangle {
@@ -624,10 +696,10 @@ Rectangle {
             }
 
             // Views: lists that aren't a folder of their own.
-            SectionLabel { text: qsTr("Views") }
+            SectionLabel { text: qsTr("Views"); visible: !sidebar.compact && sidebar.defaultVisible("views") }
             Repeater {
                 id: viewRows
-                model: sidebar.views
+                model: sidebar.defaultVisible("views") ? sidebar.views : []
                 PlaceRow {
                     id: viewRow
                     required property var modelData
@@ -652,10 +724,10 @@ Rectangle {
             // room for it, and while it's hovered or has the keyboard its icon
             // becomes the button that ejects (or mounts) it. Right-clicked, it
             // has a menu of what else can be done to it.
-            SectionLabel { text: qsTr("Devices"); visible: places.devices.length > 0 }
+            SectionLabel { text: qsTr("Devices"); visible: !sidebar.compact && sidebar.defaultVisible("devices") && places.devices.length > 0 }
             Repeater {
                 id: driveRows
-                model: places.devices
+                model: sidebar.defaultVisible("devices") ? places.devices : []
                 PlaceRow {
                     id: driveRow
                     required property var modelData
@@ -747,6 +819,134 @@ Rectangle {
                         status: section.modelData.view ? section.modelData.view.count.toLocaleString(Qt.locale(), "f", 0) : ""
                         statusColor: theme.secondaryForeground
                         onClicked: sidebar.go(section.modelData.view.path)
+                    }
+                }
+            }
+
+            // Smart Folders (Phase 10.8): saved rules only, never duplicate file lists.
+            RowLayout {
+                visible: !sidebar.compact && typeof smartFolders !== "undefined" && !!smartFolders && sidebar.defaultVisible("smartFolders")
+                Layout.fillWidth: true
+                Layout.topMargin: 21
+                Layout.leftMargin: 14
+                Layout.rightMargin: 6
+                Layout.bottomMargin: 4
+                StashText {
+                    Layout.fillWidth: true
+                    color: theme.secondaryForeground
+                    size: 11
+                    font.letterSpacing: 1.3
+                    font.capitalization: Font.AllUppercase
+                    text: qsTr("Smart Folders")
+                }
+                IconButton {
+                    glyph: "add"
+                    glyphSize: 13
+                    implicitWidth: Math.round(22 * theme.textScale)
+                    implicitHeight: Math.round(22 * theme.textScale)
+                    text: qsTr("New smart folder")
+                    onClicked: {
+                        const win = sidebar.Window.window
+                        if (win && win.openSmartFolderDialog)
+                            win.openSmartFolderDialog(null)
+                    }
+                }
+            }
+            Repeater {
+                model: typeof smartFolders !== "undefined" && smartFolders && sidebar.defaultVisible("smartFolders") ? smartFolders : []
+                PlaceRow {
+                    required property var modelData
+                    text: modelData.name
+                    glyph: "search"
+                    onClicked: sidebar.openSmartFolder(modelData)
+                }
+            }
+
+            // Tags (Phase 10.6): click a tag to filter Home by tag:<name>.
+            RowLayout {
+                visible: !sidebar.compact && typeof tagStore !== "undefined" && !!tagStore && sidebar.defaultVisible("tags")
+                Layout.fillWidth: true
+                Layout.topMargin: 21
+                Layout.leftMargin: 14
+                Layout.rightMargin: 6
+                Layout.bottomMargin: 4
+                StashText {
+                    Layout.fillWidth: true
+                    color: theme.secondaryForeground
+                    size: 11
+                    font.letterSpacing: 1.3
+                    font.capitalization: Font.AllUppercase
+                    text: qsTr("Tags")
+                }
+                IconButton {
+                    glyph: "palette"
+                    glyphSize: 12
+                    implicitWidth: Math.round(22 * theme.textScale)
+                    implicitHeight: Math.round(22 * theme.textScale)
+                    text: qsTr("Manage tags")
+                    onClicked: {
+                        const win = sidebar.Window.window
+                        if (win && win.openTagDialog)
+                            win.openTagDialog()
+                    }
+                }
+            }
+            Repeater {
+                model: typeof tagStore !== "undefined" && tagStore && sidebar.defaultVisible("tags") ? tagStore.tags : []
+                PlaceRow {
+                    id: tagSideRow
+                    required property var modelData
+                    text: modelData.name
+                    glyph: ""
+                    dotColor: sidebar.tagColor(tagSideRow.modelData.color)
+                    onClicked: sidebar.openTagFilter(modelData)
+                }
+            }
+
+            // User-created custom sidebar sections (Phase 11).
+            Repeater {
+                model: typeof sidebarConfig !== "undefined" && sidebarConfig ? sidebarConfig.customSections.filter(s => !s.hidden) : []
+                ColumnLayout {
+                    id: customSec
+                    required property var modelData
+                    Layout.fillWidth: true
+                    spacing: 1
+                    RowLayout {
+                        visible: !sidebar.compact
+                        Layout.fillWidth: true
+                        Layout.topMargin: 21
+                        Layout.leftMargin: 14
+                        Layout.rightMargin: 6
+                        Layout.bottomMargin: 4
+                        StashText {
+                            Layout.fillWidth: true
+                            color: theme.secondaryForeground
+                            size: 11
+                            font.letterSpacing: 1.3
+                            font.capitalization: Font.AllUppercase
+                            text: customSec.modelData.title
+                        }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                        TapHandler {
+                            onTapped: if (typeof sidebarConfig !== "undefined" && sidebarConfig)
+                                sidebarConfig.setSectionCollapsed(customSec.modelData.id, !customSec.modelData.collapsed)
+                        }
+                    }
+                    Repeater {
+                        model: customSec.modelData.collapsed ? [] : customSec.modelData.items
+                        PlaceRow {
+                            required property var modelData
+                            text: modelData.label
+                            glyph: modelData.kind === "search" ? "search" : modelData.kind === "file" ? "file" : "folder"
+                            onClicked: {
+                                if (modelData.kind === "search" && sidebar.target) {
+                                    sidebar.target.folder.searchScope = "home"
+                                    sidebar.target.folder.query = modelData.target
+                                } else {
+                                    sidebar.go(modelData.target)
+                                }
+                            }
+                        }
                     }
                 }
             }

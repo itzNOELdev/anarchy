@@ -20,6 +20,7 @@
 // two passes: the entries first, then each subfolder's item count.
 class QFileInfo;
 class QMimeDatabase;
+class TagStore;
 
 class FolderModel : public QAbstractListModel, public QQmlParserStatus {
     Q_OBJECT
@@ -34,6 +35,12 @@ class FolderModel : public QAbstractListModel, public QQmlParserStatus {
     Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectionChanged)
     // Set, the folder lists what matches it here and in every folder below.
     Q_PROPERTY(QString query READ query WRITE setQuery NOTIFY queryChanged)
+    // Search scope: "here" (current folder only), "below" (recursive, default), or "home".
+    Q_PROPERTY(QString searchScope READ searchScope WRITE setSearchScope NOTIFY searchStateChanged)
+    Q_PROPERTY(int searchLimit READ searchLimit WRITE setSearchLimit NOTIFY searchStateChanged)
+    Q_PROPERTY(bool searchTruncated READ searchTruncated NOTIFY searchStateChanged)
+    Q_PROPERTY(QStringList searchWarnings READ searchWarnings NOTIFY searchStateChanged)
+    Q_PROPERTY(QString searchRoot READ searchRoot NOTIFY searchStateChanged)
     // Set, the folder lists only its own items whose names contain it
     // (ignoring case), as typed over the view. Unlike a query it looks no
     // deeper and reads nothing again: it narrows what's already listed.
@@ -106,6 +113,17 @@ public:
     void setPath(const QString &path, const QString &sort, bool foldersFirst);
     QString query() const { return m_query; }
     void setQuery(const QString &query);
+    QString searchScope() const { return m_searchScope; }
+    void setSearchScope(const QString &scope);
+    int searchLimit() const { return m_searchLimit; }
+    void setSearchLimit(int limit);
+    bool searchTruncated() const { return m_searchTruncated; }
+    QStringList searchWarnings() const { return m_searchWarnings; }
+    QString searchRoot() const;
+    Q_INVOKABLE void continueSearch();
+    Q_INVOKABLE void resetSearchLimit();
+    Q_INVOKABLE static QVariantList highlightSpans(const QString &name, const QString &query);
+    void setTagStore(TagStore *tags) { m_tagStore = tags; }
     QString narrow() const { return m_narrow; }
     void setNarrow(const QString &narrow);
     // Whether a key's text starts narrowing: one letter or digit, in any
@@ -238,7 +256,11 @@ public:
                                  const std::function<bool()> &stop = {}, int limit = 1000,
                                  const QLocale &locale = QLocale(), const QStringList &filter = {},
                                  const std::function<void(const QVector<Entry> &)> &found = {},
-                                 bool foldersFirst = false);
+                                 bool foldersFirst = false,
+                                 bool *truncatedOut = nullptr,
+                                 const TagStore *tagStore = nullptr,
+                                 QStringList *warningsOut = nullptr,
+                                 int maxDepth = -1);
 
 signals:
     void pathChanged();
@@ -249,6 +271,7 @@ signals:
     void sortModeChanged();
     void foldersFirstChanged();
     void queryChanged();
+    void searchStateChanged();
     void narrowChanged();
     void itemsChanged();
     void filterChanged();
@@ -304,6 +327,11 @@ private:
     QString m_sort = "name";
     bool m_foldersFirst = false;
     QString m_query;
+    QString m_searchScope = QStringLiteral("below");
+    int m_searchLimit = 1000;
+    bool m_searchTruncated = false;
+    QStringList m_searchWarnings;
+    TagStore *m_tagStore = nullptr;
     QString m_narrow;
     // Everything listed, while `m_narrow` shows only part of it.
     QVector<Entry> m_listed;
