@@ -318,7 +318,7 @@ hostname_locks() {
   [[ ! -L $hostname_config/vivaldi/SingletonLock ]] && cat "$hostname_config/vivaldi/SingletonLock"
 }
 
-PATH="$HOSTNAME_TMPDIR/bin:$PATH" HOME="$HOSTNAME_TMPDIR" "$ROOT/bin/reynard-setup-hostname" my-box-2
+REYNARD_PATH="$ROOT" PATH="$HOSTNAME_TMPDIR/bin:$PATH" HOME="$HOSTNAME_TMPDIR" "$ROOT/bin/reynard-setup-hostname" my-box-2
 [[ $(hostname_locks) == $'my-box-2-4242\nmy-box-2-77\nmy-box-2-9\nother-host-4242\nmy-box-4242' ]] ||
   fail "a hostname change re-points only the browser locks naming the old host"
 pass "a hostname change re-points only the browser locks naming the old host"
