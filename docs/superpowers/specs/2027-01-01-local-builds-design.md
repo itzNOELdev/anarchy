@@ -49,21 +49,9 @@ The recipe runner moves from `reynard-linux/packages` into this repository, and 
 
 ## Trying a change without building
 
-`reynard dev try` puts your changes over the running system until the next restart:
+`reynard dev link <checkout>`, `unlink` and `status` stay as they are: after a restart the desktop runs its commands, shell, themes and defaults from the checkout, until it is unlinked. Anything else, such as an app or a file in `/etc`, takes `reynard image build`. The only change is that they say at once that they are an administrator's.
 
-1. It builds the apps you changed, as above.
-2. It opens bootc's temporary layer over `/usr` (`bootc usr-overlay`), once per start.
-3. It installs the new app packages and copies the changed desktop files into the layer.
-4. It restarts the shell, and names whatever else has to be opened again.
-
-Run it again after the next change. Restarting the computer removes all of it: the image, and the next start, are never touched.
-
-- The layer is kept in memory, at most half of it, so the size is checked first.
-- It covers `/usr` only. Changes to `/etc`, the kernel, the boot files or the image's build steps need `reynard image build`, and it says so when it finds any.
-- While a trial is on, `reynard dev try --status` lists what was replaced.
-- The shell is not restarted while the screen is locked.
-
-`reynard dev link` and `unlink` are removed.
+A temporary layer over `/usr` (`reynard dev try`) was considered and dropped as too much for what it adds.
 
 ## Who may
 
@@ -73,14 +61,14 @@ Run it again after the next change. Restarting the computer removes all of it: t
 | Rebuild what was already approved, during `reynard update` | yes | as "Update the system" is set |
 | Switch the channel between Stable and Latest | password | as "Switch the edition or channel" is set |
 | Change the package list or Containerfile | password | an administrator types theirs |
-| Dev builds and `reynard dev try` | password | no |
+| Dev builds and `reynard dev link` | password | no |
 
 A Dev checkout has to belong to an administrator, and nobody else may be able to write in it or the folders above it, as its code becomes the system.
 
 ## Checks
 
 - Tests for the list (add, remove, both at once, an own Containerfile, a damaged file), the choice of apps to build, and the checkout's ownership.
-- In a VM: each channel from Stable and back, an update with a package list, a failed and a stopped build, going back a version, a full disk, and `dev try` with an app, the shell and a Hyprland plugin, then a restart.
+- In a VM: each channel from Stable and back, an update with a package list, a failed and a stopped build, going back a version, and a full disk.
 - Once with SELinux on.
 - Build times measured on the average user's computer before the manual names one.
 - A manual chapter, and Settings > General > Updates shows the channel and the added packages.

@@ -25,7 +25,7 @@ A person's own setting wins over the default; without one they follow it, also w
 
 The TPM has no "ask", as a program opens the chip directly. Its row warns that whoever can use the chip can also erase it, with the key that unlocks the drive.
 
-Never on the list, because each amounts to making somebody an administrator: `sudo`, Docker without `sudo`, adding packages to the image, an own Containerfile, Dev builds, `reynard dev try`, managing accounts, and this list. Somebody who needs those is made an administrator.
+Never on the list, because each amounts to making somebody an administrator: `sudo`, Docker without `sudo`, adding packages to the image, an own Containerfile, Dev builds, `reynard dev link`, managing accounts, and this list. Somebody who needs those is made an administrator.
 
 ## Where it is set
 
