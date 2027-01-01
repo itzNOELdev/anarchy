@@ -83,7 +83,8 @@ Rectangle {
     // Each plugin section's rows, then the row for its view.
     function sectionRows(section) { return section.view ? section.rows.concat([section.view]) : section.rows }
     readonly property var pluginRows: plugins.sections.reduce((all, section) => all.concat(sectionRows(section)), [])
-    readonly property var views: places.views.concat([{ action: "network", icon: "tailnet" }])
+    readonly property var views: places.views.concat([{ action: "network", icon: "tailnet" }],
+        typeof chooser !== "undefined" && chooser ? [] : [{ action: "nearby", icon: "peer" }])
     readonly property var rows: [].concat(places.places, places.pinned, views, places.devices, pluginRows)
     readonly property int pinnedAt: places.places.length
     readonly property int viewsAt: pinnedAt + places.pinned.length
@@ -116,6 +117,10 @@ Rectangle {
         const row = rows[i]
         if (!row)
             return
+        if (row.action === "nearby") {
+            pane.openNearby()
+            return
+        }
         if (row.action === "network") {
             pane.openNetwork()
             return
@@ -616,6 +621,7 @@ Rectangle {
                     rowIndex: sidebar.viewsAt + index
                     dropTrashes: modelData.icon === "trash"
                     text: modelData.action === "network" ? qsTr("Network")
+                        : modelData.action === "nearby" ? qsTr("LocalSend")
                         : modelData.icon === "trash" ? qsTr("Trash") : qsTr("Recents")
                     glyph: modelData.icon
                     active: sidebar.activePath === modelData.path

@@ -81,7 +81,7 @@ file(GLOB stash_i18n_files CONFIGURE_DEPENDS src/i18n/*.json)
 qt_add_resources(stash_core "stash_assets"
   PREFIX "/"
   BASE src
-  FILES src/reynard.svg ${stash_i18n_files}
+  FILES src/nearby.py src/reynard.svg ${stash_i18n_files}
 )
 
 add_executable(stash src/main.cpp)
@@ -118,6 +118,7 @@ if(BUILD_TESTING)
   stash_add_test(NAME test_theme_chooser SOURCES tests/test_theme_chooser.cpp)
   add_dependencies(test_theme_chooser stash)
   stash_add_test(NAME test_i18n SOURCES tests/test_i18n.cpp)
+  add_test(NAME test_nearby COMMAND /usr/bin/python3 -IB ${CMAKE_SOURCE_DIR}/tests/test_nearby.py)
 endif()
 
 # `cmake --install build` (with DESTDIR for a package) puts Stash where a

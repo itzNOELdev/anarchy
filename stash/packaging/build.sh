@@ -74,6 +74,8 @@ Requires:       xdg-utils
 Requires:       hicolor-icon-theme
 Recommends:     ffmpegthumbnailer
 Recommends:     poppler-utils
+Requires:       python3-aiohttp
+Requires:       openssl
 Requires:       gvfs-fuse
 Requires:       gvfs-smb
 Requires:       gvfs-nfs

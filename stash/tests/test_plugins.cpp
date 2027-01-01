@@ -1297,7 +1297,7 @@ private slots:
         const auto data = dataHomeAt(dataHome);
         const auto plugin = bundledPlugin("localsend");
         QCOMPARE(plugin.actions.size(), 1);
-        QCOMPARE(plugin.actions[0].label, QString("LocalSend…"));
+        QCOMPARE(plugin.actions[0].label, QString("LocalSend app…"));
         QCOMPARE(plugin.actions[0].command,
                  QStringList({"flatpak", "run", "org.localsend.localsend_app", "--headless", "send"}));
         QVERIFY(plugin.actions[0].detach);

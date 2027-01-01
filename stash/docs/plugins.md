@@ -543,14 +543,14 @@ with what the Flatpak's `filestatus` says of the file (`up to date`, `syncing`
 or `unsyncable`), and `[]` when Dropbox isn't running or isn't
 installed.
 
-**localsend** sends to nearby devices.
+**localsend** adds a separate Share → LocalSend app entry for users of the Flatpak. Stash's built-in Share → LocalSend and the sidebar receiver work without this plugin.
 
 ```json
 {
   "stash": 1,
   "requires": ["flatpak:org.localsend.localsend_app"],
   "actions": [
-    { "id": "send", "label": "LocalSend…", "menu": "share",
+    { "id": "send", "label": "LocalSend app…", "menu": "share",
       "command": ["flatpak", "run", "org.localsend.localsend_app", "--headless", "send"], "detach": true }
   ]
 }

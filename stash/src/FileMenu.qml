@@ -23,6 +23,7 @@ StashMenu {
     signal newDocumentRequested(string folder, string source)
     signal newFolderRequested(string folder)
     signal deleteRequested(var paths)
+    signal nearbyRequested(var paths)
     signal emptyTrashRequested()
     signal pinRequested(string path)
     // A file, and its type (empty when the menu didn't read one), to open
@@ -49,7 +50,7 @@ StashMenu {
     property var apps: []
     // Opening an archive extracts it (as Backend::open does), so Open says
     // Extract; a file chooser picks it instead, and a plugin opens its own.
-    readonly property bool extractsOnOpen: forItem && forFiles && !forFolder && !chooser && fileOps.canExtract([target.path])
+    readonly property bool extractsOnOpen: forItem && forFiles && !forFolder && (typeof chooser === "undefined" || !chooser) && fileOps.canExtract([target.path])
                                            && !fileOps.inTrash(target.path)
     // A file or a folder opens in any app that takes one: a folder too, so
     // a project opens in an editor from here, and the dialog is there even
@@ -305,10 +306,9 @@ StashMenu {
     }
     // What plugins offer for these, as it stands when the menu opens: their
     // own actions here, and under Share (a Dropbox link, Taildrop,
-    // LocalSend). Each comes plain entries first, then submenus of a
-    // plugin's items. With nothing to share, there's no Share.
+    // the LocalSend app). Built-in LocalSend is available even without plugins.
     property var actions: []
-    readonly property bool canShare: actions.some(action => action.menu === "share")
+    readonly property bool canShare: forItem && forFiles && !trashView
     // Menu's entries are numbered; plugins' actions go after Burn's.
     function afterBurn() {
         for (let i = 0; i < count; ++i)
@@ -354,6 +354,10 @@ StashMenu {
     StashMenu {
         id: shareMenu
         title: qsTr("Share")
+        StashMenuItem {
+            text: qsTr("LocalSend…")
+            onTriggered: fileMenu.nearbyRequested(fileMenu.paths)
+        }
         Repeater {
             model: fileMenu.actions.filter(action => action.menu === "share" && !action.targets)
             StashMenuItem {

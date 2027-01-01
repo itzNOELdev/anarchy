@@ -8,9 +8,10 @@ Files (`stash`) is Reynard's file manager. It's one quiet window that follows yo
 - **Space previews** pictures, video, audio, PDFs, text and Markdown at full size, and the names inside archives, in their own window.
 - **The sidebar** holds everything in your home folder, Stash-pinned folders, Recents, Trash with restore, your drives, and the machines on your tailnet, which open over SFTP.
 - **Network** in the sidebar or Ctrl+K opens server connections. Enter `smb://nas/share`, a Windows UNC path, `sftp://user@host`, `davs://host/path`, or an NFS export. Save an address for later or open it directly. Enter credentials only in the sign-in prompt. Connected GVfs shares can be opened or disconnected here. Stash needs gvfs-fuse and the matching GVfs backends.
+- **LocalSend** in the sidebar or Ctrl+Shift+K opens nearby sharing. Select files or folders first, or use Share → LocalSend from their context menu. Choose a device to send. To receive, keep the dialog open and review the sender, address, filenames and size before accepting. Stash saves to Downloads, keeps duplicate names separate and puts nested transfers in a new folder. Closing the dialog ends discovery and cancels pending work.
 - **Right-click** (or Alt+Enter) to open with another app, rename, duplicate, compress, share by Dropbox link, Taildrop or LocalSend, and delete. Copy and paste work with other apps, and nothing is ever overwritten.
 - **Split** the window in two with Ctrl+Alt+N to move things between folders.
-- **Plugins** add sidebar sections, Share entries and views; Tailscale, Dropbox and LocalSend are plugins too. [docs/plugins.md](docs/plugins.md) shows how to write one.
+- **Plugins** add sidebar sections, Share entries and views; Tailscale, Dropbox and the optional LocalSend app launcher are plugins too. [docs/plugins.md](docs/plugins.md) shows how to write one.
 
 | Columns | Preview |
 | --- | --- |
@@ -71,6 +72,8 @@ o.window("stash-chooser", { tag = "+floating-window" })
 
 Two things it leaves out. Some apps add their own choices to a dialog (an encoding, say); those aren't shown, and the app keeps its defaults. And the dialog isn't attached to the app's window: it opens as a window of its own, not over the app.
 
+
+The built-in [LocalSend v2](https://github.com/localsend/protocol) integration uses encrypted HTTPS transfers and IPv4 multicast. Enable encryption on the other device and use the same trusted local network. If discovery is blocked, check multicast and the LocalSend port (53317 by default). Device names are self-reported. The helper requires Python 3, aiohttp and OpenSSL. It supports up to 2,000 regular files per transfer. Symlinks, special files and empty folders cannot be sent.
 
 Stash is C++ and Qt Quick. `bin/build` compiles it into `build/stash`, and `bin/test` runs the tests. Every Reynard image ships it, packaged by `stash/build.sh` in [reynard-linux/packages](https://github.com/reynard-linux/packages).
 

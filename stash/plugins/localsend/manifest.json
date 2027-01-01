@@ -2,7 +2,7 @@
   "stash": 1,
   "requires": ["flatpak:org.localsend.localsend_app"],
   "actions": [
-    { "id": "send", "label": "LocalSend…", "menu": "share",
+    { "id": "send", "label": "LocalSend app…", "menu": "share",
       "command": ["flatpak", "run", "org.localsend.localsend_app", "--headless", "send"], "detach": true }
   ]
 }

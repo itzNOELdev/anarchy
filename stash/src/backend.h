@@ -9,6 +9,7 @@
 
 #include "foldermodel.h"
 #include "mounter.h"
+#include "nearby.h"
 #include "places.h"
 #include "plugins.h"
 #include "previewer.h"
@@ -22,6 +23,7 @@ class FileOps;
 class Backend : public QObject {
     Q_OBJECT
     Q_PROPERTY(FolderModel *folder READ folder CONSTANT)
+    Q_PROPERTY(Nearby *nearby READ nearby CONSTANT)
     Q_PROPERTY(Mounter *mounter READ mounter CONSTANT)
     Q_PROPERTY(QString path READ path NOTIFY pathChanged)
     // What the place is called: changes with the path, and with a plugin's
@@ -78,6 +80,7 @@ public:
     Q_INVOKABLE void setFoldersFirst(bool foldersFirst);
     // Each column of the columns view in its own folder's order.
     Q_INVOKABLE QString sortOf(const QString &path) const { return sortFor(path); }
+    Nearby *nearby() { return &m_nearby; }
     Mounter *mounter() { return &m_mounter; }
     QString path() const { return m_folder.path(); }
     QString title() const;
@@ -250,6 +253,7 @@ private:
     Plugins *m_plugins = nullptr;
     Places *m_places = nullptr;
     FileOps *m_fileOps = nullptr;
+    Nearby m_nearby;
     Mounter m_mounter;
     // What's being connected to, as the window names it, and whether it's
     // a bare server, which lands in the matching home folder.

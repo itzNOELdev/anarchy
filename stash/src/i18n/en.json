@@ -139,6 +139,10 @@
     "one": "Restoring %Ln item…",
     "other": "Restoring %Ln items…"
   },
+  "Send %n items": {
+    "one": "Send %n item",
+    "other": "Send %n items"
+  },
   "Stopped after %L1 of %Ln items.": {
     "one": "Stopped after %L1 of %Ln item.",
     "other": "Stopped after %L1 of %Ln items."

@@ -102,6 +102,11 @@ FocusScope {
         dialogLoader.source = qml
         init(dialogLoader.item)
     }
+    function openNearby(paths) {
+        const files = paths || (!inTrash && !backend.path.startsWith("plugin:") && backend.folder.selectedCount
+            ? backend.folder.selectedPaths() : [])
+        openDialog("NearbyDialog.qml", d => d.open(files))
+    }
     function openNetwork() { openDialog("NetworkDialog.qml", d => d.open()) }
     function openRename(target) { openDialog("RenameDialog.qml", d => d.open(target)) }
     function renameSelection(target, many) {
@@ -303,6 +308,7 @@ FocusScope {
     Shortcut { sequences: [StandardKey.New]; enabled: pane.paneKeys; onActivated: backend.newWindow() }
     Shortcut { sequence: "Ctrl+Shift+N"; enabled: pane.fileKeys && !pane.inTrash; onActivated: pane.openNewFolder(backend.path) }
     // Works from the path and search fields too; pressed again in the path bar, it selects the path to replace.
+    Shortcut { sequence: "Ctrl+Shift+K"; enabled: pane.viewKeys && !chooser; onActivated: pane.openNearby() }
     Shortcut { sequence: "Ctrl+K"; enabled: pane.viewKeys; onActivated: pane.openNetwork() }
     Shortcut { sequences: ["Ctrl+L", "Alt+D"]; enabled: pane.viewKeys; onActivated: pathBar.editPath() }
     // Pins the selected folder, or the folder being shown when a file is
@@ -530,6 +536,7 @@ FocusScope {
         }
         function onNewFolderRequested(folder) { pane.openNewFolder(folder) }
         function onDeleteRequested(paths) { pane.confirmDelete(paths) }
+        function onNearbyRequested(paths) { pane.openNearby(paths) }
         function onEmptyTrashRequested() { pane.emptyTrash() }
         function onPinRequested(path) { pane.togglePin(path) }
         function onBurnRequested(path, drive) { pane.confirmBurn(path, drive) }
