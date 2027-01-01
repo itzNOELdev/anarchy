@@ -93,6 +93,13 @@ public:
     Q_INVOKABLE bool hasActiveTabDrag() const { return m_dragPageId != 0 && !m_dragWindow.isNull(); }
     Q_INVOKABLE bool dropActiveTabDrag(QObject *toWindow, bool toRight, int toIndex = -1);
 
+    // Optional session restoration (Phase 7.5, off by default).
+    static void setSessionFile(const QString &file);
+    static QString sessionFilePath();
+    Q_INVOKABLE bool saveSession(QObject *window = nullptr) const;
+    Q_INVOKABLE Backend *restoreSession(const QString &fallbackFolder = {});
+    Q_INVOKABLE bool clearSessionData();
+
     // Split/pane actions (7.4).
     Q_INVOKABLE bool isRightPane(QObject *window, QObject *paneItem) const;
     Q_INVOKABLE bool swapPanes(QObject *window);
@@ -173,4 +180,5 @@ private:
     QPointer<QObject> m_dragWindow;
     bool m_dragRight = false;
     quint64 m_dragPageId = 0;
+    static inline QString s_sessionFile;
 };

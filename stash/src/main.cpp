@@ -10,6 +10,7 @@
 #include <QQmlEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QSettings>
 #include <QTimer>
 #include <QUrl>
 #include <cstdio>
@@ -410,8 +411,23 @@ int main(int argc, char *argv[]) {
     }
 
     QString select;
-    const QString start = Windows::startPath(target, &select);
-    if (!windows->open(start, select))
+    const bool explicitTarget = !target.isEmpty();
+    Backend *opened = nullptr;
+    if (explicitTarget) {
+        const QString start = Windows::startPath(target, &select);
+        opened = windows->open(start, select);
+    } else {
+        const QSettings settings;
+        const QString mode = settings.value("startupMode", QStringLiteral("home")).toString();
+        const QString startupFolder = settings.value("startupFolder").toString();
+        if (mode == QStringLiteral("restore"))
+            opened = windows->restoreSession();
+        else if (mode == QStringLiteral("folder") && QFileInfo(startupFolder).isDir())
+            opened = windows->open(startupFolder);
+        else
+            opened = windows->open(QDir::homePath());
+    }
+    if (!opened)
         return 1;
     FileManager1::registerOn(windows);
 

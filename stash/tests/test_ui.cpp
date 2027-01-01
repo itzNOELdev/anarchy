@@ -8689,6 +8689,117 @@ private slots:
         QCOMPARE(f.windows->pageCount(f.window, false), 1);
         QCOMPARE(f.windows->pageCount(f.window, true), 2);
     }
+
+    // Phase 7.5 (T7-08): optional session restoration is off by default, saves
+    // safe local tabs/pins/splits/ratios, restores inactive tabs lazily, marks
+    // missing folders without blocking, recovers from corrupt JSON, and clears cleanly.
+    void optionalSessionRestoreLazyAndCorruptRecovery()
+    {
+        QTemporaryDir home, stateDir;
+        QVERIFY(home.isValid() && stateDir.isValid());
+        const QString dirA = home.filePath("Alpha");
+        const QString dirB = home.filePath("Beta");
+        const QString dirGone = home.filePath("Gone");
+        QVERIFY(QDir().mkpath(dirA) && QDir().mkpath(dirB) && QDir().mkpath(dirGone));
+
+        const QString sessionFile = stateDir.filePath("session.json");
+        Windows::setSessionFile(sessionFile);
+        const auto resetSession = qScopeGuard([] { Windows::setSessionFile({}); });
+
+        // Save a window with a pinned tab, an inactive local tab, a missing tab,
+        // and a stacked split with a custom ratio.
+        {
+            StashWindowFixture f(home.path(), dirA, QStringLiteral("columns"), QSize(1280, 800), 0);
+            QVERIFY(f.ready);
+            QCOMPARE(f.window->property("startupMode").toString(), QStringLiteral("home"));
+            auto *leftTabs = qobject_cast<TabModel *>(f.windows->tabsFor(f.window, false));
+            QVERIFY(leftTabs);
+            QVERIFY(f.windows->togglePinTab(f.window, false, leftTabs->activePageId()));
+            const quint64 idB = f.windows->newTab(f.window, false, dirB, false);
+            const quint64 idGone = f.windows->newTab(f.window, false, dirGone, false);
+            QVERIFY(idB != 0 && idGone != 0);
+            QMetaObject::invokeMethod(f.window, "openSplit");
+            QTRY_VERIFY(f.window->property("split").toBool());
+            f.window->setProperty("splitOrientation", QStringLiteral("vertical"));
+            f.window->setProperty("splitRatioVertical", 0.42);
+            QVERIFY(f.windows->saveSession(f.window));
+        }
+        QVERIFY(QFileInfo::exists(sessionFile));
+        QVERIFY(QDir(dirGone).removeRecursively());
+
+        // Restore into a fresh Windows instance: active loads now, others are lazy!
+        {
+            QTemporaryDir cfg;
+            QVERIFY(cfg.isValid());
+            Theme theme(cfg.filePath("theme"));
+            Places places(home.path());
+            Thumbnails thumbs(cfg.filePath("cache"));
+            Plugins plugins({}, cfg.filePath("stash.conf"));
+            Translator translator;
+            QQmlEngine engine;
+            engine.rootContext()->setContextProperty("translator", &translator);
+            engine.rootContext()->setContextProperty("theme", &theme);
+            engine.rootContext()->setContextProperty("places", &places);
+            engine.rootContext()->setContextProperty("plugins", &plugins);
+            Windows windows(&engine, &plugins, &places);
+            Backend *active = windows.restoreSession(home.path());
+            QVERIFY(active);
+            QQuickWindow *win = windows.findChildren<QQuickWindow *>().isEmpty()
+                                    ? qobject_cast<QQuickWindow *>(QGuiApplication::topLevelWindows().last())
+                                    : windows.findChildren<QQuickWindow *>().first();
+            QVERIFY(win);
+            QCOMPARE(win->property("split").toBool(), true);
+            QCOMPARE(win->property("splitOrientation").toString(), QStringLiteral("vertical"));
+            QCOMPARE(win->property("splitRatioVertical").toReal(), 0.42);
+
+            auto *leftTabs = qobject_cast<TabModel *>(windows.tabsFor(win, false));
+            QVERIFY(leftTabs && leftTabs->count() == 3);
+            QCOMPARE(leftTabs->activeBackend()->path(), dirA);
+            QVERIFY(leftTabs->isPinned(leftTabs->activePageId()));
+
+            // Inactive tabs stay lazy until activated.
+            const quint64 lazyB = leftTabs->backendAt(1)->pageId();
+            const quint64 lazyGone = leftTabs->backendAt(2)->pageId();
+            QCOMPARE(leftTabs->pendingPath(lazyB), dirB);
+            QCOMPARE(leftTabs->pendingPath(lazyGone), dirGone);
+
+            // Activating lazy missing tab marks it missing without crashing or blocking.
+            QVERIFY(windows.activateTab(win, false, lazyGone));
+            QTRY_VERIFY(leftTabs->isMissing(lazyGone));
+            QVERIFY(windows.activateTab(win, false, lazyB));
+            QTRY_COMPARE(leftTabs->activeBackend()->path(), dirB);
+            win->close();
+            QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        }
+
+        // Corrupt JSON falls back cleanly to a usable local window with a message.
+        write(sessionFile, "{not valid json!!!");
+        {
+            QTemporaryDir cfg;
+            QVERIFY(cfg.isValid());
+            Theme theme(cfg.filePath("theme"));
+            Places places(home.path());
+            Thumbnails thumbs(cfg.filePath("cache"));
+            Plugins plugins({}, cfg.filePath("stash.conf"));
+            Translator translator;
+            QQmlEngine engine;
+            engine.rootContext()->setContextProperty("translator", &translator);
+            engine.rootContext()->setContextProperty("theme", &theme);
+            engine.rootContext()->setContextProperty("places", &places);
+            engine.rootContext()->setContextProperty("plugins", &plugins);
+            Windows windows(&engine, &plugins, &places);
+            Backend *active = windows.restoreSession(home.path());
+            QVERIFY(active);
+            QCOMPARE(active->path(), home.path());
+            QVERIFY(!active->message().isEmpty());
+            QVERIFY(windows.clearSessionData());
+            QVERIFY(!QFileInfo::exists(sessionFile));
+            QQuickWindow *win = qobject_cast<QQuickWindow *>(QGuiApplication::topLevelWindows().last());
+            if (win)
+                win->close();
+            QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        }
+    }
 };
 
 QTEST_MAIN(UiTests)

@@ -2,13 +2,20 @@
 
 #include <QDateTime>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQmlProperty>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QSaveFile>
 #include <QSet>
+#include <QSettings>
+#include <QStandardPaths>
 #include <QUrl>
 #include <utility>
 
@@ -286,6 +293,11 @@ void Windows::close(QObject *window) {
     for (int i = 0; i < m_windows.size(); ++i) {
         if (m_windows[i].window != window)
             continue;
+        if (!m_windows[i].choosing && m_windows.size() == 1) {
+            const QString mode = QSettings().value("startupMode", QStringLiteral("home")).toString();
+            if (mode == QStringLiteral("restore"))
+                saveSession(window);
+        }
         Window w = m_windows.takeAt(i);
         // Closed tab history is cleared on window close (7.2.5).
         w.closedTabs.clear();
@@ -1099,6 +1111,210 @@ bool Windows::dropActiveTabDrag(QObject *toWindow, bool toRight, int toIndex) {
     const bool ok = transferTab(m_dragWindow.data(), m_dragRight, m_dragPageId, toWindow, toRight, toIndex);
     endTabDrag();
     return ok;
+}
+
+void Windows::setSessionFile(const QString &file) {
+    s_sessionFile = file;
+}
+
+QString Windows::sessionFilePath() {
+    if (!s_sessionFile.isEmpty())
+        return s_sessionFile;
+    const QString base = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+    return base.isEmpty() ? QString() : QDir(base).filePath(QStringLiteral("session.json"));
+}
+
+static QJsonArray serializePane(const TabModel *tabs, const QObject *activeItem) {
+    QJsonArray arr;
+    if (!tabs)
+        return arr;
+    for (int i = 0; i < tabs->count(); ++i) {
+        const Backend *b = tabs->backendAt(i);
+        if (!b)
+            continue;
+        const quint64 id = b->pageId();
+        const QString pending = tabs->pendingPath(id);
+        const QString missing = tabs->missingPath(id);
+        const QString path = !missing.isEmpty() ? missing : (!pending.isEmpty() ? pending : b->path());
+        // Never persist remote shares, virtual views, passwords or searches.
+        if (!isLocalSafePath(path))
+            continue;
+        const bool isActive = (id == tabs->activePageId());
+        const QString vm = (isActive && activeItem) ? activeItem->property("viewMode").toString() : tabs->viewMode(id);
+        const qreal zm = (isActive && activeItem) ? activeItem->property("zoom").toReal() : tabs->zoom(id);
+        QJsonObject obj;
+        obj.insert("path", path);
+        obj.insert("pinned", tabs->isPinned(id));
+        if (!vm.isEmpty())
+            obj.insert("viewMode", vm);
+        if (zm > 0)
+            obj.insert("zoom", zm);
+        if (isActive)
+            obj.insert("active", true);
+        arr.append(obj);
+    }
+    return arr;
+}
+
+bool Windows::saveSession(QObject *window) const {
+    const QString file = sessionFilePath();
+    if (file.isEmpty())
+        return false;
+
+    QJsonArray wins;
+    for (const Window &w : m_windows) {
+        if (w.choosing || (window && w.window.data() != window))
+            continue;
+        QJsonObject winObj;
+        winObj.insert("left", serializePane(w.left.tabs, w.left.item.data()));
+        if (w.right.tabs) {
+            winObj.insert("split", true);
+            winObj.insert("right", serializePane(w.right.tabs, w.right.item.data()));
+        } else {
+            winObj.insert("split", false);
+        }
+        if (w.window) {
+            winObj.insert("splitOrientation", w.window->property("splitOrientation").toString());
+            winObj.insert("splitRatioHorizontal", w.window->property("splitRatioHorizontal").toDouble());
+            winObj.insert("splitRatioVertical", w.window->property("splitRatioVertical").toDouble());
+        }
+        wins.append(winObj);
+    }
+    if (wins.isEmpty())
+        return false;
+
+    QJsonObject root;
+    root.insert("version", 1);
+    root.insert("windows", wins);
+
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    QSaveFile out(file);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    out.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
+    return out.commit();
+}
+
+Backend *Windows::restoreSession(const QString &fallbackFolder) {
+    const QString fallback = !fallbackFolder.isEmpty() && QFileInfo(fallbackFolder).isDir()
+                                 ? fallbackFolder
+                                 : QDir::homePath();
+    const QString file = sessionFilePath();
+    QFile in(file);
+    if (file.isEmpty() || !in.exists())
+        return open(fallback);
+    if (!in.open(QIODevice::ReadOnly)) {
+        Backend *b = open(fallback);
+        if (b)
+            b->showMessage(tr("Could not read saved session state. Opened Home instead."));
+        return b;
+    }
+
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(in.readAll(), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        Backend *b = open(fallback);
+        if (b)
+            b->showMessage(tr("Saved session data was unreadable. Opened Home instead."));
+        return b;
+    }
+    const QJsonObject root = doc.object();
+    if (root.value("version").toInt() != 1 || !root.value("windows").isArray()) {
+        Backend *b = open(fallback);
+        if (b)
+            b->showMessage(tr("Saved session format is unsupported. Opened Home instead."));
+        return b;
+    }
+    const QJsonArray wins = root.value("windows").toArray();
+    if (wins.isEmpty())
+        return open(fallback);
+
+    auto restorePaneTabs = [this](QQuickWindow *win, bool right, const QJsonArray &arr) {
+        Window *w = find(win);
+        if (!w)
+            return;
+        Pane *pane = findPane(*w, right);
+        if (!pane || !pane->tabs || arr.isEmpty())
+            return;
+        // Collect valid local entries only.
+        struct Entry { QString path; bool pinned; QString vm; qreal zm; bool active; };
+        QList<Entry> entries;
+        int activeIdx = 0;
+        for (const QJsonValue &val : arr) {
+            const QJsonObject obj = val.toObject();
+            const QString path = obj.value("path").toString();
+            if (!isLocalSafePath(path))
+                continue;
+            Entry e{path, obj.value("pinned").toBool(), obj.value("viewMode").toString(),
+                    obj.value("zoom").toDouble(0.0), obj.value("active").toBool()};
+            if (e.active)
+                activeIdx = entries.size();
+            entries.append(e);
+        }
+        if (entries.isEmpty())
+            return;
+
+        // Replace placeholder initial page cleanly after adding restored pages.
+        const quint64 placeholderId = pane->tabs->activePageId();
+        quint64 targetActiveId = 0;
+        for (int i = 0; i < entries.size(); ++i) {
+            const Entry &e = entries.at(i);
+            Backend *b = makeBackend(false);
+            const bool isActive = (i == activeIdx);
+            const quint64 id = pane->tabs->addPage(b, -1, false, e.pinned, e.vm, e.zm);
+            if (isActive) {
+                targetActiveId = id;
+                if (QFileInfo(e.path).isDir())
+                    b->navigate(e.path);
+                else
+                    pane->tabs->setMissing(id, true, e.path);
+            } else {
+                // Lazy restore: do not hit disk until user switches to this tab.
+                pane->tabs->setPendingPath(id, e.path);
+            }
+        }
+        if (targetActiveId != 0)
+            pane->tabs->activate(targetActiveId);
+        if (placeholderId != 0 && pane->tabs->count() > 1)
+            pane->tabs->removePage(placeholderId);
+    };
+
+    Backend *firstBackend = nullptr;
+    for (const QJsonValue &wv : wins) {
+        const QJsonObject winObj = wv.toObject();
+        Backend *b = open(fallback);
+        if (!b || m_windows.isEmpty())
+            continue;
+        QQuickWindow *win = m_windows.first().window.data();
+        if (!firstBackend)
+            firstBackend = b;
+
+        const QString orient = winObj.value("splitOrientation").toString();
+        if (orient == QStringLiteral("horizontal") || orient == QStringLiteral("vertical"))
+            win->setProperty("splitOrientation", orient);
+        const double rh = winObj.value("splitRatioHorizontal").toDouble(0.0);
+        const double rv = winObj.value("splitRatioVertical").toDouble(0.0);
+        if (rh >= 0.2 && rh <= 0.8)
+            win->setProperty("splitRatioHorizontal", rh);
+        if (rv >= 0.2 && rv <= 0.8)
+            win->setProperty("splitRatioVertical", rv);
+
+        restorePaneTabs(win, false, winObj.value("left").toArray());
+        if (winObj.value("split").toBool()) {
+            QMetaObject::invokeMethod(win, "openSplit");
+            restorePaneTabs(win, true, winObj.value("right").toArray());
+        }
+        if (Window *w = find(win); w && w->left.tabs)
+            firstBackend = w->left.tabs->activeBackend();
+    }
+    return firstBackend ? firstBackend : open(fallback);
+}
+
+bool Windows::clearSessionData() {
+    const QString file = sessionFilePath();
+    if (file.isEmpty() || !QFile::exists(file))
+        return true;
+    return QFile::remove(file);
 }
 
 void Windows::releasePage(QObject *item, QQmlContext *pageContext) {

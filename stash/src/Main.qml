@@ -91,6 +91,8 @@ ApplicationWindow {
     // Remembers the view between launches (~/.config/stash/stash.conf).
     property real sidebarSize: 190
     property bool hoverPeek: false
+    property string startupMode: "home"
+    property string startupFolder: ""
     property string splitOrientation: "horizontal"
     property real splitRatioHorizontal: 0.5
     property real splitRatioVertical: 0.5
@@ -100,6 +102,8 @@ ApplicationWindow {
         id: preferences
         property alias sidebarSize: win.sidebarSize
         property alias hoverPeek: win.hoverPeek
+        property alias startupMode: win.startupMode
+        property alias startupFolder: win.startupFolder
         property alias splitOrientation: win.splitOrientation
         property alias splitRatioHorizontal: win.splitRatioHorizontal
         property alias splitRatioVertical: win.splitRatioVertical
