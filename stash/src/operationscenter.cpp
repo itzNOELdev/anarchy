@@ -297,7 +297,8 @@ QVariantMap OperationsCenter::verifyCopy(const QString &sourcePath, const QStrin
 }
 
 QVariantMap OperationsCenter::compareRecursive(const QString &leftRoot, const QString &rightRoot,
-                                               bool verifyContent, int maxEntries) {
+                                               bool verifyContent, int maxEntries,
+                                               const std::atomic<bool> *cancel) {
     const QDir lDir(leftRoot), rDir(rightRoot);
     if (!lDir.exists() || !rDir.exists())
         return {{QStringLiteral("error"), tr("Both folders must exist.")}, {QStringLiteral("rows"), QVariantList{}}};
@@ -308,6 +309,8 @@ QVariantMap OperationsCenter::compareRecursive(const QString &leftRoot, const QS
         QDirIterator it(clean, QDir::AllEntries | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDirIterator::Subdirectories);
         int count = 0;
         while (it.hasNext() && count < maxEntries) {
+            if (cancel && cancel->load())
+                return QHash<QString, Entry>{};
             const QString full = it.next();
             const QFileInfo fi = it.fileInfo();
             const QString rel = QDir(clean).relativeFilePath(full);
@@ -317,7 +320,11 @@ QVariantMap OperationsCenter::compareRecursive(const QString &leftRoot, const QS
         return map;
     };
     const auto leftMap = scan(leftRoot);
+    if (cancel && cancel->load())
+        return {{QStringLiteral("cancelled"), true}, {QStringLiteral("rows"), QVariantList{}}};
     const auto rightMap = scan(rightRoot);
+    if (cancel && cancel->load())
+        return {{QStringLiteral("cancelled"), true}, {QStringLiteral("rows"), QVariantList{}}};
     QSet<QString> allKeys;
     for (auto it = leftMap.cbegin(); it != leftMap.cend(); ++it) allKeys.insert(it.key());
     for (auto it = rightMap.cbegin(); it != rightMap.cend(); ++it) allKeys.insert(it.key());
@@ -327,6 +334,8 @@ QVariantMap OperationsCenter::compareRecursive(const QString &leftRoot, const QS
     int leftOnly = 0, rightOnly = 0, changed = 0, equal = 0, uncertain = 0;
     QVariantList rows;
     for (const QString &rel : sorted) {
+        if (cancel && cancel->load())
+            return {{QStringLiteral("cancelled"), true}, {QStringLiteral("rows"), QVariantList{}}};
         const bool inL = leftMap.contains(rel);
         const bool inR = rightMap.contains(rel);
         QString status, note;
@@ -351,8 +360,8 @@ QVariantMap OperationsCenter::compareRecursive(const QString &leftRoot, const QS
                 note = tr("Size differs");
                 ++changed;
             } else if (verifyContent) {
-                const QString hl = computeChecksum(l.full);
-                const QString hr = computeChecksum(r.full);
+                const QString hl = computeChecksum(l.full, QStringLiteral("sha256"), cancel);
+                const QString hr = computeChecksum(r.full, QStringLiteral("sha256"), cancel);
                 if (!hl.isEmpty() && hl == hr) {
                     status = QStringLiteral("equal");
                     note = tr("SHA-256 match");
@@ -382,6 +391,36 @@ QVariantMap OperationsCenter::compareRecursive(const QString &leftRoot, const QS
         {QStringLiteral("uncertain"), uncertain},
         {QStringLiteral("error"), QString()},
     };
+}
+
+void OperationsCenter::startCompareRecursive(const QString &leftRoot, const QString &rightRoot, bool verifyContent) {
+    cancelCompare();
+    m_cmpCancel = std::make_shared<std::atomic<bool>>(false);
+    m_comparing = true;
+    emit compareChanged();
+    auto cancel = m_cmpCancel;
+    auto *watcher = new QFutureWatcher<QVariantMap>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, cancel] {
+        watcher->deleteLater();
+        if (cancel != m_cmpCancel)
+            return;
+        m_comparing = false;
+        const QVariantMap res = watcher->result();
+        if (!res.value(QStringLiteral("cancelled")).toBool())
+            m_compareResult = res;
+        emit compareChanged();
+    });
+    watcher->setFuture(QtConcurrent::run([leftRoot, rightRoot, verifyContent, cancel] {
+        return compareRecursive(leftRoot, rightRoot, verifyContent, 2000, cancel.get());
+    }));
+}
+
+void OperationsCenter::cancelCompare() {
+    if (m_comparing) {
+        m_cmpCancel->store(true);
+        m_comparing = false;
+        emit compareChanged();
+    }
 }
 
 static QByteArray quickFingerprint(const QString &path, qint64 size) {

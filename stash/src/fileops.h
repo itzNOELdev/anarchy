@@ -26,6 +26,7 @@ class QMimeData;
 class FileOps : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString busy READ busy NOTIFY busyChanged)
+    Q_PROPERTY(bool paused READ paused NOTIFY pausedChanged)
     Q_PROPERTY(qreal progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(bool canPaste READ canPaste NOTIFY clipboardChanged)
     Q_PROPERTY(int cutCount READ cutCount NOTIFY clipboardChanged)
@@ -46,6 +47,7 @@ public:
     ~FileOps() override;
 
     QString busy() const { return m_busy; }
+    bool paused() const;
     int queued() const { return int(m_queue.size()); }
     QStringList queue() const;
     QString dropHint() const { return m_dropHint; }
@@ -65,6 +67,7 @@ public:
     // the worker counts and checks, the UI thread shows and asks.
     struct Job {
         std::atomic<bool> cancelled = false;
+        std::atomic<bool> paused = false;
         std::atomic<int> done = 0, total = 0;
         // Bytes copied so far, and total bytes to copy (-1 while measuring
         // folders before copying starts, 0 when not measured in bytes).
@@ -263,6 +266,7 @@ public:
     // Stops the work under way at the next file; what's done stays done.
     // What waits behind it still goes ahead: each is let go of on its own.
     Q_INVOKABLE void cancel();
+    Q_INVOKABLE void togglePause();
     // True while any operation, side work, queued transfer, or clash prompt
     // still needs this FileOps instance to stay reachable.
     Q_INVOKABLE bool hasActiveWork() const;
@@ -271,6 +275,7 @@ public:
     Q_INVOKABLE void cancelAll();
     // Lets go of the copy or move at `index` of the queue, before it starts.
     Q_INVOKABLE void dequeue(int index);
+    Q_INVOKABLE bool moveQueued(int index, int delta);
     // Lets go of every one that waits; the work under way carries on.
     Q_INVOKABLE void clearQueue();
     // Deletes this once the work under way is done, for a pane that's
@@ -387,6 +392,7 @@ public:
 
 signals:
     void busyChanged();
+    void pausedChanged();
     void progressChanged();
     void jobFinished();
     void clipboardChanged();

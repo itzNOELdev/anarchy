@@ -172,6 +172,7 @@ StashMenu {
                             : entry.subMenu === sidebarSectionMenu ? (forItem && forFiles && !trashView && typeof sidebarConfig !== "undefined" && !!sidebarConfig && sidebarConfig.customSections.length > 0)
                             : entry.subMenu === linksMenu ? (forItem && forFiles && !trashView && typeof opsCenter !== "undefined" && !!opsCenter)
                             : entry.subMenu === recentDestMenu ? (forItem && forFiles && !trashView && typeof opsCenter !== "undefined" && !!opsCenter && opsCenter.recentDestinations.length > 0)
+                            : entry.subMenu === recentMoveMenu ? (forItem && forFiles && !trashView && typeof opsCenter !== "undefined" && !!opsCenter && opsCenter.recentDestinations.length > 0)
                             : entry.subMenu === documentMenu ? !forItem && !trashView && folder.startsWith("/")
                             : entry.subMenu === openWithMenu ? canOpenWith : true
         }
@@ -402,6 +403,32 @@ StashMenu {
         }
     }
     StashMenu {
+        id: recentMoveMenu
+        title: qsTr("Move To Recent")
+        Repeater {
+            model: typeof opsCenter !== "undefined" && opsCenter ? opsCenter.recentDestinations : []
+            StashMenuItem {
+                required property string modelData
+                text: modelData
+                onTriggered: fileOps.moveTo(fileMenu.paths, modelData)
+            }
+        }
+    }
+    FileDialog {
+        id: verifyPicker
+        title: qsTr("Choose File to Compare Against")
+        onAccepted: {
+            if (typeof opsCenter === "undefined" || !opsCenter || !fileMenu.target)
+                return
+            const other = decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, ""))
+            const res = opsCenter.verifyCopy(fileMenu.target.path, other)
+            if (res.match)
+                backend.showNotice(qsTr("Verified identical (SHA-256)."))
+            else
+                backend.showMessage(res.reason || res.error || qsTr("Files do not match."))
+        }
+    }
+    StashMenu {
         id: linksMenu
         title: qsTr("Create Link Here")
         StashMenuItem {
@@ -433,6 +460,11 @@ StashMenu {
         shown: fileMenu.forItem && !fileMenu.forFolder && fileMenu.forFiles && !fileMenu.trashView && typeof opsCenter !== "undefined" && !!opsCenter
         text: qsTr("Compute SHA-256 Checksum")
         onTriggered: opsCenter.computeChecksumAsync(fileMenu.target.path, "sha256")
+    }
+    StashMenuItem {
+        shown: fileMenu.forItem && !fileMenu.forFolder && fileMenu.forFiles && !fileMenu.trashView && typeof opsCenter !== "undefined" && !!opsCenter
+        text: qsTr("Verify Copy Against…")
+        onTriggered: verifyPicker.open()
     }
     StashMenuItem {
         shown: fileMenu.forFolder && fileMenu.forFiles && !fileMenu.trashView && !!fileMenu.hostWindow && !!fileMenu.hostWindow.openDuplicates

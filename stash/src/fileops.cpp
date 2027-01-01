@@ -449,6 +449,8 @@ static bool copyFile(const QString &from, const QString &to, FileOps::Job *job, 
     bool kernel = true, ok = true;
     QByteArray buffer;
     for (;;) {
+        while (job && job->paused && !job->cancelled)
+            ::usleep(40 * 1000);
         if (job && job->cancelled) {
             ok = false;
             break;
@@ -1450,6 +1452,18 @@ QStringList FileOps::queue() const {
     return labels;
 }
 
+bool FileOps::paused() const {
+    return m_job && m_job->paused.load();
+}
+
+void FileOps::togglePause() {
+    if (!m_job)
+        return;
+    const bool next = !m_job->paused.load();
+    m_job->paused.store(next);
+    emit pausedChanged();
+}
+
 void FileOps::dequeue(int index) {
     if (index < 0 || index >= m_queue.size())
         return;
@@ -1457,6 +1471,17 @@ void FileOps::dequeue(int index) {
     syncQueueLock();
     emit queuedChanged();
     startQueued();
+}
+
+bool FileOps::moveQueued(int index, int delta) {
+    if (index < 0 || index >= m_queue.size() || delta == 0)
+        return false;
+    const int to = qBound(0, index + delta, int(m_queue.size()) - 1);
+    if (to == index)
+        return false;
+    m_queue.move(index, to);
+    emit queuedChanged();
+    return true;
 }
 
 void FileOps::clearQueue() {

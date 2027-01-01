@@ -6387,6 +6387,29 @@ private slots:
         QCOMPARE(cmp.value("equal").toInt(), 2); // sub/ + sub/same.txt
         QCOMPARE(cmp.value("changed").toInt(), 1); // sub/diff.txt
 
+        // 4b. Pre-cancelled recursive compare returns cancelled:true cleanly.
+        std::atomic<bool> alreadyCancelled{true};
+        const QVariantMap cancelledCmp = OperationsCenter::compareRecursive(leftDir.path(), rightDir.path(), true, 2000, &alreadyCancelled);
+        QVERIFY(cancelledCmp.value("cancelled").toBool());
+        QVERIFY(cancelledCmp.value("rows").toList().isEmpty());
+
+        // 4c. Async startCompareRecursive populates compareResult and emits compareChanged.
+        QSignalSpy cmpSpy(&center, &OperationsCenter::compareChanged);
+        center.startCompareRecursive(leftDir.path(), rightDir.path(), true);
+        QVERIFY(center.comparing());
+        QTRY_VERIFY(!center.comparing());
+        QCOMPARE(center.compareResult().value("equal").toInt(), 2);
+        QCOMPARE(center.compareResult().value("changed").toInt(), 1);
+        QVERIFY(cmpSpy.count() >= 2);
+        center.cancelCompare(); // No-op when idle
+        QVERIFY(!center.comparing());
+
+        // 4d. FileOps idle pause/moveQueued guards stay safe.
+        QVERIFY(!renOps.paused());
+        renOps.togglePause();
+        QVERIFY(!renOps.paused());
+        QVERIFY(!renOps.moveQueued(0, 1));
+
         // 5. 3-stage duplicate finder distinguishes hard links from separate copies & feeds is:duplicate!
         QTemporaryDir dupDir;
         const QString d1 = dupDir.filePath("orig.bin");

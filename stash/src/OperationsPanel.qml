@@ -117,6 +117,11 @@ StashDialog {
                         }
                         PlainButton {
                             visible: modelData.state === "running" && !!dlg.host && !!dlg.host.activePane && dlg.host.activePane.paneFileOps.busy.length > 0
+                            text: dlg.host && dlg.host.activePane && dlg.host.activePane.paneFileOps.paused ? qsTr("Resume") : qsTr("Pause")
+                            onClicked: dlg.host.activePane.paneFileOps.togglePause()
+                        }
+                        PlainButton {
+                            visible: modelData.state === "running" && !!dlg.host && !!dlg.host.activePane && dlg.host.activePane.paneFileOps.busy.length > 0
                             text: qsTr("Cancel")
                             onClicked: dlg.host.activePane.paneFileOps.cancel()
                         }
@@ -186,6 +191,42 @@ StashDialog {
             anchors.centerIn: parent
             color: theme.secondaryForeground
             text: qsTr("No file operations in this session.")
+        }
+    }
+
+    // Queued transfers with reorder and dequeue controls (Phase 13.3).
+    ColumnLayout {
+        visible: !!dlg.host && !!dlg.host.activePane && dlg.host.activePane.paneFileOps.queued > 0
+        Layout.fillWidth: true
+        spacing: 4
+        StashText { size: 11; font.weight: Font.DemiBold; color: theme.secondaryForeground; text: qsTr("Waiting Queue") }
+        Repeater {
+            model: dlg.host && dlg.host.activePane ? dlg.host.activePane.paneFileOps.queue : []
+            RowLayout {
+                id: qRow
+                required property string modelData
+                required property int index
+                Layout.fillWidth: true
+                spacing: 4
+                StashText { Layout.fillWidth: true; size: 12; elide: Text.ElideMiddle; color: theme.foreground; text: qRow.modelData }
+                IconButton {
+                    glyph: "back"; rotation: 90; glyphSize: 11; implicitWidth: 22; implicitHeight: 22
+                    enabled: qRow.index > 0
+                    text: qsTr("Move up")
+                    onClicked: dlg.host.activePane.paneFileOps.moveQueued(qRow.index, -1)
+                }
+                IconButton {
+                    glyph: "forward"; rotation: 90; glyphSize: 11; implicitWidth: 22; implicitHeight: 22
+                    enabled: qRow.index < dlg.host.activePane.paneFileOps.queued - 1
+                    text: qsTr("Move down")
+                    onClicked: dlg.host.activePane.paneFileOps.moveQueued(qRow.index, 1)
+                }
+                IconButton {
+                    glyph: "close"; glyphSize: 11; implicitWidth: 22; implicitHeight: 22
+                    text: qsTr("Remove from queue")
+                    onClicked: dlg.host.activePane.paneFileOps.dequeue(qRow.index)
+                }
+            }
         }
     }
 

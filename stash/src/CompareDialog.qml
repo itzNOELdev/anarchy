@@ -18,9 +18,16 @@ StashDialog {
 
     function refresh() {
         if (recursive && typeof opsCenter !== "undefined" && opsCenter)
-            result = opsCenter.compareRecursive(leftPath, rightPath, verifyContent)
+            opsCenter.startCompareRecursive(leftPath, rightPath, verifyContent)
         else
             result = windows.compareFolders(leftPath, rightPath)
+    }
+    Connections {
+        target: typeof opsCenter !== "undefined" ? opsCenter : null
+        function onCompareChanged() {
+            if (dialog.recursive && !opsCenter.comparing && opsCenter.compareResult && opsCenter.compareResult.rows)
+                dialog.result = opsCenter.compareResult
+        }
     }
     function openFor(leftDir, rightDir) {
         leftPath = leftDir
@@ -99,6 +106,11 @@ StashDialog {
             enabled: dialog.recursive
             checked: dialog.verifyContent
             onToggled: { dialog.verifyContent = checked; dialog.refresh() }
+        }
+        PlainButton {
+            visible: typeof opsCenter !== "undefined" && !!opsCenter && opsCenter.comparing
+            text: qsTr("Cancel Scan")
+            onClicked: opsCenter.cancelCompare()
         }
     }
 

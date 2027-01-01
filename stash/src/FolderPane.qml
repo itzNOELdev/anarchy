@@ -613,6 +613,16 @@ FocusScope {
                 backend.folder.reload()
         }
     }
+    // Display async SHA-256 checksum results & copy digest (Phase 13.6).
+    Connections {
+        target: typeof opsCenter !== "undefined" ? opsCenter : null
+        function onChecksumChanged(path, algorithm, digest) {
+            if (!pane.host || pane.host.activePane !== pane || !digest)
+                return
+            backend.showNotice(algorithm.toUpperCase() + ": " + digest.slice(0, 16) + "… (copied)")
+            fileOps.yank([digest])
+        }
+    }
 
     ColumnLayout {
         anchors.fill: parent

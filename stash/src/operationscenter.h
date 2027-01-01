@@ -24,6 +24,8 @@ class OperationsCenter : public QObject {
     Q_PROPERTY(int failedCount READ failedCount NOTIFY jobsChanged)
     Q_PROPERTY(QStringList recentDestinations READ recentDestinations NOTIFY recentDestinationsChanged)
     Q_PROPERTY(bool scanningDuplicates READ scanningDuplicates NOTIFY duplicatesChanged)
+    Q_PROPERTY(bool comparing READ comparing NOTIFY compareChanged)
+    Q_PROPERTY(QVariantMap compareResult READ compareResult NOTIFY compareChanged)
     Q_PROPERTY(QVariantList duplicateGroups READ duplicateGroups NOTIFY duplicatesChanged)
     Q_PROPERTY(qint64 duplicateWastedBytes READ duplicateWastedBytes NOTIFY duplicatesChanged)
     Q_PROPERTY(QString duplicateStatus READ duplicateStatus NOTIFY duplicatesChanged)
@@ -39,6 +41,8 @@ public:
     int failedCount() const;
     QStringList recentDestinations() const { return m_recentDests; }
     bool scanningDuplicates() const { return m_scanningDups; }
+    bool comparing() const { return m_comparing; }
+    QVariantMap compareResult() const { return m_compareResult; }
     QVariantList duplicateGroups() const { return m_dupGroups; }
     qint64 duplicateWastedBytes() const { return m_dupWasted; }
     QString duplicateStatus() const { return m_dupStatus; }
@@ -67,7 +71,10 @@ public:
 
     // Recursive folder comparison with optional SHA-256 content verification (13.8).
     Q_INVOKABLE static QVariantMap compareRecursive(const QString &leftRoot, const QString &rightRoot,
-                                                    bool verifyContent = false, int maxEntries = 2000);
+                                                    bool verifyContent = false, int maxEntries = 2000,
+                                                    const std::atomic<bool> *cancel = nullptr);
+    Q_INVOKABLE void startCompareRecursive(const QString &leftRoot, const QString &rightRoot, bool verifyContent = false);
+    Q_INVOKABLE void cancelCompare();
 
     // 3-stage duplicate finder (size -> 64 KiB head/tail fingerprint -> full SHA-256).
     // Distinguishes hard links (same dev+ino) from separately allocated copies.
@@ -85,6 +92,7 @@ signals:
     void jobsChanged();
     void recentDestinationsChanged();
     void duplicatesChanged();
+    void compareChanged();
     void checksumChanged(const QString &path, const QString &algorithm, const QString &digest);
 
 private:
@@ -110,6 +118,9 @@ private:
     QList<JobRecord> m_jobs;
     QStringList m_recentDests;
     bool m_scanningDups = false;
+    bool m_comparing = false;
+    QVariantMap m_compareResult;
+    std::shared_ptr<std::atomic<bool>> m_cmpCancel = std::make_shared<std::atomic<bool>>(false);
     QVariantList m_dupGroups;
     qint64 m_dupWasted = 0;
     QString m_dupStatus;
