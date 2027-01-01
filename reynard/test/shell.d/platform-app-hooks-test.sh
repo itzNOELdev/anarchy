@@ -32,6 +32,9 @@ if [[ -n \${STEAM_STOP_FILE:-} ]]; then
   rm -f "\$STEAM_STOP_FILE"
 fi
 SH
+# Someone who isn't an administrator, whoever runs this: an administrator's apps
+# are installed for everyone.
+printf '#!/bin/bash\n[[ $* == *n* ]] && echo alice || exec /usr/bin/id "$@"\n' >"$stub_bin/id"
 chmod +x "$stub_bin"/*
 
 run() {
