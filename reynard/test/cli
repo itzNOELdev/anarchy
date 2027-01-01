@@ -250,14 +250,11 @@ jq -e --arg help "$output" '
 ' "$commands_json_file" >/dev/null || fail "every group advertised in main help has a visible command"
 pass "every group advertised in main help has a visible command"
 
-for internal in reynard-apply-lock; do
-  if jq -e --arg binary "$internal" '.commands[] | select(.binary == $binary)' "$commands_json_file" >/dev/null; then
-    fail "$internal stays out of the default command listing"
-  fi
-
-  jq -e --arg binary "$internal" '.commands[] | select(.binary == $binary) | select(.hidden)' "$commands_all_json_file" >/dev/null ||
-    fail "$internal is still listed by commands --all"
-done
+if jq -e '.commands[] | select(.binary == "reynard-apply-lock")' "$commands_json_file" >/dev/null; then
+  fail "reynard-apply-lock stays out of the default command listing"
+fi
+jq -e '.commands[] | select(.binary == "reynard-apply-lock" and .hidden)' "$commands_all_json_file" >/dev/null ||
+  fail "reynard-apply-lock is still listed by commands --all"
 pass "setup plumbing is hidden from the setup wizards"
 
 output=$(timeout 5 "$CLI" apply lock --help)
@@ -694,7 +691,7 @@ chmod +x "$FAKE_BIN/gsettings"
 # Adwaita), so the command sees an account that has set nothing.
 printf 'Yaru-blue\n' >"$CURRENT_THEME/icons.theme"
 printf 'user-db:user\n' >"$PI_TMPDIR/dconf-profile"
-DCONF_PROFILE="$PI_TMPDIR/dconf-profile" GSETTINGS_LOG="$PI_TMPDIR/gsettings.log" DBUS_SESSION_BUS_ADDRESS="unix:path=$PI_TMPDIR/bus" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/reynard-theme-set-gnome"
+DCONF_PROFILE="$PI_TMPDIR/dconf-profile" GSETTINGS_LOG="$PI_TMPDIR/gsettings.log" DBUS_SESSION_BUS_ADDRESS="unix:path=$PI_TMPDIR/bus" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" REYNARD_PATH="$ROOT" "$ROOT/bin/reynard-theme-set-gnome"
 rm "$CURRENT_THEME/icons.theme"
 grep -q 'org.gnome.desktop.interface color-scheme prefer-light' "$PI_TMPDIR/gsettings.log" || fail "gnome sync reads mode from colors.toml"
 pass "gnome sync reads mode from colors.toml"
@@ -726,7 +723,7 @@ for color in 111111 222222; do
   fi
   printf ':root { --accent-color: #%s; }\n' "$color" >"$gtk_theme/gtk4.css"
   printf '@define-color accent_color #%s;\n' "$color" >"$gtk_theme/gtk3.css"
-  DCONF_PROFILE="$PI_TMPDIR/dconf-profile" HIGH_CONTRAST=true FLATPAK_LOG="$PI_TMPDIR/flatpak.log" GSETTINGS_LOG="$PI_TMPDIR/gtk-gsettings.log" DBUS_SESSION_BUS_ADDRESS="unix:path=$PI_TMPDIR/bus" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$gtk_home" XDG_CONFIG_HOME="$gtk_home/.config" XDG_DATA_HOME="$gtk_home/.local/share" XDG_STATE_HOME="$gtk_home/.local/state" "$ROOT/bin/reynard-theme-set-gnome"
+  DCONF_PROFILE="$PI_TMPDIR/dconf-profile" HIGH_CONTRAST=true FLATPAK_LOG="$PI_TMPDIR/flatpak.log" GSETTINGS_LOG="$PI_TMPDIR/gtk-gsettings.log" DBUS_SESSION_BUS_ADDRESS="unix:path=$PI_TMPDIR/bus" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$gtk_home" XDG_CONFIG_HOME="$gtk_home/.config" XDG_DATA_HOME="$gtk_home/.local/share" XDG_STATE_HOME="$gtk_home/.local/state" REYNARD_PATH="$ROOT" "$ROOT/bin/reynard-theme-set-gnome"
 done
 [[ $(<"$gtk_home/.config/gtk-4.0/gtk.css") == $'@import url("reynard.css");\nlabel { color: red; }' ]] ||
   fail "gtk sync imports its colors once and keeps the user's gtk.css"
@@ -755,7 +752,12 @@ chmod +x "$FAKE_BIN/reynard-toggle-enabled"
 
 mkdir -p "$PI_TMPDIR/.vscode/extensions"
 jq -n '{"local.reynard-theme-1.0.0":true}' >"$PI_TMPDIR/.vscode/extensions/.obsolete"
-PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/reynard-theme-set-vscode"
+mkdir -p "$PI_TMPDIR/flatpak/app/com.vscodium.codium/current"
+FLATPAK_USER_DIR="$PI_TMPDIR/flatpak" FLATPAK_SYSTEM_DIR="$PI_TMPDIR/system-flatpak" \
+  PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" REYNARD_PATH="$ROOT" "$ROOT/bin/reynard-theme-set-vscode"
+grep -q '"workbench.colorTheme": "Reynard Light"' "$PI_TMPDIR/.var/app/com.vscodium.codium/config/VSCodium/User/settings.json" ||
+  fail "theme sync finds a Flatpak VSCodium installation alongside native Code"
+pass "theme sync finds a Flatpak VSCodium installation alongside native Code"
 grep -q '"workbench.colorTheme": "Reynard Light"' "$PI_TMPDIR/.config/Code/User/settings.json" &&
   jq -e '.contributes.themes[] | select(.label == "Reynard Light").uiTheme == "vs"' "$PI_TMPDIR/.vscode/extensions/reynard-theme/package.json" >/dev/null || fail "vscode generated light theme uses VS Code light uiTheme"
 pass "vscode generated light theme uses VS Code light uiTheme"

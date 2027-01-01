@@ -846,6 +846,7 @@ add_lazy() {
   REYNARD_PATH="$ROOT" PATH="$lazy_path" MISE_DATA_DIR="$lazy_data" reynard-agent-account-add --events codex "$@" </dev/null
 }
 
+: >"$test_tmp/lazy-log"
 if REYNARD_TEST_INSTALL_FAILS=1 add_lazy Lazy >"$test_tmp/lazy-failed" 2>&1; then
   fail "a CLI install that fails stops the add"
 fi
