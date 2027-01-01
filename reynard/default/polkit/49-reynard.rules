@@ -75,5 +75,12 @@
     if (action.id == "org.freedesktop.timedate1.set-timezone" && administrator) {
       return polkit.Result.YES;
     }
+
+    // Fedora lets anyone at the screen do these. New firmware is there for
+    // everybody, and shutting down ends what the others who are signed in left open.
+    if (!administrator && (/^org\.freedesktop\.fwupd\.(update|downgrade)-/.test(action.id) ||
+        /^org\.freedesktop\.login1\.(power-off|reboot|halt)-multiple-sessions$/.test(action.id))) {
+      return polkit.Result.AUTH_ADMIN;
+    }
   });
 })();

@@ -11,8 +11,8 @@ if reynard-cmd-missing fwupdmgr; then
   exit 1
 fi
 
-# fwupd lets an administrator install signed firmware, and asks for a password
-# itself for anything else.
+# fwupd lets an administrator install signed firmware, and asks for one's
+# password itself for anything else (default/polkit/49-reynard.rules).
 set +e
 fwupdmgr refresh --force
 refresh_status=$?

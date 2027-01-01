@@ -17,7 +17,7 @@ const source = fs.readFileSync(root + '/default/polkit/49-reynard.rules', 'utf8'
 assert(!/\b(let|const|class)\b\s+\w+\s*[={]|=>|`/.test(source.replace(/\/\/.*$/gm, '')), 'the rules are written in ES5')
 
 let rule
-vm.runInNewContext(source, { polkit: { addRule: f => { rule = f }, Result: { YES: 'yes', NO: 'no' } } })
+vm.runInNewContext(source, { polkit: { addRule: f => { rule = f }, Result: { YES: 'yes', NO: 'no', AUTH_ADMIN: 'an administrator' } } })
 
 const people = {
   admin: { groups: ['wheel'], active: true, local: true },
@@ -78,6 +78,11 @@ for (const [name, verb] of [['reynard-switch-user@1.service', 'start'], ['reynar
 check(units, unit('sshd.service', 'start'), nobody, 'no other unit is allowed')
 check('org.freedesktop.timedate1.set-timezone', {}, administrators, 'an administrator changes the time zone')
 check('org.freedesktop.timedate1.set-time', {}, nobody, 'setting the time asks')
+const approved = ['ask', 'ask', 'an administrator', 'an administrator', 'an administrator']
+for (const id of ['fwupd.update-internal-trusted', 'fwupd.downgrade-hotplug', 'login1.power-off-multiple-sessions', 'login1.reboot-multiple-sessions'])
+  check(`org.freedesktop.${id}`, {}, approved, `${id} takes an administrator`)
+for (const id of ['fwupd.refresh-remote', 'login1.power-off', 'login1.reboot'])
+  check(`org.freedesktop.${id}`, {}, nobody, `${id} is left as Fedora has it`)
 check('org.freedesktop.systemd1.manage-unit-files', unit('bluetooth.service', 'start'), nobody, 'enabling units asks')
 JS
 pass "the polkit rules allow exactly what the desktop runs by itself"

@@ -262,7 +262,9 @@ cat >"$mock_bin/busctl" <<'SH'
 #!/bin/bash
 
 printf 'busctl %s\n' "$*" >>"$CALL_LOG"
-printf 's "%s"\n' "${FIRMWARE_SETUP:-yes}"
+answer=${FIRMWARE_SETUP:-yes}
+[[ $* == *FirmwareSetup ]] || answer=${CAN_END:-yes}
+printf '{"type":"s","data":["%s"]}\n' "$answer"
 SH
 chmod +x "$mock_bin/busctl"
 run_power_command firmware || fail "firmware reboot service is scheduled"
@@ -285,3 +287,36 @@ if FIRMWARE_SETUP=yes SHUTDOWN_COVER_MS=400 FAIL_EXIT=true bash "$CALL_LOG.worke
 fi
 grep -q '^reynard-shell -q shell hideShutdownCover$' "$CALL_LOG" || fail "rejected exit hides the shutdown cover when shown"
 pass "firmware reboot checks support before closing applications"
+
+# Somebody else is signed in, and whoever shuts down isn't an administrator.
+cat >"$mock_bin/pkexec" <<'SH'
+#!/bin/bash
+
+printf 'pkexec %s\n' "$*" >>"$CALL_LOG"
+[[ -z ${PKEXEC_FAIL:-} ]] || exit "$PKEXEC_FAIL"
+shift
+exec "$ROOT/bin/reynard-system" "$@"
+SH
+chmod +x "$mock_bin/pkexec"
+for action in reboot shutdown firmware; do
+  : >"$call_log"
+  rm -f "$CALL_LOG.grace" "$CALL_LOG.poweroff"
+  CAN_END=challenge run_power_command "$action" || fail "$action is scheduled while somebody else is signed in"
+  grep -q '^systemd-run .*RuntimeMaxSec=5min' "$call_log" || fail "$action leaves time to find an administrator"
+  : >"$call_log"
+  CAN_END=challenge bash "$CALL_LOG.worker" || fail "$action goes on once an administrator approves it"
+  order=$(grep -oE '^(pkexec|timeout|systemctl)' "$call_log" | tr '\n' ' ')
+  [[ $order == "pkexec timeout systemctl " ]] || fail "$action is approved before anything closes, and happens after" "$order"
+  for refusal in 126 127; do
+    : >"$call_log"
+    status=0
+    CAN_END=challenge PKEXEC_FAIL=$refusal bash "$CALL_LOG.worker" || status=$?
+    ! grep -qE '^(timeout|systemctl|reynard-state) ' "$call_log" || fail "$action leaves everything open when it isn't approved" "$(<"$call_log")"
+    if (( refusal == 126 )); then
+      (( status == 0 )) && ! grep -q '^reynard-notification-send ' "$call_log" || fail "closing the prompt just cancels $action"
+    else
+      (( status != 0 )) && grep -q '^reynard-notification-send ' "$call_log" || fail "$action says so when nobody could approve it"
+    fi
+  done
+  pass "$action takes an administrator while somebody else is signed in"
+done
