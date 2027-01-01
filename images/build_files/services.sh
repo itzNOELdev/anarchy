@@ -3,7 +3,7 @@
 source /ctx/common.sh
 
 systemctl set-default graphical.target
-systemctl enable greetd.service cardwired.service reynard-groups.service reynard-groups.path \
+systemctl enable greetd.service cardwired.service thermald.service reynard-groups.service reynard-groups.path \
   reynard-tpm-unlock-status.service reynard-mask.socket reynard-mask-scan.socket
 # Every session runs these. Podman only starts once something asks its socket, as
 # act and Podman TUI do. The ones a person chooses (speaker and camera

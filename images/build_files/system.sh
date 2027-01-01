@@ -4,10 +4,11 @@
 source /ctx/common.sh
 
 # What the hardware needs: sensors, docks, lighting, fingerprints, power.
+# thermald keeps Intel laptops from overheating before the chip throttles hard.
 HARDWARE=(
   libinput pciutils usbutils tpm2-tools lm_sensors libinput-utils bolt upower ddcutil
   fprintd usbmuxd liquidctl fprintd-pam brightnessctl libratbag-ratbagd
-  power-profiles-daemon scx-tools scx-scheds
+  power-profiles-daemon thermald scx-tools scx-scheds
 )
 
 # Firmware for whatever is in the computer. qcom-firmware is left out: it is for
