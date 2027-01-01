@@ -48,7 +48,7 @@ while True:
     signal.pause()
 PY
 
-dropin="$ROOT/etc/systemd/user/wayland-wm@hyprland.desktop.service.d/10-keep-shell.conf"
+dropin="$ROOT/etc/systemd/user/wayland-wm@.service.d/10-keep-shell.conf"
 kill_mode=$(sed -n 's/^KillMode=//p' "$dropin")
 systemd-run --user --collect --quiet --unit="$unit" \
   --property="KillMode=$kill_mode" --property=TimeoutStopSec=2s \
