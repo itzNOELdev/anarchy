@@ -98,7 +98,22 @@ FocusScope {
     }
     readonly property int detailsWidth: slot ? Math.max(0, flick.width - edges[countShown]) : 0
     onEdgesChanged: revealEnd()
-    onFirstChanged: revealEnd()
+    Melt { id: columnsMotion }
+    Melt { id: previewMotion }
+    opacity: columnsMotion.amount
+    // A layout breakpoint gets a single transition. Dragging within a
+    // breakpoint and following the pointer keep synchronous geometry.
+    onFirstChanged: {
+        revealEnd()
+        columnsMotion.change(true, 0.5)
+    }
+    onStripsChanged: columnsMotion.change(true, 0.5)
+    onTrailingChanged: {
+        if (trailing)
+            previewMotion.change(true, 0)
+        else
+            columnsMotion.change(true, 0.65)
+    }
     onColumnStepChanged: revealEnd()
     // The pane whose selected file the details column describes.
     property var detailsPane: null
@@ -212,7 +227,12 @@ FocusScope {
     // Value-compared key so background folder-count reloads on the same item
     // don't re-trigger reveal, and clearing selection leaves columns still.
     readonly property string selectedKey: (selected.path ?? "") + (selected.isDir === true ? "/" : "")
-    onSelectedKeyChanged: if (selected.path && !pendingReveal) revealEnd()
+    onSelectedKeyChanged: {
+        if (selected.path && !pendingReveal)
+            revealEnd()
+        if (selected.path)
+            previewMotion.change(true, 0)
+    }
     Binding {
         target: view
         property: "selected"
@@ -386,7 +406,7 @@ FocusScope {
         }
     }
     // Where the first item would be, lined up with the names.
-    component ColumnEmpty: StashText {
+    component ColumnEmpty: EmptyNotice {
         readonly property int nameInset: 14 + Math.round(20 * view.zoom * theme.textScale) + 12
         x: LayoutMirroring.enabled ? parent.width - width - nameInset : nameInset
         y: 8
@@ -593,6 +613,7 @@ FocusScope {
                 }
 
                 ColumnEmpty {
+                    folder: backend.folder
                     readonly property bool searching: backend.folder.loading && backend.folder.query.length > 0
                     visible: here.count === 0 && (!backend.folder.loading || searching) && backend.folder.error.length === 0
                     text: searching ? qsTr("Searching…")
@@ -609,6 +630,8 @@ FocusScope {
             // A look inside the selected folder; clicking in it goes there.
             FileListView {
                 id: inside
+                opacity: previewMotion.amount
+                scale: previewMotion.zoom
                 width: view.detailsWidth
                 height: row.height
                 visible: view.showInside
@@ -646,6 +669,7 @@ FocusScope {
                 }
 
                 ColumnEmpty {
+                    folder: inside.model
                     visible: inside.count === 0 && !inside.model.loading
                     text: inside.model.error.length > 0 ? inside.model.error : qsTr("Empty")
                 }
@@ -658,6 +682,8 @@ FocusScope {
             // a readable preview.
             Loader {
                 id: detailsColumn
+                opacity: previewMotion.amount
+                scale: previewMotion.zoom
                 active: view.hasDetails && view.selected.path !== undefined && view.selected.isDir !== true
                 visible: active
                 x: row.at(row.width - width, width)

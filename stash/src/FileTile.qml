@@ -160,7 +160,14 @@ Item {
     }
     // Given another file by the grid, clear any previous drag picture and
     // retake it if the pointer is still over this tile.
+    // Retain only outgoing delegates, with input released immediately.
+    GridView.onRemove: leaving.change(false)
+    GridView.delayRemove: leaving.running
+    enabled: !leaving.running
+    opacity: leaving.amount
+    Melt { id: leaving }
     GridView.onReused: {
+        leaving.amount = 1
         tile.dragImage = ""
         if (hover.hovered)
             dragPicture.capture(artBox)

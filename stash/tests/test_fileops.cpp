@@ -598,6 +598,14 @@ private slots:
         QVERIFY(loaded.wait(3000));
         QCOMPARE(resets.count(), 0);
         QCOMPARE(model.count(), 1);
+
+        // Clearing the same folder lets the view finish drawing departing rows.
+        QSignalSpy removed(&model, &QAbstractItemModel::rowsRemoved);
+        QVERIFY(QFile::remove(a.filePath("one.txt")));
+        model.reload();
+        QTRY_COMPARE(model.count(), 0);
+        QCOMPARE(removed.count(), 1);
+        QCOMPARE(resets.count(), 0);
     }
 
     void folderModelCountsFoldersAfterAQuickReread()

@@ -277,6 +277,7 @@ private:
     void countFolders(quint64 generation, bool again = false);
 
     QString m_path;
+    QString m_listingPath;
     QVector<Entry> m_entries;
     mutable QHash<QString, int> m_pathIndex;
     mutable bool m_pathIndexDirty = true;

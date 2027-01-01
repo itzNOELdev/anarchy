@@ -172,6 +172,12 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 clip: true
 
+                readonly property string previewPath: win.item.path || ""
+                onPreviewPathChanged: previewMotion.change(true, 0)
+                Melt { id: previewMotion }
+                opacity: previewMotion.amount
+                scale: previewMotion.zoom
+
                 Loader {
                     id: inlineView
                     anchors.fill: parent
@@ -218,7 +224,7 @@ ApplicationWindow {
             active: win.helpVisible || opacity > 0
             enabled: win.helpVisible
             opacity: win.helpVisible ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: theme.reduceMotion ? 0 : win.helpVisible ? theme.openDuration : theme.closeDuration; easing.type: Easing.OutQuint } }
+            Behavior on opacity { NumberAnimation { duration: theme.reduceMotion ? 0 : win.helpVisible ? theme.openDuration : theme.closeDuration; easing.type: Easing.Bezier; easing.bezierCurve: [0.23, 1, 0.32, 1, 1, 1] } }
             source: "HelpOverlay.qml"
             onLoaded: {
                 item.groups = Qt.binding(() => [{ title: qsTr("Preview"), shortcuts: [

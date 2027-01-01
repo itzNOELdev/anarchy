@@ -71,6 +71,9 @@ FocusScope {
     // the folder. By path: Recents can list two files of the same name.
     property string lastPath: ""
     property string loadedPath: ""
+    property int loadedCount: 0
+    Melt { id: listing }
+
     // The search the loaded listing answered.
     property string loadedQuery: ""
     // Set when a click on empty space lets go of the cursor: a re-read or a
@@ -467,6 +470,12 @@ FocusScope {
             // cursor on what it found.
             const newSearch = backend.folder.query.length > 0
                             && backend.folder.query !== pane.loadedQuery
+            const count = backend.folder.count
+            if (!same || !!pane.loadedQuery !== !!backend.folder.query)
+                listing.change(true, 0)
+            else if (count !== pane.loadedCount && !backend.folder.narrow && !backend.folder.query && count)
+                listing.change(true, 0.65)
+            pane.loadedCount = count
             pane.loadedPath = backend.folder.path
             pane.loadedQuery = backend.folder.query
             const row = backend.folder.indexOfPath(pane.lastPath)
@@ -647,7 +656,7 @@ FocusScope {
                 anchors.left: parent.left
                 width: Math.round(parent.width * Math.max(0, Math.min(1, statusBanner.workProgress)))
                 color: Qt.alpha(theme.accent, 0.10)
-                Behavior on width { enabled: progressWash.visible; NumberAnimation { duration: theme.reduceMotion ? 0 : 180; easing.type: Easing.OutCubic } }
+                Behavior on width { enabled: progressWash.visible; NumberAnimation { duration: theme.reduceMotion ? 0 : theme.openDuration; easing.type: Easing.OutCubic } }
             }
 
             RowLayout {
@@ -707,7 +716,7 @@ FocusScope {
                     anchors.left: parent.left
                     width: Math.round(parent.width * Math.max(0, Math.min(1, statusBanner.workProgress)))
                     color: theme.accent
-                    Behavior on width { enabled: progressFill.visible; NumberAnimation { duration: theme.reduceMotion ? 0 : 180; easing.type: Easing.OutCubic } }
+                    Behavior on width { enabled: progressFill.visible; NumberAnimation { duration: theme.reduceMotion ? 0 : theme.openDuration; easing.type: Easing.OutCubic } }
                 }
                 Rectangle {
                     id: indeterminateFill
@@ -717,17 +726,17 @@ FocusScope {
                     anchors.bottom: parent.bottom
                     width: Math.round(parent.width * 0.28)
                     color: theme.accent
-                    property real phase: theme.reduceMotion ? 0.5 : 0
+                    property real phase: theme.reduceMotion || !theme.openDuration ? 0.5 : 0
                     x: LayoutMirroring.enabled
                        ? Math.round(parent.width - (parent.width + width) * phase)
                        : Math.round((parent.width + width) * phase - width)
                     NumberAnimation on phase {
-                        running: progressTrack.visible && indeterminateFill.visible && !theme.reduceMotion
+                        running: progressTrack.visible && indeterminateFill.visible && !theme.reduceMotion && theme.openDuration > 0
                         // Held still, the bar rests in the middle of its track.
-                        onRunningChanged: if (!running && theme.reduceMotion) indeterminateFill.phase = 0.5
+                        onRunningChanged: if (!running) indeterminateFill.phase = 0.5
                         from: 0
                         to: 1
-                        duration: theme.reduceMotion ? 0 : 1400
+                        duration: Math.max(1, 14 * theme.openDuration)
                         loops: Animation.Infinite
                         easing.type: Easing.InOutSine
                     }
@@ -832,7 +841,14 @@ FocusScope {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: Math.max(Math.round(48 * theme.textScale), Math.ceil(emptyTrashButton.implicitHeight) + 12)
-            visible: pane.inTrash && backend.folder.count > 0
+            id: trashBar
+            readonly property bool available: pane.inTrash && backend.folder.count > 0
+            enabled: available
+            visible: available || opacity > 0
+            opacity: available ? 1 : 0
+            Behavior on opacity {
+                NumberAnimation { duration: theme.reduceMotion ? 0 : trashBar.available ? theme.openDuration : theme.closeDuration; easing.type: Easing.OutCubic }
+            }
             color: Qt.alpha(theme.foreground, 0.04)
             PlainButton {
                 id: emptyTrashButton
@@ -849,6 +865,8 @@ FocusScope {
         // at cold start.
         Loader {
             id: view
+            opacity: listing.amount
+            scale: listing.zoom
             enabled: !pane.asking
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -859,6 +877,7 @@ FocusScope {
                   : "FolderGrid.qml"
             // A new view picks up the selection the old one had.
             onLoaded: {
+                listing.change(true, 0)
                 if (pane.viewMode === "columns")
                     item.detailsPane = pane
                 item.zoom = Qt.binding(() => pane.zoom)
@@ -882,7 +901,8 @@ FocusScope {
 
             // Empty-folder / search-empty notice for list and grid (columns show
             // their own per-column placeholders).
-            StashText {
+            EmptyNotice {
+                folder: backend.folder
                 anchors.fill: parent
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -972,7 +992,7 @@ FocusScope {
                     objectName: "sortSaidFade"
                     running: false
                     to: 0
-                    duration: theme.reduceMotion ? 0 : 250
+                    duration: theme.reduceMotion ? 0 : theme.closeDuration
                 }
             }
 

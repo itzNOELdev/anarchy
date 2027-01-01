@@ -9,20 +9,21 @@ SequentialAnimation {
     // Files are over the folder, which would take them.
     required property bool held
     // Whether the folder's highlight for the drag shows: off in the blinks.
-    property bool lit: true
+    property bool blink: true
+    readonly property bool lit: theme.reduceMotion || !theme.openDuration || blink
     signal opened()
 
     running: held
-    onStopped: lit = true
+    onStopped: blink = true
 
     PauseAnimation { duration: 700 }
-    PropertyAction { target: spring; property: "lit"; value: false }
+    PropertyAction { target: spring; property: "blink"; value: false }
     PauseAnimation { duration: 75 }
-    PropertyAction { target: spring; property: "lit"; value: true }
+    PropertyAction { target: spring; property: "blink"; value: true }
     PauseAnimation { duration: 75 }
-    PropertyAction { target: spring; property: "lit"; value: false }
+    PropertyAction { target: spring; property: "blink"; value: false }
     PauseAnimation { duration: 75 }
-    PropertyAction { target: spring; property: "lit"; value: true }
+    PropertyAction { target: spring; property: "blink"; value: true }
     PauseAnimation { duration: 75 }
     ScriptAction { script: spring.opened() }
 }

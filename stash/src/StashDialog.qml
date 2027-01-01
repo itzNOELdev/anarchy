@@ -34,7 +34,7 @@ FocusScope {
         id: motion
         target: dialog
         property: "fade"
-        easing.type: Easing.OutQuint
+        easing.type: Easing.Bezier; easing.bezierCurve: [0.23, 1, 0.32, 1, 1, 1]
         onFinished: if (!dialog.up) dialog.visible = false
     }
     function change() {

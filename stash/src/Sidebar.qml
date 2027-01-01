@@ -147,6 +147,9 @@ Rectangle {
             plugins.forget(row.plugin, row.id)
     }
     // Rows taken away under the keyboard leave it on the last one.
+    Melt { id: placesMotion }
+    readonly property string placeOrder: rows.map(row => row.path).join("\n")
+    onPlaceOrderChanged: placesMotion.change(true, 0.55)
     onRowsChanged: cursor = Math.max(0, Math.min(cursor, rows.length - 1))
 
     // Alt+⏎ (or the Menu key) on a drive, a folder of Home or Pinned, or
@@ -535,6 +538,7 @@ Rectangle {
 
         ColumnLayout {
             id: column
+            opacity: placesMotion.amount
             x: 12
             y: 20
             width: sidebar.width - 24

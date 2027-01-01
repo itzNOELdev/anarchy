@@ -228,7 +228,14 @@ Item {
     }
     // Given another file by the list, a row still under the pointer stays
     // hovered: its picture is retaken, not kept from the file before.
+    // Retain only outgoing delegates, with input released immediately.
+    ListView.onRemove: leaving.change(false)
+    ListView.delayRemove: leaving.running
+    enabled: !leaving.running
+    opacity: leaving.amount
+    Melt { id: leaving }
     ListView.onReused: {
+        leaving.amount = 1
         row.dragImage = ""
         if (hover.hovered)
             dragPicture.capture(row)

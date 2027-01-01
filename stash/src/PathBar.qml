@@ -123,7 +123,12 @@ Rectangle {
 
     RowLayout {
         id: searchRow
-        visible: bar.searching
+        visible: bar.searching || opacity > 0
+        opacity: bar.searching ? 1 : 0
+        scale: theme.closedScale + (1 - theme.closedScale) * opacity
+        Behavior on opacity {
+            NumberAnimation { duration: theme.reduceMotion ? 0 : bar.searching ? theme.openDuration : theme.closeDuration; easing.type: Easing.OutCubic }
+        }
         height: Math.max(searchField.implicitHeight, Math.round(38 * theme.textScale))
         y: bar.barHeight + 6
         anchors.left: parent.left

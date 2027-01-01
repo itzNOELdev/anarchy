@@ -29,10 +29,10 @@ Item {
             }
         }
         RotationAnimator on rotation {
-            running: spinner.visible && !theme.reduceMotion
+            running: spinner.visible && !theme.reduceMotion && theme.openDuration > 0
             from: 0
             to: 360
-            duration: 900
+            duration: Math.max(1, 9 * theme.openDuration)
             loops: Animation.Infinite
         }
     }

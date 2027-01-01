@@ -169,7 +169,7 @@ ApplicationWindow {
         anchors.fill: parent
         enabled: win.settled
         opacity: win.settled ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: theme.reduceMotion ? 0 : 100 } }
+        Behavior on opacity { NumberAnimation { duration: theme.reduceMotion ? 0 : theme.openDuration; easing.type: Easing.OutCubic } }
         // A file chooser cancels on Escape that nothing inside wanted.
         Keys.enabled: !!chooser
         Keys.onEscapePressed: chooser.cancel()
@@ -238,7 +238,7 @@ ApplicationWindow {
             active: win.helpVisible || opacity > 0
             enabled: win.helpVisible
             opacity: win.helpVisible ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: theme.reduceMotion ? 0 : win.helpVisible ? theme.openDuration : theme.closeDuration; easing.type: Easing.OutQuint } }
+            Behavior on opacity { NumberAnimation { duration: theme.reduceMotion ? 0 : win.helpVisible ? theme.openDuration : theme.closeDuration; easing.type: Easing.Bezier; easing.bezierCurve: [0.23, 1, 0.32, 1, 1, 1] } }
             source: "HelpOverlay.qml"
             onLoaded: item.forceActiveFocus()
         }

@@ -145,6 +145,7 @@ bool FolderModel::sameListing(const QVector<Entry> &a, const QVector<Entry> &b) 
 }
 
 void FolderModel::setEntries(const QVector<Entry> &entries) {
+    m_listingPath = m_path;
     beginResetModel();
     if (m_narrow.isEmpty()) {
         m_entries = entries;
@@ -2008,8 +2009,19 @@ void FolderModel::reload() {
         // leave the items alone, and only fill in folder counts still missing.
         const QVector<Entry> &shown = m_narrow.isEmpty() ? m_entries : m_listed;
         const bool same = error == m_error && !shown.isEmpty() && sameListing(shown, entries);
-        if (!same)
+        // Removing the last items (including Empty Trash) leaves the view's
+        // outgoing delegates available for its remove transition. A reset
+        // would destroy them immediately. Navigation still swaps atomically.
+        if (entries.isEmpty() && !m_entries.isEmpty() && m_listingPath == m_path
+            && error.isEmpty() && m_narrow.isEmpty() && m_query.isEmpty()) {
+            beginRemoveRows({}, 0, count() - 1);
+            m_entries.clear();
+            m_pathIndexDirty = true;
+            endRemoveRows();
+            emit countChanged();
+        } else if (!same) {
             setEntries(entries);
+        }
         pruneSelection();
         // Every drive's trash is watched while the trash is shown, as the home one is.
         for (const QString &dir : trashDirs.mid(1))
