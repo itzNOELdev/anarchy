@@ -173,6 +173,17 @@ for entry in "$image_entry" config/hypr/hyprland.lua; do
 done
 pass "image and example entries respect the early switch and XDG user overrides"
 
+# What Settings writes counts for everyone: the image entry loads it itself, and
+# leaves it to a hyprland.lua of the user's own, which the app adds it to.
+echo 'den_loaded = (den_loaded or 0) + 1; io.stdout:write("settings loaded\n")' >"$user_config/hypr/den.lua"
+[[ $(run_reynard_bindings "$fresh_home" "" "$image_entry" "$user_config" | grep -c "settings loaded") == 1 ]] ||
+  fail "image entry loads what Settings saved"
+touch "$user_config/hypr/hyprland.lua"
+[[ $(run_reynard_bindings "$fresh_home" "" "$image_entry" "$user_config" | grep -c "settings loaded") == 0 ]] ||
+  fail "image entry leaves Settings' file to the user's own entry"
+rm "$user_config/hypr/hyprland.lua" "$user_config/hypr/den.lua"
+pass "what Settings saved is loaded without a hyprland.lua of one's own"
+
 printf '%s\n' 'this file has a Lua syntax error' >"$user_config/hypr/input.lua"
 if output=$(run_reynard_bindings "$fresh_home" "" "$image_entry" "$user_config" 2>&1); then
   fail "image entry reports a broken optional module"
