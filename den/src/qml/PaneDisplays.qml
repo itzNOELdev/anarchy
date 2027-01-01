@@ -42,10 +42,20 @@ SettingsPage {
         const turned = m.transform % 2 === 1
         return { w: Math.round((turned ? m.height : m.width) / m.scale), h: Math.round((turned ? m.width : m.height) / m.scale) }
     }
-    // The display a mirror shows, by Settings' own record or hyprctl's.
-    function mirrorTarget(m) {
-        const saved = (m.saved || {}).mirror
-        return enabled.find(o => o.key !== m.key && (o.key === saved || o.name === m.mirrorOf))
+    // The display a mirror shows.
+    function mirrorTarget(m) { return enabled.find(o => o.key !== m.key && o.name === m.mirrorOf) }
+    // Whether the user's own Hyprland files set this for the chosen display,
+    // where a choice made here wouldn't stay.
+    readonly property var decided: (selected && selected.fromFiles) || []
+    function fromFiles(field) { return decided.indexOf(field) >= 0 || decided.indexOf("all") >= 0 }
+    readonly property string decidedNames: {
+        const names = { mode: qsTr("resolution"), position: qsTr("place"), scale: qsTr("scale"), transform: qsTr("rotation"),
+                        mirror: qsTr("mirroring"), disabled: qsTr("on or off"), vrr: qsTr("adaptive sync"), bitdepth: qsTr("color depth"),
+                        cm: qsTr("color mode") }
+        const known = decided.filter(f => names[f]).map(f => names[f])
+        if (known.length === 0) return qsTr("Hyprland reads it after what you choose here")
+        const text = known.join(", ")
+        return text.charAt(0).toUpperCase() + text.slice(1)
     }
 
     readonly property var resolutions: {
@@ -68,63 +78,32 @@ SettingsPage {
         }
         return out
     }
-    // A display's whole entry as it is now: what Settings saved for it
-    // (so choices like adaptive sync carry over), with the mode, place,
-    // scale, and rotation it has.
-    function configFor(m) {
-        const c = Object.assign({}, m.saved || {})
-        delete c.disabled
-        c.mode = m.width + "x" + m.height + "@" + Number(m.refreshRate).toFixed(2)
-        c.position = m.x + "x" + m.y
-        c.scale = m.scale
-        c.transform = m.transform
-        return c
-    }
-    // What to put back for `list` if a change is undone: what was saved, or
-    // null for nothing.
-    function previousOf(list) {
-        const out = {}
-        for (const m of list)
-            out[m.key] = backend.savedMonitor(m.key, m.name) || null
-        return out
-    }
-
     // Changing a display can leave it showing nothing, so like macOS the
     // change is undone unless it is confirmed in time. A null in `changes`
-    // takes that choice out.
-    property var pending: null
+    // takes that choice back.
+    property bool pending: false
     function apply(changes) {
-        const m = selected
-        const config = configFor(m)
-        for (const k in changes) {
-            if (changes[k] === null) delete config[k]
-            else config[k] = changes[k]
-        }
         const map = {}
-        map[m.key] = config
-        pending = { previous: previousOf([m]) }
+        map[selected.key] = changes
+        pending = true
         backend.act("monitors.apply", [map], ["monitors"])
     }
     // Moving displays can't leave one dark, so it applies at once, with a
     // way back for a little while.
-    property var arrangementUndo: null
+    property bool arrangementUndo: false
     function arrange(positions) {
-        const map = {}, touched = []
+        const map = {}
         for (const p of positions) {
             const m = monitors.find(o => o.key === p.key)
-            if (!m) continue
-            const c = configFor(m)
-            c.position = p.x + "x" + p.y
-            map[m.key] = c
-            touched.push(m)
+            if (m) map[m.key] = { position: p.x + "x" + p.y }
         }
-        if (touched.length === 0) return
-        pending = null
-        arrangementUndo = previousOf(touched)
+        if (Object.keys(map).length === 0) return
+        pending = false
+        arrangementUndo = true
         undoTimer.restart()
         backend.act("monitors.apply", [map], ["monitors"])
     }
-    Timer { id: undoTimer; interval: 12000; onTriggered: page.arrangementUndo = null }
+    Timer { id: undoTimer; interval: 12000; onTriggered: page.arrangementUndo = false }
 
     function setWorkspace(id, here) {
         const change = {}
@@ -137,7 +116,7 @@ SettingsPage {
         function onActionFinished(action, error) {
             if (action !== "monitors.apply" || !page.pending) return
             if (error.length === 0) confirm.open()
-            else page.pending = null
+            else page.pending = false
         }
     }
 
@@ -192,13 +171,12 @@ SettingsPage {
                 textFormat: Text.PlainText
             }
             DenButton {
-                visible: page.arrangementUndo !== null
+                visible: page.arrangementUndo
                 text: qsTr("Undo")
                 onClicked: {
-                    const previous = page.arrangementUndo
-                    page.arrangementUndo = null
+                    page.arrangementUndo = false
                     undoTimer.stop()
-                    backend.act("monitors.restore", [previous], ["monitors"])
+                    backend.act("monitors.restore", [], ["monitors"])
                 }
             }
             DenButton {
@@ -225,10 +203,17 @@ SettingsPage {
         footer: page.applying ? qsTr("Applying…")
               : qsTr("Changes are undone after 15 seconds unless you keep them, in case the display goes dark.")
 
+        ButtonRow {
+            visible: page.decided.length > 0
+            label: qsTr("Set in your own Hyprland files")
+            sublabel: page.decidedNames
+            text: qsTr("Open")
+            onClicked: backend.act("edit", ["monitors"])
+        }
         SettingRow {
             visible: page.multiple && !page.selected.mirrorOf
             label: qsTr("Main display")
-            sublabel: qsTr("The pointer starts here, and workspace 1 opens here")
+            sublabel: qsTr("The pointer starts here, and workspaces are counted from here")
             DenToggle {
                 checked: !!page.selected && page.selected.primary === true
                 onToggled: backend.act("monitors.primary", [checked ? "" : page.selected.key], ["monitors"])
@@ -247,7 +232,7 @@ SettingsPage {
                            page.enabled.filter(o => page.selected && o.key !== page.selected.key && !o.mirrorOf)
                                .map(o => ({ value: o.key, text: page.label(o) })))
                 textRole: "text"; valueRole: "value"
-                enabled: !page.applying
+                enabled: !page.applying && !page.fromFiles("mirror")
                 currentIndex: Math.max(0, model.findIndex(o => o.value === (page.selected && page.selected.mirrorOf && target ? target.key : "")))
                 onActivated: {
                     if (currentValue.length > 0) {
@@ -270,7 +255,7 @@ SettingsPage {
                 maxWidth: ui.s(220)
                 model: page.resolutions
                 textRole: "text"; valueRole: "value"
-                enabled: !page.applying
+                enabled: !page.applying && !page.fromFiles("mode")
                 currentIndex: page.resolutions.findIndex(r => r.value === page.resolution)
                 onActivated: {
                     // Keep the refresh rate if the new resolution has it.
@@ -287,7 +272,7 @@ SettingsPage {
                 maxWidth: ui.s(220)
                 model: page.rates
                 textRole: "text"; valueRole: "value"
-                enabled: !page.applying
+                enabled: !page.applying && !page.fromFiles("mode")
                 currentIndex: page.selected ? page.rates.findIndex(r => Math.abs(Number(r.value) - page.selected.refreshRate) < 0.01) : -1
                 onActivated: page.apply({ mode: page.resolution + "@" + currentValue })
                 Accessible.name: qsTr("Refresh rate")
@@ -302,7 +287,7 @@ SettingsPage {
                     { value: 2, text: qsTr("180°") }, { value: 3, text: qsTr("270°") }
                 ]
                 textRole: "text"; valueRole: "value"
-                enabled: !page.applying
+                enabled: !page.applying && !page.fromFiles("transform")
                 currentIndex: page.selected ? Math.max(0, Math.min(3, page.selected.transform)) : -1
                 onActivated: page.apply({ transform: currentValue })
                 Accessible.name: qsTr("Rotation")
@@ -344,8 +329,8 @@ SettingsPage {
         }
         ButtonRow {
             visible: !!page.selected && page.selected.managed === true
-            label: qsTr("Use the settings from monitors.lua")
-            sublabel: qsTr("Forgets what you chose here for this display")
+            label: qsTr("Start afresh with this display")
+            sublabel: qsTr("Forgets what you chose for it, here or in the bar")
             text: qsTr("Reset")
             onClicked: backend.act("monitor.reset", [page.selected.key], ["monitors"])
         }
@@ -419,6 +404,7 @@ SettingsPage {
         footer: advanced.open ? qsTr("Not every display supports these; if the picture goes wrong, it comes back in 15 seconds.") : ""
         readonly property var saved: page.selected ? (page.selected.saved || {}) : ({})
         readonly property string cm: saved.cm || (page.selected ? page.selected.cm : "")
+        readonly property bool hdr: cm.startsWith("hdr")
 
         SettingRow {
             visible: advanced.open
@@ -428,11 +414,11 @@ SettingsPage {
                 maxWidth: ui.s(220)
                 model: [
                     { value: 0, text: qsTr("Off") }, { value: 1, text: qsTr("On") },
-                    { value: 2, text: qsTr("Full screen only") }
+                    { value: 2, text: qsTr("Full screen only") }, { value: 3, text: qsTr("Full-screen games and video") }
                 ]
                 textRole: "text"; valueRole: "value"
-                enabled: !page.applying
-                currentIndex: page.selected ? Math.max(0, Math.min(2, page.selected.vrr)) : -1
+                enabled: !page.applying && !page.fromFiles("vrr")
+                currentIndex: page.selected ? Math.max(0, Math.min(3, page.selected.vrr)) : -1
                 onActivated: page.apply({ vrr: currentValue })
                 Accessible.name: qsTr("Adaptive sync")
             }
@@ -443,7 +429,7 @@ SettingsPage {
             sublabel: qsTr("Smoother gradients, on displays and cables that carry it")
             DenToggle {
                 checked: advanced.saved.bitdepth === 10 || (!!page.selected && page.selected.tenBit === true)
-                interactive: !page.applying
+                interactive: !page.applying && !page.fromFiles("bitdepth")
                 onToggled: page.apply({ bitdepth: checked ? null : 10 })
                 Accessible.name: qsTr("10-bit color")
             }
@@ -458,27 +444,38 @@ SettingsPage {
                     { value: "wide", text: qsTr("Wide color") }, { value: "hdr", text: qsTr("HDR") }
                 ]
                 textRole: "text"; valueRole: "value"
-                enabled: !page.applying
-                currentIndex: model.findIndex(o => o.value === (advanced.cm === "hdredid" ? "hdr" : advanced.cm))
-                onActivated: page.apply(currentValue === "hdr" ? { cm: "hdr", bitdepth: 10 } : { cm: currentValue })
+                enabled: !page.applying && !page.fromFiles("cm")
+                currentIndex: model.findIndex(o => o.value === (advanced.hdr ? "hdr" : advanced.cm))
+                onActivated: page.apply(currentValue !== "hdr" && advanced.hdr ? { cm: currentValue, bitdepth: null } : { cm: currentValue })
                 Accessible.name: qsTr("Color mode")
             }
         }
+        ChoiceRow {
+            visible: advanced.open && !advanced.hdr
+            setting: "display.autoHdr"
+            label: qsTr("HDR for full-screen games and video")
+            sublabel: qsTr("On every display that can, while the rest stays as it is")
+            options: [
+                { value: "off", text: qsTr("Off") }, { value: "on", text: qsTr("On") },
+                { value: "edid", text: qsTr("On, with the display's own colors") }
+            ]
+        }
         Repeater {
             model: [
-                { key: "sdrbrightness", live: "sdrBrightness", label: qsTr("Brightness of regular content"), from: 0.5, to: 2 },
-                { key: "sdrsaturation", live: "sdrSaturation", label: qsTr("Saturation of regular content"), from: 0.5, to: 1.5 }
+                { key: "sdr_max_luminance", live: "white", label: qsTr("White of regular content"), from: 80, to: 400, step: 10, nits: true },
+                { key: "sdrbrightness", live: "sdrBrightness", label: qsTr("Brightness of regular content"), from: 0.5, to: 2, step: 0.05 },
+                { key: "sdrsaturation", live: "sdrSaturation", label: qsTr("Saturation of regular content"), from: 0.5, to: 1.5, step: 0.05 }
             ]
             delegate: SettingRow {
                 required property var modelData
-                visible: advanced.open && advanced.cm.startsWith("hdr")
+                visible: advanced.open && advanced.hdr
                 label: modelData.label
                 RowLayout {
                     spacing: ui.s(8)
                     DenSlider {
                         id: sdr
                         Layout.preferredWidth: ui.s(190)
-                        from: modelData.from; to: modelData.to; stepSize: 0.05
+                        from: modelData.from; to: modelData.to; stepSize: modelData.step
                         snapMode: DenSlider.SnapAlways
                         enabled: !page.applying
                         value: advanced.saved[modelData.key] !== undefined ? advanced.saved[modelData.key]
@@ -492,15 +489,42 @@ SettingsPage {
                         Accessible.name: modelData.label
                     }
                     Text {
-                        text: qsTr("%1%").arg(Math.round(sdr.value * 100).toLocaleString(Qt.locale(), 'f', 0))
+                        text: modelData.nits ? qsTr("%1 nits").arg(Math.round(sdr.value).toLocaleString(Qt.locale(), 'f', 0))
+                            : qsTr("%1%").arg(Math.round(sdr.value * 100).toLocaleString(Qt.locale(), 'f', 0))
                         color: ui.fg
                         font.family: ui.font
                         font.pixelSize: ui.small
-                        Layout.preferredWidth: ui.s(48)
+                        Layout.preferredWidth: ui.s(64)
                         horizontalAlignment: Text.AlignRight
                         textFormat: Text.PlainText
                     }
                 }
+            }
+        }
+        SettingRow {
+            visible: advanced.open && advanced.hdr
+            label: qsTr("Darkest black of regular content")
+            ChoiceBox {
+                maxWidth: ui.s(220)
+                model: [{ value: 0.005, text: qsTr("Deep") }, { value: 0.05, text: qsTr("Balanced") }, { value: 0.2, text: qsTr("Raised") }]
+                textRole: "text"; valueRole: "value"
+                enabled: !page.applying
+                currentIndex: !page.selected ? -1 : page.selected.black <= 0.015 ? 0 : page.selected.black <= 0.1 ? 1 : 2
+                onActivated: page.apply({ sdr_min_luminance: currentValue })
+                Accessible.name: qsTr("Darkest black of regular content")
+            }
+        }
+        SettingRow {
+            visible: advanced.open && advanced.hdr
+            label: qsTr("Tone curve of regular content")
+            ChoiceBox {
+                maxWidth: ui.s(220)
+                model: [{ value: "gamma22", text: qsTr("Gamma 2.2") }, { value: "srgb", text: qsTr("sRGB") }]
+                textRole: "text"; valueRole: "value"
+                enabled: !page.applying
+                currentIndex: page.selected && page.selected.curve === "srgb" ? 1 : 0
+                onActivated: page.apply({ sdr_eotf: currentValue })
+                Accessible.name: qsTr("Tone curve of regular content")
             }
         }
     }
@@ -514,7 +538,7 @@ SettingsPage {
                 required property var modelData
                 label: modelData.description || modelData.name
                 text: qsTr("Turn On")
-                onClicked: backend.act("monitor.reset", [modelData.key], ["monitors"])
+                onClicked: backend.act("monitors.apply", [{ [modelData.key]: { disabled: false } }], ["monitors"])
             }
         }
     }
@@ -593,7 +617,7 @@ SettingsPage {
         property int remaining: 15
         onAboutToShow: { remaining = 15; countdown.start() }
         onAboutToHide: countdown.stop()
-        onAccepted: page.pending = null
+        onAccepted: page.pending = false
         onRejected: confirm.revert()
         Timer {
             id: countdown
@@ -606,8 +630,8 @@ SettingsPage {
         }
         function revert() {
             if (page.pending)
-                backend.act("monitors.restore", [page.pending.previous], ["monitors"])
-            page.pending = null
+                backend.act("monitors.restore", [], ["monitors"])
+            page.pending = false
         }
         Text {
             Layout.fillWidth: true

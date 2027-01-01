@@ -1140,7 +1140,7 @@ static const QHash<QString, QVariant> &reynardDefaults() {
         {"backstage.microphone", true}, {"backstage.camera", true}, {"backstage.sharing", true}, {"backstage.downloads", true},
         {"backstage.serving", true}, {"backstage.commands", true}, {"backstage.copied", true}, {"backstage.asked", true},
         {"backstage.messages", true}, {"backstage.cores", "all"}, {"backstage.parkOnBattery", false}, {"backstage.memory", "short"},
-        {"startup.session", "always"}, {"startup.commands", "off"}, {"startup.saving", "automatic"}, {"desktop.layout", "dwindle"}, {"desktop.tiling", "dwindle"}, {"desktop.masterSide", "left"}, {"desktop.masterNew", "large"}, {"desktop.scrolling", "sideways"}, {"desktop.snapOffer", "on"}, {"desktop.deckCards", "3"}, {"desktop.duoMain", "left"}, {"desktop.zonesFull", "share"}, {"desktop.workspaceCount", 5}, {"display.workspaces", "own"},
+        {"startup.session", "always"}, {"startup.commands", "off"}, {"startup.saving", "automatic"}, {"desktop.layout", "dwindle"}, {"desktop.tiling", "dwindle"}, {"desktop.masterSide", "left"}, {"desktop.masterNew", "large"}, {"desktop.scrolling", "sideways"}, {"desktop.snapOffer", "on"}, {"desktop.deckCards", "3"}, {"desktop.duoMain", "left"}, {"desktop.zonesFull", "share"}, {"desktop.workspaceCount", 5}, {"display.workspaces", "own"}, {"display.autoHdr", "off"},
         {"desktop.gaps", true}, {"desktop.gapsInner", 5}, {"desktop.gapsOuter", 10}, {"desktop.borderSize", 2},
         {"desktop.dimInactive", false}, {"desktop.cursorWarps", true},
         {"desktop.hideCursor", 0.0}, {"desktop.oneWindowRatio", false},
@@ -1223,10 +1223,12 @@ QVariantList Store::defaultsFor(const QString &pane) {
         out << QVariantMap{{"id", "bar.layout"}, {"label", "Widgets, position, and background"}, {"value", ""},
                            {"default", "Reynard's bar"}};
     if (pane == "displays") {
-        const QJsonObject state = managedState();
-        if (!state.value("monitors").toObject().isEmpty() || state.contains("primary"))
-            out << QVariantMap{{"id", "display.monitors"}, {"label", "Display layout and modes set here"},
-                               {"value", ""}, {"default", "monitors.lua"}};
+        for (const char *file : {"settings", "options", "main"})
+            if (QFileInfo(m_paths.state + "/reynard/monitors/" + file).size() > 0) {
+                out << QVariantMap{{"id", "display.monitors"}, {"label", "Display layout, modes, scale and color"},
+                                   {"value", ""}, {"default", "what suits each display"}};
+                break;
+            }
     }
     return out;
 }
@@ -1246,11 +1248,7 @@ QString Store::resetPane(const QString &pane) {
             // background, in one write.
             error = runOk("reynard-bar", {"defaults"}, 15000);
         } else if (id == "display.monitors") {
-            error = updateState([](QJsonObject &state) {
-                for (const char *key : {"monitors", "primary"})
-                    state.remove(key);
-                return QString();
-            });
+            error = runOk("reynard-display", {"forget", "all"}, 8000);
         } else if (d.contains(id)) {
             error = write(id, d.value(id));
         }

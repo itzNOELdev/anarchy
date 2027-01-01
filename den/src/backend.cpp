@@ -65,14 +65,6 @@ QVariantMap Backend::meta(const QString &id) const {
             {"choices", s->choices}, {"choicesList", s->choicesList}};
 }
 
-QVariant Backend::savedMonitor(const QString &key, const QString &connector) const {
-    const QJsonObject monitors = m_store->managedState().value("monitors").toObject();
-    QJsonValue v = monitors.value(key);
-    if (!v.isObject() && !connector.isEmpty())
-        v = monitors.value(connector);
-    return v.isObject() ? v.toVariant() : QVariant();
-}
-
 QVariantList Backend::placeMonitor(const QVariantList &rects, int moved, int x, int y, int snap) const {
     QList<QRect> boxes;
     for (const QVariant &r : rects) {

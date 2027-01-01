@@ -12,7 +12,6 @@
 namespace Hypr {
 
 // The generated file for a saved state: {"hypr": {"input:repeat_rate": 40},
-// "monitors": {"DP-2": {...}}, "primary": "DP-2",
 // "gestures": {"workspaceSwipe": true}}.
 QString renderLua(const QJsonObject &state);
 

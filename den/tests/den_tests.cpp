@@ -151,23 +151,15 @@ private slots:
 
     void luaEscapesStringsAndDropsUnsafeNames() {
         QJsonObject state{
-            {"hypr", QJsonObject{{"input:kb_layout", "us\"); os.execute(\"rm -rf ~"}, {"bad name", 1}}},
-            {"monitors", QJsonObject{{"DP-1\"); os.execute(\"x", QJsonObject{{"mode", "preferred"}}},
-                                     {"HDMI-A-1", QJsonObject{{"mode", "1920x1080@60"}, {"position", "0x0"}, {"scale", 1.5}}},
-                                     {"DP-3", QJsonObject{{"mode", "evil"}}}}}};
+            {"hypr", QJsonObject{{"input:kb_layout", "us\"); os.execute(\"rm -rf ~"}, {"bad name", 1}}}};
         const QString lua = Hypr::renderLua(state);
-        QVERIFY(lua.contains(R"(kb_layout = "us\"); os.execute(\"rm -rf ~",)"));
+        QVERIFY(lua.contains("kb_layout = \"us\\\"); os.execute(\\\"rm -rf ~\","));
         QVERIFY(!lua.contains("bad name"));
-        QVERIFY(!lua.contains("os.execute(\"x"));
-        QVERIFY(!lua.contains("DP-3"));
-        QVERIFY(lua.contains(R"(hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "0x0", scale = 1.5 }))"));
     }
 
-    void luaWritesDisabledMonitorsAndGestures() {
-        QJsonObject state{{"monitors", QJsonObject{{"eDP-1", QJsonObject{{"disabled", true}}}}},
-                          {"gestures", QJsonObject{{"disableDefaults", true}}}};
+    void luaWritesGestures() {
+        QJsonObject state{{"gestures", QJsonObject{{"disableDefaults", true}}}};
         const QString lua = Hypr::renderLua(state);
-        QVERIFY(lua.contains(R"(hl.monitor({ output = "eDP-1", disabled = true }))"));
         QVERIFY(lua.contains(R"(hl.gesture({ fingers = 3, direction = "left", action = "unset" }))"));
         QVERIFY(lua.contains(R"(hl.gesture({ fingers = 4, direction = "down", action = "unset" }))"));
         QVERIFY(lua.contains(R"(hl.gesture({ fingers = 4, direction = "up", action = "unset" }))"));
@@ -615,62 +607,59 @@ private slots:
         QCOMPARE(Store::reindentJson("{\n    \"a\": [\n    ],\n    \"b\": {\n    }\n}"), QString("{\n  \"a\": [],\n  \"b\": {}\n}"));
     }
 
-    void lastDisplayCannotBeTurnedOff() {
+    // Settings, Hob and the command line keep displays in one place, so Settings
+    // hands each change on, and only what changed.
+    void displaysGoThroughTheSharedCommand() {
         QTemporaryDir dir;
         FakeSystem sys;
-        sys.answer("hyprctl -j monitors all", R"([{"name":"DP-1"}])");
+        sys.answer("hyprctl -j monitors all", R"([{"name":"DP-1","description":"Dell 1","width":3840,"height":2160,"scale":1.5},{"name":"HDMI-A-1","description":"LG TV"}])");
+        sys.answer("reynard-display list --json", R"({"autoHdr":0,"displays":[
+            {"name":"DP-1","identity":"Dell 1","main":true,"hdr":{"white":220},"chosen":{"vrr":2},"fromFiles":["scale"]},
+            {"name":"HDMI-A-1","identity":"LG TV","main":false,"hdr":{},"chosen":{},"fromFiles":[]}]})");
         Store store(pathsIn(dir), sys.exec());
-        QVERIFY(store.act("monitor.apply", {"DP-1", QVariantMap{{"disabled", true}}}).contains("only display"));
-        QVERIFY(!readText(store.managedLuaPath()).contains("disabled"));
-        sys.answer("hyprctl -j monitors all", R"([{"name":"DP-1"},{"name":"HDMI-A-1"}])");
-        QCOMPARE(store.act("monitor.apply", {"DP-1", QVariantMap{{"disabled", true}}}), QString());
-        QVERIFY(readText(store.managedLuaPath()).contains(R"(output = "DP-1", disabled = true)"));
-        QCOMPARE(store.act("monitor.restore", {"DP-1", QVariant()}), QString());
-        QVERIFY(!readText(store.managedLuaPath()).contains("DP-1"));
+        const QVariantMap dell = store.list("monitors").toList().value(0).toMap(), tv = store.list("monitors").toList().value(1).toMap();
+        QVERIFY(dell.value("primary").toBool() && dell.value("managed").toBool());
+        QCOMPARE(dell.value("vrr").toInt(), 2);
+        QCOMPARE(dell.value("fromFiles").toStringList(), QStringList{"scale"});
+        QVERIFY(!tv.value("managed").toBool());
+
+        sys.calls.clear();
+        QCOMPARE(store.act("monitors.apply", {QVariantMap{{"desc:Dell 1", QVariantMap{{"vrr", 1}, {"cm", "hdr"}, {"sdrbrightness", QVariant()}}}}}), QString());
+        QVERIFY(sys.calls.contains("reynard-display remember"));
+        QVERIFY(sys.calls.contains("reynard-display set DP-1 sync=on hdr=on brightness=default"));
+        QVERIFY(!sys.calls.join('\n').contains("monitor-persist"));
+        QCOMPARE(store.act("monitors.apply", {QVariantMap{{"desc:Dell 1", QVariantMap{{"position", "0x0"}, {"transform", 1}}}}}), QString());
+        QVERIFY(sys.calls.contains("reynard-hyprland-monitor-persist DP-1 1.5  0x0 1"));
+        QCOMPARE(store.act("monitors.apply", {QVariantMap{{"desc:LG TV", QVariantMap{{"mirror", "desc:Dell 1"}}}}}), QString());
+        QVERIFY(sys.calls.contains("reynard-display mirror HDMI-A-1 DP-1"));
+        QCOMPARE(store.act("monitors.primary", {"desc:LG TV"}), QString());
+        QVERIFY(sys.calls.contains("reynard-display main HDMI-A-1"));
+        QVERIFY(store.act("monitors.apply", {QVariantMap{{"desc:Gone", QVariantMap{{"vrr", 1}}}}}).contains("Unknown display"));
+
+        // One the command refuses is undone, along with what went before it.
+        sys.calls.clear();
+        sys.answer("reynard-display off DP-1", "", 1);
+        QVERIFY(!store.act("monitors.apply", {QVariantMap{{"desc:Dell 1", QVariantMap{{"disabled", true}}}}}).isEmpty());
+        QCOMPARE(sys.calls.last(), QString("reynard-display undo"));
+        QVERIFY(!QFile::exists(store.managedLuaPath()));
     }
 
-    // The display panel and Settings keep a display's mode, place, scale and
-    // rotation in one file, so neither loses what the other set.
-    void displaysShareWhatTheDisplayPanelSaves() {
+    void displaysSavedBySettingsMoveOnce() {
         QTemporaryDir dir;
         FakeSystem sys;
         const Paths paths = pathsIn(dir);
-        sys.answer("hyprctl -j monitors all", R"([{"name":"DP-1","description":"Dell 1","width":3840,"height":2160,"scale":1.5}])");
+        writeText(paths.config + "/reynard/den.json", R"({"hypr":{"general:gaps_in":4},"primary":"desc:Dell 1","workspaces":{"6":"DP-1"},
+            "monitors":{"desc:Dell 1":{"mode":"preferred","vrr":1,"cm":"hdr"},"desc:LG TV":{"disabled":true},"DP-4":{"mode":"preferred"}}})");
         Store store(paths, sys.exec());
-        const QString shared = paths.state + "/reynard/monitors/settings";
-        writeText(shared, "\t\t2\tDell\n");
-        QCOMPARE(store.act("monitor.apply", {"desc:Dell 1", QVariantMap{{"mode", "3840x2160@60.00"}, {"position", "0x0"}, {"scale", 1.5}, {"transform", 1}}}), QString());
-        QVERIFY(sys.calls.join('\n').contains("reynard-hyprland-monitor-persist DP-1 1.5 3840x2160@60.00 0x0 1"));
-        QVERIFY(readText(store.managedLuaPath()).contains("o.monitor_settings.apply(true)"));
-        // Undone, the panel's own choice is back rather than gone.
-        writeText(shared, "changed");
-        QCOMPARE(store.act("monitor.restore", {"desc:Dell 1", QVariant()}), QString());
-        QCOMPARE(readText(shared), QString("\t\t2\tDell\n"));
-        QCOMPARE(store.act("monitor.reset", {"desc:Dell 1"}), QString());
-        QVERIFY(sys.calls.join('\n').contains("reynard-hyprland-monitor-persist --forget DP-1"));
-    }
-
-    void luaWritesMonitorKeysMirrorsAndColor() {
-        QJsonObject state{{"monitors", QJsonObject{
-            {"desc:Dell Inc. U2723QE 1234", QJsonObject{{"mode", "3840x2160@60"}, {"position", "0x0"}, {"scale", 1.5},
-                                                       {"vrr", 1}, {"bitdepth", 10}, {"cm", "hdr"},
-                                                       {"sdrbrightness", 1.2}, {"sdrsaturation", 3}}},
-            {"HDMI-A-1", QJsonObject{{"mode", "1920x1080@60"}, {"position", "2560x0"}, {"scale", 1},
-                                     {"mirror", "desc:Dell Inc. U2723QE 1234"}, {"vrr", 7}, {"bitdepth", 12}, {"cm", "evil"}}},
-            {"desc:Evil\"); os.execute(\"x", QJsonObject{{"mode", "preferred"}}},
-            {"desc:", QJsonObject{{"mode", "preferred"}}}}}};
-        const QString lua = Hypr::renderLua(state);
-        QVERIFY(lua.contains(R"(hl.monitor({ output = "desc:Dell Inc. U2723QE 1234", mode = "3840x2160@60", position = "0x0", scale = 1.5, vrr = 1, bitdepth = 10, cm = "hdr", sdrbrightness = 1.2 }))"));
-        // A mirror has no place of its own, and bad values are left out.
-        QVERIFY(lua.contains(R"(hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "auto", scale = 1, mirror = "desc:Dell Inc. U2723QE 1234" }))"));
-        QVERIFY(lua.contains("output = \"desc:Evil\\\"); os.execute(\\\"x\""));
-        QVERIFY(!lua.contains(R"(output = "desc:")"));
-        QVERIFY(!lua.contains("sdrsaturation"));
-    }
-
-    void luaWritesMainDisplay() {
-        const QString lua = Hypr::renderLua(QJsonObject{{"primary", "desc:Dell Inc. U2723QE 1234"}});
-        QVERIFY(lua.contains("default_monitor = \"desc:Dell Inc. U2723QE 1234\","));
+        store.shareDisplays();
+        const QString calls = sys.calls.join('\n');
+        QVERIFY(calls.contains("reynard-display adopt Dell 1 vrr=1 cm=hdr"));
+        QVERIFY(calls.contains("reynard-display adopt LG TV off=-"));
+        QVERIFY(calls.contains("reynard-display adopt Dell 1 main"));
+        QCOMPARE(store.managedState().keys(), QStringList{"hypr"});
+        sys.calls.clear();
+        store.shareDisplays();
+        QVERIFY(sys.calls.isEmpty());
     }
 
     void monitorKeysAreDescriptionsUnlessShared() {
@@ -690,43 +679,6 @@ private slots:
         QCOMPARE(keys.value("eDP-1"), QString("eDP-1"));
     }
 
-    void displaysApplyTogetherAndMoveToTheirDescription() {
-        QTemporaryDir dir;
-        FakeSystem sys;
-        sys.answer("hyprctl -j monitors all", R"([{"name":"DP-1","description":"Dell U2723QE 1"},{"name":"HDMI-A-1","description":"LG TV"}])");
-        Store store(pathsIn(dir), sys.exec());
-        // A choice saved by connector before displays were matched by
-        // description.
-        QCOMPARE(store.act("monitor.apply", {"DP-1", QVariantMap{{"mode", "preferred"}, {"position", "0x0"}}}), QString());
-        QVERIFY(readText(store.managedLuaPath()).contains(R"(output = "DP-1")"));
-        QCOMPARE(store.act("monitors.primary", {"DP-1"}), QString());
-
-        const int writes = sys.calls.count("hyprctl reload");
-        QCOMPARE(store.act("monitors.apply", {QVariantMap{
-                     {"desc:Dell U2723QE 1", QVariantMap{{"mode", "preferred"}, {"position", "1920x0"}}},
-                     {"desc:LG TV", QVariantMap{{"mode", "1920x1080@60"}, {"position", "0x0"}}}}}), QString());
-        QCOMPARE(sys.calls.count("hyprctl reload"), writes + 1);
-        QString lua = readText(store.managedLuaPath());
-        QVERIFY(lua.contains(R"(output = "desc:Dell U2723QE 1", mode = "preferred", position = "1920x0")"));
-        QVERIFY(lua.contains(R"(output = "desc:LG TV")"));
-        QVERIFY(!lua.contains(R"(output = "DP-1")"));
-        QVERIFY(lua.contains(R"(default_monitor = "desc:Dell U2723QE 1")"));
-
-        // Mirroring every display leaves none with a picture of its own.
-        QVERIFY(store.act("monitors.apply", {QVariantMap{
-                    {"desc:LG TV", QVariantMap{{"mode", "preferred"}, {"mirror", "desc:Dell U2723QE 1"}}},
-                    {"desc:Dell U2723QE 1", QVariantMap{{"mode", "preferred"}, {"mirror", "desc:LG TV"}}}}}).contains("mirror"));
-        QCOMPARE(store.act("monitors.apply", {QVariantMap{
-                     {"desc:LG TV", QVariantMap{{"mode", "preferred"}, {"mirror", "desc:Dell U2723QE 1"}}}}}), QString());
-        QVERIFY(readText(store.managedLuaPath()).contains(R"(mirror = "desc:Dell U2723QE 1")"));
-        QVERIFY(store.act("monitors.apply", {QVariantMap{{"desc:LG TV", QVariantMap{{"mode", "preferred"}, {"mirror", "desc:LG TV"}}}}})
-                    .contains("itself"));
-
-        // Undoing a change with null forgets the display under every name.
-        QCOMPARE(store.act("monitors.restore", {QVariantMap{{"desc:LG TV", QVariant()}}}), QString());
-        QVERIFY(!readText(store.managedLuaPath()).contains("LG TV"));
-    }
-
     void workspacesAreTiedToADisplay() {
         QTemporaryDir dir;
         FakeSystem sys;
@@ -739,12 +691,10 @@ private slots:
         QCOMPARE(store.act("monitors.workspaces", {QVariantMap{{"6", QString()}, {"8", "DP-1"}}}), QString());
         QVERIFY(sys.calls.contains("reynard-workspace tie 6 none"));
         QVERIFY(sys.calls.contains("reynard-workspace tie 8 DP-1"));
-        // Restore Defaults for Displays forgets the layout and the main display together.
-        QCOMPARE(store.act("monitors.primary", {"desc:LG TV"}), QString());
-        QCOMPARE(store.act("monitor.apply", {"desc:LG TV", QVariantMap{{"mode", "preferred"}, {"position", "0x0"}}}), QString());
+        // Restore Defaults for Displays forgets everything chosen for them.
+        writeText(dir.path() + "/state/reynard/monitors/options", "vrr\t1\tLG TV\n");
         QCOMPARE(store.resetPane("displays"), QString());
-        QVERIFY(!readText(store.managedLuaPath()).contains("hl.monitor"));
-        QVERIFY(!readText(store.managedLuaPath()).contains("default_monitor"));
+        QVERIFY(sys.calls.contains("reynard-display forget all"));
     }
 
     void identifyMovesEachNumberToItsDisplay() {

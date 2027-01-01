@@ -796,14 +796,6 @@ QVariant Store::listMore(const QString &name) {
         for (auto it = hypr.begin(); it != hypr.end(); ++it)
             out << QVariantMap{{"kind", "hypr"}, {"key", it.key()}, {"label", labels.value(it.key(), it.key())},
                                {"value", it.value().toVariant()}};
-        const QJsonObject monitors = state.value("monitors").toObject();
-        for (auto it = monitors.begin(); it != monitors.end(); ++it)
-            out << QVariantMap{{"kind", "monitor"}, {"key", it.key()}, {"label", QString(it.key()).remove(QRegularExpression("^desc:"))},
-                               {"value", it.value().toObject().value("disabled").toBool() ? QStringLiteral("off")
-                                                                                          : it.value().toObject().value("mode").toString()}};
-        if (state.contains("primary"))
-            out << QVariantMap{{"kind", "primary"}, {"key", "primary"},
-                               {"label", state.value("primary").toString().remove(QRegularExpression("^desc:"))}, {"value", ""}};
         for (const QJsonValue &b : state.value("bindings").toArray())
             out << QVariantMap{{"kind", "binding"}, {"key", b.toObject().value("keys")}, {"label", b.toObject().value("keys")},
                                {"value", b.toObject().value("description")}};
@@ -1133,10 +1125,6 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
     if (action == "managed.reset") {
         // args: kind, key
         const QString kind = a0, key = args.value(1).toString();
-        if (kind == "monitor")
-            return monitorAction("monitor.reset", {key});
-        if (kind == "primary")
-            return monitorAction("monitors.primary", {QString()});
         if (kind == "binding")
             return actMore("shortcut.remove", {key});
         if (kind == "unbind")
@@ -1160,7 +1148,7 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
     }
     if (action == "managed.resetAll") {
         return updateState([](QJsonObject &state) {
-            for (const char *key : {"hypr", "monitors", "primary", "gestures", "bindings", "unbinds", "autostart", "windowRules"})
+            for (const char *key : {"hypr", "gestures", "bindings", "unbinds", "autostart", "windowRules"})
                 state.remove(key);
             return QString();
         });

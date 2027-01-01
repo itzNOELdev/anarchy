@@ -145,9 +145,6 @@ QString renderLua(const QJsonObject &state) {
         node->values.insert(path.last(), value);
     }
     // The main display is where the cursor starts.
-    const QString primary = state.value("primary").toString();
-    if (validMonitorKey(primary))
-        root.children["cursor"].values.insert("default_monitor", primary);
     if (!root.children.isEmpty()) {
         out += "\nhl.config({\n";
         writeNode(root, 1, out);
@@ -169,63 +166,6 @@ QString renderLua(const QJsonObject &state) {
             out += "  })\nend\n";
         }
     }
-
-    const QJsonObject monitors = state.value("monitors").toObject();
-    QStringList monitorLines;
-    for (auto it = monitors.begin(); it != monitors.end(); ++it) {
-        if (!validMonitorKey(it.key()) || !it.value().isObject())
-            continue;
-        const QJsonObject m = it.value().toObject();
-        QStringList fields{"output = " + luaString(it.key())};
-        if (m.value("disabled").toBool()) {
-            fields << "disabled = true";
-        } else {
-            const QString mode = m.value("mode").toString("preferred");
-            const QString mirror = m.value("mirror").toString();
-            const bool mirrored = !mirror.isEmpty() && mirror != it.key() && validMonitorKey(mirror);
-            // A mirror shows another display's picture, so it has no place
-            // of its own in the layout.
-            const QString position = mirrored ? QStringLiteral("auto") : m.value("position").toString("auto");
-            double scale = m.value("scale").toDouble(1);
-            if (!validMode(mode) || !validPosition(position) || scale < 0.25 || scale > 15)
-                continue;
-            fields << "mode = " + luaString(mode) << "position = " + luaString(position)
-                   << "scale = " + luaNumber(scale);
-            const int transform = m.value("transform").toInt(0);
-            if (transform > 0 && transform <= 7)
-                fields << "transform = " + QString::number(transform);
-            if (mirrored)
-                fields << "mirror = " + luaString(mirror);
-            if (m.contains("vrr")) {
-                const int vrr = m.value("vrr").toInt(-1);
-                if (vrr >= 0 && vrr <= 2)
-                    fields << "vrr = " + QString::number(vrr);
-            }
-            if (m.value("bitdepth").toInt(8) == 10)
-                fields << "bitdepth = 10";
-            static const QStringList presets{"auto", "srgb", "wide", "hdr", "hdredid"};
-            const QString cm = m.value("cm").toString();
-            if (presets.contains(cm)) {
-                fields << "cm = " + luaString(cm);
-                if (cm.startsWith("hdr")) {
-                    const double brightness = m.value("sdrbrightness").toDouble(0);
-                    const double saturation = m.value("sdrsaturation").toDouble(0);
-                    if (brightness >= 0.5 && brightness <= 2)
-                        fields << "sdrbrightness = " + luaNumber(brightness);
-                    if (saturation >= 0.5 && saturation <= 1.5)
-                        fields << "sdrsaturation = " + luaNumber(saturation);
-                }
-            }
-        }
-        monitorLines << "hl.monitor({ " + fields.join(", ") + " })\n";
-    }
-    if (!monitorLines.isEmpty()) {
-        out += "\n" + monitorLines.join("");
-        // Mode, place, scale and rotation are shared with the display panel,
-        // in the file both save to, and this one loads after it was applied.
-        out += "if o and o.monitor_settings then o.monitor_settings.apply(true) end\n";
-    }
-
 
     if (state.value("gestures").toObject().value("disableDefaults").toBool()) {
         out += "\n-- Turn off Reynard's default touchpad gestures.\n";

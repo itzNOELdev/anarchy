@@ -226,6 +226,9 @@ public:
     QString iconPath() const;
     QString writeThemedIcon();
     QString ensureIconHook();
+    // Moves what older versions saved for displays in Settings' own file to
+    // where the whole desktop keeps it, once.
+    void shareDisplays();
     // Commands a file brings (login items, shortcuts that run one) are only
     // added when they were shown first, as Sync's confirmation does.
     QString importSettings(const QJsonObject &doc, bool withCommands = false);
@@ -268,11 +271,6 @@ public:
 
 private:
     QString monitorAction(const QString &action, const QVariantList &args);
-    // Where the display panel and Settings both keep each monitor's mode,
-    // place, scale and rotation (see reynard-hyprland-monitor-persist), and
-    // what was in it before the last change, to undo that one.
-    QString sharedMonitorsPath() const { return m_paths.state + "/reynard/monitors/settings"; }
-    std::optional<QString> m_sharedMonitorsBefore;
     // The scale nearest to `scale` that the display can take at another size.
     double scaleAt(const QJsonObject &display, int width, int height, double scale) const;
     // Saves a secret on a NetworkManager connection (see nmsecrets.h for how

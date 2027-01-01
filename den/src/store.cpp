@@ -943,6 +943,9 @@ void Store::build() {
     add(commandSetting("display.workspaces", "displays", "Workspace numbers on several displays", strings({"own", "counted", "shared"}),
         [this] { return output("reynard-workspace", {"displays"}); },
         [this](const QString &v) { return runOk("reynard-workspace", {"displays", v}, 8000); }));
+    add(commandSetting("display.autoHdr", "displays", "HDR for full-screen content", strings({"off", "on", "edid"}),
+        [this] { return output("reynard-display", {"auto-hdr"}); },
+        [this](const QString &v) { return runOk("reynard-display", {"auto-hdr", v}); }));
     add(commandSetting("desktop.layout", "desktop", "Window layout", strings({"dwindle", "floating", "scrolling", "orbit", "grid", "atlas", "canvas", "deck", "duo", "zones"}),
         [this] { return output("reynard-hyprland-workspace-layout-default", {}); },
         [this](const QString &v) { return runOk("reynard-hyprland-workspace-layout-default", {v}, 10000); }));
@@ -1522,8 +1525,10 @@ QVariant Store::list(const QString &name) {
     }
     if (name == "monitors") {
         QVariantList out;
-        const QJsonObject state = managedState();
-        const QJsonObject managed = state.value("monitors").toObject();
+        QHash<QString, QJsonObject> chosen;
+        for (const QJsonValue &v : QJsonDocument::fromJson(run("reynard-display", {"list", "--json"}).out).object().value("displays").toArray())
+            chosen.insert(v.toObject().value("name").toString(), v.toObject());
+        const QString placed = readFile(m_paths.state + "/reynard/monitors/settings");
         const QStringList ties = output("reynard-workspace", {"tie"}).split('\n', Qt::SkipEmptyParts);
         const QJsonArray live = QJsonDocument::fromJson(run("hyprctl", {"-j", "monitors", "all"}).out).array();
         const QHash<QString, QString> keys = monitorKeys(live);
@@ -1540,9 +1545,7 @@ QVariant Store::list(const QString &name) {
             }
             const QString current = QStringLiteral("%1x%2@%3").arg(o.value("width").toInt()).arg(o.value("height").toInt())
                                         .arg(o.value("refreshRate").toDouble(), 0, 'f', 2);
-            // What Settings saved, under either name, so a choice made
-            // before monitors were matched by description still shows.
-            const QJsonObject saved = managed.value(key).toObject(managed.value(connector).toObject());
+            const QJsonObject choice = chosen.value(connector), saved = choice.value("chosen").toObject(), hdr = choice.value("hdr").toObject();
             QVariantList assigned;
             for (const QString &tie : ties)
                 if (tie.section('\t', 1) == connector)
@@ -1565,15 +1568,17 @@ QVariant Store::list(const QString &name) {
                           {"scales", scales.value(connector).toVariant()}, {"x", o.value("x").toInt()}, {"y", o.value("y").toInt()},
                           {"transform", o.value("transform").toInt()}, {"disabled", o.value("disabled").toBool()},
                           {"focused", o.value("focused").toBool()}, {"modes", modes},
-                          {"managed", managed.contains(key) || managed.contains(connector)},
+                          {"managed", !saved.isEmpty() || (!choice.isEmpty() && placed.contains("\t" + choice.value("identity").toString() + "\n"))},
                           {"saved", saved.toVariantMap()},
+                          {"fromFiles", choice.value("fromFiles").toVariant()},
                           {"mirrorOf", mirrorOf},
                           {"vrr", saved.contains("vrr") ? saved.value("vrr").toInt() : int(o.value("vrr").toBool())},
                           {"tenBit", o.value("currentFormat").toString().contains("2101010")},
                           {"cm", o.value("colorManagementPreset").toString()},
                           {"sdrBrightness", o.value("sdrBrightness").toDouble(1)},
                           {"sdrSaturation", o.value("sdrSaturation").toDouble(1)},
-                          {"primary", state.value("primary").toString() == key || state.value("primary").toString() == connector},
+                          {"white", hdr.value("white").toInt(80)}, {"black", hdr.value("black").toDouble(0.2)}, {"curve", hdr.value("curve").toString()},
+                          {"primary", choice.value("main").toBool()},
                           {"workspaces", assigned},
                           {"physicalWidth", o.value("physicalWidth").toInt()}, {"physicalHeight", o.value("physicalHeight").toInt()}});
         }
@@ -1869,146 +1874,142 @@ QString Store::monitorAction(const QString &action, const QVariantList &args) {
     if (action != "monitors.apply" && action != "monitors.restore" && action != "monitors.reset" && action != "monitors.primary")
         return tr("Unknown action %1").arg(action);
 
-    QMutexLocker lock(&m_stateLock);
-    QJsonObject state = managedState();
-    QJsonObject monitors = state.value("monitors").toObject();
+    if (action == "monitors.restore")
+        return runOk("reynard-display", {"undo"}, 8000);
+
     const QJsonArray live = QJsonDocument::fromJson(run("hyprctl", {"-j", "monitors", "all"}).out).array();
     const QHash<QString, QString> keys = monitorKeys(live);
-
-    // Every name a key may also be saved under (its connector, or its
-    // description), so writing one forgets the others.
-    auto aliases = [&](const QString &key) {
-        QStringList out;
-        for (auto it = keys.cbegin(); it != keys.cend(); ++it)
-            if (it.key() == key || it.value() == key)
-                out << it.key() << it.value();
-        out.removeDuplicates();
-        out.removeAll(key);
-        return out;
-    };
-    auto rename = [&](const QString &from, const QString &to) {
-        if (state.value("primary").toString() == from)
-            state.insert("primary", to);
+    auto find = [&](const QString &key) {
+        for (const QJsonValue &v : live) {
+            const QJsonObject o = v.toObject();
+            const QString connector = o.value("name").toString();
+            if (!key.isEmpty() && (connector == key || keys.value(connector) == key))
+                return o;
+        }
+        return QJsonObject();
     };
 
-    if (action == "monitors.apply" || action == "monitors.restore" || action == "monitors.reset") {
-        const QVariantMap changes = args.value(0).toMap();
-        if (changes.isEmpty())
-            return tr("Choose a display");
-        for (auto it = changes.cbegin(); it != changes.cend(); ++it) {
-            const QString key = it.key();
-            if (!Hypr::validMonitorKey(key))
-                return tr("Unknown display %1").arg(key);
-            for (const QString &alias : aliases(key)) {
-                monitors.remove(alias);
-                rename(alias, key);
-            }
-            if (it.value().isNull() || !it.value().isValid() || it.value().toMap().isEmpty()) {
-                monitors.remove(key);
-                continue;
-            }
-            QJsonObject m = QJsonObject::fromVariantMap(it.value().toMap());
-            for (const QJsonValue &v : live) {
-                const QJsonObject o = v.toObject();
-                const QString connector = o.value("name").toString();
-                const QStringList size = m.value("mode").toString().section('@', 0, 0).split('x');
-                if ((connector != key && keys.value(connector) != key) || size.size() != 2)
-                    continue;
-                const int width = size[0].toInt(), height = size[1].toInt();
-                if (width != o.value("width").toInt() || height != o.value("height").toInt())
-                    m.insert("scale", scaleAt(o, width, height, m.value("scale").toDouble(1)));
-            }
-            if (!m.value("disabled").toBool() &&
-                (!Hypr::validMode(m.value("mode").toString("preferred")) || !Hypr::validPosition(m.value("position").toString("auto"))))
-                return tr("That display mode is not valid");
-            const QString mirror = m.value("mirror").toString();
-            if (!mirror.isEmpty() && (!Hypr::validMonitorKey(mirror) || mirror == key))
-                return tr("A display can't mirror itself");
-            monitors.insert(key, m);
-        }
-
-        // What each connected display will be: never leave none showing a
-        // picture of its own, and only mirror one that does.
-        if (action == "monitors.apply") {
-            auto saved = [&](const QString &connector) {
-                const QString key = keys.value(connector, connector);
-                return monitors.value(key).toObject(monitors.value(connector).toObject());
-            };
-            int showing = 0;
-            for (const QJsonValue &v : live) {
-                const QString connector = v.toObject().value("name").toString();
-                const QJsonObject m = saved(connector);
-                const bool off = m.isEmpty() ? v.toObject().value("disabled").toBool() : m.value("disabled").toBool();
-                const QString mirror = m.value("mirror").toString();
-                if (!off && mirror.isEmpty())
-                    ++showing;
-                if (!off && !mirror.isEmpty()) {
-                    bool found = false;
-                    for (const QJsonValue &t : live) {
-                        const QString target = t.toObject().value("name").toString();
-                        if (target != mirror && keys.value(target) != mirror)
-                            continue;
-                        const QJsonObject tm = saved(target);
-                        found = !(tm.isEmpty() ? t.toObject().value("disabled").toBool() : tm.value("disabled").toBool())
-                                && tm.value("mirror").toString().isEmpty();
-                    }
-                    if (!found)
-                        return tr("A display can only mirror one that is on and shows its own picture");
-                }
-            }
-            if (!live.isEmpty() && showing == 0)
-                return tr("This is the only display, so it stays on");
-        }
-    } else if (action == "monitors.primary") {
+    if (action == "monitors.primary") {
         const QString key = args.value(0).toString();
-        if (key.isEmpty())
-            state.remove("primary");
-        else if (!Hypr::validMonitorKey(key))
+        const QJsonObject o = find(key);
+        if (!key.isEmpty() && o.isEmpty())
             return tr("Unknown display %1").arg(key);
-        else
-            state.insert("primary", key);
+        return runOk("reynard-display", {"main", key.isEmpty() ? QStringLiteral("none") : o.value("name").toString()}, 8000);
     }
 
-    if (monitors.isEmpty())
-        state.remove("monitors");
-    else
-        state.insert("monitors", monitors);
+    // args: {"DP-2": {"mode": …, "vrr": 1, "cm": null}}: only what changes, with
+    // null for a choice that is taken back.
+    const QVariantMap changes = args.value(0).toMap();
+    if (changes.isEmpty())
+        return tr("Choose a display");
+    for (auto it = changes.cbegin(); it != changes.cend(); ++it) {
+        if (find(it.key()).isEmpty())
+            return tr("Unknown display %1").arg(it.key());
+        const QVariantMap m = it.value().toMap();
+        if (!Hypr::validMode(m.value("mode", "preferred").toString()) || !Hypr::validPosition(m.value("position", "auto").toString()))
+            return tr("That display mode is not valid");
+    }
+    if (action == "monitors.reset") {
+        for (auto it = changes.cbegin(); it != changes.cend(); ++it)
+            if (QString error = runOk("reynard-display", {"forget", find(it.key()).value("name").toString()}, 8000); !error.isEmpty())
+                return error;
+        return {};
+    }
 
-    // The shared file first, as the reload that applies this reads it.
-    const QString shared = sharedMonitorsPath();
-    const QString sharedNow = readFile(shared);
-    if (action == "monitors.restore" && m_sharedMonitorsBefore) {
-        if (*m_sharedMonitorsBefore != sharedNow)
-            writeAtomically(shared, m_sharedMonitorsBefore->toUtf8());
-        m_sharedMonitorsBefore.reset();
-    } else if (action == "monitors.apply" || action == "monitors.reset") {
-        m_sharedMonitorsBefore = sharedNow;
-        const QVariantMap changes = args.value(0).toMap();
-        for (const QJsonValue &v : live) {
-            const QString connector = v.toObject().value("name").toString();
-            const QString key = changes.contains(connector) ? connector : keys.value(connector);
-            if (!changes.contains(key))
-                continue;
-            if (action == "monitors.reset") {
-                run("reynard-hyprland-monitor-persist", {"--forget", connector});
-                continue;
-            }
-            const QJsonObject m = monitors.value(key).toObject();
+    // Kept until the change is confirmed, for monitors.restore.
+    if (QString error = runOk("reynard-display", {"remember"}); !error.isEmpty())
+        return error;
+    QString error;
+    bool moved = false;
+    for (auto it = changes.cbegin(); it != changes.cend() && error.isEmpty(); ++it) {
+        const QJsonObject o = find(it.key());
+        const QString connector = o.value("name").toString();
+        const QVariantMap m = it.value().toMap();
+
+        // Size, scale, place and rotation, all of which the display panel
+        // saves too. A new size takes the nearest scale that suits it.
+        if (m.contains("mode") || m.contains("position") || m.contains("scale") || m.contains("transform")) {
             static const QRegularExpression size("^[0-9]+x[0-9]+"), place("^-?[0-9]+x-?[0-9]+$");
             const QString mode = m.value("mode").toString(), position = m.value("position").toString();
-            if (m.isEmpty() || m.value("disabled").toBool() || !m.value("mirror").toString().isEmpty() || !m.contains("scale"))
-                continue;
-            run("reynard-hyprland-monitor-persist",
-                {connector, QString::number(m.value("scale").toDouble(), 'g', 7), size.match(mode).hasMatch() ? mode : QString(),
-                 place.match(position).hasMatch() ? position : QString(), QString::number(m.value("transform").toInt())});
+            double scale = m.value("scale", o.value("scale").toDouble(1)).toDouble();
+            const QStringList pixels = mode.section('@', 0, 0).split('x');
+            if (pixels.size() == 2 && (pixels[0].toInt() != o.value("width").toInt() || pixels[1].toInt() != o.value("height").toInt()))
+                scale = scaleAt(o, pixels[0].toInt(), pixels[1].toInt(), scale);
+            error = runOk("reynard-hyprland-monitor-persist",
+                          {connector, QString::number(scale, 'g', 7), size.match(mode).hasMatch() ? mode : QString(),
+                           place.match(position).hasMatch() ? position : QString(),
+                           m.contains("transform") ? QString::number(m.value("transform").toInt()) : QString()});
+            moved = true;
         }
+
+        QStringList set;
+        auto choice = [&](const char *field, const char *name, auto text) {
+            if (m.contains(field))
+                set << QString::fromLatin1(name) + "=" + (m.value(field).isNull() ? QStringLiteral("default") : text(m.value(field)));
+        };
+        auto plain = [](const QVariant &v) { return v.toString(); };
+        choice("vrr", "sync", [](const QVariant &v) { return QStringList{"off", "on", "fullscreen", "games"}.value(v.toInt(), v.toString()); });
+        // HDR by the display's own description where it has one.
+        if (m.value("cm").toString() == "hdr")
+            set << "hdr=on";
+        else
+            choice("cm", "color", plain);
+        choice("bitdepth", "depth", plain);
+        choice("sdrbrightness", "brightness", plain);
+        choice("sdrsaturation", "saturation", plain);
+        choice("sdr_max_luminance", "white", plain);
+        choice("sdr_min_luminance", "black", plain);
+        choice("sdr_eotf", "curve", plain);
+        if (error.isEmpty() && !set.isEmpty())
+            error = runOk("reynard-display", QStringList{"set", connector} + set, 8000);
+
+        if (error.isEmpty() && m.contains("mirror")) {
+            const QString target = m.value("mirror").toString();
+            const QJsonObject other = find(target);
+            error = !target.isEmpty() && other.isEmpty() ? tr("Unknown display %1").arg(target)
+                  : runOk("reynard-display", {"mirror", connector, target.isEmpty() ? QStringLiteral("none") : other.value("name").toString()}, 8000);
+        }
+        if (error.isEmpty() && m.contains("disabled"))
+            error = runOk("reynard-display", {m.value("disabled").toBool() ? "off" : "on", connector}, 8000);
     }
-    if (QString error = applyState(state); !error.isEmpty()) {
-        if (action == "monitors.apply" && m_sharedMonitorsBefore && readFile(shared) != sharedNow)
-            writeAtomically(shared, sharedNow.toUtf8());
+    if (!error.isEmpty()) {
+        run("reynard-display", {"undo"}, 8000);
         return error;
     }
+    if (moved && m_paths.hyprland)
+        run("hyprctl", {"reload"}, 5000);
     return {};
+}
+
+// Displays were saved in Settings' own file once; what was chosen there moves to
+// where Hob and the command line see it too.
+void Store::shareDisplays() {
+    QMutexLocker lock(&m_stateLock);
+    QJsonObject state = managedState();
+    if (!state.contains("monitors") && !state.contains("primary") && !state.contains("workspaces"))
+        return;
+    auto identity = [this](QString key) {
+        return key.startsWith("desc:") ? key.mid(5).trimmed() : output("reynard-hyprland-monitor-identity", {key});
+    };
+    const QJsonObject monitors = state.value("monitors").toObject();
+    for (auto it = monitors.begin(); it != monitors.end(); ++it) {
+        const QJsonObject m = it.value().toObject();
+        QStringList call{"adopt", identity(it.key())};
+        for (const char *field : {"vrr", "bitdepth", "cm", "sdrbrightness", "sdrsaturation"})
+            if (m.contains(field))
+                call << QString::fromLatin1(field) + "=" + m.value(field).toVariant().toString();
+        if (!m.value("mirror").toString().isEmpty())
+            call << "mirror=" + identity(m.value("mirror").toString());
+        if (m.value("disabled").toBool())
+            call << "off=" + (it.key().startsWith("desc:") ? QStringLiteral("-") : it.key());
+        if (call.size() > 2 && !runOk("reynard-display", call).isEmpty())
+            return;
+    }
+    if (const QString primary = state.value("primary").toString(); !primary.isEmpty())
+        run("reynard-display", {"adopt", identity(primary), "main"});
+    for (const char *key : {"monitors", "primary", "workspaces"})
+        state.remove(key);
+    applyState(state);
 }
 
 // nmcli shows a password to other local accounts whichever way it is given:
