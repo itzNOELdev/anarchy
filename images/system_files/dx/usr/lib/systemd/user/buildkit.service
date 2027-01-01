@@ -15,8 +15,9 @@ Environment=PATH=/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
 # containerd.service is Type=simple, so wait for rootlesskit's namespaces.
 ExecStartPre=/bin/sh -c 'until [ -e "%t/containerd-rootless/child_pid" ]; do sleep 1; done'
 TimeoutStartSec=90
+# The address is the one containerd.service listens on, and not BuildKit's default.
 # Fedora ships CNI plugins in /usr/libexec/cni, not buildkit's /opt/cni/bin.
-ExecStart=/usr/bin/containerd-rootless-setuptool.sh nsenter -- buildkitd --oci-worker=false --containerd-worker=true --containerd-worker-rootless=true --containerd-worker-net=bridge --containerd-cni-binary-dir=/usr/libexec/cni
+ExecStart=/usr/bin/containerd-rootless-setuptool.sh nsenter -- buildkitd --oci-worker=false --containerd-worker=true --containerd-worker-addr=/run/containerd/containerd-nerdctl.sock --containerd-worker-rootless=true --containerd-worker-net=bridge --containerd-cni-binary-dir=/usr/libexec/cni
 ExecReload=/bin/kill -s HUP $MAINPID
 RestartSec=2
 Restart=always
