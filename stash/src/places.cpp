@@ -12,6 +12,7 @@
 #include <QJsonObject>
 #include <QJsonParseError>
 #include <QSaveFile>
+#include <QSettings>
 #include <QUrl>
 #include <QFileInfo>
 #include <QStandardPaths>
@@ -211,6 +212,20 @@ void Places::refreshPlaces() {
             icons.value(path, name == "reynard" ? QStringLiteral(":/reynard.svg") : QStringLiteral("folder")));
     }
 
+    // New folders follow the saved rows, still in natural name order.
+    const auto order = QSettings(configPath() + "/stash/home.ini", QSettings::IniFormat)
+                           .value("order").toStringList();
+    if (!order.isEmpty()) {
+        QHash<QString, int> ranks;
+        for (int i = 0; i < order.size(); ++i)
+            ranks.insert(order.at(i), i);
+        const auto rank = [&](const QVariant &row) {
+            return ranks.value(row.toMap().value("path").toString(), order.size());
+        };
+        std::stable_sort(places.begin(), places.end(), [&](const QVariant &a, const QVariant &b) {
+            return rank(a) < rank(b);
+        });
+    }
     m_places = places;
 
     // Views: lists that aren't a folder of their own. The sidebar names
@@ -264,6 +279,26 @@ bool Places::hiddenFromHome(const QString &path) const {
     return inHome(clean, m_home) && m_hidden.contains(QFileInfo(clean).fileName());
 }
 
+bool Places::moveHome(const QString &path, const QString &destination) {
+    QStringList paths;
+    for (const auto &row : m_places)
+        paths << row.toMap().value("path").toString();
+    const int from = paths.indexOf(path), to = paths.indexOf(destination);
+    if (from < 0 || to < 0 || from == to)
+        return false;
+    paths.move(from, to);
+    QSettings settings(configPath() + "/stash/home.ini", QSettings::IniFormat);
+    settings.setValue("order", paths);
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        emit failed(tr("Couldn't save the folder order."));
+        return false;
+    }
+    refreshPlaces();
+    emit changed();
+    return true;
+}
+
 void Places::hideFromHome(const QString &path) {
     const QString clean = QDir::cleanPath(path);
     if (!inHome(clean, m_home) || hiddenFromHome(clean))
@@ -307,6 +342,15 @@ void Places::renamed(const QString &from, const QString &to) {
     // path changes. Skip regular file renames so a file reusing a removed
     // folder's name never rewrites saved bookmarks under that old path.
     if (!before.isEmpty() && !after.isEmpty() && before != after && QFileInfo(after).isDir()) {
+        if (inHome(before, m_home) && inHome(after, m_home)) {
+            QSettings settings(configPath() + "/stash/home.ini", QSettings::IniFormat);
+            auto order = settings.value("order").toStringList();
+            if (order.contains(before)) {
+                order.removeAll(after);
+                order[order.indexOf(before)] = after;
+                settings.setValue("order", order);
+            }
+        }
         const QString beforePrefix = before.endsWith('/') ? before : before + '/';
         const QString afterPrefix = after.endsWith('/') ? after : after + '/';
         bool readable = false;

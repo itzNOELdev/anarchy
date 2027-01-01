@@ -202,6 +202,10 @@ private slots:
         QCOMPARE(withDropbox.places().at(4).toMap().value("name").toString(), QString("Reynard"));
         QCOMPARE(withDropbox.places().at(4).toMap().value("icon").toString(), QString(":/reynard.svg"));
         QVERIFY(QFile::exists(":/reynard.svg"));
+        Places reordered(home.path());
+        QVERIFY(reordered.moveHome(home.filePath("Work"), home.filePath("Documents")));
+        QCOMPARE(names(Places(home.path())).first(), QString("Work"));
+        QVERIFY(!reordered.moveHome(home.filePath("Work"), home.filePath(".config")));
     }
 
     void placesKeepExactNamesWhenCaseCollides()

@@ -12,7 +12,8 @@ StashMenu {
     // pinned rather than one of home's own.
     property var place: ({})
     property bool pinned: false
-    readonly property int pinIndex: pinned ? places.pinned.findIndex(pin => pin.path === place.path) : -1
+    readonly property var section: pinned ? places.pinned : places.places
+    readonly property int pinIndex: section.findIndex(row => row.path === place.path)
 
     signal renameRequested(string path)
     signal trashRequested(string path)
@@ -40,16 +41,16 @@ StashMenu {
         onTriggered: menu.pinned ? places.unpin(menu.place.path) : places.hideFromHome(menu.place.path)
     }
     StashMenuItem {
-        shown: menu.pinned && places.pinned.length > 1
+        shown: menu.section.length > 1
         enabled: menu.pinIndex > 0
         text: qsTr("Move Up")
-        onTriggered: menu.movePinRequested(menu.place.path, places.pinned[menu.pinIndex - 1].path)
+        onTriggered: menu.movePinRequested(menu.place.path, menu.section[menu.pinIndex - 1].path)
     }
     StashMenuItem {
-        shown: menu.pinned && places.pinned.length > 1
-        enabled: menu.pinIndex >= 0 && menu.pinIndex < places.pinned.length - 1
+        shown: menu.section.length > 1
+        enabled: menu.pinIndex >= 0 && menu.pinIndex < menu.section.length - 1
         text: qsTr("Move Down")
-        onTriggered: menu.movePinRequested(menu.place.path, places.pinned[menu.pinIndex + 1].path)
+        onTriggered: menu.movePinRequested(menu.place.path, menu.section[menu.pinIndex + 1].path)
     }
     MenuLine { }
     StashMenuItem {

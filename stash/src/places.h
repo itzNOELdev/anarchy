@@ -52,6 +52,7 @@ public:
     Q_INVOKABLE void unpin(const QString &path);
     Q_INVOKABLE bool isPinned(const QString &path) const;
     // Moves a pin to the row occupied by another pin.
+    Q_INVOKABLE bool moveHome(const QString &path, const QString &destination);
     Q_INVOKABLE bool movePin(const QString &path, const QString &destination);
 
     // Home's folders can be left out of its section (Hide in the sidebar's
