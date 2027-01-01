@@ -50,7 +50,7 @@ RUN bootc container lint
 - Nothing is ever read back from a Containerfile into the list, as it can hold anything. The list stays as it was on the day of the move, unused.
 - Running `reynard image custom` again opens the file that is there, and never writes over it.
 - `reynard update` looks for a newer image to start from, and builds the same changes on top of it. Nothing has to be edited for an update, a switch of edition, or a change of channel.
-- The tested image's signature is checked before anything is built on it.
+- The tested image's signature is checked before anything is built on it (see 1 [below](#found-before-building-it)).
 - Before the result is used, it is checked to still be Reynard: the desktop's packages, its kernel and its boot files are there, and `bootc container lint` passes. A Containerfile that starts from something else, or removes part of the desktop, stops there with the reason, and the running system stays as it is.
 - When a new image makes the Containerfile fail, the update says so and keeps the current system. `reynard image custom --off` goes back to the list as it was, and keeps the file for later.
 
@@ -93,6 +93,26 @@ Two commands point the desktop at a checkout without building, and differ only i
 - A link outlives updates, so after one `reynard update` says that the desktop still runs from the checkout.
 
 `/etc/reynard.conf` goes. So does the `sudo` rule `link` writes, if `sudo` keeping an administrator's own `PATH` proves to cover it.
+
+## Found before building it
+
+Looked for in our image and code on 2027-01-01.
+
+| # | What goes wrong | Seen | What is done |
+| --- | --- | --- | --- |
+| 1 | Releases are signed, but no computer checks the signature: the image has neither the key nor a rule for it. This is so for every download today, not only for local builds | No key or rule for our registry in the image; `policy.json` accepts anything | The image carries `cosign.pub` and a rule for `ghcr.io/reynard-linux`, and `bootc` and Podman enforce it. Done first, as a change of its own |
+| 2 | Removing one package takes the desktop along without a word | `dnf remove hyprland` offers to remove 19, six of our apps among them | `remove` and the check after a build compare with a list of what Reynard needs |
+| 3 | A package that installs into `/opt` or `/var` loses those files, as an update never carries them over | `/opt` leads to `/var/opt`; `finish.sh` handles this once, before the added packages | The same steps run again after the last layer, from one shared script |
+| 4 | A package needs newer versions than an older image has, and every package of the image is locked | 14,778 lines of locks | A build always starts from the newest image of its channel, so adding a package also updates |
+| 5 | Fedora drops a package, or it conflicts with a new image, and every later update fails with it | `dnf` stops at a name it can't find | The update names the package and asks: keep the current system, or update without it. Unattended, it keeps the system and notifies |
+| 6 | The update check, and the edition Settings shows, read the name of the image the system came from, which is a local one after a build | `reynard-update-available`, `reynard-update-image-current` | A build records the edition and the image it started from, and both read that |
+| 7 | Old builds fill the drive | Every build leaves layers behind | After a build, whatever neither the running, the previous nor the next system uses is deleted, and nothing of the user's own Podman images |
+| 8 | Steam, HandBrake and VirtualBox aren't found | The image keeps Fedora's repositories only | `search` and `add` say so, and point to `reynard software` and Flathub; other repositories take a Containerfile |
+| 9 | Another kernel would be left without our signed modules | Modules are built for one exact kernel | The list refuses kernels; the check after a build refuses a kernel without them |
+| 10 | A package changes what starts the computer, and the boot files don't have it | `initramfs.sh` runs before the added packages | The boot files are made again when something they are made from has changed |
+| 11 | Two builds, or a build and an update, at once; a laptop that sleeps in the middle | The update has a lock, a build would not | One lock for both, and the computer is kept awake. Starting on battery asks first |
+
+Latest's code comes from GitHub over an encrypted connection, but the commits themselves aren't signed, so it is trusted as far as the repository is. Choosing Latest says so.
 
 ## Who may
 
