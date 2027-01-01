@@ -125,8 +125,9 @@ choices = require("default.hypr.choices")
 choices.apply()
 LUA
 
+export ROOT REYNARD_PATH="$ROOT"
 run_lua() {
-  ROOT="$ROOT" REYNARD_PATH="$ROOT" lua -e "dofile('$tmpdir/fake.lua')" - <<<"$1" || fail "$2"
+  lua -e "dofile('$tmpdir/fake.lua')" - <<<"$1" || fail "$2"
   pass "$2"
 }
 
