@@ -233,7 +233,7 @@ class InputMethodTest(unittest.TestCase):
     setup.font_default(self.config, "mozc")
     font = self.config / "fontconfig/conf.d/50-reynard-input-method.conf"
     self.assertIn("Noto Sans CJK JP", font.read_text())
-    self.assertIn("Noto Sans Mono CJK JP", font.read_text())
+    self.assertIn("<family>monospace</family><accept><family>Noto Sans CJK JP", font.read_text())
     original = font.read_bytes()
     setup.font_default(self.config, "hangul")
     self.assertEqual(font.read_bytes(), original)
@@ -242,7 +242,7 @@ class InputMethodTest(unittest.TestCase):
     setup.font_default(self.config, "cangjie5")
     font = (self.config / "fontconfig/conf.d/50-reynard-input-method.conf").read_text()
     self.assertIn("Noto Sans CJK HK", font)
-    self.assertIn("Noto Sans Mono CJK HK", font)
+    self.assertIn("<family>monospace</family><accept><family>Noto Sans CJK HK", font)
 
   def test_a_chosen_cjk_variant_replaces_the_seeded_one(self):
     setup.font_default(self.config, "mozc")

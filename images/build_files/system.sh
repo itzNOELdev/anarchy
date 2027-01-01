@@ -143,7 +143,8 @@ FONTS=(
   google-noto-sans-myanmar-vf-fonts google-noto-sans-bengali-vf-fonts
   google-noto-sans-symbols-vf-fonts google-noto-sans-armenian-vf-fonts
   google-noto-sans-georgian-vf-fonts google-noto-sans-ethiopic-vf-fonts
-  google-noto-sans-devanagari-vf-fonts
+  google-noto-sans-devanagari-vf-fonts google-noto-naskh-arabic-vf-fonts
+  google-noto-nastaliq-urdu-vf-fonts
 )
 
 # Modules Fedora's kernel lacks, each built for the exact kernel in the image.

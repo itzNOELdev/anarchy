@@ -218,7 +218,7 @@ def font_set(config_home, variant):
   # No variant still writes the file, so a later language or input method
   # does not seed over an explicit return to the system's choice.
   rules = []
-  for families, face in [("sans-serif|Liberation Sans", "Sans"), ("serif|Liberation Serif", "Serif"), ("monospace|JetBrainsMono Nerd Font", "Sans Mono")]:
+  for families, face in [("sans-serif|Liberation Sans", "Sans"), ("serif|Liberation Serif", "Serif"), ("monospace|JetBrainsMono Nerd Font", "Sans")]:
     for family in families.split("|"):
       if variant:
         rules.append(f'<alias><family>{family}</family><accept><family>Noto {face} CJK {variant}</family></accept></alias>')
