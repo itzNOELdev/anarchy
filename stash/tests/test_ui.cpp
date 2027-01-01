@@ -541,7 +541,7 @@ private slots:
             import QtQuick
             Window {
                 width: 640; height: 480; visible: true
-                FolderColumns { anchors.fill: parent }
+                FolderColumns { width: backend.path.endsWith("/empty") ? 500 : 640; height: parent.height }
             }
         )", QUrl::fromLocalFile(sourceFolder() + "/SpringShiftTest.qml"));
         std::unique_ptr<QObject> root(component.create());
@@ -564,9 +564,8 @@ private slots:
         QQuickItem *hereDrop = nullptr;
         QTRY_VERIFY((hereDrop = findBackdrop(window->contentItem(), deepPath)) != nullptr);
 
-        // Hold near the right edge of `here` (`a/b/c`, at x in [379, 639]).
-        // Navigating to `empty` puts `home` at [0, 260] and `here` (`empty`)
-        // at [261, 521], leaving blank space at x in [522, 640] under `at`.
+        // Shrink the viewport during navigation so the expanded final column
+        // no longer reaches the stationary pointer.
         const QPointF at = hereDrop->mapToScene(QPointF(hereDrop->width() - 20, 100));
         QVERIFY(at.x() > 540);
         QMimeData data;
@@ -3692,18 +3691,13 @@ private slots:
         window->resize(684, 500);
         root->setProperty("cursor", fileRow);
         QTRY_VERIFY(detailsItem() && detailsItem()->isVisible());
-        QTRY_COMPARE(detailsItem()->width(), 684.0 - 261.0);
-        QTRY_VERIFY2(mirrored ? qAbs(xInColumns(here) + here->width() - 684.0) < 1.0
-                              : qAbs(xInColumns(here)) < 1.0,
-                     qPrintable(QString("medium: here=[%1,%2]").arg(xInColumns(here)).arg(xInColumns(here) + here->width())));
+        const qreal strip = mirrored ? 684 - xInColumns(here) - here->width() : xInColumns(here);
+        QVERIFY(strip > 0 && strip < 50);
+        QTRY_COMPARE(detailsItem()->width() + here->width() + 1 + strip, 684.0);
         QQuickItem *ancestor = nullptr;
         QTRY_VERIFY((ancestor = findList(home.path())) != nullptr);
-        if (mirrored)
-            QTRY_VERIFY2(xInColumns(ancestor) >= 684.0 - 0.5,
-                         qPrintable(QString("medium rtl ancestor clipped at x=%1").arg(xInColumns(ancestor))));
-        else
-            QTRY_VERIFY2(xInColumns(ancestor) + ancestor->width() <= 0.5,
-                         qPrintable(QString("medium ltr ancestor clipped at right=%1").arg(xInColumns(ancestor) + ancestor->width())));
+        QVERIFY(mirrored ? xInColumns(ancestor) >= 684 - strip
+                         : xInColumns(ancestor) + ancestor->width() <= strip);
 
         // Scrolling back to the oldest ancestor still brings it fully into view.
         QMetaObject::invokeMethod(root.get(), "scrollOldest");
@@ -3714,7 +3708,7 @@ private slots:
         // ancestor + here + detailsColumn all fit whole without clipping.
         window->resize(1089, 500);
         QTRY_VERIFY(detailsItem() && detailsItem()->isVisible());
-        QTRY_COMPARE(detailsItem()->width(), 1089.0 - 2.0 * 261.0);
+        QTRY_COMPARE(detailsItem()->width() + here->width() + ancestor->width() + 2, 1089.0);
         QTRY_VERIFY2(xInColumns(ancestor) >= -0.5 && xInColumns(ancestor) + ancestor->width() <= 1089.5,
                      qPrintable(QString("wide ancestor=[%1,%2]").arg(xInColumns(ancestor)).arg(xInColumns(ancestor) + ancestor->width())));
 
@@ -7483,7 +7477,8 @@ private slots:
             });
         };
         const auto xInColumns = [&](QQuickItem *item) {
-            return item->mapToItem(columns, QPointF(0, 0)).x();
+            const qreal x = item->mapToItem(columns, QPointF(0, 0)).x();
+            return mirrored ? columns->width() - x - item->width() : x;
         };
         const auto detailsItem = [&]() -> QQuickItem * {
             return columns->property("details").value<QQuickItem *>();
@@ -7571,7 +7566,7 @@ private slots:
         QTRY_VERIFY((here = findList(dirA)) != nullptr);
         QCOMPARE(xInColumns(here), ancAX);
         QTRY_VERIFY(detailsItem() && detailsItem()->isVisible());
-        QCOMPARE(detailsItem()->width(), 1089.0 - 261.0);
+        QCOMPARE(detailsItem()->width() + here->width() + 1 + ancAX, 1089.0);
 
         // 3. Scroll-left, scroll-right, then empty-space deselect keeps `here` still,
         // and a horizontal wheel notch toward older ancestors after deselecting
@@ -7757,7 +7752,8 @@ private slots:
             });
         };
         const auto xInColumns = [&](QQuickItem *item) {
-            return item->mapToItem(columns, QPointF(0, 0)).x();
+            const qreal x = item->mapToItem(columns, QPointF(0, 0)).x();
+            return mirrored ? columns->width() - x - item->width() : x;
         };
         const auto detailsItem = [&]() -> QQuickItem * {
             return columns->property("details").value<QQuickItem *>();
@@ -7856,13 +7852,14 @@ private slots:
         QTRY_COMPARE(root->property("cursor").toInt(), -1);
         QCOMPARE(backend.folder()->selectedCount(), 0);
         QTRY_VERIFY((here = findList(dirA)) != nullptr);
-        QCOMPARE(xInColumns(here), ancAXDeep);
+        QVERIFY(xInColumns(here) <= ancAXDeep && xInColumns(here) + here->width() <= columns->width());
         QVERIFY(!findList(dirB));
         QVERIFY(!findList(dirC));
         QVERIFY(!detailsItem());
 
         // 5. Double-clicking a folder in an ancestor column selects then enters it.
         window->resize(1089, 500);
+        QTRY_COMPARE(columns->width(), 1089.0);
         backend.navigate(dirC);
         QTRY_COMPARE(backend.folder()->rowCount(), 3);
         QTRY_VERIFY((ancA = findList(dirA)) != nullptr);
@@ -7929,7 +7926,7 @@ private slots:
         // to reveal `inside` (narrow viewport) still opens that folder instead
         // of selecting a child row that scrolled under the pointer.
         window->resize(560, 500);
-        QTRY_COMPARE(flick->width(), 560.0);
+        QTRY_COMPARE(columns->width(), 560.0);
         backend.navigate(dirC);
         QTRY_COMPARE(backend.folder()->rowCount(), 3);
         // Scroll so `ancA` sits on the trailing half of the narrow viewport where
@@ -7950,7 +7947,7 @@ private slots:
         // 11. Clicking empty space in a column whose folder was removed on disk
         // preserves the current folder and selection.
         window->resize(1089, 500);
-        QTRY_COMPARE(flick->width(), 1089.0);
+        QTRY_COMPARE(columns->width(), 1089.0);
         backend.navigate(dirC);
         QTRY_COMPARE(backend.folder()->rowCount(), 3);
         QTRY_VERIFY((here = findList(dirC)) != nullptr);
@@ -7981,10 +7978,9 @@ private slots:
         QCoreApplication::processEvents();
         QCOMPARE(backend.path(), dirA);
 
-        // 13. Double-clicking an ancestor folder when promotion exposes blank
-        // viewport space under the pointer still opens that folder.
+        // 13. Double-clicking an ancestor folder after reflow still opens that folder.
         window->resize(700, 500);
-        QTRY_COMPARE(flick->width(), 700.0);
+        QTRY_COMPARE(columns->width(), 700.0);
         backend.navigate(dirC);
         QTRY_COMPARE(backend.folder()->rowCount(), 2);
         const qreal wideMost = qMax(0.0, flick->property("contentWidth").toReal() - flick->width());
@@ -7993,24 +7989,19 @@ private slots:
         QTRY_VERIFY((ancB = findList(dirB)) != nullptr);
         QQuickItem *cInB = nullptr;
         QTRY_VERIFY((cInB = findRow(ancB, dirC)) != nullptr);
-        // Click the visible leading slice of `ancB` (around x ~ 562 in a 700 px
-        // viewport); promoting `ancB` moves `ancB` + `inside` to [0, 521], exposing
-        // blank viewport space at x ~ 562 for the second tap.
         const qreal cInBLocalX = mirrored ? cInB->width() - 40.0 : 40.0;
         const QPoint blankTapPt = cInB->mapToScene(QPointF(cInBLocalX, cInB->height() / 2)).toPoint();
         QVERIFY(blankTapPt.x() >= 0 && blankTapPt.x() < 700);
         // Send the two taps separately so we verify Tap 1 actually promoted `dirB`
-        // and shifted `row` away from `blankTapPt` into blank viewport space.
+        // before the second tap.
         QTest::mouseClick(window, Qt::LeftButton, {}, blankTapPt);
         QTRY_COMPARE(backend.path(), dirB);
         QTRY_COMPARE(backend.folder()->selectedPaths(), QStringList({dirC}));
         QTRY_VERIFY((here = findList(dirB)) != nullptr);
         QTRY_VERIFY((insideC = findList(dirC)) != nullptr);
-        const qreal hereMinX = xInColumns(here);
-        const qreal hereMaxX = hereMinX + here->width();
-        const qreal insideMinX = xInColumns(insideC);
-        const qreal insideMaxX = insideMinX + insideC->width();
-        QVERIFY(blankTapPt.x() < qMin(hereMinX, insideMinX) || blankTapPt.x() >= qMax(hereMaxX, insideMaxX));
+        // The preview now fills the old blank space. A second click there
+        // must still open the originally clicked folder.
+        QVERIFY(xInColumns(insideC) + insideC->width() == columns->width());
         QTest::mouseClick(window, Qt::LeftButton, {}, blankTapPt);
         QTRY_COMPARE(backend.path(), dirC);
         QTRY_COMPARE(root->property("cursor").toInt(), 0);
@@ -8029,7 +8020,7 @@ private slots:
         for (int i = 0; i < 25; ++i)
             write(home.filePath(QString("tall/file-%1.txt").arg(i, 2, 10, QLatin1Char('0'))), "x");
         window->resize(1089, 320);
-        QTRY_COMPARE(flick->width(), 1089.0);
+        QTRY_COMPARE(columns->width(), 1089.0);
         backend.navigate(dirTallTarget);
         QTRY_VERIFY((here = findList(dirTallTarget)) != nullptr);
         QQuickItem *ancTall = nullptr;

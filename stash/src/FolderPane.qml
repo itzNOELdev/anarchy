@@ -768,7 +768,7 @@ FocusScope {
             }
         }
 
-        Item { implicitHeight: 16 }
+        Item { implicitHeight: pane.viewMode === "columns" ? 0 : 16 }
 
         // Columns, list or grid: each takes the folder's model and keeps the
         // pane's one selection. Loaded by URL so unused views aren't compiled

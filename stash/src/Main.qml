@@ -87,7 +87,17 @@ ApplicationWindow {
     onActivePaneChanged: if (active && activePane) activePane.paneBackend.keepWorkingDirectory()
 
     // Remembers the view between launches (~/.config/stash/stash.conf).
+    property real sidebarSize: 190
+    property var columnRatios: ({})
+    onColumnRatiosChanged: preferences.widths = JSON.stringify(columnRatios)
     Settings {
+        id: preferences
+        property alias sidebarSize: win.sidebarSize
+        property string widths: ""
+        Component.onCompleted: {
+            try { win.columnRatios = JSON.parse(widths || "{}") || {} }
+            catch (error) { win.columnRatios = {} }
+        }
         property alias viewMode: win.viewMode
         property alias zoom: win.zoom
     }
@@ -182,10 +192,18 @@ ApplicationWindow {
                 id: sidebar
                 pane: win.activePane
                 Layout.topMargin: parent.parent.barHeight
-                Layout.preferredWidth: Math.round(190 * theme.textScale)
+                Layout.preferredWidth: Math.round(Math.min(win.width * 0.4, Math.max(154, win.sidebarSize) * theme.textScale))
                 Layout.fillHeight: true
             }
-            Rectangle { Layout.topMargin: parent.parent.barHeight; Layout.fillHeight: true; implicitWidth: 1; color: Qt.alpha(theme.foreground, 0.12) }
+            ResizeHandle {
+                Layout.topMargin: parent.parent.barHeight
+                Layout.fillHeight: true
+                implicitWidth: 1
+                z: 2
+                position: sidebar.width
+                onMoved: value => win.sidebarSize = Math.max(154, Math.min(win.width * 0.4, value) / theme.textScale)
+                onReset: win.sidebarSize = 190
+            }
 
             FolderPane {
                 id: leftPane

@@ -77,7 +77,7 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 28
+        anchors.margins: Math.min(20, Math.round(pane.width * 0.045))
         spacing: 22
         visible: pane.hasItem
 
