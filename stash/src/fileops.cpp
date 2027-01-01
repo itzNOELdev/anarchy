@@ -2907,8 +2907,11 @@ void FileOps::setDefaultApp(const QString &path, const QString &appId) {
 }
 
 void FileOps::openTerminal(const QString &folder) {
-    // xdg-terminal-exec starts the terminal Reynard is set up with.
-    if (!QProcess::startDetached("xdg-terminal-exec", {"--dir=" + folder}, folder))
+    // A running terminal server can inherit its previous tab's directory.
+    // Set it inside the new process too, without parsing the path as shell text.
+    const QString shell = qEnvironmentVariable("SHELL", "/bin/sh");
+    if (!QProcess::startDetached("xdg-terminal-exec",
+                                 {"--dir=" + folder, "--", "/usr/bin/env", "-C", folder, shell}, folder))
         emit failed(tr("Couldn't start a terminal: xdg-terminal-exec isn't installed."));
 }
 

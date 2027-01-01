@@ -1043,10 +1043,22 @@ private slots:
         const QString bin = dir.filePath("bin");
         QVERIFY(QDir().mkpath(bin));
         const QString stub = bin + "/xdg-terminal-exec";
-        write(stub, ("#!/bin/sh\nPATH=/usr/bin:/bin\nwhile [ \"$1\" != -- ]; do shift; done; shift\necho | \"$@\" > \""
+        write(stub, ("#!/bin/sh\nPATH=/usr/bin:/bin\nwhile [ $# -gt 0 ] && [ \"$1\" != -- ]; do shift; done; shift\ncd /\necho | \"$@\" > \""
                      + dir.filePath("said") + ".new\"\nmv \"" + dir.filePath("said") + ".new\" \"" + dir.filePath("said") + "\"\n").toUtf8());
         QVERIFY(QFile(stub).setPermissions(QFileDevice::WriteOwner | QFileDevice::ExeOwner | QFileDevice::ReadOwner));
         const auto path = pathAt(bin);
+        // A terminal server starts commands in its previous tab's directory.
+        const QString requested = dir.filePath("Template & Notes");
+        QVERIFY(QDir().mkdir(requested));
+        {
+            const auto shell = envGuard("SHELL", QStringLiteral("/usr/bin/pwd"));
+            ops.openTerminal(requested);
+            QTRY_VERIFY(QFile::exists(dir.filePath("said")));
+            QFile output(dir.filePath("said"));
+            QVERIFY(output.open(QIODevice::ReadOnly));
+            QCOMPARE(QString::fromUtf8(output.readAll()).trimmed(), requested);
+            QVERIFY(output.remove());
+        }
         ops.run(broken, true);
         QTRY_VERIFY(QFile::exists(dir.filePath("said")));
         QFile said(dir.filePath("said"));
