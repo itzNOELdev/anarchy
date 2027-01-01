@@ -46,11 +46,13 @@ RUN dnf -y install htop
 RUN bootc container lint
 ```
 
-- The packages already added and removed are written into it, as the list no longer counts once there is a Containerfile. Without any, the example line is a comment.
+- Moving from the list to a Containerfile is a path of its own, and goes one way. Everything added and removed so far is written into the new file, one package a line, as the same `dnf` steps the list is built with, so the first build gives the same system. It names what it carried over. Without a list, the example line is a comment.
+- Nothing is ever read back from a Containerfile into the list, as it can hold anything. The list stays as it was on the day of the move, unused.
+- Running `reynard image custom` again opens the file that is there, and never writes over it.
 - `reynard update` looks for a newer image to start from, and builds the same changes on top of it. Nothing has to be edited for an update, a switch of edition, or a change of channel.
 - The tested image's signature is checked before anything is built on it.
 - Before the result is used, it is checked to still be Reynard: the desktop's packages, its kernel and its boot files are there, and `bootc container lint` passes. A Containerfile that starts from something else, or removes part of the desktop, stops there with the reason, and the running system stays as it is.
-- When a new image makes the Containerfile fail, the update says so and keeps the current system. `reynard image custom --off` goes back to the image without it, and keeps the file.
+- When a new image makes the Containerfile fail, the update says so and keeps the current system. `reynard image custom --off` goes back to the list as it was, and keeps the file for later.
 
 ## Files
 
@@ -106,7 +108,7 @@ A Dev checkout has to belong to an administrator, and nobody else may be able to
 
 ## Checks
 
-- Tests for the list (add, remove, both at once, an own Containerfile, a damaged file), the choice of apps to build, and the checkout's ownership.
+- Tests for the list (add, remove, both at once, moving to an own Containerfile with the same packages before and after, a damaged file), the choice of apps to build, and the checkout's ownership.
 - In a VM: each channel from Stable and back, an update with a package list, a failed and a stopped build, going back a version, a full disk, `dev try` gone after a restart, `dev link` still there, and neither reaching another user.
 - Once with SELinux on.
 - Build times measured on the average user's computer before the manual names one.
