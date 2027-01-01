@@ -22,6 +22,7 @@
 #include "actionregistry.h"
 #include "backend.h"
 #include "fileops.h"
+#include "fileproperties.h"
 #include "foldermodel.h"
 #include "foreignparent.h"
 #include "mounter.h"
@@ -29,6 +30,7 @@
 #include "shelfmodel.h"
 #include "sidebarconfig.h"
 #include "smartfolders.h"
+#include "storagemanager.h"
 #include "tabmodel.h"
 #include "tagstore.h"
 
@@ -77,6 +79,8 @@ Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *
       m_smartFolders(new SmartFolderStore(this)),
       m_sidebarConfig(new SidebarConfig(this)),
       m_opsCenter(new OperationsCenter(this)),
+      m_fileProps(new FileProperties(this)),
+      m_storage(new StorageManager(this)),
       m_component((initQmlCache(), engine), QUrl("qrc:/StashUI/Main.qml")),
       m_pane(engine, QUrl("qrc:/StashUI/FolderPane.qml")) {
     m_shelf->loadPins();
@@ -90,6 +94,8 @@ Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *
     engine->rootContext()->setContextProperty("smartFolders", m_smartFolders);
     engine->rootContext()->setContextProperty("sidebarConfig", m_sidebarConfig);
     engine->rootContext()->setContextProperty("opsCenter", m_opsCenter);
+    engine->rootContext()->setContextProperty("fileProps", m_fileProps);
+    engine->rootContext()->setContextProperty("storage", m_storage);
     // Only a file chooser's windows have one.
     engine->rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
 }

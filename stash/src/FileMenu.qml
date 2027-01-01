@@ -472,6 +472,17 @@ StashMenu {
         onTriggered: fileMenu.hostWindow.openDuplicates(fileMenu.target.path)
     }
     StashMenuItem {
+        shown: fileMenu.forItem && !fileMenu.forFolder && fileMenu.forFiles && !fileMenu.trashView
+               && typeof storage !== "undefined" && !!storage && fileOps.canBurn(fileMenu.target.path)
+        text: qsTr("Mount Image Read-Only")
+        onTriggered: storage.mountIso(fileMenu.target.path)
+    }
+    StashMenuItem {
+        shown: fileMenu.forItem && fileMenu.forFiles && !!fileMenu.hostWindow && !!fileMenu.hostWindow.openProperties
+        text: qsTr("Properties…")
+        onTriggered: fileMenu.hostWindow.openProperties(fileMenu.paths.length > 0 ? fileMenu.paths : [fileMenu.target.path])
+    }
+    StashMenuItem {
         property string actionId: "file.duplicate"
         shown: !fileMenu.trashView && fileMenu.forItem && fileMenu.forFiles && fileMenu.menuShown("file.duplicate")
         text: qsTr("Duplicate")

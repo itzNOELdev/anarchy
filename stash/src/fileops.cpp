@@ -3635,27 +3635,45 @@ bool FileOps::canBurn(const QString &path) const {
 
 QVariantList FileOps::burnTargets(const QString &image) const {
     const qint64 size = QFileInfo(image).size();
-    QVariantList targets;
-    for (const Disk &disk : Disks::instance()->list()) {
-        const Disks::Fit fit = Disks::fit(disk, size);
-        if (fit == Disks::Unfit || Disks::holds(disk, image))
+    const QList<Disk> all = Disks::instance()->list();
+    QList<QPair<Disk, Disks::Fit>> eligible;
+    QHash<QString, int> titleCounts;
+    for (const Disk &d : all) {
+        const Disks::Fit fit = Disks::fit(d, size);
+        if (fit == Disks::Unfit || Disks::holds(d, image))
             continue;
+        eligible.append({d, fit});
+        ++titleCounts[Disks::title(d)];
+    }
+    QVariantList targets;
+    for (const auto &entry : eligible) {
+        const Disk &disk = entry.first;
+        const Disks::Fit fit = entry.second;
         const QString title = Disks::title(disk);
+        const bool ambiguous = disk.identity.isEmpty() || titleCounts.value(title) > 1;
         targets << QVariantMap{{"id", disk.identity},
                                {"title", title},
-                               {"text", fit == Disks::Fits ? title : tr("%1 (too small)").arg(title)},
-                               {"enabled", fit == Disks::Fits}};
+                               {"text", fit == Disks::Fits ? (ambiguous ? tr("%1 (check identity)").arg(title) : title)
+                                                           : tr("%1 (too small)").arg(title)},
+                               {"model", disk.model},
+                               {"vendor", disk.vendor},
+                               {"device", disk.device},
+                               {"size", disk.size},
+                               {"imageSize", size},
+                               {"removable", disk.removable},
+                               {"ambiguous", ambiguous},
+                               {"enabled", fit == Disks::Fits && !disk.identity.isEmpty()}};
     }
     return targets;
 }
 
-void FileOps::burn(const QString &image, const QString &id) {
+void FileOps::burn(const QString &image, const QString &id, bool verify) {
     if (!idle(Lane::Drive))
         return;
     const QFileInfo info(image);
     const auto disks = Disks::instance();
     const std::optional<Disk> disk = disks->diskWithId(id);
-    if (!disk || Disks::fit(*disk, info.size()) != Disks::Fits || Disks::holds(*disk, image)) {
+    if (!disk || id.isEmpty() || Disks::fit(*disk, info.size()) != Disks::Fits || Disks::holds(*disk, image)) {
         emit failed(tr("%1 can't be burned onto that drive.").arg(info.fileName()));
         return;
     }
@@ -3669,9 +3687,9 @@ void FileOps::burn(const QString &image, const QString &id) {
             return job.bytes > 0 ? tr("Burning %1 to %2: %3 of %4…").arg(file, drive, Disks::size(job.bytes), Disks::size(size))
                                  : tr("Burning %1 to %2…").arg(file, drive);
         },
-        [disks, disk = *disk, image, size](Job &job) {
+        [disks, disk = *disk, image, size, verify](Job &job) {
             job.totalBytes = size;
-            return disks->burnImage(disk, image, job.cancelled, job.bytes);
+            return disks->burnImage(disk, image, job.cancelled, job.bytes, verify);
         },
         [this, file, drive](const Disks::WorkResult &result, const Job &job) {
             emit drivesChanged();
@@ -3680,12 +3698,13 @@ void FileOps::burn(const QString &image, const QString &id) {
             const auto notify = [this](const QString &summary, const QString &body, bool urgent) {
                 Notifications::instance()->send({summary, body, urgent}, this, [this] { emit activateRequested(); });
             };
+            const QString doneVerb = result.verified ? tr("Burned & verified %1") : tr("Burned %1");
             if (!result.error.isEmpty() && !job.cancelled)
                 notify(tr("Couldn't burn %1 to %2").arg(file, drive), result.error, true);
             else if (!job.cancelled && !result.afterError.isEmpty())
-                notify(tr("Burned %1").arg(file), tr("Couldn't eject %1. %2").arg(drive, result.afterError), false);
+                notify(doneVerb.arg(file), tr("Couldn't eject %1. %2").arg(drive, result.afterError), false);
             else if (!job.cancelled)
-                notify(tr("Burned %1").arg(file), tr("%1 is ejected and safe to remove.").arg(drive), false);
+                notify(doneVerb.arg(file), tr("%1 is ejected and safe to remove.").arg(drive), false);
             if (!result.error.isEmpty())
                 emit failed(tr("Couldn't burn %1 to %2. %3").arg(file, drive, result.error));
             else if (job.cancelled && job.bytes == 0)
@@ -3693,7 +3712,9 @@ void FileOps::burn(const QString &image, const QString &id) {
             else if (job.cancelled)
                 emit notice(tr("Stopped burning. %1 now holds only part of %2.").arg(drive, file));
             else if (!result.afterError.isEmpty())
-                emit failed(tr("Burned %1 to %2, but couldn't eject it. %3").arg(file, drive, result.afterError));
+                emit failed(tr("%1 to %2, but couldn't eject it. %3").arg(doneVerb.arg(file), drive, result.afterError));
+            else if (result.verified)
+                emit notice(tr("Burned and SHA-256 verified %1 on %2. It's safe to remove now.").arg(file, drive));
             else
                 emit notice(tr("Burned %1 to %2. It's safe to remove now.").arg(file, drive));
         },

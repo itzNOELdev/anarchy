@@ -40,4 +40,11 @@ StashMenu {
         text: qsTr("Format…")
         onTriggered: menu.formatRequested(menu.disk)
     }
+    StashMenuItem {
+        text: qsTr("Storage & Devices…")
+        onTriggered: {
+            if (typeof storage !== "undefined" && storage && menu.Window.window && menu.Window.window.openStorage)
+                menu.Window.window.openStorage("", 0)
+        }
+    }
 }

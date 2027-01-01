@@ -1,5 +1,6 @@
 #include "disks.h"
 
+#include <QCryptographicHash>
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -166,6 +167,16 @@ public:
         // The message's own copy closes with it.
         *fd = descriptor.isValid() ? fcntl(descriptor.fileDescriptor(), F_DUPFD_CLOEXEC, 0) : -1;
         return *fd < 0 ? tr("The drive couldn't be opened.") : QString();
+    }
+
+    QString openForRead(const Disk &disk, int *fd) override {
+        const QDBusMessage reply = call(disk.block, prefix + "Block", "OpenDevice",
+                                        {QString("r"), QVariantMap{{"flags", int(O_RDONLY | O_CLOEXEC)}}});
+        if (reply.type() == QDBusMessage::ErrorMessage)
+            return failure(reply);
+        const auto descriptor = reply.arguments().value(0).value<QDBusUnixFileDescriptor>();
+        *fd = descriptor.isValid() ? fcntl(descriptor.fileDescriptor(), F_DUPFD_CLOEXEC, 0) : -1;
+        return *fd < 0 ? tr("The drive couldn't be opened for verification.") : QString();
     }
 
     QString eject(const Disk &disk) override {
@@ -644,8 +655,9 @@ QString Disks::writeImage(const QString &image, int fd, const std::atomic<bool> 
 }
 
 Disks::WorkResult Disks::burnImage(const Disk &disk, const QString &image, const std::atomic<bool> &cancelled,
-                                   std::atomic<qint64> &bytes) {
+                                   std::atomic<qint64> &bytes, bool verify) {
     WorkResult result;
+    result.outcome = QStringLiteral("failed");
     const Hold hold = acquire(activityKey(disk), Activity::Write);
     if (!hold) {
         result.error = tr("Something is still using it.");
@@ -662,8 +674,10 @@ Disks::WorkResult Disks::burnImage(const Disk &disk, const QString &image, const
     if (result.error = releaseForWrite(*fresh); !result.error.isEmpty())
         return result;
     // Cancelled while it was let go of, nothing's erased yet.
-    if (cancelled)
+    if (cancelled) {
+        result.outcome = QStringLiteral("cancelled");
         return result;
+    }
     int fd = -1;
     if (result.error = open(*fresh, &fd); !result.error.isEmpty())
         return result;
@@ -673,12 +687,71 @@ Disks::WorkResult Disks::burnImage(const Disk &disk, const QString &image, const
         result.error = tr("The drive was changed or removed.");
     else
         result.error = writeImage(image, fd, cancelled, bytes);
+
     ::close(fd);
+    if (result.error.isEmpty() && !cancelled && verify) {
+        const qint64 imgSize = QFileInfo(image).size();
+        int rfd = -1;
+        const QString openErr = openForRead(*fresh, &rfd);
+        if (!openErr.isEmpty() || rfd < 0) {
+            result.error = openErr.isEmpty() ? tr("Device does not support read-back verification.") : openErr;
+        } else if (imgSize > 0) {
+            QCryptographicHash srcHash(QCryptographicHash::Sha256);
+            QCryptographicHash dstHash(QCryptographicHash::Sha256);
+            QFile src(image);
+            if (!src.open(QIODevice::ReadOnly)) {
+                result.error = tr("Couldn't re-read image for verification.");
+            } else {
+                QByteArray sBuf(1 << 20, '\0');
+                QByteArray dBuf(1 << 20, '\0');
+                qint64 remaining = imgSize;
+                while (remaining > 0 && !cancelled) {
+                    const qint64 want = qMin(remaining, qint64(sBuf.size()));
+                    const qint64 sr = src.read(sBuf.data(), want);
+                    if (sr <= 0) {
+                        result.error = tr("Couldn't re-read image for verification.");
+                        break;
+                    }
+                    qint64 got = 0;
+                    while (got < sr) {
+                        const ssize_t dr = ::read(rfd, dBuf.data() + got, size_t(sr - got));
+                        if (dr < 0 && errno == EINTR)
+                            continue;
+                        if (dr <= 0) {
+                            result.error = tr("Read-back verification failed (%1).").arg(qt_error_string(dr < 0 ? errno : EIO));
+                            break;
+                        }
+                        got += dr;
+                    }
+                    if (!result.error.isEmpty())
+                        break;
+                    srcHash.addData(QByteArrayView(sBuf.constData(), sr));
+                    dstHash.addData(QByteArrayView(dBuf.constData(), sr));
+                    remaining -= sr;
+                }
+                if (result.error.isEmpty() && !cancelled) {
+                    if (srcHash.result() == dstHash.result())
+                        result.verified = true;
+                    else
+                        result.error = tr("Read-back verification mismatch: written data differs from source image.");
+                }
+            }
+            ::close(rfd);
+        } else {
+            ::close(rfd);
+            result.error = tr("Image is empty; nothing to verify.");
+        }
+    }
     // Only a whole image is let go of; a partial one stays, to be
     // burned again.
-    if (result.error.isEmpty() && !cancelled) {
+    if (cancelled) {
+        result.outcome = QStringLiteral("cancelled");
+    } else if (result.error.isEmpty()) {
         result.completed = true;
+        result.outcome = result.verified ? QStringLiteral("verified") : QStringLiteral("written");
         result.afterError = eject(*fresh);
+    } else {
+        result.outcome = QStringLiteral("failed");
     }
     return result;
 }

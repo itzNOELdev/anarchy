@@ -197,6 +197,8 @@ ApplicationWindow {
                                          || (!!paletteLoader.item && paletteLoader.item.up) || (!!prefsLoader.item && prefsLoader.item.up)
                                          || (!!tagDialogLoader.item && tagDialogLoader.item.up) || (!!smartFolderDialogLoader.item && smartFolderDialogLoader.item.up)
                                          || (!!opsPanelLoader.item && opsPanelLoader.item.up) || (!!duplicatesLoader.item && duplicatesLoader.item.up)
+                                         || (!!propertiesLoader.item && propertiesLoader.item.up) || (!!storageLoader.item && storageLoader.item.up)
+                                         || (!!burnLoader.item && burnLoader.item.up)
 
     function openOperations() {
         if (chooser) return
@@ -207,6 +209,23 @@ ApplicationWindow {
         if (chooser) return
         duplicatesLoader.active = true
         duplicatesLoader.item.openFor(folder || (activePane ? activePane.paneBackend.path : places.home))
+    }
+    function openProperties(paths) {
+        if (chooser) return
+        propertiesLoader.active = true
+        const list = paths && paths.length > 0 ? paths : (activePane ? activePane.selectedPaths() : [])
+        if (list.length > 0)
+            propertiesLoader.item.openFor(list)
+    }
+    function openStorage(startPath, initialTab) {
+        if (chooser) return
+        storageLoader.active = true
+        storageLoader.item.openDialog(startPath || (activePane ? activePane.paneBackend.path : places.home), initialTab || 0)
+    }
+    function openBurn(imagePath, target) {
+        if (chooser) return
+        burnLoader.active = true
+        burnLoader.item.openFor(imagePath, target)
     }
 
     function openCommandPalette() {
@@ -331,6 +350,9 @@ ApplicationWindow {
         case "window.commandPalette": win.openCommandPalette(); break
         case "window.operations": win.openOperations(); break
         case "file.findDuplicates": win.openDuplicates(b ? b.path : places.home); break
+        case "file.properties": win.openProperties(paths.length > 0 ? paths : (b ? [b.path] : [])); break
+        case "storage.manager": win.openStorage(b ? b.path : places.home, 0); break
+        case "storage.usage": win.openStorage(b ? b.path : places.home, 1); break
         case "window.preferences": win.openPreferences("general"); break
         case "window.help": win.helpVisible = !win.helpVisible; break
         }
@@ -840,6 +862,30 @@ ApplicationWindow {
             z: 55
             active: false
             source: "DuplicatesDialog.qml"
+        }
+
+        Loader {
+            id: propertiesLoader
+            anchors.fill: parent
+            z: 56
+            active: false
+            source: "PropertiesDialog.qml"
+        }
+
+        Loader {
+            id: storageLoader
+            anchors.fill: parent
+            z: 57
+            active: false
+            source: "StorageDialog.qml"
+        }
+
+        Loader {
+            id: burnLoader
+            anchors.fill: parent
+            z: 58
+            active: false
+            source: "BurnDialog.qml"
         }
 
         // Compact process-wide Operations pill when jobs run or need attention (Phase 13.1).

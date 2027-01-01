@@ -16,7 +16,9 @@
 #include <sys/stat.h>
 #include <thread>
 
+#include "fileproperties.h"
 #include "mounter.h"
+#include "storagemanager.h"
 
 // GIO's headers use `signals` as a struct member, which Qt defines as a
 // keyword.
@@ -3841,7 +3843,7 @@ private slots:
         QVERIFY(root->property("driveAtCalls").toStringList().isEmpty());
 
         const int menuCount = driveMenu->property("count").toInt();
-        QCOMPARE(menuCount, 4);
+        QCOMPARE(menuCount, 5);
         auto menuItem = [&](int index) -> QQuickItem * {
             QQuickItem *item = nullptr;
             QMetaObject::invokeMethod(driveMenu, "itemAt", Q_RETURN_ARG(QQuickItem *, item), Q_ARG(int, index));
@@ -3851,7 +3853,10 @@ private slots:
         QQuickItem *releaseItem = menuItem(1);
         QQuickItem *sepItem = menuItem(2);
         QQuickItem *formatItem = menuItem(3);
-        QVERIFY(mountItem && releaseItem && sepItem && formatItem);
+        QQuickItem *storageItem = menuItem(4);
+        QVERIFY(mountItem && releaseItem && sepItem && formatItem && storageItem);
+        QCOMPARE(storageItem->property("text").toString(), QString("Storage & Devices…"));
+        QCOMPARE(storageItem->property("shown").toBool(), true);
         QCOMPARE(mountItem->property("text").toString(), QString("Mount"));
         QCOMPARE(mountItem->property("shown").toBool(), true);
         QCOMPARE(releaseItem->property("shown").toBool(), false);
@@ -3865,6 +3870,100 @@ private slots:
         QCOMPARE(root->property("mountIdentities").toStringList().last(), QString("disk-1"));
         QVERIFY(QMetaObject::invokeMethod(driveMenu, "close"));
         QTRY_VERIFY(!driveMenu->property("visible").toBool());
+    }
+
+    void phase14PropertiesStorageAndVerifiedBurn()
+    {
+        QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkpath("tree/sub"));
+        const QString f1 = dir.filePath("tree/a.txt");
+        const QString f2 = dir.filePath("tree/sub/b.bin");
+        const QString link = dir.filePath("tree/sub/sym.txt");
+        {
+            QFile a(f1); QVERIFY(a.open(QIODevice::WriteOnly)); a.write("hello");
+            QFile b(f2); QVERIFY(b.open(QIODevice::WriteOnly)); b.write(QByteArray(1024, 'x'));
+        }
+        QVERIFY(QFile::link(f1, link));
+
+        // 1. Single & multi-selection inspect (symlink target, mixed flags, mode formatting).
+        FileProperties props;
+        const QVariantMap single = props.inspect({f1});
+        QCOMPARE(single.value("name").toString(), QStringLiteral("a.txt"));
+        QCOMPARE(single.value("logicalSize").toLongLong(), 5LL);
+        QVERIFY(single.value("canEditPermissions").toBool());
+        const QVariantMap linkInfo = props.inspect({link});
+        QVERIFY(linkInfo.value("isSymlink").toBool());
+        QCOMPARE(linkInfo.value("symlinkTarget").toString(), f1);
+        QVERIFY(!linkInfo.value("canEditPermissions").toBool());
+        const QVariantMap multi = props.inspect({f1, f2});
+        QVERIFY(multi.value("multi").toBool());
+        QCOMPARE(multi.value("logicalSize").toLongLong(), 1029LL);
+        QCOMPARE(multi.value("fileCount").toInt(), 2);
+
+        // 2. Deduplicated overlapping tree scan & symlink skip & cancel flag.
+        const QVariantMap scan = FileProperties::scanTotalsSync({dir.filePath("tree"), dir.filePath("tree/sub")});
+        QCOMPARE(scan.value("fileCount").toInt(), 2); // a.txt + b.bin (symlink skipped, sub deduplicated!)
+        QCOMPARE(scan.value("logicalSize").toLongLong(), 1029LL);
+        QCOMPARE(scan.value("skippedSymlinks").toInt(), 1);
+        std::atomic<bool> cancelFlag{true};
+        const QVariantMap cancelledScan = FileProperties::scanTotalsSync({dir.filePath("tree")}, &cancelFlag);
+        QVERIFY(cancelledScan.value("cancelled").toBool());
+        QVERIFY(cancelledScan.value("partial").toBool());
+
+        // 3. Chmod preview & apply reject symlinks and invalid octal; succeed on real file.
+        QVERIFY(!props.applyPermissions(link, QStringLiteral("0644"), false).value("ok").toBool());
+        QVERIFY(!props.applyPermissions(f1, QStringLiteral("9999"), false).value("ok").toBool());
+        const QVariantMap preview = props.previewChmodScope(dir.filePath("tree"), true);
+        QCOMPARE(preview.value("files").toInt(), 2);
+        QCOMPARE(preview.value("skippedSymlinks").toInt(), 1);
+        QVERIFY(props.applyPermissions(f1, QStringLiteral("0600"), false).value("ok").toBool());
+        QCOMPARE(props.inspect({f1}).value("modeOctal").toString(), QStringLiteral("0600"));
+
+        // 4. App-local drive display label & disk usage breakdown.
+        StorageManager sm;
+        sm.setDisplayLabel(QStringLiteral("test-uuid-123"), QStringLiteral("Backup Stick"));
+        QCOMPARE(sm.displayLabel(QStringLiteral("test-uuid-123")), QStringLiteral("Backup Stick"));
+        sm.setDisplayLabel(QStringLiteral("test-uuid-123"), QString());
+        const QVariantMap usage = StorageManager::diskUsageSync(dir.filePath("tree"));
+        QCOMPARE(usage.value("totalBytes").toLongLong(), 1029LL);
+        QVERIFY(!usage.value("items").toList().isEmpty());
+
+        // 5. Verified burn outcome on fake disk file.
+        QFile fakeImg(dir.filePath("src.iso"));
+        QVERIFY(fakeImg.open(QIODevice::WriteOnly));
+        QByteArray payload(8192, 'Z');
+        fakeImg.write(payload);
+        fakeImg.close();
+        const QString fakeDiskPath = dir.filePath("fake.img");
+        {
+            QFile d(fakeDiskPath);
+            QVERIFY(d.open(QIODevice::WriteOnly));
+            d.resize(16384);
+        }
+        auto fake = std::make_shared<FakeDisks>();
+        Disk d;
+        d.block = QStringLiteral("/org/fake/disk1");
+        d.drive = QStringLiteral("/org/fake/drv1");
+        d.device = QStringLiteral("/dev/fake0");
+        d.identity = QStringLiteral("FAKE-ID-1");
+        d.model = QStringLiteral("Fake USB");
+        d.size = 16384;
+        d.removable = true;
+        fake->disks = {d};
+        fake->device = fakeDiskPath;
+        auto prev = Disks::instance();
+        Disks::replace(fake);
+        std::atomic<bool> burnCancel{false};
+        std::atomic<qint64> burnBytes{0};
+        const Disks::WorkResult okRes = Disks::instance()->burnImage(d, fakeImg.fileName(), burnCancel, burnBytes, true);
+        QVERIFY(okRes.error.isEmpty());
+        QVERIFY(okRes.completed);
+        QVERIFY(okRes.verified);
+        QCOMPARE(okRes.outcome, QStringLiteral("verified"));
+        burnCancel = true;
+        const Disks::WorkResult cancelRes = Disks::instance()->burnImage(d, fakeImg.fileName(), burnCancel, burnBytes, true);
+        QCOMPARE(cancelRes.outcome, QStringLiteral("cancelled"));
+        Disks::replace(prev);
     }
 };
 

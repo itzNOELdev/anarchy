@@ -9,12 +9,14 @@
 class ActionRegistry;
 class Backend;
 class FileOps;
+class FileProperties;
 class OperationsCenter;
 class Places;
 class Plugins;
 class ShelfModel;
 class SidebarConfig;
 class SmartFolderStore;
+class StorageManager;
 class TabModel;
 class TagStore;
 class QQmlContext;
@@ -63,6 +65,8 @@ public:
     SmartFolderStore *smartFolders() const { return m_smartFolders; }
     SidebarConfig *sidebarConfig() const { return m_sidebarConfig; }
     OperationsCenter *opsCenter() const { return m_opsCenter; }
+    FileProperties *fileProps() const { return m_fileProps; }
+    StorageManager *storage() const { return m_storage; }
     // Broadcasts a preference change live to all open normal windows (9.2).
     Q_INVOKABLE void broadcastPreference(const QString &key, const QVariant &value);
 
@@ -192,6 +196,8 @@ private:
     SmartFolderStore *m_smartFolders = nullptr;
     SidebarConfig *m_sidebarConfig = nullptr;
     OperationsCenter *m_opsCenter = nullptr;
+    FileProperties *m_fileProps = nullptr;
+    StorageManager *m_storage = nullptr;
     QQmlComponent m_component;
     QQmlComponent m_pane;
     // Most recently used first.

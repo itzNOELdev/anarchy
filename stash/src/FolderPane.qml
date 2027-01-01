@@ -234,12 +234,16 @@ FocusScope {
                     qsTr("Empty Trash"), () => fileOps.emptyTrash())
     }
 
-    // Burn from an image's menu.
+    // Burn from an image's menu (routes through deliberate BurnDialog with read-back verify).
     function confirmBurn(path, drive) {
+        if (host && host.openBurn) {
+            host.openBurn(path, drive)
+            return
+        }
         const name = path.slice(path.lastIndexOf("/") + 1)
         openConfirm(qsTr("Burn %1?").arg(name),
                     qsTr("Burning %1 erases everything on %2. This can't be undone.").arg(name, drive.title),
-                    qsTr("Burn"), () => fileOps.burn(path, drive.id), true)
+                    qsTr("Burn"), () => fileOps.burn(path, drive.id, true), true)
     }
 
     // Whichever pane has the keyboard is the one keys and the sidebar

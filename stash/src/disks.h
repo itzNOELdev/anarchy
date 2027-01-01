@@ -102,6 +102,12 @@ public:
     // A file descriptor writing to the whole disk, which only udisks may
     // hand out. The caller closes it.
     virtual QString open(const Disk &disk, int *fd) = 0;
+    // Read-only descriptor for optional read-back verification after burning.
+    virtual QString openForRead(const Disk &disk, int *fd) {
+        Q_UNUSED(disk);
+        *fd = -1;
+        return tr("Read-back verification is unavailable for this device.");
+    }
     // Lets the disk go for good, so it's safe to pull out.
     virtual QString eject(const Disk &disk) = 0;
 
@@ -113,6 +119,8 @@ public:
         QString error;
         QString afterError;
         bool completed = false;
+        bool verified = false;
+        QString outcome; // "written", "verified", "failed", "cancelled"
     };
 
     // Per-disk serialization between exclusive writes (format/burn) and
@@ -154,9 +162,10 @@ public:
     WorkResult formatDisk(const Disk &disk, const QString &type, const QString &label,
                           const std::atomic<bool> &cancelled);
     // Releases `disk`, opens it exclusively, verifies it wasn't swapped,
-    // writes `image` counting written bytes in `bytes`, and ejects on success.
+    // writes `image` counting written bytes in `bytes`, optionally verifies
+    // the written bytes by reading back SHA-256, and ejects on success.
     WorkResult burnImage(const Disk &disk, const QString &image, const std::atomic<bool> &cancelled,
-                         std::atomic<qint64> &bytes);
+                         std::atomic<qint64> &bytes, bool verify = false);
     // Copies `image` to the open device `fd` in 4 MiB chunks, counting bytes
     // and stopping when `cancelled` is set; empty, or why it failed.
     static QString writeImage(const QString &image, int fd, const std::atomic<bool> &cancelled,

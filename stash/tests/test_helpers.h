@@ -148,6 +148,11 @@ public:
         *descriptor = fd >= 0 ? fd : ::open(QFile::encodeName(device).constData(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
         return {};
     }
+    QString openForRead(const Disk &disk, int *descriptor) override {
+        Q_UNUSED(disk);
+        *descriptor = ::open(QFile::encodeName(device).constData(), O_RDONLY | O_CLOEXEC);
+        return *descriptor < 0 ? QStringLiteral("openForRead failed") : QString();
+    }
     QString eject(const Disk &disk) override { return made("eject " + disk.block, "eject"); }
 
 private:

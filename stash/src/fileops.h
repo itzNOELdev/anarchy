@@ -261,7 +261,7 @@ public:
     Q_INVOKABLE QVariantList burnTargets(const QString &image) const;
     // Writes the image over the whole disk, then ejects it, as Reynard's
     // iso2sd does.
-    Q_INVOKABLE void burn(const QString &image, const QString &id);
+    Q_INVOKABLE void burn(const QString &image, const QString &id, bool verify = false);
 
     // Stops the work under way at the next file; what's done stays done.
     // What waits behind it still goes ahead: each is let go of on its own.
