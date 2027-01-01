@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QDateTime>
 #include <QHash>
 #include <QObject>
 #include <QPointer>
@@ -19,9 +20,19 @@ public:
         QString body;
         // Stays until dismissed, for what went wrong.
         bool urgent = false;
+        // Stable job identity for coalescing/rate-limiting & stale-click guard (17.3).
+        QString jobId;
+        // Hides private filenames from notification body when requested (17.3).
+        bool redactBody = false;
     };
 
+    static constexpr qint64 kMinProgressIntervalMs = 1500;
     static Notifications *instance();
+
+    // Invalidates any pending notifications belonging to a finished/obsolete job ID.
+    void retireJob(const QString &jobId);
+    // Clears rate-limit state (used by tests).
+    void clearRateLimit();
 
     // Sends `note` unless Stash is the app in use. Clicking it calls
     // `clicked`, as long as `receiver` is still there.
@@ -49,8 +60,11 @@ private:
     struct Click {
         QPointer<QObject> receiver;
         std::function<void()> clicked;
+        QString jobId;
+        bool retired = false;
     };
     // By the id the notification server gave each one still showing.
     QHash<uint, Click> m_clicks;
+    QHash<QString, qint64> m_lastSentMs;
     static std::function<uint(const Note &)> s_sender;
 };

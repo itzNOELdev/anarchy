@@ -3696,7 +3696,7 @@ void FileOps::burn(const QString &image, const QString &id, bool verify) {
             // Said on the desktop too when it ends while Stash's away, but not
             // when stopped, which was done here.
             const auto notify = [this](const QString &summary, const QString &body, bool urgent) {
-                Notifications::instance()->send({summary, body, urgent}, this, [this] { emit activateRequested(); });
+                Notifications::instance()->send({summary, body, urgent, QString{}, false}, this, [this] { emit activateRequested(); });
             };
             const QString doneVerb = result.verified ? tr("Burned & verified %1") : tr("Burned %1");
             if (!result.error.isEmpty() && !job.cancelled)

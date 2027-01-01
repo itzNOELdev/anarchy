@@ -6,6 +6,7 @@
 #include <QUrl>
 
 #include "backend.h"
+#include "shelfbridge.h"
 #include "windows.h"
 
 FileManager1::FileManager1(Windows *windows) : QDBusAbstractAdaptor(windows), m_windows(windows) {}
@@ -17,8 +18,10 @@ bool FileManager1::registerOn(Windows *windows) {
     auto *adaptor = new FileManager1(windows);
     const QString path = QStringLiteral("/org/freedesktop/FileManager1");
     if (bus.registerObject(path, windows)) {
-        if (bus.registerService(QStringLiteral("org.freedesktop.FileManager1")))
+        if (bus.registerService(QStringLiteral("org.freedesktop.FileManager1"))) {
+            ShelfBridge::registerOn(windows);
             return true;
+        }
         bus.unregisterObject(path);
     }
     delete adaptor;
@@ -64,7 +67,13 @@ void FileManager1::ShowItems(const QStringList &uris, const QString &) {
         openInNewWindow(m_windows, info.absolutePath(), info.fileName());
 }
 
-// There is no properties dialog; the preview pane shows the same details.
+// Open the item's folder and launch the Properties dialog for it (Phase 17.2).
 void FileManager1::ShowItemProperties(const QStringList &uris, const QString &startupId) {
+    const QString path = firstLocalPath(uris);
+    if (path.isEmpty())
+        return;
     ShowItems(uris, startupId);
+    if (QObject *win = m_windows->paneView(nullptr, false)) {
+        QMetaObject::invokeMethod(win, "openProperties", Q_ARG(QVariant, QVariant::fromValue(QStringList{path})));
+    }
 }

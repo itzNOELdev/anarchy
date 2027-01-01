@@ -1,7 +1,9 @@
 #include "test_helpers.h"
 #include "gitprovider.h"
+#include "notifications.h"
 #include "operationscenter.h"
 #include "searchquery.h"
+#include "shelfbridge.h"
 #include "terminalsession.h"
 
 #include <QDragLeaveEvent>
@@ -6497,6 +6499,50 @@ private slots:
             QVERIFY(git.currentUnborn());
             git.setEnabled(false);
         }
+    }
+
+    void phase17NotificationsShelfBridgeAndManual()
+    {
+        // 1. Notifications rate-limit non-urgent per jobId, allow urgent bypass, redact body, and block stale retired clicks.
+        auto *notes = Notifications::instance();
+        notes->clearRateLimit();
+        QStringList sentBodies;
+        uint nextId = 100;
+        Notifications::setSender([&](const Notifications::Note &n) {
+            sentBodies.append(n.body);
+            return nextId++;
+        });
+        QObject receiver;
+        int clicks = 0;
+        notes->send({QStringLiteral("Copy"), QStringLiteral("/secret/file.txt"), false, QStringLiteral("job-1"), true},
+                    &receiver, [&] { ++clicks; });
+        notes->send({QStringLiteral("Copy"), QStringLiteral("/secret/file2.txt"), false, QStringLiteral("job-1"), true},
+                    &receiver, [&] { ++clicks; }); // Rate-limited!
+        QCOMPARE(sentBodies.size(), 1);
+        QCOMPARE(sentBodies.first(), QStringLiteral("Open Operations Center for details."));
+        notes->send({QStringLiteral("Copy failed"), QStringLiteral("Disk full"), true, QStringLiteral("job-1"), false},
+                    &receiver, [&] { ++clicks; }); // Urgent bypasses rate-limit!
+        QCOMPARE(sentBodies.size(), 2);
+        notes->retireJob(QStringLiteral("job-1"));
+        notes->actionInvoked(100, QStringLiteral("default"));
+        QCOMPARE(clicks, 0); // Retired job notification must not fire!
+        Notifications::setSender({});
+        notes->clearRateLimit();
+
+        // 2. ShelfBridge forwards ShelfModel events and AddPaths/ClearUnpinned cleanly.
+        QQmlEngine engine;
+        Plugins plugins({}, {});
+        Windows windows(&engine, &plugins);
+        ShelfBridge bridge(&windows);
+        QSignalSpy changedSpy(&bridge, &ShelfBridge::Changed);
+        QTemporaryDir d;
+        const QString f = d.filePath("doc.txt");
+        write(f, "hi");
+        bridge.AddPaths({f});
+        QCOMPARE(bridge.count(), 1);
+        QVERIFY(changedSpy.count() >= 1);
+        bridge.ClearUnpinned();
+        QCOMPARE(bridge.count(), 0);
     }
 };
 

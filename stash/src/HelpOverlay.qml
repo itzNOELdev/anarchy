@@ -96,6 +96,8 @@ Rectangle {
             [qsTr("Close tab or right pane"), [["Ctrl", "W"]]],
             [qsTr("Unpin from the sidebar"), [["Delete"]]],
             [qsTr("Command palette"), [["Ctrl", "Shift", "P"]]],
+            [qsTr("Operations Center"), [["Ctrl", "Shift", "O"]]],
+            [qsTr("Distraction-free mode"), [["Ctrl", "Shift", "F"]]],
             [qsTr("Preferences"), [["Ctrl", ","]]],
             [qsTr("Show these shortcuts"), [["?"]]]
         ]}

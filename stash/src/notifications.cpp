@@ -29,26 +29,52 @@ void Notifications::send(const Note &note, QObject *receiver, std::function<void
     // A Stash window with the focus says it already.
     if (QGuiApplication::focusWindow())
         return;
+    // Rate-limit repeated non-urgent notifications for the same job ID (17.3).
+    if (!note.urgent && !note.jobId.isEmpty()) {
+        const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+        const qint64 prevMs = m_lastSentMs.value(note.jobId, 0);
+        if (prevMs > 0 && (nowMs - prevMs) < kMinProgressIntervalMs)
+            return;
+        m_lastSentMs.insert(note.jobId, nowMs);
+    }
+    Note effective = note;
+    if (effective.redactBody)
+        effective.body = tr("Open Operations Center for details.");
     if (s_sender) {
-        if (const uint id = s_sender(note); receiver)
-            m_clicks.insert(id, {receiver, std::move(clicked)});
+        if (const uint id = s_sender(effective); receiver)
+            m_clicks.insert(id, {receiver, std::move(clicked), effective.jobId, false});
         return;
     }
     // Named as the window is ("Files") and drawn with Stash's icon. "default"
     // is the click on the notification itself.
     QDBusMessage call = QDBusMessage::createMethodCall(service, path, service, "Notify");
     const QVariantMap hints{{"desktop-entry", QGuiApplication::desktopFileName()},
-                            {"urgency", QVariant::fromValue<uchar>(note.urgent ? 2 : 1)}};
-    call << tr("Files") << uint(0) << QStringLiteral("stash") << note.summary << body(note.body, markup())
-         << QStringList{"default", tr("Show")} << hints << int(note.urgent ? 0 : -1);
+                            {"urgency", QVariant::fromValue<uchar>(effective.urgent ? 2 : 1)}};
+    call << tr("Files") << uint(0) << QStringLiteral("stash") << effective.summary << body(effective.body, markup())
+         << QStringList{"default", tr("Show")} << hints << int(effective.urgent ? 0 : -1);
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this,
-            [this, receiver = QPointer<QObject>(receiver), clicked = std::move(clicked)](QDBusPendingCallWatcher *w) {
+            [this, receiver = QPointer<QObject>(receiver), clicked = std::move(clicked), jobId = effective.jobId](QDBusPendingCallWatcher *w) {
                 const QDBusPendingReply<uint> reply = *w;
                 if (reply.isValid() && receiver)
-                    m_clicks.insert(reply.value(), {receiver, clicked});
+                    m_clicks.insert(reply.value(), {receiver, clicked, jobId, false});
                 w->deleteLater();
             });
+}
+
+void Notifications::retireJob(const QString &jobId) {
+    if (jobId.isEmpty())
+        return;
+    m_lastSentMs.remove(jobId);
+    for (auto it = m_clicks.begin(); it != m_clicks.end(); ++it) {
+        if (it->jobId == jobId)
+            it->retired = true;
+    }
+}
+
+void Notifications::clearRateLimit() {
+    m_lastSentMs.clear();
+    m_clicks.clear();
 }
 
 QString Notifications::body(const QString &text, bool markup) {
@@ -69,7 +95,7 @@ bool Notifications::markup() {
 
 void Notifications::actionInvoked(uint id, const QString &action) {
     const Click click = m_clicks.take(id);
-    if (action == "default" && click.receiver && click.clicked)
+    if (action == "default" && !click.retired && click.receiver && click.clicked)
         click.clicked();
 }
 

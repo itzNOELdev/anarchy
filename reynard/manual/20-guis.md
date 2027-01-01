@@ -6,7 +6,9 @@ These are the graphical apps included with or integrated into Reynard. Most open
 
 ### Stash (Files)
 
-Stash is the graphical file manager. `Super + Shift + F` opens it, and `Super + Shift + Alt + F` opens it in the directory your active terminal is sitting in. `Ctrl + L` lets you jump to a path directly, and hitting `Space` previews images, videos, archives, and PDFs without opening another app.
+Stash is the graphical file manager. `Super + Shift + F` opens it, and `Super + Shift + Alt + F` opens it in the directory your active terminal is sitting in. `Ctrl + L` lets you jump to a path directly, and hitting `Space` previews images, videos, archives, fonts, and PDFs without opening another app.
+
+Tabs (`Ctrl + T`, `Ctrl + W`, `Ctrl + Shift + T`), split panes (`Ctrl + Alt + N`), and the Shelf drawer keep multi-folder moves tidy. Use `Ctrl + Shift + P` for the Command Palette (including Properties, Storage & Devices, Git Status & Diff, Terminal Drawer, Plugins & Integrations, and Find Duplicates), `Ctrl + Shift + O` for the Operations Center, `Ctrl + Shift + F` for distraction-free browsing, and `Ctrl + ,` for Preferences and keymap profiles.
 
 ![Files showing the Pictures folder in columns with a preview and details of the selected image](images/guis-stash.webp)
 

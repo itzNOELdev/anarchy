@@ -559,3 +559,15 @@ installed.
 **transcode** transcodes pictures (`magick`) and videos (`ffmpeg`) from a
 right-click submenu, saving each alongside its source without overwriting
 existing files.
+
+## Plugin Manager metadata and trust
+
+Existing `"stash": 1` manifests continue to load unchanged, and optional fields enrich the Plugins & Integrations dialog (`Ctrl+Shift+P` → _Plugins & Integrations…_):
+
+- `capabilitiesVersion`: optional integer describing capability schema version (default `1`).
+- `version`: human-readable plugin version string (default `"1.0"`).
+- `description`: short description shown in the manager.
+- `capabilities`: optional list of capability names (`sidebar`, `metadata`, `commands`, `share`, `badges`, `previews`, `columns`, `jobs`). When omitted, Stash derives them from the manifest sections present.
+- `permissions`: optional informational list of requested access (`filesystem`, `network`, `clipboard`, `credentials`).
+
+Manifest declarations are informational only — Stash executes local plugin scripts directly as the current user (`unrestricted-local-script`) and does not claim they are sandboxed. Newly installed local plugins are staged and validated atomically (leaving any prior working version intact on failure) and remain pending approval until explicitly enabled. Standard error output stored for diagnostics masks bearer tokens and common secret/password/token key-value pairs before display.
