@@ -113,6 +113,7 @@ ApplicationWindow {
         pane.parent = leftHost
         pane.anchors.fill = leftHost
         pane.barLeft = Qt.binding(() => sidebar.width + 1)
+        pane.tabStripHeight = Qt.binding(() => leftTabStrip.height)
         pane.closable = false
         if (!activePane)
             activePane = pane
@@ -127,8 +128,68 @@ ApplicationWindow {
             return
         pane.parent = splitHost
         pane.anchors.fill = splitHost
+        pane.tabStripHeight = Qt.binding(() => rightTabStrip.height)
         pane.closable = true
         pane.closeRequested.connect(closeSplit)
+    }
+
+    readonly property bool activeIsRight: split && activePane === rightPane
+    readonly property bool anyModalOpen: (!!activePane && activePane.modalOpen) || (!!rightPane && rightPane.modalOpen) || helpVisible || chooserAsking || windowConfirm.up
+    property bool closingConfirmed: false
+    property bool waitingForCancel: false
+
+    Timer {
+        id: cancelWaitTimer
+        interval: 60
+        repeat: true
+        running: win.waitingForCancel
+        onTriggered: {
+            if (!windows.hasActiveTransfer(win)) {
+                win.waitingForCancel = false
+                win.closingConfirmed = true
+                win.close()
+            }
+        }
+    }
+
+    onClosing: (close) => {
+        if (chooser || closingConfirmed)
+            return
+        if (windows.hasActiveTransfer(win)) {
+            close.accepted = false
+            windowConfirm.ask(
+                qsTr("Transfers are still running"),
+                qsTr("Closing this window would interrupt active or waiting file operations. Keep it open or cancel them safely."),
+                qsTr("Cancel Transfer"),
+                () => {
+                    windows.cancelWindowTransfers(win)
+                    if (!windows.hasActiveTransfer(win)) {
+                        win.closingConfirmed = true
+                        win.close()
+                    } else {
+                        win.waitingForCancel = true
+                    }
+                },
+                true
+            )
+            windowConfirm.preferCancel()
+        }
+    }
+
+    Connections {
+        target: windows
+        function onPinnedCloseRequested(targetWin, right, pageId, title) {
+            if (targetWin !== win)
+                return
+            windowConfirm.ask(
+                qsTr("Unpin and close “%1”?").arg(title),
+                qsTr("This tab is pinned. Unpin it to close it, or cancel to keep it open."),
+                qsTr("Unpin"),
+                () => windows.unpinAndCloseTab(win, right, pageId),
+                false
+            )
+            windowConfirm.preferCancel()
+        }
     }
 
     // Ctrl+Alt+N: a second pane on the right, starting where the active
@@ -155,7 +216,16 @@ ApplicationWindow {
     Shortcut { sequence: "?"; enabled: !win.typing || win.helpVisible; onActivated: win.helpVisible = !win.helpVisible }
     Shortcut { sequence: "Escape"; enabled: win.helpVisible; onActivated: win.helpVisible = false }
     Shortcut { sequence: "Ctrl+Alt+N"; enabled: !win.typing; onActivated: win.openSplit() }
-    Shortcut { sequence: "Ctrl+W"; enabled: win.split && !win.rightPane.modalOpen && !(win.activePane && win.activePane.modalOpen); onActivated: win.closeSplit() }
+    Shortcut { sequence: "Ctrl+T"; enabled: !chooser && !win.anyModalOpen; onActivated: windows.newTab(win, win.activeIsRight, "", true) }
+    Shortcut { sequence: "Ctrl+Shift+T"; enabled: !chooser && !win.anyModalOpen && windows.closedTabCount(win) > 0; onActivated: windows.reopenTab(win, win.activeIsRight) }
+    Shortcut { sequence: "Ctrl+Tab"; enabled: !chooser && !win.anyModalOpen && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.cycleTab(win, win.activeIsRight, 1) }
+    Shortcut { sequence: "Ctrl+Shift+Tab"; enabled: !chooser && !win.anyModalOpen && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.cycleTab(win, win.activeIsRight, -1) }
+    Shortcut { sequence: "Ctrl+Backtab"; enabled: !chooser && !win.anyModalOpen && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.cycleTab(win, win.activeIsRight, -1) }
+    Shortcut { sequence: "Ctrl+PgDown"; enabled: !chooser && !win.typing && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.cycleTab(win, win.activeIsRight, 1) }
+    Shortcut { sequence: "Ctrl+PgUp"; enabled: !chooser && !win.typing && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.cycleTab(win, win.activeIsRight, -1) }
+    Shortcut { sequence: "Ctrl+Shift+PgDown"; enabled: !chooser && !win.typing && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.reorderTab(win, win.activeIsRight, 0, 1) }
+    Shortcut { sequence: "Ctrl+Shift+PgUp"; enabled: !chooser && !win.typing && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.reorderTab(win, win.activeIsRight, 0, -1) }
+    Shortcut { sequence: "Ctrl+W"; enabled: !chooser && !win.anyModalOpen && (win.split || windows.pageCount(win, false) > 1); onActivated: windows.handleCloseShortcut(win, win.activeIsRight) }
     // Tab moves the keyboard: sidebar, left pane and its details column
     // (while there's an app to pick there), right pane and its details, and
     // around. Shift+Tab goes back.
@@ -234,6 +304,16 @@ ApplicationWindow {
                 id: leftHost
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                TabStrip {
+                    id: leftTabStrip
+                    objectName: "leftTabStrip"
+                    z: 20
+                    x: 0
+                    y: Math.round(60 * theme.textScale)
+                    width: parent.width
+                    isRight: false
+                    tabModel: windows.tabsFor(win, false)
+                }
             }
 
             // openSplit() puts the right pane of a split here. Between the
@@ -245,6 +325,16 @@ ApplicationWindow {
                 visible: win.split
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                TabStrip {
+                    id: rightTabStrip
+                    objectName: "rightTabStrip"
+                    z: 20
+                    x: 0
+                    y: Math.round(60 * theme.textScale)
+                    width: parent.width
+                    isRight: true
+                    tabModel: win.split ? windows.tabsFor(win, true) : null
+                }
             }
         }
 
@@ -268,6 +358,11 @@ ApplicationWindow {
         Connections {
             target: help.item
             function onDismissed() { win.helpVisible = false }
+        }
+
+        ConfirmDialog {
+            id: windowConfirm
+            anchors.fill: parent
         }
     }
 }

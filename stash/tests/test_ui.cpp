@@ -1,4 +1,5 @@
 #include "test_helpers.h"
+#include "tabmodel.h"
 
 #include <QClipboard>
 #include <QImage>
@@ -8407,6 +8408,146 @@ private slots:
         QMetaObject::invokeMethod(f.window, "closeSplit");
         QTRY_VERIFY(!f.window->property("split").toBool());
         QCOMPARE(f.windows->pageCount(f.window, false), 1);
+    }
+
+    // Phase 7.2 (T7-01, T7-02, T7-03): tab strip lifecycle, duplicate/pin/reorder,
+    // bulk-close excluding pins, reopen & missing recovery, detach, and safe clash
+    // ownership when closing the initiating tab.
+    void tabStripLifecyclePinDetachAndSafeClose()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        const QString dirA = home.filePath("ProjectA");
+        const QString dirB = home.filePath("ProjectB");
+        const QString dirSame1 = home.filePath("one/src");
+        const QString dirSame2 = home.filePath("two/src");
+        const QString dirTemp = home.filePath("TempGone");
+        QVERIFY(QDir().mkpath(dirA) && QDir().mkpath(dirB) && QDir().mkpath(dirSame1)
+                && QDir().mkpath(dirSame2) && QDir().mkpath(dirTemp));
+        write(dirA + "/a.txt", "alpha");
+        write(dirB + "/b.txt", "beta");
+
+        StashWindowFixture f(home.path(), dirA, QStringLiteral("columns"), QSize(1280, 800), 1);
+        QVERIFY(f.ready);
+
+        auto *tabs = qobject_cast<TabModel *>(f.windows->tabsFor(f.window, false));
+        QVERIFY(tabs);
+        QVERIFY(!tabs->showStrip());
+        const quint64 idA = tabs->activePageId();
+
+        // New tab shows strip and opens active real location when path is empty.
+        const quint64 idB = f.windows->newTab(f.window, false, dirB, true);
+        QVERIFY(idB != 0 && idB != idA);
+        QCOMPARE(tabs->count(), 2);
+        QVERIFY(tabs->showStrip());
+        QTRY_COMPARE(tabs->activePageId(), idB);
+
+        // Identical basenames disambiguate with shortest parent.
+        const quint64 idS1 = f.windows->newTab(f.window, false, dirSame1, true);
+        const quint64 idS2 = f.windows->newTab(f.window, false, dirSame2, true);
+        QCOMPARE(tabs->data(tabs->index(tabs->indexOfPage(idS1)), TabModel::DisplayTitleRole).toString(),
+                 QStringLiteral("one/src"));
+        QCOMPARE(tabs->data(tabs->index(tabs->indexOfPage(idS2)), TabModel::DisplayTitleRole).toString(),
+                 QStringLiteral("two/src"));
+
+        // Pin moves tab to leading edge and protects it from bulk & direct close.
+        QVERIFY(f.windows->togglePinTab(f.window, false, idB));
+        QCOMPARE(tabs->indexOfPage(idB), 0);
+        QSignalSpy pinSpy(f.windows.get(), &Windows::pinnedCloseRequested);
+        QVERIFY(!f.windows->closeTab(f.window, false, idB, false));
+        QCOMPARE(pinSpy.count(), 1);
+        QVERIFY(tabs->indexOfPage(idB) == 0);
+
+        // Reorder stays inside unpinned group.
+        const int s2Before = tabs->indexOfPage(idS2);
+        QVERIFY(f.windows->reorderTab(f.window, false, idS2, -1));
+        QCOMPARE(tabs->indexOfPage(idS2), s2Before - 1);
+
+        // Bulk close keeps active and pinned tabs.
+        QVERIFY(f.windows->closeOtherTabs(f.window, false, idA));
+        QCOMPARE(tabs->count(), 2);
+        QVERIFY(tabs->indexOfPage(idB) >= 0);
+        QVERIFY(tabs->indexOfPage(idA) >= 0);
+
+        // Reopen restores closed tabs most recent first.
+        QVERIFY(f.windows->closedTabCount(f.window) >= 2);
+        const quint64 reopened1 = f.windows->reopenTab(f.window, false);
+        QVERIFY(reopened1 != 0);
+        QCOMPARE(tabs->count(), 3);
+        const quint64 reopened2 = f.windows->reopenTab(f.window, false);
+        QVERIFY(reopened2 != 0);
+        QCOMPARE(tabs->count(), 4);
+
+        // Missing location recovery: close a folder tab, delete folder, reopen -> marked missing.
+        const quint64 idTmp = f.windows->newTab(f.window, false, dirTemp, true);
+        QTRY_COMPARE(tabs->activePageId(), idTmp);
+        QVERIFY(f.windows->closeTab(f.window, false, idTmp, false));
+        QVERIFY(QDir(dirTemp).removeRecursively());
+        const quint64 idMissing = f.windows->reopenTab(f.window, false);
+        QVERIFY(idMissing != 0);
+        QVERIFY(tabs->isMissing(idMissing));
+        QVERIFY(f.windows->openMissingParent(f.window, false, idMissing));
+        QVERIFY(!tabs->isMissing(idMissing));
+        QTRY_COMPARE(tabs->activeBackend()->path(), home.path());
+
+        // Dropping a file onto unused tab strip space reveals it in parent without moving it.
+        QVERIFY(f.windows->dropIntoTabStrip(f.window, false, {QUrl::fromLocalFile(dirA + "/a.txt")}));
+        QVERIFY(QFileInfo::exists(dirA + "/a.txt"));
+
+        // T7-02: Pane FileOps stays alive when the initiating tab closes.
+        auto *paneOps = f.windows->paneView(f.window, false)->property("paneFileOps").value<FileOps *>();
+        QVERIFY(paneOps);
+        const quint64 idWorker = f.windows->newTab(f.window, false, dirA, true);
+        QTRY_COMPARE(tabs->activePageId(), idWorker);
+        QVERIFY(f.windows->activateTab(f.window, false, idA));
+        QVERIFY(f.windows->closeTab(f.window, false, idWorker, false));
+        QCOMPARE(f.windows->paneView(f.window, false)->property("paneFileOps").value<FileOps *>(), paneOps);
+
+        // Duplicate creates an independent page.
+        const quint64 idDup = f.windows->duplicateTab(f.window, false, idA);
+        QVERIFY(idDup != 0 && idDup != idA);
+        QCOMPARE(tabs->backendFor(idDup)->path(), dirA);
+
+        // Detach opens a new working window holding the live page.
+        const int beforeCount = tabs->count();
+        QObject *detachedWin = f.windows->detachTab(f.window, false, idDup);
+        QVERIFY(detachedWin != nullptr && detachedWin != f.window.data());
+        QCOMPARE(tabs->count(), beforeCount - 1);
+        QCOMPARE(f.windows->pageCount(detachedWin, false), 1);
+        qobject_cast<QQuickWindow *>(detachedWin)->close();
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    }
+
+    // Phase 7.2 keyboard contract for Ctrl+W across tabs and splits.
+    void closeShortcutRespectsTabsAndSplits()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        const QString dirA = home.filePath("A");
+        const QString dirB = home.filePath("B");
+        QVERIFY(QDir().mkpath(dirA) && QDir().mkpath(dirB));
+
+        StashWindowFixture f(home.path(), dirA, QStringLiteral("columns"), QSize(1280, 800), 0);
+        QVERIFY(f.ready);
+
+        // Unsplit single tab: Ctrl+W is ignored.
+        QCOMPARE(f.windows->handleCloseShortcut(f.window, false), QStringLiteral("ignored"));
+
+        // Split with 1 tab each: Ctrl+W closes secondary pane.
+        QMetaObject::invokeMethod(f.window, "openSplit");
+        QTRY_VERIFY(f.window->property("split").toBool());
+        QCOMPARE(f.windows->handleCloseShortcut(f.window, false), QStringLiteral("closed-split"));
+        QTRY_VERIFY(!f.window->property("split").toBool());
+
+        // Split with 1 primary tab and 2 secondary tabs: focuses secondary instead of closing both.
+        QMetaObject::invokeMethod(f.window, "openSplit");
+        QTRY_VERIFY(f.window->property("split").toBool());
+        f.windows->newTab(f.window, true, dirB, true);
+        QCOMPARE(f.windows->pageCount(f.window, true), 2);
+        QCOMPARE(f.windows->handleCloseShortcut(f.window, false), QStringLiteral("focused-secondary"));
+        QCOMPARE(f.windows->pageCount(f.window, true), 2);
+        QCOMPARE(f.windows->handleCloseShortcut(f.window, true), QStringLiteral("closed-tab"));
+        QCOMPARE(f.windows->pageCount(f.window, true), 1);
     }
 };
 

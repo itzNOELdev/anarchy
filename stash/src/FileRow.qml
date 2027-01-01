@@ -246,6 +246,15 @@ Item {
         onTapped: row.clicked(tap.point.modifiers)
         onDoubleTapped: if (tap.point.modifiers === Qt.NoModifier) row.activated()
     }
+    TapHandler {
+        acceptedButtons: Qt.MiddleButton
+        enabled: row.isDir && (typeof chooser === "undefined" || !chooser)
+        onTapped: {
+            const win = row.Window.window
+            if (win && typeof windows !== "undefined")
+                windows.newTab(win, win.activeIsRight === true, row.path, false)
+        }
+    }
 
     // Like the tiles: dragged, a row is a file for the sidebar or another
     // app. The window carries the drag (see FileDrag).

@@ -86,9 +86,14 @@ Rectangle {
             [qsTr("Reload"), [["F5"]]]
         ]},
         { title: qsTr("Window"), shortcuts: [
+            [qsTr("New tab"), [["Ctrl", "T"]]],
+            [qsTr("Reopen closed tab"), [["Ctrl", "Shift", "T"]]],
+            [qsTr("Next or previous tab"), [["Ctrl", "Tab"], ["Ctrl", "Shift", "Tab"]]],
+            [qsTr("Step tabs in strip order"), [["Ctrl", "Page Up"], ["Ctrl", "Page Down"]]],
+            [qsTr("Reorder tab"), [["Ctrl", "Shift", "Page Up"], ["Ctrl", "Shift", "Page Down"]]],
             [qsTr("New window"), [["Ctrl", "N"]]],
             [qsTr("Split into two panes"), [["Ctrl", "Alt", "N"]]],
-            [qsTr("Close the right pane"), [["Ctrl", "W"]]],
+            [qsTr("Close tab or right pane"), [["Ctrl", "W"]]],
             [qsTr("Unpin from the sidebar"), [["Delete"]]],
             [qsTr("Show these shortcuts"), [["?"]]]
         ]}

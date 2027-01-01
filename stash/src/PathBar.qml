@@ -119,7 +119,8 @@ Rectangle {
     color: "transparent"
     property int sidebarWidth: 0
     readonly property int barHeight: Math.round(60 * theme.textScale)
-    implicitHeight: barHeight + (searchRow.visible ? searchRow.height + 12 : 0)
+    property int tabStripHeight: 0
+    implicitHeight: barHeight + tabStripHeight + (searchRow.visible ? searchRow.height + 12 : 0)
 
     RowLayout {
         id: searchRow
@@ -130,7 +131,7 @@ Rectangle {
             NumberAnimation { duration: theme.reduceMotion ? 0 : bar.searching ? theme.openDuration : theme.closeDuration; easing.type: Easing.OutCubic }
         }
         height: Math.max(searchField.implicitHeight, Math.round(38 * theme.textScale))
-        y: bar.barHeight + 6
+        y: bar.barHeight + bar.tabStripHeight + 6
         anchors.left: parent.left
         anchors.leftMargin: bar.sidebarWidth + 12
         anchors.right: parent.right

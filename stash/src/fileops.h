@@ -232,6 +232,12 @@ public:
     // Stops the work under way at the next file; what's done stays done.
     // What waits behind it still goes ahead: each is let go of on its own.
     Q_INVOKABLE void cancel();
+    // True while any operation, side work, queued transfer, or clash prompt
+    // still needs this FileOps instance to stay reachable.
+    Q_INVOKABLE bool hasActiveWork() const;
+    // Clears queued work, drops any pending clash, and requests cancellation
+    // of the running job (for closing a window after user confirmation).
+    Q_INVOKABLE void cancelAll();
     // Lets go of the copy or move at `index` of the queue, before it starts.
     Q_INVOKABLE void dequeue(int index);
     // Lets go of every one that waits; the work under way carries on.

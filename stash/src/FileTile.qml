@@ -200,6 +200,15 @@ Item {
             onTapped: tile.clicked(tap.point.modifiers)
             onDoubleTapped: if (tap.point.modifiers === Qt.NoModifier) tile.activated()
         }
+        TapHandler {
+            acceptedButtons: Qt.MiddleButton
+            enabled: tile.isDir && (typeof chooser === "undefined" || !chooser)
+            onTapped: {
+                const win = tile.Window.window
+                if (win && typeof windows !== "undefined")
+                    windows.newTab(win, win.activeIsRight === true, tile.path, false)
+            }
+        }
     }
 
     Component {

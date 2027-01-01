@@ -46,6 +46,9 @@ FocusScope {
     // How far this pane's path bar reaches left, over the sidebar, so the
     // first pane's path starts at the window's edge.
     property int barLeft: 0
+    property int tabStripHeight: 0
+    readonly property bool isRight: !!host && !!windows && windows.isRightPane(host, pane)
+    readonly property bool tabMissing: typeof tabs !== "undefined" && !!tabs && tabs.isMissing && tabs.isMissing(backend.pageId)
     // The columns' details column, while it shows a file, for Tab to reach.
     readonly property var details: view.item && view.item.details ? view.item.details : null
 
@@ -542,6 +545,7 @@ FocusScope {
         function onBurnRequested(path, drive) { pane.confirmBurn(path, drive) }
         function onRunRequested(path, inTerminal) { pane.openRun(path, inTerminal) }
         function onOpenWithRequested(path, mime) { pane.openOpenWith(path, mime) }
+        function onNewTabRequested(path, activate) { if (pane.host) windows.newTab(pane.host, pane.isRight, path, activate) }
     }
 
     ColumnLayout {
@@ -551,6 +555,41 @@ FocusScope {
         // Room for the path bar, which is drawn on top so it can reach over
         // the sidebar.
         Item { Layout.fillWidth: true; implicitHeight: pathBar.implicitHeight }
+        // Shown when a reopened or restored tab's local folder is missing.
+        Rectangle {
+            id: missingBanner
+            objectName: "missingTabBanner"
+            visible: pane.tabMissing
+            Layout.fillWidth: true
+            implicitHeight: Math.max(Math.round(44 * theme.textScale), Math.ceil(missingRow.implicitHeight) + 12)
+            color: Qt.alpha(theme.red, 0.12)
+            RowLayout {
+                id: missingRow
+                anchors.fill: parent
+                anchors.leftMargin: 20
+                anchors.rightMargin: 12
+                spacing: 8
+                Glyph { name: "warning"; size: 16; color: theme.red }
+                StashText {
+                    Layout.fillWidth: true
+                    elide: Text.ElideMiddle
+                    color: theme.brightForeground
+                    text: pane.tabMissing ? qsTr("Location unavailable: %1").arg(tabs.missingPath(backend.pageId)) : ""
+                }
+                PlainButton {
+                    text: qsTr("Retry")
+                    onClicked: windows.retryMissingTab(pane.host, pane.isRight, backend.pageId)
+                }
+                PlainButton {
+                    text: qsTr("Open Parent")
+                    onClicked: windows.openMissingParent(pane.host, pane.isRight, backend.pageId)
+                }
+                PlainButton {
+                    text: qsTr("Close")
+                    onClicked: windows.closeTab(pane.host, pane.isRight, backend.pageId, false)
+                }
+            }
+        }
         // A document in this folder can be named in place. Other columns
         // use the naming dialog so the field never appears in the wrong one.
         ColumnLayout {
@@ -1056,6 +1095,7 @@ FocusScope {
         id: pathBar
         enabled: !pane.asking
         sidebarWidth: pane.barLeft
+        tabStripHeight: pane.tabStripHeight
         x: LayoutMirroring.enabled ? 0 : -pane.barLeft
         width: pane.barLeft + pane.width
         onEditDone: pane.focusView()

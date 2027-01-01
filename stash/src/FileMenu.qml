@@ -29,6 +29,7 @@ StashMenu {
     // A file, and its type (empty when the menu didn't read one), to open
     // in an app other than those that say they can.
     signal openWithRequested(string path, string mime)
+    signal newTabRequested(string path, bool activate)
     // A program, and whether to run it in a terminal.
     signal runRequested(string path, bool inTerminal)
     // A disk image, and the drive (from fileOps.burnTargets) to burn it to.
@@ -147,6 +148,22 @@ StashMenu {
               : app ? qsTr("Open With %1").arg(app) : qsTr("Open")
         keys: "⏎"
         onTriggered: backend.open(fileMenu.target.path)
+    }
+    StashMenuItem {
+        shown: fileMenu.forFolder && (typeof chooser === "undefined" || !chooser)
+        text: qsTr("Open in New Tab")
+        onTriggered: fileMenu.newTabRequested(fileMenu.target.path, true)
+    }
+    StashMenuItem {
+        shown: fileMenu.forFolder && (typeof chooser === "undefined" || !chooser)
+        text: qsTr("Open in Background Tab")
+        onTriggered: fileMenu.newTabRequested(fileMenu.target.path, false)
+    }
+    StashMenuItem {
+        shown: !fileMenu.forItem && (typeof chooser === "undefined" || !chooser)
+        text: qsTr("New Tab")
+        keys: "Ctrl+T"
+        onTriggered: fileMenu.newTabRequested(fileMenu.folder, true)
     }
     StashMenuItem {
         shown: fileMenu.isProgram

@@ -220,6 +220,11 @@ Rectangle {
         function onDeleteRequested(path) { if (sidebar.pane) sidebar.pane.confirmDelete([path]) }
         function onTrashRequested(path) { sidebar.targetFileOps.trash([path]) }
         function onMovePinRequested(path, destination) { sidebar.movePlace(path, destination, placeMenuLoader.item.pinned) }
+        function onOpenInTabRequested(path, activate) {
+            const win = sidebar.Window.window
+            if (win && typeof windows !== "undefined")
+                windows.newTab(win, win.activeIsRight === true, path, activate)
+        }
     }
 
     component OrderedPlace: PlaceRow {
@@ -262,6 +267,15 @@ Rectangle {
             height: 2
             y: visible && sidebar.draggedPin.index < pinRow.index ? parent.height - height : 0
             color: theme.accent
+        }
+        TapHandler {
+            acceptedButtons: Qt.MiddleButton
+            enabled: typeof chooser === "undefined" || !chooser
+            onTapped: {
+                const win = sidebar.Window.window
+                if (win && typeof windows !== "undefined")
+                    windows.newTab(win, win.activeIsRight === true, pinRow.modelData.path, false)
+            }
         }
         TapHandler {
             acceptedButtons: Qt.RightButton

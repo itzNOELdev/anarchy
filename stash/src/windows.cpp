@@ -12,11 +12,30 @@
 
 #include "backend.h"
 #include "fileops.h"
+#include "foldermodel.h"
 #include "foreignparent.h"
+#include "mounter.h"
 #include "tabmodel.h"
 
 static void initQmlCache() {
     Q_INIT_RESOURCE(qmlcache_stash_core);
+}
+
+static QString realLocationOrHome(const Backend *backend) {
+    if (!backend)
+        return QDir::homePath();
+    const QString p = backend->path();
+    if (p.isEmpty() || FolderModel::isView(p) || !QFileInfo(p).isDir())
+        return QDir::homePath();
+    return p;
+}
+
+static bool isLocalSafePath(const QString &path) {
+    if (path.isEmpty() || FolderModel::isView(path) || !path.startsWith('/'))
+        return false;
+    if (path.startsWith(Mounter::root() + '/'))
+        return false;
+    return true;
 }
 
 QString Windows::startPath(const QString &arg, QString *select) {
@@ -123,7 +142,7 @@ QObject *Windows::mountActivePage(Window &w, Pane &pane) {
     if (pane.item && pane.mountedPageId != 0 && pane.tabs) {
         const QString vm = pane.item->property("viewMode").toString();
         const qreal zm = pane.item->property("zoom").toReal();
-        pane.tabs->setViewState(pane.mountedPageId, vm, zm > 0 ? zm : 1.0);
+        pane.tabs->setViewState(pane.mountedPageId, vm, zm > 0 ? zm : 0.0);
     }
 
     const bool hadFocus = pane.item && pane.item->property("activeFocus").toBool();
@@ -134,6 +153,19 @@ QObject *Windows::mountActivePage(Window &w, Pane &pane) {
     pane.item = nullptr;
     pane.pageContext = nullptr;
     pane.mountedPageId = 0;
+
+    // Lazy restore (7.5.3): load pending path only when the tab is actually activated.
+    if (pane.tabs) {
+        const QString pending = pane.tabs->pendingPath(nextId);
+        if (!pending.isEmpty()) {
+            pane.tabs->setPendingPath(nextId, {});
+            if (isLocalSafePath(pending) && QFileInfo(pending).isDir()) {
+                backend->navigate(pending);
+            } else {
+                pane.tabs->setMissing(nextId, true, pending);
+            }
+        }
+    }
 
     auto *pageContext = new QQmlContext(pane.context, this);
     pageContext->setContextProperty("backend", backend);
@@ -149,8 +181,8 @@ QObject *Windows::mountActivePage(Window &w, Pane &pane) {
     pane.pageContext = pageContext;
     pane.mountedPageId = nextId;
 
-    const QString savedView = pane.tabs->viewMode(nextId);
-    const qreal savedZoom = pane.tabs->zoom(nextId);
+    const QString savedView = pane.tabs ? pane.tabs->viewMode(nextId) : QString();
+    const qreal savedZoom = pane.tabs ? pane.tabs->zoom(nextId) : 0.0;
     created->setProperty("closable", pane.isRight);
 
     if (w.window) {
@@ -234,6 +266,8 @@ void Windows::close(QObject *window) {
         if (m_windows[i].window != window)
             continue;
         Window w = m_windows.takeAt(i);
+        // Closed tab history is cleared on window close (7.2.5).
+        w.closedTabs.clear();
         if (w.window) {
             m_releasing.removeIf([](const QPointer<QObject> &p) { return p.isNull(); });
             m_releasing.append(w.window.data());
@@ -263,6 +297,15 @@ const Windows::Window *Windows::find(QObject *window) const {
 
 Windows::Pane *Windows::findPane(Window &w, bool right) {
     return right ? &w.right : &w.left;
+}
+
+const Windows::Pane *Windows::findPane(const Window &w, bool right) const {
+    return right ? &w.right : &w.left;
+}
+
+bool Windows::isRightPane(QObject *window, QObject *paneItem) const {
+    const Window *w = find(window);
+    return w && w->right.item.data() == paneItem && paneItem != nullptr;
 }
 
 QObject *Windows::tabsFor(QObject *window, bool right) const {
@@ -305,8 +348,8 @@ QObject *Windows::openSplit(QObject *window, const QString &folder) {
         initPane(w->right, w->context, true, w->choosing);
         Backend *backend = makeBackend(w->choosing);
         const QString vm = w->left.item ? w->left.item->property("viewMode").toString() : QString();
-        const qreal zm = w->left.item ? w->left.item->property("zoom").toReal() : 1.0;
-        w->right.tabs->addPage(backend, -1, true, false, vm, zm > 0 ? zm : 1.0);
+        const qreal zm = w->left.item ? w->left.item->property("zoom").toReal() : 0.0;
+        w->right.tabs->addPage(backend, -1, true, false, vm, zm > 0 ? zm : 0.0);
         connectPane(*w, w->right);
         if (!mountActivePage(*w, w->right)) {
             releasePane(w->right);
@@ -322,6 +365,459 @@ QObject *Windows::openSplit(QObject *window, const QString &folder) {
 void Windows::closeSplit(QObject *window) {
     if (Window *w = find(window))
         releasePane(w->right);
+}
+
+void Windows::recordClosed(Window &w, bool right, Backend *backend, int index, const QString &viewMode, qreal zoom) {
+    if (!backend)
+        return;
+    const QString path = backend->path();
+    if (!isLocalSafePath(path))
+        return;
+    ClosedTab entry{path, index, viewMode, zoom, right};
+    w.closedTabs.prepend(entry);
+    while (w.closedTabs.size() > kMaxClosedTabs)
+        w.closedTabs.removeLast();
+}
+
+quint64 Windows::newTab(QObject *window, bool right, const QString &path, bool activate,
+                        bool pinned, const QString &viewMode, qreal zoom) {
+    Window *w = find(window);
+    if (!w || w->choosing)
+        return 0;
+    Pane *pane = findPane(*w, right);
+    if (!pane || !pane->tabs)
+        return 0;
+
+    QString target = path;
+    QString select;
+    if (target.isEmpty()) {
+        target = realLocationOrHome(pane->tabs->activeBackend());
+    } else {
+        const QUrl url(target);
+        const QString local = url.isLocalFile() ? url.toLocalFile() : target;
+        const QFileInfo info(local);
+        if (!FolderModel::isView(local) && (info.exists() || info.isSymLink()) && !info.isDir()) {
+            select = info.fileName();
+            target = info.absolutePath();
+        } else {
+            target = local;
+        }
+    }
+
+    const QString vm = !viewMode.isEmpty() ? viewMode
+                     : (pane->item ? pane->item->property("viewMode").toString() : QString());
+    const qreal zm = zoom > 0 ? zoom : (pane->item ? pane->item->property("zoom").toReal() : 0.0);
+
+    Backend *backend = makeBackend(false);
+    if (pane->tabs->activeBackend())
+        backend->folder()->setShowHidden(pane->tabs->activeBackend()->folder()->showHidden());
+
+    const quint64 id = pane->tabs->addPage(backend, -1, activate, pinned, vm, zm);
+    if (select.isEmpty()) {
+        if (FolderModel::isView(target) || QFileInfo(target).isDir())
+            backend->navigate(target);
+        else
+            pane->tabs->setMissing(id, true, target);
+    } else {
+        if (select.startsWith('.'))
+            backend->folder()->setShowHidden(true);
+        backend->showItem(target + "/" + select);
+    }
+    return id;
+}
+
+quint64 Windows::duplicateTab(QObject *window, bool right, quint64 pageId) {
+    Window *w = find(window);
+    if (!w || w->choosing)
+        return 0;
+    Pane *pane = findPane(*w, right);
+    if (!pane || !pane->tabs)
+        return 0;
+    const quint64 srcId = pageId != 0 ? pageId : pane->tabs->activePageId();
+    const int srcIdx = pane->tabs->indexOfPage(srcId);
+    Backend *src = pane->tabs->backendFor(srcId);
+    if (srcIdx < 0 || !src)
+        return 0;
+
+    const bool srcActive = srcId == pane->tabs->activePageId();
+    const QString vm = srcActive && pane->item ? pane->item->property("viewMode").toString() : pane->tabs->viewMode(srcId);
+    const qreal zm = srcActive && pane->item ? pane->item->property("zoom").toReal() : pane->tabs->zoom(srcId);
+
+    Backend *copy = makeBackend(false);
+    copy->folder()->setShowHidden(src->folder()->showHidden());
+    copy->folder()->setSortMode(src->folder()->sortMode());
+    copy->folder()->setFoldersFirst(src->folder()->foldersFirst());
+
+    const int insertAt = pane->tabs->isPinned(srcId) ? pane->tabs->pinnedCount() : srcIdx + 1;
+    const quint64 id = pane->tabs->addPage(copy, insertAt, true, false, vm, zm);
+    const QString target = src->path();
+    if (!target.isEmpty() && (FolderModel::isView(target) || QFileInfo(target).isDir()))
+        copy->navigate(target);
+    else if (pane->tabs->isMissing(srcId))
+        pane->tabs->setMissing(id, true, pane->tabs->missingPath(srcId));
+    else
+        copy->navigate(QDir::homePath());
+    return id;
+}
+
+bool Windows::closeTab(QObject *window, bool right, quint64 pageId, bool force) {
+    Window *w = find(window);
+    if (!w || w->choosing)
+        return false;
+    Pane *pane = findPane(*w, right);
+    if (!pane || !pane->tabs)
+        return false;
+    const quint64 id = pageId != 0 ? pageId : pane->tabs->activePageId();
+    const int idx = pane->tabs->indexOfPage(id);
+    Backend *backend = pane->tabs->backendFor(id);
+    if (idx < 0 || !backend)
+        return false;
+
+    if (pane->tabs->isPinned(id) && !force) {
+        emit pinnedCloseRequested(window, right, id, backend->title());
+        return false;
+    }
+
+    if (pane->tabs->count() <= 1) {
+        if (right && w->window) {
+            recordClosed(*w, right, backend, idx, pane->item ? pane->item->property("viewMode").toString() : QString(),
+                         pane->item ? pane->item->property("zoom").toReal() : 0.0);
+            QMetaObject::invokeMethod(w->window.data(), "closeSplit");
+            return true;
+        }
+        return false;
+    }
+
+    const bool wasActive = id == pane->tabs->activePageId();
+    const QString vm = wasActive && pane->item ? pane->item->property("viewMode").toString() : pane->tabs->viewMode(id);
+    const qreal zm = wasActive && pane->item ? pane->item->property("zoom").toReal() : pane->tabs->zoom(id);
+    if (!pane->tabs->isMissing(id))
+        recordClosed(*w, right, backend, idx, vm, zm);
+    return pane->tabs->removePage(id);
+}
+
+bool Windows::unpinAndCloseTab(QObject *window, bool right, quint64 pageId) {
+    Window *w = find(window);
+    if (!w)
+        return false;
+    Pane *pane = findPane(*w, right);
+    if (!pane || !pane->tabs)
+        return false;
+    pane->tabs->setPinned(pageId, false);
+    return closeTab(window, right, pageId, true);
+}
+
+bool Windows::closeOtherTabs(QObject *window, bool right, quint64 keepPageId) {
+    Window *w = find(window);
+    if (!w || w->choosing)
+        return false;
+    Pane *pane = findPane(*w, right);
+    if (!pane || !pane->tabs)
+        return false;
+    const quint64 keep = keepPageId != 0 ? keepPageId : pane->tabs->activePageId();
+    const QList<quint64> toClose = pane->tabs->closableOthers(keep);
+    if (toClose.isEmpty())
+        return false;
+    for (quint64 id : toClose)
+        closeTab(window, right, id, false);
+    return true;
+}
+
+quint64 Windows::reopenTab(QObject *window, bool right) {
+    Window *w = find(window);
+    if (!w || w->choosing || w->closedTabs.isEmpty())
+        return 0;
+    Pane *pane = findPane(*w, right);
+    if (!pane || !pane->tabs)
+        return 0;
+
+    int pick = -1;
+    for (int i = 0; i < w->closedTabs.size(); ++i) {
+        if (w->closedTabs.at(i).right == right) {
+            pick = i;
+            break;
+        }
+    }
+    if (pick < 0)
+        pick = 0;
+    const ClosedTab entry = w->closedTabs.takeAt(pick);
+
+    Backend *backend = makeBackend(false);
+    const quint64 id = pane->tabs->addPage(backend, entry.index, true, false, entry.viewMode, entry.zoom);
+    if (isLocalSafePath(entry.path) && QFileInfo(entry.path).isDir()) {
+        backend->navigate(entry.path);
+    } else {
+        pane->tabs->setMissing(id, true, entry.path);
+    }
+    return id;
+}
+
+int Windows::closedTabCount(QObject *window) const {
+    const Window *w = find(window);
+    return w ? w->closedTabs.size() : 0;
+}
+
+bool Windows::togglePinTab(QObject *window, bool right, quint64 pageId) {
+    Window *w = find(window);
+    if (!w || w->choosing)
+        return false;
+    Pane *pane = findPane(*w, right);
+    if (!pane || !pane->tabs)
+        return false;
+    const quint64 id = pageId != 0 ? pageId : pane->tabs->activePageId();
+    return pane->tabs->setPinned(id, !pane->tabs->isPinned(id));
+}
+
+bool Windows::moveTabIndex(QObject *window, bool right, quint64 pageId, int toIndex) {
+    Window *w = find(window);
+    if (!w || w->choosing)
+        return false;
+    Pane *pane = findPane(*w, right);
+    return pane && pane->tabs && pane->tabs->movePage(pageId, toIndex);
+}
+
+bool Windows::reorderTab(QObject *window, bool right, quint64 pageId, int delta) {
+    Window *w = find(window);
+    if (!w || w->choosing)
+        return false;
+    Pane *pane = findPane(*w, right);
+    if (!pane || !pane->tabs)
+        return false;
+    const quint64 id = pageId != 0 ? pageId : pane->tabs->activePageId();
+    return pane->tabs->stepPage(id, delta);
+}
+
+bool Windows::cycleTab(QObject *window, bool right, int step) {
+    Window *w = find(window);
+    if (!w || w->choosing)
+        return false;
+    Pane *pane = findPane(*w, right);
+    return pane && pane->tabs && pane->tabs->cycle(step);
+}
+
+bool Windows::transferTab(QObject *fromWindow, bool fromRight, quint64 pageId,
+                          QObject *toWindow, bool toRight, int toIndex) {
+    Window *srcWin = find(fromWindow);
+    Window *dstWin = find(toWindow);
+    if (!srcWin || !dstWin || srcWin->choosing || dstWin->choosing)
+        return false;
+    if (srcWin == dstWin && fromRight == toRight)
+        return moveTabIndex(fromWindow, fromRight, pageId, toIndex);
+
+    Pane *srcPane = findPane(*srcWin, fromRight);
+    Pane *dstPane = findPane(*dstWin, toRight);
+    if (!srcPane || !srcPane->tabs || !dstPane || !dstPane->tabs)
+        return false;
+    if (srcPane->tabs->indexOfPage(pageId) < 0)
+        return false;
+
+    // Preserve outgoing view state before moving the live page.
+    if (srcPane->item && srcPane->mountedPageId == pageId) {
+        srcPane->tabs->setViewState(pageId, srcPane->item->property("viewMode").toString(),
+                                    srcPane->item->property("zoom").toReal());
+    }
+
+    int oldIdx = -1;
+    TabModel::Page moved = srcPane->tabs->takePage(pageId, &oldIdx);
+    if (!moved.backend)
+        return false;
+
+    // Confirm receiver mounts a working page before tearing down an emptied source pane.
+    const quint64 newId = dstPane->tabs->addPage(moved.backend, toIndex, true, moved.pinned, moved.viewMode, moved.zoom);
+    if (!moved.missingPath.isEmpty())
+        dstPane->tabs->setMissing(newId, moved.missing, moved.missingPath);
+    if (!moved.lockedAncestor.isEmpty())
+        dstPane->tabs->setLockedAncestor(newId, moved.lockedAncestor);
+    if (dstPane->item.isNull() || dstPane->mountedPageId != newId) {
+        // Restore to source if receiver failed to mount.
+        TabModel::Page rollback = dstPane->tabs->takePage(newId);
+        if (rollback.backend)
+            srcPane->tabs->addPage(rollback.backend, oldIdx, true, rollback.pinned, rollback.viewMode, rollback.zoom);
+        return false;
+    }
+
+    if (srcPane->tabs->count() == 0) {
+        if (fromRight && srcWin->window) {
+            QMetaObject::invokeMethod(srcWin->window.data(), "closeSplit");
+        } else if (!fromRight && srcWin->right.tabs && srcWin->right.tabs->count() > 0) {
+            // Move the first right tab to left so primary stays populated.
+            const quint64 rescueId = srcWin->right.tabs->activePageId();
+            transferTab(fromWindow, true, rescueId, fromWindow, false, 0);
+        } else if (srcWin->window && m_windows.size() > 1) {
+            srcWin->window->close();
+        }
+    }
+    return true;
+}
+
+QObject *Windows::detachTab(QObject *window, bool right, quint64 pageId) {
+    Window *srcWin = find(window);
+    if (!srcWin || srcWin->choosing)
+        return nullptr;
+    Pane *srcPane = findPane(*srcWin, right);
+    if (!srcPane || !srcPane->tabs || srcPane->tabs->indexOfPage(pageId) < 0)
+        return nullptr;
+    // Never detach the sole tab of the sole pane.
+    if (srcPane->tabs->count() <= 1 && (!right && !srcWin->right.tabs))
+        return nullptr;
+
+    Backend *targetBackend = srcPane->tabs->backendFor(pageId);
+    if (!targetBackend)
+        return nullptr;
+
+    const QString vm = (srcPane->item && srcPane->mountedPageId == pageId)
+                         ? srcPane->item->property("viewMode").toString()
+                         : srcPane->tabs->viewMode(pageId);
+    const qreal zm = (srcPane->item && srcPane->mountedPageId == pageId)
+                         ? srcPane->item->property("zoom").toReal()
+                         : srcPane->tabs->zoom(pageId);
+
+    // Open the receiver window FIRST (with a placeholder folder, replaced by
+    // the moved live page) and confirm it works before removing from source.
+    Backend *placeholder = open(realLocationOrHome(targetBackend));
+    if (!placeholder || m_windows.isEmpty())
+        return nullptr;
+    QQuickWindow *dstWin = m_windows.first().window.data();
+    const quint64 placeholderId = placeholder->pageId();
+    if (!dstWin || !transferTab(window, right, pageId, dstWin, false, 0)) {
+        if (dstWin)
+            dstWin->close();
+        return nullptr;
+    }
+    // Remove the temporary placeholder page so the detached window holds only the moved page.
+    if (Window *dw = find(dstWin); dw && dw->left.tabs) {
+        dw->left.tabs->removePage(placeholderId);
+        dw->left.tabs->setViewState(pageId, vm, zm);
+        dw->left.tabs->activate(pageId);
+    }
+    return dstWin;
+}
+
+bool Windows::dropIntoTabStrip(QObject *window, bool right, const QList<QUrl> &urls) {
+    Window *w = find(window);
+    if (!w || w->choosing || urls.isEmpty())
+        return false;
+    bool handled = false;
+    for (const QUrl &url : urls) {
+        if (!url.isLocalFile())
+            continue;
+        const QString local = url.toLocalFile();
+        const QFileInfo info(local);
+        if (!info.exists() && !info.isSymLink())
+            continue;
+        if (newTab(window, right, local, true) != 0)
+            handled = true;
+    }
+    return handled;
+}
+
+QString Windows::handleCloseShortcut(QObject *window, bool right) {
+    Window *w = find(window);
+    if (!w || w->choosing)
+        return QStringLiteral("ignored");
+    const bool split = w->right.tabs != nullptr;
+    const int activeCount = pageCount(window, right);
+    const int otherCount = split ? pageCount(window, !right) : 0;
+
+    if (activeCount > 1) {
+        const quint64 id = (right ? w->right.tabs : w->left.tabs)->activePageId();
+        return closeTab(window, right, id, false) ? QStringLiteral("closed-tab") : QStringLiteral("pinned-prompt");
+    }
+    if (!split)
+        return QStringLiteral("ignored");
+    if (!right && otherCount > 1) {
+        // Focus secondary pane and require explicit close choice instead of closing several tabs.
+        if (w->right.item)
+            QMetaObject::invokeMethod(w->right.item.data(), "focusView");
+        return QStringLiteral("focused-secondary");
+    }
+    if (w->window)
+        QMetaObject::invokeMethod(w->window.data(), "closeSplit");
+    return QStringLiteral("closed-split");
+}
+
+bool Windows::retryMissingTab(QObject *window, bool right, quint64 pageId) {
+    Window *w = find(window);
+    if (!w)
+        return false;
+    Pane *pane = findPane(*w, right);
+    if (!pane || !pane->tabs)
+        return false;
+    const QString missing = pane->tabs->missingPath(pageId);
+    Backend *backend = pane->tabs->backendFor(pageId);
+    if (missing.isEmpty() || !backend)
+        return false;
+    if (QFileInfo(missing).isDir()) {
+        pane->tabs->setMissing(pageId, false);
+        backend->navigate(missing);
+        return true;
+    }
+    return false;
+}
+
+bool Windows::openMissingParent(QObject *window, bool right, quint64 pageId) {
+    Window *w = find(window);
+    if (!w)
+        return false;
+    Pane *pane = findPane(*w, right);
+    if (!pane || !pane->tabs)
+        return false;
+    const QString missing = pane->tabs->missingPath(pageId);
+    Backend *backend = pane->tabs->backendFor(pageId);
+    if (missing.isEmpty() || !backend)
+        return false;
+    QString walk = QFileInfo(missing).absolutePath();
+    while (!walk.isEmpty() && walk != "/" && !QFileInfo(walk).isDir())
+        walk = QFileInfo(walk).absolutePath();
+    const QString target = QFileInfo(walk).isDir() ? walk : QDir::homePath();
+    pane->tabs->setMissing(pageId, false);
+    backend->navigate(target);
+    return true;
+}
+
+bool Windows::hasActiveTransfer(QObject *window) const {
+    const Window *w = find(window);
+    if (!w)
+        return false;
+    if (w->left.fileOps && w->left.fileOps->hasActiveWork())
+        return true;
+    if (w->right.fileOps && w->right.fileOps->hasActiveWork())
+        return true;
+    return false;
+}
+
+void Windows::cancelWindowTransfers(QObject *window) {
+    Window *w = find(window);
+    if (!w)
+        return;
+    if (w->left.fileOps)
+        w->left.fileOps->cancelAll();
+    if (w->right.fileOps)
+        w->right.fileOps->cancelAll();
+}
+
+void Windows::beginTabDrag(QObject *window, bool right, quint64 pageId) {
+    m_dragWindow = window;
+    m_dragRight = right;
+    m_dragPageId = pageId;
+    emit tabDragChanged();
+}
+
+void Windows::endTabDrag() {
+    if (m_dragPageId == 0 && m_dragWindow.isNull())
+        return;
+    m_dragWindow = nullptr;
+    m_dragRight = false;
+    m_dragPageId = 0;
+    emit tabDragChanged();
+}
+
+bool Windows::dropActiveTabDrag(QObject *toWindow, bool toRight, int toIndex) {
+    if (!hasActiveTabDrag())
+        return false;
+    const bool ok = transferTab(m_dragWindow.data(), m_dragRight, m_dragPageId, toWindow, toRight, toIndex);
+    endTabDrag();
+    return ok;
 }
 
 void Windows::releasePage(QObject *item, QQmlContext *pageContext) {

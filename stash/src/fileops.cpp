@@ -1152,6 +1152,16 @@ void FileOps::cancel() {
         m_job->cancelled = true;
 }
 
+bool FileOps::hasActiveWork() const {
+    return !m_busy.isEmpty() || !m_sideWork.isEmpty() || m_pending.has_value() || !m_queue.isEmpty();
+}
+
+void FileOps::cancelAll() {
+    clearQueue();
+    dropClash();
+    cancel();
+}
+
 // "Restoring 3 of 120 items…" once there are several, `one` before that.
 static QString counting(const FileOps::Job &job, const QString &several, const QString &one) {
     return job.total > 1 ? several.arg(qMin(job.done + 1, int(job.total))) : one;

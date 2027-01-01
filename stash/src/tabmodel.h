@@ -95,8 +95,8 @@ public:
     void setPendingPath(quint64 pageId, const QString &path);
     QString pendingPath(quint64 pageId) const;
     void setMissing(quint64 pageId, bool missing, const QString &missingPath = {});
-    bool isMissing(quint64 pageId) const;
-    QString missingPath(quint64 pageId) const;
+    Q_INVOKABLE bool isMissing(quint64 pageId) const;
+    Q_INVOKABLE QString missingPath(quint64 pageId) const;
 
     Q_INVOKABLE bool activate(quint64 pageId);
     Q_INVOKABLE bool activateIndex(int index);

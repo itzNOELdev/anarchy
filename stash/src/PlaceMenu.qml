@@ -19,6 +19,7 @@ StashMenu {
     signal trashRequested(string path)
     signal deleteRequested(string path)
     signal movePinRequested(string path, string destination)
+    signal openInTabRequested(string path, bool activate)
 
     // Opens at the pointer (`at`, in the window), or (from the keyboard)
     // beside the row, with its first entry already highlighted. When opened
@@ -35,6 +36,16 @@ StashMenu {
     StashMenuItem {
         text: qsTr("Rename…")
         onTriggered: menu.renameRequested(menu.place.path)
+    }
+    StashMenuItem {
+        shown: typeof chooser === "undefined" || !chooser
+        text: qsTr("Open in New Tab")
+        onTriggered: menu.openInTabRequested(menu.place.path, true)
+    }
+    StashMenuItem {
+        shown: typeof chooser === "undefined" || !chooser
+        text: qsTr("Open in Background Tab")
+        onTriggered: menu.openInTabRequested(menu.place.path, false)
     }
     StashMenuItem {
         text: menu.pinned ? qsTr("Unpin") : qsTr("Hide")

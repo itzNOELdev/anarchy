@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QQmlComponent>
+#include <QUrl>
 
 class Backend;
 class FileOps;
@@ -23,6 +24,8 @@ class Windows : public QObject {
     Q_OBJECT
 
 public:
+    static constexpr int kMaxClosedTabs = 20;
+
     explicit Windows(QQmlEngine *engine, Plugins *plugins, Places *places = nullptr, QObject *parent = nullptr);
     ~Windows() override;
 
@@ -53,7 +56,58 @@ public:
     Q_INVOKABLE bool activateTab(QObject *window, bool right, quint64 pageId);
     Q_INVOKABLE int pageCount(QObject *window, bool right) const;
 
+    // Tab lifecycle (Phase 7.2).
+    Q_INVOKABLE quint64 newTab(QObject *window, bool right, const QString &path = {}, bool activate = true,
+                               bool pinned = false, const QString &viewMode = {}, qreal zoom = 0.0);
+    Q_INVOKABLE quint64 duplicateTab(QObject *window, bool right, quint64 pageId = 0);
+    Q_INVOKABLE bool closeTab(QObject *window, bool right, quint64 pageId = 0, bool force = false);
+    Q_INVOKABLE bool closeOtherTabs(QObject *window, bool right, quint64 keepPageId = 0);
+    Q_INVOKABLE quint64 reopenTab(QObject *window, bool right);
+    Q_INVOKABLE int closedTabCount(QObject *window) const;
+    Q_INVOKABLE bool togglePinTab(QObject *window, bool right, quint64 pageId);
+    Q_INVOKABLE bool unpinAndCloseTab(QObject *window, bool right, quint64 pageId);
+    Q_INVOKABLE bool moveTabIndex(QObject *window, bool right, quint64 pageId, int toIndex);
+    Q_INVOKABLE bool reorderTab(QObject *window, bool right, quint64 pageId, int delta);
+    Q_INVOKABLE bool cycleTab(QObject *window, bool right, int step);
+    // Transfers a live page (never resubmitting pending network requests or
+    // duplicating jobs) between panes or regular windows.
+    Q_INVOKABLE bool transferTab(QObject *fromWindow, bool fromRight, quint64 pageId,
+                                 QObject *toWindow, bool toRight, int toIndex = -1);
+    Q_INVOKABLE QObject *detachTab(QObject *window, bool right, quint64 pageId);
+    // Drops URLs onto unused space in a tab strip: folders open in new tabs,
+    // files reveal in their parent without moving anything.
+    Q_INVOKABLE bool dropIntoTabStrip(QObject *window, bool right, const QList<QUrl> &urls);
+    // Ctrl+W keyboard contract across tabs and split panes.
+    Q_INVOKABLE QString handleCloseShortcut(QObject *window, bool right);
+    // Missing-tab recovery actions (7.2.5 / 7.5.3).
+    Q_INVOKABLE bool retryMissingTab(QObject *window, bool right, quint64 pageId);
+    Q_INVOKABLE bool openMissingParent(QObject *window, bool right, quint64 pageId);
+    // Window-close guards for active transfers (7.2.8).
+    Q_INVOKABLE bool hasActiveTransfer(QObject *window) const;
+    Q_INVOKABLE void cancelWindowTransfers(QObject *window);
+    Q_INVOKABLE int windowCount() const { return m_windows.size(); }
+
+    // Active tab drag state (in-process pointer/id lookup, never trusting MIME payloads).
+    Q_INVOKABLE void beginTabDrag(QObject *window, bool right, quint64 pageId);
+    Q_INVOKABLE void endTabDrag();
+    Q_INVOKABLE bool hasActiveTabDrag() const { return m_dragPageId != 0 && !m_dragWindow.isNull(); }
+    Q_INVOKABLE bool dropActiveTabDrag(QObject *toWindow, bool toRight, int toIndex = -1);
+
+    // Split/pane actions (7.4 helpers hooked later).
+    Q_INVOKABLE bool isRightPane(QObject *window, QObject *paneItem) const;
+
+signals:
+    void pinnedCloseRequested(QObject *window, bool right, quint64 pageId, const QString &title);
+    void tabDragChanged();
+
 private:
+    struct ClosedTab {
+        QString path;
+        int index = 0;
+        QString viewMode;
+        qreal zoom = 0.0;
+        bool right = false;
+    };
     struct Pane {
         TabModel *tabs = nullptr;
         FileOps *fileOps = nullptr;
@@ -70,6 +124,7 @@ private:
         bool choosing = false;
         Pane left;
         Pane right;
+        QList<ClosedTab> closedTabs;
     };
 
     Backend *makeBackend(bool choosing);
@@ -80,6 +135,8 @@ private:
     Window *find(QObject *window);
     const Window *find(QObject *window) const;
     Pane *findPane(Window &w, bool right);
+    const Pane *findPane(const Window &w, bool right) const;
+    void recordClosed(Window &w, bool right, Backend *backend, int index, const QString &viewMode, qreal zoom);
     void releasePage(QObject *item, QQmlContext *pageContext);
     void releasePane(Pane &pane);
     void close(QObject *window);
@@ -94,4 +151,7 @@ private:
     // Panes queued for deleteLater(), tracked so ~Windows() can destroy any
     // still alive before the QQmlEngine unwinds.
     QList<QPointer<QObject>> m_releasing;
+    QPointer<QObject> m_dragWindow;
+    bool m_dragRight = false;
+    quint64 m_dragPageId = 0;
 };

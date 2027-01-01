@@ -145,6 +145,15 @@ Item {
         case "audio": return "M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"
         case "check": return "M5 12l5 5 9-10"
         case "close": return "M6 6l12 12M18 6L6 18"
+        case "add": return "M12 5v14M5 12h14"
+        case "pin": return "M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"
+        case "warning": return "M12 4l9 16H3zM12 10v4M12 17h0.01"
+        case "home": return "M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5"
+        case "network": return "M4 6h16v8H4zM8 18h8M12 14v4"
+        case "swap": return "M7 7h12l-3-3M17 17H5l3 3"
+        case "lock": return box(6, 11, 12, 9, r) + "M8 11V8a4 4 0 0 1 8 0v3"
+        case "rows": return box(3, 4, 18, 16, r) + "M3 12h18"
+        case "compare": return box(3, 4, 8, 16, r) + box(13, 4, 8, 16, r)
         default: return page()
         }
     }
