@@ -1,4 +1,5 @@
 pragma Singleton
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -56,7 +57,7 @@ QtObject {
 
   function firstColorToken(value) {
     var parts = String(value || "").replace(/^\s+|\s+$/g, "").split(/\s+/)
-    for (var i = 0; i < parts.length; i++) {
+    for (let i = 0; i < parts.length; i++) {
       if (!parts[i].match(/^-?\d+(?:\.\d+)?deg$/)) return parts[i]
     }
     return value
@@ -90,28 +91,33 @@ QtObject {
     return Util.alpha(flatColor(pick(colorKey, colorFallback), colorFallback), pickAlpha(alphaKey, alphaFallback))
   }
 
-  readonly property QtObject bar: QtObject {
+  readonly property BarColors bar: BarColors {}
+  component BarColors: QtObject {
     property color background: root.composed("bar.background", "bar.background-alpha", root.background, 1.0)
     property color text: root.pick("bar.text", root.foreground)
     property color active: root.pick("bar.active", root.urgent)
   }
-  readonly property QtObject popups: QtObject {
+  readonly property PopupColors popups: PopupColors {}
+  component PopupColors: QtObject {
     property color background: root.composed("popups.background", "popups.background-alpha", root.background, 1.0)
     property color text: root.pick("popups.text", root.foreground)
     property color border: root.composed("popups.border", "popups.border-alpha", root.accent, 1.0)
   }
-  readonly property QtObject tooltip: QtObject {
+  readonly property TooltipColors tooltip: TooltipColors {}
+  component TooltipColors: QtObject {
     property color background: root.composed("tooltip.background", "tooltip.background-alpha", root.background, 1.0)
     property color text: root.pick("tooltip.text", root.foreground)
     property color border: root.composed("tooltip.border", "tooltip.border-alpha", root.foreground, 1.0)
   }
-  readonly property QtObject notifications: QtObject {
+  readonly property NotificationColors notifications: NotificationColors {}
+  component NotificationColors: QtObject {
     property color background: root.composed("notifications.background", "notifications.background-alpha", root.background, 1.0)
     property color text: root.pick("notifications.text", root.foreground)
     property color border: root.composed("notifications.border", "notifications.border-alpha", root.accent, 1.0)
     property color countdown: root.pick("notifications.countdown", root.accent)
   }
-  readonly property QtObject menu: QtObject {
+  readonly property MenuColors menu: MenuColors {}
+  component MenuColors: QtObject {
     property color background: root.composed("menu.background", "menu.background-alpha", root.background, 1.0)
     property color text: root.pick("menu.text", root.foreground)
     property color border: root.composed("menu.border", "menu.border-alpha", root.foreground, 1.0)
@@ -123,7 +129,8 @@ QtObject {
   // polkit + lock share a single border-alpha across border / border-active /
   // border-error: the three states are mutually exclusive in time, so one
   // companion is enough.
-  readonly property QtObject polkit: QtObject {
+  readonly property PolkitColors polkit: PolkitColors {}
+  component PolkitColors: QtObject {
     property color background: root.composed("polkit.background", "polkit.background-alpha", root.background, 1.0)
     property color text: root.pick("polkit.text", root.foreground)
     property color textError: root.pick("polkit.text-error", root.urgent)
@@ -132,7 +139,8 @@ QtObject {
     property color accent: root.pick("polkit.accent", root.accent)
     property color scrim: root.composed("polkit.scrim", "polkit.scrim-alpha", root.background, 0.5)
   }
-  readonly property QtObject lock: QtObject {
+  readonly property LockColors lock: LockColors {}
+  component LockColors: QtObject {
     property color background: root.composed("lock.background", "lock.background-alpha", root.background, 0.8)
     property color text: root.pick("lock.text", root.foreground)
     property color placeholder: root.shellValues["lock.placeholder"] ? root.flatColor(root.shellValues["lock.placeholder"], Util.alpha(root.foreground, 0.66)) : Util.alpha(root.foreground, 0.66)
@@ -144,7 +152,8 @@ QtObject {
   }
   // The image picker has no card surface or backdrop; per-slice dim
   // overlays / text outlines use the foundational `background` color directly.
-  readonly property QtObject imagePicker: QtObject {
+  readonly property ImagePickerColors imagePicker: ImagePickerColors {}
+  component ImagePickerColors: QtObject {
     property color text: root.pick("image-picker.text", root.foreground)
     property color selectedBorder: root.composed("image-picker.selected-border", "image-picker.selected-border-alpha", root.accent, 1.0)
     property color unselectedBorder: root.composed("image-picker.unselected-border", "image-picker.unselected-border-alpha", root.foreground, 0.28)
@@ -155,11 +164,11 @@ QtObject {
     var named = Object.create(null)
     var nextUrgent = _paletteDefaults.urgent
     var nextWarning = _paletteDefaults.warning
-    for (var i = 0; i < lines.length; i++) {
-      var match = lines[i].match(/^\s*([A-Za-z0-9_-]+)\s*=\s*(?:"(#[0-9A-Fa-f]{6})"|'(#[0-9A-Fa-f]{6})'|(#[0-9A-Fa-f]{6}))(?:\s*(?:#.*)?$)/)
+    for (let i = 0; i < lines.length; i++) {
+      const match = lines[i].match(/^\s*([A-Za-z0-9_-]+)\s*=\s*(?:"(#[0-9A-Fa-f]{6})"|'(#[0-9A-Fa-f]{6})'|(#[0-9A-Fa-f]{6}))(?:\s*(?:#.*)?$)/)
       if (!match) continue
-      var key = match[1]
-      var value = match[2] || match[3] || match[4]
+      const key = match[1]
+      const value = match[2] || match[3] || match[4]
       named[key] = value
       if (key === "red") nextUrgent = value
       else if (key === "yellow") nextWarning = value
@@ -195,18 +204,18 @@ QtObject {
     var parsed = {}
     var text = String(raw || "")
     if (text) {
-      var lines = text.split("\n")
-      var section = ""
-      for (var i = 0; i < lines.length; i++) {
-        var line = lines[i].replace(/^\s+|\s+$/g, "")
+      const lines = text.split("\n")
+      let section = ""
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].replace(/^\s+|\s+$/g, "")
         if (!line || line.charAt(0) === "#") continue
-        var sectionMatch = line.match(/^\[([A-Za-z0-9_-]+)\]\s*(#.*)?$/)
+        const sectionMatch = line.match(/^\[([A-Za-z0-9_-]+)\]\s*(#.*)?$/)
         if (sectionMatch) { section = sectionMatch[1]; continue }
-        var stringKv = line.match(/^([A-Za-z0-9_-]+)\s*=\s*["']([^"']+)["']\s*(#.*)?$/)
-        var numKv = line.match(/^([A-Za-z0-9_-]+)\s*=\s*(-?\d+(?:\.\d+)?)\s*(#.*)?$/)
-        var widthKv = line.match(/^([A-Za-z0-9_-]+)\s*=\s*(-?\d+(?:\.\d+)?(?:\s+-?\d+(?:\.\d+)?){1,3})\s*(#.*)?$/)
-        var bareKv = line.match(/^([A-Za-z0-9_-]+)\s*=\s*([A-Za-z][A-Za-z0-9_-]*)\s*(#.*)?$/)
-        var kv = stringKv || numKv || widthKv || bareKv
+        const stringKv = line.match(/^([A-Za-z0-9_-]+)\s*=\s*["']([^"']+)["']\s*(#.*)?$/)
+        const numKv = line.match(/^([A-Za-z0-9_-]+)\s*=\s*(-?\d+(?:\.\d+)?)\s*(#.*)?$/)
+        const widthKv = line.match(/^([A-Za-z0-9_-]+)\s*=\s*(-?\d+(?:\.\d+)?(?:\s+-?\d+(?:\.\d+)?){1,3})\s*(#.*)?$/)
+        const bareKv = line.match(/^([A-Za-z0-9_-]+)\s*=\s*([A-Za-z][A-Za-z0-9_-]*)\s*(#.*)?$/)
+        const kv = stringKv || numKv || widthKv || bareKv
         if (!kv || !section) continue
         parsed[section + "." + kv[1]] = kv[2]
       }
@@ -219,9 +228,9 @@ QtObject {
   // survives theme switches (which replace only themeShellValues).
   function mergeShell() {
     var merged = {}
-    for (var dk in motionDefaults) if (dk.indexOf("motion.") === 0) merged[dk] = motionDefaults[dk]
-    for (var tk in themeShellValues) merged[tk] = themeShellValues[tk]
-    for (var uk in userShellValues) merged[uk] = userShellValues[uk]
+    for (const dk in motionDefaults) if (dk.indexOf("motion.") === 0) merged[dk] = motionDefaults[dk]
+    for (const tk in themeShellValues) merged[tk] = themeShellValues[tk]
+    for (const uk in userShellValues) merged[uk] = userShellValues[uk]
     shellValues = merged
     Style.applyShellValues(merged)
   }

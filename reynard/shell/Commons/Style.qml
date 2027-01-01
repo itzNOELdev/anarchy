@@ -1,4 +1,5 @@
 pragma Singleton
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons as Commons
 import Quickshell
@@ -101,7 +102,7 @@ QtObject {
     var s = String(value || "").replace(/^\s+|\s+$/g, "")
     var shortHex = s.match(/^#([0-9A-Fa-f]{3})$/)
     if (shortHex) {
-      var sh = shortHex[1]
+      const sh = shortHex[1]
       return Qt.rgba(
         parseInt(sh.charAt(0) + sh.charAt(0), 16) / 255,
         parseInt(sh.charAt(1) + sh.charAt(1), 16) / 255,
@@ -234,7 +235,8 @@ QtObject {
     return (isFinite(n) && n >= 0) ? Math.round(n) : space(fallback)
   }
 
-  readonly property QtObject spacing: QtObject {
+  readonly property SpacingTokens spacing: SpacingTokens {}
+  component SpacingTokens: QtObject {
     readonly property real scale: root.effectiveSpacingScale
 
     readonly property int hairline: root.space(1)
@@ -332,7 +334,8 @@ QtObject {
     return (override && override.length > 0) ? override : fontFamily
   }
 
-  readonly property QtObject font: QtObject {
+  readonly property FontTokens font: FontTokens {}
+  component FontTokens: QtObject {
     readonly property string family: root.fontFamily
     readonly property string resolvedFamily: root.resolvedFontFamily
     readonly property string menuFamily: root.menuFontFamily
@@ -352,7 +355,8 @@ QtObject {
     readonly property int iconLarge:    root.fontToken("icon-large",    root.fontPx(1.5))     // 18
   }
 
-  readonly property QtObject bar: QtObject {
+  readonly property BarTokens bar: BarTokens {}
+  component BarTokens: QtObject {
     readonly property int sizeHorizontal: root.barToken("size-horizontal", 26)
     readonly property int sizeVertical:   root.barToken("size-vertical",   28)
     // Calibrated notch cutout height in logical px, for panels whose real
@@ -453,11 +457,11 @@ QtObject {
 
   function applyBatchOptionsJson(raw) {
     var chunks = String(raw || "").trim().split(/\n\s*\n/)
-    for (var i = 0; i < chunks.length; i++) {
-      var chunk = chunks[i].trim()
+    for (let i = 0; i < chunks.length; i++) {
+      const chunk = chunks[i].trim()
       if (!chunk) continue
       try {
-        var json = JSON.parse(chunk)
+        const json = JSON.parse(chunk)
         if (json.option === "decoration:rounding") applyRoundingOption(json)
         else if (json.option === "general:gaps_out") applyGapsOutOption(json)
         else if (json.option === "animations:enabled") root.hyprlandReduceMotion = json.bool === false
@@ -481,14 +485,14 @@ QtObject {
     var nextBarScaleWithFont = true
     var motion = { open: 0, close: 0, scale: 1 }
     var v = values || {}
-    for (var fullKey in v) {
-      var dot = fullKey.indexOf(".")
+    for (const fullKey in v) {
+      const dot = fullKey.indexOf(".")
       if (dot < 0) continue
-      var section = fullKey.substr(0, dot)
-      var key = fullKey.substr(dot + 1)
-      var raw = v[fullKey]
+      const section = fullKey.substr(0, dot)
+      const key = fullKey.substr(dot + 1)
+      const raw = v[fullKey]
       if (section === "font") {
-        var ival = parseInt(raw, 10)
+        const ival = parseInt(raw, 10)
         if (!isFinite(ival)) continue
         if (key === "base-size") nextBase = ival
         else fontOut[key] = ival
@@ -498,20 +502,20 @@ QtObject {
         } else if (key === "size-horizontal" || key === "size-vertical" || key === "notch-height" || key === "notch-width"
           || key === "icon-slot" || key === "icon-canvas" || key === "icon-font"
           || key === "icon-size" || key === "status-slot") {
-          var b = parseInt(raw, 10)
+          const b = parseInt(raw, 10)
           if (isFinite(b)) barOut[key] = b
         }
       } else if (section === "spacing") {
         if (key === "scale-with-font") {
           nextSpacingScaleWithFont = boolToken(raw, nextSpacingScaleWithFont)
         } else {
-          var fval = parseFloat(raw)
+          const fval = parseFloat(raw)
           if (!isFinite(fval)) continue
           if (key === "scale") nextSpacingScale = fval
           else spacingOut[key] = fval
         }
       } else if (section === "motion") {
-        var mval = parseFloat(raw)
+        const mval = parseFloat(raw)
         if (isFinite(mval) && key in motion) motion[key] = mval
       } else if (section === "controls" || section === "style") {
         // Strings are passed through; styleRawNum/styleString coerce on read.
@@ -538,7 +542,6 @@ QtObject {
   }
 
   property Process hyprctlProc: Process {
-    id: hyprctlProc
     command: ["hyprctl", "-j", "--batch", "getoption decoration:rounding ; getoption general:gaps_out ; getoption animations:enabled"]
     stdout: StdioCollector {
       waitForEnd: true
@@ -573,7 +576,6 @@ QtObject {
   }
 
   property Process fcMatchProc: Process {
-    id: fcMatchProc
     command: ["fc-match", "-f", "%{family[0]}", "monospace"]
     stdout: StdioCollector {
       waitForEnd: true
@@ -606,7 +608,6 @@ QtObject {
   // so racing it with an immediate hyprctl gives the old value. 200ms is
   // generous enough for Hyprland to settle without being user-visible.
   property Timer refreshTimer: Timer {
-    id: refreshTimer
     interval: 200
     repeat: false
     onTriggered: root.refresh()
@@ -622,7 +623,7 @@ QtObject {
     printErrors: false
     onFileChanged: {
       reload()
-      refreshTimer.restart()
+      root.refreshTimer.restart()
     }
   }
 

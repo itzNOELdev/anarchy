@@ -24,11 +24,8 @@ Item {
   readonly property string icon: icons[name] || ""
   readonly property bool worded: label.length > 1
 
-  // Color.popups exposes these two colors through a QtObject property.
-  // qmllint disable missing-property
   readonly property color face: Qt.alpha(Commons.Color.popups.background, 1)
   readonly property color ink: Commons.Color.popups.text
-  // qmllint enable missing-property
   readonly property color edge: Util.mix(face, ink, 0.25)
   readonly property real depth: Math.max(2, Math.round(size * 0.1))
   readonly property real corner: Math.round(size * 0.18)
