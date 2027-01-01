@@ -91,7 +91,7 @@ Gap sizes, border width and any other single option: `reynard option set general
 
 ## Keyboard, Mouse, and Touchpad
 
-Keyboard layouts, repeat rate, mouse sensitivity, and touchpad behavior are options too (`reynard option set input:repeat_rate 50 input:touchpad:natural_scroll true`). Settings for one device go in `~/.config/hypr/input.lua`; it ships with commented examples:
+Keyboard layouts: `reynard setup keyboard us de:nodeadkeys` (`default` goes back to those of the install), which keeps input methods in step. Repeat rate, mouse sensitivity, and touchpad behavior are options (`reynard option set input:repeat_rate 50 input:touchpad:natural_scroll true`). Settings for one device go in `~/.config/hypr/input.lua`; it ships with commented examples:
 
 ```lua
 hl.config({

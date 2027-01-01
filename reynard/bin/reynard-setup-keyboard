@@ -1,7 +1,13 @@
 #!/bin/bash
 
 # reynard:summary=Select the keyboard layouts available for switching
+# reynard:args=[<layout>[:<variant>]...|default]
+# reynard:examples=reynard setup keyboard | reynard setup keyboard us de:nodeadkeys | reynard setup keyboard default
 
 set -euo pipefail
 
-/usr/bin/python3 "$REYNARD_PATH/default/input-methods/typing_setup.py" keyboard
+if (( $# > 0 )); then
+  /usr/bin/python3 "$REYNARD_PATH/default/input-methods/typing_setup.py" set "$@"
+else
+  /usr/bin/python3 "$REYNARD_PATH/default/input-methods/typing_setup.py" keyboard
+fi

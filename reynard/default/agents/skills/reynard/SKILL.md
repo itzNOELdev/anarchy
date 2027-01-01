@@ -334,7 +334,7 @@ This skill intentionally does not cover Reynard source development. Do not use t
 - "Show a 12-hour clock" -> `reynard bar set reynard.clock format "h:mm AP"`
 - "Move the bar to the bottom" -> `reynard bar position bottom`
 - "Keep my laptop awake" -> `reynard toggle idle stay-awake`
-- "Add a Danish keyboard layout" -> `reynard option set input:kb_layout us,dk` (or `reynard setup keyboard`)
+- "Add a Danish keyboard layout" -> `reynard setup keyboard us dk`
 - "Set an environment variable for all apps" -> A file in `~/.config/uwsm/env.d/`, applied at next login
 - "Make text bigger everywhere" -> `reynard display text size <9-20>`
 - "Set a reminder to pickup jack in 15 minutes" -> `reynard reminder 15 "Pickup Jack"`

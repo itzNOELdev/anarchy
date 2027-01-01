@@ -131,6 +131,7 @@ private:
 
     QVariant hyprGet(const QString &option) const;
     QString hyprSet(const QVariantMap &options);
+    QString setLayouts(const QString &layouts, const QString &variants);
     QString saveOwnState(const QJsonObject &state);
 
     QJsonValue jsonGet(const QString &file, const QString &path, const QJsonValue &fallback) const;

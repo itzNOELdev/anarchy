@@ -365,8 +365,7 @@ void Store::buildReynard() {
             const int layouts = hyprGet("input:kb_layout").toString().split(',').size();
             if (!valid.match(variants).hasMatch() || variants.split(',').size() > layouts)
                 return tr("Variants are xkb codes, one for each layout");
-            // All empty is no variants at all.
-            return hyprSet({{"input:kb_variant", QString(variants).remove(',').isEmpty() ? QString() : variants}});
+            return setLayouts(hyprGet("input:kb_layout").toString(), variants);
         };
         add(s);
     }

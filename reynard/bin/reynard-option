@@ -93,6 +93,8 @@ case ${1:-list} in
     changes='{}'
     while (( $# > 0 )); do
       valid_name "$1"
+      # Typing in other languages follows the layouts, so they have a command.
+      [[ $1 != input:kb_layout && $1 != input:kb_variant ]] || refuse "Layouts are set with: reynard setup keyboard us de:nodeadkeys"
       if [[ $2 == "default" ]]; then
         value=null
       else

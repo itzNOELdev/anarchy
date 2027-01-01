@@ -180,6 +180,36 @@ class TypingSetupTest(unittest.TestCase):
       self.assertEqual(setter.call_args.args, after)
       self.assertEqual((Path(temporary) / "reynard/keyboard-layouts").read_text(), "XKBLAYOUT=fr,us\nXKBVARIANT=,intl\n")
 
+  def test_default_forgets_the_choice_and_follows_the_install(self):
+    with tempfile.TemporaryDirectory() as temporary:
+      saved = Path(temporary) / "reynard/keyboard-layouts"
+      saved.parent.mkdir()
+      saved.write_text("XKBLAYOUT=fr\nXKBVARIANT=\n")
+      before = ("Default", "fr", [["keyboard-fr", ""]])
+      after = ("Default", "de-nodeadkeys", [["keyboard-de-nodeadkeys", ""]])
+      with patch.dict(os.environ, {"XDG_CONFIG_HOME": temporary}), patch.object(typing.setup, "live_group", side_effect=[before, after]), patch.object(typing.setup, "run", return_value=""), patch.object(typing, "keyboard_selection", return_value=["de:nodeadkeys"]), patch.object(typing.setup, "live_set") as setter:
+        typing.save_keyboard(None)
+      self.assertEqual(setter.call_args.args, after)
+      self.assertFalse(saved.exists())
+
+  def test_layouts_change_while_fcitx_is_not_answering(self):
+    with tempfile.TemporaryDirectory() as temporary:
+      silent = subprocess.CalledProcessError(1, ["fcitx5-remote", "-q"])
+      with patch.dict(os.environ, {"XDG_CONFIG_HOME": temporary}), patch.object(typing.setup, "live_group", side_effect=silent), patch.object(typing.setup, "run", return_value=""), patch.object(typing, "keyboard_selection", return_value=["fr"]), patch.object(typing.setup, "live_set") as setter:
+        typing.save_keyboard(["fr"])
+      setter.assert_not_called()
+      self.assertEqual((Path(temporary) / "reynard/keyboard-layouts").read_text(), "XKBLAYOUT=fr\nXKBVARIANT=\n")
+
+  def test_a_layout_there_is_not_is_refused_before_anything_changes(self):
+    for choice in ("zz", "us:nonsense", "us;x"):
+      with patch.object(sys, "argv", ["typing_setup.py", "set", choice]), patch.object(typing, "save_keyboard") as save:
+        with self.assertRaises(SystemExit):
+          typing.main()
+        save.assert_not_called()
+    with patch.object(sys, "argv", ["typing_setup.py", "set", "us", "de:nodeadkeys"]), patch.object(typing, "save_keyboard") as save:
+      typing.main()
+      save.assert_called_once_with(["us", "de:nodeadkeys"])
+
 
 if __name__ == "__main__":
   unittest.main()

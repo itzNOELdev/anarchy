@@ -3,6 +3,7 @@
 from collections import Counter
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -174,26 +175,37 @@ def keyboard_values(selected):
   return layouts, variants
 
 
+# None goes back to the layouts the computer was installed with.
 def save_keyboard(selected):
-  layouts, variants = keyboard_values(selected)
+  layouts, variants = keyboard_values(selected) if selected is not None else ("", "")
   config_home = Path(os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config"))
   path = config_home / "reynard/keyboard-layouts"
   original = setup.read(path) if path.exists() else None
-  group, old_layout, before = setup.live_group()
+  # Without Fcitx answering, the layouts are still the desktop's to change.
+  try:
+    setup.run(["fcitx5-remote", "-q"], timeout=3)
+    group, old_layout, before = setup.live_group()
+  except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+    group = None
   group_changed = False
   previous_errors = setup.run(["hyprctl", "configerrors"])
   try:
-    setup.atomic_write(path, f"XKBLAYOUT={layouts}\nXKBVARIANT={variants}\n")
+    if selected is None:
+      path.resolve().unlink(missing_ok=True)
+    else:
+      setup.atomic_write(path, f"XKBLAYOUT={layouts}\nXKBVARIANT={variants}\n")
     setup.run(["hyprctl", "reload"])
     errors = setup.run(["hyprctl", "configerrors"])
     if errors and errors != previous_errors:
       raise RuntimeError(errors)
     expected = [layout + (":" + variant if variant else "")
                 for layout, variant in zip(layouts.split(","), variants.split(","))]
-    if keyboard_selection() != expected:
+    now = keyboard_selection()
+    if selected is not None and now != expected:
       raise RuntimeError(localized("reynard-i18n input.keyboardLayoutOverride"))
-    first_layout = layouts.split(",")[0]
-    first_variant = variants.split(",")[0]
+    if group is None:
+      return
+    first_layout, _, first_variant = now[0].partition(":")
     group_layout = first_layout + ("-" + first_variant if first_variant else "")
     primary = next((item[0] for item in before if item[0].startswith("keyboard-")), None)
     if primary is None:
@@ -248,6 +260,20 @@ def main():
       add_input(sys.argv[2])
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
       raise SystemExit(f"Input method could not be added: {error}")
+    return
+  if sys.argv[1:2] == ["set"] and len(sys.argv) > 2:
+    chosen = list(dict.fromkeys(sys.argv[2:]))
+    try:
+      if any(not re.fullmatch(r"[A-Za-z0-9_-]+(:[A-Za-z0-9_-]+)?", choice) for choice in chosen):
+        raise ValueError("a layout is written like de or us:intl")
+      if chosen != ["default"]:
+        layouts, variants = keyboard_values(chosen)
+        known = subprocess.run(["xkbcli", "compile-keymap", "--layout", layouts, "--variant", variants], capture_output=True)
+        if known.returncode:
+          raise ValueError("there is no such layout: " + " ".join(chosen))
+      save_keyboard(None if chosen == ["default"] else chosen)
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+      raise SystemExit(f"The keyboard layouts were not changed: {error}")
     return
   applying = len(sys.argv) == 5 and sys.argv[1] == "apply"
   kind = sys.argv[2] if applying else sys.argv[1] if len(sys.argv) == 2 else ""

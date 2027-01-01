@@ -24,7 +24,7 @@ cat >"$tmpdir/bin/hyprctl" <<'SH'
 case "$*" in
   "-j getoption general:gaps_in") echo '{"css": "5 5 5 5"}' ;;
   "-j getoption input:natural_scroll") echo '{"bool": false}' ;;
-  "-j getoption input:kb_layout") echo '{"str": "us"}' ;;
+  "-j getoption input:kb_options") echo '{"str": ""}' ;;
   "-j getoption "*) echo "no such option" ;;
   "-j binds") cat "$FAKE/binds" 2>/dev/null || echo '[]' ;;
   configerrors) cat "$FAKE/errors" 2>/dev/null || true ;;
@@ -39,9 +39,9 @@ expect() {
 }
 
 # Kinds follow what the option holds, a false one included.
-reynard-option set general:gaps_in 4 input:natural_scroll on input:kb_layout us,de >/dev/null
-expect "$(jq -c .options "$saved")" '{"general:gaps_in":4,"input:natural_scroll":true,"input:kb_layout":"us,de"}' "options keep their kinds"
-if reynard-option set general:gaps_in many 2>/dev/null || reynard-option set no:such 1 2>/dev/null; then
+reynard-option set general:gaps_in 4 input:natural_scroll on input:kb_options "compose:ralt,caps:none" >/dev/null
+expect "$(jq -c .options "$saved")" '{"general:gaps_in":4,"input:natural_scroll":true,"input:kb_options":"compose:ralt,caps:none"}' "options keep their kinds"
+if reynard-option set general:gaps_in many 2>/dev/null || reynard-option set no:such 1 2>/dev/null || reynard-option set input:kb_layout de 2>/dev/null; then
   fail "a wrong value or name is refused"
 fi
 expect "$(jq -c '.options | length' "$saved")" 3 "a wrong value or name changes nothing"
@@ -132,7 +132,7 @@ run_lua() {
 
 run_lua '
 local config = called("config")[1][2]
-check(config.general.gaps_in == 6 and config.input.natural_scroll == true and config.input.kb_layout == "us,de", "options")
+check(config.general.gaps_in == 6 and config.input.natural_scroll == true and config.input.kb_options == "compose:ralt,caps:none", "options")
 check(called("rebind")[1][2] == "SUPER + SHIFT + E" and called("rebind")[1][4] == "say \"hi\"", "shortcut")
 check(called("start")[1][2] == "syncthing serve", "login item")
 check(#called("window") == 1 and called("window")[1][3].size[1] == 800 and called("window")[1][3].float, "rule")

@@ -171,6 +171,16 @@ QString Store::hyprSet(const QVariantMap &options) {
     return runOk("reynard-option", call, 15000);
 }
 
+// Layouts and their variants, which pair by position. Reynard's command also
+// keeps the input methods in step with them.
+QString Store::setLayouts(const QString &layouts, const QString &variants) {
+    const QStringList names = layouts.split(','), kinds = variants.split(',');
+    QStringList call;
+    for (int i = 0; i < names.size(); ++i)
+        call << names[i] + (kinds.value(i).isEmpty() ? QString() : ":" + kinds[i]);
+    return runOk("reynard-setup-keyboard", call, 20000);
+}
+
 QString Store::resetHypr(const QString &option) {
     return hyprSet({{option, QVariant()}});
 }
@@ -1137,14 +1147,9 @@ void Store::build() {
             const QStringList oldLayouts = hyprGet("input:kb_layout").toString().split(',');
             const QStringList oldVariants = hyprGet("input:kb_variant").toString().split(',');
             QStringList variants;
-            bool any = false;
-            for (const QString &layout : layouts.split(',')) {
-                const int i = oldLayouts.indexOf(layout);
-                const QString variant = i >= 0 && i < oldVariants.size() ? oldVariants[i] : QString();
-                any = any || !variant.isEmpty();
-                variants << variant;
-            }
-            return hyprSet({{"input:kb_layout", layouts}, {"input:kb_variant", any ? variants.join(',') : QString()}});
+            for (const QString &layout : layouts.split(','))
+                variants << oldVariants.value(oldLayouts.indexOf(layout));
+            return setLayouts(layouts, variants.join(','));
         };
         add(s);
     }
@@ -1959,6 +1964,16 @@ void Store::shareChoices() {
             choices.insert(to, state.value(from));
     if (state.value("gestures").toObject().value("disableDefaults").toBool())
         choices.insert("gestures", false);
+
+    // Layouts have a command of their own.
+    QJsonObject options = choices.value("options").toObject();
+    const QString layouts = options.take("input:kb_layout").toString(), variants = options.take("input:kb_variant").toString();
+    if (!layouts.isEmpty())
+        setLayouts(layouts, variants);
+    if (!options.isEmpty())
+        choices.insert("options", options);
+    else
+        choices.remove("options");
 
     // The line that loaded the file goes before the file does.
     const QString main = m_paths.config + "/hypr/hyprland.lua", text = readFile(main);
