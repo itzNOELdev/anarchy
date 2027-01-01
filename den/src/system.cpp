@@ -450,6 +450,9 @@ QVariant Store::listSystem(const QString &name) {
         }
         return people;
     }
+    // What those who aren't administrators may do: everybody's defaults, each person's own, and what this one gets.
+    if (name == "permissions")
+        return QJsonDocument::fromJson(output("reynard-user", {"permissions", "--json"}, 15000).toUtf8()).object().toVariantMap();
     return {};
 }
 
@@ -620,9 +623,13 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
 // `reynard user` checks what it is given, asks for an administrator's password
 // in a window, and reads somebody's new password from standard input.
 QString Store::actUsers(const QString &action, const QVariantList &args) {
-    const QString user = args.value(0).toString();
+    QString user = args.value(0).toString();
+    // A permission of nobody in particular is everybody's default.
+    const bool everybody = action == "users.permit" && user.isEmpty();
     // Nothing that would be read as an option.
-    if (user.isEmpty() || user.startsWith('-'))
+    if (everybody)
+        user = "--default";
+    else if (user.isEmpty() || user.startsWith('-'))
         return tr("Unknown user %1").arg(user);
     QStringList command{action.section('.', 1), user};
     QByteArray password;
@@ -640,6 +647,11 @@ QString Store::actUsers(const QString &action, const QVariantList &args) {
         password = args.at(1).toString().toUtf8() + '\n';
     } else if (action == "users.name" && args.size() == 2) {
         command << args.at(1).toString();
+    } else if (action == "users.permit" && args.size() == 3) {
+        const QString choice = args.at(2).toString();
+        if (!QStringList{"allow", "ask", "deny", "reset"}.contains(choice))
+            return tr("Unknown action %1").arg(action);
+        command = {choice, user, args.at(1).toString()};
     } else {
         return tr("Unknown action %1").arg(action);
     }
@@ -674,6 +686,7 @@ QStringList Store::terminalCommand(const QString &id) {
         {"themeUpdate", {"reynard-theme-update"}},
         {"iconsUpdate", {"reynard-icons-update"}},
         {"screensaversUpdate", {"reynard-screensaver-update"}},
+        {"imageUpdate", {"reynard-update-image"}},
         {"miseUpdate", {"reynard-update-mise"}},
         {"rollcall", {"reynard-rollcall"}},
         {"batteryUsage", {"reynard-battery-usage"}},

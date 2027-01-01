@@ -2,7 +2,7 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <!--
-  Settings > Users adds, changes and deletes accounts with reynard-user through
+  Settings > Users adds, changes and deletes accounts, and sets what each may do, with reynard-user through
   pkexec. Its own action says what the password is for on one line instead of
   the command. The password is asked for every time.
 -->
@@ -10,8 +10,8 @@
   <vendor>Reynard</vendor>
   <vendor_url>https://github.com/reynard-linux/reynard</vendor_url>
   <action id="org.reynard.user">
-    <description>Change who has an account on this computer</description>
-    <message>Change who has an account on this computer</message>
+    <description>Change who uses this computer, or what they may do</description>
+    <message>Change who uses this computer, or what they may do</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>

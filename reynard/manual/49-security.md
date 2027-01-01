@@ -38,7 +38,7 @@ While it's on, any program running as you can run commands as `root` without ask
 
 ## SSH keys
 
-Every computer with TPM 2.0 can create a machine-bound SSH key backed by that chip via `reynard security ssh key`. Its private key material is sealed to the local TPM and cannot be copied off the machine. Only administrators can use the chip, so anyone else makes an ordinary key with `ssh-keygen`.
+Every computer with TPM 2.0 can create a machine-bound SSH key backed by that chip via `reynard security ssh key`. Its private key material is sealed to the local TPM and cannot be copied off the machine. Only administrators, and whoever they [let](48-sharing-a-computer.md#choosing-what-somebody-may-do), can use the chip, so anyone else makes an ordinary key with `ssh-keygen`.
 
 Sign in with GitHub CLI (`gh auth login`) to reveal GitHub key helpers in Settings, under _Login & Security_:
 

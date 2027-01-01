@@ -6,7 +6,7 @@ import QtQuick.Layouts
 SettingsPage {
     id: page
     pane: ""
-    lists: ["users"]
+    lists: ["users", "permissions"]
 
     readonly property var people: backend.lists.users || []
     // Kept here, as another page's parameters replace the window's.
@@ -79,6 +79,11 @@ SettingsPage {
             text: qsTr("Change")
             onClicked: page.person.you ? backend.act("launch", ["password"]) : renew.open()
         }
+    }
+
+    PermissionsGroup {
+        visible: page.person.name.length > 0 && !page.person.admin
+        user: page.user
     }
 
     SettingsGroup {

@@ -1226,7 +1226,7 @@ QStringList Store::listNames() const {
             "powerProfiles", "vpn", "plugins", "pluginUpdates", "bar", "apps", "fileTypes", "webapps", "dock", "workspaces", "zoneSets",
             "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "sessions", "backstage", "windowRules", "firewall", "printers",
             "storage", "homeUsage", "managed", "overruled", "search",
-            "security", "face", "system", "branding", "avatars", "users", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
+            "security", "face", "system", "branding", "avatars", "users", "permissions", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
             "hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps",
             "agentAccounts", "agentInfo", "camera", "audioExtras", "dictation", "dictationWords", "jill", "jillSettings"};
 }
@@ -1374,7 +1374,6 @@ QVariant Store::list(const QString &name) {
         const QString product = readFile("/sys/class/dmi/id/product_name").trimmed();
         const double uptime = readFile("/proc/uptime").section(' ', 0, 0).toDouble();
         return entry({{"reynard", output("reynard-version", {})}, {"channel", output("reynard-channel-current", {})},
-                      {"admin", (" " + output("id", {"-nG"}).trimmed() + " ").contains(" wheel ")},
                       {"hasWindowsKey", QFileInfo::exists("/sys/firmware/acpi/tables/MSDM")},
                       {"hostname", QSysInfo::machineHostName()}, {"kernel", QSysInfo::kernelVersion()},
                       {"os", QSysInfo::prettyProductName()}, {"model", (vendor + " " + product).simplified()},
@@ -1631,7 +1630,7 @@ QVariant Store::list(const QString &name) {
                                   "managed", "overruled", "search"};
     if (more.contains(name))
         return listMore(name);
-    if (QStringList{"security", "face", "system", "branding", "avatars", "users", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation", "dictationWords", "jill", "jillSettings"}.contains(name))
+    if (QStringList{"security", "face", "system", "branding", "avatars", "users", "permissions", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation", "dictationWords", "jill", "jillSettings"}.contains(name))
         return listSystem(name);
     if (QStringList{"hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps", "iconSets", "iconMatch", "cursorSets", "screensavers"}.contains(name))
         return listReynard(name);

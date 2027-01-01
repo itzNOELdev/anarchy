@@ -1022,6 +1022,10 @@ private slots:
         QCOMPARE(done("users.admin", {"bob", false}), QString("reynard-user admin bob off"));
         QCOMPARE(done("users.password", {"bob", "a\nb"}), QString("failed"));
         QCOMPARE(done("users.remove", {"--keep-files", false}), QString("failed"));
+        QCOMPARE(done("users.permit", {"bob", "update", "allow"}), QString("reynard-user allow bob update"));
+        QCOMPARE(done("users.permit", {"", "power", "deny"}), QString("reynard-user deny --default power"));
+        QCOMPARE(done("users.permit", {"bob", "update", "remove"}), QString("failed"));
+        QCOMPARE(done("users.permit", {"--default", "update", "allow"}), QString("failed"));
         // Closing the password prompt is no error; anything else says why.
         sys.answers.insert("reynard-user admin bob on", ProcResult{true, 126, {}, "Request dismissed\n"});
         QCOMPARE(store.act("users.admin", {"bob", true}), QString());

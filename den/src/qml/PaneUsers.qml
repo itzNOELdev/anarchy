@@ -33,6 +33,12 @@ SettingsPage {
                 leading: Component { PersonPicture { picture: person.modelData.picture; name: person.modelData.name } }
             }
         }
+        NavRow {
+            label: qsTr("Standard Accounts")
+            sublabel: qsTr("What everybody who isn't an administrator may do")
+            glyph: "\u{F0849}"
+            onOpen: win.openSub("UsersStandard", qsTr("Standard Accounts"))
+        }
         ButtonRow {
             label: qsTr("Add somebody")
             keywords: qsTr("new user account create family guest child")

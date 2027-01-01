@@ -74,6 +74,8 @@
         <file alias="qml/PaneVpn.qml">qml/PaneVpn.qml</file>
         <file alias="qml/PaneUsers.qml">qml/PaneUsers.qml</file>
         <file alias="qml/PersonPicture.qml">qml/PersonPicture.qml</file>
+        <file alias="qml/PermissionsGroup.qml">qml/PermissionsGroup.qml</file>
+        <file alias="qml/UsersStandard.qml">qml/UsersStandard.qml</file>
         <file alias="qml/UsersPerson.qml">qml/UsersPerson.qml</file>
         <file alias="qml/PaneWallpaper.qml">qml/PaneWallpaper.qml</file>
         <file alias="qml/PaneWifi.qml">qml/PaneWifi.qml</file>
