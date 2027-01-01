@@ -20,7 +20,7 @@ ExecCondition=/usr/bin/systemctl is-active --quiet bluetooth.service
 # restarting, session teardown). Loop inside the unit so a disconnect
 # never transits the failed state (which surfaced as a boot notification);
 # the trap makes an explicit stop exit 0 instead.
-ExecStart=/bin/sh -c 'pid=; trap "kill -9 \$pid 2>/dev/null; exit 0" TERM INT; while true; do /usr/bin/bt-agent -c NoInputNoOutput & pid=$!; wait $pid || true; sleep 2 & wait $! || true; done'
+ExecStart=/bin/sh -c 'pid=; trap "kill -9 \\$pid 2>/dev/null; exit 0" TERM INT; while true; do /usr/bin/bt-agent -c NoInputNoOutput & pid=$!; wait $pid || true; sleep 2 & wait $! || true; done'
 Restart=on-failure
 RestartSec=2
 
