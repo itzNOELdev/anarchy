@@ -12,5 +12,5 @@ if (( $# > 0 )); then
   exit 1
 fi
 
-state=$(reynard-shell notifications toggleDnd 2>/dev/null || echo "")
+reynard-shell notifications toggleDnd >/dev/null 2>&1 || true
 reynard-shell -q reynard.indicators refresh

@@ -367,12 +367,12 @@ counted_cards() {
 
 # Analog ALSA PCMs in one direction, on the given cards.
 alsa_pcms() {
-  local direction=$1 cards=${2-all} digital=$DIGITAL_AUDIO line
+  local direction=$1 card_numbers=${2-all} digital=$DIGITAL_AUDIO line
   [[ $direction == "playback" ]] && digital+='|digital'
   [[ -r $proc/asound/pcm ]] || return 0
   while IFS= read -r line; do
     # 01-00 is device 0 of card 1.
-    [[ $cards == "all" || " $cards " == *" $((10#${line%%-*})) "* ]] && echo "$line"
+    [[ $card_numbers == "all" || " $card_numbers " == *" $((10#${line%%-*})) "* ]] && echo "$line"
   done < <(grep -E ": $direction [0-9]" "$proc/asound/pcm" | grep -viE "$digital")
 }
 

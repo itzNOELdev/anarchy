@@ -181,7 +181,7 @@ demo() {
 }
 
 enroll() {
-  local finger=$1 user device hook
+  local finger=$1 user device
   local duplicate_check=0 attempt status
 
   (( EUID == 0 )) || fail not-root

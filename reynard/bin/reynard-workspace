@@ -60,7 +60,7 @@ workspace_ids() {
 
 cmd_layout() {
   workspace_number "${1:-}"
-  local number="$1" layout="${2:-}" apply id
+  local number="$1" layout="${2:-}" id
   (( $# <= 2 )) || fail "layout takes a workspace and a layout"
 
   if [[ -z $layout ]]; then
