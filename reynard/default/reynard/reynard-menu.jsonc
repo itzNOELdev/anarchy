@@ -43,7 +43,7 @@
   "system.lock": {"icon":"","label":"Lock","searchTerms":["screen"],"action":"reynard-system-lock"},
   "system.suspend": {"icon":"󰤄","label":"Suspend","searchTerms":["sleep"],"when":"! reynard-toggle-enabled suspend-off && ! reynard-sleep-disabled","action":"reynard-system suspend"},
   "system.switchUser": {"icon":"󰀔","label":"Switch User","searchTerms":["account","person","login"],"description":"Locks this desktop and lets someone else sign in","when":"reynard-system-switch-user --available","action":"reynard-system-switch-user"},
-  "system.logout": {"icon":"󰍃","label":"Logout","ctrl":"system.logoutFresh","action":"reynard-system logout"},
+  "system.logout": {"icon":"󰍃","label":"Logout","alt":"system.logoutFresh","action":"reynard-system logout"},
   "system.logoutFresh": {"icon":"󰍃","label":"Start Fresh","searchTerms":["logout","session","clean","empty"],"description":"Logs out. The next login opens nothing from this session. The one after it does again","action":"reynard-session fresh on && reynard-system logout"},
   "system.reboot": {"icon":"","label":"Reboot","searchTerms":["restart"],"alt":"system.firmware","ctrl":"system.tiny","action":"reynard-system reboot"},
   // Stand in for Reboot while Alt or Ctrl is held.
