@@ -108,7 +108,7 @@ Item {
   readonly property bool badgesShown: dockConfig.badges !== false
   property var unseen: ({})
   readonly property string activeKey: {
-    for (var i = 0; i < root.items.length; i++)
+    for (let i = 0; i < root.items.length; i++)
       if (root.items[i].windows.some(function(open) { return open.toplevel.activated })) return root.items[i].key
     return ""
   }
@@ -159,7 +159,7 @@ Item {
   function watchDodge() {
     var areas = []
     var windows = docks.instances
-    for (var i = 0; i < windows.length; i++) {
+    for (let i = 0; i < windows.length; i++) {
       if (windows[i].dodgeArea) areas.push(windows[i].dodgeArea)
     }
     Hyprland.dispatch("function() o.dodge_dock({ " + areas.join(", ") + " }) end")
@@ -193,8 +193,8 @@ Item {
   readonly property var terminalEntries: {
     var values = DesktopEntries.applications.values
     var out = []
-    for (var i = 0; i < values.length; i++) {
-      var entry = values[i]
+    for (let i = 0; i < values.length; i++) {
+      const entry = values[i]
       if (entry.runInTerminal || String(entry.execString || "").indexOf("--app-id=") >= 0)
         out.push({ id: entry.id, execString: entry.execString, command: entry.command, runInTerminal: entry.runInTerminal })
     }
@@ -206,8 +206,8 @@ Item {
   readonly property var webAppEntries: {
     var values = DesktopEntries.applications.values
     var out = []
-    for (var i = 0; i < values.length; i++) {
-      var entry = values[i]
+    for (let i = 0; i < values.length; i++) {
+      const entry = values[i]
       if (String(entry.startupClass || "").indexOf("chrome-") === 0)
         out.push({ id: entry.id, startupClass: entry.startupClass })
     }
@@ -236,15 +236,15 @@ Item {
 
     var windows = []
     var toplevels = Hyprland.toplevels.values
-    for (var i = 0; i < toplevels.length; i++) {
-      var toplevel = toplevels[i].wayland
+    for (let i = 0; i < toplevels.length; i++) {
+      const toplevel = toplevels[i].wayland
       if (!toplevel || !toplevel.appId) continue
-      var workspace = toplevels[i].workspace
-      var minimized = !!workspace && DockModel.isMinimizedWorkspace(workspace.name)
+      const workspace = toplevels[i].workspace
+      const minimized = !!workspace && DockModel.isMinimizedWorkspace(workspace.name)
       // A dialog belongs to its parent's window and has no place of its own,
       // unless it is minimized: the dock is then the only way back to it.
       if (toplevel.parent && !minimized) continue
-      var entry = root.entryForAppId(toplevel.appId)
+      const entry = root.entryForAppId(toplevel.appId)
       windows.push({
         key: entry ? root.slotKey(entry, pinned) : toplevel.appId,
         hasEntry: !!entry && !entry.noDisplay,
@@ -261,7 +261,7 @@ Item {
 
   readonly property var itemsByKey: {
     var byKey = {}
-    for (var i = 0; i < root.items.length; i++) byKey[root.items[i].key] = root.items[i]
+    for (let i = 0; i < root.items.length; i++) byKey[root.items[i].key] = root.items[i]
     return byKey
   }
 
@@ -284,10 +284,10 @@ Item {
 
   function syncItemModel() {
     var keys = root.items.map(function(item) { return item.key })
-    for (var i = 0; i < keys.length; i++) {
+    for (let i = 0; i < keys.length; i++) {
       if (i < itemModel.count && itemModel.get(i).key === keys[i]) continue
-      var found = -1
-      for (var j = i + 1; j < itemModel.count; j++) {
+      let found = -1
+      for (let j = i + 1; j < itemModel.count; j++) {
         if (itemModel.get(j).key === keys[i]) { found = j; break }
       }
       if (found >= 0) itemModel.move(found, i, 1)
@@ -310,10 +310,10 @@ Item {
     var next = {}
     var changed = false
     var now = Date.now()
-    for (var key in root.launches) {
-      var launch = root.launches[key]
-      var item = root.itemsByKey[key]
-      var windows = item ? item.windows.length : 0
+    for (let key in root.launches) {
+      const launch = root.launches[key]
+      const item = root.itemsByKey[key]
+      const windows = item ? item.windows.length : 0
       if (windows > launch.windows || now - launch.at > root.launchTimeout) changed = true
       else next[key] = launch
     }
@@ -348,8 +348,8 @@ Item {
     var entry = entryFor(item)
     var candidates = DockModel.iconCandidates(entry ? entry.icon : "", item ? item.key : "")
     if (root.appLibrary) return root.appLibrary.iconSource(candidates)
-    for (var i = 0; i < candidates.length; i++) {
-      var themed = Quickshell.iconPath(candidates[i], true)
+    for (let i = 0; i < candidates.length; i++) {
+      const themed = Quickshell.iconPath(candidates[i], true)
       if (themed.length > 0) return themed
     }
     return Quickshell.iconPath("application-x-executable", true)
@@ -420,7 +420,7 @@ Item {
     noAnimUnsetTimer.stop()
     var addresses = pendingNoAnimUnsets
     pendingNoAnimUnsets = []
-    for (var i = 0; i < addresses.length; i++)
+    for (let i = 0; i < addresses.length; i++)
       Hyprland.dispatch("hl.dsp.window.set_prop({ prop = \"no_anim\", value = \"unset\", window = \"address:" + addresses[i] + "\" })")
   }
 
@@ -448,8 +448,8 @@ Item {
     }
     var target = "window = \"address:" + address + "\""
     if (window.minimized) {
-      var monitor = Hyprland.focusedMonitor
-      var workspace = monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : -1
+      const monitor = Hyprland.focusedMonitor
+      const workspace = monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : -1
       if (!(workspace >= 1)) return
       // A restored window is simply there again, without animating in.
       Hyprland.dispatch("hl.dsp.window.set_prop({ prop = \"no_anim\", value = \"1\", " + target + " })")
@@ -469,7 +469,7 @@ Item {
   function quit(item) {
     if (!item) return
     var windows = item.windows.slice()
-    for (var i = 0; i < windows.length; i++) windows[i].toplevel.close()
+    for (let i = 0; i < windows.length; i++) windows[i].toplevel.close()
   }
 
   // An app's windows, or those of every app of its kind for one that stands for
@@ -585,13 +585,13 @@ Item {
     root.pendingModes = []
     root.modeGeneration++
     var monitors = Hyprland.monitors.values
-    for (var i = 0; i < monitors.length; i++) {
+    for (let i = 0; i < monitors.length; i++) {
       if (monitors[i].activeWorkspace) root.readMode(monitors[i].activeWorkspace.id)
     }
     // Read the rest ahead of time, so the dock shows or hides the moment the
     // user switches to one.
     var workspaces = Hyprland.workspaces.values
-    for (var j = 0; j < workspaces.length; j++) root.readMode(workspaces[j].id)
+    for (let j = 0; j < workspaces.length; j++) root.readMode(workspaces[j].id)
   }
 
   Component.onCompleted: {
@@ -652,7 +652,7 @@ Item {
   // reports where it is, and the dock on that screen shows where it would land.
   function dockOn(screen) {
     var windows = docks.instances
-    for (var i = 0; i < windows.length; i++) {
+    for (let i = 0; i < windows.length; i++) {
       if (windows[i].screen === screen) return windows[i]
     }
     return null
@@ -660,7 +660,7 @@ Item {
 
   function moveExternalDrag(screen, x, y) {
     var windows = docks.instances
-    for (var i = 0; i < windows.length; i++) {
+    for (let i = 0; i < windows.length; i++) {
       if (windows[i].screen === screen) windows[i].moveExternalDrag(x, y)
       else windows[i].endExternalDrag()
     }
@@ -674,7 +674,7 @@ Item {
 
   function endExternalDrag() {
     var windows = docks.instances
-    for (var i = 0; i < windows.length; i++) windows[i].endExternalDrag()
+    for (let i = 0; i < windows.length; i++) windows[i].endExternalDrag()
   }
 
   Variants {

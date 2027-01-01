@@ -18,8 +18,8 @@ Item {
   readonly property var nodes: Pipewire.nodes ? Pipewire.nodes.values : []
   readonly property var playbackStreams: {
     var list = []
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i]
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i]
       if (n && n.isStream && isPlaybackStream(n) && n.audio) list.push(n)
     }
     return list
@@ -88,8 +88,8 @@ Item {
 
   function playerForKey(key) {
     if (!key) return null
-    for (var i = 0; i < players.length; i++) {
-      var p = players[i]
+    for (let i = 0; i < players.length; i++) {
+      const p = players[i]
       if (playerKey(p) === key) return p
     }
     return null
@@ -106,9 +106,9 @@ Item {
     var alive = {}
     var serial = playSerial
 
-    for (var i = 0; i < players.length; i++) {
-      var p = players[i]
-      var key = playerKey(p)
+    for (let i = 0; i < players.length; i++) {
+      const p = players[i]
+      let key = playerKey(p)
       if (!key) continue
 
       alive[key] = true
@@ -130,8 +130,8 @@ Item {
 
   function orderedSourcePlayers() {
     var list = []
-    for (var i = 0; i < players.length; i++) {
-      var p = players[i]
+    for (let i = 0; i < players.length; i++) {
+      const p = players[i]
       if (hasMetadata(p)) list.push(p)
     }
 
@@ -139,7 +139,7 @@ Item {
       if (!!a.isPlaying !== !!b.isPlaying) return a.isPlaying ? -1 : 1
       if (isProxyPlayer(a) !== isProxyPlayer(b)) return isProxyPlayer(a) ? 1 : -1
       if (a.isPlaying && b.isPlaying) {
-        var orderDelta = playerOrder(a, 1000) - playerOrder(b, 1000)
+        const orderDelta = playerOrder(a, 1000) - playerOrder(b, 1000)
         if (orderDelta !== 0) return orderDelta
       }
       return labelFor(a).localeCompare(labelFor(b))
@@ -150,8 +150,8 @@ Item {
 
   function orderedCycleSourcePlayers() {
     var list = []
-    for (var i = 0; i < players.length; i++) {
-      var p = players[i]
+    for (let i = 0; i < players.length; i++) {
+      const p = players[i]
       if (canCycleSource(p)) list.push(p)
     }
 
@@ -169,15 +169,15 @@ Item {
     var playingProxy = null
     var proxyOrder = 0
 
-    for (var i = 0; i < players.length; i++) {
-      var p = players[i]
+    for (let i = 0; i < players.length; i++) {
+      const p = players[i]
       if (!p) continue
 
-      var proxyPlayer = isProxyPlayer(p)
+      const proxyPlayer = isProxyPlayer(p)
       if (p.isPlaying) {
         if (requirePlaybackStream && !playerHasPlaybackStream(p)) continue
 
-        var order = playerOrder(p, i + 1000)
+        const order = playerOrder(p, i + 1000)
         if (!proxyPlayer && (!oldest || order < oldestOrder)) {
           oldest = p
           oldestOrder = order
@@ -193,8 +193,8 @@ Item {
 
   function selectActivePlayer() {
     var preferred = null
-    for (var i = 0; i < players.length; i++) {
-      var p = players[i]
+    for (let i = 0; i < players.length; i++) {
+      const p = players[i]
       if (p && preferredPlayerKey && playerKey(p) === preferredPlayerKey && hasMetadata(p)) preferred = p
     }
 
@@ -270,7 +270,7 @@ Item {
 
     var activeKey = playerKey(activePlayer)
     var index = 0
-    for (var i = 0; i < list.length; i++) {
+    for (let i = 0; i < list.length; i++) {
       if (playerKey(list[i]) === activeKey) {
         index = i
         break
@@ -287,8 +287,8 @@ Item {
     preferredPlayerKey = nextKey
 
     if (transferPlayback && currentWasPlaying && next && nextKey !== currentKey) {
-      var nextWasPlaying = next.isPlaying
-      var nextStarted = nextWasPlaying || playPlayer(next)
+      const nextWasPlaying = next.isPlaying
+      const nextStarted = nextWasPlaying || playPlayer(next)
       if (nextStarted) pausePlayer(current)
     }
 
@@ -306,14 +306,14 @@ Item {
     if (targeted) return targeted
 
     if (action === "pause" || action === "playPause") {
-      var oldest = oldestPlayingPlayer(true) || oldestPlayingPlayer(false)
+      const oldest = oldestPlayingPlayer(true) || oldestPlayingPlayer(false)
       if (oldest) return oldest
     }
 
     if (canHandleAction(activePlayer, action)) return activePlayer
 
     var list = sourcePlayers
-    for (var i = 0; i < list.length; i++) {
+    for (let i = 0; i < list.length; i++) {
       if (canHandleAction(list[i], action)) return list[i]
     }
 
@@ -389,7 +389,7 @@ Item {
     var skip = action === "next" || action === "previous"
     var earlier = pendingTrackOsd && pendingTrackOsd.player === player ? pendingTrackOsd : null
     if (skip && (handled || earlier)) {
-      var pending = earlier || before
+      const pending = earlier || before
       pending.actionLabel = actionLabel
       pending.iconName = iconName
       pendingTrackOsd = pending
@@ -467,7 +467,7 @@ Item {
     if (action === "mute-toggle") {
       // Some keyboards bounce the mute key; the script ignores a second
       // toggle within 250ms too.
-      var now = Date.now()
+      const now = Date.now()
       if (now - lastMuteToggle < 250) return true
       lastMuteToggle = now
       audio.muted = step.muted

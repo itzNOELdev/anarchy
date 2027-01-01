@@ -29,7 +29,7 @@ Item {
   readonly property var places: {
     var out = { rows: {}, heads: {}, height: 0 }
     var y = 0
-    for (var row of panel.rows) {
+    for (const row of panel.rows) {
       if (row.first) {
         if (y > 0) y += Style.space(8)
         out.heads[row.group] = y
@@ -75,13 +75,13 @@ Item {
   ListModel { id: keys }
   function sync() {
     var wanted = {}
-    for (var row of panel.rows) wanted[row.key] = true
-    for (var i = keys.count - 1; i >= 0; i--) {
-      var key = keys.get(i).key
+    for (const row of panel.rows) wanted[row.key] = true
+    for (let i = keys.count - 1; i >= 0; i--) {
+      const key = keys.get(i).key
       if (wanted[key]) delete wanted[key]
       else keys.remove(i)
     }
-    for (var fresh in wanted) keys.append({ key: fresh })
+    for (const fresh in wanted) keys.append({ key: fresh })
   }
   Component.onCompleted: {
     openKey = panel.openedKey

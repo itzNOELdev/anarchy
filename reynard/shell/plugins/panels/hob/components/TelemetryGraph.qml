@@ -65,10 +65,10 @@ Rectangle {
       var plotW = Math.max(1, w - padL - padR)
       var plotH = Math.max(1, h - padT - padB)
       var pts = []
-      for (var i = 0; i < n; i++) {
-        var v = Math.max(0, Math.min(100, Number(arr[i]) || 0))
-        var px = padL + (i / (n - 1)) * plotW
-        var py = padT + plotH - (v / 100.0) * plotH
+      for (let i = 0; i < n; i++) {
+        const v = Math.max(0, Math.min(100, Number(arr[i]) || 0))
+        const px = padL + (i / (n - 1)) * plotW
+        const py = padT + plotH - (v / 100.0) * plotH
         pts.push({ x: px, y: py, v: v })
       }
       return pts
@@ -78,15 +78,15 @@ Rectangle {
     function traceSpline(ctx, pts, minY, maxY) {
       if (pts.length < 2) return
       ctx.moveTo(pts[0].x, pts[0].y)
-      for (var i = 0; i < pts.length - 1; i++) {
-        var p0 = pts[i > 0 ? i - 1 : i]
-        var p1 = pts[i]
-        var p2 = pts[i + 1]
-        var p3 = pts[i + 2 < pts.length ? i + 2 : i + 1]
-        var cp1x = p1.x + (p2.x - p0.x) / 6.0
-        var cp1y = Math.max(minY, Math.min(maxY, p1.y + (p2.y - p0.y) / 6.0))
-        var cp2x = p2.x - (p3.x - p1.x) / 6.0
-        var cp2y = Math.max(minY, Math.min(maxY, p2.y - (p3.y - p1.y) / 6.0))
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i > 0 ? i - 1 : i]
+        const p1 = pts[i]
+        const p2 = pts[i + 1]
+        const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1]
+        const cp1x = p1.x + (p2.x - p0.x) / 6.0
+        const cp1y = Math.max(minY, Math.min(maxY, p1.y + (p2.y - p0.y) / 6.0))
+        const cp2x = p2.x - (p3.x - p1.x) / 6.0
+        const cp2y = Math.max(minY, Math.min(maxY, p2.y - (p3.y - p1.y) / 6.0))
         ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y)
       }
     }
@@ -164,10 +164,10 @@ Rectangle {
 
       // 1. Subtle dot-matrix oscilloscope grid (3 horizontal x 8 vertical divisions)
       ctx.fillStyle = rgbaStr(scope.theme.fg, 0.16)
-      for (var gy = 1; gy <= 3; gy++) {
-        var yy = Math.round(padT + (plotH * gy) / 4.0)
-        for (var gx = 0; gx <= 12; gx++) {
-          var xx = Math.round(padL + (plotW * gx) / 12.0)
+      for (let gy = 1; gy <= 3; gy++) {
+        const yy = Math.round(padT + (plotH * gy) / 4.0)
+        for (let gx = 0; gx <= 12; gx++) {
+          const xx = Math.round(padL + (plotW * gx) / 12.0)
           ctx.fillRect(xx, yy, 1.2, 1.2)
         }
       }
@@ -206,8 +206,8 @@ Rectangle {
 
       // 4. Interactive hover crosshair + target reticles
       if (scope.hovering && pPts.length >= 2) {
-        var idx = Math.max(0, Math.min(pPts.length - 1, scope.hoverIndex))
-        var hx = pPts[idx].x
+        const idx = Math.max(0, Math.min(pPts.length - 1, scope.hoverIndex))
+        const hx = pPts[idx].x
 
         ctx.save()
         ctx.strokeStyle = rgbaStr(scope.theme.fg, 0.35)

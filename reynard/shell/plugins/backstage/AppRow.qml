@@ -17,8 +17,8 @@ Item {
 
   readonly property var found: {
     var full = panel.full
-    for (var app of full ? full.apps : []) if (app.key === appKey) return app
-    for (var one of full ? full.background : []) if (one.unit === appKey) return one
+    for (const app of full ? full.apps : []) if (app.key === appKey) return app
+    for (const one of full ? full.background : []) if (one.unit === appKey) return one
     return null
   }
   // As it was last seen, while it goes.

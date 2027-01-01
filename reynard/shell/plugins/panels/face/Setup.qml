@@ -192,7 +192,7 @@ Item {
         stop()
         root.hear({ state: "found" })
       } else if (at > 500) {
-        var said = Model.pretend(at - 500)
+        const said = Model.pretend(at - 500)
         if (said.state === "learned") stop()
         root.hear(said)
       }

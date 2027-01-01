@@ -84,7 +84,7 @@ Item {
     if (removed.length === 0) return
 
     var args = []
-    for (var i = 0; i < removed.length; i++)
+    for (let i = 0; i < removed.length; i++)
       args.push(removed[i].path, removed[i].inode)
 
     // Serialize with capture.sh on the same lock and check the recorded inode
@@ -118,7 +118,7 @@ Item {
     root.pendingEntries = []
 
     var next = loaded
-    for (var i = 0; i < pending.length; i++)
+    for (let i = 0; i < pending.length; i++)
       next = ClipboardHistory.addEntry(next, pending[i], root.historyLimit)
 
     root.history = next
@@ -274,8 +274,8 @@ Item {
     var rows = ClipboardHistory.displayRows(root.history, root.filterText, 50, Commons.I18n.t, Commons.I18n.tn, Commons.I18n.formatNumber)
 
     displayModel.clear()
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i]
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i]
       displayModel.append({
         entryType: row.entryType,
         fullText: row.fullText,

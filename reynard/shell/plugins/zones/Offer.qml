@@ -32,7 +32,7 @@ Item {
       var fields = String(event.data || "").split(",")
       if (fields[0] !== "reynard-snap") return
       if (fields[1] === "offer") {
-        var part = fields[3].split(":").map(Number)
+        const part = fields[3].split(":").map(Number)
         root.screenName = fields[2]
         root.place = Qt.rect(part[0], part[1], part[2], part[3])
         root.windows = fields[4].split(";")
@@ -92,7 +92,7 @@ Item {
             required property int index
             readonly property var handle: {
               var all = Hyprland.toplevels.values
-              for (var i = 0; i < all.length; i++)
+              for (let i = 0; i < all.length; i++)
                 if (String(all[i].address).replace(/^0x/, "") === modelData) return all[i].wayland
               return null
             }

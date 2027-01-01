@@ -268,17 +268,17 @@ Item {
             var x = event.x / width, y = event.y / height
             if (!grab) look()
             else if (grab.line) {
-              var axis = grab.line.axis
-              var others = grab.areas.filter((area, at) => grab.line.after.indexOf(at) < 0)
+              const axis = grab.line.axis
+              const others = grab.areas.filter((area, at) => grab.line.after.indexOf(at) < 0)
               root.areas = Areas.moveLine(grab.areas, grab.line, Areas.snap(others, axis, axis === "x" ? x : y, axis === "x" ? reachX : reachY, null))
-              var moved = root.areas[grab.line.after[0]]
+              const moved = root.areas[grab.line.after[0]]
               line = Object.assign({}, grab.line, { at: axis === "x" ? moved.x : moved.y })
             } else if (grab.corner) root.areas = Areas.sizeOver(grab.areas, grab.over, x + grab.right, y + grab.bottom)
             else root.areas = Areas.moveOver(grab.areas, grab.over, x - grab.x, y - grab.y)
           }
           onReleased: {
             if (grab) {
-              var before = grab.areas
+              const before = grab.areas
               grab = null
               if (Areas.format(before) !== Areas.format(root.areas)) {
                 root.past = root.past.concat([before])

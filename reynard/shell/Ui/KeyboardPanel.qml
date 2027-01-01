@@ -127,7 +127,7 @@ PanelWindow {
   function holdsText(item) {
     if (!item) return false
     if (item.readOnly === false && item.text) return true
-    for (var i = 0; i < item.children.length; i++)
+    for (let i = 0; i < item.children.length; i++)
       if (holdsText(item.children[i])) return true
     return false
   }
@@ -453,8 +453,8 @@ PanelWindow {
       if (!root.anchorWindow || !root.anchorWindow.contentItem || !root.bar || !root.bar.clickTargets) return null
       var p = barPoint(px, py)
       var targets = root.bar.clickTargets
-      for (var i = targets.length - 1; i >= 0; i--) {
-        var target = targets[i]
+      for (let i = targets.length - 1; i >= 0; i--) {
+        const target = targets[i]
         if (!target || !target.triggerPress || target.visible === false || target.opacity === 0 || !target.mapToItem) continue
         if (root.bar.targetBelongsToWindow && !root.bar.targetBelongsToWindow(target, root.anchorWindow)) continue
         if (Util.itemContainsPoint(target, root.anchorWindow.contentItem, p.x, p.y)) return target

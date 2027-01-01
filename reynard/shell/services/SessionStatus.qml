@@ -20,11 +20,11 @@ Item {
   readonly property var apps: session && session.apps ? session.apps : []
   readonly property int ready: {
     var count = 0
-    for (var app of apps) if (app.state !== "waiting") count += 1
+    for (const app of apps) if (app.state !== "waiting") count += 1
     return count
   }
   readonly property var current: {
-    for (var app of apps) if (app.state === "waiting") return app
+    for (const app of apps) if (app.state === "waiting") return app
     return null
   }
   // While it asks: the ones that are not left out, and the one the keys or the pointer

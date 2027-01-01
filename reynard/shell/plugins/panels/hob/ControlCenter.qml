@@ -108,9 +108,9 @@ Panel {
   function navigateBack() {
     navDirection = -1
     if (navBackStack.length > 0) {
-      var back = navBackStack.slice()
-      var prev = back.pop()
-      var fwd = navForwardStack.slice()
+      const back = navBackStack.slice()
+      const prev = back.pop()
+      const fwd = navForwardStack.slice()
       fwd.push(currentNavEntry())
       if (fwd.length > 24) fwd.shift()
       navBackStack = back
@@ -119,21 +119,21 @@ Panel {
       return true
     }
     if (currentPage === "wifi-detail") {
-      var f1 = navForwardStack.slice()
+      const f1 = navForwardStack.slice()
       f1.push(currentNavEntry())
       navForwardStack = f1
       currentPage = "wifi"
       return true
     }
     if (currentPage === "display-hdr") {
-      var f2 = navForwardStack.slice()
+      const f2 = navForwardStack.slice()
       f2.push(currentNavEntry())
       navForwardStack = f2
       currentPage = "display"
       return true
     }
     if (currentPage !== "main") {
-      var f3 = navForwardStack.slice()
+      const f3 = navForwardStack.slice()
       f3.push(currentNavEntry())
       navForwardStack = f3
       currentPage = "main"
@@ -203,26 +203,26 @@ Panel {
     var orderIn = Array.isArray(raw.order) ? raw.order : []
     var orderOut = []
     var seen = ({})
-    for (var i = 0; i < orderIn.length; i++) {
-      var k = String(orderIn[i])
+    for (let i = 0; i < orderIn.length; i++) {
+      let k = String(orderIn[i])
       if (def.sections.hasOwnProperty(k) && !seen[k]) {
         seen[k] = true
         orderOut.push(k)
       }
     }
-    for (var j = 0; j < def.order.length; j++) {
-      var dk = def.order[j]
+    for (let j = 0; j < def.order.length; j++) {
+      const dk = def.order[j]
       if (!seen[dk]) orderOut.push(dk)
     }
     var secs = Object.assign({}, def.sections)
     if (raw.sections && typeof raw.sections === "object") {
-      for (var sk in def.sections) {
+      for (let sk in def.sections) {
         if (raw.sections[sk] !== undefined) secs[sk] = !!raw.sections[sk]
       }
     }
     var tiles = Object.assign({}, def.tiles)
     if (raw.tiles && typeof raw.tiles === "object") {
-      for (var tk in def.tiles) {
+      for (let tk in def.tiles) {
         if (raw.tiles[tk] !== undefined) tiles[tk] = !!raw.tiles[tk]
       }
     }
@@ -245,7 +245,7 @@ Panel {
 
   property var layoutConfig: {
     try {
-      var txt = layoutConfigFile.text()
+      const txt = layoutConfigFile.text()
       if (txt && String(txt).trim() !== "") return normalizeLayoutConfig(JSON.parse(txt))
     } catch (e) {}
     return defaultLayoutConfig()
@@ -338,7 +338,7 @@ Panel {
       { key: "lock", icon: "󰌾", label: I18n.t("hob.action.lock"), cmd: ["reynard-system-lock"] }
     ]
     var out = []
-    for (var i = 0; i < all.length; i++) {
+    for (let i = 0; i < all.length; i++) {
       if (tileVisible(all[i].key)) out.push(all[i])
     }
     return out
@@ -357,7 +357,7 @@ Panel {
 
   readonly property var allNodeNames: {
     var names = []
-    for (var i = 0; i < pwNodes.length; i++) {
+    for (let i = 0; i < pwNodes.length; i++) {
       if (pwNodes[i] && pwNodes[i].name) names.push(String(pwNodes[i].name))
     }
     return names
@@ -369,8 +369,8 @@ Panel {
 
   readonly property var rawSinks: {
     var list = []
-    for (var i = 0; i < pwNodes.length; i++) {
-      var n = pwNodes[i]
+    for (let i = 0; i < pwNodes.length; i++) {
+      const n = pwNodes[i]
       if (n && n.isSink && !n.isStream && !platformHidesAudio(n)) list.push(n)
     }
     return list
@@ -378,8 +378,8 @@ Panel {
 
   readonly property var rawSources: {
     var list = []
-    for (var i = 0; i < pwNodes.length; i++) {
-      var n = pwNodes[i]
+    for (let i = 0; i < pwNodes.length; i++) {
+      const n = pwNodes[i]
       if (!n || n.isSink || n.isStream || platformHidesAudio(n)) continue
       if (String(n.name || "") === "quickshell" || Model.isMonitorSource(n)) continue
       list.push(n)
@@ -404,8 +404,8 @@ Panel {
 
   readonly property var candidateStreams: {
     var list = []
-    for (var i = 0; i < pwNodes.length; i++) {
-      var n = pwNodes[i]
+    for (let i = 0; i < pwNodes.length; i++) {
+      const n = pwNodes[i]
       if (n && n.isStream && Model.isPlaybackStream(n) && n.audio && !platformHidesAudio(n)) {
         if (String(n.name || "").indexOf("reynard_speaker_tuning") === 0) continue
         list.push(n)
@@ -421,8 +421,8 @@ Panel {
   readonly property var volumeSink: {
     if (volumeSinkName === "" || !sink) return sink
     if (volumeSinkName === String(sink.name)) return sink
-    for (var i = 0; i < pwNodes.length; i++) {
-      var n = pwNodes[i]
+    for (let i = 0; i < pwNodes.length; i++) {
+      const n = pwNodes[i]
       if (n && n.isSink && !n.isStream && String(n.name) === volumeSinkName && n.audio) return n
     }
     return sink
@@ -459,8 +459,8 @@ Panel {
     if (ctrl.kind === "bool") {
       nextVal = ctrl.value ? "off" : "on"
     } else if (ctrl.kind === "enum" && Array.isArray(ctrl.items) && ctrl.items.length > 0) {
-      var curIdx = ctrl.items.indexOf(String(ctrl.value))
-      var nextIdx = (curIdx + 1) % ctrl.items.length
+      const curIdx = ctrl.items.indexOf(String(ctrl.value))
+      const nextIdx = (curIdx + 1) % ctrl.items.length
       nextVal = String(nextIdx)
     } else {
       return
@@ -550,7 +550,7 @@ Panel {
     var segs = monitorSegments
     if (!segs || segs.length === 0) return null
     var focused = null
-    for (var i = 0; i < segs.length; i++) {
+    for (let i = 0; i < segs.length; i++) {
       if (selectedMonitorName !== "" && segs[i].name === selectedMonitorName) return segs[i]
       if (segs[i].focused && !focused) focused = segs[i]
     }
@@ -666,13 +666,13 @@ Panel {
     hdrUserEditUntil = Date.now() + 1400
     var mapCopy = Object.assign({}, monitorHdrMap)
     if (wantOn) {
-      var useEdid = (prefs.cm === "hdredid") && (info.chroma !== false)
-      var cm = useEdid ? "hdredid" : "hdr"
-      var maxLum = Math.max(80, Math.min(400, Math.round(Number(prefs.sdrMaxLuminance || 220))))
-      var minLum = Math.max(0.0, Math.min(0.2, Number(prefs.sdrMinLuminance !== undefined ? prefs.sdrMinLuminance : 0.005)))
-      var bright = Math.max(0.6, Math.min(2.0, Math.round(Number(prefs.sdrBrightness || 1.0) * 100) / 100))
-      var sat = Math.max(0.7, Math.min(1.4, Math.round(Number(prefs.sdrSaturation || 1.0) * 100) / 100))
-      var eotf = (prefs.sdrEotf === "srgb") ? "srgb" : "gamma22"
+      const useEdid = (prefs.cm === "hdredid") && (info.chroma !== false)
+      const cm = useEdid ? "hdredid" : "hdr"
+      const maxLum = Math.max(80, Math.min(400, Math.round(Number(prefs.sdrMaxLuminance || 220))))
+      const minLum = Math.max(0.0, Math.min(0.2, Number(prefs.sdrMinLuminance !== undefined ? prefs.sdrMinLuminance : 0.005)))
+      const bright = Math.max(0.6, Math.min(2.0, Math.round(Number(prefs.sdrBrightness || 1.0) * 100) / 100))
+      const sat = Math.max(0.7, Math.min(1.4, Math.round(Number(prefs.sdrSaturation || 1.0) * 100) / 100))
+      const eotf = (prefs.sdrEotf === "srgb") ? "srgb" : "gamma22"
       hdrPrefs = {
         cm: cm,
         sdrMaxLuminance: maxLum,
@@ -724,7 +724,7 @@ Panel {
     hdrAutoMode = v
     Quickshell.execDetached(["hyprctl", "eval", "hl.config({ render = { cm_auto_hdr = " + String(v) + " } })"])
     if (mon && mon.name) {
-      var info = monitorHdrMap[mon.name] || ({})
+      const info = monitorHdrMap[mon.name] || ({})
       if (info.enabled) applyMonitorHdr(mon, { enabled: false })
       else hdrSettleTimer.restart()
     } else {
@@ -760,7 +760,7 @@ Panel {
   readonly property bool nmAvailable: Networking.backend === NetworkBackendType.NetworkManager
   readonly property var netDevices: Networking.devices ? Networking.devices.values : []
   readonly property var wifiDevice: {
-    for (var i = 0; i < netDevices.length; i++) {
+    for (let i = 0; i < netDevices.length; i++) {
       if (netDevices[i] && netDevices[i].type === DeviceType.Wifi) return netDevices[i]
     }
     return null
@@ -769,7 +769,7 @@ Panel {
   readonly property var wifiRawNetworks: wifiDevice && wifiDevice.networks ? wifiDevice.networks.values : []
   readonly property var wifiRows: Model.wifiNetworkRows(wifiRawNetworks)
   readonly property var connectedWifiRow: {
-    for (var i = 0; i < wifiRows.length; i++) {
+    for (let i = 0; i < wifiRows.length; i++) {
       if (wifiRows[i].connected) return wifiRows[i]
     }
     return null
@@ -800,13 +800,13 @@ Panel {
   }
   readonly property string wifiSubtitle: {
     if (vpnActive) {
-      var vip = String(netInfo.ip || "")
-      var vping = Number(netInfo.internet_ping_ms || -1)
+      const vip = String(netInfo.ip || "")
+      const vping = Number(netInfo.internet_ping_ms || -1)
       return (vip || I18n.t("hob.net.active")) + (vping > 0 ? " · " + I18n.t("hob.common.ms").arg(Math.round(vping)) : "")
     }
     if (isEthernetActive) {
-      var eip = String(netInfo.ip || "")
-      var eping = Number(netInfo.internet_ping_ms || -1)
+      const eip = String(netInfo.ip || "")
+      const eping = Number(netInfo.internet_ping_ms || -1)
       return (eip || I18n.t("hob.common.connected")) + (eping > 0 ? " · " + I18n.t("hob.common.ms").arg(Math.round(eping)) : "")
     }
     if (!wifiEnabled) return I18n.t("hob.common.off")
@@ -883,7 +883,7 @@ Panel {
     if (netBandSelected !== "auto") {
       setNetBand("auto")
     } else {
-      var target = netBandCurrent || (netBandAvailable.length > 0 ? String(netBandAvailable[0]) : "5")
+      const target = netBandCurrent || (netBandAvailable.length > 0 ? String(netBandAvailable[0]) : "5")
       setNetBand(target)
     }
   }
@@ -975,7 +975,7 @@ Panel {
   function toggleWifiDetailConnection() {
     var s = wifiDetailSsid
     if (!s) return
-    for (var i = 0; i < wifiRows.length; i++) {
+    for (let i = 0; i < wifiRows.length; i++) {
       if (wifiRows[i].ssid === s) {
         connectWifiRow(wifiRows[i])
         Qt.callLater(function() { if (root.currentPage === "wifi-detail") root.openWifiDetail(s) })
@@ -985,7 +985,7 @@ Panel {
     if (wifiDetail && wifiDetail.connected) {
       Quickshell.execDetached(["reynard-network-wifi", "disconnect"])
     } else {
-      var uuid = String(wifiDetail && wifiDetail.uuid ? wifiDetail.uuid : "").trim()
+      const uuid = String(wifiDetail && wifiDetail.uuid ? wifiDetail.uuid : "").trim()
       if (/^[0-9a-fA-F-]{8,64}$/.test(uuid)) {
         Quickshell.execDetached(["nmcli", "connection", "up", "uuid", "--", uuid])
       } else {
@@ -1030,7 +1030,7 @@ Panel {
       return
     }
     var args = ["/usr/bin/python3", root.btInfoScript]
-    for (var i = 0; i < btConnected.length; i++) {
+    for (let i = 0; i < btConnected.length; i++) {
       if (btConnected[i] && btConnected[i].address) args.push(String(btConnected[i].address))
     }
     if (btInfoProc.running) btInfoProc.running = false
@@ -1057,7 +1057,7 @@ Panel {
     stdout: StdioCollector {
       onStreamFinished: {
         try {
-          var parsed = JSON.parse(String(text || "{}"))
+          const parsed = JSON.parse(String(text || "{}"))
           if (parsed && typeof parsed === "object") root.btDetails = parsed
         } catch (e) {}
       }
@@ -1205,7 +1205,7 @@ Panel {
     if (!isFinite(v)) v = 0
     var next = Array.isArray(arr) ? arr.slice() : []
     if (next.length === 0) {
-      for (var i = 0; i < cap - 1; i++) next.push(0)
+      for (let i = 0; i < cap - 1; i++) next.push(0)
       next.push(v)
       return next
     }
@@ -1216,9 +1216,9 @@ Panel {
 
   function ingestSysMetricsLine(raw) {
     try {
-      var parsed = JSON.parse(String(raw || "{}"))
+      const parsed = JSON.parse(String(raw || "{}"))
       if (!parsed || typeof parsed !== "object" || !parsed.cpu) return
-      var prev = root.sysMetrics || ({})
+      const prev = root.sysMetrics || ({})
       if (parsed.topProcesses === undefined && Array.isArray(prev.topProcesses)) {
         parsed.topProcesses = prev.topProcesses
       }
@@ -1229,7 +1229,7 @@ Panel {
         parsed.cpuModel = prev.cpuModel
       }
       root.sysMetrics = parsed
-      var cap = root.sysHistoryCapacity
+      const cap = root.sysHistoryCapacity
       root.sysCpuHistory = pushRingSample(root.sysCpuHistory, parsed.cpu ? parsed.cpu.percent : 0, cap)
       root.sysGpuHistory = pushRingSample(root.sysGpuHistory, parsed.gpu && parsed.gpu.available ? parsed.gpu.percent : 0, cap)
       root.sysNetRxHistory = pushRingSample(root.sysNetRxHistory, parsed.net ? parsed.net.rxKbps : 0, cap)
@@ -1264,8 +1264,8 @@ Panel {
   }
   readonly property var powerProfileItems: {
     var out = []
-    for (var i = 0; i < powerProfiles.length; i++) {
-      var p = String(powerProfiles[i])
+    for (let i = 0; i < powerProfiles.length; i++) {
+      const p = String(powerProfiles[i])
       out.push({ label: powerLabel(p), value: p, icon: Model.profileIcon(p) })
     }
     return out
@@ -1292,8 +1292,8 @@ Panel {
   readonly property var mprisPlayers: {
     var raw = Mpris.players ? Mpris.players.values : []
     var list = []
-    for (var i = 0; i < raw.length; i++) {
-      var p = raw[i]
+    for (let i = 0; i < raw.length; i++) {
+      const p = raw[i]
       if (p && (p.trackTitle || p.trackArtist || p.isPlaying || p.canPlay)) list.push(p)
     }
     return list
@@ -1301,7 +1301,7 @@ Panel {
   property int selectedPlayerIndex: 0
   readonly property var activePlayer: {
     if (mprisPlayers.length === 0) return null
-    for (var i = 0; i < mprisPlayers.length; i++) {
+    for (let i = 0; i < mprisPlayers.length; i++) {
       if (mprisPlayers[i].isPlaying) return mprisPlayers[i]
     }
     var idx = Math.max(0, Math.min(selectedPlayerIndex, mprisPlayers.length - 1))
@@ -1436,7 +1436,7 @@ Panel {
     }
     if (!opened) return
     if (prev !== currentPage) {
-      var target = currentPage === "main"
+      const target = currentPage === "main"
         ? mainColumn
         : (prev === "main" ? subPageColumn : subPageBody)
       activePageContainer.runPageTransition(target, navDirection)
@@ -1513,7 +1513,7 @@ Panel {
     printErrors: false
     onLoaded: {
       try {
-        var parsed = JSON.parse(text() || "{}")
+        const parsed = JSON.parse(text() || "{}")
         if (parsed.doNotDisturb !== undefined) root.dndEnabled = parsed.doNotDisturb === true
         else if (parsed.dnd !== undefined) root.dndEnabled = parsed.dnd === true
       } catch (e) {}
@@ -1562,7 +1562,7 @@ Panel {
       waitForEnd: true
       onStreamFinished: {
         try {
-          var parsed = JSON.parse(String(text || "{}"))
+          const parsed = JSON.parse(String(text || "{}"))
           if (parsed && typeof parsed === "object" && parsed.present !== undefined) {
             root.audioHw = parsed
           }
@@ -1585,7 +1585,7 @@ Panel {
     }
     onExited: {
       if (queuedPayload !== "") {
-        var next = queuedPayload
+        const next = queuedPayload
         queuedPayload = ""
         root.copyTextToClipboard(next)
       }
@@ -1662,15 +1662,15 @@ Panel {
       onStreamFinished: {
         if (Date.now() < root.hdrUserEditUntil) return
         try {
-          var arr = JSON.parse(String(text || "[]"))
-          var map = ({})
+          const arr = JSON.parse(String(text || "[]"))
+          const map = ({})
           if (Array.isArray(arr)) {
-            for (var i = 0; i < arr.length; i++) {
-              var m = arr[i]
+            for (let i = 0; i < arr.length; i++) {
+              const m = arr[i]
               if (!m || !m.name) continue
-              var hw = m.hardwareDetails || ({})
-              var cm = String(m.colorManagementPreset || "srgb").toLowerCase()
-              var isHdr = (cm === "hdr" || cm === "hdredid")
+              const hw = m.hardwareDetails || ({})
+              const cm = String(m.colorManagementPreset || "srgb").toLowerCase()
+              const isHdr = (cm === "hdr" || cm === "hdredid")
               map[String(m.name)] = {
                 capable: !!hw.hdr,
                 bt2020: !!hw.bt2020,
@@ -1699,7 +1699,7 @@ Panel {
       waitForEnd: true
       onStreamFinished: {
         try {
-          var obj = JSON.parse(String(text || "{}"))
+          const obj = JSON.parse(String(text || "{}"))
           if (obj && obj.int !== undefined) root.hdrAutoMode = Number(obj.int) || 0
         } catch (e) {}
       }
@@ -1712,7 +1712,7 @@ Panel {
       waitForEnd: true
       onStreamFinished: {
         try {
-          var parsed = JSON.parse(String(text || "{}"))
+          const parsed = JSON.parse(String(text || "{}"))
           if (parsed && typeof parsed === "object" && parsed.ssid) {
             root.wifiDetail = parsed
           }
@@ -1727,9 +1727,9 @@ Panel {
       waitForEnd: true
       onStreamFinished: {
         try {
-          var parsed = JSON.parse(String(text || "{}"))
-          var psk = parsed && parsed.psk ? String(parsed.psk) : ""
-          var curUuid = String(root.wifiDetail && root.wifiDetail.uuid ? root.wifiDetail.uuid : "")
+          const parsed = JSON.parse(String(text || "{}"))
+          const psk = parsed && parsed.psk ? String(parsed.psk) : ""
+          const curUuid = String(root.wifiDetail && root.wifiDetail.uuid ? root.wifiDetail.uuid : "")
           if (psk && parsed.uuid === curUuid && root.opened && root.currentPage === "wifi-detail") {
             if (root.wifiDetailPskPendingCopy) {
               root.wifiDetailPskPendingCopy = false
@@ -1809,7 +1809,7 @@ Panel {
     id: nightlightApplyProc
     onExited: function() {
       if (root.nightlightPendingTemp >= 0) {
-        var next = root.nightlightPendingTemp
+        const next = root.nightlightPendingTemp
         root.nightlightPendingTemp = -1
         root.applyNightlightCommand(next)
       }
@@ -1833,7 +1833,7 @@ Panel {
         if (dndRaw === "on" || dndRaw === "off") root.dndEnabled = (dndRaw === "on")
         if (!nightlightApplyProc.running && Date.now() >= root.nightlightUserEditUntil) {
           try {
-            var nlJson = JSON.parse(String(lines[1] || "{}"))
+            const nlJson = JSON.parse(String(lines[1] || "{}"))
             if (nlJson.enabled !== undefined) root.nightlightEnabled = !!nlJson.enabled
             if (nlJson.temperature) root.nightlightTemp = Number(nlJson.temperature)
           } catch (e) {}
@@ -1952,7 +1952,7 @@ Panel {
           return
         }
         if (root.keyboardShortcutsEnabled && root.currentPage === "main" && event.modifiers === Qt.NoModifier) {
-          var t = String(event.text || "").toLowerCase()
+          const t = String(event.text || "").toLowerCase()
           if (t === "w") { root.navigateTo("wifi"); event.accepted = true }
           else if (t === "b") { root.navigateTo("bluetooth"); event.accepted = true }
           else if (t === "s") { root.navigateTo("system"); event.accepted = true }
@@ -2083,8 +2083,8 @@ Panel {
           function sectionY(key) {
             var order = root.layoutOrder
             var pos = 0
-            for (var i = 0; i < order.length; i++) {
-              var k = order[i]
+            for (let i = 0; i < order.length; i++) {
+              const k = order[i]
               if (k === key) return pos
               if (sectionShown(k)) pos += sectionHeight(k) + spacing
             }
@@ -2095,8 +2095,8 @@ Panel {
             var order = root.layoutOrder
             var h = 0
             var shown = 0
-            for (var i = 0; i < order.length; i++) {
-              var k = order[i]
+            for (let i = 0; i < order.length; i++) {
+              const k = order[i]
               if (sectionShown(k)) {
                 if (shown > 0) h += spacing
                 h += sectionHeight(k)

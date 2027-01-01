@@ -36,8 +36,8 @@ Item {
     var dpiX = Math.floor((254 * width) / (10 * mmWidth + 10))
     var dpiY = Math.floor((254 * height) / (10 * mmHeight + 10))
     if (dpiX <= 96 || dpiY <= 96) {
-      var big = Math.max(width, height)
-      var small = Math.min(width, height)
+      const big = Math.max(width, height)
+      const small = Math.min(width, height)
       if (big / small === 1.5) return (big > 1799 && small > 1199) ? 2 : 1
       return (big > 2879 && small > 1619) ? 2 : 1
     }
@@ -94,7 +94,7 @@ Item {
   function startFadeIfReady() {
     if (!active || fadeStarted) return
     if (Quickshell.screens.length > 0 && covers.instances.length < Quickshell.screens.length) return
-    for (var i = 0; i < covers.instances.length; i++) {
+    for (let i = 0; i < covers.instances.length; i++) {
       if (!covers.instances[i].imageReady) return
     }
     fadeStarted = true

@@ -133,10 +133,10 @@ Panel {
   // the delegate and the cursor keep working in section-relative terms.
   readonly property var scrollRows: {
     var rows = []
-    for (var k = 0; k < knownDevices.length; k++)
+    for (let k = 0; k < knownDevices.length; k++)
       rows.push({ dev: Model.deviceRow(knownDevices[k]), section: "known", indexInSection: k })
     if (adapter && adapter.discovering)
-      for (var d = 0; d < discoveredRows.length; d++)
+      for (let d = 0; d < discoveredRows.length; d++)
         rows.push({ dev: discoveredRows[d], section: "discovered", indexInSection: d })
     return rows
   }
@@ -145,14 +145,14 @@ Panel {
   // projection so those delegates never hold Device QObject wrappers either.
   readonly property var connectedRows: {
     var rows = []
-    for (var i = 0; i < connectedDevices.length; i++)
+    for (let i = 0; i < connectedDevices.length; i++)
       rows.push(Model.deviceRow(connectedDevices[i]))
     return rows
   }
 
   readonly property var scrollRowsByKey: {
     var rows = new Map()
-    for (var i = 0; i < scrollRows.length; i++) rows.set(Model.rowKey(scrollRows[i].dev), scrollRows[i])
+    for (let i = 0; i < scrollRows.length; i++) rows.set(Model.rowKey(scrollRows[i].dev), scrollRows[i])
     return rows
   }
 
@@ -164,9 +164,9 @@ Panel {
     var key = Model.rowKey(row)
     if (!key || row.groupKey) return null
     var sections = [connectedDevices, knownDevices, discoveredDevices]
-    for (var s = 0; s < sections.length; s++) {
-      var list = sections[s]
-      for (var i = 0; i < list.length; i++) {
+    for (let s = 0; s < sections.length; s++) {
+      const list = sections[s]
+      for (let i = 0; i < list.length; i++) {
         if (Model.rowKey(list[i]) === key) return list[i]
       }
     }
@@ -183,7 +183,7 @@ Panel {
   // The hero and connected devices live outside the scroll area.
   readonly property int scrollRowIndex: {
     if (!focusedDeviceKey) return -1
-    for (var i = 0; i < scrollRows.length; i++) {
+    for (let i = 0; i < scrollRows.length; i++) {
       if (Model.rowKey(scrollRows[i].dev) === focusedDeviceKey) return i
     }
     return -1
@@ -199,8 +199,8 @@ Panel {
 
   function audioSinks() {
     var sinks = []
-    for (var i = 0; i < pipewireNodes.length; i++) {
-      var node = pipewireNodes[i]
+    for (let i = 0; i < pipewireNodes.length; i++) {
+      const node = pipewireNodes[i]
       if (node && node.isSink && !node.isStream) sinks.push(node)
     }
     return sinks
@@ -208,7 +208,7 @@ Panel {
 
   function bluetoothAudioSink(device) {
     var sinks = audioSinks()
-    for (var i = 0; i < sinks.length; i++) {
+    for (let i = 0; i < sinks.length; i++) {
       if (Model.bluetoothSinkMatchesDevice(sinks[i], device)) return sinks[i]
     }
     return null
@@ -309,19 +309,19 @@ Panel {
     var next = cloneMap(pendingActions)
     var changed = false
 
-    for (var address in next) {
-      var action = next[address]
-      var found = null
+    for (const address in next) {
+      const action = next[address]
+      let found = null
 
-      for (var i = 0; i < devices.length; i++) {
-        var d = devices[i]
+      for (let i = 0; i < devices.length; i++) {
+        const d = devices[i]
         if (d && d.address === address) {
           found = d
           break
         }
       }
 
-      var finishedConnecting = action === "connecting" && found && found.connected
+      const finishedConnecting = action === "connecting" && found && found.connected
       if (finishedConnecting
           || (action === "disconnecting" && found && !found.connected)
           || (action === "forgetting" && (!found || (!found.paired && !found.bonded && !found.trusted)))) {
@@ -401,20 +401,20 @@ Panel {
     }
 
     if (focusSection === "connected" || focusSection === "known") {
-      var dev = deviceAt(focusSection, selectedIndex)
+      const dev = deviceAt(focusSection, selectedIndex)
       if (!dev) return
       if (dev.connected) disconnectDevice(dev)
       else connectDevice(dev)
       return
     }
     if (focusSection === "discovered") {
-      var row = discoveredRows[selectedIndex]
+      const row = discoveredRows[selectedIndex]
       if (!row) return
       if (row.groupKey) {
         toggleDiscoveryGroup(row)
         return
       }
-      var d = deviceFor(row)
+      const d = deviceFor(row)
       if (d) connectDevice(d)
     }
   }
@@ -449,7 +449,7 @@ Panel {
   function openSibling() {
     if (!bar || typeof bar.moduleWidgets !== "function") return null
     var items = bar.moduleWidgets(moduleName)
-    for (var i = 0; i < items.length; i++) {
+    for (let i = 0; i < items.length; i++) {
       if (items[i] && items[i] !== root && items[i].opened === true) return items[i]
     }
     return null
@@ -458,10 +458,10 @@ Panel {
   function reselectFocusedDevice() {
     if (focusSection === "header") return true
     var sections = visibleSections
-    for (var s = 0; s < sections.length; s++) {
-      var section = sections[s]
-      var list = devicesForSection(section)
-      for (var i = 0; i < list.length; i++) {
+    for (let s = 0; s < sections.length; s++) {
+      const section = sections[s]
+      const list = devicesForSection(section)
+      for (let i = 0; i < list.length; i++) {
         if (Model.rowKey(list[i]) === focusedDeviceKey) {
           selectCursor(section, i, section !== "discovered" && actionFocused)
           return true
@@ -564,7 +564,7 @@ Panel {
   Component.onDestruction: {
     if (!owesDiscoveryStop) return
     var items = bar && typeof bar.moduleWidgets === "function" ? bar.moduleWidgets(moduleName) : []
-    for (var i = 0; i < items.length; i++) {
+    for (let i = 0; i < items.length; i++) {
       if (items[i] && items[i] !== root) { items[i].owesDiscoveryStop = true; return }
     }
     if (adapter !== null && adapter.discovering) adapter.discovering = false
@@ -828,12 +828,12 @@ Panel {
           function refreshRows() {
             var rows = root.scrollRows
             var rowsByKey = root.scrollRowsByKey
-            for (var i = scrollModel.count - 1; i >= 0; i--) {
+            for (let i = scrollModel.count - 1; i >= 0; i--) {
               if (!rowsByKey.has(scrollModel.get(i).deviceKey)) scrollModel.remove(i)
             }
-            for (var index = 0; index < rows.length; index++) {
-              var key = Model.rowKey(rows[index].dev)
-              var existing = index
+            for (let index = 0; index < rows.length; index++) {
+              const key = Model.rowKey(rows[index].dev)
+              let existing = index
               while (existing < scrollModel.count && scrollModel.get(existing).deviceKey !== key) existing++
               if (existing === scrollModel.count)
                 scrollModel.insert(index, { deviceKey: key })

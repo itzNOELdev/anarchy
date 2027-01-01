@@ -63,12 +63,12 @@ Rectangle {
       var urgent = matrix.theme.urgent
       var fg = matrix.theme.fg
 
-      for (var i = 0; i < n; i++) {
-        var val = Math.max(0, Math.min(100, Number(arr[i]) || 0))
-        var lit = Math.round((val / 100.0) * segs)
+      for (let i = 0; i < n; i++) {
+        const val = Math.max(0, Math.min(100, Number(arr[i]) || 0))
+        let lit = Math.round((val / 100.0) * segs)
         if (val >= 4 && lit === 0) lit = 1
-        var x = padX + i * (colW + colGap)
-        var isHov = (i === matrix.hoveredCore)
+        const x = padX + i * (colW + colGap)
+        const isHov = (i === matrix.hoveredCore)
 
         // Subtle highlight rail behind hovered core
         if (isHov) {
@@ -76,8 +76,8 @@ Rectangle {
           ctx.fillRect(x - 1.5, padT - 2, colW + 3, availH + 4)
         }
 
-        for (var s = 0; s < segs; s++) {
-          var y = padT + (segs - 1 - s) * (segH + segGap)
+        for (let s = 0; s < segs; s++) {
+          const y = padT + (segs - 1 - s) * (segH + segGap)
           if (s < lit) {
             if (s >= segs - 1) ctx.fillStyle = rgbaStr(urgent, isHov ? 1.0 : 0.94)
             else if (s >= segs - 3) ctx.fillStyle = rgbaStr(sec, isHov ? 1.0 : 0.92)

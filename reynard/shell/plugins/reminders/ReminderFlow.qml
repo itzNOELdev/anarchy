@@ -68,7 +68,7 @@ Item {
     var selection = root.filterText
 
     if (root.step === "minutes") {
-      var nextMinutes = ReminderFlowModel.validMinutes(selection)
+      const nextMinutes = ReminderFlowModel.validMinutes(selection)
 
       if (!selection.trim()) {
         root.dismiss()
@@ -88,7 +88,7 @@ Item {
     }
 
     if (root.step === "message") {
-      var args = [root.reynardPath + "/bin/reynard-reminder"].concat(ReminderFlowModel.reminderArgs(root.minutes, selection))
+      const args = [root.reynardPath + "/bin/reynard-reminder"].concat(ReminderFlowModel.reminderArgs(root.minutes, selection))
       root.dismiss()
       Quickshell.execDetached(args)
     }

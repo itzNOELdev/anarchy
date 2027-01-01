@@ -32,10 +32,10 @@ Panel {
   // background polling timers or startup subprocesses when disconnected.
   readonly property var pwNodes: Pipewire.nodes ? Pipewire.nodes.values : []
   readonly property bool pipewireHasMv7: {
-    for (var i = 0; i < pwNodes.length; i++) {
-      var n = pwNodes[i]
+    for (let i = 0; i < pwNodes.length; i++) {
+      const n = pwNodes[i]
       if (!n || !n.name) continue
-      var lower = String(n.name).toLowerCase()
+      const lower = String(n.name).toLowerCase()
       if (lower.indexOf("shure_mv7") >= 0 || lower.indexOf("mv7+") >= 0) return true
     }
     return false
@@ -514,9 +514,9 @@ Panel {
 
     readonly property int widestOptionWidth: {
       var widest = 0
-      for (var i = 0; i < options.length; i++) {
-        var o = options[i]
-        var lbl = (o && typeof o === "object") ? String(o.label) : String(o)
+      for (let i = 0; i < options.length; i++) {
+        const o = options[i]
+        const lbl = (o && typeof o === "object") ? String(o.label) : String(o)
         widest = Math.max(widest, Math.ceil(dropMetrics.advanceWidth(lbl)))
       }
       return widest

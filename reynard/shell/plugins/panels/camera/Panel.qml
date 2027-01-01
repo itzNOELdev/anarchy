@@ -328,13 +328,13 @@ Panel {
 
   function markDirty(key) {
     var next = {}
-    for (var k in root.dirtyKeys) next[k] = root.dirtyKeys[k]
+    for (let k in root.dirtyKeys) next[k] = root.dirtyKeys[k]
     next[key] = true
     root.dirtyKeys = next
   }
 
   function hasDirtyKeys() {
-    for (var k in root.dirtyKeys) {
+    for (const k in root.dirtyKeys) {
       if (root.dirtyKeys[k]) return true
     }
     return false

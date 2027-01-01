@@ -52,9 +52,9 @@ Item {
 
     function strokePath(ctx, pts) {
       var segs = Solar.visibleSegments(pts, root.spin, 0, root.radius)
-      for (var i = 0; i < segs.length; i++) {
+      for (let i = 0; i < segs.length; i++) {
         ctx.moveTo(segs[i][0].x, segs[i][0].y)
-        for (var j = 1; j < segs[i].length; j++) ctx.lineTo(segs[i][j].x, segs[i][j].y)
+        for (let j = 1; j < segs[i].length; j++) ctx.lineTo(segs[i][j].x, segs[i][j].y)
       }
     }
 
@@ -95,13 +95,13 @@ Item {
       if (root.showLand && root.land.length > 0) {
         ctx.beginPath()
         for (i = 0; i < root.land.length; i++) {
-          var ring = root.land[i]
+          const ring = root.land[i]
           // Major landmasses only; islands read as dirt on the lens.
           if (ring.length < 40) continue
-          var poly = Solar.clipRingToDisc(ring, root.spin, 0, root.radius)
+          const poly = Solar.clipRingToDisc(ring, root.spin, 0, root.radius)
           if (poly.length < 3) continue
           ctx.moveTo(poly[0].x, poly[0].y)
-          for (var q = 1; q < poly.length; q++) ctx.lineTo(poly[q].x, poly[q].y)
+          for (let q = 1; q < poly.length; q++) ctx.lineTo(poly[q].x, poly[q].y)
           ctx.closePath()
         }
         ctx.fillStyle = Util.alpha(c, root.bold ? 1.0 : 0.85)
@@ -110,9 +110,9 @@ Item {
 
       // "You are here", only while on the near side.
       if (root.showMarker) {
-        var mp = Solar.project(root.markerLat, root.markerLon, root.spin, 0, r)
+        const mp = Solar.project(root.markerLat, root.markerLon, root.spin, 0, r)
         if (mp.visible) {
-          var mr = Math.max(1.6, r * 0.13)
+          const mr = Math.max(1.6, r * 0.13)
           ctx.beginPath()
           ctx.arc(mp.x, mp.y, mr, 0, Math.PI * 2)
           ctx.fillStyle = root.markerColor

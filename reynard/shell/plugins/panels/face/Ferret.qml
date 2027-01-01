@@ -50,7 +50,7 @@ Item {
   function step(seconds) {
     var to = goal()
     var next = {}
-    for (var key in speeds) next[key] = now[key] + (to[key] - now[key]) * (still ? 1 : 1 - Math.exp(-speeds[key] * seconds))
+    for (let key in speeds) next[key] = now[key] + (to[key] - now[key]) * (still ? 1 : 1 - Math.exp(-speeds[key] * seconds))
     next.ring = ring.map(function(full, i) {
       var is = now.ring[i] || 0
       return is + (full - is) * (still ? 1 : 1 - Math.exp(-8 * seconds))
@@ -59,7 +59,7 @@ Item {
     next.happy = happy
     if (!happy && !still) {
       time += seconds
-      var into = time - nextBlink
+      const into = time - nextBlink
       if (into > 0.16) nextBlink = time + 2.4 + Math.random() * 2.4
       else if (into > 0) next.eye = Math.min(next.eye, Math.abs(into - 0.08) / 0.08)
     }

@@ -239,7 +239,7 @@ Panel {
     }
     activeProfile = name
     if (opened && !cursorActive) {
-      var idx = profiles.indexOf(activeProfile)
+      const idx = profiles.indexOf(activeProfile)
       if (idx >= 0) profileIndex = idx
     }
   }
@@ -317,7 +317,7 @@ Panel {
     activeProfile = parsed.activeProfile
     profileIndex = parsed.profileIndex
     if (opened && !cursorActive) {
-      var idx = profiles.indexOf(activeProfile)
+      const idx = profiles.indexOf(activeProfile)
       if (idx >= 0) profileIndex = idx
     }
   }
@@ -381,7 +381,7 @@ Panel {
         syncActiveProfile(batteryService.activePowerProfile)
       chargeLimitError = ""
       refresh()
-      var idx = profiles.indexOf(activeProfile)
+      const idx = profiles.indexOf(activeProfile)
       profileIndex = idx >= 0 ? idx : 0
       focusRow = "profile"
       cursorActive = false

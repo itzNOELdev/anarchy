@@ -90,8 +90,8 @@ Item {
   function surfaceStates() {
     var out = []
     var list = surfaceVariants.instances
-    for (var i = 0; i < list.length; i++) {
-      var s = list[i]
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i]
       out.push({ display: s.modelData ? String(s.modelData.name) : "", mapped: s.visible === true,
                  stepAside: s.stepAside === true, showing: s.showingNotifications === true })
     }
@@ -102,7 +102,7 @@ Item {
     var revision = hyprRevision
     if (!name) return false
     var screen = null
-    for (var s = 0; s < Quickshell.screens.length; s++)
+    for (let s = 0; s < Quickshell.screens.length; s++)
       if (String(Quickshell.screens[s].name) === name) screen = Quickshell.screens[s]
     var monitor = screen ? Hyprland.monitorFor(screen) : null
     if (!monitor) return false
@@ -111,11 +111,11 @@ Item {
     var special = monitor.lastIpcObject ? monitor.lastIpcObject.specialWorkspace : null
     var specialName = special && special.name ? String(special.name) : ""
     if (specialName) {
-      var all = Hyprland.toplevels ? Hyprland.toplevels.values : []
-      for (var t = 0; t < all.length; t++) {
-        var toplevel = all[t]
+      const all = Hyprland.toplevels ? Hyprland.toplevels.values : []
+      for (let t = 0; t < all.length; t++) {
+        const toplevel = all[t]
         if (!toplevel || !toplevel.workspace || toplevel.workspace.name !== specialName) continue
-        var topIpc = toplevel.lastIpcObject || {}
+        const topIpc = toplevel.lastIpcObject || {}
         if ((Number(topIpc.fullscreen) & 2) !== 0) return true
       }
       return false
@@ -123,8 +123,8 @@ Item {
     var workspace = monitor.activeWorkspace
     if (!workspace || !workspace.hasFullscreen) return false
     var windows = workspace.toplevels ? workspace.toplevels.values : []
-    for (var i = 0; i < windows.length; i++) {
-      var ipc = windows[i].lastIpcObject || {}
+    for (let i = 0; i < windows.length; i++) {
+      const ipc = windows[i].lastIpcObject || {}
       // A workspace also reports maximized windows as fullscreen. Only a real
       // fullscreen (mode bit 2) can be scanned out.
       if ((Number(ipc.fullscreen) & 2) !== 0) return true
@@ -282,8 +282,8 @@ Item {
     if (!held.length) return
     var queue = held
     held = []
-    for (var i = 0; i < queue.length; i++) {
-      var pending = liveKeys[queue[i]]
+    for (let i = 0; i < queue.length; i++) {
+      const pending = liveKeys[queue[i]]
       if (!pending || !pending.row) continue
       pending.held = false
       service.showRow(pending.row)
@@ -334,8 +334,8 @@ Item {
   // Cards in the order they stand: deck by deck, front to back.
   function keyboardOrder() {
     var out = [], decks = layout.decks
-    for (var i = 0; i < decks.length; i++)
-      for (var j = 0; j < decks[i].rows.length; j++) out.push(String(decks[i].rows[j].key))
+    for (let i = 0; i < decks.length; i++)
+      for (let j = 0; j < decks[i].rows.length; j++) out.push(String(decks[i].rows[j].key))
     return out
   }
 
@@ -375,7 +375,7 @@ Item {
   function keepSelection(fromIndex) {
     if (!keyboardMode || rowIndexFor(keyboardKey) >= 0 && !leaving[keyboardKey]) return
     var order = keyboardOrder()
-    for (var i = Math.min(Math.max(0, fromIndex), order.length - 1); i >= 0; i--) {
+    for (let i = Math.min(Math.max(0, fromIndex), order.length - 1); i >= 0; i--) {
       if (!keyboardRejected[order[i]] && reachable(order[i])) { selectCard(order[i]); return }
     }
     stopKeyboard()
@@ -389,7 +389,7 @@ Item {
     var place = layoutWith(true, Layout.groupKeyFor(toasts.get(at))).placements[key]
     if (!place || place.hidden) return false
     var screen = null
-    for (var s = 0; s < Quickshell.screens.length; s++)
+    for (let s = 0; s < Quickshell.screens.length; s++)
       if (String(Quickshell.screens[s].name) === targetDisplayName) screen = Quickshell.screens[s]
     if (!screen) return true
     var room = screen.height - marginsFor(targetDisplayName).top - gap
@@ -400,7 +400,7 @@ Item {
   // while the next deck, opened in its place, is not.
   function moveSelection(step) {
     var order = keyboardOrder()
-    for (var next = order.indexOf(keyboardKey) + step; next >= 0 && next < order.length; next += step) {
+    for (let next = order.indexOf(keyboardKey) + step; next >= 0 && next < order.length; next += step) {
       if (!keyboardRejected[order[next]] && reachable(order[next])) { selectCard(order[next]); return }
     }
   }
@@ -412,7 +412,7 @@ Item {
     if (!keyboardMode || reachable(keyboardKey)) return
     keyboardRejected[keyboardKey] = true
     var order = keyboardOrder()
-    for (var i = order.indexOf(keyboardKey) - 1; i >= 0; i--) {
+    for (let i = order.indexOf(keyboardKey) - 1; i >= 0; i--) {
       if (!keyboardRejected[order[i]] && reachable(order[i])) { selectCard(order[i]); return }
     }
   }
@@ -448,7 +448,7 @@ Item {
       stopKeyboard()
       activate(selected)
     } else if (key === Qt.Key_Delete || key === Qt.Key_Backspace) {
-      var at = keyboardOrder().indexOf(selected)
+      const at = keyboardOrder().indexOf(selected)
       closeToast(selected, "dismissed")
       keepSelection(at)
     } else if (/^[1-9]$/.test(text)) {
@@ -535,7 +535,7 @@ Item {
   // the new target, so "was" and "to" would match and nothing would move.
   function snapshot() {
     var snap = {}
-    for (var key in placements)
+    for (let key in placements)
       snap[key] = { y: at(key, "y"), scale: at(key, "scale"),
                     opacity: at(key, "opacity"), height: at(key, "height"),
                     width: at(key, "width") }
@@ -580,8 +580,8 @@ Item {
   // it moves.
   function layoutWith(isExpanded, deckKey) {
     var rows = []
-    for (var i = 0; i < toasts.count; i++) {
-      var row = toasts.get(i)
+    for (let i = 0; i < toasts.count; i++) {
+      const row = toasts.get(i)
       if (!leaving[row.key]) rows.push(row)   // a card on its way out takes no space
     }
     return Layout.compute(rows, {
@@ -602,8 +602,8 @@ Item {
   readonly property var placements: {
     var out = {}
     var base = layout.placements
-    for (var k in base) out[k] = base[k]
-    for (var key in leaving) if (departures[key]) out[key] = departures[key]
+    for (let k in base) out[k] = base[k]
+    for (let key in leaving) if (departures[key]) out[key] = departures[key]
     return out
   }
 
@@ -618,7 +618,7 @@ Item {
   }
 
   function rowIndexFor(key) {
-    for (var i = 0; i < toasts.count; i++)
+    for (let i = 0; i < toasts.count; i++)
       if (toasts.get(i).key === key) return i
     return -1
   }
@@ -626,7 +626,7 @@ Item {
   // id 0 means "a new notification", not "replace the one with id 0".
   function keyForOriginal(id) {
     if (!id) return ""
-    for (var key in liveKeys)
+    for (const key in liveKeys)
       if (liveKeys[key].originalId === id && refs[key]) return key
     return ""
   }
@@ -636,10 +636,10 @@ Item {
   // under the same words are two cards. One on its way out is left to go.
   function keyForDuplicate(row, notification) {
     var buttons = JSON.stringify(senderActions(notification))
-    for (var key in liveKeys) {
+    for (const key in liveKeys) {
       if (leaving[key]) continue
-      var at = rowIndexFor(key)
-      var shown = liveKeys[key].row || (at >= 0 ? toasts.get(at) : null)
+      const at = rowIndexFor(key)
+      const shown = liveKeys[key].row || (at >= 0 ? toasts.get(at) : null)
       if (Store.isDuplicate(row, shown) && JSON.stringify(actionsOf(key)) === buttons) return key
     }
     return ""
@@ -732,7 +732,7 @@ Item {
 
     // Only a new card waits while the deck is held; an update changes a card in place.
     if (service.holding() && service.rowIndexFor(key) < 0) {
-      var pending = liveKeys[key]
+      const pending = liveKeys[key]
       pending.row = row
       if (!pending.held) {
         pending.held = true
@@ -776,7 +776,7 @@ Item {
                    notification.imageChanged, notification.urgencyChanged,
                    notification.expireTimeoutChanged, notification.hintsChanged,
                    notification.actionsChanged]
-    for (var i = 0; i < signals.length; i++) signals[i].connect(schedule)
+    for (let i = 0; i < signals.length; i++) signals[i].connect(schedule)
   }
 
   // Qt.callLater: mutating the model while a Repeater is mid-incubation
@@ -819,7 +819,7 @@ Item {
         service.arriving = ""
         // It drops in from just above where it lands, from under the bar for
         // the top card, and fades in on the way.
-        var landing = service.layout.placements[key]
+        const landing = service.layout.placements[key]
         snap[key] = { y: (landing ? landing.y : 0) - service.travel,
                       scale: landing ? landing.scale : 1, opacity: 0,
                       height: landing ? landing.height : 0,
@@ -858,16 +858,16 @@ Item {
   // One move, or one jump, for the lot, however many cards leave together.
   function closeToasts(keys, reason, instant) {
     var next = {}, marked = false
-    for (var k in leaving) next[k] = leaving[k]
-    for (var i = 0; i < keys.length; i++) {
-      var key = keys[i]
+    for (let k in leaving) next[k] = leaving[k]
+    for (let i = 0; i < keys.length; i++) {
+      let key = keys[i]
       if (next[key]) continue
       if (rowIndexFor(key) < 0) {
         finishClose(key, reason || "dismissed")
         continue
       }
       next[key] = reason || "dismissed"
-      var ref = refs[key]
+      const ref = refs[key]
       if (ref && ref.hints && Store.progressOf(ref.hints) >= 0) {
         // Tell the sender now, before a progress update can revive the departing card.
         liveKeys[key].row = null
@@ -886,11 +886,11 @@ Item {
     }
     var snap = snapshot(), deckNow = deckHeight
     var staying = 0
-    for (var r = 0; r < toasts.count; r++) if (!next[toasts.get(r).key]) staying++
+    for (let r = 0; r < toasts.count; r++) if (!next[toasts.get(r).key]) staying++
     var gone = {}
-    for (var d in departures) gone[d] = departures[d]
-    for (var j = 0; j < keys.length; j++) {
-      var from = snap[keys[j]], place = placements[keys[j]]
+    for (let d in departures) gone[d] = departures[d]
+    for (let j = 0; j < keys.length; j++) {
+      const from = snap[keys[j]], place = placements[keys[j]]
       if (!next[keys[j]] || gone[keys[j]] || !from) continue
       // Under the cards closing in, so the one taking its place covers it on
       // the way up. Its text goes first, or it would read through them; the
@@ -917,7 +917,7 @@ Item {
 
   function finishDeparted(now) {
     var keys = Object.keys(departures), waiting = false
-    for (var i = 0; i < keys.length; i++) {
+    for (let i = 0; i < keys.length; i++) {
       if (departures[keys[i]].until <= now) finishClose(keys[i], leaving[keys[i]])
       else waiting = true
     }
@@ -926,13 +926,13 @@ Item {
 
   function finishLeaving() {
     var keys = Object.keys(leaving)
-    for (var i = 0; i < keys.length; i++) finishClose(keys[i], leaving[keys[i]])
+    for (let i = 0; i < keys.length; i++) finishClose(keys[i], leaving[keys[i]])
   }
 
   function unmarkLeaving(key) {
     var rest = {}, stay = {}
-    for (var k in leaving) if (k !== key) rest[k] = leaving[k]
-    for (var g in departures) if (g !== key) stay[g] = departures[g]
+    for (let k in leaving) if (k !== key) rest[k] = leaving[k]
+    for (let g in departures) if (g !== key) stay[g] = departures[g]
     leaving = rest
     departures = stay
   }
@@ -962,8 +962,8 @@ Item {
 
   // The newest card still on screen, past any on their way out.
   function newestLive() {
-    for (var i = 0; i < toasts.count; i++) {
-      var key = String(toasts.get(i).key)
+    for (let i = 0; i < toasts.count; i++) {
+      const key = String(toasts.get(i).key)
       if (!leaving[key]) return key
     }
     return ""
@@ -981,24 +981,24 @@ Item {
     if (!needle) return false
     var seen = Object.create(null)
     var keys = []
-    for (var i = 0; i < toasts.count; i++) {
-      var row = toasts.get(i)
+    for (let i = 0; i < toasts.count; i++) {
+      const row = toasts.get(i)
       if (String(row.summary || "").indexOf(needle) !== -1) {
-        var key = String(row.key)
+        let key = String(row.key)
         seen[key] = true
         keys.push(key)
       }
     }
-    for (var liveKey in liveKeys) {
+    for (let liveKey in liveKeys) {
       if (seen[liveKey]) continue
-      var pending = liveKeys[liveKey]
+      const pending = liveKeys[liveKey]
       if (pending && pending.row && String(pending.row.summary || "").indexOf(needle) !== -1) {
         seen[liveKey] = true
         keys.push(liveKey)
       }
     }
     if (!keys.length) return false
-    for (var m = 0; m < keys.length; m++)
+    for (let m = 0; m < keys.length; m++)
       if (liveKeys[keys[m]]) liveKeys[keys[m]].row = null
     closeToasts(keys, "dismissed")
     return true
@@ -1029,7 +1029,7 @@ Item {
     if (Security.parseExecArgv(row.execArgv)) return true
     var ref = refs[key]
     var actions = (ref && ref.actions) || []
-    for (var i = 0; i < Math.min(actions.length, Security.MAX_ACTIONS); i++)
+    for (let i = 0; i < Math.min(actions.length, Security.MAX_ACTIONS); i++)
       if (String(actions[i].identifier) === "default") return true
     return !!(windowForPid(row.senderPid) || Markup.hostname(row.source) || String(row.link || ""))
   }
@@ -1041,15 +1041,15 @@ Item {
   function senderActions(ref) {
     var out = []
     if (!ref || !ref.actions) return out
-    for (var i = 0; i < Math.min(ref.actions.length, Security.MAX_ACTIONS); i++) {
-      var a = ref.actions[i]
-      var identifier = String(a.identifier || "")
+    for (let i = 0; i < Math.min(ref.actions.length, Security.MAX_ACTIONS); i++) {
+      const a = ref.actions[i]
+      const identifier = String(a.identifier || "")
       if (identifier.length > Security.MAX_ACTION_ID || !identifier) continue
       if (identifier === "default") {
         // The card click already runs it.
         continue
       }
-      var label = Security.bounded(String(a.text || identifier), Security.MAX_ACTION_LABEL)
+      const label = Security.bounded(String(a.text || identifier), Security.MAX_ACTION_LABEL)
       if (/^settings$/i.test(label) || /^settings$/i.test(identifier))
         continue
       out.push({ id: identifier, text: label })
@@ -1076,11 +1076,11 @@ Item {
   function invokeSenderAction(key, identifier) {
     var ref = refs[key]
     if (!ref || !ref.actions) return false
-    for (var i = 0; i < Math.min(ref.actions.length, Security.MAX_ACTIONS); i++) {
+    for (let i = 0; i < Math.min(ref.actions.length, Security.MAX_ACTIONS); i++) {
       if (String(ref.actions[i].identifier) === identifier) {
         // Copied: the row goes with its card, before the sender answers.
-        var at = rowIndexFor(key)
-        var row = at >= 0 ? toasts.get(at) : {}
+        const at = rowIndexFor(key)
+        const row = at >= 0 ? toasts.get(at) : {}
         service.answered(Number(row.senderPid || 0), String(row.app || ""))
         try { ref.actions[i].invoke() } catch (e) { return false }
         raiseFor = { pid: Number(row.senderPid || 0), source: String(row.source || ""), app: String(row.app || "") }
@@ -1105,7 +1105,7 @@ Item {
     var pid = raiseFor.pid
     var own = windowsForSource(raiseFor.source).concat(windowsForSource(raiseFor.app))
     if (pid) own = own.concat(openWindows().filter(function(w) { return w.pid === pid }))
-    for (var i = 0; i < own.length; i++) {
+    for (let i = 0; i < own.length; i++) {
       if (own[i].address !== want) continue
       raiseUntil = 0
       focusWindow(own[i])
@@ -1122,8 +1122,8 @@ Item {
   function wordIn(text, word) {
     var at = text.indexOf(word)
     while (at >= 0) {
-      var before = at === 0 ? "" : text.charAt(at - 1)
-      var after = text.charAt(at + word.length)
+      const before = at === 0 ? "" : text.charAt(at - 1)
+      const after = text.charAt(at + word.length)
       if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return true
       at = text.indexOf(word, at + 1)
     }
@@ -1133,9 +1133,9 @@ Item {
   function openWindows() {
     var list = Hyprland.toplevels ? Hyprland.toplevels.values : []
     var out = []
-    for (var i = 0; i < list.length; i++) {
-      var ipc = list[i].lastIpcObject
-      var wmClass = String((ipc && ipc["class"]) || "")
+    for (let i = 0; i < list.length; i++) {
+      const ipc = list[i].lastIpcObject
+      const wmClass = String((ipc && ipc["class"]) || "")
       if (wmClass) out.push({ wmClass: wmClass,
                               title: String((ipc && ipc.title) || ""),
                               address: String((ipc && ipc.address) || ""),
@@ -1165,7 +1165,7 @@ Item {
   function brandsOf(host) {
     var labels = String(host || "").toLowerCase().split(".")
     var out = []
-    for (var i = 0; i < labels.length; i++) {
+    for (let i = 0; i < labels.length; i++) {
       if (labels[i].length >= 4 && !genericLabels[labels[i]]) { out.push(labels[i]); break }
     }
     var registered = labels.length >= 2 ? labels[labels.length - 2] : ""
@@ -1179,7 +1179,7 @@ Item {
     var want = Number(pid || 0)
     if (!want) return null
     var windows = openWindows()
-    for (var i = 0; i < windows.length; i++)
+    for (let i = 0; i < windows.length; i++)
       if (windows[i].pid === want) return windows[i]
     return null
   }
@@ -1188,7 +1188,7 @@ Item {
   function mostRecent(candidates) {
     if (!candidates.length) return null
     var best = candidates[0]
-    for (var i = 1; i < candidates.length; i++)
+    for (let i = 1; i < candidates.length; i++)
       if (candidates[i].focusOrder < best.focusOrder) best = candidates[i]
     return best
   }
@@ -1209,12 +1209,12 @@ Item {
       if (found.length) return found
 
       // A browser tab, then. Browsers only: "slack" in an editor's title is a filename.
-      var brands = brandsOf(name)
-      for (var b = 0; b < brands.length; b++) {
+      const brands = brandsOf(name)
+      for (let b = 0; b < brands.length; b++) {
         found = []
         for (i = 0; i < windows.length; i++) {
           if (!browserClasses.test(windows[i].wmClass.toLowerCase())) continue
-          var title = windows[i].title.toLowerCase().replace(browserSuffix, "")
+          const title = windows[i].title.toLowerCase().replace(browserSuffix, "")
           if (wordIn(title, brands[b])) found.push(windows[i])
         }
         if (found.length) return found
@@ -1232,13 +1232,13 @@ Item {
     var tail = words.length > 1 ? "." + words.join(".") : ""
     found = []
     for (i = 0; i < windows.length; i++) {
-      var lower = windows[i].wmClass.toLowerCase()
+      const lower = windows[i].wmClass.toLowerCase()
       if (lower === slug) { found.push(windows[i]); continue }
-      var dotted = "." + lower.replace(/[^a-z0-9]+/g, ".")
+      const dotted = "." + lower.replace(/[^a-z0-9]+/g, ".")
       if (tail && dotted.slice(-tail.length) === tail) { found.push(windows[i]); continue }
       if (lower.indexOf("chrome-") !== 0) continue
-      var labels = lower.substring(7).split("__")[0].split(".")
-      for (var l = 0; l < labels.length; l++)
+      const labels = lower.substring(7).split("__")[0].split(".")
+      for (let l = 0; l < labels.length; l++)
         if (labels[l] === slug) { found.push(windows[i]); break }
     }
     return found
@@ -1271,7 +1271,7 @@ Item {
     if (!handled && row) {
       // Source first, link last: a Slack message quoting a link is still a
       // Slack notification, and that link is clickable in its text.
-      var win = windowForPid(row.senderPid) || windowForSource(row.source)
+      const win = windowForPid(row.senderPid) || windowForSource(row.source)
       if (win) focusWindow(win)
       else if (Markup.hostname(row.source))
         Security.openExternalUrl("https://" + Markup.hostname(row.source) + "/")
@@ -1343,7 +1343,7 @@ Item {
     onTriggered: {
       var pending = keys
       keys = []
-      for (var i = 0; i < pending.length; i++) service.closeToast(pending[i], "activated")
+      for (let i = 0; i < pending.length; i++) service.closeToast(pending[i], "activated")
     }
   }
 
@@ -1551,9 +1551,9 @@ Item {
 
   function restoreRows(rows, replay) {
     // Restore is oldest first; history is newest first. Both insert at zero.
-    for (var i = replay ? rows.length - 1 : 0;
+    for (let i = replay ? rows.length - 1 : 0;
          replay ? i >= 0 : i < rows.length; i += replay ? -1 : 1) {
-      var row = Store.restored(rows[i])
+      const row = Store.restored(rows[i])
       if (!row) continue
       if (liveKeys[row.key]) {
         // Startup must not overwrite a newer live arrival. Replaying the same
@@ -1696,7 +1696,7 @@ Item {
           service.expanded = false; service.openDeck = ""; service.hoverKey = ""
         })
       } else if (toasts.count > 0) {
-        var front = toasts.get(0)
+        const front = toasts.get(0)
         service.pointerEntered(Layout.groupKeyFor(front))
         service.hoverKey = String(front.key)
       } else {
@@ -1801,12 +1801,12 @@ Item {
               service.hoverY = y
               var places = service.placements
               var found = ""
-              for (var key in places) {
-                var pl = places[key]
+              for (const key in places) {
+                const pl = places[key]
                 if (pl.hidden || pl.leaving) continue
-                var h = pl.height || Style.space(58)
-                var w = pl.width || service.notificationWidth
-                var left = deck.width - w
+                const h = pl.height || Style.space(58)
+                const w = pl.width || service.notificationWidth
+                const left = deck.width - w
                 if (x >= left && x <= deck.width && y >= pl.y && y <= pl.y + h) { found = key; break }
               }
               service.hoverKey = found
@@ -1839,13 +1839,13 @@ Item {
 
               // Which deck you are over decides which opens.
               var decks = service.layout.decks
-              for (var i = 0; i < decks.length; i++) {
-                var first = decks[i].rows[0]
-                var place = service.layout.placements[first.key]
+              for (let i = 0; i < decks.length; i++) {
+                const first = decks[i].rows[0]
+                const place = service.layout.placements[first.key]
                 if (!place) continue
-                var top = place.y
-                var bottom = top + (service.heights[first.key] || Style.space(58))
-                var left = deck.width - (place.width || service.notificationWidth)
+                const top = place.y
+                const bottom = top + (service.heights[first.key] || Style.space(58))
+                const left = deck.width - (place.width || service.notificationWidth)
                 if (mouse.x >= left - Style.space(6) && mouse.y >= top - Style.space(6) && mouse.y <= bottom + Style.space(6)) {
                   // Opening another deck would hide the keyboard's card.
                   if (service.keyboardMode && decks[i].key !== service.openDeck) service.stopKeyboard()

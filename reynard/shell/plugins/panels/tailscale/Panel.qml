@@ -44,7 +44,7 @@ Panel {
   property string editingDraft: ""
 
   function accountIdExists(id) {
-    for (var i = 0; i < tailscale.accounts.length; i++) {
+    for (let i = 0; i < tailscale.accounts.length; i++) {
       if (String(tailscale.accounts[i].id || "") === String(id || "")) return true
     }
     return false
@@ -92,10 +92,10 @@ Panel {
     var query = peerQuery.trim().toLowerCase()
     if (query === "") return tailscale.peers
     var result = []
-    for (var i = 0; i < tailscale.peers.length; i++) {
-      var p = tailscale.peers[i]
-      var ip = p.TailscaleIPs && p.TailscaleIPs.length > 0 ? String(p.TailscaleIPs[0]) : ""
-      var hay = (String(p.DisplayName || "") + " " + String(p.DNSName || "") + " " + ip).toLowerCase()
+    for (let i = 0; i < tailscale.peers.length; i++) {
+      const p = tailscale.peers[i]
+      const ip = p.TailscaleIPs && p.TailscaleIPs.length > 0 ? String(p.TailscaleIPs[0]) : ""
+      const hay = (String(p.DisplayName || "") + " " + String(p.DNSName || "") + " " + ip).toLowerCase()
       if (hay.indexOf(query) !== -1) result.push(p)
     }
     return result
@@ -136,7 +136,7 @@ Panel {
       if (kind === "name") tailscale.copyPeerName(peer)
       else if (kind === "dns") tailscale.copyPeerDnsName(peer)
       else if (kind === "ipv6") {
-        var ipv6 = peer.TailscaleIPv6 && peer.TailscaleIPv6.length > 0 ? String(peer.TailscaleIPv6[0] || "") : ""
+        const ipv6 = peer.TailscaleIPv6 && peer.TailscaleIPv6.length > 0 ? String(peer.TailscaleIPv6[0] || "") : ""
         tailscale.copyToClipboard(ipv6, String(peer.DisplayName || peer.HostName || "") + " IPv6")
       } else if (kind === "ip") tailscale.copyPeerIp(peer)
     }
@@ -182,8 +182,8 @@ Panel {
 
   function displayExitNodes() {
     var nodes = []
-    for (var i = 0; i < tailscale.tailnetExitNodes.length; i++) nodes.push(tailscale.tailnetExitNodes[i])
-    for (var j = 0; j < recentMullvadExitNodes.length; j++) nodes.push(recentMullvadExitNodes[j])
+    for (let i = 0; i < tailscale.tailnetExitNodes.length; i++) nodes.push(tailscale.tailnetExitNodes[i])
+    for (let j = 0; j < recentMullvadExitNodes.length; j++) nodes.push(recentMullvadExitNodes[j])
     if (tailscale.mullvadRegions.length > 0) nodes.push({ id: "mullvad:add", AddMullvad: true, DisplayName: Commons.I18n.t("tailscale.chooseMullvadRegion") })
     return nodes
   }
@@ -191,18 +191,18 @@ Panel {
   function recentMullvadNodes() {
     var nodes = []
     var seen = {}
-    for (var a = 0; a < tailscale.mullvadRegions.length && nodes.length < 5; a++) {
-      var active = tailscale.mullvadRegions[a]
-      var activeKey = mullvadRegionKey(active)
+    for (let a = 0; a < tailscale.mullvadRegions.length && nodes.length < 5; a++) {
+      const active = tailscale.mullvadRegions[a]
+      let activeKey = mullvadRegionKey(active)
       if (active.ExitNode === true && activeKey !== "" && !seen[activeKey]) {
         nodes.push(active)
         seen[activeKey] = true
       }
     }
-    for (var i = 0; i < recentMullvadRegions.length && nodes.length < 5; i++) {
-      var region = String(recentMullvadRegions[i] || "")
+    for (let i = 0; i < recentMullvadRegions.length && nodes.length < 5; i++) {
+      let region = String(recentMullvadRegions[i] || "")
       if (region === "" || seen[region]) continue
-      var node = mullvadRegionNode(region)
+      const node = mullvadRegionNode(region)
       if (node) {
         nodes.push(node)
         seen[region] = true
@@ -220,8 +220,8 @@ Panel {
   }
 
   function mullvadRegionNode(region) {
-    for (var i = 0; i < tailscale.mullvadRegions.length; i++) {
-      var node = tailscale.mullvadRegions[i]
+    for (let i = 0; i < tailscale.mullvadRegions.length; i++) {
+      const node = tailscale.mullvadRegions[i]
       if (mullvadRegionKey(node) === String(region || "")) return node
       if (String(node.Country || "") === String(region || "")) return node
     }
@@ -231,9 +231,9 @@ Panel {
   function filteredMullvadRegionNodes() {
     var query = String(mullvadQuery || "").trim().toLowerCase()
     var result = []
-    for (var i = 0; i < tailscale.mullvadRegions.length; i++) {
-      var node = tailscale.mullvadRegions[i]
-      var label = (String(node.City || "") + " " + String(node.Country || "")).toLowerCase()
+    for (let i = 0; i < tailscale.mullvadRegions.length; i++) {
+      const node = tailscale.mullvadRegions[i]
+      const label = (String(node.City || "") + " " + String(node.Country || "")).toLowerCase()
       if (query === "" || label.indexOf(query) !== -1) result.push(node)
     }
     return result
@@ -256,13 +256,13 @@ Panel {
     var name = String(region || "")
     if (name === "") return
     var next = [name]
-    for (var i = 0; i < recentMullvadRegions.length && next.length < 5; i++) {
-      var existing = String(recentMullvadRegions[i] || "")
+    for (let i = 0; i < recentMullvadRegions.length && next.length < 5; i++) {
+      const existing = String(recentMullvadRegions[i] || "")
       if (existing !== "" && existing !== name && next.indexOf(existing) === -1) next.push(existing)
     }
     if (!root.bar || !root.bar.shell || typeof root.bar.shell.updateEntryInline !== "function") return
     var entry = { id: root.moduleName }
-    for (var key in settings) if (key !== "id") entry[key] = settings[key]
+    for (let key in settings) if (key !== "id") entry[key] = settings[key]
     entry.recentMullvadRegions = next
     root.bar.shell.updateEntryInline(root.moduleName, entry)
   }
@@ -311,8 +311,8 @@ Panel {
     cursorActive = true
     ensureCursor()
     if (dy !== 0) {
-      var sections = navSections()
-      var si = sections.indexOf(focusSection)
+      const sections = navSections()
+      const si = sections.indexOf(focusSection)
       if (dy < 0) {
         if (focusSection === "accounts" && accountIndex > 0) accountIndex--
         else if (focusSection === "exitNodes" && exitNodeIndex > 0) exitNodeIndex--
@@ -348,7 +348,7 @@ Panel {
     } else if (focusSection === "auth") {
       tailscale.authorizeTailscaleOperator()
     } else if (focusSection === "accounts") {
-      var account = selectedAccount()
+      const account = selectedAccount()
       if (account) tailscale.switchAccount(account.id)
     } else if (focusSection === "peers") {
       openSelectedPeerCopyMenu()
@@ -376,7 +376,7 @@ Panel {
     } else if (focusSection === "exitNodes" && exitNodeList && exitNodes.length > 0) {
       exitNodeList.positionViewAtIndex(Math.max(0, Math.min(exitNodeIndex, exitNodes.length - 1)), ListView.Contain)
     } else if (focusSection === "accounts" && accountFlick && accountRepeater && accountIndex >= 0 && accountIndex < accountRepeater.count) {
-      var row = accountRepeater.itemAt(accountIndex)
+      const row = accountRepeater.itemAt(accountIndex)
       if (row) {
         if (row.y < accountFlick.contentY) accountFlick.contentY = row.y
         else if (row.y + row.height > accountFlick.contentY + accountFlick.height) accountFlick.contentY = row.y + row.height - accountFlick.height

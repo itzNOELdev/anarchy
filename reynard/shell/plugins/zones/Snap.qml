@@ -51,7 +51,7 @@ Item {
         root.cards = root.cards.concat([{ box: root.box(fields[2]), parts: fields[3].split(" ").map(root.box) }])
       } else if (fields[1] === "show") {
         root.open = fields[2] === "open"
-        var lit = fields[3].split(":").map(Number)
+        const lit = fields[3].split(":").map(Number)
         root.litCard = lit[0]
         root.litPart = lit[1]
         if (fields[4]) root.target = root.box(fields[4])

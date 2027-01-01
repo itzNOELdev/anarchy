@@ -18,7 +18,7 @@ Column {
     : [{ value: "all", label: I18n.t("backstage.mode.all") }, { value: "focus", label: I18n.t("backstage.mode.focus") }]
   // Whose the fast cores are, in Focus.
   readonly property var focused: {
-    for (var app of full ? full.apps : []) if (app.active) return app
+    for (const app of full ? full.apps : []) if (app.active) return app
     return null
   }
 
@@ -40,13 +40,13 @@ Column {
     target: root.panel
     function onKeyed(stop, by, pressed) {
       if (stop === "mode") {
-        var at = Math.max(0, root.modes.findIndex(function(one) { return one.value === root.mode }))
+        const at = Math.max(0, root.modes.findIndex(function(one) { return one.value === root.mode }))
         root.setMode(root.modes[(at + by + root.modes.length) % root.modes.length].value)
       } else if (stop === "parkOnBattery") battery.flip()
       else if (stop.indexOf("cores:") === 0) {
-        var kind = root.kinds.find(function(one) { return "cores:" + one.kind === stop })
+        const kind = root.kinds.find(function(one) { return "cores:" + one.kind === stop })
         if (!kind) return
-        var core = Math.min(root.panel.coreAt, kind.cores.length - 1)
+        const core = Math.min(root.panel.coreAt, kind.cores.length - 1)
         if (pressed) root.park([kind.cores[core]])
         else root.panel.coreAt = Model.move(core, by, kind.cores.length)
       }

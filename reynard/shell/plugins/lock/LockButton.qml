@@ -61,7 +61,7 @@ Rectangle {
 
   readonly property int listWidth: {
     var widest = 150
-    for (var i = 0; i < rows.length; i++) widest = Math.max(widest, metrics.advanceWidth(rows[i].text) + 72)
+    for (let i = 0; i < rows.length; i++) widest = Math.max(widest, metrics.advanceWidth(rows[i].text) + 72)
     return Math.min(420, Math.ceil(widest)) + pad * 2
   }
   readonly property int listHeight: rows.length * rowHeight + Math.max(0, rows.length - 1) * 2 + pad * 2

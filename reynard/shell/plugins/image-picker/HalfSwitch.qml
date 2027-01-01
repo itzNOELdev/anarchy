@@ -34,11 +34,11 @@ Rectangle {
   // Moon, sun, and a disc that is half of each.
   function drawing(choice) {
     if (choice === "light") {
-      var rays = "M9 5.4 A3.6 3.6 0 1 1 9 12.6 A3.6 3.6 0 1 1 9 5.4 Z"
-      for (var i = 0; i < 8; i++) {
-        var x = Math.cos(i * Math.PI / 4), y = Math.sin(i * Math.PI / 4)
+      let rays = "M9 5.4 A3.6 3.6 0 1 1 9 12.6 A3.6 3.6 0 1 1 9 5.4 Z"
+      for (let i = 0; i < 8; i++) {
+        const x = Math.cos(i * Math.PI / 4), y = Math.sin(i * Math.PI / 4)
         // A ray is a bar 1.6 wide from 5.6 to 8.4 out.
-        var corner = function(out, side) { return (9 + out * x - side * y).toFixed(2) + " " + (9 + out * y + side * x).toFixed(2) }
+        const corner = function(out, side) { return (9 + out * x - side * y).toFixed(2) + " " + (9 + out * y + side * x).toFixed(2) }
         rays += " M" + corner(5.6, -0.8) + " L" + corner(8.4, -0.8) + " L" + corner(8.4, 0.8) + " L" + corner(5.6, 0.8) + " Z"
       }
       return rays

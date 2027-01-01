@@ -127,8 +127,8 @@ Item {
   // decode and layer upload finishes.
   function allPreviewsSettled() {
     if (!opened || !imagesLoaded || layoutSettled || imageArray.length === 0 || imageCards.count === 0) return false
-    for (var i = 0; i < imageCards.count; i++) {
-      var item = imageCards.itemAt(i) as PreviewCard
+    for (let i = 0; i < imageCards.count; i++) {
+      const item = imageCards.itemAt(i) as PreviewCard
       if (!item || !item.previewSettled) return false
     }
     return true
@@ -214,7 +214,7 @@ Item {
     if (count === 0) return
 
     var index = selectedIndex
-    for (var i = 0; i < count; i++) {
+    for (let i = 0; i < count; i++) {
       index = (index + direction + count) % count
       if (itemMatches(index)) {
         select(index)
@@ -233,7 +233,7 @@ Item {
     filterText = nextFilterText
 
     if (!itemMatches(selectedIndex)) {
-      var first = ImagePickerModel.nextSelectedIndexForFilter(imageArray, selectedIndex, filterText)
+      const first = ImagePickerModel.nextSelectedIndexForFilter(imageArray, selectedIndex, filterText)
       if (first >= 0) selectedIndex = first
     }
   }
@@ -375,8 +375,8 @@ Item {
     }
 
     if (imageRows) {
-      var rowsToLoad = imageRows
-      var rowsSerial = requestSerial
+      const rowsToLoad = imageRows
+      const rowsSerial = requestSerial
       imageArray = []
       selectedIndex = 0
       imagesLoaded = true
@@ -433,8 +433,8 @@ Item {
   }
 
   function enableNeighborsWhenReady() {
-    for (var i = 0; i < imageCards.count; i++) {
-      var item = imageCards.itemAt(i) as PreviewCard
+    for (let i = 0; i < imageCards.count; i++) {
+      const item = imageCards.itemAt(i) as PreviewCard
       if (item && item.selected && item.previewReady) neighborImagesEnabled = true
     }
   }
@@ -445,7 +445,7 @@ Item {
   function currentThemePreview() {
     var name = String(themeNameFile.text() || "").trim()
     var images = ImagePickerModel.loadRows(themeRows)
-    for (var i = 0; i < images.length; i++) {
+    for (let i = 0; i < images.length; i++) {
       if (nameForPath(images[i].filePath) === name) return images[i].filePath
     }
     return ""

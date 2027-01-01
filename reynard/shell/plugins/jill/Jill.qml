@@ -113,7 +113,7 @@ Item {
   }
   function sendTalks() {
     if (!helper.connected) return
-    for (var i = 0; i < root.talks.length; i++) root.send(root.talks[i])
+    for (let i = 0; i < root.talks.length; i++) root.send(root.talks[i])
     root.talks = []
   }
 
@@ -289,7 +289,7 @@ Item {
     parser: SplitParser {
       onRead: function(line) {
         try {
-          var message = JSON.parse(line)
+          const message = JSON.parse(line)
           if (message.type === "view") root.view = message
           else if (message.type === "earlier") root.earlier = message.turns
           else if (message.type === "minds") {

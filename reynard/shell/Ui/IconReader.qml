@@ -30,14 +30,14 @@ Canvas {
     var image = isImageError(read) ? null : getContext("2d").createImageData(read)
     var pixels = null
     if (image && image.width > 0 && image.width <= side && image.height > 0 && image.height <= side) {
-      var data = image.data
+      const data = image.data
       pixels = data
       // One that isn't square keeps its proportions, centered.
       if (image.width < side || image.height < side) pixels = new Uint8Array(side * side * 4)
-      var left = Math.floor((side - image.width) / 2), top = Math.floor((side - image.height) / 2)
-      for (var y = 0; pixels !== data && y < image.height; y++) {
-        var to = ((top + y) * side + left) * 4
-        for (var from = y * image.width * 4, end = from + image.width * 4; from < end; from++) pixels[to++] = data[from]
+      const left = Math.floor((side - image.width) / 2), top = Math.floor((side - image.height) / 2)
+      for (let y = 0; pixels !== data && y < image.height; y++) {
+        let to = ((top + y) * side + left) * 4
+        for (let from = y * image.width * 4, end = from + image.width * 4; from < end; from++) pixels[to++] = data[from]
       }
     }
     unloadImage(read)

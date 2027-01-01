@@ -60,14 +60,14 @@ Item {
       var flight = Math.sin(root.journey * Math.PI)
       flight *= flight
       var length = tail * (1 + 1.1 * flight), steps = 30, sides = []
-      for (var i = 0; i <= steps; i++) {
-        var p = on(way - length * i / steps, turned)
-        var half = thick * p.size * (1 - 0.75 * flight * i / steps)
+      for (let i = 0; i <= steps; i++) {
+        const p = on(way - length * i / steps, turned)
+        const half = thick * p.size * (1 - 0.75 * flight * i / steps)
         sides.push([p.x - p.down * half, p.y + p.along * half, p.x + p.down * half, p.y - p.along * half])
       }
       ctx.beginPath()
-      for (i = 0; i <= steps; i++) ctx.lineTo(sides[i][0], sides[i][1])
-      for (i = steps; i >= 0; i--) ctx.lineTo(sides[i][2], sides[i][3])
+      for (let i = 0; i <= steps; i++) ctx.lineTo(sides[i][0], sides[i][1])
+      for (let i = steps; i >= 0; i--) ctx.lineTo(sides[i][2], sides[i][3])
       ctx.closePath()
       ctx.fill()
 

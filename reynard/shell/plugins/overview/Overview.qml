@@ -105,7 +105,7 @@ Item {
   }
 
   function indexOf(id) {
-    for (var i = 0; i < spaces.length; i++) if (spaces[i].id === id) return i
+    for (let i = 0; i < spaces.length; i++) if (spaces[i].id === id) return i
     return -1
   }
 
@@ -179,10 +179,10 @@ Item {
     var hurry = stale.some(function(picture) { return picture.space.isChosen })
     var wait = lastTurn + (hurry ? 1 : 2) * pause - now
     if (wait <= slack) {
-      var due = stale.filter(function(picture) { return now - picture.taken >= (picture.space.isChosen ? 1 : 2) * pause - slack })
+      const due = stale.filter(function(picture) { return now - picture.taken >= (picture.space.isChosen ? 1 : 2) * pause - slack })
         .sort(function(a, b) { return a.taken - b.taken })
-      var chosen = due.filter(function(picture) { return picture.space.isChosen })
-      var others = due.filter(function(picture) { return !picture.space.isChosen })
+      let chosen = due.filter(function(picture) { return picture.space.isChosen })
+      const others = due.filter(function(picture) { return !picture.space.isChosen })
       chosen = chosen.slice(0, others.length > 0 ? perTurn - 1 : perTurn)
       chosen.concat(others.slice(0, perTurn - chosen.length)).forEach(function(picture) {
         picture.stale = false
@@ -239,7 +239,7 @@ Item {
       if (fields[0] === "reynard-redraws" && root.shown) root.redrawn(fields[1].split(":"))
       if (fields[0] !== "reynard-overview") return
       if (fields[1] === "begin") {
-        var box = fields[3].split(":").map(Number)
+        const box = fields[3].split(":").map(Number)
         root.area = { x: box[0], y: box[1], w: box[2], h: box[3] }
         root.borderSize = Number(fields[4]) || 0
         root.activeBorder = fields[5] || "transparent"
@@ -251,7 +251,7 @@ Item {
         root.coming.push({ id: Number(fields[2]), slot: Number(fields[3]), mode: fields[4], windows: [] })
         if (fields[5] === "1") root.currentId = Number(fields[2])
       } else if (fields[1] === "windows") {
-        var list = OverviewModel.windows(fields[3], root.area)
+        const list = OverviewModel.windows(fields[3], root.area)
         root.coming.forEach(function(space) { if (space.id === Number(fields[2])) space.windows = space.windows.concat(list) })
         if (root.landing) root.moveTo(Number(fields[2]), list)
       } else if (fields[1] === "shown") {
@@ -811,11 +811,11 @@ Item {
 
         // Where it is among the cards, on the workspace it is meant to be on.
         readonly property var rest: {
-          for (var i = 0; to >= 0 && i < root.spaces.length; i++) {
-            var space = root.spaces[i], card = overlay.restOf(i)
-            for (var j = 0; j < space.windows.length; j++) {
+          for (let i = 0; to >= 0 && i < root.spaces.length; i++) {
+            const space = root.spaces[i], card = overlay.restOf(i)
+            for (let j = 0; j < space.windows.length; j++) {
               if (space.id !== to || space.windows[j].address !== address) continue
-              var at = OverviewModel.placed(space.windows[j], root.area, 1)
+              const at = OverviewModel.placed(space.windows[j], root.area, 1)
               return Qt.rect(card.x + at.x * card.scale, card.y + at.y * card.scale, at.w * card.scale, at.h * card.scale)
             }
           }
@@ -986,8 +986,8 @@ Item {
 
         function at(x, y) {
           var edge = overlay.edge
-          for (var i = 0; i < overlay.plan.cards.length; i++) {
-            var card = overlay.restOf(i)
+          for (let i = 0; i < overlay.plan.cards.length; i++) {
+            const card = overlay.restOf(i)
             if (x >= card.x - edge && x < card.x + root.area.w * card.scale + edge
               && y >= card.y - edge && y < card.y + root.area.h * card.scale + overlay.label + edge) return i
           }
@@ -998,8 +998,8 @@ Item {
         function windowAt(index, x, y) {
           var space = root.spaces[index], card = overlay.restOf(index)
           var px = (x - card.x) / card.scale, py = (y - card.y) / card.scale
-          for (var i = space.windows.length - 1; i >= 0; i--) {
-            var window = Object.assign({}, space.windows[i], OverviewModel.placed(space.windows[i], root.area, 1), { address: space.windows[i].address })
+          for (let i = space.windows.length - 1; i >= 0; i--) {
+            const window = Object.assign({}, space.windows[i], OverviewModel.placed(space.windows[i], root.area, 1), { address: space.windows[i].address })
             if (!window.behind && px >= window.x && px < window.x + window.w && py >= window.y - window.bar && py < window.y + window.h) return window.address
           }
           return ""
@@ -1028,7 +1028,7 @@ Item {
           if (start.x < 0) start = Qt.point(event.x, event.y)
           if (Math.abs(event.x - start.x) + Math.abs(event.y - start.y) > 6) moved = true
           if (pressedOn !== "" && !carrying && Math.abs(event.x - start.x) + Math.abs(event.y - start.y) > 8) {
-            var picture = root.pictures.find(function(picture) { return picture.modelData.address === mouse.pressedOn })
+            const picture = root.pictures.find(function(picture) { return picture.modelData.address === mouse.pressedOn })
             if (picture) {
               carrying = true
               carried.take(picture, start.x, start.y)
@@ -1097,7 +1097,7 @@ Item {
 
   function toplevelOf(address) {
     var all = Hyprland.toplevels.values
-    for (var i = 0; i < all.length; i++)
+    for (let i = 0; i < all.length; i++)
       if (String(all[i].address).replace(/^0x/, "") === address) return all[i]
     return null
   }

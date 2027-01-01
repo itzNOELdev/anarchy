@@ -124,7 +124,7 @@ Item {
     startupRevealing = false
     startupPending = false
     if (startupNoIntro) {
-      var sid = Quickshell.env("REYNARD_SESSION_ID") || Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || ""
+      const sid = Quickshell.env("REYNARD_SESSION_ID") || Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || ""
       if (sid && !sessionConsumed) sessionMarker.setText(sid + "\n")
     }
     releaseStartupIntro()
@@ -203,7 +203,7 @@ Item {
 
       readyToReveal: {
         if (coverGraceElapsed || startupCovers.instances.length === 0) return true
-        for (var panel of startupCovers.instances) {
+        for (const panel of startupCovers.instances) {
           if (!panel.presented) return false
         }
         return true
@@ -460,7 +460,7 @@ Item {
   function themeCoverStatus(token) {
     if (token !== themeToken) return "superseded"
     if (!themeBackground) return "ready"
-    for (var panel of covers.instances) {
+    for (const panel of covers.instances) {
       if (panel.coverFailed) return "error"
       if (!panel.coverReady) return "loading"
     }
@@ -586,7 +586,7 @@ Item {
       }
       consecutiveFailures = 0
       try {
-        var status = JSON.parse(frameStatusOut.text)
+        const status = JSON.parse(frameStatusOut.text)
         if (status.kind === "video" && status.ready && !status.has_transition
             && ((root.startupPending && !root.themeToken) || status.time_pos > 0)) {
           if (root.startupPending && !root.themeToken) root.startupVideoShown = true

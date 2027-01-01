@@ -243,7 +243,7 @@ Item {
 
   function rowListHeight(rows, available) {
     if (rows.length === 0) {
-      var messageHeight = emptyState.implicitHeight + card.borderTop + card.borderBottom
+      const messageHeight = emptyState.implicitHeight + card.borderTop + card.borderBottom
       return Math.min(available, Math.max(root.baseRowHeight, messageHeight))
     }
 
@@ -251,8 +251,8 @@ Item {
     var total = 0
     var previousSection = ""
 
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i]
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i]
       if (i > 0) total += root.rowSpacing
       if (row.section === "drilldown" && previousSection !== "drilldown") total += root.dividerHeight
       total += root.rowHeightForDetail(row.itemId, row.detail)
@@ -273,7 +273,7 @@ Item {
 
     var totals = []
     var total = 0
-    for (var i = 0; i < rows.length; i++) {
+    for (let i = 0; i < rows.length; i++) {
       if (i > 0) total += root.rowSpacing
       total += root.rowHeightForDetail(rows[i].itemId, rows[i].detail)
       totals.push(total)
@@ -399,12 +399,12 @@ Item {
 
     var rows = root.appLibrary.sortedEntries("")
     var appRows = []
-    for (var j = 0; j < rows.length; j++) {
-      var entry = rows[j].entry
-      var appId = String(entry.id || "")
+    for (let j = 0; j < rows.length; j++) {
+      const entry = rows[j].entry
+      const appId = String(entry.id || "")
       if (!appId) continue
-      var subtext = root.appLibrary.entrySubtext(entry)
-      var aliases = subtext ? [subtext] : []
+      const subtext = root.appLibrary.entrySubtext(entry)
+      let aliases = subtext ? [subtext] : []
       try {
         if (entry.keywords && typeof entry.keywords.join === "function") aliases = aliases.concat(entry.keywords)
       } catch (e) { }
@@ -462,19 +462,19 @@ Item {
     var lines = String(rows || "").split("\n")
     var providerRows = []
     var takenIds = ({})
-    for (var i = 0; i < lines.length; i++) {
-      var line = lines[i]
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]
       if (!line.trim()) continue
-      var parts = line.split("\t")
-      var rawLabel = parts[0] || ""
-      var label = spec.labelFor ? spec.labelFor(rawLabel) : rawLabel
-      var value = parts[1] || parts[0] || ""
-      var current = parts[2] || ""
+      const parts = line.split("\t")
+      const rawLabel = parts[0] || ""
+      const label = spec.labelFor ? spec.labelFor(rawLabel) : rawLabel
+      const value = parts[1] || parts[0] || ""
+      const current = parts[2] || ""
       if (!label) continue
       // Distinct values can slugify alike — Fira Code and Fira-Code both give
       // fira-code — and a repeated id is dropped, which would silently lose a
       // row from the list. Nudge it until it is the row's own.
-      var rowId = menuId + "." + root.slugify(value)
+      let rowId = menuId + "." + root.slugify(value)
       while (takenIds[rowId]) rowId += "-"
       takenIds[rowId] = true
 
@@ -512,8 +512,8 @@ Item {
     if (providerProc.running) return
 
     while (root.providerQueue.length > 0) {
-      var id = root.providerQueue.shift()
-      var entry = root.item(id)
+      const id = root.providerQueue.shift()
+      const entry = root.item(id)
       if (!entry || !entry.provider || root.providersLoaded[id]) continue
 
       root.startProviderForMenu(id)
@@ -551,8 +551,8 @@ Item {
   function loadProvidersForSearch() {
     var active = root.item(root.activeMenu) ? root.activeMenu : "root"
 
-    for (var i = 0; i < root.itemOrder.length; i++) {
-      var entry = root.item(root.itemOrder[i])
+    for (let i = 0; i < root.itemOrder.length; i++) {
+      const entry = root.item(root.itemOrder[i])
       if (!entry || !entry.provider || root.providersLoaded[entry.id]) continue
       if (active !== "root" && entry.id !== active && !root.isDescendantOf(entry.id, active)) continue
       // A submenu its guard hides has no rows to search.
@@ -650,7 +650,7 @@ Item {
 
     var step = direction < 0 ? -1 : 1
     var index = ((from % count) + count) % count
-    for (var i = 0; i < count; i++) {
+    for (let i = 0; i < count; i++) {
       if (root.rowSelectable(index)) return index
       index = (index + step + count) % count
     }
@@ -685,15 +685,15 @@ Item {
       })
     }
     var query = root.filterText.trim().toLowerCase()
-    for (var i = 0; i < root.dmenuOptions.length; i++) {
+    for (let i = 0; i < root.dmenuOptions.length; i++) {
       // An option is "<label>", "<glyph>\t<label>", or
       // "<glyph>\t<label>\t<subtext>". The glyph never comes back with the
       // selection; the subtext renders under the label, filters alongside it,
       // and returns with the selection as a stable key for same-named rows.
-      var parts = String(root.dmenuOptions[i] || "").split("\t")
-      var icon = parts.length > 1 ? parts.shift() : ""
-      var label = parts.shift() || ""
-      var detail = parts.join("\t")
+      const parts = String(root.dmenuOptions[i] || "").split("\t")
+      const icon = parts.length > 1 ? parts.shift() : ""
+      const label = parts.shift() || ""
+      const detail = parts.join("\t")
       if (query && label.toLowerCase().indexOf(query) < 0
           && detail.toLowerCase().indexOf(query) < 0) continue
       rows.push({
@@ -732,12 +732,12 @@ Item {
   }
 
   function updateDmenuChecks() {
-    for (var i = 0; i < displayModel.count; i++) {
-      var row = displayModel.get(i)
+    for (let i = 0; i < displayModel.count; i++) {
+      const row = displayModel.get(i)
       if (row.itemId === "dmenu.apply") {
         displayModel.setProperty(i, "detail", Commons.I18n.tn("menu.selectedCount", root.dmenuSelected.length).arg(Commons.I18n.formatNumber(root.dmenuSelected.length)))
       } else if (row.kind === "dmenu") {
-        var value = MenuModel.dmenuValue(root.dmenuOptions[Number(row.itemId.substring(6))])
+        const value = MenuModel.dmenuValue(root.dmenuOptions[Number(row.itemId.substring(6))])
         displayModel.setProperty(i, "icon", root.dmenuSelected.indexOf(value) !== -1 ? "✓" : "○")
       }
     }
@@ -747,8 +747,8 @@ Item {
     // A stand-in appears in place of its row, never beside it.
     var altVariants = MenuModel.altVariantIds(root.items, root.itemOrder)
     var children = []
-    for (var i = 0; i < root.itemOrder.length; i++) {
-      var child = root.item(root.itemOrder[i])
+    for (let i = 0; i < root.itemOrder.length; i++) {
+      const child = root.item(root.itemOrder[i])
       if (!child || child.parent !== parentId || altVariants[child.id] || child.searchOnly) continue
       if (root.isVisible(child)) children.push(child)
     }
@@ -771,22 +771,22 @@ Item {
     var query = root.filterText.trim()
 
     if (query) {
-      var currentRows = []
-      var drilldownRows = []
+      const currentRows = []
+      const drilldownRows = []
 
-      for (var i = 0; i < root.itemOrder.length; i++) {
-        var entry = root.item(root.itemOrder[i])
+      for (let i = 0; i < root.itemOrder.length; i++) {
+        const entry = root.item(root.itemOrder[i])
         if (!entry || entry.id === "root") continue
         if (!root.isDescendantOf(entry.id, active)) continue
         if (!root.matchesQuery(entry, query, active)) continue
 
-        var detail = root.parentPathFor(entry.id)
-        var row = root.displayRow(entry, detail, root.searchScore(entry, query))
+        const detail = root.parentPathFor(entry.id)
+        const row = root.displayRow(entry, detail, root.searchScore(entry, query))
         if (entry.parent === active) currentRows.push(row)
         else drilldownRows.push(row)
       }
 
-      var searchSort = function(a, b) {
+      const searchSort = function(a, b) {
         if (a.score !== b.score) return a.score - b.score
         return a.path.localeCompare(b.path)
       }
@@ -794,13 +794,13 @@ Item {
       currentRows.sort(searchSort)
       drilldownRows.sort(searchSort)
       if (currentRows.length > 0 && drilldownRows.length > 0) {
-        for (var d = 0; d < drilldownRows.length; d++) drilldownRows[d].section = "drilldown"
+        for (let d = 0; d < drilldownRows.length; d++) drilldownRows[d].section = "drilldown"
       }
       rows = currentRows.concat(drilldownRows)
     } else {
-      var children = active === "root" ? root.homeEntries : root.menuEntries(active)
-      for (var j = 0; j < children.length; j++) {
-        var child = children[j]
+      const children = active === "root" ? root.homeEntries : root.menuEntries(active)
+      for (let j = 0; j < children.length; j++) {
+        const child = children[j]
         rows.push(root.displayRow(child, child.description, child.order))
       }
 
@@ -843,12 +843,12 @@ Item {
 
     var reach = root.rowPeek + root.rowSpacing
     if (root.selectedIndex < displayModel.count - 1) {
-      var maxY = Math.max(resultList.originY, resultList.originY + resultList.contentHeight - resultList.height)
-      var overhang = item.y + item.height + reach - (resultList.contentY + resultList.height)
+      const maxY = Math.max(resultList.originY, resultList.originY + resultList.contentHeight - resultList.height)
+      const overhang = item.y + item.height + reach - (resultList.contentY + resultList.height)
       if (overhang > 0) resultList.contentY = Math.min(resultList.contentY + overhang, maxY)
     }
     if (root.selectedIndex > 0) {
-      var underhang = resultList.contentY - (item.y - reach)
+      const underhang = resultList.contentY - (item.y - reach)
       if (underhang > 0) resultList.contentY = Math.max(resultList.contentY - underhang, resultList.originY)
     }
   }
@@ -902,7 +902,7 @@ Item {
     if (root.activeMenu === "root") return false
 
     if (root.navStack.length > 0) {
-      var previous = root.navStack[root.navStack.length - 1]
+      const previous = root.navStack[root.navStack.length - 1]
       root.navStack = root.navStack.slice(0, root.navStack.length - 1)
       root.setActiveMenu(previous, false)
       return true
@@ -921,9 +921,9 @@ Item {
         return
       }
       if (index < 0 || index >= displayModel.count) return
-      var picked = displayModel.get(index)
+      const picked = displayModel.get(index)
       if (root.mode === "keybindings") {
-        var kbEntry = root.keybindingsEntries[Number(picked.itemId.substring(6))]
+        const kbEntry = root.keybindingsEntries[Number(picked.itemId.substring(6))]
         applySerial = requestSerial
         opened = false
         filterText = ""
@@ -935,8 +935,8 @@ Item {
         if (picked.itemId === "dmenu.apply") {
           root.applyDmenuSelection(JSON.stringify(MenuModel.dmenuSelections(root.dmenuOptions, root.dmenuSelected)))
         } else {
-          var value = MenuModel.dmenuValue(root.dmenuOptions[Number(picked.itemId.substring(6))])
-          var selected = MenuModel.toggleDmenuSelection(selectionProc.requestedSelection(), value)
+          const value = MenuModel.dmenuValue(root.dmenuOptions[Number(picked.itemId.substring(6))])
+          const selected = MenuModel.toggleDmenuSelection(selectionProc.requestedSelection(), value)
           if (root.dmenuOnChange.length > 0) {
             selectionProc.enqueue(selected)
           } else {
@@ -956,17 +956,17 @@ Item {
     if (row.kind === "menu" || row.kind === "link") {
       root.setActiveMenu(row.target || row.itemId, true, fromPointer)
     } else if (row.kind === "app") {
-      var appId = row.appId
-      var label = row.label
+      const appId = row.appId
+      const label = row.label
       applySerial = requestSerial
       opened = false
       filterText = ""
       if (root.appLibrary) root.appLibrary.launch(appId, label)
     } else {
-      var variant = root.heldVariantFor(row.itemId)
-      var id = variant ? variant.id : row.itemId
-      var action = variant ? variant.action : row.action
-      var entry = root.item(id)
+      const variant = root.heldVariantFor(row.itemId)
+      const id = variant ? variant.id : row.itemId
+      const action = variant ? variant.action : row.action
+      const entry = root.item(id)
       if (entry && entry.confirm) root.requestConfirm(entry)
       else root.applySelected(id, action)
     }
@@ -976,7 +976,7 @@ Item {
   function heldVariantFor(id) {
     var entry = root.item(id)
     if (root.heldModifiers & Qt.AltModifier) {
-      var alt = MenuModel.altVariant(root.items, root.whenResults, root.disabledResults, entry, "alt")
+      const alt = MenuModel.altVariant(root.items, root.whenResults, root.disabledResults, entry, "alt")
       if (alt) return alt
     }
     if (root.heldModifiers & Qt.ControlModifier)
@@ -1228,7 +1228,7 @@ Item {
     property string collected: ""
 
     function requestedSelection() {
-      for (var i = queue.length - 1; i >= 0; i--) {
+      for (let i = queue.length - 1; i >= 0; i--) {
         if (queue[i].key === root.dmenuChangeKey) return queue[i].selected
       }
       if (running && changeKey === root.dmenuChangeKey) return selected
@@ -1263,7 +1263,7 @@ Item {
     onExited: function(exitCode) {
       if (changeKey === root.dmenuChangeKey && root.dmenuActive && root.dmenuOnChange.length > 0) {
         if (exitCode === 0) {
-          var applied = selected
+          let applied = selected
           if (collected.trim()) {
             try { applied = JSON.parse(collected) } catch (error) { applied = root.dmenuSelected }
           }
@@ -1299,9 +1299,9 @@ Item {
     }
     onExited: function(exitCode, exitStatus) {
       if (exitCode === 0 && exitStatus === 0 && keybindingsProc.collected.length > 0) {
-        var firstLoad = !root.keybindingsLoaded
+        const firstLoad = !root.keybindingsLoaded
         if (keybindingsProc.collected !== root.keybindingsRaw) {
-          var parsed = MenuModel.parseKeybindingsRecords(keybindingsProc.collected)
+          const parsed = MenuModel.parseKeybindingsRecords(keybindingsProc.collected)
           root.keybindingsRaw = keybindingsProc.collected
           root.keybindingsEntries = parsed.entries
           root.keybindingsOptions = parsed.options
@@ -1441,17 +1441,17 @@ Item {
       var nextDisabled = ({})
       var nextSwitch = ({})
       var lines = guardProc.collected.split("\n")
-      for (var i = 0; i < lines.length; i++) {
-        var line = lines[i].trim()
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim()
         if (!line) continue
-        var colon = line.lastIndexOf(":")
+        const colon = line.lastIndexOf(":")
         if (colon < 0) continue
-        var value = line.substring(colon + 1) === "1"
-        var rest = line.substring(0, colon)
-        var tagAt = rest.lastIndexOf(":")
+        const value = line.substring(colon + 1) === "1"
+        const rest = line.substring(0, colon)
+        const tagAt = rest.lastIndexOf(":")
         if (tagAt < 0) continue
-        var id = rest.substring(0, tagAt)
-        var tag = rest.substring(tagAt + 1)
+        let id = rest.substring(0, tagAt)
+        const tag = rest.substring(tagAt + 1)
         if (tag === "w") nextWhen[id] = value
         else if (tag === "c") nextChecked[id] = value
         else if (tag === "d") nextDisabled[id] = value

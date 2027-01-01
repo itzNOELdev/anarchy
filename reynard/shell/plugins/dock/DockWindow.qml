@@ -33,10 +33,10 @@ PanelWindow {
   function currentFullscreenMode() {
     var mode = 0
     var toplevels = Hyprland.toplevels.values
-    for (var i = 0; i < toplevels.length; i++) {
-      var toplevel = toplevels[i]
+    for (let i = 0; i < toplevels.length; i++) {
+      const toplevel = toplevels[i]
       if (!toplevel.workspace || toplevel.workspace.id !== workspaceId) continue
-      var ipc = toplevel.lastIpcObject
+      const ipc = toplevel.lastIpcObject
       mode = Math.max(mode, ipc && ipc.fullscreen ? ipc.fullscreen : 0)
     }
     return mode
@@ -53,7 +53,7 @@ PanelWindow {
   // on a workspace of its own, so it does not count.
   readonly property bool occupied: {
     var toplevels = Hyprland.toplevels.values
-    for (var i = 0; i < toplevels.length; i++) {
+    for (let i = 0; i < toplevels.length; i++) {
       if (toplevels[i].workspace && toplevels[i].workspace.id === workspaceId) return true
     }
     return false
@@ -1803,8 +1803,8 @@ PanelWindow {
     // submenu's.
     function widestOf(showing) {
       var width = 0
-      for (var i = 0; i < submenuColumn.children.length; i++) {
-        var choice = submenuColumn.children[i]
+      for (let i = 0; i < submenuColumn.children.length; i++) {
+        const choice = submenuColumn.children[i]
         if ((choice.visible || !showing) && choice.contentWidth > width) width = choice.contentWidth
       }
       return width

@@ -148,16 +148,16 @@ BarHost {
   // The section a panel's widget sits in, the center's pieces counted as one,
   // as keyboard switching between panels counts them.
   function popoutSectionOf(owner) {
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
+    for (let i = 0; i < moduleSlots.length; i++) {
+      const slot = moduleSlots[i]
       if (slot && slot.activeItem === owner) return BarModel.navigationRegions(slot.region).join(" ")
     }
     return ""
   }
 
   function popoutAlignOf(owner) { // qmllint disable shadow
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
+    for (let i = 0; i < moduleSlots.length; i++) {
+      const slot = moduleSlots[i]
       if (slot && slot.activeItem === owner) return BarModel.popoutAlign(slot.region, slot.trayHostRegion)
     }
     return ""
@@ -186,8 +186,8 @@ BarHost {
   traySectionPopoutOpen: {
     var owner = activePopout
     if (!owner) return false
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
+    for (let i = 0; i < moduleSlots.length; i++) {
+      const slot = moduleSlots[i]
       if (slot && slot.activeItem === owner) return slot.region === "tray"
     }
     return false
@@ -338,8 +338,8 @@ BarHost {
 
   function pluginClickTargets(pluginId) {
     var out = []
-    for (var i = 0; i < root.clickTargets.length; i++) {
-      var target = root.clickTargets[i]
+    for (let i = 0; i < root.clickTargets.length; i++) {
+      const target = root.clickTargets[i]
       if (root.pluginOwnsBarObject(pluginId, target)) out.push(target)
     }
     return out
@@ -360,8 +360,8 @@ BarHost {
   function syncAllPluginBarApiObjects() {
     pluginBarApiSyncQueued = false
     var layoutSnapshot = JSON.stringify(root.layoutConfig || {})
-    for (var id in pluginBarApis) {
-      var api = pluginBarApis[id]
+    for (const id in pluginBarApis) {
+      const api = pluginBarApis[id]
       if (api) root.syncPluginBarApiObjects(api, layoutSnapshot)
     }
   }
@@ -439,15 +439,15 @@ BarHost {
     root.bindPluginBarApi(api)
 
     var next = ({})
-    for (var id in pluginBarApis) next[id] = pluginBarApis[id]
+    for (let id in pluginBarApis) next[id] = pluginBarApis[id]
     next[key] = api
     pluginBarApis = next
     return api
   }
 
   function pluginBarApiUsed(pluginId) {
-    for (var i = 0; i < widgetHosts.length; i++) {
-      var host = widgetHosts[i]
+    for (let i = 0; i < widgetHosts.length; i++) {
+      const host = widgetHosts[i]
       if (host && host.pluginApiId === pluginId) return true
     }
     return false
@@ -455,8 +455,8 @@ BarHost {
 
   function releasePluginObjects(pluginId) {
     var owned = Array.from(pluginObjectOwners.values())
-    for (var i = 0; i < owned.length; i++) {
-      var record = owned[i]
+    for (let i = 0; i < owned.length; i++) {
+      const record = owned[i]
       if (!record || record.pluginId !== pluginId) continue
       if (record.clickTarget) root.unregisterClickTarget(record.target)
       if (record.popout && root.activePopout === record.target) root.releasePopout(record.target)
@@ -466,8 +466,8 @@ BarHost {
 
   function prunePluginBarApis() {
     var next = ({})
-    for (var id in pluginBarApis) {
-      var api = pluginBarApis[id]
+    for (let id in pluginBarApis) {
+      const api = pluginBarApis[id]
       if (root.pluginBarApiUsed(id)) {
         next[id] = api
         continue
@@ -490,7 +490,7 @@ BarHost {
   onWidgetHostsChanged: Qt.callLater(prunePluginBarApis)
 
   Component.onDestruction: {
-    for (var id in pluginBarApis) {
+    for (const id in pluginBarApis) {
       root.releasePluginObjects(id)
       if (pluginBarApis[id] && typeof pluginBarApis[id].destroy === "function")
         pluginBarApis[id].destroy()
@@ -545,8 +545,8 @@ BarHost {
   // Kept even while crowding hides it so drop targeting still knows the notch
   // boundary between the two sides.
   function centerBoxFor(window) {
-    for (var i = 0; i < centerBoxes.length; i++) {
-      var box = centerBoxes[i]
+    for (let i = 0; i < centerBoxes.length; i++) {
+      const box = centerBoxes[i]
       if (box && box.active && root.sameWindow(box.window, window)) return box
     }
     return null
@@ -560,7 +560,7 @@ BarHost {
   function centerBoxDropRect(box) {
     if (!box) return null
     try {
-      var point = box.mapToItem(null, 0, 0)
+      const point = box.mapToItem(null, 0, 0)
       return BarModel.centerDropZone({ x: point.x, y: point.y, width: box.width, height: box.height }, box.crossSize, root.vertical)
     } catch (e) {
       return null
@@ -572,7 +572,7 @@ BarHost {
   function centerBeginEdge(box) {
     if (!box || !(box.beginGap > 0)) return undefined
     try {
-      var point = box.mapToItem(null, 0, 0)
+      const point = box.mapToItem(null, 0, 0)
       return (root.vertical ? point.y : point.x) - box.beginGap
     } catch (e) {
       return undefined
@@ -581,10 +581,10 @@ BarHost {
 
   function debugBarGeometry() {
     var out = []
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
+    for (let i = 0; i < moduleSlots.length; i++) {
+      const slot = moduleSlots[i]
       if (!slot || !slot.activeItem) continue
-      var point = { x: slot.x, y: slot.y }
+      let point = { x: slot.x, y: slot.y }
       try {
         point = slot.mapToItem(null, 0, 0)
       } catch (e) {
@@ -773,13 +773,13 @@ BarHost {
 
   function closePopouts() {
     var popouts = activePopout ? [activePopout] : []
-    for (var i = 0; i < widgetHosts.length; i++) {
-      var host = widgetHosts[i]
-      var widget = host && host.activeItem
+    for (let i = 0; i < widgetHosts.length; i++) {
+      const host = widgetHosts[i]
+      const widget = host && host.activeItem
       if (widget && widget.opened === true && popouts.indexOf(widget) === -1) popouts.push(widget)
     }
-    for (var j = 0; j < popouts.length; j++) {
-      var popout = popouts[j]
+    for (let j = 0; j < popouts.length; j++) {
+      const popout = popouts[j]
       try {
         if (popout && typeof popout.close === "function") popout.close()
       } catch (error) {
@@ -848,7 +848,7 @@ BarHost {
   readonly property var screenBarSizes: {
     var sizes = ({})
     var screens = Quickshell.screens
-    for (var i = 0; i < screens.length; i++) sizes[screens[i].name] = root.thicknessFor(screens[i])
+    for (let i = 0; i < screens.length; i++) sizes[screens[i].name] = root.thicknessFor(screens[i])
     return sizes
   }
 
@@ -929,15 +929,15 @@ BarHost {
   function panelNavigationSlots(region, window) {
     var regions = BarModel.navigationRegions(region)
     var slots = []
-    for (var r = 0; r < regions.length; r++) {
-      var entries = layoutEntries(regions[r])
-      for (var i = 0; i < entries.length; i++) {
-        var id = entryId(entries[i])
-        for (var j = 0; j < moduleSlots.length; j++) {
-          var slot = moduleSlots[j]
+    for (let r = 0; r < regions.length; r++) {
+      const entries = layoutEntries(regions[r])
+      for (let i = 0; i < entries.length; i++) {
+        const id = entryId(entries[i])
+        for (let j = 0; j < moduleSlots.length; j++) {
+          const slot = moduleSlots[j]
           if (!slot || slot.region !== regions[r] || slot.moduleName !== id) continue
           if (window && !sameWindow(slotWindow(slot), window)) continue
-          var item = slot.activeItem
+          const item = slot.activeItem
           if (!item || item.visible !== true || !BarModel.isDrawnSlot(slot)) continue
           if (typeof item.open !== "function" || typeof item.close !== "function" || item.opened === undefined) continue
           slots.push(slot)
@@ -960,8 +960,8 @@ BarHost {
   function focusedBarWindow() {
     var focused = focusedScreenName()
     if (!focused) return null
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
+    for (let i = 0; i < moduleSlots.length; i++) {
+      const slot = moduleSlots[i]
       if (slotScreenName(slot) === focused) return slotWindow(slot)
     }
     return null
@@ -977,8 +977,8 @@ BarHost {
     if (!owner) return false
 
     var currentSlot = null
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
+    for (let i = 0; i < moduleSlots.length; i++) {
+      const slot = moduleSlots[i]
       if (slot && slot.activeItem === owner) {
         currentSlot = slot
         break
@@ -990,7 +990,7 @@ BarHost {
     if (slots.length < 2) return false
 
     var currentIndex = -1
-    for (var j = 0; j < slots.length; j++) {
+    for (let j = 0; j < slots.length; j++) {
       if (slots[j] === currentSlot) {
         currentIndex = j
         break
@@ -1012,8 +1012,8 @@ BarHost {
     var id = String(pluginId || "")
     var items = []
     if (!id) return items
-    for (var i = 0; i < widgetHosts.length; i++) {
-      var host = widgetHosts[i]
+    for (let i = 0; i < widgetHosts.length; i++) {
+      const host = widgetHosts[i]
       if (!host || !host.activeItem || host.moduleName !== id) continue
       items.push(host.activeItem)
     }
@@ -1042,11 +1042,11 @@ BarHost {
     var id = String(pluginId || "")
     if (!id) return null
     var candidates = []
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
+    for (let i = 0; i < moduleSlots.length; i++) {
+      const slot = moduleSlots[i]
       if (!slot || !slot.activeItem) continue
       if (slot.moduleName !== id) continue
-      var item = slot.activeItem
+      const item = slot.activeItem
       if (typeof item.open !== "function" || typeof item.close !== "function" || item.opened === undefined) continue
       candidates.push({ slot: slot, screenName: slotScreenName(slot), opened: item.opened === true })
     }
@@ -1142,14 +1142,14 @@ BarHost {
     // away, it still answers at the point it left, which the section's layout
     // keeps placing.
     var candidates = []
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
+    for (let i = 0; i < moduleSlots.length; i++) {
+      const slot = moduleSlots[i]
       if (!slot || !slot.enabled || !slot.visible || slot.widgetWidth <= 0 || slot.widgetHeight <= 0) continue
       if (sourceWindow && !root.sameWindow(root.slotWindow(slot), sourceWindow)) continue
       if (slot.region === "tray" && !intoTraySection) continue
       if (intoTraySection && slot.hostsTraySection) traySlot = slot
 
-      var slotPoint = { x: slot.x, y: slot.y }
+      let slotPoint = { x: slot.x, y: slot.y }
       try {
         slotPoint = slot.mapToItem(null, 0, 0)
       } catch (e) {
@@ -1193,12 +1193,12 @@ BarHost {
     var shown = slot ? slot.traySectionNow() : null
     if (!shown || !window || !window.contentItem) return null
     try {
-      var area = slot.widgetRoom
-      var origin = area.mapToItem(null, shown.x, shown.y)
-      var section = { x: origin.x, y: origin.y, width: shown.width, height: shown.height }
-      var corner = area.mapToItem(null, 0, 0)
-      var tray = { x: corner.x, y: corner.y, width: area.width, height: area.height }
-      var reach = thicknessFor(window.screen)
+      const area = slot.widgetRoom
+      const origin = area.mapToItem(null, shown.x, shown.y)
+      const section = { x: origin.x, y: origin.y, width: shown.width, height: shown.height }
+      const corner = area.mapToItem(null, 0, 0)
+      const tray = { x: corner.x, y: corner.y, width: area.width, height: area.height }
+      const reach = thicknessFor(window.screen)
       return BarModel.sectionDropZone(section, reach, vertical, tray)
     } catch (e) {
       return null
@@ -1278,8 +1278,8 @@ BarHost {
   // The keys of the widgets a bar surface draws, as they are now.
   function drawnKeys(window) {
     var drawn = {}
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
+    for (let i = 0; i < moduleSlots.length; i++) {
+      const slot = moduleSlots[i]
       if (slot && slot.enabled && slot.visible && slot.widgetWidth > 0 && slot.widgetHeight > 0 && sameWindow(slotWindow(slot), window)) drawn[slot.widgetKey] = true
     }
     return drawn
@@ -1312,8 +1312,8 @@ BarHost {
     if (!barDragSource || !barDragPlaces || !window || !sameWindow(barDragWindow, window)) return []
     var places = []
     var held = barDragPlaces.split(",")
-    for (var i = 0; i < held.length; i++) {
-      var split = held[i].lastIndexOf(":")
+    for (let i = 0; i < held.length; i++) {
+      const split = held[i].lastIndexOf(":")
       if (held[i] !== barDragHome && held[i].slice(0, split) === region) places.push(Number(held[i].slice(split + 1)))
     }
     return places
@@ -1333,8 +1333,8 @@ BarHost {
     if (!sourceSlot) return null
     if (!room || room.home) return sourceSlot.widgetRoom
     var sourceWindow = slotWindow(sourceSlot) || barDragWindow
-    for (var i = 0; i < dragSpacers.length; i++) {
-      var spacer = dragSpacers[i]
+    for (let i = 0; i < dragSpacers.length; i++) {
+      const spacer = dragSpacers[i]
       if (spacer && spacer.region === room.region && spacer.place === room.index && sameWindow(spacer.window, sourceWindow)) return spacer
     }
     return null
@@ -1539,8 +1539,8 @@ BarHost {
   }
 
   function moduleClickTargetAt(slot, localX, localY) {
-    for (var i = clickTargets.length - 1; i >= 0; i--) {
-      var target = clickTargets[i]
+    for (let i = clickTargets.length - 1; i >= 0; i--) {
+      const target = clickTargets[i]
       if (!moduleTargetClickable(target)) continue
 
       if (Util.itemContainsPoint(target, slot, localX, localY)) {
@@ -1652,30 +1652,30 @@ BarHost {
     // The wallpaper is sampled as one screen shows it, so the widgets are
     // read from one screen's bar: another's may be laid out differently.
     var screen = null
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
+    for (let i = 0; i < moduleSlots.length; i++) {
+      const slot = moduleSlots[i]
       if (!slot || !slot.enabled || !slot.visible || slot.widgetWidth <= 0 || slot.widgetHeight <= 0) continue
       // Widgets in the tray's drawer are covered by the tray's own slot
       // while it is open, and clipped away while it is shut.
       if (slot.region === "tray") continue
-      var win = slotWindow(slot)
+      const win = slotWindow(slot)
       // A bar turning between horizontal and vertical keeps its old surface
       // for a moment, and its length then is not the bar's.
       if (!win || win.surfaceVertical !== vertical) continue
       if (!screen) screen = win.screen
       else if (!sameScreen(win.screen, screen)) continue
-      var length = vertical ? win.height : win.width
+      const length = vertical ? win.height : win.width
       if (length <= 0) continue
-      var point = slot.mapToItem(null, 0, 0)
-      var start = (vertical ? point.y : point.x) / length
-      var end = start + (vertical ? slot.height : slot.width) / length
+      const point = slot.mapToItem(null, 0, 0)
+      const start = (vertical ? point.y : point.x) / length
+      const end = start + (vertical ? slot.height : slot.width) / length
       if (end <= start || end <= 0 || start >= 1) continue
       spans.push([Math.max(0, start), Math.min(1, end)])
     }
     spans.sort(function(a, b) { return a[0] - b[0] })
     var joined = []
-    for (var j = 0; j < spans.length; j++) {
-      var last = joined[joined.length - 1]
+    for (let j = 0; j < spans.length; j++) {
+      const last = joined[joined.length - 1]
       if (last && spans[j][0] - last[1] <= 0.02) last[1] = Math.max(last[1], spans[j][1])
       else joined.push(spans[j])
     }
@@ -1912,8 +1912,8 @@ BarHost {
       if (name === "fullscreen" || name === "moveworkspacev2") {
         root.refreshWindows()
       } else if (name === "activespecial") {
-        var data = String(event.data || "")
-        var comma = data.lastIndexOf(",")
+        const data = String(event.data || "")
+        const comma = data.lastIndexOf(",")
         root.noteSpecial(data.slice(0, comma), data.slice(comma + 1))
         Hyprland.refreshMonitors()
       }
@@ -2207,7 +2207,7 @@ BarHost {
           barWindow.settleFrames = 0
           settleWatchdog.restart()
         } else {
-          var span = barWindow.surfaceVertical ? barWindow.width : barWindow.height
+          const span = barWindow.surfaceVertical ? barWindow.width : barWindow.height
           if (span === barWindow.surfaceThickness && barWindow.settleFrames >= 1) {
             barWindow.finishSettle()
             return
@@ -3010,7 +3010,7 @@ BarHost {
       if (!(mouse.buttons & Qt.LeftButton)) return
 
       if (!dragging) {
-        var distance = Math.abs(mouse.x - pressedX) + Math.abs(mouse.y - pressedY)
+        const distance = Math.abs(mouse.x - pressedX) + Math.abs(mouse.y - pressedY)
         if (distance < dragThreshold) return
         startDrag(mouse.x, mouse.y)
         return
@@ -3629,14 +3629,14 @@ BarHost {
         // A drag let go of from elsewhere (onLayoutWidgetsChanged) stays let
         // go of until the button comes up.
         if (dragging && root.barDragSource === slot) {
-          var scenePoint = slot.mapToItem(null, mouse.x, mouse.y)
-          var screenPoint = root.barDragScreenPoint(scenePoint)
+          const scenePoint = slot.mapToItem(null, mouse.x, mouse.y)
+          const screenPoint = root.barDragScreenPoint(scenePoint)
           root.barDragSceneX = scenePoint.x
           root.barDragSceneY = scenePoint.y
           root.barDragScreenX = screenPoint.x
           root.barDragScreenY = screenPoint.y
 
-          var drop = root.moduleDropAtScene(scenePoint, slot)
+          const drop = root.moduleDropAtScene(scenePoint, slot)
           root.barDragTarget = drop
           root.moveDragRoom(drop)
           root.setBarDragRemoveArmed(!drop && root.moduleRemoveDistance(screenPoint) >= root.barDragRemoveDistance)

@@ -32,7 +32,7 @@ Column {
   function give(name, value) { panel.act(Model.limitWords(app, name, value, only)) }
   function keep(once) {
     only = once
-    for (var words of Model.keepWords(app, once)) panel.act(words)
+    for (const words of Model.keepWords(app, once)) panel.act(words)
   }
 
   readonly property var hiddenChoices: [
@@ -61,7 +61,7 @@ Column {
   }
   function step(choices, now, by) {
     var at = 0
-    for (var i = 0; i < choices.length; i++) if (choices[i].value === now) at = i
+    for (let i = 0; i < choices.length; i++) if (choices[i].value === now) at = i
     return choices[Math.max(0, Math.min(choices.length - 1, at + by))].value
   }
   function setProcessor(percent) { give("processor", percent >= 100 ? "none" : Math.max(5, percent) + "%") }

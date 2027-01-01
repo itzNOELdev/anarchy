@@ -30,8 +30,8 @@ Flickable {
     var m = activeMon
     if (!m || !m.resolutions || m.resolutions.length === 0) return []
     var out = []
-    for (var i = 0; i < m.resolutions.length; i++) {
-      var res = String(m.resolutions[i])
+    for (let i = 0; i < m.resolutions.length; i++) {
+      const res = String(m.resolutions[i])
       out.push({ label: Model.resolutionLabel(res), value: res })
     }
     return out
@@ -40,7 +40,7 @@ Flickable {
     var m = activeMon
     if (!m || !m.refreshes || m.refreshes.length === 0) return []
     var out = []
-    for (var i = 0; i < m.refreshes.length; i++) {
+    for (let i = 0; i < m.refreshes.length; i++) {
       out.push({
         label: String(m.refreshes[i].label),
         value: String(m.refreshes[i].rate),
@@ -55,8 +55,8 @@ Flickable {
     var cur = Math.round(Number(m.refreshRate || 0))
     var best = -1
     var bestDiff = 999
-    for (var i = 0; i < refreshItems.length; i++) {
-      var d = Math.abs(refreshItems[i].whole - cur)
+    for (let i = 0; i < refreshItems.length; i++) {
+      const d = Math.abs(refreshItems[i].whole - cur)
       if (d < bestDiff) { bestDiff = d; best = i }
     }
     return bestDiff <= 2 ? best : -1
@@ -69,9 +69,9 @@ Flickable {
     var t = m ? m.transform : 0
     var rec = m ? String(m.recommendedScale || "") : ""
     var out = []
-    for (var i = 0; i < list.length; i++) {
-      var sv = String(list[i])
-      var lr = Model.logicalResolution(w, h, sv, t)
+    for (let i = 0; i < list.length; i++) {
+      const sv = String(list[i])
+      const lr = Model.logicalResolution(w, h, sv, t)
       out.push({
         value: sv,
         label: sv + "×",
@@ -98,7 +98,7 @@ Flickable {
   readonly property var monitorPickerItems: {
     var segs = root.monitorSegments || []
     var out = []
-    for (var i = 0; i < segs.length; i++) {
+    for (let i = 0; i < segs.length; i++) {
       out.push({
         label: segs[i].title,
         value: segs[i].name,

@@ -33,8 +33,8 @@ Flickable {
   readonly property var cores: Array.isArray(cpu.cores) ? cpu.cores : []
   readonly property int peakCorePercent: {
     var peak = 0
-    for (var i = 0; i < cores.length; i++) {
-      var v = Math.round(Number(cores[i] || 0))
+    for (let i = 0; i < cores.length; i++) {
+      const v = Math.round(Number(cores[i] || 0))
       if (v > peak) peak = v
     }
     return peak
@@ -954,9 +954,9 @@ Flickable {
                       page.confirmKillName = procRow.nameVal
                       killResetTimer.restart()
                     } else {
-                      var p = procRow.pidVal
-                      var st = procRow.startVal
-                      var nm = procRow.nameVal
+                      const p = procRow.pidVal
+                      const st = procRow.startVal
+                      const nm = procRow.nameVal
                       page.confirmKillPid = -1
                       page.confirmKillStart = ""
                       page.confirmKillName = ""

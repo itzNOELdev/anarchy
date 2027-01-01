@@ -103,11 +103,11 @@ Item {
         root.windows = root.windows.concat(ScatterModel.windows(fields[2]))
         root.selected = Number(fields[3]) - 1
       } else if (fields[1] === "move") {
-        var next = ScatterModel.neighbour(overlay.slots, root.selected, fields[2])
+        const next = ScatterModel.neighbour(overlay.slots, root.selected, fields[2])
         if (next >= 0) root.pick(next, false)
       } else if (fields[1] === "close") root.end()
       else if (fields[1] === "land") {
-        var places = {}
+        const places = {}
         ScatterModel.windows(fields[2]).forEach(function(window) { places[window.address] = window.place })
         root.landingPlaces = places
         root.landing = true
@@ -196,7 +196,7 @@ Item {
         readonly property bool chosen: index === root.selected
         readonly property var handle: {
           var all = Hyprland.toplevels.values
-          for (var i = 0; i < all.length; i++)
+          for (let i = 0; i < all.length; i++)
             if (String(all[i].address).replace(/^0x/, "") === modelData.address) return all[i].wayland
           return null
         }
@@ -402,8 +402,8 @@ Item {
       property real wheel: 0
 
       function at(x, y) {
-        for (var i = 0; i < overlay.slots.length; i++) {
-          var slot = overlay.slots[i]
+        for (let i = 0; i < overlay.slots.length; i++) {
+          const slot = overlay.slots[i]
           if (Math.abs(x - slot.x) < slot.w / 2 && Math.abs(y - slot.y) < slot.h / 2) return i
         }
         return -1

@@ -115,31 +115,31 @@ Panel {
     if (addButtonShown) hero.push({ kind: "add", index: 0 })
     if (hero.length > 0) rows.push(hero)
     if (picking) {
-      var blocks = [addGroup("subscription"), addGroup("provider")]
+      const blocks = [addGroup("subscription"), addGroup("provider")]
       // A block wraps at addColumns, and so do its rows.
-      for (var b = 0; b < blocks.length; b++)
-        for (var c = 0; c < blocks[b].length; c += addColumns)
+      for (let b = 0; b < blocks.length; b++)
+        for (let c = 0; c < blocks[b].length; c += addColumns)
           rows.push(blocks[b].slice(c, c + addColumns).map(function(choice) { return { kind: "choice", index: choice.providerId } }))
     } else if (addStage === "more") {
-      var more = moreChoices
-      for (var r = 0; r < more.length; r++) rows.push([{ kind: "choice", index: more[r].providerId }])
+      const more = moreChoices
+      for (let r = 0; r < more.length; r++) rows.push([{ kind: "choice", index: more[r].providerId }])
     } else if (addStage === "running") {
       if (pasteLinkShown) rows.push([{ kind: "pasteCode", index: 0 }])
       if (addUrl !== "" && !addCheckingCode) rows.push([{ kind: "reopenSignIn", index: 0 }])
     } else if (addStage === "") {
-      for (var p = 0; p < providers.length; p++) {
+      for (let p = 0; p < providers.length; p++) {
         // Every line is a stop, so Ctrl+Up/Down can move it: its terminal
         // button when it has a harness of its own, else its mark. A removable
         // line offers its delete button first (when makes aren't open), one
         // that doesn't hold the star offers it, and a lapsed sign-in follows.
-        var line = []
+        const line = []
         if (removable(providers[p]) && makesOpenIndex !== p)
           line.push({ kind: "providerRemove", index: p })
         if (defaultIdFor(providers[p]) !== "" && !starred(providers[p], providers[p].account || null))
           line.push({ kind: "providerStar", index: p })
-        var stop = lineStop(p)
+        const stop = lineStop(p)
         if (makesOpenIndex === p)
-          for (var m = 0; m < starterPrompts.length; m++) line.push({ kind: "make:" + starterPrompts[m].kind, index: p })
+          for (let m = 0; m < starterPrompts.length; m++) line.push({ kind: "make:" + starterPrompts[m].kind, index: p })
         else if (launches(providers[p]))
           line.push({ kind: "makeToggle", index: p })
         if (desktopFor(providers[p])) line.push({ kind: "providerDesktop", index: p })
@@ -148,9 +148,9 @@ Panel {
         if (needsSignIn(providers[p])) rows.push([{ kind: "providerSignin", index: p }])
       }
       if (starterShown) {
-        for (var j = 0; j < starterPrompts.length; j += starterColumns) {
-          var tiles = []
-          for (var k = j; k < Math.min(j + starterColumns, starterPrompts.length); k++) tiles.push({ kind: "starter", index: k })
+        for (let j = 0; j < starterPrompts.length; j += starterColumns) {
+          const tiles = []
+          for (let k = j; k < Math.min(j + starterColumns, starterPrompts.length); k++) tiles.push({ kind: "starter", index: k })
           rows.push(tiles)
         }
       }
@@ -172,8 +172,8 @@ Panel {
   }
 
   function pointAt(kind, index) {
-    for (var r = 0; r < keyRows.length; r++) {
-      for (var c = 0; c < keyRows[r].length; c++) {
+    for (let r = 0; r < keyRows.length; r++) {
+      for (let c = 0; c < keyRows[r].length; c++) {
         if (keyRows[r][c].kind === kind && keyRows[r][c].index === (index || 0)) {
           keyRow = r
           keyColumn = c
@@ -205,8 +205,8 @@ Panel {
       // Arriving on an agent or account lands on its terminal button, so
       // Down then Enter starts the next one; a line without one lands on its
       // rightmost stop.
-      var row = keyRows[keyRow]
-      var last = row[row.length - 1].kind
+      const row = keyRows[keyRow]
+      const last = row[row.length - 1].kind
       keyColumn = ["providerLaunch", "provider"].indexOf(last) >= 0 ? row.length - 1 : Math.min(keyColumn, row.length - 1)
     } else if (dx !== 0) {
       // A row can go while the cursor is on it, like the starters when the
@@ -254,7 +254,7 @@ Panel {
   function beginProviderDrag(index, y) {
     if (dragIndex >= 0 || !providerSections) return
     var pitches = []
-    for (var i = 0; i < providerSections.count; i++)
+    for (let i = 0; i < providerSections.count; i++)
       pitches.push(providerSections.itemAt(i).height + column.spacing)
     rowPitches = pitches
     // Keep the same model object so grabbing does not rebuild the delegates.
@@ -337,10 +337,10 @@ Panel {
   // The bar icon lights up when any account new sessions use is nearly out,
   // a prepaid balance is down to its last 10%, or monthly spend is near its cap.
   readonly property bool alarming: {
-    for (var i = 0; i < providers.length; i++) {
+    for (let i = 0; i < providers.length; i++) {
       // An account not in use limits nothing until it's switched to.
       if (providers[i].account && providers[i].account.active !== true) continue
-      var window = bindingWindow(providers[i])
+      const window = bindingWindow(providers[i])
       if (window && window.percent >= 0.9) return true
       if (balanceAlarming(providers[i].balance)) return true
       if (spendAlarming(providers[i].spend)) return true
@@ -435,10 +435,10 @@ Panel {
 
   function addGroup(group) {
     if (isChinaRegion) {
-      var ids = cnGroupIds[group] || []
-      var out = []
-      for (var i = 0; i < ids.length; i++) {
-        var match = signInProviders.find(function(p) { return p.providerId === ids[i] })
+      const ids = cnGroupIds[group] || []
+      const out = []
+      for (let i = 0; i < ids.length; i++) {
+        const match = signInProviders.find(function(p) { return p.providerId === ids[i] })
         if (match) out.push(match)
       }
       return out
@@ -471,7 +471,7 @@ Panel {
   // being set up below, from naming through sign-in or failure.
   readonly property bool setupShown: (addStage === "name" || addStage === "running" || addStage === "error") && addProviderEntry !== null
   readonly property var addProviderEntry: {
-    for (var i = 0; i < signInProviders.length; i++)
+    for (let i = 0; i < signInProviders.length; i++)
       if (signInProviders[i].providerId === addProvider) return signInProviders[i]
     return null
   }
@@ -804,7 +804,7 @@ Panel {
   // Only the agents `reynard-agent-account-add` signs in get the link; any
   // other agent's sign-in trouble stays text, with its own help to follow.
   function supportsSignIn(p) {
-    for (var i = 0; i < signInProviders.length; i++)
+    for (let i = 0; i < signInProviders.length; i++)
       if (p && signInProviders[i].providerId === p.providerId) return !signInProviders[i].limitsElsewhere
     return false
   }
@@ -985,9 +985,9 @@ Panel {
     if (!p) return []
     var out = []
     var list = p.limits || []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i] || {}
-      var percent = Number(entry.percent)
+    for (let i = 0; i < list.length; i++) {
+      const entry = list[i] || {}
+      const percent = Number(entry.percent)
       if (percent >= 0) out.push(limitWindow(entry.label, percent, entry.resetsAt, entry.title))
     }
     return out
@@ -1006,16 +1006,16 @@ Panel {
     var windows = limitWindows(p)
     var out = []
     var byTitle = {}
-    for (var i = 0; i < windows.length; i++) {
+    for (let i = 0; i < windows.length; i++) {
       if (scopedPart(windows[i].title)) continue
       windows[i].scoped = []
       out.push(windows[i])
       byTitle[windows[i].title] = windows[i]
     }
-    for (var j = 0; j < windows.length; j++) {
-      var part = scopedPart(windows[j].title)
+    for (let j = 0; j < windows.length; j++) {
+      const part = scopedPart(windows[j].title)
       if (!part) continue
-      var base = byTitle[part.window]
+      const base = byTitle[part.window]
       if (base) {
         base.scoped.push({ title: part.model, percent: windows[j].percent, resetAt: windows[j].resetAt })
       } else {
@@ -1032,7 +1032,7 @@ Panel {
   function bindingWindow(p) {
     var windows = displayWindows(p)
     var best = null
-    for (var i = 0; i < windows.length; i++) {
+    for (let i = 0; i < windows.length; i++) {
       if (!best || windows[i].percent > best.percent) best = windows[i]
     }
     return best
@@ -1207,7 +1207,7 @@ Panel {
     var cost = formatMoney(s.days[index], s.currency)
     if (s.estimated) cost = Commons.I18n.t("agents.spendEstimated").arg(cost)
     var tokens = 0
-    for (var i = 0; i < recent.length; i++)
+    for (let i = 0; i < recent.length; i++)
       if (recent[i].date === date) tokens = Number(recent[i].messageCount) || 0
     return tokens > 0
       ? Commons.I18n.tn("agents.spendDayTokens", tokens).arg(label).arg(cost).arg(usage.formatTokenCount(tokens))
@@ -1228,11 +1228,11 @@ Panel {
     var byDay = {}
     var byModel = {}
     var providers = usage.enabledProviders
-    for (var i = 0; i < providers.length; i++) {
-      var p = providers[i]
-      var days = p.recentDays || []
-      for (var d = 0; d < days.length; d++) {
-        var tokens = Number(days[d].messageCount || 0)
+    for (let i = 0; i < providers.length; i++) {
+      const p = providers[i]
+      const days = p.recentDays || []
+      for (let d = 0; d < days.length; d++) {
+        const tokens = Number(days[d].messageCount || 0)
         week += tokens
         byDay[days[d].date] = (byDay[days[d].date] || 0) + tokens
       }
@@ -1241,12 +1241,12 @@ Panel {
         prompts += Number(p.todayPrompts || 0)
         sessions += Number(p.todaySessions || 0)
       }
-      var models = p.modelUsage || {}
-      for (var id in models) {
-        var bucket = models[id] || {}
-        var total = Number(bucket.inputTokens || 0) + Number(bucket.outputTokens || 0)
+      const models = p.modelUsage || {}
+      for (const id in models) {
+        const bucket = models[id] || {}
+        const total = Number(bucket.inputTokens || 0) + Number(bucket.outputTokens || 0)
           + Number(bucket.cacheReadInputTokens || 0) + Number(bucket.cacheCreationInputTokens || 0)
-        var name = usage.friendlyModelName(id)
+        let name = usage.friendlyModelName(id)
         byModel[name] = (byModel[name] || 0) + total
       }
     }
@@ -1255,10 +1255,10 @@ Panel {
     if (week > 0) phrases.push(Commons.I18n.tn("agents.tokensThisWeek", week).arg(usage.formatTokenCount(week)))
     if (today > 0) phrases.push(Commons.I18n.tn("agents.tokensToday", today).arg(usage.formatTokenCount(today)))
     var topModel = ""
-    for (var model in byModel) if (topModel === "" || byModel[model] > byModel[topModel]) topModel = model
+    for (const model in byModel) if (topModel === "" || byModel[model] > byModel[topModel]) topModel = model
     if (topModel !== "" && byModel[topModel] > 0) phrases.push(Commons.I18n.t("agents.mostlyModel").arg(topModel))
     var busiest = ""
-    for (var date in byDay) if (busiest === "" || byDay[date] > byDay[busiest]) busiest = date
+    for (const date in byDay) if (busiest === "" || byDay[date] > byDay[busiest]) busiest = date
     if (busiest !== "" && byDay[busiest] > 0) phrases.push(Commons.I18n.t("agents.busiestDay").arg(dayName(busiest)))
     if (prompts > 0) phrases.push(Commons.I18n.tn("agents.promptsToday", prompts).arg(Commons.I18n.formatNumber(prompts)))
     if (sessions > 0) phrases.push(Commons.I18n.tn("agents.sessionsToday", sessions).arg(Commons.I18n.formatNumber(sessions)))
@@ -1297,8 +1297,8 @@ Panel {
   function footerText() {
     if (usage.syncStatusText !== "") return usage.syncStatusText
     var providers = usage.enabledProviders
-    for (var i = 0; i < providers.length; i++) {
-      var count = Number(providers[i].syncDeviceCount || 0)
+    for (let i = 0; i < providers.length; i++) {
+      const count = Number(providers[i].syncDeviceCount || 0)
       if (providers[i].syncEnabled && count > 0)
         return Commons.I18n.tn("agents.merged", count).arg(Commons.I18n.formatNumber(count))
     }
@@ -1322,7 +1322,7 @@ Panel {
   // Always in the bar: on a machine with no agent yet, the panel is where you
   // set one up.
   readonly property bool anySignedIn: {
-    for (var id in addChecks)
+    for (const id in addChecks)
       if (addChecks[id] !== "first") return true
     return false
   }
@@ -2869,8 +2869,8 @@ Panel {
       text: {
         var lines = []
         if (compact.window) {
-          var windowName = root.windowDisplayTitle(compact.window.title)
-          var used = Commons.I18n.formatNumber(Math.round(compact.window.percent * 100))
+          const windowName = root.windowDisplayTitle(compact.window.title)
+          const used = Commons.I18n.formatNumber(Math.round(compact.window.percent * 100))
           lines.push(compact.resetMs > 0
             ? Commons.I18n.t("agents.windowUsedResets").arg(windowName).arg(used).arg(root.formatDuration(compact.resetMs))
             : Commons.I18n.t("agents.windowUsed").arg(windowName).arg(used))
@@ -2879,7 +2879,7 @@ Panel {
           lines.push(compact.fetchedAt > 0 && root.nowMs - compact.fetchedAt > 60000
             ? Commons.I18n.t("agents.lastUpdatedAgo").arg(root.formatDuration(root.nowMs - compact.fetchedAt))
             : compact.fetchedAt > 0 ? Commons.I18n.t("agents.lastUpdatedJustNow") : Commons.I18n.t("agents.lastUpdatedUnknown"))
-        for (var i = 0; i < compact.scoped.length; i++)
+        for (let i = 0; i < compact.scoped.length; i++)
           lines.push(root.scopedAllowanceText(compact.scoped[i], compact.window ? compact.window.title : ""))
         return lines.join("\n")
       }

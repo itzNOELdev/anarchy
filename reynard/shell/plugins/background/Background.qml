@@ -54,7 +54,7 @@ Item {
   readonly property bool ready: {
     if (isVideo(displayedBackground)) return true
     if (backgrounds.instances.length === 0) return false
-    for (var panel of backgrounds.instances) {
+    for (const panel of backgrounds.instances) {
       if (!panel.backgroundReady) return false
     }
     return true
@@ -78,7 +78,7 @@ Item {
 
   function panelForScreen(screen) {
     if (!screen) return null
-    for (var panel of backgrounds.instances) {
+    for (const panel of backgrounds.instances) {
       if (panel.screen && (panel.screen === screen || panel.screen.name === screen.name)) return panel
     }
     return null
@@ -248,7 +248,7 @@ Item {
       panel.maskReady = true
       return
     }
-    for (var other of backgrounds.instances) {
+    for (const other of backgrounds.instances) {
       if (!other.incomingReady()) {
         revealGraceTimer.start()
         return
@@ -261,7 +261,7 @@ Item {
     if (!incomingBackground || revealStartedVersion === backgroundVersion) return
     revealGraceTimer.stop()
     revealStartedVersion = backgroundVersion
-    for (var panel of backgrounds.instances) {
+    for (const panel of backgrounds.instances) {
       if (panel.incomingReady()) panel.maskReady = true
     }
     applyPendingTheme()
@@ -313,7 +313,7 @@ Item {
   function pruneNativeSizes() {
     var kept = {}
     var paths = [displayedBackground, incomingBackground, oldBackground, preparedBackground]
-    for (var i = 0; i < paths.length; i++) {
+    for (let i = 0; i < paths.length; i++) {
       if (paths[i] && nativeSizes[paths[i]] !== undefined) kept[paths[i]] = nativeSizes[paths[i]]
     }
     nativeSizes = kept
@@ -351,7 +351,7 @@ Item {
       // An unreadable header records 0x0, which decodes at screen size.
       var probedSig = exitCode === 0 ? signature : ""
       if (probedSig && path.indexOf("/background-transitions/") === -1) {
-        var prevSig = root.seenPathSignatures[path]
+        const prevSig = root.seenPathSignatures[path]
         if (prevSig !== undefined && prevSig !== probedSig) root.reloadVersion += 1
         root.seenPathSignatures[path] = probedSig
       }

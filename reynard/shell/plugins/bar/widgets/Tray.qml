@@ -119,7 +119,7 @@ BarWidget {
     // live child opener references.
     var openers = submenuStack
     submenuStack = []
-    for (var i = openers.length - 1; i >= 0; i--) openers[i].opener.destroy()
+    for (let i = openers.length - 1; i >= 0; i--) openers[i].opener.destroy()
   }
 
   function enterSubmenu(entry, title) {
@@ -157,7 +157,7 @@ BarWidget {
     }
 
     if (!item.menu) {
-      var point = anchorItem.QsWindow.contentItem.mapFromItem(anchorItem, mouse.x, mouse.y)
+      const point = anchorItem.QsWindow.contentItem.mapFromItem(anchorItem, mouse.x, mouse.y)
       item.display(anchorItem.QsWindow.window, point.x, point.y)
       return
     }
@@ -208,8 +208,8 @@ BarWidget {
   function bucket(category) {
     var values = SystemTray.items.values
     var result = []
-    for (var i = 0; i < values.length; i++) {
-      var item = values[i]
+    for (let i = 0; i < values.length; i++) {
+      const item = values[i]
       if (item.status === Status.Passive) continue
       if (ownedByReynard(item)) continue
       if (category === "all") {
@@ -223,20 +223,20 @@ BarWidget {
 
   function roomFor(marks) {
     var room = 0
-    for (var i = 0; i < marks.length; i++) room += marks[i].room
+    for (let i = 0; i < marks.length; i++) room += marks[i].room
     return room
   }
 
   function syncMarks(marks, items) {
     var kept = [], known = []
-    for (var i = 0; i < marks.length; i++) {
-      var mark = marks[i]
+    for (let i = 0; i < marks.length; i++) {
+      const mark = marks[i]
       mark.present = mark.item !== null && items.indexOf(mark.item) !== -1
       if (mark.present) known.push(mark.item)
       if (mark.shown) kept.push(mark)
       else mark.destroy()
     }
-    for (var j = 0; j < items.length; j++)
+    for (let j = 0; j < items.length; j++)
       if (known.indexOf(items[j]) === -1) kept.push(trayMark.createObject(root, { item: items[j] }))
     return kept
   }
@@ -286,7 +286,7 @@ BarWidget {
     if (idx !== -1) p.splice(idx, 1)
     else {
       p.push(iid)
-      var hi = h.indexOf(iid)
+      const hi = h.indexOf(iid)
       if (hi !== -1) h.splice(hi, 1)
     }
     persistTrayState(p, h)
@@ -298,7 +298,7 @@ BarWidget {
     if (idx !== -1) h.splice(idx, 1)
     else {
       h.push(iid)
-      var pi = p.indexOf(iid)
+      const pi = p.indexOf(iid)
       if (pi !== -1) p.splice(pi, 1)
     }
     persistTrayState(p, h)

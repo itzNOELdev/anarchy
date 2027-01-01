@@ -59,7 +59,7 @@ QtObject {
       return null
     }
     var required = ["id", "name", "version", "kinds", "entryPoints"]
-    for (var i = 0; i < required.length; i++) {
+    for (let i = 0; i < required.length; i++) {
       if (manifest[required[i]] === undefined) {
         console.warn("PluginRegistry: missing required field '" + required[i] + "' at " + sourcePath)
         return null
@@ -81,7 +81,7 @@ QtObject {
     }
     if (manifest.barWidget !== undefined && Util.isPlainObject(manifest.barWidget)
         && manifest.barWidget.defaultSection !== undefined) {
-      var defaultSection = String(manifest.barWidget.defaultSection)
+      const defaultSection = String(manifest.barWidget.defaultSection)
       if (Util.barSections.indexOf(defaultSection) === -1) {
         console.warn("PluginRegistry: invalid barWidget.defaultSection at " + sourcePath)
         return null
@@ -89,7 +89,7 @@ QtObject {
     }
     // Every entry point must be a relative path inside the plugin's source
     // directory. Reject the whole manifest if an entry point escapes it.
-    for (var key in manifest.entryPoints) {
+    for (const key in manifest.entryPoints) {
       if (!isSafeEntryPoint(manifest.entryPoints[key])) {
         console.warn("PluginRegistry: unsafe entryPoint '" + key + "'='"
           + manifest.entryPoints[key] + "' at " + sourcePath)
@@ -104,22 +104,22 @@ QtObject {
     var metadata = Util.isPlainObject(manifest.reynard) ? manifest.reynard : null
     var declared = metadata && Array.isArray(metadata.capabilities) ? metadata.capabilities : []
     var out = []
-    for (var i = 0; i < declared.length; i++) {
-      var capability = String(declared[i] || "")
+    for (let i = 0; i < declared.length; i++) {
+      const capability = String(declared[i] || "")
       if (capability && out.indexOf(capability) === -1) out.push(capability)
     }
     return out
   }
 
   function stampHostCapabilities(firstParty, thirdParty) {
-    for (var firstPartyId in firstParty)
+    for (const firstPartyId in firstParty)
       firstParty[firstPartyId].__hostCapabilities = trustedCapabilities(firstParty[firstPartyId])
 
-    for (var thirdPartyId in thirdParty) {
-      var manifest = thirdParty[thirdPartyId]
-      var metadata = manifest && Util.isPlainObject(manifest.reynard) ? manifest.reynard : null
-      var clonedFrom = metadata ? String(metadata.clonedFrom || "") : ""
-      var source = clonedFrom ? firstParty[clonedFrom] : null
+    for (const thirdPartyId in thirdParty) {
+      const manifest = thirdParty[thirdPartyId]
+      const metadata = manifest && Util.isPlainObject(manifest.reynard) ? manifest.reynard : null
+      const clonedFrom = metadata ? String(metadata.clonedFrom || "") : ""
+      const source = clonedFrom ? firstParty[clonedFrom] : null
       manifest.__hostCapabilities = source && Array.isArray(source.__hostCapabilities)
         ? source.__hostCapabilities.slice() : []
     }
@@ -161,7 +161,7 @@ QtObject {
     var config = shellConfigProvider ? shellConfigProvider() : null
     if (manifest) {
       if (Array.isArray(manifest.kinds) && manifest.kinds.indexOf("bar") !== -1) {
-        var selectedBar = ""
+        let selectedBar = ""
         if (Util.isPlainObject(config) && Util.isPlainObject(config.bar))
           selectedBar = Util.canonicalWidgetId(String(config.bar.id || ""))
         if (!selectedBar) selectedBar = "reynard.bar"
@@ -182,9 +182,9 @@ QtObject {
     var key = Util.canonicalWidgetId(String(id || ""))
     // Callers keep using the built-in id after cloning; the enabled local
     // manifest is the implementation that should receive the call.
-    for (var candidate in installedPlugins) {
-      var manifest = installedPlugins[candidate]
-      var metadata = manifest && Util.isPlainObject(manifest.reynard) ? manifest.reynard : null
+    for (const candidate in installedPlugins) {
+      const manifest = installedPlugins[candidate]
+      const metadata = manifest && Util.isPlainObject(manifest.reynard) ? manifest.reynard : null
       if (metadata && String(metadata.clonedFrom || "") === key && isEnabled(candidate))
         return candidate
     }
@@ -219,11 +219,11 @@ QtObject {
         || !Util.isPlainObject(config.bar.layout)) return { found: false }
     var key = Util.canonicalWidgetId(String(id))
     var sections = Util.barSections
-    for (var s = 0; s < sections.length; s++) {
+    for (let s = 0; s < sections.length; s++) {
       if (section && sections[s] !== section) continue
-      var entries = config.bar.layout[sections[s]]
+      const entries = config.bar.layout[sections[s]]
       if (!Array.isArray(entries)) continue
-      for (var i = 0; i < entries.length; i++) {
+      for (let i = 0; i < entries.length; i++) {
         if (barEntryId(entries[i]) === key)
           return { found: true, kind: "bar", section: sections[s], index: i }
       }
@@ -245,15 +245,15 @@ QtObject {
     if (!Util.isPlainObject(config)) return { found: false }
     var key = Util.canonicalWidgetId(String(id))
     if (Util.isPlainObject(config.bar)) {
-      var selectedBar = Util.canonicalWidgetId(String(config.bar.id || ""))
+      const selectedBar = Util.canonicalWidgetId(String(config.bar.id || ""))
       if (selectedBar === key) return { found: true, kind: "bar-option" }
     }
     if (Util.isPlainObject(config.bar) && Util.isPlainObject(config.bar.layout)) {
-      var barLocation = findBarLocation(config, key, "")
+      const barLocation = findBarLocation(config, key, "")
       if (barLocation.found) return barLocation
     }
     if (Array.isArray(config.plugins)) {
-      for (var j = 0; j < config.plugins.length; j++) {
+      for (let j = 0; j < config.plugins.length; j++) {
         if (config.plugins[j] && Util.canonicalWidgetId(config.plugins[j].id) === key) return { found: true, kind: "plugin", index: j }
       }
     }
@@ -277,7 +277,7 @@ QtObject {
     if (tray && section === "tray") return trayError
     var relativeId = String(target.before || target.after || "")
     if (relativeId) {
-      var relative = findRelativeBarLocation(config, relativeId, section && target.section ? section : "")
+      const relative = findRelativeBarLocation(config, relativeId, section && target.section ? section : "")
       if (!relative.found) return { error: "could not find target widget " + relativeId }
       if (tray && relative.section === "tray") return trayError
       return {
@@ -288,7 +288,7 @@ QtObject {
 
     if (!Array.isArray(config.bar.layout[section])) config.bar.layout[section] = []
     if (target.index !== undefined && target.index !== null) {
-      var requested = Math.max(0, Math.floor(Number(target.index)))
+      const requested = Math.max(0, Math.floor(Number(target.index)))
       return { section: section, index: Math.min(requested, config.bar.layout[section].length) }
     }
 
@@ -307,10 +307,10 @@ QtObject {
     var key = Util.canonicalWidgetId(String(id))
     var source
     if (placement.fromIndex !== undefined && placement.fromIndex !== null) {
-      var fromSection = String(placement.fromSection || "")
+      const fromSection = String(placement.fromSection || "")
       if (!fromSection) return "from-index requires from-section"
-      var entries = config.bar.layout[fromSection]
-      var fromIndex = Math.floor(Number(placement.fromIndex))
+      const entries = config.bar.layout[fromSection]
+      const fromIndex = Math.floor(Number(placement.fromIndex))
       if (!Array.isArray(entries) || fromIndex < 0 || fromIndex >= entries.length)
         return "no widget at " + fromSection + "[" + fromIndex + "]"
       if (barEntryId(entries[fromIndex]) !== key)
@@ -381,8 +381,8 @@ QtObject {
           error = "index requires section"
           return
         }
-        var entries = config.bar.layout[section]
-        var numericIndex = Math.floor(Number(index))
+        const entries = config.bar.layout[section]
+        const numericIndex = Math.floor(Number(index))
         if (!Array.isArray(entries) || numericIndex < 0 || numericIndex >= entries.length) {
           error = "no widget at " + section + "[" + numericIndex + "]"
           return
@@ -416,7 +416,7 @@ QtObject {
     if (!Util.isPlainObject(config.bar)) config.bar = { layout: {} }
     if (!Util.isPlainObject(config.bar.layout)) config.bar.layout = {}
     var sections = Util.barSections
-    for (var i = 0; i < sections.length; i++) {
+    for (let i = 0; i < sections.length; i++) {
       if (!Array.isArray(config.bar.layout[sections[i]])) config.bar.layout[sections[i]] = []
     }
     if (!Array.isArray(config.plugins)) config.plugins = []
@@ -453,9 +453,9 @@ QtObject {
   }
 
   function activeCloneFor(config, sourceId) {
-    for (var candidate in installedPlugins) {
-      var candidateManifest = installedPlugins[candidate]
-      var candidateMetadata = candidateManifest && Util.isPlainObject(candidateManifest.reynard)
+    for (const candidate in installedPlugins) {
+      const candidateManifest = installedPlugins[candidate]
+      const candidateMetadata = candidateManifest && Util.isPlainObject(candidateManifest.reynard)
         ? candidateManifest.reynard : null
       if (!candidateMetadata || String(candidateMetadata.clonedFrom || "") !== sourceId) continue
       if (Array.isArray(candidateManifest.kinds) && candidateManifest.kinds.indexOf("bar") !== -1) {
@@ -475,20 +475,20 @@ QtObject {
       if (sourceId === "reynard.bar") delete config.bar.id
       else config.bar.id = sourceId
     } else {
-      var cloneLocation = findEntryLocation(config, cloneId)
+      let cloneLocation = findEntryLocation(config, cloneId)
       if (cloneLocation.kind === "bar") {
-        var cloneEntry = config.bar.layout[cloneLocation.section][cloneLocation.index]
-        var sections = Util.barSections
-        for (var s = 0; s < sections.length; s++) {
+        const cloneEntry = config.bar.layout[cloneLocation.section][cloneLocation.index]
+        const sections = Util.barSections
+        for (let s = 0; s < sections.length; s++) {
           if (!Array.isArray(config.bar.layout[sections[s]])) continue
-          for (var i = config.bar.layout[sections[s]].length - 1; i >= 0; i--) {
+          for (let i = config.bar.layout[sections[s]].length - 1; i >= 0; i--) {
             if (barEntryId(config.bar.layout[sections[s]][i]) === sourceId)
               config.bar.layout[sections[s]].splice(i, 1)
           }
         }
         cloneLocation = findBarLocation(config, cloneId, "")
         if (cloneLocation.found) {
-          var restoredEntry = Util.isPlainObject(cloneEntry) ? Util.cloneJson(cloneEntry) : {}
+          const restoredEntry = Util.isPlainObject(cloneEntry) ? Util.cloneJson(cloneEntry) : {}
           restoredEntry.id = sourceId
           config.bar.layout[cloneLocation.section][cloneLocation.index] = restoredEntry
         }
@@ -528,7 +528,7 @@ QtObject {
       // A placement that cannot be honoured is refused before anything
       // changes: a missing neighbour, or the tray asked into its own drawer.
       if (value && isBarWidget && placement && Object.keys(placement).length) {
-        var requested = barTarget(config, placement, defaultBarWidgetSection(manifest), key)
+        const requested = barTarget(config, placement, defaultBarWidgetSection(manifest), key)
         if (requested.error) {
           lastEnableError = requested.error
           return
@@ -536,7 +536,7 @@ QtObject {
       }
 
       if (value && manifest && manifest.__isFirstParty) {
-        var activeClone = activeCloneFor(config, key)
+        const activeClone = activeCloneFor(config, key)
         if (activeClone) {
           restoreCloneSource(config, activeClone, key)
           removeDisabled(config, key)
@@ -565,18 +565,18 @@ QtObject {
 
       if (value) {
         removeDisabled(config, key)
-        var entry = { id: key }
-        var insertedWithPlacement = false
+        const entry = { id: key }
+        let insertedWithPlacement = false
         if (!onBar && isBarWidget) {
-          var sourceLocation = clonedFrom ? findEntryLocation(config, clonedFrom) : { found: false }
+          const sourceLocation = clonedFrom ? findEntryLocation(config, clonedFrom) : { found: false }
           if (sourceLocation.kind === "bar") {
-            var sourceEntry = config.bar.layout[sourceLocation.section][sourceLocation.index]
-            var replacement = Util.isPlainObject(sourceEntry) ? Util.cloneJson(sourceEntry) : entry
+            const sourceEntry = config.bar.layout[sourceLocation.section][sourceLocation.index]
+            const replacement = Util.isPlainObject(sourceEntry) ? Util.cloneJson(sourceEntry) : entry
             replacement.id = key
             config.bar.layout[sourceLocation.section][sourceLocation.index] = replacement
           } else {
-            var section = defaultBarWidgetSection(manifest)
-            var target = barTarget(config, placement || {}, section, key)
+            const section = defaultBarWidgetSection(manifest)
+            const target = barTarget(config, placement || {}, section, key)
             config.bar.layout[target.section].splice(target.index, 0, entry)
             insertedWithPlacement = true
           }
@@ -628,17 +628,17 @@ QtObject {
     var firstParty = {}
     var thirdParty = {}
 
-    for (var i = 0; i < lines.length; i++) {
-      var startMatch = lines[i].match(/^===(firstparty|thirdparty)::(\d+)::(.+)===$/)
+    for (let i = 0; i < lines.length; i++) {
+      const startMatch = lines[i].match(/^===(firstparty|thirdparty)::(\d+)::(.+)===$/)
       if (!startMatch) continue
-      var kind = startMatch[1]
-      var lineCount = parseInt(startMatch[2], 10)
-      var source = startMatch[3].replace(/\/+$/, "")
+      const kind = startMatch[1]
+      const lineCount = parseInt(startMatch[2], 10)
+      const source = startMatch[3].replace(/\/+$/, "")
       if (i + lineCount >= lines.length) {
         console.warn("PluginRegistry: truncated manifest stream at " + source)
         break
       }
-      var raw = lines.slice(i + 1, i + 1 + lineCount).join("\n").trim()
+      const raw = lines.slice(i + 1, i + 1 + lineCount).join("\n").trim()
       i += lineCount
       if (lines[i + 1] === "=== EOM ===") i++
       if (kind === "firstparty" && !isWithinDir(source, registry.firstPartyDir)) {
@@ -646,14 +646,14 @@ QtObject {
         continue
       }
       try {
-        var manifest = JSON.parse(raw)
+        const manifest = JSON.parse(raw)
         if (!Util.isPlainObject(manifest)) {
           console.warn("PluginRegistry: manifest is not an object at " + source + "/manifest.json")
           continue
         }
         manifest.__sourceDir = source
         manifest.__isFirstParty = (kind === "firstparty")
-        var validated = validateManifest(manifest, source + "/manifest.json")
+        const validated = validateManifest(manifest, source + "/manifest.json")
         if (validated) {
           if (kind === "firstparty") firstParty[validated.id] = validated
           else thirdParty[validated.id] = validated
@@ -666,11 +666,11 @@ QtObject {
     stampHostCapabilities(firstParty, thirdParty)
 
     var merged = {}
-    for (var fk in firstParty) merged[fk] = firstParty[fk]
+    for (let fk in firstParty) merged[fk] = firstParty[fk]
     // Third-party plugins never shadow first-party ids. The whole
     // `reynard.*` namespace is reserved for built-ins, including bar widgets
     // registered outside the manifest-based plugin registry.
-    for (var tk in thirdParty) {
+    for (let tk in thirdParty) {
       if (firstParty[tk] || String(tk).indexOf("reynard.") === 0) {
         console.warn("PluginRegistry: plugin " + tk
           + " rejected: id is reserved for first-party Reynard plugins")

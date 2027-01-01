@@ -104,7 +104,7 @@ Item {
 
   function isMainScreen(screen) {
     var screens = Quickshell.screens
-    for (var i = 0; i < screens.length; i++) {
+    for (let i = 0; i < screens.length; i++) {
       if (screens[i] && screens[i].name === mainScreen) return !screen || screen.name === mainScreen
     }
     // Nobody has been seen yet, or that screen is gone: any of them will do.
@@ -247,8 +247,8 @@ Item {
     var screens = Quickshell.screens || []
     var count = 0
 
-    for (var i = 0; i < screens.length; i++) {
-      var screen = screens[i]
+    for (let i = 0; i < screens.length; i++) {
+      const screen = screens[i]
       if (screen && screen.name && screen.width > 0 && screen.height > 0) count += 1
     }
 
@@ -485,7 +485,7 @@ Item {
     if (idleBlankTimer.idleMs === 0) return
     var targetMs = delayMs || idleBlankTimer.idleMs
     if (idleBlankTimer.running && idleBlankTimer.armedAt > 0) {
-      var elapsedMs = now - idleBlankTimer.armedAt
+      const elapsedMs = now - idleBlankTimer.armedAt
       if (elapsedMs > idleBlankTimer.interval + 2000) targetMs = Math.max(targetMs, idleBlankTimer.resumeMs)
       else if (elapsedMs >= 0 && idleBlankTimer.interval - elapsedMs > targetMs) return
     }
@@ -550,7 +550,7 @@ Item {
   function nudgeFingerprint() {
     if (!lockRequested) return
     if (!fingerprintConfigured && fingerprintRecheckTimer.running) {
-      var now = Date.now()
+      const now = Date.now()
       if (FingerprintModel.shouldNudge(now, fingerprintLastNudgeMs, now - FingerprintModel.IDLE_CLEAR_MS, fingerprintRecheckTimer.interval)) {
         fingerprintLastNudgeMs = now
         fingerprintRecheckTimer.interval = FingerprintModel.MATCH_RETRY_MS
@@ -763,7 +763,7 @@ Item {
     var inGrace = FingerprintModel.inResumeGrace(now, fingerprintResumedAtMs)
     fingerprintUnreachedStreak = FingerprintModel.nextStreak(previousStreak, usableAttempt, inGrace)
     if (!usableAttempt) {
-      var crossed = !FingerprintModel.isUnavailable(previousStreak) && FingerprintModel.isUnavailable(fingerprintUnreachedStreak)
+      const crossed = !FingerprintModel.isUnavailable(previousStreak) && FingerprintModel.isUnavailable(fingerprintUnreachedStreak)
       logEvent((crossed ? "fingerprint-unavailable" : "fingerprint-unreached") + ": streak=" + fingerprintUnreachedStreak)
     } else if (previousStreak > 0) {
       logEvent("fingerprint-recovered: streak=" + previousStreak)

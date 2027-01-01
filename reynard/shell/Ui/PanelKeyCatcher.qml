@@ -78,15 +78,15 @@ Item {
       return
     }
     if (reorderable && (event.modifiers & Qt.ControlModifier)) {
-      var up = event.key === Qt.Key_Up || event.key === Qt.Key_K
-      var down = event.key === Qt.Key_Down || event.key === Qt.Key_J
+      const up = event.key === Qt.Key_Up || event.key === Qt.Key_K
+      const down = event.key === Qt.Key_Down || event.key === Qt.Key_J
       if (up || down) {
         reorderRequested(down ? 1 : -1); event.accepted = true; return
       }
     }
     if (reorderableSideways && (event.modifiers & Qt.ControlModifier)) {
-      var forward = event.key === Qt.Key_Right || event.key === Qt.Key_L
-      var back = event.key === Qt.Key_Left || event.key === Qt.Key_H
+      const forward = event.key === Qt.Key_Right || event.key === Qt.Key_L
+      const back = event.key === Qt.Key_Left || event.key === Qt.Key_H
       if (forward || back) {
         reorderSidewaysRequested(forward ? 1 : -1); event.accepted = true; return
       }

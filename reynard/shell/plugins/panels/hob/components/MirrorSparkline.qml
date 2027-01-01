@@ -19,8 +19,8 @@ Rectangle {
     var peak = softFloorKbps
     var a = upHistory || []
     var b = downHistory || []
-    for (var i = 0; i < a.length; i++) peak = Math.max(peak, Number(a[i]) || 0)
-    for (var j = 0; j < b.length; j++) peak = Math.max(peak, Number(b[j]) || 0)
+    for (let i = 0; i < a.length; i++) peak = Math.max(peak, Number(a[i]) || 0)
+    for (let j = 0; j < b.length; j++) peak = Math.max(peak, Number(b[j]) || 0)
     return peak * 1.15
   }
 
@@ -57,9 +57,9 @@ Rectangle {
       var n = arr ? arr.length : 0
       if (n < 2) return
       var pts = []
-      for (var i = 0; i < n; i++) {
-        var v = Math.max(0, Number(arr[i]) || 0)
-        var norm = Math.min(1.0, v / scaleMax)
+      for (let i = 0; i < n; i++) {
+        const v = Math.max(0, Number(arr[i]) || 0)
+        const norm = Math.min(1.0, v / scaleMax)
         pts.push({
           x: padL + (i / (n - 1)) * plotW,
           y: midY + sign * (norm * halfH)
@@ -70,7 +70,7 @@ Rectangle {
       ctx.save()
       ctx.beginPath()
       ctx.moveTo(pts[0].x, midY)
-      for (var j = 0; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y)
+      for (let j = 0; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y)
       ctx.lineTo(pts[pts.length - 1].x, midY)
       ctx.closePath()
       var grad = ctx.createLinearGradient(0, midY, 0, midY + sign * halfH)
@@ -84,7 +84,7 @@ Rectangle {
       ctx.save()
       ctx.beginPath()
       ctx.moveTo(pts[0].x, pts[0].y)
-      for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y)
+      for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y)
       ctx.strokeStyle = rgbaStr(col, 0.92)
       ctx.lineWidth = 1.4
       ctx.lineJoin = "round"

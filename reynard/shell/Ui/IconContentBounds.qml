@@ -49,26 +49,26 @@ Item {
     var bounds = Qt.rect(0, 0, 0, 0)
     if (!item || !item.visible || item.opacity <= 0) return bounds
     if (textItem) {
-      var ink = textMetrics.tightBoundingRect
-      var label = item as Text
-      var spareWidth = label.width - label.leftPadding - label.rightPadding - label.contentWidth
-      var textX = label.leftPadding
+      const ink = textMetrics.tightBoundingRect
+      const label = item as Text
+      const spareWidth = label.width - label.leftPadding - label.rightPadding - label.contentWidth
+      let textX = label.leftPadding
       if (label.effectiveHorizontalAlignment === Text.AlignHCenter) textX += spareWidth / 2
       else if (label.effectiveHorizontalAlignment === Text.AlignRight) textX += spareWidth
       bounds = Qt.rect(textX + ink.x, item.baselineOffset + ink.y, ink.width, ink.height)
     } else if (imageItem) {
-      var image = item as Image
-      var w = image.paintedWidth
-      var h = image.paintedHeight
-      var x = image.horizontalAlignment === Image.AlignLeft ? 0
+      const image = item as Image
+      const w = image.paintedWidth
+      const h = image.paintedHeight
+      const x = image.horizontalAlignment === Image.AlignLeft ? 0
         : (image.horizontalAlignment === Image.AlignRight ? image.width - w : (image.width - w) / 2)
-      var y = image.verticalAlignment === Image.AlignTop ? 0
+      const y = image.verticalAlignment === Image.AlignTop ? 0
         : (image.verticalAlignment === Image.AlignBottom ? image.height - h : (image.height - h) / 2)
       if (image.fillMode === Image.PreserveAspectFit) {
         bounds = Qt.rect(x, y, w, h)
       } else if (image.fillMode === Image.Pad) {
-        var left = Math.max(0, x)
-        var top = Math.max(0, y)
+        const left = Math.max(0, x)
+        const top = Math.max(0, y)
         bounds = Qt.rect(left, top, Math.max(0, Math.min(image.width, x + w) - left),
           Math.max(0, Math.min(image.height, y + h) - top))
       } else {
@@ -79,13 +79,13 @@ Item {
     } else if (boxItem) {
       bounds = Qt.rect(0, 0, item.width, item.height)
     }
-    for (var i = 0; i < childrenBounds.count; i++) {
-      var child = childrenBounds.itemAt(i) as ChildBounds
+    for (let i = 0; i < childrenBounds.count; i++) {
+      const child = childrenBounds.itemAt(i) as ChildBounds
       if (child) bounds = unionBounds(bounds, child.mappedBounds)
     }
     if (item.clip && bounds.width > 0 && bounds.height > 0) {
-      var left = Math.max(0, bounds.x)
-      var top = Math.max(0, bounds.y)
+      const left = Math.max(0, bounds.x)
+      const top = Math.max(0, bounds.y)
       bounds = Qt.rect(left, top,
         Math.max(0, Math.min(item.width, bounds.x + bounds.width) - left),
         Math.max(0, Math.min(item.height, bounds.y + bounds.height) - top))

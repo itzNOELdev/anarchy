@@ -49,7 +49,7 @@ Item {
     var next = DictationModel.stateFrom(word)
     var now = Date.now()
     if (next === "recording") {
-      var session = DictationModel.parse(read(sessionFile))
+      const session = DictationModel.parse(read(sessionFile))
       if (root.phase !== "recording") {
         root.result = ""
         root.startedAt = now

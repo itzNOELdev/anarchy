@@ -48,7 +48,7 @@ Item {
     var key = text.replace(/"updatedAt"\s*:\s*"[^"]*"/, "")
     if (root.record && key === root.parsedText) return
     try {
-      var parsed = JSON.parse(text)
+      const parsed = JSON.parse(text)
       root.record = parsed && typeof parsed === "object" ? parsed : null
       root.parsedText = root.record ? key : ""
     } catch (e) {

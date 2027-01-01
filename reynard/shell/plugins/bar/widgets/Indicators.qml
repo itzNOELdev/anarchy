@@ -41,7 +41,7 @@ BarWidget {
   function entryId(entry) {
     if (typeof entry === "string") return entry
     if (Util.isPlainObject(entry)) {
-      var id = entry["id"]
+      const id = entry["id"]
       if (id !== undefined && id !== null && String(id) !== "") return String(id)
     }
     return ""
@@ -50,7 +50,7 @@ BarWidget {
   function entrySettings(entry) {
     if (!Util.isPlainObject(entry)) return {}
     var copy = {}
-    for (var key in entry) {
+    for (let key in entry) {
       if (key === "id") continue
       copy[key] = entry[key]
     }
@@ -63,15 +63,15 @@ BarWidget {
     else if (settings.indicators && typeof settings.indicators.length === "number" && settings.indicators.length > 0) source = settings.indicators
 
     var result = []
-    for (var i = 0; i < source.length; i++) {
-      var item = source[i]
+    for (let i = 0; i < source.length; i++) {
+      let item = source[i]
       if (typeof item !== "string" && item !== null && typeof item === "object") {
         try {
           item = JSON.parse(JSON.stringify(item))
         } catch (error) {
         }
       }
-      var id = entryId(item)
+      const id = entryId(item)
       if (id !== "") result.push(item)
     }
     return result
@@ -99,7 +99,7 @@ BarWidget {
   }
 
   function hasIndicatorId(id) {
-    for (var i = 0; i < indicatorEntries.length; i++) {
+    for (let i = 0; i < indicatorEntries.length; i++) {
       if (entryId(indicatorEntries[i]) === id) return true
     }
     return false
@@ -107,7 +107,7 @@ BarWidget {
 
   function copyActiveStates() {
     var states = {}
-    for (var id in indicatorActiveStates) {
+    for (let id in indicatorActiveStates) {
       if (indicatorActiveStates[id] === true) states[id] = true
     }
     return states
@@ -116,8 +116,8 @@ BarWidget {
   function orderedActiveIds(states, preferredOrder) {
     var ids = []
 
-    for (var i = 0; i < preferredOrder.length; i++) {
-      var id = preferredOrder[i]
+    for (let i = 0; i < preferredOrder.length; i++) {
+      const id = preferredOrder[i]
       if (ids.indexOf(id) === -1 && hasIndicatorId(id) && states[id] === true) ids.push(id)
     }
 
@@ -151,21 +151,21 @@ BarWidget {
   // ones past them, and the hidden ones last, where a hover reveals them.
   function placeIndicators() {
     var showing = [], hidden = []
-    for (var i = 0; i < indicatorModel.count; i++) {
-      var id = entryId(JSON.parse(indicatorModel.get(i).entryJson))
+    for (let i = 0; i < indicatorModel.count; i++) {
+      const id = entryId(JSON.parse(indicatorModel.get(i).entryJson))
       if (shownIds[id] === true) showing.push(id)
     }
     if (!fixedAtStart) showing.reverse()
     var active = fixedAtStart ? activeIndicatorIds : activeIndicatorIds.slice().reverse()
-    for (var j = 0; j < active.length; j++) if (showing.indexOf(active[j]) === -1) showing.push(active[j])
-    for (var k = indicatorEntries.length - 1; k >= 0; k--) {
-      var entry = entryId(indicatorEntries[k])
+    for (let j = 0; j < active.length; j++) if (showing.indexOf(active[j]) === -1) showing.push(active[j])
+    for (let k = indicatorEntries.length - 1; k >= 0; k--) {
+      const entry = entryId(indicatorEntries[k])
       if (showing.indexOf(entry) === -1) hidden.push(entry)
     }
     var order = showing.concat(hidden)
     if (!fixedAtStart) order.reverse()
-    for (var at = 0; at < order.length; at++) {
-      for (var from = at; from < indicatorModel.count; from++) {
+    for (let at = 0; at < order.length; at++) {
+      for (let from = at; from < indicatorModel.count; from++) {
         if (entryId(JSON.parse(indicatorModel.get(from).entryJson)) !== order[at]) continue
         if (from !== at) indicatorModel.move(from, at, 1)
         break
@@ -187,7 +187,7 @@ BarWidget {
     building = true
     indicatorModel.clear()
     shownIds = {}
-    for (var i = 0; i < indicatorEntries.length; i++)
+    for (let i = 0; i < indicatorEntries.length; i++)
       indicatorModel.append({ entryJson: JSON.stringify(indicatorEntries[i]) })
     building = false
     activeIndicatorIds = orderedActiveIds(indicatorActiveStates, activeIndicatorIds)
@@ -195,7 +195,7 @@ BarWidget {
   }
 
   function mirrorIndicators() {
-    for (var i = 1; i < indicatorModel.count; i++) indicatorModel.move(i, 0, 1)
+    for (let i = 1; i < indicatorModel.count; i++) indicatorModel.move(i, 0, 1)
     activeIndicatorIds = activeIndicatorIds.slice().reverse()
   }
 
@@ -212,8 +212,8 @@ BarWidget {
 
   function lengthOf(name, count, revision) {
     var length = 0
-    for (var i = 0; i < count; i++) {
-      var slot = indicatorSlots.itemAt(i)
+    for (let i = 0; i < count; i++) {
+      const slot = indicatorSlots.itemAt(i)
       if (slot) length += slot[name]
     }
     return length

@@ -18,7 +18,7 @@ QtObject {
     var key = String(id)
     if (!key) return
     var next = {}
-    for (var k in widgets) next[k] = widgets[k]
+    for (let k in widgets) next[k] = widgets[k]
     next[key] = { component: component, metadata: metadata || {} }
     widgets = next
     revision++
@@ -30,12 +30,12 @@ QtObject {
     var keys = Object.keys(entries)
     if (keys.length === 0) return
     var next = {}
-    for (var k in widgets) next[k] = widgets[k]
+    for (let k in widgets) next[k] = widgets[k]
     var updated = false
-    for (var i = 0; i < keys.length; i++) {
-      var key = String(keys[i])
+    for (let i = 0; i < keys.length; i++) {
+      let key = String(keys[i])
       if (!key) continue
-      var item = entries[keys[i]]
+      const item = entries[keys[i]]
       next[key] = { component: item.component || null, metadata: item.metadata || {} }
       updated = true
     }
@@ -49,7 +49,7 @@ QtObject {
     var key = String(id)
     if (!widgets[key]) return
     var next = {}
-    for (var k in widgets) if (k !== key) next[k] = widgets[k]
+    for (let k in widgets) if (k !== key) next[k] = widgets[k]
     widgets = next
     revision++
     changed()

@@ -56,7 +56,7 @@ Flickable {
     stdout: SplitParser {
       onRead: function(line) {
         try {
-          var d = JSON.parse(String(line || "{}"))
+          const d = JSON.parse(String(line || "{}"))
           if (d && d.rms !== undefined) {
             vuMeter.pushSample(d.rms, d.peak, d.db, !!d.clip)
           }
@@ -321,10 +321,10 @@ Flickable {
           var out = []
           var nodes = page.root.candidateStreams
           if (!nodes) return out
-          for (var i = 0; i < nodes.length; i++) {
-            var n = nodes[i]
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i]
             if (!n || !n.audio) continue
-            var name = Model.streamAppName(n, I18n.t("hob.sound.device"))
+            const name = Model.streamAppName(n, I18n.t("hob.sound.device"))
             if (name.toLowerCase() === appKey) {
               out.push({ node: n, title: Model.streamMediaTitle(n, name) })
             }
@@ -337,8 +337,8 @@ Flickable {
 
         readonly property bool allMuted: {
           if (streams.length === 0) return false
-          for (var i = 0; i < streams.length; i++) {
-            var a = streams[i].node ? streams[i].node.audio : null
+          for (let i = 0; i < streams.length; i++) {
+            const a = streams[i].node ? streams[i].node.audio : null
             if (a && !a.muted) return false
           }
           return true
@@ -350,10 +350,10 @@ Flickable {
           var count = 0
           var unmutedSum = 0
           var unmutedCount = 0
-          for (var i = 0; i < streams.length; i++) {
-            var a = streams[i].node ? streams[i].node.audio : null
+          for (let i = 0; i < streams.length; i++) {
+            const a = streams[i].node ? streams[i].node.audio : null
             if (!a) continue
-            var v = Math.max(0, Math.min(1, Number(a.volume) || 0))
+            const v = Math.max(0, Math.min(1, Number(a.volume) || 0))
             sum += v
             count++
             if (!a.muted) {
@@ -368,8 +368,8 @@ Flickable {
         function setGroupVolume(v) {
           var clamped = Math.max(0, Math.min(1, Number(v) || 0))
           var shouldUnmute = clamped > 0 && allMuted
-          for (var i = 0; i < streams.length; i++) {
-            var a = streams[i].node ? streams[i].node.audio : null
+          for (let i = 0; i < streams.length; i++) {
+            const a = streams[i].node ? streams[i].node.audio : null
             if (!a) continue
             a.volume = clamped
             if (shouldUnmute && a.muted) a.muted = false
@@ -378,8 +378,8 @@ Flickable {
 
         function toggleGroupMute() {
           var targetMute = !allMuted
-          for (var i = 0; i < streams.length; i++) {
-            var a = streams[i].node ? streams[i].node.audio : null
+          for (let i = 0; i < streams.length; i++) {
+            const a = streams[i].node ? streams[i].node.audio : null
             if (a) a.muted = targetMute
           }
         }

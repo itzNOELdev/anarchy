@@ -141,7 +141,7 @@ const revealFns = [
   imagePickerQml.match(/function allPreviewsSettled\(\) \{[\s\S]*?\n  \}/)[0],
   imagePickerQml.match(/function settleReveal\(\) \{[\s\S]*?\n  \}/)[0],
   imagePickerQml.match(/function maybeReveal\(\) \{[\s\S]*?\n  \}/)[0]
-].join('\n')
+].join('\n').replace(/ as PreviewCard\b/g, '') // QML's casts aren't JavaScript
 function revealContext(settledFlags, frames) {
   const ctx = {
     opened: true,

@@ -470,7 +470,7 @@ Item {
   function exitNodeTarget(peer) {
     if (!peer) return ""
     if (peer.Mullvad === true) {
-      var mullvadIps = filterIPv4(peer.TailscaleIPs || [])
+      const mullvadIps = filterIPv4(peer.TailscaleIPs || [])
       if (mullvadIps.length > 0) return mullvadIps[0]
     }
     return peerAddress(peer)
@@ -727,8 +727,8 @@ Item {
         root.actionStatus = ""
         return
       } else {
-        var wasLogin = root._loginInProgress
-        var opened = root.openAuthUrlFrom(combined, !wasAdding)
+        const wasLogin = root._loginInProgress
+        const opened = root.openAuthUrlFrom(combined, !wasAdding)
         root._addingAccount = false
         root._addAccountPrivate = false
         root._loginInProgress = false

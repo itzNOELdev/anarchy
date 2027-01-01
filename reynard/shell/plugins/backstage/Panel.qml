@@ -39,11 +39,11 @@ Panel {
   readonly property var stops: {
     if (tab === "saved") return ["tabs"]
     if (tab === "processor") {
-      var kinds = Model.cores(full).map(function(kind) { return "cores:" + kind.kind })
+      const kinds = Model.cores(full).map(function(kind) { return "cores:" + kind.kind })
       return ["tabs", "mode"].concat(kinds, full && full.cores.mixed ? ["parkOnBattery"] : [])
     }
     var out = ["tabs"]
-    for (var row of rows) {
+    for (const row of rows) {
       out.push("app:" + row.key)
       if (row.key === openedKey) out = out.concat(["limit:hidden", "limit:cores", "limit:priority", "limit:processor", "limit:memory", "limit:keep"])
     }
@@ -66,7 +66,7 @@ Panel {
 
   function act(words) { if (helper) helper.act(words) }
   function appOf(key) {
-    for (var app of full ? full.apps : []) if (app.key === key) return app
+    for (const app of full ? full.apps : []) if (app.key === key) return app
     return null
   }
 
@@ -102,7 +102,7 @@ Panel {
     if (!cursorActive) return
     if (cursor === "tabs") tab = Model.nextTab(tab, 1)
     else if (cursor.indexOf("app:") === 0) {
-      var key = cursor.slice(4)
+      const key = cursor.slice(4)
       if (appOf(key)) openedKey = openedKey === key ? "" : key
     } else keyed(cursor, 1, true)
   }
@@ -126,7 +126,7 @@ Panel {
 
   function removePressed() {
     if (!cursorActive || cursor.indexOf("app:") !== 0) return
-    for (var one of full ? full.background : []) if (one.unit === cursor.slice(4)) act(["close", one.unit])
+    for (const one of full ? full.background : []) if (one.unit === cursor.slice(4)) act(["close", one.unit])
   }
 
   onOpenedChanged: {

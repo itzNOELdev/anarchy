@@ -20,7 +20,7 @@ Flickable {
   readonly property var knownRows: {
     var out = []
     var all = root.wifiRows || []
-    for (var i = 0; i < all.length; i++) {
+    for (let i = 0; i < all.length; i++) {
       if (all[i].connected || all[i].known) out.push(all[i])
     }
     return out
@@ -29,7 +29,7 @@ Flickable {
   readonly property var otherRows: {
     var out = []
     var all = root.wifiRows || []
-    for (var i = 0; i < all.length; i++) {
+    for (let i = 0; i < all.length; i++) {
       if (!all[i].connected && !all[i].known) out.push(all[i])
     }
     return out
@@ -38,8 +38,8 @@ Flickable {
   readonly property var bandItems: {
     var avail = root.netBandAvailable || []
     var out = []
-    for (var i = 0; i < avail.length; i++) {
-      var b = String(avail[i])
+    for (let i = 0; i < avail.length; i++) {
+      const b = String(avail[i])
       out.push({ label: b + " GHz", value: b })
     }
     return out

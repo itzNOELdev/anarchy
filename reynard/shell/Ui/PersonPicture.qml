@@ -48,8 +48,8 @@ Item {
         path: {
           var points = [], a = (curve.width - curve.thick) / 2, c = curve.width / 2
           if (a <= 0) return points
-          for (var i = 0; i <= 128; i++) {
-            var t = (i / 128 * 2 + 0.25) * Math.PI, x = Math.cos(t), y = Math.sin(t)
+          for (let i = 0; i <= 128; i++) {
+            const t = (i / 128 * 2 + 0.25) * Math.PI, x = Math.cos(t), y = Math.sin(t)
             points.push(Qt.point(c + a * Math.sign(x) * Math.pow(Math.abs(x), 0.42), c + a * Math.sign(y) * Math.pow(Math.abs(y), 0.42)))
           }
           return points

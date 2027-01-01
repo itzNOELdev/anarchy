@@ -100,13 +100,13 @@ Canvas {
     onTriggered: {
       if (root.stale) {
         root.stale = false
-        var from = root.rest
+        const from = root.rest
         root.rest = root.place
         if (root.place === null) {
           root.stop()
           return
         }
-        var point = from.text === "" || root.place.text === ""
+        const point = from.text === "" || root.place.text === ""
         root.pace = point ? Melt.POINT_PACE : Melt.PACE
         root.next = root.read(root.place)
         root.to = Melt.dot(root.pixels, root.pixels * 0.15)
@@ -128,12 +128,12 @@ Canvas {
     if (!root.now) return
     ctx.scale(1 / ratio, 1 / ratio)
     ctx.fillStyle = root.color
-    for (var y = 0, i = 0; y < root.pixels; y++) {
-      for (var x = 0; x < root.pixels; x++, i++) {
-        var covered = Melt.covered(root.now[i])
+    for (let y = 0, i = 0; y < root.pixels; y++) {
+      for (let x = 0; x < root.pixels; x++, i++) {
+        const covered = Melt.covered(root.now[i])
         if (covered === 0) continue
         // Whole pixels in a row are one piece.
-        var from = x
+        const from = x
         while (covered === 1 && x + 1 < root.pixels && Melt.covered(root.now[i + 1]) === 1) { x++; i++ }
         ctx.globalAlpha = covered
         ctx.fillRect(from, y, x - from + 1, 1)

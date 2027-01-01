@@ -369,7 +369,7 @@ Item {
     id: stayAwakeStateWriter
     onExited: function() {
       if (root.hasPendingStayAwakePersist) {
-        var pending = root.pendingStayAwakePersist
+        const pending = root.pendingStayAwakePersist
         root.hasPendingStayAwakePersist = false
         root.persistStayAwake(pending)
         return

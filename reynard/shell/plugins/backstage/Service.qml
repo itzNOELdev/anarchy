@@ -45,7 +45,7 @@ Item {
   function levelOf(addresses) { return Model.levelOf(brief, addresses) }
   function alwaysFull(addresses) { return Model.alwaysFull(brief, addresses) }
   function actOn(word, addresses) {
-    for (var one of addresses) act([word, "0x" + String(one).replace(/^0x/, "")])
+    for (const one of addresses) act([word, "0x" + String(one).replace(/^0x/, "")])
   }
 
   function panelOpened(open) {
@@ -96,7 +96,7 @@ Item {
           return
         }
         try {
-          var answer = JSON.parse(line)
+          const answer = JSON.parse(line)
           if (answer && answer.error) {
             root.problem = String(answer.error)
             // The panel says it itself.

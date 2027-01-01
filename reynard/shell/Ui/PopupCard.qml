@@ -124,8 +124,8 @@ PopupWindow {
       if (!window) return
 
       if (root.centerOnBar) {
-        var cx = 0;
-        var cy = 0;
+        let cx = 0;
+        let cy = 0;
         if (root.bar.position === "top" || root.bar.position === "bottom") {
           cx = window.width / 2 - popupWidth / 2
           cy = root.bar.position === "bottom"

@@ -75,7 +75,7 @@ Item {
 
   function open(payloadJson) {
     try {
-      var p = JSON.parse(payloadJson || "{}")
+      const p = JSON.parse(payloadJson || "{}")
       show(p.icon || "", p.message || "", p.value === undefined ? "" : String(p.value), p.max === undefined ? "100" : String(p.max), p.duration === undefined ? "1200" : String(p.duration), p.audioSink)
       return true
     } catch (e) {

@@ -26,7 +26,7 @@ Column {
 
   // An app that isn't running any more still has a name and an icon.
   function entryOf(name) {
-    for (var app of panel.full ? panel.full.apps : []) if (app.class === name) return { name: app.name, icon: app.icon, id: app.id || name }
+    for (const app of panel.full ? panel.full.apps : []) if (app.class === name) return { name: app.name, icon: app.icon, id: app.id || name }
     var entry = DesktopEntries.heuristicLookup(name)
     return entry ? { name: entry.name, icon: entry.icon, id: entry.id } : { name: name, icon: name, id: name }
   }

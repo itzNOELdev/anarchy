@@ -71,7 +71,7 @@ Drawer {
 
   function step(by) {
     if (column === 0) {
-      var at = agents.findIndex(a => shownAgent && a.id === shownAgent.id) + by
+      const at = agents.findIndex(a => shownAgent && a.id === shownAgent.id) + by
       if (agents[at]) showAgent(agents[at].id)
     } else if (column === 1) list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + by))
     else levelIndex = Math.max(0, Math.min(levels.length - 1, levelIndex + by))

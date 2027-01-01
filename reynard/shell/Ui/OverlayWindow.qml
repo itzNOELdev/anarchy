@@ -42,13 +42,13 @@ PanelWindow {
     var candidate = targetScreen
     if (!candidate) return null
     var monitors = Hyprland.monitors.values
-    for (var i = 0; i < monitors.length; i++) {
+    for (let i = 0; i < monitors.length; i++) {
       if (monitors[i].name === candidate.name) return monitors[i]
     }
     return null
   }
   readonly property bool hasLiveScreen: {
-    for (var i = 0; i < Quickshell.screens.length; i++) {
+    for (let i = 0; i < Quickshell.screens.length; i++) {
       if (isRealScreen(Quickshell.screens[i])) return true
     }
     return false

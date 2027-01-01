@@ -92,12 +92,12 @@ RowLayout {
       var urgent = meter.theme.urgent
       var fg = meter.theme.fg
 
-      for (var i = 0; i < segs; i++) {
-        var x = i * (segW + gap)
-        var isLit = i < lit
-        var isPeak = (i === peakIdx && peakIdx >= 0)
+      for (let i = 0; i < segs; i++) {
+        const x = i * (segW + gap)
+        const isLit = i < lit
+        const isPeak = (i === peakIdx && peakIdx >= 0)
         if (isLit || isPeak) {
-          var a = isPeak ? 1.0 : 0.92
+          const a = isPeak ? 1.0 : 0.92
           if (i >= segs - 4) ctx.fillStyle = rgbaStr(urgent, a)
           else if (i >= segs - 9) ctx.fillStyle = rgbaStr(sec, a)
           else ctx.fillStyle = rgbaStr(accent, a)

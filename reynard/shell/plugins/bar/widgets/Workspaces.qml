@@ -30,8 +30,8 @@ BarWidget {
   function readBlocks(text) {
     var next = {}
     var lines = String(text || "").split("\n")
-    for (var i = 0; i < lines.length; i++) {
-      var fields = lines[i].split("\t")
+    for (let i = 0; i < lines.length; i++) {
+      const fields = lines[i].split("\t")
       if (fields.length >= 3 && fields[1] !== "") next[fields[1]] = parseInt(fields[0], 10)
     }
     root.blocks = next
@@ -69,7 +69,7 @@ BarWidget {
 
   function workspaceById(id) {
     var values = Hyprland.workspaces.values
-    for (var i = 0; i < values.length; i++) {
+    for (let i = 0; i < values.length; i++) {
       if (values[i].id === id) return values[i]
     }
 
@@ -89,12 +89,12 @@ BarWidget {
   function workspaceIds() {
     var base = root.block * root.slots
     var ids = []
-    for (var slot = 1; slot <= root.shown; slot++) ids.push(base + slot)
+    for (let slot = 1; slot <= root.shown; slot++) ids.push(base + slot)
     var guests = []
     var values = Hyprland.workspaces.values
 
-    for (var i = 0; i < values.length; i++) {
-      var id = values[i].id
+    for (let i = 0; i < values.length; i++) {
+      const id = values[i].id
       if (id <= 0) continue
       if (root.blockOf(id) === root.block) {
         if (ids.indexOf(id) === -1) ids.push(id)

@@ -363,7 +363,7 @@ Panel {
   function otherPanelOpen() {
     if (!bar || typeof bar.moduleWidgets !== "function") return false
     var peers = bar.moduleWidgets(moduleName)
-    for (var i = 0; i < peers.length; i++)
+    for (let i = 0; i < peers.length; i++)
       if (peers[i] && peers[i] !== root && peers[i].opened === true) return true
     return false
   }
@@ -386,7 +386,7 @@ Panel {
       selectedIndex = wifiNetworks.length > 0 ? 0 : -1
       wifiActionFocused = false
       focusSection = hasCaptivePortal ? "portal" : (wifiNetworks.length > 0 ? "wifi" : "dns")
-      var idx = dnsProviders.indexOf(dnsProvider)
+      const idx = dnsProviders.indexOf(dnsProvider)
       dnsIndex = idx >= 0 ? idx : 0
       syncBandIndex()
       cursorActive = hasCaptivePortal
@@ -435,7 +435,7 @@ Panel {
       wifiActionFocused = false
       if (focusSection === "wifi") focusSection = "dns"
     } else if (passwordSsid !== "") {
-      var passwordIndex = wifiIndexForSsid(passwordSsid)
+      const passwordIndex = wifiIndexForSsid(passwordSsid)
       if (passwordIndex >= 0) {
         selectedIndex = passwordIndex
         focusSection = "wifi"
@@ -584,8 +584,8 @@ Panel {
   readonly property string connectedLinksKey: {
     var devices = networkDevices || []
     var names = []
-    for (var i = 0; i < devices.length; i++) {
-      var device = devices[i]
+    for (let i = 0; i < devices.length; i++) {
+      const device = devices[i]
       if (device && device.connected && device.name) names.push(device.name)
     }
     return names.sort().join(",")
@@ -798,8 +798,8 @@ Panel {
   function findDevice(type) {
     var devices = networkDevices || []
     var fallback = null
-    for (var i = 0; i < devices.length; i++) {
-      var device = devices[i]
+    for (let i = 0; i < devices.length; i++) {
+      const device = devices[i]
       if (!device || device.type !== type) continue
       if (device.connected) return device
       if (!fallback) fallback = device
@@ -809,7 +809,7 @@ Panel {
 
   function findConnectedWifiNetwork() {
     var networks = wifiNetworkObjects || []
-    for (var i = 0; i < networks.length; i++) {
+    for (let i = 0; i < networks.length; i++) {
       if (networks[i] && networks[i].connected) return networks[i]
     }
     return null
@@ -825,11 +825,11 @@ Panel {
     var nets = []
     var networks = wifiNetworkObjects || []
 
-    for (var i = 0; i < networks.length; i++) {
-      var network = networks[i]
+    for (let i = 0; i < networks.length; i++) {
+      const network = networks[i]
       if (!network) continue
       checkActionCompletion(network)
-      var row = Model.wifiRow(network)
+      const row = Model.wifiRow(network)
       if (row) nets.push(row)
     }
     nets = Model.sortWifiRows(nets, passwordSsid !== "" ? wifiNetworks : null)
@@ -943,14 +943,14 @@ Panel {
 
   function networkForSsid(ssid) {
     var networks = wifiNetworkObjects || []
-    for (var i = 0; i < networks.length; i++) {
+    for (let i = 0; i < networks.length; i++) {
       if (networks[i] && networks[i].name === ssid) return networks[i]
     }
     return null
   }
 
   function wifiIndexForSsid(ssid) {
-    for (var i = 0; i < wifiNetworks.length; i++) {
+    for (let i = 0; i < wifiNetworks.length; i++) {
       if (wifiNetworks[i] && wifiNetworks[i].ssid === ssid) return i
     }
     return -1
@@ -1040,7 +1040,7 @@ Panel {
   function wifiConnectCommand(ssid, extraArgs) {
     var cmd = ["reynard-network-wifi", "connect"]
     if (extraArgs) {
-      for (var i = 0; i < extraArgs.length; i++) cmd.push(extraArgs[i])
+      for (let i = 0; i < extraArgs.length; i++) cmd.push(extraArgs[i])
     }
     if (wifiDevice && wifiDevice.name) {
       cmd.push("--interface")
@@ -1124,7 +1124,7 @@ Panel {
       var net = root.networkForSsid(failedSsid)
       var reason = failedReason
       if (net) {
-        var ours = root.actionKind === "connect"
+        const ours = root.actionKind === "connect"
         root.failNetworkAction(net, reason)
         if (ours && root.shouldRepromptPassphrase(reason, root.requiresCredentials(net.security)))
           root.openPasswordPrompt(failedSsid)

@@ -24,7 +24,7 @@ BarIndicator {
     if (!listening || !Pipewire.nodes) return []
     var nodes = Pipewire.nodes.values
     var streams = []
-    for (var i = 0; i < nodes.length; i++) {
+    for (let i = 0; i < nodes.length; i++) {
       if (nodes[i] && nodes[i].isStream && !nodes[i].isSink) streams.push(nodes[i])
     }
     return streams
@@ -34,9 +34,9 @@ BarIndicator {
   readonly property var recordedMicrophone: {
     if (!listening || !Pipewire.linkGroups) return null
     var groups = Pipewire.linkGroups.values
-    for (var i = 0; i < groups.length; i++) {
-      var source = groups[i].source
-      var stream = groups[i].target
+    for (let i = 0; i < groups.length; i++) {
+      const source = groups[i].source
+      const stream = groups[i].target
       if (!source || !stream || !isRecorder(stream)) continue
       if (source.isSink || source.isStream || !source.audio) continue
       return source

@@ -116,8 +116,8 @@ Item {
       return Quickshell.iconPath(value, true)
     }
     var candidates = Array.isArray(icon) ? icon : [icon]
-    for (var i = 0; i < candidates.length; i++) {
-      var resolved = lookup(candidates[i])
+    for (let i = 0; i < candidates.length; i++) {
+      const resolved = lookup(candidates[i])
       if (resolved.length > 0) return resolved
     }
     return indexedUrl("application-x-executable") || Quickshell.iconPath("application-x-executable", true)
@@ -305,8 +305,8 @@ Item {
   function loadConfiguredHides(rawText) {
     var next = ({})
     var lines = String(rawText || "").split(/\n/)
-    for (var i = 0; i < lines.length; i++) {
-      var id = root.normalizeDesktopId(lines[i])
+    for (let i = 0; i < lines.length; i++) {
+      let id = root.normalizeDesktopId(lines[i])
       if (id.length > 0) next[id] = true
     }
     root.configuredHiddenEntryIds = next
@@ -317,9 +317,9 @@ Item {
     var hidden = ({})
     var dockClicks = ({})
     var lines = String(rawText || "").split(/\n/)
-    for (var i = 0; i < lines.length; i++) {
-      var fields = lines[i].split("\t")
-      var id = root.normalizeDesktopId(fields[fields.length - 1])
+    for (let i = 0; i < lines.length; i++) {
+      const fields = lines[i].split("\t")
+      let id = root.normalizeDesktopId(fields[fields.length - 1])
       if (id.length === 0) continue
       if (fields[0] === "hidden") hidden[id] = true
       else if (fields[0] === "dock-click") dockClicks[id] = fields[1]

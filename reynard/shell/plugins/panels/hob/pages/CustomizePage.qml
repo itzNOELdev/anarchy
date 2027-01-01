@@ -324,7 +324,7 @@ Flickable {
 
                     function orderChanged(a, b) {
                       if (!a || !b || a.length !== b.length) return true
-                      for (var i = 0; i < a.length; i++) {
+                      for (let i = 0; i < a.length; i++) {
                         if (a[i] !== b[i]) return true
                       }
                       return false
@@ -357,8 +357,8 @@ Flickable {
                       var curIdx = page.dragOrder.indexOf(secRow.modelData)
                       var targetIdx = Math.max(0, Math.min(page.dragOrder.length - 1, Math.round(nextY / orderList.rowStep)))
                       if (curIdx >= 0 && targetIdx !== curIdx) {
-                        var arr = page.dragOrder.slice()
-                        var moved = arr.splice(curIdx, 1)[0]
+                        const arr = page.dragOrder.slice()
+                        const moved = arr.splice(curIdx, 1)[0]
                         arr.splice(targetIdx, 0, moved)
                         page.dragOrder = arr
                       }
