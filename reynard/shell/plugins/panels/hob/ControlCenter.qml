@@ -1118,9 +1118,10 @@ Panel {
   // =========================================================================
   property bool dndEnabled: false
   property bool nightlightEnabled: false
-  property int nightlightTemp: 6500
+  // The warmth chosen, whether it is on or not.
+  property int nightlightTemp: 4000
   property double nightlightUserEditUntil: 0
-  property int nightlightPendingTemp: -1
+  property var nightlightPendingCall: null
   property bool stayAwake: false
 
   function toggleDnd() {
@@ -1128,32 +1129,28 @@ Panel {
     Quickshell.execDetached(["reynard-shell", "notifications", "setDnd", dndEnabled ? "true" : "false"])
   }
 
-  function applyNightlightCommand(tempK) {
-    var t = Math.round(Number(tempK) || 6500)
+  // The night light service passes it on to reynard-nightlight, which keeps the
+  // warmth for next time.
+  function applyNightlightCommand(call: var): void {
     nightlightUserEditUntil = Date.now() + 2600
     if (nightlightApplyProc.running) {
-      nightlightPendingTemp = t
+      nightlightPendingCall = call
       return
     }
-    // The night light service owns hyprsunset: it starts it when needed and
-    // turns anything from the identity point up into daylight.
-    nightlightApplyProc.command = ["reynard-shell", "-q", "nightlight", "setTemperature", String(t)]
+    nightlightApplyProc.command = ["reynard-shell", "-q", "nightlight"].concat(call)
     nightlightApplyProc.running = true
   }
 
   function toggleNightlight() {
-    var enable = !nightlightEnabled
-    var target = enable ? (nightlightTemp < 6000 && nightlightTemp >= 2500 ? nightlightTemp : 4000) : 6500
-    nightlightEnabled = enable
-    nightlightTemp = target
-    applyNightlightCommand(target)
+    nightlightEnabled = !nightlightEnabled
+    applyNightlightCommand([nightlightEnabled ? "enable" : "disable"])
   }
 
   function setNightlightTemp(tempK) {
     var t = Math.max(2500, Math.min(5500, Math.round(Number(tempK) || 4000)))
     nightlightEnabled = true
     nightlightTemp = t
-    applyNightlightCommand(t)
+    applyNightlightCommand(["setTemperature", String(t)])
   }
 
   readonly property string killProcScript: pluginDir + "/scripts/kill_proc.py"
@@ -1816,9 +1813,9 @@ Panel {
   Process {
     id: nightlightApplyProc
     onExited: function() {
-      if (root.nightlightPendingTemp >= 0) {
-        const next = root.nightlightPendingTemp
-        root.nightlightPendingTemp = -1
+      if (root.nightlightPendingCall !== null) {
+        const next = root.nightlightPendingCall
+        root.nightlightPendingCall = null
         root.applyNightlightCommand(next)
       }
     }
@@ -1843,7 +1840,7 @@ Panel {
           try {
             const nlJson = JSON.parse(String(lines[1] || "{}"))
             if (nlJson.enabled !== undefined) root.nightlightEnabled = !!nlJson.enabled
-            if (nlJson.temperature) root.nightlightTemp = Number(nlJson.temperature)
+            if (nlJson.warmth) root.nightlightTemp = Number(nlJson.warmth)
           } catch (e) {}
         }
         var saRaw = String(lines[2] || "").trim()

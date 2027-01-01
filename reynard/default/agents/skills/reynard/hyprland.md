@@ -27,7 +27,7 @@ Reynard configures Hyprland in Lua. The image entry point loads optional user ov
 
 The two `.conf` files are read by separate processes, so `hyprctl` neither
 applies nor validates them:
-- `hyprsunset.conf` (night light): apply changes with `reynard restart hyprsunset`; reset with `reynard config reset hypr/hyprsunset.conf`
+- `hyprsunset.conf` (the user's own night light times, read only while `reynard nightlight schedule` is off): apply changes with `reynard restart hyprsunset`; reset with `reynard config reset hypr/hyprsunset.conf`
 - `xdph.conf` (screen-sharing portal): applies when the portal restarts, e.g. on next login
 
 ## Keybindings

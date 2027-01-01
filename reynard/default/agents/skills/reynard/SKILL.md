@@ -326,7 +326,7 @@ This skill intentionally does not cover Reynard source development. Do not use t
 - "Configure my external monitor" -> `reynard hyprland monitor scaling|resolution|rotate --monitor <name> ...`; edit `~/.config/hypr/monitors.lua` only for the extras in hyprland.md (disabled outputs, 10-bit, VRR, unlisted modes)
 - "Make the window gaps smaller" -> Edit `~/.config/hypr/looknfeel.lua` (`reynard hyprland window gaps toggle` turns them off entirely)
 - "Make windows square" -> `reynard hyprland corners sharp`
-- "Turn on night light" -> `reynard toggle nightlight` (for a schedule, see `system.md`: hyprsunset must also be started from `autostart.lua`)
+- "Turn on night light" -> `reynard toggle nightlight` (for a schedule, `reynard nightlight schedule 20:00 07:00`)
 - "Make Firefox my default browser" -> `reynard default browser firefox` (installs it first if it's missing)
 - "Use Kitty instead of Ghostty" -> `reynard default terminal kitty` (Kitty is part of the image)
 - "Open PDFs in another app" -> `xdg-mime default <app>.desktop application/pdf`

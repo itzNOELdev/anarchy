@@ -1,0 +1,229 @@
+#!/bin/bash
+
+# reynard:summary=Warm the screen's colors, now or on a schedule
+# reynard:args=[status|toggle|on [<kelvin>]|off|warmth <kelvin>|schedule on|off|schedule <from> <until>|hours <from> <until>|start]
+# reynard:examples=reynard nightlight | reynard nightlight on | reynard nightlight warmth 3500 | reynard nightlight schedule 20:00 07:00 | reynard nightlight schedule off
+
+# The warmth and the schedule are under [nightlight] in the user's shell.toml.
+# The shell, Hob, Settings, the menu and the hotkey all go through this command.
+# hyprsunset does the work. With a schedule it reads the profiles written here,
+# from Reynard's own state; without one, the user's hyprsunset.conf.
+
+OFF_TEMP=6500
+IDENTITY_TEMP=6000
+
+shell_config="$HOME/.config/reynard/shell.toml"
+schedule_home="${XDG_STATE_HOME:-$HOME/.local/state}/reynard/nightlight"
+
+usage() {
+  echo "Usage: reynard-nightlight [status|toggle|on [<1000-5900 kelvin>]|off|warmth <1000-5900 kelvin>|schedule on|off|schedule <from HH:MM> <until HH:MM>|hours <from HH:MM> <until HH:MM>|start]"
+}
+
+refuse() {
+  usage >&2
+  exit 1
+}
+
+# What was chosen, or what Reynard starts with. A value edited in by hand that
+# hyprsunset would refuse counts as not chosen.
+load() {
+  local key value
+  warmth=4000 schedule=false from="20:00" until="07:00"
+  [[ -f $shell_config ]] || return 0
+  while IFS='=' read -r key value; do
+    case $key in
+      warmth) valid_warmth "$value" && warmth=$((10#$value)) ;;
+      schedule) [[ $value == "true" || $value == "false" ]] && schedule=$value ;;
+      from) valid_time "$value" && from=$value ;;
+      until) valid_time "$value" && until=$value ;;
+    esac
+  done < <(awk '
+    /^[[:space:]]*\[/ { section = ($0 ~ /^[[:space:]]*\[nightlight\]/); next }
+    section && /=/ { sub(/#.*/, ""); gsub(/[[:space:]"]/, ""); print }
+  ' "$shell_config")
+}
+
+valid_warmth() {
+  [[ $1 =~ ^[0-9]{4}$ ]] && (( 10#$1 >= 1000 && 10#$1 < IDENTITY_TEMP ))
+}
+
+valid_time() {
+  [[ $1 =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]]
+}
+
+save() {
+  reynard-config-shell nightlight "$@" || exit 1
+  load
+}
+
+current_temp() {
+  local output
+  output=$(hyprctl hyprsunset temperature 2>/dev/null) || return
+  [[ $output =~ [0-9]+ ]] && printf '%s\n' "$((10#${BASH_REMATCH[0]}))"
+}
+
+is_warm() {
+  local temp
+  temp=$(current_temp)
+  [[ -n $temp ]] && (( temp < IDENTITY_TEMP ))
+}
+
+status() {
+  local temp enabled=false
+  temp=$(current_temp)
+  if [[ -n $temp ]] && (( temp < IDENTITY_TEMP )); then
+    enabled=true
+  fi
+  printf '{"enabled":%s,"temperature":%s,"warmth":%s,"schedule":%s,"from":"%s","until":"%s"}\n' \
+    "$enabled" "${temp:-null}" "$warmth" "$schedule" "$from" "$until"
+}
+
+start() {
+  local command=(hyprsunset)
+  if [[ $schedule == "true" ]]; then
+    mkdir -p "$schedule_home/hypr" || exit 1
+    printf '%s\n' "# Written by reynard-nightlight. Change it with reynard nightlight schedule." \
+      "profile {" "    time = $until" "    identity = true" "}" \
+      "profile {" "    time = $from" "    temperature = $warmth" "}" >"$schedule_home/hypr/hyprsunset.conf"
+    command=(env XDG_CONFIG_HOME="$schedule_home" hyprsunset)
+  fi
+  setsid uwsm-app -a hyprsunset -- "${command[@]}" >/dev/null 2>&1 &
+}
+
+# Only one can hold the screen's colors: a second one started before the first
+# has left gives up. Then wait for the new one to answer, so that whatever comes
+# next finds it running.
+restart() {
+  pkill -u "$USER" -x hyprsunset
+  for _ in {1..40}; do
+    reynard-runs-hyprsunset || break
+    sleep 0.05
+  done
+  start
+  for _ in {1..40}; do
+    [[ -n $(current_temp) ]] && break
+    sleep 0.05
+  done
+}
+
+# A hyprsunset only just started applies its own temperature at the end of its
+# boot, overriding anything set before then, so resend until it sticks. One that
+# has finished starting applies it at once, so it needs no wait.
+set_temp() {
+  local target=$1 starting=$2
+  for _ in {1..10}; do
+    hyprctl hyprsunset temperature "$target" >/dev/null 2>&1
+    if [[ $starting == "false" && $(current_temp) == "$target" ]]; then
+      break
+    fi
+    sleep 0.2
+    [[ $(current_temp) == "$target" ]] && break
+  done
+
+  # Even 6500K tints the screen, so off also resets to the identity matrix;
+  # hyprsunset keeps reporting 6500K, which status reads as off.
+  if (( target == OFF_TEMP )); then
+    hyprctl hyprsunset identity >/dev/null 2>&1
+  fi
+}
+
+apply() {
+  local starting=false
+  if ! reynard-runs-hyprsunset; then
+    start
+    starting=true
+  elif (( $(ps -o etimes= -p "$(pgrep -u "$USER" -nx hyprsunset)" 2>/dev/null || echo 0) < 3 )); then
+    # Such as one started at login.
+    starting=true
+  fi
+  set_temp "$1" "$starting"
+}
+
+# A new warmth or time has to reach the running schedule too, which hyprsunset
+# reads only as it starts. What the screen showed is kept.
+reschedule() {
+  local was_warm=false
+  is_warm && was_warm=true
+  restart
+  if [[ $was_warm == "true" ]]; then
+    set_temp "$warmth" true
+  fi
+}
+
+load
+case "${1:-status}" in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  status)
+    (( $# <= 1 )) || refuse
+    status
+    exit 0
+    ;;
+  start | restart)
+    (( $# == 1 )) || refuse
+    "$1"
+    ;;
+  toggle)
+    (( $# == 1 )) || refuse
+    if is_warm; then
+      apply $OFF_TEMP
+    else
+      apply "$warmth"
+    fi
+    ;;
+  on)
+    (( $# <= 2 )) || refuse
+    if (( $# == 2 )); then
+      valid_warmth "$2" || refuse
+      save "warmth = $((10#$2))"
+      [[ $schedule == "true" ]] && restart
+    fi
+    apply "$warmth"
+    ;;
+  off)
+    (( $# == 1 )) || refuse
+    # Nothing to cool down when it isn't running.
+    if reynard-runs-hyprsunset; then
+      apply $OFF_TEMP
+    fi
+    ;;
+  warmth)
+    if (( $# != 2 )) || ! valid_warmth "$2"; then
+      refuse
+    fi
+    save "warmth = $((10#$2))"
+    if [[ $schedule == "true" ]]; then
+      reschedule
+    elif is_warm; then
+      apply "$warmth"
+    fi
+    ;;
+  schedule)
+    if (( $# == 2 )) && [[ $2 == "on" ]]; then
+      save "schedule = true"
+    elif (( $# == 2 )) && [[ $2 == "off" ]]; then
+      save "schedule = false"
+      rm -rf "$schedule_home"
+    elif (( $# == 3 )) && valid_time "$2" && valid_time "$3" && [[ $2 != "$3" ]]; then
+      save "schedule = true" "from = \"$2\"" "until = \"$3\""
+    else
+      refuse
+    fi
+    restart
+    ;;
+  hours)
+    # The same times, without turning the schedule on.
+    if (( $# != 3 )) || ! valid_time "$2" || ! valid_time "$3" || [[ $2 == "$3" ]]; then
+      refuse
+    fi
+    save "from = \"$2\"" "until = \"$3\""
+    if [[ $schedule == "true" ]]; then
+      reschedule
+    fi
+    ;;
+  *) refuse ;;
+esac
+
+reynard-shell -q nightlight refresh

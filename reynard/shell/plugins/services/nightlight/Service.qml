@@ -10,9 +10,9 @@ Item {
   // Injected by reynard-shell (the first-party service loader).
   property var shell: null
 
-  // Keep in sync with bin/reynard-toggle-nightlight, which sets the same
-  // temperatures for callers outside the shell (keybindings, menu, ssh).
-  readonly property int nightTemperature: 4000
+  // bin/reynard-nightlight does the work and keeps the warmth chosen; the shell
+  // only shows it and passes on what someone asks for here.
+  property int warmth: 4000
   readonly property int dayTemperature: 6500
 
   property bool stateLoaded: false
@@ -26,15 +26,15 @@ Item {
     if (!statusProbe.running) statusProbe.running = true
   }
 
-  function setNightlight(value) {
-    applyTemperature(value ? nightTemperature : dayTemperature)
+  function setNightlight(value: bool): void {
+    applyTemperature(value ? warmth : dayTemperature)
   }
 
   function toggle() {
     setNightlight(!warm)
   }
 
-  function applyTemperature(temp) {
+  function applyTemperature(temp: int): void {
     root.temperature = temp
     root.stateLoaded = true
 
@@ -47,28 +47,22 @@ Item {
     runApply(temp)
   }
 
-  function runApply(temp) {
-    applyProcess.command = ["bash", "-lc",
-      "reynard-runs-hyprsunset || { setsid uwsm-app -- hyprsunset >/dev/null 2>&1 & sleep 1; }; " +
-      "hyprctl hyprsunset temperature " + Number(temp) +
-      // Even daylight tints the screen, so off also restores the identity matrix
-      (temp === dayTemperature ? " && hyprctl hyprsunset identity" : "")]
+  function runApply(temp: int): void {
+    if (temp === dayTemperature) applyProcess.command = ["reynard-nightlight", "off"]
+    else if (temp === warmth) applyProcess.command = ["reynard-nightlight", "on"]
+    else applyProcess.command = ["reynard-nightlight", "on", String(temp)]
     applyProcess.running = true
   }
 
   Process {
     id: statusProbe
-    command: ["hyprctl", "hyprsunset", "temperature"]
+    command: ["reynard-nightlight", "status"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
-        root.temperature = NightlightModel.temperatureFromOutput(text)
-        root.stateLoaded = true
-      }
-    }
-    onExited: function(exitCode) {
-      if (exitCode !== 0) {
-        root.temperature = null
+        const status = NightlightModel.parseStatus(text)
+        root.temperature = status.temperature
+        if (status.warmth !== null) root.warmth = status.warmth
         root.stateLoaded = true
       }
     }
@@ -93,7 +87,7 @@ Item {
     target: "nightlight"
 
     function status(): string {
-      return JSON.stringify({ enabled: root.warm, temperature: root.temperature })
+      return JSON.stringify({ enabled: root.warm, temperature: root.temperature, warmth: root.warmth })
     }
 
     function refresh(): void {

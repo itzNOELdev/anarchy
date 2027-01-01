@@ -48,18 +48,20 @@ When a mode is on, you get a small glyph in the middle of the top bar next to th
 
 ### Night light
 
-Night light warms the screen to 4000K, and toggling it again puts it back to 6500K. Flip it from the toggle menu (`Super + Ctrl + O`) or with `reynard toggle nightlight`. It's driven by a program called hyprsunset, which the toggle starts for you if it isn't already running.
+Night light warms the screen's colors, so it's easier on your eyes in the evening. Flip it from the toggle menu (`Super + Ctrl + O`), from Hob, in _Settings > Displays_, or with `reynard toggle nightlight`. The screen stays untouched until you ask for it.
 
-By default, the screen stays untouched until you ask for warmth. If you'd rather have it switch by the clock, open _Setup > Config > Hyprsunset_ and replace the profile with a time profile:
+How warm it gets is up to you. It starts at 4000K, and a lower number is warmer. Pick another in Hob, in Settings, or with `reynard nightlight warmth 3500`, and it's used from then on wherever you turn night light on.
 
+It can also follow the clock. Turn on the schedule in _Settings > Displays_, or give it the hours:
+
+```bash
+reynard nightlight schedule 20:00 07:00   # warm from eight in the evening until seven
+reynard nightlight schedule off
 ```
-profile {
-    time = 20:00
-    temperature = 4000
-}
-```
 
-Then start hyprsunset at login by adding `o.launch_on_start("hyprsunset")` to `~/.config/hypr/autostart.lua`. The 4000K/6500K pair used by the toggle is fixed, so _Setup > Config > Hyprsunset_ is also where you go if you want a different temperature.
+You can still turn it on or off by hand in between; the schedule picks up again at its next time.
+
+The colors are changed by a program called hyprsunset. If you want more than one warmth a day, leave the schedule off, write your own times in `~/.config/hypr/hyprsunset.conf` (_Setup > Config > Hyprsunset_), and add `o.launch_on_start("hyprsunset")` to `~/.config/hypr/autostart.lua`.
 
 ### Do not disturb
 

@@ -20,7 +20,7 @@ reynard toggle crash-capture                         # "Process crashed" notific
 reynard crash mute <program> [on|off]                # ...for one program only
 ```
 
-A scheduled night light needs hyprsunset running from login: set the profiles in `~/.config/hypr/hyprsunset.conf`, add `o.launch_on_start("hyprsunset")` to `~/.config/hypr/autostart.lua`, then `reynard restart hyprsunset` to start it now.
+Night light keeps one warmth and one schedule for the shell, Hob and Settings: `reynard nightlight warmth 3500`, `reynard nightlight schedule 20:00 07:00`, `reynard nightlight schedule off`. While the schedule is on, `~/.config/hypr/hyprsunset.conf` is not read.
 
 ## Region and Time
 

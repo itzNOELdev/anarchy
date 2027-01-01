@@ -740,7 +740,7 @@ Flickable {
           maximum: 5500
           step: 100
           integer: true
-          value: Math.max(2500, Math.min(5500, page.root.nightlightEnabled ? page.root.nightlightTemp : 4000))
+          value: Math.max(2500, Math.min(5500, page.root.nightlightTemp))
           onReleased: function(v) { page.root.setNightlightTemp(Math.round(v / 100) * 100) }
         }
 

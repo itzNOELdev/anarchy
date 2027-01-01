@@ -1,10 +1,19 @@
 // Temperatures below the identity point count as night light. Keep in sync
-// with bin/reynard-toggle-nightlight, which applies the same threshold.
+// with bin/reynard-nightlight, which applies the same threshold.
 var IDENTITY_TEMPERATURE = 6000
 
-function temperatureFromOutput(output) {
-  var match = String(output === undefined || output === null ? "" : output).match(/[0-9]+/)
-  return match ? Number(match[0]) : null
+// The command's answer: the temperature on screen, null when hyprsunset isn't
+// running, and the warmth chosen, null when there was no answer.
+function parseStatus(output) {
+  try {
+    var status = JSON.parse(String(output))
+    return {
+      temperature: typeof status.temperature === "number" ? status.temperature : null,
+      warmth: typeof status.warmth === "number" ? status.warmth : null
+    }
+  } catch (e) {
+    return { temperature: null, warmth: null }
+  }
 }
 
 function isNightlight(temperature) {
@@ -27,7 +36,7 @@ function requestedTemperature(value) {
 if (typeof module !== "undefined") {
   module.exports = {
     IDENTITY_TEMPERATURE: IDENTITY_TEMPERATURE,
-    temperatureFromOutput: temperatureFromOutput,
+    parseStatus: parseStatus,
     isNightlight: isNightlight,
     requestedTemperature: requestedTemperature
   }

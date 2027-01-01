@@ -2,4 +2,4 @@
 
 # reynard:summary=Restart the hyprsunset service (used for blue light filtering/night light).
 
-reynard-restart-app hyprsunset
+exec reynard-nightlight restart

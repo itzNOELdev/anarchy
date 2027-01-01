@@ -28,6 +28,11 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("reynard-theme-set-cursors")
   end
 
+  -- hyprsunset keeps the night light's schedule, and has nothing to do without one.
+  if require("default.hypr.shell-toml")("nightlight", { schedule = { ["true"] = true, ["false"] = true } }).schedule == "true" then
+    hl.exec_cmd("reynard-nightlight start")
+  end
+
   hl.exec_cmd("reynard-hyprland-software-rendering")
   hl.exec_cmd(o.launch("reynard-hyprland-monitor-watch"))
   if

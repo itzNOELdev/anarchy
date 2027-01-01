@@ -7,8 +7,9 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 run_node_test <<'JS'
 const nightlight = requireFromRoot('shell/plugins/services/nightlight/NightlightModel.js')
 
-assertEqual(nightlight.temperatureFromOutput('4000\n'), 4000, 'nightlight parses probe temperature')
-assertEqual(nightlight.temperatureFromOutput("Couldn't connect to hyprsunset"), null, 'nightlight treats unreachable hyprsunset as unknown')
+assertDeepEqual(nightlight.parseStatus('{"enabled":true,"temperature":3500,"warmth":3500}\n'), { temperature: 3500, warmth: 3500 }, 'nightlight reads what the command answers')
+assertDeepEqual(nightlight.parseStatus('{"temperature":null,"warmth":4000}'), { temperature: null, warmth: 4000 }, 'nightlight treats an hyprsunset that is not running as unknown')
+assertDeepEqual(nightlight.parseStatus(''), { temperature: null, warmth: null }, 'nightlight treats no answer as unknown')
 assertEqual(nightlight.isNightlight(4000), true, 'nightlight reports warm temperatures as enabled')
 assertEqual(nightlight.isNightlight(5999), true, 'nightlight reports warmer-than-identity values as enabled')
 assertEqual(nightlight.isNightlight(6000), false, 'nightlight reports identity temperature as disabled')
@@ -59,11 +60,18 @@ SH
 
 chmod +x "$TMPDIR/bin/hyprctl" "$TMPDIR/bin/pgrep" "$TMPDIR/bin/reynard-shell"
 
-nightlight_cli() {
+export HOME="$TMPDIR/home" XDG_STATE_HOME="$TMPDIR/state" REYNARD_PATH="$ROOT" USER="${USER:-$(id -un)}"
+mkdir -p "$HOME/.config/reynard"
+
+with_fakes() {
   PATH="$TMPDIR/bin:$ROOT/bin:$PATH" \
   HYPRSUNSET_STATE="$STATE" \
   REYNARD_SHELL_LOG="$SHELL_LOG" \
-    "$ROOT/bin/reynard-toggle-nightlight" "$@"
+    "$@"
+}
+
+nightlight_cli() {
+  with_fakes "$ROOT/bin/reynard-toggle-nightlight" "$@"
 }
 
 nightlight_status() {
@@ -107,10 +115,6 @@ printf '6000\n' >"$STATE"
 nightlight_cli >/dev/null
 [[ $(<"$STATE") == 4000 ]] || fail "nightlight toggle warms the screen from hyprsunset's default"
 pass "nightlight toggle warms the screen from hyprsunset's default"
-
-rg -F '(temp === dayTemperature ? " && hyprctl hyprsunset identity" : "")' "$ROOT/shell/plugins/services/nightlight/Service.qml" >/dev/null ||
-  fail "nightlight service resets to the identity matrix when turning off"
-pass "nightlight service resets to the identity matrix when turning off"
 
 # hyprsunset reports its age through ps. A boot still in progress applies its
 # default temperature on the first wait, overriding whatever was set before.
@@ -175,3 +179,59 @@ for bad_args in "bogus" "--status bogus" "--help bogus"; do
     fail "nightlight $bad_args leaves state unchanged"
 done
 pass "nightlight rejects unsupported and trailing arguments without changing state"
+
+# The warmth and the schedule, which the shell, Hob and Settings share.
+printf '#!/bin/bash\nexit 0\n' >"$TMPDIR/bin/pkill"
+# Keeps what hyprsunset would have been started with.
+printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"$REYNARD_SHELL_LOG.started"\n' >"$TMPDIR/bin/setsid"
+printf '#!/bin/bash\necho 4242\n' >"$TMPDIR/bin/pgrep"
+chmod +x "$TMPDIR/bin/pkill"
+toml="$HOME/.config/reynard/shell.toml"
+schedule="$XDG_STATE_HOME/reynard/nightlight/hypr/hyprsunset.conf"
+nightlight() { with_fakes "$ROOT/bin/reynard-nightlight" "$@"; }
+
+printf '[motion]\nopen = 120\n' >"$toml"
+printf '6500\n' >"$STATE"
+nightlight warmth 3400
+[[ $(<"$STATE") == 6500 ]] || fail "choosing a warmth leaves a night light that is off alone"
+nightlight_cli
+[[ $(<"$STATE") == 3400 ]] || fail "turning night light on uses the warmth chosen" "$(<"$STATE")"
+pass "turning night light on uses the warmth chosen"
+
+nightlight warmth 3000
+[[ $(<"$STATE") == 3000 ]] || fail "a new warmth shows at once while night light is on"
+grep -qx 'open = 120' "$toml" || fail "the rest of shell.toml stays as it was"
+pass "a new warmth shows at once while night light is on"
+
+nightlight hours 21:30 06:15
+[[ $(nightlight status | jq -r '[.schedule, .from, .until] | join(" ")') == "false 21:30 06:15" && ! -e $schedule ]] ||
+  fail "new times don't turn the schedule on"
+pass "new times don't turn the schedule on"
+
+nightlight schedule on
+[[ $(tr -s ' \n' ' ' <"$schedule") == *"time = 06:15 identity = true"*"time = 21:30 temperature = 3000"* ]] ||
+  fail "the schedule is written from the times and the warmth" "$(<"$schedule")"
+grep -q "XDG_CONFIG_HOME=$XDG_STATE_HOME/reynard/nightlight hyprsunset" "$SHELL_LOG.started" ||
+  fail "hyprsunset is started with the schedule" "$(<"$SHELL_LOG.started")"
+[[ ! -e $HOME/.config/hypr ]] || fail "the schedule never touches the user's own hyprsunset.conf"
+pass "a schedule is written for hyprsunset, never into the user's own file"
+
+nightlight warmth 2800
+grep -q 'temperature = 2800' "$schedule" || fail "a new warmth reaches the schedule"
+pass "a new warmth reaches the schedule"
+
+nightlight schedule off
+[[ ! -e $schedule && $(tail -n 1 "$SHELL_LOG.started") != *XDG_CONFIG_HOME* ]] || fail "turning the schedule off leaves hyprsunset to the user's file"
+pass "turning the schedule off leaves hyprsunset to the user's file"
+
+before=$(<"$toml")
+for bad_args in "warmth 900" "warmth 6000" "on warm" "schedule 20:00 20:00" "schedule 24:00 07:00" "hours 20:00" "off now"; do
+  read -r -a args <<<"$bad_args"
+  ! nightlight "${args[@]}" >"$TMPDIR/out" 2>"$TMPDIR/err" || fail "nightlight $bad_args is refused"
+  [[ $(<"$toml") == "$before" ]] || fail "nightlight $bad_args saves nothing"
+done
+pass "a warmth or time hyprsunset would refuse is never saved"
+
+printf '[nightlight]\nwarmth = 99999\nfrom = "nine" # evening\n' >"$toml"
+[[ $(nightlight status | jq -r '[.warmth, .from] | join(" ")') == "4000 20:00" ]] || fail "a value edited in wrongly counts as not chosen"
+pass "a value edited in wrongly counts as not chosen"
