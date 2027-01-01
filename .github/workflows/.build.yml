@@ -73,14 +73,12 @@ jobs:
       # that does.
       - name: Lint the shell's QML and JavaScript
         if: inputs.session-test
-        env:
-          LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
         run: |
           sudo podman build --pull=never --tag localhost/lint:ci - <<EOF
           FROM localhost/$IMAGE_NAME:ci
           RUN dnf -y install qt6-qtdeclarative-devel
           EOF
-          sudo REYNARD_TEST_IMAGE=localhost/lint:ci reynard/test/in-image bash test/shell.d/qmllint-test.sh "$LINT_BASE" | tee "$RUNNER_TEMP/qmllint.log"
+          sudo REYNARD_TEST_IMAGE=localhost/lint:ci reynard/test/in-image bash test/shell.d/qmllint-test.sh | tee "$RUNNER_TEMP/qmllint.log"
           # Skipped is not passed.
           grep -q '^ok - all' "$RUNNER_TEMP/qmllint.log"
           # These Qt tests can only run in the image with development tools.
