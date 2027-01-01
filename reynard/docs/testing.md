@@ -24,6 +24,8 @@ The default comparison is the working tree against `HEAD`. Pass a commit to incl
 
 Run `bash test/shell.d/qmllint-test.sh` from `reynard/` to lint the shell's QML and JavaScript with the checkout exposed as the `qs` import. Pass a base revision such as `origin/main` to also check for new warnings in the categories disabled in `shell/.qmllint.ini`. This mode needs a Git checkout. It compares both trees with the same Qt tools, matching warnings by file, category, message and source line text.
 
+Use `bash test/shell.d/qmllint-test.sh --strict` for a complete list of outstanding diagnostics under the CI rules. This mode needs no base revision and fails on existing warnings too. Both explicit modes require the Qt tools and report totals by category. The suite without arguments runs the editor rules and can skip when Qt development tools are absent.
+
 The standard image omits Qt development tools. The session image job adds `qt6-qtdeclarative-devel` to a disposable copy, requires a complete lint report and runs the offscreen Qt tests there. To use that copy locally, set `REYNARD_TEST_IMAGE` to its tag and run `test/in-image bash test/shell.d/qmllint-test.sh origin/main`.
 
 ## Suite map

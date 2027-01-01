@@ -5,6 +5,10 @@ set -euo pipefail
 # shellcheck source=test/shell.d/base-test.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/base-test.sh"
 
+if (( $# > 1 )); then
+  fail "usage: qmllint-test.sh [base-revision|--strict]"
+fi
+
 qmllint_bin=""
 if [[ -x /usr/lib64/qt6/bin/qmllint ]]; then
   qmllint_bin="/usr/lib64/qt6/bin/qmllint"
@@ -14,6 +18,9 @@ fi
 
 if [[ -z $qmllint_bin ]]; then
   # The image leaves Qt's development tools out; CI adds them (.build.yml).
+  if (( $# )); then
+    fail "explicit lint checks require Qt 6 qmllint"
+  fi
   skip "qmllint not installed on this host"
   exit 0
 fi
@@ -22,24 +29,27 @@ fi
 # so compare both trees using the very same Qt and Quickshell metadata.
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-if (( $# )); then
+if (( $# )) && [[ $1 != "--strict" ]]; then
   repo=$(dirname "$ROOT")
-  git -C "$repo" -c safe.directory="$repo" archive --format=tar "$1" -- reynard/shell | tar -xf - -C "$work"
+  git_repo=(git -C "$repo" -c safe.directory="$repo")
+  revision=$("${git_repo[@]}" rev-parse --verify --end-of-options "$1^{commit}")
+  "${git_repo[@]}" archive "$revision" -- reynard/shell | tar -xf - -C "$work"
 fi
 
-python3 - "$ROOT" "$work" "$qmllint_bin" <<'PY'
+python3 - "$ROOT" "$work" "$qmllint_bin" "${1:-}" <<'PY'
 from collections import Counter
 import json
 from pathlib import Path
 import subprocess
 import sys
 
-root, work, qmllint = map(Path, sys.argv[1:])
+root, work, qmllint = map(Path, sys.argv[1:4])
+strict = sys.argv[4] == "--strict"
 base = work / "reynard"
 incremental = {
   "block-scope-var-declaration", "id-shadows-member", "incompatible-type",
-  "missing-property", "property-override", "renamed-type", "uncreatable-type",
-  "unqualified",
+  "missing-property", "property-override", "shadow", "uncreatable-type",
+  "unqualified", "deferred-property-id", "Quick.attached-property-reuse",
 }
 
 # Qt 6.12 and Quickshell metadata gaps. Match individual messages so other
@@ -62,7 +72,7 @@ def lint(tree, name):
   (imports / "qs").symlink_to(tree / "shell")
   report = imports / "report.json"
   args = [qmllint, "--json", report, "-I", imports, "-I", "/usr/lib64/qt6/qml"]
-  if base.exists():
+  if strict or base.exists():
     for category in sorted(incremental):
       args.extend(["--" + category, "warning"])
   # Qt 6.12 exits 255 for diagnostics, including the metadata gaps above.
@@ -93,20 +103,27 @@ def diagnostics(tree, entries):
       if category in incremental and warning["type"] == "warning":
         # A moved line retains its warning. A second copy needs its own match.
         key = (rel, category, message, lines[line - 1].strip() if line else "")
-      yield key, f"{rel}:{line}:{warning.get('column', 0)}: [{category}] {message}"
+      message = " ".join(message.splitlines()).strip()
+      yield key, category, f"{rel}:{line}:{warning.get('column', 0)}: [{category}] {message}"
 
 known = Counter()
 if base.exists():
-  known.update(key for key, _ in diagnostics(base, lint(base, "before")) if key)
+  known.update(key for key, _, _ in diagnostics(base, lint(base, "before")) if key)
 entries = lint(root, "after")
-failed = False
-for key, message in diagnostics(root, entries):
+existing = Counter()
+failures = Counter()
+for key, category, message in diagnostics(root, entries):
   if known[key]:
     known[key] -= 1
+    existing[category] += 1
   else:
     print(message, file=sys.stderr)
-    failed = True
-if failed:
+    failures[category] += 1
+for label, counts in [("existing", existing), ("failing", failures)]:
+  if counts:
+    print(f"# {sum(counts.values())} {label} diagnostics: " +
+          ", ".join(f"{name}={count}" for name, count in counts.most_common()), file=sys.stderr)
+if failures:
   sys.exit("not ok - shell QML and JavaScript pass qmllint")
 print(f"ok - all {len(entries)} shell QML and JavaScript files pass qmllint")
 PY
