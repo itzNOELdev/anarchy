@@ -8,7 +8,7 @@ Always build and test tunings directly through `reynard-audio-tuning` rather tha
 
 - Standalone `filter-chain.conf.d/` fragments and WirePlumber smart filters appear as a second output in Quickshell's audio panel alongside the raw hardware sink, and bypass `reynard-audio-sink-availability` and `reynard-audio-output-sink`.
 - Each laptop tuning lives in `default/audio/tunings/<vendor>-<model>/` with two files: `tuning.conf` (metadata, hardware match, provenance, and electrical metrics) and `filter-chain.conf` (the PipeWire graph with `@SPEAKER_SINK@` as its target placeholder).
-- Every tuning ends in the LSP limiter from `lsp-plugins-lv2`, which the image does not ship. On a test machine, add it for the running boot with `sudo bootc usroverlay && sudo dnf install lsp-plugins-lv2`; the overlay is gone at the next reboot.
+- Every tuning ends in the LSP limiter from `lsp-plugins-lv2`, which every image has, along with the PipeWire module that loads it.
 - Apply and iterate locally with `reynard-audio-tuning on --force`, then verify `reynard-audio-tuning status` and confirm `reynard-audio-sink-availability` reports the physical speaker sink as `0` (hidden) and `reynard_speaker_tuning` as `1`.
 
 ## Required Graph Contract

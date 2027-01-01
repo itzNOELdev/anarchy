@@ -25,8 +25,8 @@ only that service instead of stopping PipeWire from starting at all.
 `default/first-run/audio-tuning.sh` applies the matching tuning at a user's
 first login, once the audio server is up and the speaker sink exists; machines
 without a matching tuning are untouched. Every tuning ends in the LSP limiter
-from `lsp-plugins-lv2`, which the image does not ship yet, so until it does a
-tuning refuses to apply and says why.
+from `lsp-plugins-lv2`, which PipeWire loads through
+`pipewire-module-filter-chain-lv2`. Every image has both.
 
 ```bash
 reynard audio tuning on        # install the matching tuning
