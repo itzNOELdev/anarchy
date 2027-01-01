@@ -149,7 +149,7 @@ Singleton {
     stdinEnabled: true
     onRunningChanged: {
       if (running && root.pendingCycle !== "") {
-        var cmd = root.pendingCycle
+        const cmd = root.pendingCycle
         root.pendingCycle = ""
         watcher.write(cmd)
       }

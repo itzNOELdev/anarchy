@@ -46,7 +46,7 @@ QtObject {
 
   function parseCatalog(raw) {
     try {
-      var parsed = JSON.parse(raw || "{}")
+      const parsed = JSON.parse(raw || "{}")
       return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : ({})
     } catch (e) {
       return ({})
