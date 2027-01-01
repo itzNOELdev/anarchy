@@ -1,0 +1,126 @@
+#!/bin/bash
+
+# reynard:summary=Set a Hyprland option, such as gaps, borders or key repeat, and keep it
+# reynard:args=[list [--json]|get <name>|set <name> <value>|default [<name> <value>|default]...]
+# reynard:subcommand=list [--json] — The options set here or in Settings
+# reynard:subcommand=get <name> — What an option is now
+# reynard:subcommand=set <name> <value>|default — Set an option, or hand it back
+# reynard:examples=reynard option | reynard option set general:gaps_in 4 | reynard option set input:repeat_rate 50 input:repeat_delay 250 | reynard option set general:gaps_in default
+
+# Settings sets its window, keyboard and pointer options through here too. They
+# load before the user's own Hyprland files, so what those set wins, and this
+# says so. Every name: https://wiki.hypr.land/Configuring/Basics/Variables/
+
+set -euo pipefail
+
+usage() {
+  echo "Usage: reynard-option [list [--json]|get <name>|set <name> <value>|default [<name> <value>|default]...]"
+}
+
+refuse() {
+  echo "$1" >&2
+  exit 1
+}
+
+# As JSON: true, 4, 0.5 or "us,de". Four equal sides read as one.
+live() {
+  hyprctl -j getoption "$1" 2>/dev/null | jq -c '
+    if has("bool") then .bool elif has("int") then .int elif has("float") then .float
+    elif has("css") then (.css | split(" ") | map(tonumber)) as $sides | if ($sides | unique | length) == 1 then $sides[0] else .css end
+    elif has("str") then .str else error end' 2>/dev/null
+}
+
+valid_name() {
+  [[ $1 =~ ^[a-z][a-z0-9_-]*(:[a-z][a-z0-9_-]*)+$ ]] || refuse "An option has a name like general:gaps_in."
+}
+
+# What was typed, as the kind of value the option holds.
+typed() {
+  local name="$1" value="$2" now="$3"
+  case $(jq -r type <<<"$now") in
+    boolean)
+      case $value in
+        true | on | yes | 1) echo true ;;
+        false | off | no | 0) echo false ;;
+        *) refuse "$name is on or off." ;;
+      esac
+      ;;
+    number)
+      case $value in
+        true) echo 1 ;;
+        false) echo 0 ;;
+        *)
+          [[ $value =~ ^-?[0-9]+([.][0-9]+)?$ ]] || refuse "$name is a number."
+          echo "$value"
+          ;;
+      esac
+      ;;
+    *) jq -Rs 'rtrimstr("\n")' <<<"$value" ;;
+  esac
+}
+
+# The user's own file that decides an option chosen here, if one does. A toggle
+# such as no gaps can also decide, and is meant to.
+decided_by() {
+  local now leaf="${1##*:}"
+  now=$(live "$1") || return 0
+  if jq -ne --argjson now "$now" --argjson value "$2" '
+    if ($now | type) == "number" and ($value | type) == "number" then ($now - $value | fabs) < 0.001 else $now == $value end' >/dev/null; then
+    return 0
+  fi
+  grep -lE "^([^-]|-[^-])*\\b${leaf//-/_}\\b" "$HOME"/.config/hypr/*.lua 2>/dev/null | head -n 1 || true
+}
+
+case ${1:-list} in
+  list)
+    options=$(reynard-hyprland-choices get | jq -c '.options // {}')
+    if [[ ${2:-} == "--json" ]]; then
+      while IFS=$'\t' read -r name value; do
+        jq -nc --arg name "$name" --argjson value "$value" --arg file "$(decided_by "$name" "$value")" '{name: $name, value: $value, decidedBy: $file}'
+      done < <(jq -r 'to_entries[] | "\(.key)\t\(.value | tojson)"' <<<"$options") | jq -sc .
+    else
+      jq -r 'to_entries[] | "\(.key)\t\(.value)"' <<<"$options"
+    fi
+    ;;
+  get)
+    valid_name "${2:-}"
+    value=$(live "$2") || refuse "Hyprland has no option $2."
+    jq -r . <<<"$value"
+    ;;
+  set)
+    shift
+    (( $# >= 2 && $# % 2 == 0 )) || { usage >&2; exit 1; }
+    changes='{}'
+    while (( $# > 0 )); do
+      valid_name "$1"
+      if [[ $2 == "default" ]]; then
+        value=null
+      else
+        # Without Hyprland running there is nobody to ask what kind it is.
+        if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || hyprctl version >/dev/null 2>&1; then
+          now=$(live "$1") || refuse "Hyprland has no option $1."
+        else
+          now=$(jq -nc --arg value "$2" '$value | fromjson? // $value')
+        fi
+        value=$(typed "$1" "$2" "$now")
+      fi
+      changes=$(jq -c --arg name "$1" --argjson value "$value" '.[$name] = $value' <<<"$changes")
+      shift 2
+    done
+    reynard-hyprland-choices edit --argjson changes "$changes" '.options = ((.options // {}) + $changes | with_entries(select(.value != null)))'
+
+    while IFS=$'\t' read -r name value; do
+      file=$(decided_by "$name" "$value")
+      if [[ -n $file ]]; then
+        echo "Saved, but $name is set in your own ${file/#$HOME/\~}, which wins." >&2
+        overruled=1
+      fi
+    done < <(jq -r 'to_entries[] | select(.value != null) | "\(.key)\t\(.value | tojson)"' <<<"$changes")
+    exit "${overruled:-0}"
+    ;;
+  -h | --help) usage ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac

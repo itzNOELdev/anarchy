@@ -173,16 +173,16 @@ for entry in "$image_entry" config/hypr/hyprland.lua; do
 done
 pass "image and example entries respect the early switch and XDG user overrides"
 
-# What Settings writes counts for everyone: the image entry loads it itself, and
-# leaves it to a hyprland.lua of the user's own, which the app adds it to.
-echo 'den_loaded = (den_loaded or 0) + 1; io.stdout:write("settings loaded\n")' >"$user_config/hypr/den.lua"
-[[ $(run_reynard_bindings "$fresh_home" "" "$image_entry" "$user_config" | grep -c "settings loaded") == 1 ]] ||
-  fail "image entry loads what Settings saved"
-touch "$user_config/hypr/hyprland.lua"
-[[ $(run_reynard_bindings "$fresh_home" "" "$image_entry" "$user_config" | grep -c "settings loaded") == 0 ]] ||
-  fail "image entry leaves Settings' file to the user's own entry"
-rm "$user_config/hypr/hyprland.lua" "$user_config/hypr/den.lua"
-pass "what Settings saved is loaded without a hyprland.lua of one's own"
+# What was chosen in Settings loads before the user's own files, so theirs win.
+chosen_config="$tmpdir/chosen config"
+mkdir -p "$chosen_config/reynard" "$chosen_config/hypr"
+echo '{"options": {"general:gaps_in": 7}}' >"$chosen_config/reynard/hyprland.json"
+for entry in "$image_entry" config/hypr/hyprland.lua; do
+  run_reynard_bindings "$fresh_home" "" "$entry" "$chosen_config" | grep -Fxq 'gaps_in=7' || fail "$entry applies what Settings saved"
+done
+cp "$user_config/hypr/looknfeel.lua" "$chosen_config/hypr/"
+run_reynard_bindings "$fresh_home" "" "$image_entry" "$chosen_config" | grep -Fxq 'gaps_in=0' || fail "the user's own file wins over what Settings saved"
+pass "what Settings saved is loaded, and the user's own files win"
 
 printf '%s\n' 'this file has a Lua syntax error' >"$user_config/hypr/input.lua"
 if output=$(run_reynard_bindings "$fresh_home" "" "$image_entry" "$user_config" 2>&1); then

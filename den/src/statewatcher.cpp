@@ -13,7 +13,7 @@ static const QStringList hyprPatterns = {
     "appearance.animations", "display.laptopScreen", "display.mirror",
 };
 // Lists that come from Hyprland's config: the displays, shortcuts, and rules.
-static const QStringList hyprLists = {"monitors", "shortcuts", "keybindings", "windowRules", "loginItems"};
+static const QStringList hyprLists = {"monitors", "shortcuts", "keybindings", "windowRules", "loginItems", "overruled", "managed"};
 
 QList<WatchRule> StateWatcher::rules(const Paths &p) {
     const QString state = p.state + "/reynard";

@@ -1,0 +1,44 @@
+#!/bin/bash
+
+# reynard:summary=Choose what starts when you log in
+# reynard:args=[list [--json]|add <command> [<name>]|remove <command>]
+# reynard:subcommand=list [--json] — What starts when you log in
+# reynard:subcommand=add <command> [<name>] — Start something when you log in
+# reynard:subcommand=remove <command> — No longer start it
+# reynard:examples=reynard login-item | reynard login-item add signal-desktop Signal | reynard login-item remove signal-desktop
+
+# Settings goes through here too. What the user's own Hyprland files start is
+# theirs and isn't listed.
+
+set -euo pipefail
+
+usage() {
+  echo "Usage: reynard-login-item [list [--json]|add <command> [<name>]|remove <command>]"
+}
+
+what="${2:-}"
+case ${1:-list} in
+  list)
+    if [[ $what == "--json" ]]; then
+      reynard-hyprland-choices get | jq -c '.loginItems // []'
+    else
+      reynard-hyprland-choices get | jq -r '.loginItems // [] | .[] | "\(.command)\t\(.name)"'
+    fi
+    ;;
+  add | remove)
+    if [[ -z ${what// /} || $what == *$'\n'* ]]; then
+      usage >&2
+      exit 1
+    fi
+    filter='.loginItems = ((.loginItems // []) | map(select(.command != $command)))'
+    if [[ $1 == "add" ]]; then
+      filter+=' | .loginItems += [{command: $command, name: $name}]'
+    fi
+    reynard-hyprland-choices edit --arg command "$what" --arg name "${3:-$what}" "$filter"
+    ;;
+  -h | --help) usage ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac

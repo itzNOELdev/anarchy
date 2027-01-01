@@ -130,7 +130,7 @@ int main(int argc, char *argv[]) {
     store->writeThemedIcon();
     app.setWindowIcon(QIcon::fromTheme("den"));
     store->ensureIconHook();
-    store->shareDisplays();
+    store->shareChoices();
     Backend backend(store);
     backend.watch();
 

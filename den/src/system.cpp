@@ -939,7 +939,7 @@ QString Store::menuAction(const QString &action, const QString &id) {
         return tr("Unknown menu item %1").arg(id);
 
     QMutexLocker lock(&m_stateLock);
-    QJsonObject state = managedState();
+    QJsonObject state = ownState();
     QJsonObject kept = state.value("menuWhen").toObject();
     QJsonObject cascade = state.value("menuCascade").toObject();
 
@@ -1015,12 +1015,8 @@ QString Store::menuAction(const QString &action, const QString &id) {
         return error;
     state.insert("menuWhen", kept);
     state.insert("menuCascade", cascade);
-    // Menu bookkeeping has nothing to do with Hyprland, so it is saved
-    // without regenerating or reloading anything.
-    QSaveFile out(statePath());
-    const QByteArray json = reindentJson(QJsonDocument(state).toJson(QJsonDocument::Indented)).toUtf8();
-    if (!out.open(QIODevice::WriteOnly) || out.write(json) != json.size() || !out.commit())
-        return tr("Could not write %1").arg(statePath());
+    if (QString error = saveOwnState(state); !error.isEmpty())
+        return error;
     if (!skipped.isEmpty())
         return tr("Left as they are, being set over several lines in your menu file: %1").arg(skipped.join(", "));
     return {};

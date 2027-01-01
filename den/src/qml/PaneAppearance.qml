@@ -9,7 +9,7 @@ SettingsPage {
     tagline: page.current
     glyph: "\u{F03D8}"
     description: qsTr("Choose a theme for the whole desktop, and how windows and text look.")
-    lists: ["themes", "iconSets", "themedApps"]
+    lists: ["themes", "iconSets", "themedApps", "overruled"]
     readonly property var themedApps: backend.lists.themedApps || ({})
     resetPane: "appearance"
 
@@ -23,6 +23,7 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("Theme")
+        OverruledRow {}
         footer: page.switching ? qsTr("Applying “%1” to the desktop…").arg(page.current)
                                : qsTr("A theme sets the colors, wallpaper, and fonts of everything at once.")
         // The current theme, opening the gallery of all of them on a page of

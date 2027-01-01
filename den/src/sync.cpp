@@ -228,11 +228,10 @@ const QList<QPair<QString, QStringList>> &categories() {
     return list;
 }
 
-// Files in ~/.config/hypr that stay behind: the displays, what Settings
-// writes from settings that sync on their own (den.lua), backups, and lock
+// Files in ~/.config/hypr that stay behind: the displays, backups, and lock
 // files.
 bool hyprLocal(const QString &rel) {
-    static const QRegularExpression skip(R"((^|/)(monitors\.lua|den\.lua|\.lock)$|\.bak($|[.-])|\.den\.bak$|~$)");
+    static const QRegularExpression skip(R"((^|/)(monitors\.lua|\.lock)$|\.bak($|[.-])|\.den\.bak$|~$)");
     return skip.match(rel).hasMatch();
 }
 
@@ -820,12 +819,12 @@ QVariantMap Store::syncPlan() {
             }
             return out;
         };
-        const QStringList mineStart = commandsIn(state.value("autostart").toArray(), "command");
-        for (const QString &c : commandsIn(theirs.value("autostart").toArray(), "command"))
+        const QStringList mineStart = commandsIn(state.value("loginItems").toArray(), "command");
+        for (const QString &c : commandsIn(theirs.value("loginItems").toArray(), "command"))
             if (!mineStart.contains(c))
                 commands << QVariantMap{{"label", tr("Login items")}, {"command", c}};
-        const QStringList mineKeys = commandsIn(state.value("bindings").toArray(), "value");
-        for (const QString &c : commandsIn(theirs.value("bindings").toArray(), "value"))
+        const QStringList mineKeys = commandsIn(state.value("shortcuts").toArray(), "value");
+        for (const QString &c : commandsIn(theirs.value("shortcuts").toArray(), "value"))
             if (!mineKeys.contains(c))
                 commands << QVariantMap{{"label", tr("Keyboard shortcuts")}, {"command", c}};
         plan["commands"] = commands;
@@ -999,8 +998,8 @@ static QVariantList planGroups(const QVariantMap &plan) {
                                 {"detail", s.value("from").toString() + " → " + s.value("to").toString()}};
     }
     auto managedName = [](const QString &key) {
-        return key == "bindings" ? tr("Keyboard shortcuts") : key == "unbinds" ? tr("Turned-off shortcuts")
-             : key == "autostart" ? tr("Login items") : key == "windowRules" ? tr("Window rules")
+        return key == "shortcuts" ? tr("Keyboard shortcuts") : key == "shortcutsOff" ? tr("Turned-off shortcuts")
+             : key == "loginItems" ? tr("Login items") : key == "windowRules" ? tr("Window rules")
              : key == "gestures" ? tr("Gestures") : key;
     };
     for (const QString &key : plan.value("managed").toStringList())

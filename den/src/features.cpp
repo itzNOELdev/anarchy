@@ -422,11 +422,10 @@ QVariantList Store::otherWindowRules() const {
     const QDir appRules(m_paths.reynard + "/default/hypr/apps");
     for (const QString &name : appRules.entryList({"*.lua"}, QDir::Files, QDir::Name))
         files << File{appRules.filePath(name), "apps/" + name, "reynard"};
-    // The user's own files, but not the one Settings writes: its rules are
-    // listed as Settings' own.
+    // The user's own files.
     const QDir own(m_paths.config + "/hypr");
     for (const QString &name : own.entryList({"*.lua"}, QDir::Files, QDir::Name))
-        if (name != "den.lua" && name != "hyprland.lua")
+        if (name != "hyprland.lua")
             files << File{own.filePath(name), "~/.config/hypr/" + name, "config"};
 
     QString code = "local FILES = {\n";
@@ -641,8 +640,8 @@ QVariant Store::listMore(const QString &name) {
         }
         const QJsonObject state = managedState();
         return QVariantMap{{"bound", bound},
-                           {"custom", state.value("bindings").toArray().toVariantList()},
-                           {"disabled", state.value("unbinds").toArray().toVariantList()},
+                           {"custom", state.value("shortcuts").toArray().toVariantList()},
+                           {"disabled", state.value("shortcutsOff").toArray().toVariantList()},
                            {"listed", parseKeybindings(output("reynard-menu-keybindings", {"--print"}, 10000))}};
     }
     if (name == "backstage") {
@@ -676,7 +675,7 @@ QVariant Store::listMore(const QString &name) {
                 fromFile << m.captured(2);
         }
         const QVariantList all = apps();
-        QVariantList managed = managedState().value("autostart").toArray().toVariantList();
+        QVariantList managed = managedState().value("loginItems").toArray().toVariantList();
         for (QVariant &v : managed) {
             QVariantMap item = v.toMap();
             const QString command = item.value("command").toString();
@@ -784,6 +783,20 @@ QVariant Store::listMore(const QString &name) {
         });
         return QVariantMap{{"folders", out.mid(0, 12)}};
     }
+    if (name == "overruled") {
+        // Options chosen here that a file of the user's own decides instead.
+        QVariantList out;
+        for (const QJsonValue &v : QJsonDocument::fromJson(output("reynard-option", {"list", "--json"}, 10000).toUtf8()).array()) {
+            const QJsonObject o = v.toObject();
+            const QString file = QFileInfo(o.value("decidedBy").toString()).completeBaseName();
+            if (file.isEmpty())
+                continue;
+            for (const Setting &s : m_settings)
+                if (s.hyprOption == o.value("name").toString())
+                    out << QVariantMap{{"pane", s.pane}, {"label", s.label}, {"file", file}};
+        }
+        return out;
+    }
     if (name == "managed") {
         // Everything Settings has changed, so it can be seen and undone.
         const QJsonObject state = managedState();
@@ -792,16 +805,16 @@ QVariant Store::listMore(const QString &name) {
         for (const Setting &s : m_settings)
             if (!s.hyprOption.isEmpty())
                 labels.insert(s.hyprOption, s.label);
-        const QJsonObject hypr = state.value("hypr").toObject();
+        const QJsonObject hypr = state.value("options").toObject();
         for (auto it = hypr.begin(); it != hypr.end(); ++it)
             out << QVariantMap{{"kind", "hypr"}, {"key", it.key()}, {"label", labels.value(it.key(), it.key())},
                                {"value", it.value().toVariant()}};
-        for (const QJsonValue &b : state.value("bindings").toArray())
+        for (const QJsonValue &b : state.value("shortcuts").toArray())
             out << QVariantMap{{"kind", "binding"}, {"key", b.toObject().value("keys")}, {"label", b.toObject().value("keys")},
                                {"value", b.toObject().value("description")}};
-        for (const QJsonValue &k : state.value("unbinds").toArray())
+        for (const QJsonValue &k : state.value("shortcutsOff").toArray())
             out << QVariantMap{{"kind", "unbind"}, {"key", k.toString()}, {"label", k.toString()}, {"value", "off"}};
-        for (const QJsonValue &a : state.value("autostart").toArray())
+        for (const QJsonValue &a : state.value("loginItems").toArray())
             out << QVariantMap{{"kind", "autostart"}, {"key", a.toObject().value("command")}, {"label", a.toObject().value("name")},
                                {"value", a.toObject().value("command")}};
         const QJsonArray rules = state.value("windowRules").toArray();
@@ -809,8 +822,8 @@ QVariant Store::listMore(const QString &name) {
             out << QVariantMap{{"kind", "rule"}, {"key", QString::number(i)},
                                {"label", rules[i].toObject().value("class").toString(rules[i].toObject().value("title").toString())},
                                {"value", ""}};
-        if (state.value("gestures").toObject().value("disableDefaults").toBool())
-            out << QVariantMap{{"kind", "gesture"}, {"key", "disableDefaults"}, {"label", "Touchpad gestures"}, {"value", false}};
+        if (!state.value("gestures").toBool(true))
+            out << QVariantMap{{"kind", "gesture"}, {"key", "gestures"}, {"label", "Touchpad gestures"}, {"value", false}};
         return out;
     }
     return {};
@@ -823,7 +836,8 @@ QString Store::updateState(const std::function<QString(QJsonObject &)> &change) 
     QJsonObject state = managedState();
     if (QString error = change(state); !error.isEmpty())
         return error;
-    return applyState(state);
+    return runOk("reynard-hyprland-choices",
+                 {"edit", "--argjson", "next", QJsonDocument(state).toJson(QJsonDocument::Compact), "$next"}, 15000);
 }
 
 QString Store::actMore(const QString &action, const QVariantList &args) {
@@ -974,108 +988,30 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
         return runOk("reynard-crash-mute", {"--", a0, "off"});
     }
 
-    if (action == "shortcut.add") {
-        // args: keys, description, kind, value
-        const QString keys = normalizeKeys(a0), kind = args.value(2).toString(), value = args.value(3).toString().trimmed();
-        if (!Hypr::validKeys(keys))
-            return tr("Press a key combination with at least one modifier, like Super + E");
-        // A letter, digit, or symbol on its own (or with Shift) would stop
-        // typing it in every app.
-        const QString key = keys.section(" + ", -1);
-        const bool typing = key.size() == 1 || key.startsWith("code:");
-        if (typing && !keys.contains("SUPER") && !keys.contains("CTRL") && !keys.contains("ALT"))
-            return tr("Add Super, Ctrl, or Alt, or that key stops typing in every app");
-        if (!QStringList{"launch", "command", "webapp", "menu"}.contains(kind) || value.isEmpty() || value.contains('\n'))
-            return tr("Choose what the shortcut does");
-        if (kind == "webapp" && !value.startsWith("https://") && !value.startsWith("http://"))
-            return tr("The address starts with https://");
-        return updateState([&](QJsonObject &state) {
-            QJsonArray bindings;
-            for (const QJsonValue &b : state.value("bindings").toArray())
-                if (normalizeKeys(b.toObject().value("keys").toString()) != keys)
-                    bindings << b;
-            bindings << QJsonObject{{"keys", keys}, {"description", args.value(1).toString().trimmed()}, {"kind", kind}, {"value", value}};
-            state.insert("bindings", bindings);
-            // A shortcut that was turned off is back in use.
-            QJsonArray unbinds;
-            for (const QJsonValue &k : state.value("unbinds").toArray())
-                if (normalizeKeys(k.toString()) != keys)
-                    unbinds << k;
-            state.insert("unbinds", unbinds);
-            return QString();
-        });
-    }
-    if (action == "shortcut.remove" || action == "shortcut.enable" || action == "shortcut.disable") {
-        const QString keys = normalizeKeys(a0);
-        if (!Hypr::validKeys(keys))
-            return tr("Unknown shortcut %1").arg(a0);
-        return updateState([&](QJsonObject &state) {
-            const QString list = action == "shortcut.remove" ? "bindings" : "unbinds";
-            QJsonArray kept;
-            for (const QJsonValue &v : state.value(list).toArray()) {
-                const QString k = v.isObject() ? v.toObject().value("keys").toString() : v.toString();
-                if (normalizeKeys(k) != keys)
-                    kept << v;
-            }
-            if (action == "shortcut.disable")
-                kept << keys;
-            state.insert(list, kept);
-            return QString();
-        });
-    }
-
+    // Reynard's own commands keep these, and say what is wrong with one.
+    if (action == "shortcut.add") // args: keys, description, kind, value
+        return runOk("reynard-shortcut", {"add", a0, args.value(2).toString(), args.value(3).toString().trimmed(),
+                                          args.value(1).toString().trimmed()}, 15000);
+    if (action == "shortcut.remove")
+        return runOk("reynard-shortcut", {"remove", a0}, 15000);
+    if (action == "shortcut.enable" || action == "shortcut.disable")
+        return runOk("reynard-shortcut", {action == "shortcut.enable" ? "on" : "off", a0}, 15000);
     if (action == "autostart.add" || action == "autostart.remove") {
-        const QString command = a0.trimmed();
-        if (command.isEmpty() || command.contains('\n'))
+        const QString command = a0.trimmed(), name = args.value(1).toString().trimmed();
+        if (command.isEmpty())
             return tr("Enter a command or choose an app");
-        return updateState([&](QJsonObject &state) {
-            QJsonArray items;
-            for (const QJsonValue &v : state.value("autostart").toArray())
-                if (v.toObject().value("command").toString() != command)
-                    items << v;
-            if (action == "autostart.add")
-                items << QJsonObject{{"command", command}, {"name", args.value(1).toString().isEmpty() ? command : args.value(1).toString()}};
-            state.insert("autostart", items);
-            return QString();
-        });
+        if (action == "autostart.remove")
+            return runOk("reynard-login-item", {"remove", command}, 15000);
+        return runOk("reynard-login-item", {"add", command, name.isEmpty() ? command : name}, 15000);
     }
-
-    if (action == "rule.add") {
-        const QJsonObject rule = QJsonObject::fromVariantMap(args.value(0).toMap());
-        if (rule.value("class").toString().isEmpty() && rule.value("title").toString().isEmpty())
-            return tr("Choose an app the rule is for");
-        return updateState([&](QJsonObject &state) {
-            QJsonArray rules = state.value("windowRules").toArray();
-            rules << rule;
-            state.insert("windowRules", rules);
-            return QString();
-        });
+    if (action == "rule.add" || action == "rule.update") {
+        const bool add = action == "rule.add";
+        const QByteArray rule = QJsonDocument(QJsonObject::fromVariantMap(args.value(add ? 0 : 1).toMap())).toJson(QJsonDocument::Compact);
+        return runOk("reynard-window-rule", add ? QStringList{"add", "--json", rule}
+                                                : QStringList{"change", QString::number(a0.toInt() + 1), "--json", rule}, 15000);
     }
-    if (action == "rule.update") {
-        const int index = a0.toInt();
-        const QJsonObject rule = QJsonObject::fromVariantMap(args.value(1).toMap());
-        if (rule.value("class").toString().isEmpty() && rule.value("title").toString().isEmpty())
-            return tr("Choose an app the rule is for");
-        return updateState([&](QJsonObject &state) {
-            QJsonArray rules = state.value("windowRules").toArray();
-            if (index < 0 || index >= rules.size())
-                return tr("That rule is gone already");
-            rules[index] = rule;
-            state.insert("windowRules", rules);
-            return QString();
-        });
-    }
-    if (action == "rule.remove") {
-        const int index = a0.toInt();
-        return updateState([&](QJsonObject &state) {
-            QJsonArray rules = state.value("windowRules").toArray();
-            if (index < 0 || index >= rules.size())
-                return tr("That rule is gone already");
-            rules.removeAt(index);
-            state.insert("windowRules", rules);
-            return QString();
-        });
-    }
+    if (action == "rule.remove")
+        return runOk("reynard-window-rule", {"remove", QString::number(a0.toInt() + 1)}, 15000);
 
     if (action.startsWith("firewall.")) {
         // Turning it on or off needs root; pkexec puts the password prompt on
@@ -1133,22 +1069,15 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
             return actMore("autostart.remove", {key});
         if (kind == "rule")
             return actMore("rule.remove", {key});
-        return updateState([&](QJsonObject &state) {
-            if (kind == "hypr") {
-                QJsonObject hypr = state.value("hypr").toObject();
-                hypr.remove(key);
-                state.insert("hypr", hypr);
-            } else if (kind == "gesture") {
-                state.remove("gestures");
-            } else {
-                return tr("Unknown change %1").arg(kind);
-            }
-            return QString();
-        });
+        if (kind == "hypr")
+            return resetHypr(key);
+        if (kind == "gesture")
+            return write("trackpad.gestures", true);
+        return tr("Unknown change %1").arg(kind);
     }
     if (action == "managed.resetAll") {
         return updateState([](QJsonObject &state) {
-            for (const char *key : {"hypr", "gestures", "bindings", "unbinds", "autostart", "windowRules"})
+            for (const char *key : {"options", "gestures", "shortcuts", "shortcutsOff", "loginItems", "windowRules"})
                 state.remove(key);
             return QString();
         });
@@ -1236,7 +1165,7 @@ QJsonObject Store::exportSettings() {
 }
 
 const QStringList &importableManaged() {
-    static const QStringList keys{"bindings", "unbinds", "autostart", "windowRules", "gestures"};
+    static const QStringList keys{"shortcuts", "shortcutsOff", "loginItems", "windowRules", "gestures"};
     return keys;
 }
 
@@ -1245,7 +1174,7 @@ const QStringList &importableManaged() {
 QJsonValue Store::cleanManaged(const QString &key, const QJsonValue &value) const {
     auto oneLine = [](const QString &s) { return !s.trimmed().isEmpty() && !s.contains('\n') && !s.contains('\r'); };
     QJsonArray out;
-    if (key == "bindings") {
+    if (key == "shortcuts") {
         for (const QJsonValue &v : value.toArray()) {
             const QJsonObject b = v.toObject();
             const QString keys = normalizeKeys(b.value("keys").toString()), kind = b.value("kind").toString();
@@ -1258,13 +1187,13 @@ QJsonValue Store::cleanManaged(const QString &key, const QJsonValue &value) cons
         }
         return out;
     }
-    if (key == "unbinds") {
+    if (key == "shortcutsOff") {
         for (const QJsonValue &v : value.toArray())
             if (Hypr::validKeys(normalizeKeys(v.toString())))
                 out << normalizeKeys(v.toString());
         return out;
     }
-    if (key == "autostart") {
+    if (key == "loginItems") {
         for (const QJsonValue &v : value.toArray()) {
             const QString command = v.toObject().value("command").toString().trimmed();
             if (oneLine(command))
@@ -1278,10 +1207,8 @@ QJsonValue Store::cleanManaged(const QString &key, const QJsonValue &value) cons
                 out << v;
         return out;
     }
-    if (key == "gestures") {
-        const bool disabled = value.toObject().value("disableDefaults").toBool();
-        return disabled ? QJsonValue(QJsonObject{{"disableDefaults", true}}) : QJsonValue::Undefined;
-    }
+    if (key == "gestures")
+        return value.toBool(true) ? QJsonValue(QJsonValue::Undefined) : QJsonValue(false);
     return QJsonValue::Undefined;
 }
 
@@ -1296,22 +1223,22 @@ QString Store::importSettings(const QJsonObject &doc, bool withCommands) {
     if (!managed.isEmpty()) {
         const QString error = updateState([&](QJsonObject &state) {
             for (auto it = managed.begin(); it != managed.end(); ++it) {
-                if (withCommands || (it.key() != "autostart" && it.key() != "bindings")) {
+                if (withCommands || (it.key() != "loginItems" && it.key() != "shortcuts")) {
                     state.insert(it.key(), it.value());
                     continue;
                 }
                 // A command this computer doesn't run yet isn't added from a
                 // file no one has looked at; it is named in the result.
-                const QString field = it.key() == "autostart" ? "command" : "value";
+                const QString field = it.key() == "loginItems" ? "command" : "value";
                 QStringList mine;
                 for (const QJsonValue &v : state.value(it.key()).toArray())
                     mine << v.toObject().value(field).toString();
                 QJsonArray kept;
                 for (const QJsonValue &v : it.value().toArray()) {
                     const QJsonObject o = v.toObject();
-                    const bool runs = it.key() == "autostart" || o.value("kind").toString() == "command";
+                    const bool runs = it.key() == "loginItems" || o.value("kind").toString() == "command";
                     if (runs && !mine.contains(o.value(field).toString()))
-                        failed << (it.key() == "autostart" ? tr("Login items") : tr("Keyboard shortcuts")) + ": " + o.value(field).toString();
+                        failed << (it.key() == "loginItems" ? tr("Login items") : tr("Keyboard shortcuts")) + ": " + o.value(field).toString();
                     else
                         kept << v;
                 }
@@ -1323,7 +1250,7 @@ QString Store::importSettings(const QJsonObject &doc, bool withCommands) {
             failed << error;
     }
     const QJsonObject settings = doc.value("settings").toObject();
-    // Hyprland's options go into the generated file together, so Hyprland
+    // Hyprland's options are set together, so Hyprland
     // reloads once rather than once for each.
     QVariantMap hypr;
     QStringList hyprLabels;

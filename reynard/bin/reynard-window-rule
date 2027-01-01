@@ -1,0 +1,113 @@
+#!/bin/bash
+
+# reynard:summary=Choose how an app's windows open: floating, on a workspace, at a size and more
+# reynard:args=[list [--json]|add <choice>...|change <number> <choice>...|remove <number>]
+# reynard:subcommand=list [--json] — The rules made here or in Settings
+# reynard:subcommand=add <choice>... — Make a rule
+# reynard:subcommand=change <number> <choice>... — Put another in a rule's place
+# reynard:subcommand=remove <number> — Take a rule away
+# reynard:examples=reynard window-rule | reynard window-rule add class="^(mpv)$" float width=1280 height=720 | reynard window-rule add class="^(signal)$" workspace=3 display=DP-1 | reynard window-rule remove 1
+
+# Settings goes through here too. Rules in the user's own Hyprland files load
+# after these, so they win. A workspace is the number the user sees, on the
+# display named, or on the one in use.
+
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage: reynard-window-rule [list [--json]|add <choice>...|change <number> <choice>...|remove <number>]
+
+Which windows, one of these or both, as patterns:
+  class="^(mpv)$"  title="^(Picture in picture)$"
+How they open:
+  float  tile  center  fullscreen  maximize  pin
+  workspace=1-10|special:<name>  display=<display>  width=<pixels> height=<pixels>  opacity=0.1-1
+USAGE
+}
+
+refuse() {
+  echo "$1" >&2
+  exit 1
+}
+
+# The rule as JSON, from its choices or, as Settings has it, from JSON.
+build() {
+  rule='{}'
+  if [[ ${1:-} == "--json" ]]; then
+    rule=$(jq -ce 'if type == "object" then . else error end' <<<"${2:-}" 2>/dev/null) || refuse "That isn't a rule."
+  else
+    local choice key value
+    for choice in "$@"; do
+      key="${choice%%=*}" value="${choice#*=}"
+      case $key in
+        float | tile | center | fullscreen | maximize | pin)
+          [[ $choice == "$key" || $value == "true" ]] || refuse "$key has no value."
+          rule=$(jq -c --arg key "$key" '.[$key] = true' <<<"$rule")
+          ;;
+        class | title | workspace | display) rule=$(jq -c --arg key "$key" --arg value "$value" '.[$key] = $value' <<<"$rule") ;;
+        width | height | opacity)
+          [[ $value =~ ^[0-9]+([.][0-9]+)?$ ]] || refuse "$key is a number."
+          rule=$(jq -c --arg key "$key" --argjson value "$value" '.[$key] = $value' <<<"$rule")
+          ;;
+        *) refuse "No such choice: $key." ;;
+      esac
+    done
+  fi
+
+  local problem
+  problem=$(jq -r '
+    if ((.class // "") + (.title // "")) == "" then "Say which windows, by class or title."
+    elif any(.class, .title; . != null and test("\n")) then "A class or title is one line."
+    elif .workspace != null and (.workspace | tostring | test("^([1-9]|10|special:[A-Za-z0-9_-]{1,24})$") | not) then "workspace is 1 to 10, or special:<name>."
+    elif (.width != null) != (.height != null) then "A size needs both width and height."
+    elif .width != null and ([.width, .height] | any(. < 100 or . > 10000)) then "width and height are between 100 and 10000."
+    elif .opacity != null and (.opacity < 0.1 or .opacity > 1) then "opacity is between 0.1 and 1."
+    else "" end' <<<"$rule")
+  [[ -z $problem ]] || refuse "$problem"
+
+  # Kept by the display itself, as a dock renames connectors.
+  local display
+  display=$(jq -r '.display // ""' <<<"$rule")
+  if [[ $display =~ ^[A-Za-z0-9._-]+$ ]]; then
+    rule=$(jq -c --arg display "$(reynard-hyprland-monitor-identity "$display")" '.display = $display' <<<"$rule")
+  fi
+}
+
+numbered() {
+  if [[ ! ${1:-} =~ ^[1-9][0-9]*$ ]] || (( $1 > $(reynard-hyprland-choices get | jq '.windowRules // [] | length') )); then
+    refuse "There is no rule ${1:-}. See: reynard window-rule"
+  fi
+}
+
+command="${1:-list}"
+(( $# == 0 )) || shift
+case $command in
+  list)
+    if [[ ${1:-} == "--json" ]]; then
+      reynard-hyprland-choices get | jq -c '.windowRules // []'
+    else
+      reynard-hyprland-choices get | jq -r '.windowRules // [] | to_entries[] | "\(.key + 1)\t\(.value | to_entries | map(if .value == true then .key else "\(.key)=\(.value)" end) | join("  "))"'
+    fi
+    ;;
+  add)
+    build "$@"
+    reynard-hyprland-choices edit --argjson rule "$rule" '.windowRules = (.windowRules // []) + [$rule]'
+    ;;
+  change)
+    numbered "${1:-}"
+    at=$(( $1 - 1 ))
+    shift
+    build "$@"
+    reynard-hyprland-choices edit --argjson at "$at" --argjson rule "$rule" '.windowRules[$at] = $rule'
+    ;;
+  remove)
+    numbered "${1:-}"
+    reynard-hyprland-choices edit --argjson at "$(( $1 - 1 ))" 'del(.windowRules[$at])'
+    ;;
+  -h | --help) usage ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac

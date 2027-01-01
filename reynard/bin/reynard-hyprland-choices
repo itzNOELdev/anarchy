@@ -1,0 +1,67 @@
+#!/bin/bash
+
+# reynard:summary=Read or change what Settings and the option, shortcut, login-item and window-rule commands chose
+# reynard:args=get | edit [<jq option>...] <jq filter>
+# reynard:hidden=true
+
+# They keep it in ~/.config/reynard/hyprland.json, which default/hypr/choices.lua
+# reads (and describes) before the user's own Hyprland files. Those are never
+# written. A change Hyprland reports an error for is taken back.
+
+set -euo pipefail
+
+file="$HOME/.config/reynard/hyprland.json"
+
+current() {
+  if [[ ! -s $file ]]; then
+    echo '{}'
+  elif ! jq -e 'if type == "object" then . else error end' "$file" 2>/dev/null; then
+    echo "$file has a mistake in it, so it is left alone. Fix it, or move it away to start afresh." >&2
+    return 1
+  fi
+}
+
+errors() {
+  hyprctl configerrors 2>/dev/null | sed '/^[[:space:]]*$/d; /^no errors$/d' | sort -u || true
+}
+
+# In one go, through a link that dotfiles may have put there.
+save() {
+  local target tmp
+  mkdir -p "${file%/*}"
+  target=$(readlink -f "$file")
+  tmp=$(mktemp "$target.XXXXXX")
+  cat >"$tmp"
+  chmod --reference="$target" "$tmp" 2>/dev/null || chmod 644 "$tmp"
+  mv "$tmp" "$target"
+}
+
+case ${1:-} in
+  get)
+    current
+    ;;
+  edit)
+    shift
+    # One change at a time, or two together would each lose the other's.
+    exec 9>"${XDG_RUNTIME_DIR:-/tmp}/reynard-hyprland-choices.lock"
+    flock 9
+    before=$(current)
+    after=$(jq "$@" <<<"$before")
+    after=$(jq 'with_entries(select(.value != {} and .value != [] and .value != null))' <<<"$after")
+    [[ $after != "$before" ]] || exit 0
+    known=$(errors)
+    save <<<"$after"
+    hyprctl reload >/dev/null 2>&1 || exit 0
+    new=$(comm -13 <(printf '%s\n' "$known") <(errors))
+    if [[ -n $new ]]; then
+      save <<<"$before"
+      hyprctl reload >/dev/null 2>&1 || true
+      echo "Hyprland rejected the change: $new" >&2
+      exit 1
+    fi
+    ;;
+  *)
+    echo "Usage: reynard-hyprland-choices get | edit [<jq option>...] <jq filter>" >&2
+    exit 1
+    ;;
+esac

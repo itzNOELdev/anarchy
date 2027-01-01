@@ -100,16 +100,13 @@ Settings never rewrites a file you wrote.
 - Where Reynard has a command for something (`reynard theme set`,
   `reynard hyprland corners`, `reynard bar position`, `reynard toggle ...`),
   Settings runs that command, so it behaves exactly as Reynard's menus do.
-- Hyprland options (keyboard, mouse, trackpad, gaps, focus, displays) go into
-  one generated file, `~/.config/hypr/den.lua`, loaded after your own
-  config. After every change Settings reloads Hyprland and checks
-  `hyprctl configerrors`; if Hyprland rejects the change, it is rolled back.
-  Delete a line there (or run `den reset <id>`) to hand that option
-  back to your own files. The choices behind the file are kept in
-  `~/.config/reynard/den.json`.
-- So are your own shortcuts, login items and window rules. Every change
-  Settings keeps there is listed under General >
-  Changes & Backup, with a reset for each.
+- Hyprland options (keyboard, mouse, trackpad, gaps, focus), your shortcuts,
+  login items and window rules go through `reynard option`, `reynard shortcut`,
+  `reynard login-item` and `reynard window-rule`, which keep them in
+  `~/.config/reynard/hyprland.json`. Hyprland loads them before your own files,
+  so yours win, and Settings says so where one does. A change Hyprland reports
+  an error for is taken back. Every one is listed under General > Changes &
+  Backup, with a reset for each.
 - Night Light belongs to `reynard nightlight`, which the bar, Hob and the menu
   use too.
 - Idle and lock times are written into `~/.config/reynard/shell.json` in

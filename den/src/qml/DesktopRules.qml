@@ -10,7 +10,7 @@ SettingsPage {
     id: page
     configFiles: ["hyprland", "looknfeel"]
     pane: ""
-    lists: ["windowRules", "apps"]
+    lists: ["windowRules", "apps", "monitors"]
     settings: ["appearance.transparency"]
 
     readonly property var info: backend.lists.windowRules || ({})
@@ -27,8 +27,18 @@ SettingsPage {
     // doesn't also open the rule it removes.
     property bool ignoreTap: false
 
+    // The displays a workspace can be on. A rule keeps the display itself, so it
+    // finds it on any port; one that isn't connected stays in the list.
+    readonly property var displays: {
+        const found = (backend.lists.monitors || []).filter(m => !m.mirrorOf).map(m => ({ value: m.identity, text: m.description || m.name }))
+        const kept = editing >= 0 ? (rules[editing] || {}).display : ""
+        if (kept && !found.some(d => d.value === kept)) found.push({ value: kept, text: kept })
+        return [{ value: "", text: qsTr("The one in use") }].concat(found)
+    }
+    function nameOf(identity) { return (displays.find(d => d.value === identity) || { text: identity }).text }
+
     // The keys the form sets; anything else a rule has is kept as it is.
-    readonly property var formKeys: ["class", "title", "float", "tile", "center", "workspace", "width", "height",
+    readonly property var formKeys: ["class", "title", "float", "tile", "center", "workspace", "display", "width", "height",
                                      "opacity", "pin", "fullscreen"]
 
     // ---- How a rule reads ---------------------------------------------------
@@ -82,7 +92,8 @@ SettingsPage {
         if (rule.float) parts.push(qsTr("floating"))
         if (rule.tile) parts.push(qsTr("tiled"))
         if (rule.center) parts.push(qsTr("centered"))
-        if (rule.workspace) parts.push(qsTr("on workspace %1").arg(rule.workspace))
+        if (rule.workspace) parts.push(rule.display ? qsTr("on workspace %1 of %2").arg(rule.workspace).arg(nameOf(rule.display))
+                                                   : qsTr("on workspace %1").arg(rule.workspace))
         const wh = size(rule)
         if (wh) parts.push(qsTr("%1 × %2").arg(wh[0]).arg(wh[1]))
         if (rule.opacity) parts.push(qsTr("%1% opaque").arg(Math.round(rule.opacity * 100)))
@@ -92,7 +103,7 @@ SettingsPage {
         if (rule.maximize) parts.push(qsTr("maximized"))
         if (rule.idle_inhibit) parts.push(qsTr("keeps the screen awake"))
         if (rule.no_screen_share) parts.push(qsTr("hidden from screen sharing"))
-        const said = ["float", "tile", "center", "workspace", "opacity", "transparent", "pin", "fullscreen", "maximize",
+        const said = ["float", "tile", "center", "workspace", "display", "opacity", "transparent", "pin", "fullscreen", "maximize",
                       "idle_inhibit", "no_screen_share"]
         const rest = Object.keys(rule).filter(k => known.indexOf(k) < 0 && said.indexOf(k) < 0).length
         if (rest > 0) parts.push(qsTr("%n other settings", "", rest))
@@ -111,7 +122,7 @@ SettingsPage {
         windowTitle.pattern = ""
         layout.currentIndex = 0
         centered.checked = pinned.checked = fullscreen.checked = false
-        workspace.currentIndex = 0
+        workspace.currentIndex = display.currentIndex = 0
         sizeWidth.text = sizeHeight.text = ""
         opacitySlider.value = 1
     }
@@ -132,6 +143,7 @@ SettingsPage {
         fullscreen.checked = !!rule.fullscreen
         const ws = Number(rule.workspace)
         workspace.currentIndex = ws >= 1 && ws <= 10 && String(ws) === String(rule.workspace) ? ws : 0
+        display.currentIndex = Math.max(0, displays.findIndex(d => d.value === (rule.display || "")))
         const wh = size(rule)
         sizeWidth.text = wh ? String(wh[0]) : ""
         sizeHeight.text = wh ? String(wh[1]) : ""
@@ -180,6 +192,7 @@ SettingsPage {
         if (layout.currentIndex === 2) rule.tile = true
         if (centered.checked) rule.center = true
         if (workspace.currentIndex > 0) rule.workspace = workspace.currentText
+        if (workspace.currentIndex > 0 && display.currentIndex > 0) rule.display = displays[display.currentIndex].value
         if (sizeWidth.text && sizeHeight.text) { rule.width = Number(sizeWidth.text); rule.height = Number(sizeHeight.text) }
         if (opacitySlider.value < 1) rule.opacity = opacitySlider.value
         if (pinned.checked) rule.pin = true
@@ -304,6 +317,17 @@ SettingsPage {
             }
         }
         SettingRow {
+            visible: workspace.currentIndex > 0 && page.displays.length > 2
+            label: qsTr("On display")
+            ChoiceBox {
+                id: display
+                maxWidth: Math.round(260 * ui.scale)
+                model: page.displays.map(d => d.text)
+                currentIndex: 0
+                Accessible.name: qsTr("Display")
+            }
+        }
+        SettingRow {
             label: qsTr("Size")
             sublabel: qsTr("For floating windows; leave empty to let the app decide")
             DenField { id: sizeWidth; width: Math.round(90 * ui.scale); placeholderText: qsTr("Width"); validator: IntValidator { bottom: 100; top: 10000 } }
@@ -354,7 +378,7 @@ SettingsPage {
     SettingsGroup {
         visible: page.others.length > 0
         title: qsTr("Other Rules")
-        footer: qsTr("Set by Reynard or your own Hyprland files. Open one to change it: Settings saves the change as a rule of yours, which wins where the two differ.")
+        footer: qsTr("Set by Reynard or your own Hyprland files. Open one of Reynard's to change it: Settings saves the change as a rule of yours, which wins where the two differ. One of your own opens its file, which wins over what you choose here.")
         collapsible: true
         collapsed: !page.othersOpen
         summary: qsTr("%n rules", "", page.others.length)
@@ -368,7 +392,8 @@ SettingsPage {
                 glyph: "\u{F05B2}"
                 clickable: true
                 selected: page.basedOn === modelData
-                onActivated: page.override(modelData)
+                onActivated: modelData.source === "config"
+                    ? backend.act("edit", [modelData.file.replace(/^.*\//, "").replace(/\.lua$/, "")]) : page.override(modelData)
             }
         }
     }

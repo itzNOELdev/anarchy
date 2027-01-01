@@ -1,0 +1,111 @@
+#!/bin/bash
+
+# reynard:summary=Add hotkeys of your own, and turn off ones you don't want
+# reynard:args=[list [--json]|add <keys> <launch|command|webapp|menu> <what> [<description>]|remove <keys>|off <keys>|on <keys>|gestures on|off]
+# reynard:subcommand=list [--json] — The hotkeys added and turned off here or in Settings
+# reynard:subcommand=add <keys> <launch|command|webapp|menu> <what> [<description>] — Add a hotkey, replacing what the keys did
+# reynard:subcommand=remove <keys> — Take away one you added
+# reynard:subcommand=off <keys> — Turn off one of Reynard's
+# reynard:subcommand=on <keys> — Turn it back on
+# reynard:subcommand=gestures [on|off] — Reynard's touchpad gestures
+# reynard:examples=reynard shortcut add "SUPER + E" launch foot "Terminal" | reynard shortcut add "SUPER + ALT + N" command "reynard-toggle-nightlight" | reynard shortcut off "SUPER + K"
+
+# Settings goes through here too. Hotkeys in the user's own Hyprland files are
+# theirs, and load after these.
+
+set -euo pipefail
+
+usage() {
+  echo "Usage: reynard-shortcut [list [--json]|add <keys> <launch|command|webapp|menu> <what> [<description>]|remove|off|on <keys>|gestures [on|off]]"
+}
+
+refuse() {
+  echo "$1" >&2
+  exit 1
+}
+
+# SUPER + SHIFT + F, however it was typed.
+normalize() {
+  local part key="" super="" shift_key="" ctrl="" alt=""
+  local typed="${1^^}"
+  local -a parts
+  read -ra parts <<<"${typed//+/ }"
+  for part in "${parts[@]}"; do
+    case $part in
+      SUPER | WIN | MOD4) super="SUPER + " ;;
+      SHIFT) shift_key="SHIFT + " ;;
+      CTRL | CONTROL) ctrl="CTRL + " ;;
+      ALT | MOD1) alt="ALT + " ;;
+      CODE:* | MOUSE:*) key="${part,,}" ;;
+      *) key="$part" ;;
+    esac
+  done
+  keys="$super$ctrl$alt$shift_key$key"
+  [[ $key =~ ^([A-Z0-9_]{1,24}|code:[0-9]{1,3}|mouse:[0-9]{3})$ ]] || refuse "Keys are written like \"SUPER + SHIFT + F\"."
+}
+
+# Says so when something else still has the keys: a file of the user's own,
+# which loads later and wins.
+settled() {
+  local mask=0 key="${keys##* }" others
+  [[ $keys != *"SUPER +"* ]] || (( mask += 64 ))
+  [[ $keys != *"CTRL +"* ]] || (( mask += 4 ))
+  [[ $keys != *"ALT +"* ]] || (( mask += 8 ))
+  [[ $keys != *"SHIFT +"* ]] || (( mask += 1 ))
+  others=$(hyprctl -j binds 2>/dev/null | jq -r --argjson mask "$mask" --arg key "$key" --arg ours "${1:-}" '
+    first(.[] | select(.modmask == $mask and (.submap // "") == "" and ((.key | ascii_upcase) == $key or "code:\(.keycode)" == $key)
+      and ($ours == "" or .description != $ours))) | .description // "something else"') || return 0
+  if [[ -n $others ]]; then
+    echo "Saved, but your own Hyprland files give $keys to '$others', and they win." >&2
+    exit 1
+  fi
+}
+
+command="${1:-list}"
+case $command in
+  list)
+    chosen=$(reynard-hyprland-choices get)
+    if [[ ${2:-} == "--json" ]]; then
+      jq -c '{own: (.shortcuts // []), off: (.shortcutsOff // []), gestures: (.gestures != false)}' <<<"$chosen"
+    else
+      jq -r '(.shortcuts // [] | .[] | "\(.keys)\t\(.description)\t\(.kind) \(.value)"), (.shortcutsOff // [] | .[] | "\(.)\toff")' <<<"$chosen"
+    fi
+    ;;
+  add)
+    normalize "${2:-}"
+    kind="${3:-}" value="${4:-}" description="${5:-${4:-}}"
+    # On its own it would stop typing in every app.
+    if [[ ! $keys =~ (SUPER|CTRL|ALT)\ \+ && ( ${keys##* } =~ ^.$ || ${keys##* } == code:* ) ]]; then
+      refuse "Add Super, Ctrl or Alt, or that key stops typing in every app."
+    fi
+    [[ $kind =~ ^(launch|command|webapp|menu)$ && -n ${value// /} && $value != *$'\n'* && $description != *$'\n'* ]] || { usage >&2; exit 1; }
+    [[ $kind != "webapp" || $value =~ ^https?:// ]] || refuse "The address starts with https://."
+    reynard-hyprland-choices edit --arg keys "$keys" --arg kind "$kind" --arg value "$value" --arg description "$description" '
+      .shortcuts = ((.shortcuts // []) | map(select(.keys != $keys))) + [{keys: $keys, description: $description, kind: $kind, value: $value}]
+      | .shortcutsOff = ((.shortcutsOff // []) - [$keys])'
+    settled "$description"
+    ;;
+  remove | on | off)
+    normalize "${2:-}"
+    case $command in
+      remove) filter='.shortcuts = ((.shortcuts // []) | map(select(.keys != $keys)))' ;;
+      on) filter='.shortcutsOff = ((.shortcutsOff // []) - [$keys])' ;;
+      off) filter='.shortcutsOff = ((.shortcutsOff // []) - [$keys] + [$keys])' ;;
+    esac
+    reynard-hyprland-choices edit --arg keys "$keys" "$filter"
+    [[ $command != "off" ]] || settled
+    ;;
+  gestures)
+    case ${2:-} in
+      "") reynard-hyprland-choices get | jq -r 'if .gestures == false then "off" else "on" end' ;;
+      on) reynard-hyprland-choices edit 'del(.gestures)' ;;
+      off) reynard-hyprland-choices edit '.gestures = false' ;;
+      *) usage >&2; exit 1 ;;
+    esac
+    ;;
+  -h | --help) usage ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac

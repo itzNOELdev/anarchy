@@ -9,7 +9,7 @@ SettingsPage {
     tagline: win.caps.touchpad ? qsTr("Mouse and trackpad") : qsTr("Mouse")
     glyph: "\u{F037D}"
     description: qsTr("Set how fast the pointer moves, which way scrolling goes, and what taps and swipes do.")
-    lists: ["power", "system"]
+    lists: ["power", "system", "overruled"]
     // What was picked in this session; the haptics tool has no way to ask.
     property string haptics: ""
 
@@ -17,6 +17,7 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("Mouse")
+        OverruledRow {}
         SliderRow {
             setting: "pointer.sensitivity"
             label: qsTr("Tracking speed")

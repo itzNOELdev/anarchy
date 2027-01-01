@@ -60,7 +60,7 @@ SettingsPage {
         title: qsTr("Changes Made Here")
         footer: page.changes.length === 0
                 ? qsTr("Nothing yet. Settings that come from Reynard's own commands (theme, bar, and so on) aren't listed; they live where Reynard keeps them.")
-                : qsTr("These live in ~/.config/hypr/den.lua. Resetting one hands it back to your own config files.")
+                : qsTr("These live in ~/.config/reynard/hyprland.json. Your own Hyprland files win over them.")
         Repeater {
             model: page.changes
             delegate: SettingRow {

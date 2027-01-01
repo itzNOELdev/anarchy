@@ -324,7 +324,7 @@ This skill intentionally does not cover Reynard source development. Do not use t
 - "Change my theme to catppuccin" -> `reynard theme set catppuccin`
 - "Add a keybinding for Super+E to open file manager" -> Check existing bindings first, then use `o.rebind` to replace one or `o.bind` to add one in `~/.config/hypr/bindings.lua`
 - "Configure my external monitor" -> `reynard hyprland monitor scaling|resolution|rotate --monitor <name> ...`; edit `~/.config/hypr/monitors.lua` only for the extras in hyprland.md (disabled outputs, 10-bit, VRR, unlisted modes)
-- "Make the window gaps smaller" -> Edit `~/.config/hypr/looknfeel.lua` (`reynard hyprland window gaps toggle` turns them off entirely)
+- "Make the window gaps smaller" -> `reynard option set general:gaps_in 2 general:gaps_out 5` (`reynard hyprland window gaps toggle` turns them off entirely)
 - "Make windows square" -> `reynard hyprland corners sharp`
 - "Turn on night light" -> `reynard toggle nightlight` (for a schedule, `reynard nightlight schedule 20:00 07:00`)
 - "Make Firefox my default browser" -> `reynard default browser firefox` (installs it first if it's missing)
@@ -334,7 +334,7 @@ This skill intentionally does not cover Reynard source development. Do not use t
 - "Show a 12-hour clock" -> `reynard bar set reynard.clock format "h:mm AP"`
 - "Move the bar to the bottom" -> `reynard bar position bottom`
 - "Keep my laptop awake" -> `reynard toggle idle stay-awake`
-- "Add a Danish keyboard layout" -> `kb_layout = "us,dk"` in `~/.config/hypr/input.lua` (or `reynard setup keyboard`)
+- "Add a Danish keyboard layout" -> `reynard option set input:kb_layout us,dk` (or `reynard setup keyboard`)
 - "Set an environment variable for all apps" -> A file in `~/.config/uwsm/env.d/`, applied at next login
 - "Make text bigger everywhere" -> `reynard display text size <9-20>`
 - "Set a reminder to pickup jack in 15 minutes" -> `reynard reminder 15 "Pickup Jack"`

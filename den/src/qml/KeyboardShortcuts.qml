@@ -118,7 +118,7 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("All Shortcuts")
-        footer: qsTr("Turning one off frees its keys for something else. For anything this can't do, edit bindings.lua.")
+        footer: qsTr("Turning one off frees its keys for something else. For anything this can't do, edit bindings.lua, which wins over what you choose here.")
         Repeater {
             model: page.shown
             delegate: SettingRow {

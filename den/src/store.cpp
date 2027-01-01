@@ -128,8 +128,21 @@ bool Store::flag(const QString &relative) const {
 
 // --- Hyprland -----------------------------------------------------------------
 
+// What was chosen here, or with Reynard's option, shortcut, login-item and
+// window-rule commands, which keep it. Read from their file; changed only
+// through them.
 QJsonObject Store::managedState() const {
+    return QJsonDocument::fromJson(readFile(m_paths.config + "/reynard/hyprland.json").toUtf8()).object();
+}
+
+// What only Settings needs to remember.
+QJsonObject Store::ownState() const {
     return QJsonDocument::fromJson(readFile(statePath()).toUtf8()).object();
+}
+
+QString Store::saveOwnState(const QJsonObject &state) {
+    const QByteArray json = QJsonDocument(state).toJson(QJsonDocument::Indented);
+    return writeAtomically(statePath(), reindentJson(json).toUtf8());
 }
 
 QVariant Store::hyprGet(const QString &option) const {
@@ -142,85 +155,24 @@ QVariant Store::hyprGet(const QString &option) const {
         }
     }
     // Without a running Hyprland, show what Settings last saved.
-    const QJsonValue saved = managedState().value("hypr").toObject().value(option);
+    const QJsonValue saved = managedState().value("options").toObject().value(option);
     return saved.isUndefined() ? QVariant() : saved.toVariant();
 }
 
+// Several go together, so Hyprland reloads once rather than once for each.
 QString Store::hyprSet(const QVariantMap &options) {
     QMutexLocker lock(&m_stateLock);
-    QJsonObject state = managedState();
-    QJsonObject hypr = state.value("hypr").toObject();
+    QStringList call{"set"};
     for (auto it = options.begin(); it != options.end(); ++it) {
-        if (!Hypr::validOption(it.key()))
-            return tr("Unknown option %1").arg(it.key());
-        if (it.value().isNull())
-            hypr.remove(it.key());
-        else
-            hypr.insert(it.key(), QJsonValue::fromVariant(it.value()));
+        const QVariant &v = it.value();
+        call << it.key() << (v.isNull() ? QStringLiteral("default")
+                             : v.typeId() == QMetaType::Double ? QString::number(v.toDouble(), 'g', 6) : v.toString());
     }
-    state.insert("hypr", hypr);
-    return applyState(state);
+    return runOk("reynard-option", call, 15000);
 }
 
 QString Store::resetHypr(const QString &option) {
     return hyprSet({{option, QVariant()}});
-}
-
-// Makes sure hyprland.lua loads the generated file. Reynard's hyprland.lua
-// invites personal additions at its end, so the line goes there, after a
-// backup.
-QString Store::ensureRequired() {
-    const QString main = m_paths.config + "/hypr/hyprland.lua";
-    const QString text = readFile(main);
-    if (text.isEmpty() || text.contains("require(\"hypr.den\")"))
-        return {};
-    const QString backup = main + ".bak." + QDateTime::currentDateTime().toString("yyyyMMddHHmmss");
-    if (!QFile::copy(main, backup))
-        return tr("Could not back up %1").arg(main);
-    QString next = text;
-    if (!next.endsWith('\n'))
-        next += '\n';
-    next += "\n-- Load settings written by the Settings app (den:managed).\nrequire(\"hypr.den\")\n";
-    return writeAtomically(main, next.toUtf8());
-}
-
-// Writes the generated file, reloads Hyprland, and takes the change back if
-// Hyprland reports a new error in it, so a bad value never sticks.
-QString Store::applyState(const QJsonObject &next) {
-    const QString lua = managedLuaPath();
-    const bool existed = QFileInfo::exists(lua);
-    const QString previous = readFile(lua);
-    const QString rendered = Hypr::renderLua(next);
-
-    if (QString error = ensureRequired(); !error.isEmpty())
-        return error;
-
-    QString errorsBefore;
-    if (m_paths.hyprland)
-        errorsBefore = output("hyprctl", {"configerrors"}, 3000);
-
-    if (QString error = writeAtomically(lua, rendered.toUtf8()); !error.isEmpty())
-        return error;
-
-    if (m_paths.hyprland) {
-        run("hyprctl", {"reload"}, 5000);
-        const QString errorsAfter = output("hyprctl", {"configerrors"}, 3000);
-        QStringList fresh;
-        for (const QString &line : errorsAfter.split('\n', Qt::SkipEmptyParts))
-            if (line.contains("den.lua") && !errorsBefore.contains(line))
-                fresh << line.section(':', 2).trimmed();
-        if (!fresh.isEmpty()) {
-            if (existed)
-                writeAtomically(lua, previous.toUtf8());
-            else
-                QFile::remove(lua);
-            run("hyprctl", {"reload"}, 5000);
-            return tr("Hyprland rejected the change: %1").arg(fresh.join("; "));
-        }
-    }
-
-    QByteArray json = QJsonDocument(next).toJson(QJsonDocument::Indented);
-    return writeAtomically(statePath(), reindentJson(json).toUtf8());
 }
 
 // --- Reynard shell config ------------------------------------------------------
@@ -686,7 +638,7 @@ void Store::build() {
     add(commandSetting("appearance.corners", "appearance", "Window corners", strings({"theme", "sharp", "rounded", "custom"}),
         [this] {
             const QString corners = output("reynard-hyprland-corners", {});
-            const bool own = managedState().value("hypr").toObject().contains("decoration:rounding");
+            const bool own = managedState().value("options").toObject().contains("decoration:rounding");
             return corners == "theme" && own ? QStringLiteral("custom") : corners;
         },
         [this](const QString &v) {
@@ -694,7 +646,7 @@ void Store::build() {
                 const int now = hyprGet("decoration:rounding").toInt();
                 return write("desktop.rounding", qBound(0, now > 0 ? now : 8, 20));
             }
-            if (managedState().value("hypr").toObject().contains("decoration:rounding"))
+            if (managedState().value("options").toObject().contains("decoration:rounding"))
                 if (const QString error = resetHypr("decoration:rounding"); !error.isEmpty())
                     return error;
             return runOk("reynard-hyprland-corners", {v}, 15000);
@@ -1247,16 +1199,8 @@ void Store::build() {
     {
         Setting s;
         s.id = "trackpad.gestures"; s.pane = "pointer"; s.type = "bool"; s.label = "Touchpad gestures";
-        s.read = [this] { return QVariant(!managedState().value("gestures").toObject().value("disableDefaults").toBool()); };
-        s.write = [this](const QVariant &v) {
-            QMutexLocker lock(&m_stateLock);
-            QJsonObject state = managedState();
-            if (v.toBool())
-                state.remove("gestures");
-            else
-                state.insert("gestures", QJsonObject{{"disableDefaults", true}});
-            return applyState(state);
-        };
+        s.read = [this] { return QVariant(managedState().value("gestures").toBool(true)); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-shortcut", {"gestures", v.toBool() ? "on" : "off"}, 15000); };
         add(s);
     }
 
@@ -1276,7 +1220,7 @@ QStringList Store::listNames() const {
             "themes", "themeTimes", "iconSets", "iconMatch", "cursorSets", "screensavers", "backgrounds", "fonts", "regionFormats", "timezones", "keyboardLayouts", "keybindings",
             "powerProfiles", "vpn", "plugins", "pluginUpdates", "bar", "apps", "fileTypes", "webapps", "dock", "workspaces", "zoneSets",
             "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "sessions", "backstage", "windowRules", "firewall", "printers",
-            "storage", "homeUsage", "managed", "search",
+            "storage", "homeUsage", "managed", "overruled", "search",
             "security", "face", "system", "branding", "avatars", "users", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
             "hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps",
             "agentAccounts", "agentInfo", "camera", "audioExtras", "dictation", "dictationWords", "jill", "jillSettings"};
@@ -1316,7 +1260,7 @@ const ConfigFile configFiles[] = {
     {"monitors", false, "hypr/monitors.lua"},
     {"autostart", false, "hypr/autostart.lua"},
     {"hyprsunset", false, "hypr/hyprsunset.conf"},
-    {"managed", false, "hypr/den.lua"},
+    {"managed", false, "reynard/hyprland.json"},
     {"shell", false, "reynard/shell.json"},
     {"shelltoml", false, "reynard/shell.toml"},
     {"menu", false, "reynard/extensions/reynard-menu.jsonc"},
@@ -1558,7 +1502,7 @@ QVariant Store::list(const QString &name) {
             for (const QJsonValue &t : live)
                 if (!mirrorOf.isEmpty() && QString::number(t.toObject().value("id").toInt(-1)) == mirrorOf)
                     mirrorOf = t.toObject().value("name").toString();
-            out << entry({{"name", connector}, {"key", key}, {"id", o.value("id").toInt()},
+            out << entry({{"name", connector}, {"key", key}, {"identity", choice.value("identity").toString(connector)}, {"id", o.value("id").toInt()},
                           {"description", o.value("description").toString()},
                           {"make", o.value("make").toString()}, {"model", o.value("model").toString()},
                           {"serial", o.value("serial").toString()},
@@ -1678,7 +1622,7 @@ QVariant Store::list(const QString &name) {
         return parseKeybindings(output("reynard-menu-keybindings", {"--print"}, 10000));
     static const QStringList more{"apps", "fileTypes", "webapps", "dock", "workspaces", "zoneSets", "wifiBand", "power", "crashMutes", "shortcuts",
                                   "loginItems", "sessions", "backstage", "windowRules", "firewall", "printers", "storage", "homeUsage",
-                                  "managed", "search"};
+                                  "managed", "overruled", "search"};
     if (more.contains(name))
         return listMore(name);
     if (QStringList{"security", "face", "system", "branding", "avatars", "users", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation", "dictationWords", "jill", "jillSettings"}.contains(name))
@@ -1981,13 +1925,12 @@ QString Store::monitorAction(const QString &action, const QVariantList &args) {
     return {};
 }
 
-// Displays were saved in Settings' own file once; what was chosen there moves to
-// where Hob and the command line see it too.
-void Store::shareDisplays() {
+// Displays, options, shortcuts, login items and rules were saved in Settings' own
+// file once, and in one it had Hyprland load. What was chosen there moves to where
+// Hob and the command line see it too, and that file goes.
+void Store::shareChoices() {
     QMutexLocker lock(&m_stateLock);
-    QJsonObject state = managedState();
-    if (!state.contains("monitors") && !state.contains("primary") && !state.contains("workspaces"))
-        return;
+    QJsonObject state = ownState();
     auto identity = [this](QString key) {
         return key.startsWith("desc:") ? key.mid(5).trimmed() : output("reynard-hyprland-monitor-identity", {key});
     };
@@ -2007,9 +1950,33 @@ void Store::shareDisplays() {
     }
     if (const QString primary = state.value("primary").toString(); !primary.isEmpty())
         run("reynard-display", {"adopt", identity(primary), "main"});
-    for (const char *key : {"monitors", "primary", "workspaces"})
+
+    static const QList<QPair<QString, QString>> moved{{"hypr", "options"}, {"bindings", "shortcuts"}, {"unbinds", "shortcutsOff"},
+                                                      {"autostart", "loginItems"}, {"windowRules", "windowRules"}};
+    QJsonObject choices;
+    for (const auto &[from, to] : moved)
+        if (state.contains(from))
+            choices.insert(to, state.value(from));
+    if (state.value("gestures").toObject().value("disableDefaults").toBool())
+        choices.insert("gestures", false);
+
+    // The line that loaded the file goes before the file does.
+    const QString main = m_paths.config + "/hypr/hyprland.lua", text = readFile(main);
+    const QString line = "\n-- Load settings written by the Settings app (den:managed).\nrequire(\"hypr.den\")\n";
+    if (text.contains(line) && !writeAtomically(main, QString(text).remove(line).toUtf8()).isEmpty())
+        return;
+    const QString lua = m_paths.config + "/hypr/den.lua";
+    if (readFile(lua).contains("den:managed"))
+        QFile::remove(lua);
+
+    if (!choices.isEmpty()
+        && !runOk("reynard-hyprland-choices", {"edit", "--argjson", "old", QJsonDocument(choices).toJson(QJsonDocument::Compact), "$old + ."}, 15000).isEmpty())
+        return;
+    const QStringList had = state.keys();
+    for (const char *key : {"monitors", "primary", "workspaces", "hypr", "bindings", "unbinds", "autostart", "windowRules", "gestures"})
         state.remove(key);
-    applyState(state);
+    if (state.keys() != had)
+        saveOwnState(state);
 }
 
 // nmcli shows a password to other local accounts whichever way it is given:

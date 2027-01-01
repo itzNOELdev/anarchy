@@ -17,6 +17,7 @@ The easiest way in is the Reynard menu (`Super + Space`): _Setup > Config > Keyb
 | `~/.config/hypr/input.lua` | Controls your keyboard layout, mouse, and trackpad settings. |
 | `~/.config/hypr/looknfeel.lua` | Controls gaps, borders, animations, and the rest of the look. |
 | `~/.config/hypr/autostart.lua` | Controls extra processes started with the session. |
+| `~/.config/reynard/hyprland.json` | What you chose in Settings for windows, keyboard and mouse, with your shortcuts, login items and window rules. The Hyprland files above win over it. |
 | `~/.config/reynard/shell.json` | Controls the Reynard shell: bar position, layout, and widgets, plus screensaver, lock, and idle timings. |
 | `~/.config/ghostty/config` | Controls your terminal (Ghostty is the default; Foot and Kitty configs live under `foot/foot.ini` and `kitty/kitty.conf`). |
 | `~/.config/XCompose` | Defines your quick-access emoji and name/email autocomplete. Make sure to run `reynard restart xcompose` after making changes. |
@@ -33,7 +34,22 @@ If you make a mess of a configuration override, back it up and return cleanly to
 | All Hyprland modules | `reynard config reset hyprland` | Backs up your `~/.config/hypr/*.lua` overrides cleanly |
 | Whole OS tree | `sudo bootc rollback` + reboot | Returns `/usr` to the previous image deployment without altering `~/.config` |
 
+### Settings or your own files
+
+Settings never changes the Hyprland files above. What you choose there is kept apart and loads first, so a line in your own file wins, and Settings tells you when one does. The same choices can be made in a terminal:
+
+| Command | What it does |
+| --- | --- |
+| `reynard option set general:gaps_in 4` | Sets any [Hyprland option](https://wiki.hypr.land/Configuring/Basics/Variables/) and keeps it. `default` instead of a value hands it back. |
+| `reynard shortcut add "SUPER + E" launch foot.desktop Terminal` | Adds a hotkey of your own. `reynard shortcut off "SUPER + K"` turns off one of the defaults. |
+| `reynard login-item add signal-desktop Signal` | Starts something when you log in. |
+| `reynard window-rule add class="^(mpv)$" float workspace=3` | Chooses how an app's windows open. The workspace is the number you see, on the monitor in use or the one you name with `display=DP-1`. |
+
+Each of them without anything after it lists what you have chosen.
+
 ### Changing a hotkey
+
+Turn hotkeys off and add your own in Settings (_Keyboard > Keyboard Shortcuts_), or in a file, which can do more.
 
 You can override any default binding from `~/.config/hypr/bindings.lua`. For example, to install and bind Joplin (`reynard software install` or Flatpak):
 
@@ -45,7 +61,7 @@ o.rebind("SUPER + SHIFT + O", "Joplin", "flatpak run net.cozic.joplin_desktop")
 
 ### Starting your own apps with the session
 
-If you want something to run every time you log in, put it in `~/.config/hypr/autostart.lua`:
+If you want something to run every time you log in, add it in Settings (_Startup_), or put it in `~/.config/hypr/autostart.lua`:
 
 ```lua
 o.launch_on_start("my-service")

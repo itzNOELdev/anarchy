@@ -5,19 +5,8 @@
 #include <QStringList>
 #include <QVariant>
 
-// Pure helpers for the one Hyprland file Settings owns,
-// ~/.config/hypr/den.lua. It is generated in full from the saved
-// choices every time, and Hyprland executes it, so everything written into it
-// is validated or escaped here.
+// Pure helpers for what Settings reads from Hyprland and asks of it.
 namespace Hypr {
-
-// The generated file for a saved state: {"hypr": {"input:repeat_rate": 40},
-// "gestures": {"workspaceSwipe": true}}.
-QString renderLua(const QJsonObject &state);
-
-// The Reynard toggle (in ~/.local/state/reynard/toggles/hypr) an option gives
-// way to while it is on, or "" when none sets it.
-QString yieldsTo(const QString &option);
 
 // A Lua string literal that reads back as exactly `value`.
 QString luaString(const QString &value);

@@ -71,7 +71,7 @@ public:
 
     // The saved choices behind the generated Hyprland file.
     QJsonObject managedState() const;
-    QString managedLuaPath() const { return m_paths.config + "/hypr/den.lua"; }
+    QJsonObject ownState() const;
     QString statePath() const { return m_paths.config + "/reynard/den.json"; }
     // A config file a page offers to open, by its key; empty if unknown.
     QString configFilePath(const QString &key) const;
@@ -131,8 +131,7 @@ private:
 
     QVariant hyprGet(const QString &option) const;
     QString hyprSet(const QVariantMap &options);
-    QString applyState(const QJsonObject &next);
-    QString ensureRequired();
+    QString saveOwnState(const QJsonObject &state);
 
     QJsonValue jsonGet(const QString &file, const QString &path, const QJsonValue &fallback) const;
     QString jsonSet(const QString &file, const QString &path, const QJsonValue &value);
@@ -228,7 +227,7 @@ public:
     QString ensureIconHook();
     // Moves what older versions saved for displays in Settings' own file to
     // where the whole desktop keeps it, once.
-    void shareDisplays();
+    void shareChoices();
     // Commands a file brings (login items, shortcuts that run one) are only
     // added when they were shown first, as Sync's confirmation does.
     QString importSettings(const QJsonObject &doc, bool withCommands = false);

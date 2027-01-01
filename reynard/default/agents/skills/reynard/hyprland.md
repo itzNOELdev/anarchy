@@ -25,6 +25,8 @@ Reynard configures Hyprland in Lua. The image entry point loads optional user ov
 - If `hyprctl configerrors` reports errors, address them and rerun validation until clean or until a real blocker is identified
 - Use `reynard config reset hypr/looknfeel` to back up one override, or `reynard config reset hyprland` for all the Lua overrides. Log in again if you reset the main entry point.
 
+What the user chose in Settings is in `~/.config/reynard/hyprland.json`, which loads before these files, so these win. Never edit it by hand: `reynard option`, `reynard shortcut`, `reynard login-item` and `reynard window-rule` change it, check the change with Hyprland and take it back if it is rejected. Prefer them for a simple change, as the user then sees it in Settings. They exit 1 and name the file when one of the user's own decides instead; change that file then.
+
 The two `.conf` files are read by separate processes, so `hyprctl` neither
 applies nor validates them:
 - `hyprsunset.conf` (the user's own night light times, read only while `reynard nightlight schedule` is off): apply changes with `reynard restart hyprsunset`; reset with `reynard config reset hypr/hyprsunset.conf`
@@ -32,7 +34,7 @@ applies nor validates them:
 
 ## Keybindings
 
-Edit `~/.config/hypr/bindings.lua`. The defaults it loads live in `$REYNARD_PATH/default/hypr/bindings/*.lua` and are the best examples. Format:
+For an app, command, web app or menu, use `reynard shortcut add "SUPER + E" launch|command|webapp|menu <what> "<name>"`; `reynard shortcut off "SUPER + K"` turns off a default. For anything else, edit `~/.config/hypr/bindings.lua`. The defaults it loads live in `$REYNARD_PATH/default/hypr/bindings/*.lua` and are the best examples. Format:
 ```lua
 o.bind("SUPER + SHIFT + R", "SSH", "xdg-terminal-exec -e ssh your-server")  -- a plain command; xdg-terminal-exec opens the default terminal
 o.bind("SUPER + SHIFT + B", "Browser", { reynard = "browser" })     -- runs reynard-launch-browser (the default browser)
@@ -85,11 +87,11 @@ reynard toggle blur                                            # Blur behind Gla
 reynard motion [instant|fast|default|relaxed]                  # How fast windows, panels and menus open and close
 ```
 
-For anything else (gap sizes, border width and colors, blur strength, animation curves), edit `~/.config/hypr/looknfeel.lua`.
+Gap sizes, border width and any other single option: `reynard option set general:gaps_in 4 general:border_size 2`, with `default` to hand one back. For border colors, blur strength and animation curves, edit `~/.config/hypr/looknfeel.lua`.
 
 ## Keyboard, Mouse, and Touchpad
 
-Keyboard layouts, repeat rate, mouse sensitivity, and touchpad behavior go in `~/.config/hypr/input.lua`; it ships with commented examples:
+Keyboard layouts, repeat rate, mouse sensitivity, and touchpad behavior are options too (`reynard option set input:repeat_rate 50 input:touchpad:natural_scroll true`). Settings for one device go in `~/.config/hypr/input.lua`; it ships with commented examples:
 
 ```lua
 hl.config({
@@ -132,6 +134,8 @@ hl.monitor({ output = "DP-2", mode = "2560x1440@144", position = "auto", scale =
 List monitors and supported modes: `hyprctl monitors all`
 
 ## Window Rules
+
+`reynard window-rule add class="^(mpv)$" float width=1280 height=720 workspace=3 display=DP-1` covers floating, tiling, centering, full screen, pinning, size, opacity and workspace, where the workspace is the number the user sees. Its `--help` lists the choices, and nothing below is needed for it.
 
 **CRITICAL: Hyprland window rules syntax changes frequently between versions.**
 

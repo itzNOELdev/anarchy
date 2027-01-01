@@ -11,7 +11,7 @@ SettingsPage {
     tagline: page.layouts.join(" · ")
     glyph: "\u{F030C}"
     description: qsTr("Set how keys repeat, which layouts you type with, and what the special keys do.")
-    lists: ["keyboardLayouts", "keyboardVariants", "keyboardModels", "hardware"]
+    lists: ["keyboardLayouts", "keyboardVariants", "keyboardModels", "hardware", "overruled"]
 
     readonly property string topRow: (backend.lists.hardware || {}).keyboardTopRow || ""
 
@@ -35,6 +35,7 @@ SettingsPage {
     }
 
     SettingsGroup {
+        OverruledRow {}
         SliderRow {
             setting: "keyboard.repeatRate"
             label: qsTr("Key repeat rate")
