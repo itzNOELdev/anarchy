@@ -111,9 +111,11 @@ end
 function monitor_object(monitor)
   if not monitor then return nil end
   return setmetatable({
-    set_workspace = function(_, spec)
+    set_workspace = function(_, given)
       world.calls = world.calls + 1
-      local workspace = workspace_numbered(tonumber(spec.workspace))
+      -- As Hyprland has it: a workspace or a number, and no table that names one.
+      local id = type(given) == "table" and given.id or tonumber(given)
+      local workspace = workspace_numbered(assert(id, "expected a workspace object or selector"))
       if workspace and workspace.monitor == monitor.name then
         monitor.active = workspace.id
         world.focused = monitor.name
