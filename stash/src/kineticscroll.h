@@ -16,6 +16,7 @@
 class KineticScroll : public QObject {
     Q_OBJECT
     Q_PROPERTY(QQuickItem *target READ target WRITE setTarget NOTIFY targetChanged)
+    Q_PROPERTY(int duration READ duration WRITE setDuration NOTIFY durationChanged)
     Q_PROPERTY(bool horizontal READ horizontal WRITE setHorizontal NOTIFY horizontalChanged)
 
 public:
@@ -24,12 +25,15 @@ public:
 
     QQuickItem *target() const { return m_target; }
     void setTarget(QQuickItem *target);
+    int duration() const { return m_wheelAnim.duration(); }
+    void setDuration(int ms);
     bool horizontal() const { return m_horizontal; }
     void setHorizontal(bool horizontal);
 
 signals:
     void targetChanged();
     void horizontalChanged();
+    void durationChanged();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

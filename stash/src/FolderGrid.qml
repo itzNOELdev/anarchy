@@ -59,7 +59,7 @@ GridView {
     boundsBehavior: Flickable.StopAtBounds
     flickDeceleration: 1800
     maximumFlickVelocity: 5000
-    KineticScroll { target: grid }
+    KineticScroll { duration: theme.reduceMotion ? 0 : theme.openDuration; target: grid }
     // No cache buffer, as in FileListView.
     cacheBuffer: 0
     // Tiles scrolled out are reused for incoming items when scrolling large grids.

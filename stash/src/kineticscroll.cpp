@@ -74,6 +74,20 @@ void KineticScroll::setHorizontal(bool horizontal) {
     emit horizontalChanged();
 }
 
+void KineticScroll::setDuration(int ms) {
+    if (ms == duration() || ms < 0)
+        return;
+    if (!ms) {
+        stopWheelAnimation();
+        m_samples.clear();
+        if (m_coasting && m_target)
+            QMetaObject::invokeMethod(m_target, "cancelFlick");
+        m_coasting = false;
+    }
+    m_wheelAnim.setDuration(ms);
+    emit durationChanged();
+}
+
 void KineticScroll::stopWheelAnimation() {
     if (m_wheelAnim.state() == QAbstractAnimation::Running)
         m_wheelAnim.stop();
@@ -141,6 +155,10 @@ bool KineticScroll::handleDiscreteWheel(const QPoint &angleDelta) {
         return false;
 
     QMetaObject::invokeMethod(m_target, "cancelFlick");
+    if (!duration()) {
+        m_target->setProperty(posProp, target);
+        return true;
+    }
     m_animatingHorizontal = horiz;
     m_wheelTarget = target;
     m_lastAnimatedValue = current;
@@ -170,6 +188,8 @@ bool KineticScroll::eventFilter(QObject *watched, QEvent *event) {
         return false;
 
     const Qt::ScrollPhase phase = we->phase();
+    if (!duration() && (phase != Qt::NoScrollPhase || !we->pixelDelta().isNull()))
+        return false;
     const qint64 now = we->timestamp() > 0 ? qint64(we->timestamp()) : m_clock.elapsed();
 
     // Platform already supplies OS momentum (e.g. macOS): never double-coast.

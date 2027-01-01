@@ -436,7 +436,7 @@ FocusScope {
         boundsBehavior: Flickable.StopAtBounds
         flickDeceleration: 1800
         maximumFlickVelocity: 5000
-        KineticScroll { target: flick; horizontal: true }
+        KineticScroll { duration: theme.reduceMotion ? 0 : theme.openDuration; target: flick; horizontal: true }
         onContentXChanged: {
             if (view.revealing || view.syncingTrail || backend.navigating)
                 return

@@ -18,6 +18,6 @@ ListView {
     // Rows scrolled out are given to the files scrolled in rather than made
     // anew, in both the list and the columns.
     reuseItems: true
-    KineticScroll { target: view }
+    KineticScroll { duration: theme.reduceMotion ? 0 : theme.openDuration; target: view }
     ScrollBar.vertical: StashScrollBar { }
 }

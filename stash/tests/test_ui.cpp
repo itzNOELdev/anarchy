@@ -3366,7 +3366,7 @@ private slots:
                     boundsBehavior: Flickable.StopAtBounds
                     flickDeceleration: 1800
                     maximumFlickVelocity: 5000
-                    KineticScroll { target: flick }
+                    KineticScroll { objectName: "scroll"; target: flick }
                     WheelHandler {
                         acceptedModifiers: Qt.ControlModifier
                         onWheel: flick.ctrlWheels += 1
@@ -3438,6 +3438,13 @@ private slots:
         // Negative invariant: wait past kWheelDurationMs (110 ms) to confirm animation never overshoots clamped bottom.
         QTest::qWait(150);
         QVERIFY(flick->property("contentY").toReal() <= 1500.0 + 0.5);
+
+        auto *scroll = flick->findChild<KineticScroll *>("scroll");
+        QVERIFY(scroll);
+        scroll->setDuration(0);
+        flick->setProperty("contentY", 0);
+        sendWheel(QPoint(), QPoint(0, -120), Qt::NoScrollPhase, Qt::NoModifier, 1000);
+        QCOMPARE(flick->property("contentY").toReal(), 96.0);
     }
 
     void columnsBandSelectsFromEmptySpaceWithoutNegativeScroll()
