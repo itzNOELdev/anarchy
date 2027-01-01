@@ -85,7 +85,7 @@ FocusScope {
     readonly property bool modalOpen: asking || (!!host && (!!host.helpVisible || !!host.chooserAsking))
     readonly property bool typing: modalOpen || pathBar.editing || pathBar.searchFocused || (!!host && !!host.chooserTyping)
     // Whether one of the pane's dialogs is up, waiting on an answer.
-    readonly property bool asking: (!!dialogLoader.item && dialogLoader.item.up)
+    readonly property bool asking: documentEditor.visible || (!!dialogLoader.item && dialogLoader.item.up)
                                 || !!fileOps.clash.name
                                 || backend.mounter.asking
     onAskingChanged: if (!asking) focusView()
@@ -350,6 +350,7 @@ FocusScope {
         target: backend
         function onRunRequested(path) { pane.openRun(path) }
         function onPathChanged() {
+            documentEditor.visible = false
             if (dialogLoader.item && dialogLoader.item.creating)
                 dialogLoader.item.close()
         }
@@ -510,7 +511,10 @@ FocusScope {
         target: fileMenuLoader.item
         function onRenameRequested(target) { pane.openRename(target, fileMenuLoader.item.forSelection) }
         function onNewDocumentRequested(folder, source) {
-            pane.openDialog("RenameDialog.qml", d => d.openDocument(folder, source))
+            if (folder === backend.path)
+                documentEditor.begin(source)
+            else
+                pane.openDialog("RenameDialog.qml", d => d.openDocument(folder, source))
         }
         function onNewFolderRequested(folder) { pane.openNewFolder(folder) }
         function onDeleteRequested(paths) { pane.confirmDelete(paths) }
@@ -528,6 +532,49 @@ FocusScope {
         // Room for the path bar, which is drawn on top so it can reach over
         // the sidebar.
         Item { Layout.fillWidth: true; implicitHeight: pathBar.implicitHeight }
+        // A document in this folder can be named in place. Other columns
+        // use the naming dialog so the field never appears in the wrong one.
+        ColumnLayout {
+            id: documentEditor
+            visible: false
+            Layout.fillWidth: true
+            Layout.margins: 8
+            property string source
+            property string problem
+            function begin(templateName) {
+                source = templateName
+                problem = ""
+                documentName.text = source ? source.slice(source.lastIndexOf("/") + 1) : qsTr("Untitled")
+                visible = true
+                documentName.forceActiveFocus()
+                const dot = fileOps.extensionStart(documentName.text, false)
+                documentName.select(0, dot > 0 ? dot : documentName.length)
+            }
+            function submit() {
+                problem = fileOps.createDocument(backend.path, documentName.text, source)
+                if (!problem) visible = false
+            }
+            Keys.onEscapePressed: visible = false
+            RowLayout {
+                Layout.fillWidth: true
+                PlainField {
+                    id: documentName
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    placeholderText: qsTr("File name")
+                    onAccepted: documentEditor.submit()
+                }
+                PlainButton { text: qsTr("Create"); primary: true; onClicked: documentEditor.submit() }
+                IconButton { glyph: "close"; text: qsTr("Cancel"); onClicked: documentEditor.visible = false }
+            }
+            StashText {
+                visible: !!documentEditor.problem
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: theme.red
+                text: documentEditor.problem
+            }
+        }
         // Work that ends within a second, as most deletes and copies do,
         // never flashes the banner: what's under way shows once it has
         // taken a second. The timer starts when the work does, so progress
@@ -977,6 +1024,7 @@ FocusScope {
     // the sidebar is on the right.
     PathBar {
         id: pathBar
+        enabled: !pane.asking
         sidebarWidth: pane.barLeft
         x: LayoutMirroring.enabled ? 0 : -pane.barLeft
         width: pane.barLeft + pane.width
