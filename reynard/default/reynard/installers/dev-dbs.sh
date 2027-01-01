@@ -41,6 +41,8 @@ install)
     MSSQL) run_db mssql /var/opt/mssql -p "127.0.0.1:1433:1433" -e MSSQL_PID=Developer -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=@dmin123" mcr.microsoft.com/mssql/server:2022-CU12-ubuntu-22.04 ;;
     esac
   done
+  # Podman has no daemon to start them again after a reboot; this does, at login.
+  systemctl --user enable podman-restart.service
   ;;
 remove)
   echo "Removing Docker DB containers..."
