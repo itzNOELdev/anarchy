@@ -2562,6 +2562,37 @@ private slots:
         QTRY_COMPARE(rowHeight(), 24.0);
     }
 
+    void columnDividersRememberDraggedWidths()
+    {
+        QTemporaryDir home;
+        write(home.filePath("notes.txt"), "text");
+        const auto divider = [](QQuickItem *pane) {
+            return findVisibleItem(pane, [](QQuickItem *item) {
+                return item->property("boundary").toInt() == 1;
+            });
+        };
+        qreal moved = 0;
+        {
+            StashWindowFixture f(home.path(), home.path(), "columns", QSize(1080, 580), 1);
+            QVERIFY(f.ready);
+            QTest::keyClick(f.window, Qt::Key_Home);
+            QQuickItem *handle = nullptr;
+            QTRY_VERIFY((handle = divider(f.pane)));
+            const QPoint start = handle->mapToScene(QPointF(0, 100)).toPoint();
+            const QPoint end = start + QPoint(50, 0);
+            QTest::mousePress(f.window, Qt::LeftButton, {}, start);
+            QTest::mouseMove(f.window, end);
+            QTest::mouseRelease(f.window, Qt::LeftButton, {}, end);
+            QTRY_COMPARE(handle->mapToScene(QPointF(0, 100)).toPoint(), end);
+            moved = handle->x();
+        }
+        StashWindowFixture f(home.path(), home.path(), "columns", QSize(1080, 580), 1);
+        QVERIFY(f.ready);
+        QTest::keyClick(f.window, Qt::Key_Home);
+        QTRY_VERIFY(divider(f.pane));
+        QTRY_COMPARE(divider(f.pane)->x(), moved);
+    }
+
     // The columns follow the same size step as the list: their rows grow
     // with Ctrl+=, Ctrl+scroll and shrink with Ctrl+- / Ctrl+0, without
     // scrolling a scrollable column when Ctrl+wheel is used.
@@ -5985,7 +6016,7 @@ private slots:
         QVERIFY(sortBtn && sortLoader);
         QVERIFY(!sortLoader->property("active").toBool());
 
-        // 1. Opening SortMenu lazily populates all 5 sort orders + separator + Folders first
+        // 1. Opening SortMenu populates the sort orders and direction options
         //    and checks the active order (with Folders first unchecked by default).
         clickItem(f.window, sortBtn);
         QTRY_VERIFY(sortLoader->property("active").toBool());
