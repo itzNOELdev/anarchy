@@ -383,7 +383,7 @@ Rectangle {
             }
             IconButton {
                 objectName: "backButton"
-                implicitWidth: Math.round(28 * theme.textScale)
+                implicitWidth: Math.round(34 * theme.textScale)
                 glyph: LayoutMirroring.enabled ? "forward" : "back"
                 text: qsTr("Back")
                 enabled: backend.canBack
@@ -394,7 +394,7 @@ Rectangle {
             }
             IconButton {
                 objectName: "forwardButton"
-                implicitWidth: Math.round(28 * theme.textScale)
+                implicitWidth: Math.round(34 * theme.textScale)
                 glyph: LayoutMirroring.enabled ? "back" : "forward"
                 text: qsTr("Forward")
                 enabled: backend.canForward

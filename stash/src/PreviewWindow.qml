@@ -442,7 +442,8 @@ ApplicationWindow {
             Glyph {
                 Layout.alignment: Qt.AlignHCenter
                 visible: (win.item.peek || []).length === 0
-                name: "folder"
+                name: theme.folderGlyph(win.item.path || "")
+                folder: true
                 size: 120
                 scaled: false
                 stroke: 1.1
@@ -483,6 +484,8 @@ ApplicationWindow {
                 Glyph {
                     Layout.alignment: Qt.AlignHCenter
                     name: Format.itemGlyph(win.item)
+                    kind: win.item.kind || ""
+                    mime: win.item.mime || ""
                     size: Math.min(120, Math.max(48, Math.floor(otherRoot.height * 0.25)))
                     scaled: false
                     stroke: 1.1

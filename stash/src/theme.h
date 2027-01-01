@@ -30,6 +30,8 @@ class Theme : public QObject {
     Q_PROPERTY(QColor cyan READ cyan NOTIFY changed)
     Q_PROPERTY(QColor orange READ orange NOTIFY changed)
     Q_PROPERTY(bool light READ light NOTIFY changed)
+    Q_PROPERTY(QString iconPreference READ iconPreference WRITE setIconPreference NOTIFY iconsChanged)
+    Q_PROPERTY(QString iconStyle READ iconStyle NOTIFY iconsChanged)
     Q_PROPERTY(int radius READ radius NOTIFY changed)
     // Off with Hyprland's own animations, as Appearance turns them off.
     Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY changed)
@@ -77,6 +79,11 @@ public:
     QColor cyan() const { return color("cyan"); }
     QColor orange() const { return color("orange"); }
     bool light() const { return m_light; }
+    QString iconPreference() const { return m_iconPreference; }
+    QString iconStyle() const { return m_iconStyle; }
+    void setIconPreference(const QString &style);
+    Q_INVOKABLE QString folderGlyph(const QString &path) const;
+    Q_INVOKABLE QString nativeIcon(const QString &name, const QString &mime, bool folder) const;
     int radius() const { return m_radius; }
     bool reduceMotion() const { return m_reduceMotion; }
     int openDuration() const { return qRound(m_motion.open); }
@@ -114,11 +121,13 @@ public:
 signals:
     void changed();
     void fontChanged();
+    void iconsChanged();
 
 private:
     QColor color(const QString &key) const;
     void recomputeColors();
     void reload();
+    void reloadIcons();
     void refreshRounding();
     void watchFontConfigs(const QString &rearmPrefix = {});
     qreal effectiveTextScale(qreal fixedPoints) const;
@@ -128,6 +137,9 @@ private:
     QString m_directory;
     // The user's own shell settings, whose motion wins over the theme's.
     QString m_shellConfig;
+    QString m_iconSettings, m_iconPreference, m_iconStyle, m_systemIcons;
+    QHash<QString, QString> m_folders;
+    mutable QHash<QString, QString> m_nativeIcons;
     QHash<QString, QColor> m_colors;
     bool m_light = false;
     QColor m_lighterBackground;

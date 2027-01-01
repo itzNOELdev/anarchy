@@ -169,6 +169,20 @@ private slots:
     // live: reynard-font-set rewrites fontconfig's monospace in
     // ~/.config/fontconfig/fonts.conf, and the window takes it without a
     // restart. Its size scales Stash's text from Reynard's default, 11pt.
+    void iconPreferenceOverridesLiveDesktopChanges()
+    {
+        QTemporaryDir dir;
+        Theme theme(dir.path());
+        QCOMPARE(theme.iconStyle(), "papercraft");
+        write(dir.filePath("icons.name"), "symbolic\n");
+        QTRY_COMPARE(theme.iconStyle(), "symbolic");
+        theme.setIconPreference("papercraft");
+        Theme reopened(dir.path());
+        QCOMPARE(reopened.iconStyle(), "papercraft");
+        reopened.setIconPreference("desktop");
+        QTRY_COMPARE(theme.iconStyle(), "symbolic");
+    }
+
     void themeFollowsTheSystemFont()
     {
         QCOMPARE(Theme::textScaleFor(11), 1.0);

@@ -8,6 +8,9 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QIcon>
+#include <QMimeDatabase>
+#include <QSettings>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
@@ -125,6 +128,20 @@ Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl, 
       m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/reynard/current" : directory),
       m_shellConfig(directory.isEmpty() ? QDir::homePath() + "/.config/reynard/shell.toml" : directory + "/user-shell.toml") {
     m_fontFamily = QGuiApplication::font().family();
+    m_iconSettings = directory.isEmpty()
+        ? QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/stash/icons.ini"
+        : directory + "/icons.ini";
+    m_systemIcons = QIcon::themeName();
+    const auto place = [this](QStandardPaths::StandardLocation key, const QString &name) {
+        const QString path = QStandardPaths::writableLocation(key);
+        if (!path.isEmpty() && path != QDir::homePath())
+            m_folders.insert(path, name);
+    };
+    place(QStandardPaths::DocumentsLocation, "documents");
+    place(QStandardPaths::DownloadLocation, "downloads");
+    place(QStandardPaths::PicturesLocation, "pictures");
+    place(QStandardPaths::MoviesLocation, "videos");
+    place(QStandardPaths::MusicLocation, "music");
     m_motionDefaults = directory.isEmpty()
         ? qEnvironmentVariable("REYNARD_PATH", "/usr/share/reynard") + "/default/reynard/motion.toml"
         : directory + "/motion.toml";
@@ -285,6 +302,69 @@ Theme::Motion Theme::readMotion(const QStringList &paths) {
     return motion;
 }
 
+// Stash can follow Reynard's set or pick a file icon style of its own.
+// Original uses the platform's freedesktop theme, including its fallbacks.
+void Theme::reloadIcons() {
+    const QString preference = QSettings(m_iconSettings, QSettings::IniFormat).value("style", "desktop").toString();
+    QString style = preference;
+    if (style == "desktop") {
+        QFile file(m_directory + "/icons.name");
+        style = file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readLine()).trimmed() : QString();
+    }
+    if (style.isEmpty())
+        style = "papercraft";
+    if (style != "papercraft" && style != "symbolic" && style != "adwaita")
+        style = "original";
+    if (style == m_iconStyle && preference == m_iconPreference)
+        return;
+    if (style == "adwaita" || m_iconStyle == "adwaita")
+        QIcon::setThemeName(style == "adwaita" ? QStringLiteral("Adwaita") : m_systemIcons);
+    m_nativeIcons.clear();
+    m_iconStyle = style;
+    m_iconPreference = preference;
+    emit iconsChanged();
+}
+
+void Theme::setIconPreference(const QString &style) {
+    QSettings settings(m_iconSettings, QSettings::IniFormat);
+    settings.setValue("style", style);
+    settings.sync();
+    reloadIcons();
+}
+
+QString Theme::folderGlyph(const QString &path) const {
+    return m_folders.value(path, QStringLiteral("folder"));
+}
+
+QString Theme::nativeIcon(const QString &name, const QString &mime, bool folder) const {
+    const QString key = (folder ? "folder/" : "file/") + name + "/" + mime;
+    if (const auto it = m_nativeIcons.constFind(key); it != m_nativeIcons.cend())
+        return *it;
+    QStringList names;
+    if (folder) {
+        if (name != "folder")
+            names << "folder-" + (name == "downloads" ? "download" : name);
+        names << "folder";
+    } else if (!mime.isEmpty()) {
+        const auto type = QMimeDatabase().mimeTypeForName(mime);
+        names << type.iconName() << type.genericIconName() << "application-x-generic" << "text-x-generic";
+    } else {
+        static const QHash<QString, QString> places{
+            {"drive", "drive-harddisk"}, {"trash", "user-trash"}, {"recent", "document-open-recent"},
+            {"peer", "computer"}, {"tailnet", "network-workgroup"}};
+        names << places.value(name);
+    }
+    QString chosen;
+    for (const auto &candidate : names) {
+        if (!candidate.isEmpty() && QIcon::hasThemeIcon(candidate)) {
+            chosen = candidate;
+            break;
+        }
+    }
+    m_nativeIcons.insert(key, chosen);
+    return chosen;
+}
+
 void Theme::reload() {
     refreshRounding();
     // A theme switch replaces symlinks and files, so watch the parents too and
@@ -292,7 +372,8 @@ void Theme::reload() {
     // installing Reynard later works without restarting the app.
     armPathWatch(m_watcher, {m_directory, m_directory + "/theme", m_directory + "/theme/colors.toml",
                              m_directory + "/theme/shell.toml", QFileInfo(m_shellConfig).absolutePath(),
-                             m_shellConfig}, true);
+                             m_shellConfig, m_directory + "/icons.name", m_iconSettings}, true);
+    reloadIcons();
 
     const Palette palette = readPalette(m_directory + "/theme/colors.toml");
     const Motion motion = readMotion({m_motionDefaults, m_directory + "/theme/shell.toml", m_shellConfig});

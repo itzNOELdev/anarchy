@@ -195,37 +195,26 @@ Item {
         }
     }
 
-    // A folder's outline: a card with a tab on its top left edge, drawn as
-    // one silhouette, its corners rounded by `r`.
-    function folderPath(r) {
-        if (r <= 0)
-            return "M4.5 88.5V0.5H46L50 6.5H123.5V88.5Z"
-        // Corners as quadratic curves: the curve renderer draws those
-        // natively (filled arcs went missing on the GPU).
-        const t = Math.min(r, 3)
-        return "M4.5 " + (88.5 - r) + "V" + (0.5 + r) + "Q4.5 0.5 " + (4.5 + r) + " 0.5"
-             + "H" + (46 - t) + "Q46 0.5 " + (46 + t * 0.6) + " " + (0.5 + t * 0.9) + "L" + (50 - t * 0.6) + " " + (6.5 - t * 0.9)
-             + "Q50 6.5 " + (50 + t) + " 6.5H" + (123.5 - r) + "Q123.5 6.5 123.5 " + (6.5 + r)
-             + "V" + (88.5 - r) + "Q123.5 88.5 " + (123.5 - r) + " 88.5H" + (4.5 + r)
-             + "Q4.5 88.5 4.5 " + (88.5 - r) + "Z"
-    }
-
-    // Folders are a plain card, nothing on it; the name below says the rest.
     Component {
         id: folderArt
-
-        Shape {
-            width: 128
-            height: 92
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                fillColor: tile.current || tile.dropLit ? Qt.tint(theme.folderFill, Qt.alpha(theme.accent, 0.3))
-                    : tile.pointerHovered ? Qt.tint(theme.folderFill, Qt.alpha(theme.foreground, 0.06))
-                    : theme.folderFill
-                strokeColor: tile.current || tile.showCursor || tile.dropLit ? theme.accent : "transparent"
-                strokeWidth: tile.dropLit ? 2.5 : tile.current ? 1.5 : 1
-                joinStyle: tile.iconRadius > 0 ? ShapePath.RoundJoin : ShapePath.MiterJoin
-                PathSvg { path: tile.folderPath(tile.iconRadius) }
+        Item {
+            Rectangle {
+                anchors.centerIn: parent
+                width: 102
+                height: 96
+                radius: tile.iconRadius
+                color: tile.current || tile.dropLit ? Qt.alpha(theme.accent, 0.13)
+                    : tile.pointerHovered ? Qt.alpha(theme.foreground, 0.07) : "transparent"
+                border.color: tile.current || tile.showCursor || tile.dropLit ? theme.accent : "transparent"
+                border.width: tile.dropLit ? 2 : 1
+            }
+            Glyph {
+                anchors.centerIn: parent
+                name: theme.folderGlyph(tile.path)
+                folder: true
+                size: 92
+                scaled: false
+                color: theme.accent
             }
         }
     }
@@ -290,7 +279,8 @@ Item {
             Loader {
                 anchors.fill: parent
                 active: thumb.status !== Image.Ready
-                sourceComponent: tile.kind === "audio" ? waveArt
+                sourceComponent: theme.iconStyle === "adwaita" || theme.iconStyle === "original" ? nativeArt
+                               : tile.kind === "audio" ? waveArt
                                : tile.kind === "video" ? reelArt
                                : tile.kind === "disc" ? discArt
                                : tile.symbolStandIn ? symbolArt
@@ -304,6 +294,8 @@ Item {
                 const w = width, h = height
                 if (thumb.status === Image.Ready)
                     return Qt.rect(thumb.x, thumb.y, thumb.width, thumb.height)
+                if (theme.iconStyle === "adwaita" || theme.iconStyle === "original")
+                    return Qt.rect((w - h) / 2, 0, h, h)
                 if (tile.kind === "audio" || tile.kind === "video")
                     return Qt.rect(0, 0, w, h)
                 if (tile.kind === "disc")
@@ -334,6 +326,20 @@ Item {
     readonly property color hoverColor: Qt.colorEqual(theme.brightForeground, theme.foreground)
                                         ? Qt.tint(theme.foreground, Qt.alpha(theme.accent, 0.35)) : theme.brightForeground
 
+    Component {
+        id: nativeArt
+        Item {
+            Glyph {
+                anchors.centerIn: parent
+                name: Format.kindGlyph(tile.kind)
+                kind: tile.kind
+                mime: tile.mime
+                size: 92
+                scaled: false
+                color: tile.kindColor
+            }
+        }
+    }
     Component {
         id: itemArt
 
@@ -518,7 +524,9 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: tile.extension.length > 0 ? -8 : 0
                     name: Format.kindGlyph(tile.kind)
-                    size: 40
+                    kind: tile.kind
+                    mime: tile.mime
+                    size: 48
                     scaled: false
                     stroke: 1.4
                     color: tile.kindColor

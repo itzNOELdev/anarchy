@@ -10,8 +10,7 @@ Row {
     required property var pane
     readonly property var host: ApplicationWindow.window
 
-    // Small, as well as grey: they're for the odd moment, not for show.
-    readonly property int buttonSize: Math.round(26 * theme.textScale)
+    readonly property int buttonSize: Math.round(34 * theme.textScale)
 
     spacing: 4
 
@@ -49,17 +48,17 @@ Row {
         contentItem: Item {
             Rectangle {
                 anchors.centerIn: parent
-                width: Math.round(15 * theme.textScale)
-                height: Math.round(15 * theme.textScale)
+                width: Math.round(19 * theme.textScale)
+                height: Math.round(19 * theme.textScale)
                 radius: width / 2
                 color: "transparent"
                 border.width: 1
-                border.color: help.hovered ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.4)
+                border.color: help.hovered ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.8)
                 StashText {
                     anchors.centerIn: parent
                     text: "?"
-                    size: 9
-                    color: help.hovered ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.6)
+                    size: 12
+                    color: help.hovered ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.85)
                 }
             }
         }
@@ -70,7 +69,6 @@ Row {
     IconButton {
         id: filterButton
         quiet: true
-        glyphSize: 13
         implicitWidth: buttons.buttonSize
         implicitHeight: buttons.buttonSize
         visible: !!chooser && chooser.filters.length > 1
@@ -98,7 +96,6 @@ Row {
     // Shows the current view; clicking moves to the next one.
     IconButton {
         quiet: true
-        glyphSize: 13
         implicitWidth: buttons.buttonSize
         implicitHeight: buttons.buttonSize
         glyph: buttons.pane.viewMode
@@ -111,7 +108,6 @@ Row {
     IconButton {
         id: sortButton
         quiet: true
-        glyphSize: 13
         implicitWidth: buttons.buttonSize
         implicitHeight: buttons.buttonSize
         // Shows the order in use, and says it on hover.
@@ -125,6 +121,34 @@ Row {
             } else {
                 sortMenuLoader.active = true
                 buttons.openMenu(sortMenuLoader.item, sortButton)
+            }
+        }
+    }
+    IconButton {
+        id: iconButton
+        quiet: true
+        implicitWidth: buttons.buttonSize
+        implicitHeight: buttons.buttonSize
+        glyph: "palette"
+        text: qsTr("Icon style")
+        active: iconMenu.visible
+        onClicked: iconMenu.visible ? iconMenu.close() : buttons.openMenu(iconMenu, iconButton)
+        StashMenu {
+            id: iconMenu
+            closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
+            Repeater {
+                model: [
+                    { value: "desktop", label: qsTr("Follow desktop") },
+                    { value: "papercraft", label: qsTr("Papercraft") },
+                    { value: "adwaita", label: qsTr("Adwaita") },
+                    { value: "symbolic", label: qsTr("Symbolic") }
+                ]
+                StashMenuItem {
+                    required property var modelData
+                    text: modelData.label
+                    checked: theme.iconPreference === modelData.value
+                    onTriggered: theme.iconPreference = modelData.value
+                }
             }
         }
     }

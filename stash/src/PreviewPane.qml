@@ -272,7 +272,10 @@ Rectangle {
                 anchors.centerIn: parent
                 visible: pane.hasItem && !pane.listed
                          && (!big.shown || (big.failed && quick.status !== Image.Ready))
-                name: Format.itemGlyph(pane.item, pane.kind)
+                name: pane.isDir ? theme.folderGlyph(pane.item.path) : Format.itemGlyph(pane.item, pane.kind)
+                folder: pane.isDir
+                kind: pane.kind
+                mime: pane.type
                 size: 72
                 scaled: false
                 stroke: 1.2

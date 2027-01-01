@@ -163,8 +163,11 @@ Item {
             Glyph {
                 anchors.centerIn: parent
                 visible: !thumb.visible
-                name: row.glyph
-                size: Math.round(16 * row.zoom)
+                name: row.isDir ? theme.folderGlyph(row.path) : row.glyph
+                folder: row.isDir
+                kind: row.kind
+                mime: row.mime
+                size: Math.round(20 * row.zoom)
                 color: row.isDir && !row.cut ? theme.accent : theme.secondaryForeground
             }
         }

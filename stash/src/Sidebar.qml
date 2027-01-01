@@ -439,6 +439,8 @@ Rectangle {
             // over it. A plugin's mark can give the row an icon of its own.
             Glyph {
                 name: row.mark && row.mark.icon ? row.mark.icon : row.glyph
+                folder: ["folder", "downloads", "documents", "pictures", "videos", "music"].includes(name)
+                size: 20
                 opacity: !row.glyph ? 0 : row.dimmed && !row.pointerHovered && !row.keyed ? 0.65 : 1
                 color: row.active ? theme.brightForeground
                      : row.dimmed && !row.pointerHovered && !row.keyed ? theme.secondaryForeground : theme.foreground
