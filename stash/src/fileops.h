@@ -14,6 +14,7 @@
 #include <memory>
 #include <optional>
 
+class QImage;
 class QMimeData;
 
 // What can be done to files: the clipboard (copy, cut, paste, and yanking
@@ -28,6 +29,8 @@ class FileOps : public QObject {
     Q_PROPERTY(qreal progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(bool canPaste READ canPaste NOTIFY clipboardChanged)
     Q_PROPERTY(int cutCount READ cutCount NOTIFY clipboardChanged)
+    Q_PROPERTY(int clipboardCount READ clipboardCount NOTIFY clipboardChanged)
+    Q_PROPERTY(QString clipboardMode READ clipboardMode NOTIFY clipboardChanged)
     Q_PROPERTY(QVariantMap clash READ clash NOTIFY clashChanged)
     Q_PROPERTY(QString undoName READ undoName NOTIFY historyChanged)
     // The copies and moves waiting for the work under way to finish, each
@@ -52,6 +55,10 @@ public:
     bool canPaste() const;
     // How many items the clipboard holds cut, and whether `path` is one or inside one, which the views draw dimmer.
     int cutCount() const { return int(m_cut.size()); }
+    int clipboardCount() const;
+    QString clipboardMode() const;
+    Q_INVOKABLE QStringList clipboardPaths() const;
+    Q_INVOKABLE void clearClipboard();
     Q_INVOKABLE bool isCut(const QString &path) const;
 
     // How far a piece of work has got, and whether it's been asked to stop:
@@ -113,7 +120,17 @@ public:
     Q_INVOKABLE void copy(const QStringList &paths);
     Q_INVOKABLE void cut(const QStringList &paths);
     Q_INVOKABLE void yank(const QStringList &paths);
+    Q_INVOKABLE void copyNames(const QStringList &paths);
+    Q_INVOKABLE void copyRelativePaths(const QStringList &paths, const QString &baseFolder);
+    Q_INVOKABLE void copyFileUrls(const QStringList &paths);
+    Q_INVOKABLE int pasteSymlinks(const QString &folder);
     Q_INVOKABLE void paste(const QString &folder);
+    // Safe non-file content drops (Phase 8.6): never overwrite, never fetch
+    // remote URLs, never create executable launchers, and record undo steps.
+    Q_INVOKABLE static QString safeDropName(const QString &suggested, const QString &defaultExt);
+    Q_INVOKABLE QString saveDroppedImage(const QString &folder, const QString &name, const QImage &image);
+    Q_INVOKABLE QString saveDroppedText(const QString &folder, const QString &name, const QString &text);
+    Q_INVOKABLE QString saveDroppedLink(const QString &folder, const QString &name, const QString &url);
     // Copies or moves explicit paths to `folder` using the same conflict,
     // queue and undo rules as paste, without modifying the clipboard (7.4.3).
     Q_INVOKABLE void copyTo(const QStringList &paths, const QString &folder);

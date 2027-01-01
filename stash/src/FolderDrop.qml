@@ -21,8 +21,44 @@ DropArea {
         return !(item && item.isDir)
     }
 
+    // Emitted for non-file content drops (images, plain text, remote links)
+    // when local file URLs are not present (Phase 8.6).
+    signal contentDropped(string folder, string kind, string suggestedName, var payload)
+
+    function hasLocalUrls(drag) {
+        if (!drag || !drag.urls || drag.urls.length === 0)
+            return false
+        for (let i = 0; i < drag.urls.length; ++i)
+            if (String(drag.urls[i]).startsWith("file://"))
+                return true
+        return false
+    }
+
+    function remoteLink(drag) {
+        if (!drag || !drag.urls || drag.urls.length === 0)
+            return ""
+        for (let i = 0; i < drag.urls.length; ++i) {
+            const u = String(drag.urls[i])
+            if (u.startsWith("http://") || u.startsWith("https://") || u.startsWith("ftp://"))
+                return u
+        }
+        return ""
+    }
+
+    function takesContent(drag) {
+        if (!drag || (typeof chooser !== "undefined" && !!chooser) || !folder.startsWith("/") || fileOps.inTrash(folder))
+            return false
+        if (!overEmptySpace(drag.x, drag.y))
+            return false
+        return remoteLink(drag).length > 0 || drag.hasImage || (drag.hasText && String(drag.text || "").trim().length > 0)
+    }
+
     function takes(drag) {
-        return !!drag && overEmptySpace(drag.x, drag.y) && fileOps.canDrop(drag.urls, folder)
+        if (!drag || !overEmptySpace(drag.x, drag.y))
+            return false
+        if (hasLocalUrls(drag))
+            return fileOps.canDrop(drag.urls, folder)
+        return takesContent(drag)
     }
 
     // Exclude folder items from hit-testing so Qt leaves this backdrop cleanly
@@ -55,7 +91,7 @@ DropArea {
         function onRowsRemoved() { held.schedule(false) }
     }
 
-    keys: ["text/uri-list"]
+    keys: []
     // What a drop here would do is said in the window while it's held
     // here: copy or move, as Ctrl and Shift choose.
     property string hovering: ""
@@ -68,6 +104,10 @@ DropArea {
     function hover(drag, entered) {
         drag.accepted = takes(drag)
         if (!drag.accepted) {
+            unhover()
+            return
+        }
+        if (!hasLocalUrls(drag)) {
             unhover()
             return
         }
@@ -91,20 +131,30 @@ DropArea {
         unhover()
         if (!takes(drop))
             return
-        const action = fileOps.dropInto(drop.urls, folder)
-        if (action === Qt.IgnoreAction) {
-            drop.accepted = false
+        // Always prefer actual local file URLs over alternate text/image data.
+        if (hasLocalUrls(drop)) {
+            const action = fileOps.dropInto(drop.urls, folder)
+            if (action === Qt.IgnoreAction) {
+                drop.accepted = false
+                return
+            }
+            const moved = action === Qt.MoveAction
+            drop.accept(moved && (drop.supportedActions & Qt.MoveAction) ? Qt.MoveAction
+                        : drop.supportedActions & Qt.CopyAction ? Qt.CopyAction
+                        : moved ? drop.proposedAction : Qt.IgnoreAction)
             return
         }
-        const moved = action === Qt.MoveAction
-        // The app the files came from hears what was done with them: one
-        // that removes what was moved mustn't hear of a move when they
-        // were copied (Ctrl held, or onto another drive).
-        // One that offers only a move is told nothing was done to its files,
-        // which is so: they were copied, and are still where they were.
-        drop.accept(moved && (drop.supportedActions & Qt.MoveAction) ? Qt.MoveAction
-                    : drop.supportedActions & Qt.CopyAction ? Qt.CopyAction
-                    : moved ? drop.proposedAction : Qt.IgnoreAction)
+        const link = remoteLink(drop)
+        if (link.length > 0) {
+            contentDropped(folder, "link", "link.url", link)
+            drop.accept(Qt.CopyAction)
+        } else if (drop.hasImage) {
+            contentDropped(folder, "image", "image.png", drop.image)
+            drop.accept(Qt.CopyAction)
+        } else if (drop.hasText) {
+            contentDropped(folder, "text", "note.txt", drop.text)
+            drop.accept(Qt.CopyAction)
+        }
     }
 
     Rectangle {

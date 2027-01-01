@@ -8940,6 +8940,76 @@ private slots:
         QCOMPARE(reloaded.allPaths(), QStringList{folder});
         QCOMPARE(reloaded.pinnedCount(), 1);
     }
+
+    // Phase 8.5 & 8.6: clipboard state/formats, symlink paste with undo, and
+    // safe non-file content drops (image PNG, plain text, non-fetched link).
+    void clipboardFormatsSymlinkPasteAndContentDrops()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        const QString src = home.filePath("src");
+        const QString dst = home.filePath("dst");
+        QVERIFY(QDir().mkpath(src) && QDir().mkpath(dst));
+        const QString f1 = src + "/alpha.txt";
+        const QString f2 = src + "/beta.md";
+        write(f1, "a");
+        write(f2, "b");
+
+        FileOps ops;
+        ops.copy({f1, f2});
+        QCOMPARE(ops.clipboardCount(), 2);
+        QCOMPARE(ops.clipboardMode(), QStringLiteral("copy"));
+        QCOMPARE(ops.clipboardPaths(), (QStringList{f1, f2}));
+
+        // Copy formats.
+        ops.copyNames({f1, f2});
+        QCOMPARE(QGuiApplication::clipboard()->text(), QStringLiteral("alpha.txt\nbeta.md"));
+        ops.copyRelativePaths({f1, f2}, home.path());
+        QCOMPARE(QGuiApplication::clipboard()->text(), QStringLiteral("src/alpha.txt\nsrc/beta.md"));
+        ops.copyFileUrls({f1});
+        QCOMPARE(QGuiApplication::clipboard()->text(), QUrl::fromLocalFile(f1).toString(QUrl::FullyEncoded));
+
+        // Paste as symbolic links + undo.
+        ops.copy({f1});
+        QCOMPARE(ops.pasteSymlinks(dst), 1);
+        const QString linkPath = dst + "/alpha.txt";
+        QVERIFY(QFileInfo(linkPath).isSymLink());
+        QCOMPARE(QFileInfo(linkPath).symLinkTarget(), f1);
+        ops.undo();
+        QTRY_VERIFY(!QFileInfo(linkPath).isSymLink());
+
+        // Clear clipboard.
+        ops.clearClipboard();
+        QCOMPARE(ops.clipboardCount(), 0);
+        QCOMPARE(ops.clipboardMode(), QString());
+
+        // Content drops: safe filenames block executable launchers & path traversal.
+        QCOMPARE(FileOps::safeDropName(QStringLiteral("../evil.desktop"), QStringLiteral(".txt")),
+                 QStringLiteral("evil.desktop.txt"));
+        QCOMPARE(FileOps::safeDropName(QStringLiteral("-flag.sh"), QStringLiteral(".txt")),
+                 QStringLiteral("flag.sh.txt"));
+
+        // Save image as PNG.
+        QImage img(16, 16, QImage::Format_RGB32);
+        img.fill(Qt::red);
+        QCOMPARE(ops.saveDroppedImage(dst, QStringLiteral("shot"), img), QString());
+        QVERIFY(QFileInfo::exists(dst + "/shot.png"));
+
+        // Save plain text (never overwrites existing).
+        QCOMPARE(ops.saveDroppedText(dst, QStringLiteral("note.txt"), QStringLiteral("hello")), QString());
+        QCOMPARE(ops.saveDroppedText(dst, QStringLiteral("note.txt"), QStringLiteral("second")), QString());
+        QVERIFY(QFileInfo::exists(dst + "/note.txt"));
+        QVERIFY(QFileInfo::exists(dst + "/note (copy).txt"));
+
+        // Save remote link as plain .url text file; rejects javascript: URLs.
+        QVERIFY(!ops.saveDroppedLink(dst, QStringLiteral("bad"), QStringLiteral("javascript:alert(1)")).isEmpty());
+        QCOMPARE(ops.saveDroppedLink(dst, QStringLiteral("site"), QStringLiteral("https://example.com/a")), QString());
+        QFile urlFile(dst + "/site.url");
+        QVERIFY(urlFile.open(QIODevice::ReadOnly));
+        const QByteArray body = urlFile.readAll();
+        QVERIFY(body.contains("[InternetShortcut]"));
+        QVERIFY(body.contains("https://example.com/a"));
+    }
 };
 
 QTEST_MAIN(UiTests)

@@ -472,8 +472,8 @@ void ShelfModel::setPinsFile(const QString &file) {
 QString ShelfModel::pinsFilePath() {
     if (!s_pinsFile.isEmpty())
         return s_pinsFile;
-    const QString base = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
-    return base.isEmpty() ? QString() : QDir(base).filePath(QStringLiteral("shelf.json"));
+    const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    return base.isEmpty() ? QString() : QDir(base).filePath(QStringLiteral("stash/shelf.json"));
 }
 
 bool ShelfModel::savePins() const {

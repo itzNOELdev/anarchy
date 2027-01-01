@@ -543,7 +543,9 @@ ApplicationWindow {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.rightMargin: 16
-            anchors.bottomMargin: shelfDrawer.visible ? shelfDrawer.height + 12 : 12
+            anchors.bottomMargin: shelfDrawer.visible ? shelfDrawer.height + 12
+                                : (win.activePane && win.activePane.paneFileOps && win.activePane.paneFileOps.clipboardCount > 0
+                                   ? Math.round(32 * theme.textScale) + 12 : 12)
             width: shelfPillRow.implicitWidth + 20
             height: Math.round(30 * theme.textScale)
             radius: theme.radius > 0 ? height / 2 : 0

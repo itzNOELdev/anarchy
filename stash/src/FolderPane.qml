@@ -157,6 +157,7 @@ FocusScope {
     function openFormat(disk) { openDialog("FormatDialog.qml", d => d.open(disk)) }
     // Other Application… in an item's Open With menu.
     function openOpenWith(path, mime) { openDialog("OpenWithDialog.qml", d => d.open(path, mime)) }
+    function openContentDrop(folder, kind, suggestedName, payload) { openDialog("ContentDropDialog.qml", d => d.openDrop(folder, kind, suggestedName, payload)) }
     // View and navigation shortcuts work from the path and search bars too,
     // standing aside only while a modal dialog or the shortcuts overlay is up.
     readonly property bool viewKeys: active && !modalOpen
@@ -973,6 +974,7 @@ FocusScope {
                 enabled: pane.viewMode !== "columns"
                 folder: backend.path
                 items: view.item
+                onContentDropped: (folder, kind, suggestedName, payload) => pane.openContentDrop(folder, kind, suggestedName, payload)
             }
 
             // Empty-folder / search-empty notice for list and grid (columns show
@@ -1097,6 +1099,70 @@ FocusScope {
                 }
             }
         }
+        // Contextual file clipboard bar (Phase 8.5): shown only when files
+        // are copied or cut on the clipboard, outside portal choosers.
+        Rectangle {
+            id: clipboardBar
+            objectName: "clipboardBar"
+            property bool inspectOpen: false
+            readonly property bool shown: !chooser && fileOps.clipboardCount > 0
+            visible: shown
+            Layout.fillWidth: true
+            implicitHeight: Math.round(32 * theme.textScale)
+            color: Qt.alpha(theme.accent, 0.08)
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 12
+                anchors.rightMargin: 8
+                spacing: 8
+                StashText {
+                    size: 12
+                    color: theme.brightForeground
+                    text: fileOps.clipboardMode === "cut"
+                        ? qsTr("%Ln cut items ready", "", fileOps.clipboardCount)
+                        : qsTr("%Ln copied items ready", "", fileOps.clipboardCount)
+                }
+                StashText {
+                    Layout.fillWidth: true
+                    size: 11
+                    elide: Text.ElideMiddle
+                    color: theme.secondaryForeground
+                    text: backend.path.startsWith("/") ? qsTr("→ %1").arg(backend.path) : ""
+                }
+                PlainButton {
+                    text: clipboardBar.inspectOpen ? qsTr("Hide") : qsTr("Inspect")
+                    implicitHeight: Math.round(24 * theme.textScale)
+                    focusPolicy: Qt.NoFocus
+                    onClicked: clipboardBar.inspectOpen = !clipboardBar.inspectOpen
+                }
+                PlainButton {
+                    text: qsTr("Clear")
+                    implicitHeight: Math.round(24 * theme.textScale)
+                    focusPolicy: Qt.NoFocus
+                    onClicked: {
+                        clipboardBar.inspectOpen = false
+                        fileOps.clearClipboard()
+                    }
+                }
+            }
+        }
+        Rectangle {
+            visible: clipboardBar.shown && clipboardBar.inspectOpen
+            Layout.fillWidth: true
+            implicitHeight: Math.min(Math.round(120 * theme.textScale), clipInspectText.implicitHeight + 12)
+            color: Qt.alpha(theme.foreground, 0.04)
+            clip: true
+            StashText {
+                id: clipInspectText
+                anchors.fill: parent
+                anchors.margins: 6
+                size: 11
+                color: theme.secondaryForeground
+                wrapMode: Text.Wrap
+                text: clipboardBar.shown && clipboardBar.inspectOpen ? fileOps.clipboardPaths().join("\n") : ""
+            }
+        }
+
         RowLayout {
             visible: backend.folder.selectedCount > 1
             Layout.fillWidth: true

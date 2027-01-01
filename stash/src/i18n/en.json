@@ -170,5 +170,29 @@
   "and %Ln more": {
     "one": "and %Ln more",
     "other": "and %Ln more"
+  },
+  "%Ln copied items ready": {
+    "one": "%Ln copied item ready",
+    "other": "%Ln copied items ready"
+  },
+  "%Ln cut items ready": {
+    "one": "%Ln cut item ready",
+    "other": "%Ln cut items ready"
+  },
+  "Copied %Ln file URLs.": {
+    "one": "Copied %Ln file URL.",
+    "other": "Copied %Ln file URLs."
+  },
+  "Copied %Ln names.": {
+    "one": "Copied %Ln name.",
+    "other": "Copied %Ln names."
+  },
+  "Copied %Ln relative paths.": {
+    "one": "Copied %Ln relative path.",
+    "other": "Copied %Ln relative paths."
+  },
+  "Couldn't create %Ln symbolic links.": {
+    "one": "Couldn't create %Ln symbolic link.",
+    "other": "Couldn't create %Ln symbolic links."
   }
 }

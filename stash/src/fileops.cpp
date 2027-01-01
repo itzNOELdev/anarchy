@@ -6,6 +6,7 @@
 
 #include <QClipboard>
 #include <QDir>
+#include <QImage>
 #include <QDirIterator>
 #include <QElapsedTimer>
 #include <QEventLoopLocker>
@@ -179,6 +180,31 @@ bool FileOps::canPaste() const {
     return clipboard && !pathsFrom(clipboard->mimeData(), nullptr).isEmpty();
 }
 
+int FileOps::clipboardCount() const {
+    return clipboardPaths().size();
+}
+
+QString FileOps::clipboardMode() const {
+    const auto *clipboard = QGuiApplication::clipboard();
+    if (!clipboard)
+        return {};
+    bool cut = false;
+    const QStringList paths = pathsFrom(clipboard->mimeData(), &cut);
+    if (paths.isEmpty())
+        return {};
+    return cut ? QStringLiteral("cut") : QStringLiteral("copy");
+}
+
+QStringList FileOps::clipboardPaths() const {
+    const auto *clipboard = QGuiApplication::clipboard();
+    return clipboard ? pathsFrom(clipboard->mimeData(), nullptr) : QStringList();
+}
+
+void FileOps::clearClipboard() {
+    if (auto *clipboard = QGuiApplication::clipboard())
+        clipboard->clear();
+}
+
 bool FileOps::isCut(const QString &path) const {
     // The item itself or a folder above it, which takes it along.
     for (QString at = QDir::cleanPath(path); at.size() > 1; at = QFileInfo(at).path())
@@ -204,6 +230,152 @@ void FileOps::cut(const QStringList &paths) {
 void FileOps::yank(const QStringList &paths) {
     if (!paths.isEmpty())
         QGuiApplication::clipboard()->setText(paths.join('\n'));
+}
+
+void FileOps::copyNames(const QStringList &paths) {
+    if (paths.isEmpty())
+        return;
+    QStringList names;
+    names.reserve(paths.size());
+    for (const QString &p : paths)
+        names.append(QFileInfo(p).fileName());
+    QGuiApplication::clipboard()->setText(names.join('\n'));
+    emit notice(tr("Copied %Ln names.", "", names.size()));
+}
+
+void FileOps::copyRelativePaths(const QStringList &paths, const QString &baseFolder) {
+    if (paths.isEmpty())
+        return;
+    const QDir base(QDir::cleanPath(baseFolder));
+    QStringList rels;
+    rels.reserve(paths.size());
+    for (const QString &p : paths)
+        rels.append(base.relativeFilePath(QDir::cleanPath(p)));
+    QGuiApplication::clipboard()->setText(rels.join('\n'));
+    emit notice(tr("Copied %Ln relative paths.", "", rels.size()));
+}
+
+void FileOps::copyFileUrls(const QStringList &paths) {
+    if (paths.isEmpty())
+        return;
+    QStringList urls;
+    urls.reserve(paths.size());
+    for (const QString &p : paths)
+        urls.append(QUrl::fromLocalFile(QDir::cleanPath(p)).toString(QUrl::FullyEncoded));
+    QGuiApplication::clipboard()->setText(urls.join('\n'));
+    emit notice(tr("Copied %Ln file URLs.", "", urls.size()));
+}
+
+static FileOps::Step identified(FileOps::Step step);
+
+int FileOps::pasteSymlinks(const QString &folder) {
+    const QStringList paths = clipboardPaths();
+    if (paths.isEmpty())
+        return 0;
+    if (!QFileInfo(folder).isDir() || inTrash(folder)) {
+        emit failed(tr("Symbolic links can't be created here."));
+        return 0;
+    }
+    const QDir dir(QDir::cleanPath(folder));
+    QList<Step> steps;
+    QString lastName;
+    int made = 0;
+    int failedCount = 0;
+    for (const QString &raw : paths) {
+        const QString src = QDir::cleanPath(raw);
+        if (!src.startsWith('/') || (!QFileInfo::exists(src) && !QFileInfo(src).isSymLink())) {
+            ++failedCount;
+            continue;
+        }
+        const QString linkName = freeName(dir.path(), QFileInfo(src).fileName());
+        const QString dest = dir.filePath(linkName);
+        if (::symlink(QFile::encodeName(src).constData(), QFile::encodeName(dest).constData()) == 0) {
+            steps.append(identified({true, dest, {}}));
+            lastName = linkName;
+            ++made;
+        } else {
+            ++failedCount;
+        }
+    }
+    if (!steps.isEmpty()) {
+        remember({MakingDocument, lastName, made, steps});
+        emit done(folder, lastName);
+        emit jobFinished();
+    }
+    if (failedCount > 0)
+        emit failed(tr("Couldn't create %Ln symbolic links.", "", failedCount));
+    return made;
+}
+
+QString FileOps::safeDropName(const QString &suggested, const QString &defaultExt) {
+    QString clean = suggested.trimmed();
+    clean.replace('/', '-');
+    clean.replace('\\', '-');
+    while (clean.startsWith('-') || clean.startsWith('.'))
+        clean.remove(0, 1);
+    clean = clean.trimmed();
+    if (clean.isEmpty())
+        clean = QStringLiteral("dropped");
+    // Never create executable desktop launchers or shell scripts from plain text drops.
+    if (clean.endsWith(QStringLiteral(".desktop"), Qt::CaseInsensitive)
+        || clean.endsWith(QStringLiteral(".sh"), Qt::CaseInsensitive)) {
+        clean += QStringLiteral(".txt");
+    }
+    if (!defaultExt.isEmpty() && !clean.contains('.'))
+        clean += defaultExt;
+    return clean;
+}
+
+QString FileOps::saveDroppedImage(const QString &folder, const QString &name, const QImage &image) {
+    if (!QFileInfo(folder).isDir() || inTrash(folder))
+        return tr("Images can't be saved here.");
+    if (image.isNull())
+        return tr("The dropped image is empty.");
+    const QString safe = freeName(folder, safeDropName(name, QStringLiteral(".png")));
+    const QString dest = QDir(folder).filePath(safe);
+    if (!image.save(dest, "PNG"))
+        return tr("Couldn't save the image here.");
+    remember({MakingDocument, safe, 1, {identified({true, dest, {}})}});
+    emit done(folder, safe);
+    emit jobFinished();
+    return {};
+}
+
+QString FileOps::saveDroppedText(const QString &folder, const QString &name, const QString &text) {
+    if (!QFileInfo(folder).isDir() || inTrash(folder))
+        return tr("Text can't be saved here.");
+    const QString safe = freeName(folder, safeDropName(name, QStringLiteral(".txt")));
+    const QString dest = QDir(folder).filePath(safe);
+    QFile file(dest);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly))
+        return tr("Couldn't save the text file here.");
+    file.write(text.toUtf8());
+    file.close();
+    remember({MakingDocument, safe, 1, {identified({true, dest, {}})}});
+    emit done(folder, safe);
+    emit jobFinished();
+    return {};
+}
+
+QString FileOps::saveDroppedLink(const QString &folder, const QString &name, const QString &url) {
+    if (!QFileInfo(folder).isDir() || inTrash(folder))
+        return tr("Links can't be saved here.");
+    const QUrl parsed(url.trimmed());
+    const QString scheme = parsed.scheme().toLower();
+    if (!parsed.isValid() || (scheme != QStringLiteral("http") && scheme != QStringLiteral("https") && scheme != QStringLiteral("ftp")))
+        return tr("Only http, https and ftp links can be saved.");
+    const QString safe = freeName(folder, safeDropName(name, QStringLiteral(".url")));
+    const QString dest = QDir(folder).filePath(safe);
+    QFile file(dest);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly))
+        return tr("Couldn't save the link here.");
+    const QByteArray payload = QByteArray("[InternetShortcut]\nURL=") + parsed.toString(QUrl::FullyEncoded).toUtf8() + "\n";
+    file.write(payload);
+    file.close();
+    remember({MakingDocument, safe, 1, {identified({true, dest, {}})}});
+    emit done(folder, safe);
+    emit jobFinished();
+    return {};
 }
 
 int FileOps::extensionStart(const QString &name, bool isDir) {

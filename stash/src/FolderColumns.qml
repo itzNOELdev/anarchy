@@ -451,7 +451,15 @@ FocusScope {
     // Files dropped in a column land in the folder it shows. It lies over
     // the whole column, under its items, rather than in the list's content,
     // which ends at its last item.
-    component ColumnDrop: FolderDrop { parent: items; anchors.fill: parent; z: -1 }
+    component ColumnDrop: FolderDrop {
+        parent: items
+        anchors.fill: parent
+        z: -1
+        onContentDropped: (folder, kind, suggestedName, payload) => {
+            if (view.detailsPane && view.detailsPane.openContentDrop)
+                view.detailsPane.openContentDrop(folder, kind, suggestedName, payload)
+        }
+    }
     // Clicking empty space below the items in an ancestor column focuses that
     // folder with no selection. Placed on the column under its items so empty
     // folders and space past the last row are covered.

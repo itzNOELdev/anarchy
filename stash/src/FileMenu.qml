@@ -119,6 +119,7 @@ StashMenu {
             if (entry && entry.subMenu)
                 entry.shown = entry.subMenu === shareMenu ? canShare
                             : entry.subMenu === burnMenu ? canBurn
+                            : entry.subMenu === copyAsMenu ? forFiles
                             : entry.subMenu === documentMenu ? !forItem && !trashView && folder.startsWith("/")
                             : entry.subMenu === openWithMenu ? canOpenWith : true
         }
@@ -290,10 +291,36 @@ StashMenu {
         onTriggered: fileOps.paste(fileMenu.forItem ? fileMenu.target.path : fileMenu.folder)
     }
     StashMenuItem {
+        shown: !fileMenu.trashView && (!fileMenu.forItem || fileMenu.forFolder) && (fileMenu.forItem ? fileMenu.target.path : fileMenu.folder).startsWith("/")
+        enabled: fileOps.canPaste
+        text: qsTr("Paste as Symbolic Links")
+        onTriggered: fileOps.pasteSymlinks(fileMenu.forItem ? fileMenu.target.path : fileMenu.folder)
+    }
+    StashMenuItem {
         shown: fileMenu.forFiles
         text: qsTr("Copy Path")
         keys: "Ctrl+Shift+C"
         onTriggered: fileOps.yank(fileMenu.forItem ? fileMenu.paths : [fileMenu.folder])
+    }
+    StashMenu {
+        id: copyAsMenu
+        title: qsTr("Copy As")
+        StashMenuItem {
+            text: qsTr("Copy Names")
+            onTriggered: fileOps.copyNames(fileMenu.forItem ? fileMenu.paths : [fileMenu.folder])
+        }
+        StashMenuItem {
+            text: qsTr("Copy Paths")
+            onTriggered: fileOps.yank(fileMenu.forItem ? fileMenu.paths : [fileMenu.folder])
+        }
+        StashMenuItem {
+            text: qsTr("Copy Relative Paths")
+            onTriggered: fileOps.copyRelativePaths(fileMenu.forItem ? fileMenu.paths : [fileMenu.folder], backend.path)
+        }
+        StashMenuItem {
+            text: qsTr("Copy File URLs")
+            onTriggered: fileOps.copyFileUrls(fileMenu.forItem ? fileMenu.paths : [fileMenu.folder])
+        }
     }
     StashMenuItem {
         shown: !fileMenu.forItem && !fileMenu.trashView

@@ -1136,8 +1136,8 @@ void Windows::setSessionFile(const QString &file) {
 QString Windows::sessionFilePath() {
     if (!s_sessionFile.isEmpty())
         return s_sessionFile;
-    const QString base = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
-    return base.isEmpty() ? QString() : QDir(base).filePath(QStringLiteral("session.json"));
+    const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    return base.isEmpty() ? QString() : QDir(base).filePath(QStringLiteral("stash/session.json"));
 }
 
 static QJsonArray serializePane(const TabModel *tabs, const QObject *activeItem) {
