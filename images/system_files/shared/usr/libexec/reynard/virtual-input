@@ -1,0 +1,131 @@
+#!/usr/bin/python3 -I
+"""virtual-input [inputN]
+
+Lets a keyboard, mouse or gamepad made by software (/dev/uinput) work only while
+whoever runs that software is at the screen. Without this, a program left running
+in one account types into the desktop of the next person to sign in.
+
+udev silences each one as it appears (70-reynard-uinput.rules), and this turns it
+on for the right person: the new one it is given, or all of them when somebody
+else gets the screen (reynard-virtual-input.path).
+"""
+
+import ctypes
+import fcntl
+import os
+import re
+import sys
+from pathlib import Path
+
+PIDFD_GETFD = 438
+# UI_GET_SYSNAME(64): the name of the device a /dev/uinput descriptor made.
+GET_SYSNAME = (2 << 30) | (64 << 16) | (ord("U") << 8) | 44
+
+DEVICES = Path("/sys/devices/virtual/input")
+SEAT = Path("/run/systemd/seats/seat0")
+SIGNED_IN = Path("/run/systemd/users")
+
+libc = ctypes.CDLL(None, use_errno=True)
+
+
+def is_person(uid):
+    return uid >= 1000
+
+
+def person_at_screen():
+    try:
+        found = re.search(r"^ACTIVE_UID=(\d+)$", SEAT.read_text(), re.M)
+    except OSError:
+        return None
+    return int(found[1]) if found else None
+
+
+def people_signed_in():
+    try:
+        return {int(name) for name in os.listdir(SIGNED_IN) if name.isdigit() and is_person(int(name))}
+    except OSError:
+        return set()
+
+
+def owner(pid):
+    """Whose process it is, also when a container gave it another number."""
+    slice_ = re.search(r"/user-(\d+)\.slice", Path(f"/proc/{pid}/cgroup").read_text())
+    if slice_:
+        return int(slice_[1])
+    return int(re.search(r"^Uid:\s+(\d+)", Path(f"/proc/{pid}/status").read_text(), re.M)[1])
+
+
+def made_by(pid, number):
+    """The device that descriptor of that process made, or None."""
+    process = os.pidfd_open(pid)
+    try:
+        copy = libc.syscall(PIDFD_GETFD, process, number, 0)
+        if copy < 0:
+            return None
+        try:
+            name = fcntl.ioctl(copy, GET_SYSNAME, bytes(64))
+            return name.split(b"\0")[0].decode()
+        finally:
+            os.close(copy)
+    finally:
+        os.close(process)
+
+
+def makers():
+    """Each device made by software, with the users whose processes hold it."""
+    found = {}
+    for entry in os.listdir("/proc"):
+        if not entry.isdigit():
+            continue
+        try:
+            numbers = os.listdir(f"/proc/{entry}/fd")
+        except OSError:
+            continue
+        for number in numbers:
+            try:
+                if not os.readlink(f"/proc/{entry}/fd/{number}").endswith("/uinput"):
+                    continue
+                name = made_by(int(entry), int(number))
+                if name:
+                    found.setdefault(name, set()).add(owner(int(entry)))
+            except (OSError, TypeError):
+                continue
+    return found
+
+
+def may_type(holders, at_screen, signed_in):
+    people = {uid for uid in holders if is_person(uid)}
+    if people:
+        return people == {at_screen}
+    # The system's own, such as the buttons of a Bluetooth headset. One nobody is
+    # seen to hold is trusted only while there is nobody else it could be from.
+    return bool(holders) or signed_in <= {at_screen}
+
+
+def main():
+    only = sys.argv[1] if len(sys.argv) > 1 else None
+    if only and not re.fullmatch(r"input\d+", only):
+        sys.exit(f"virtual-input: not an input device: {only}")
+    at_screen = None
+    while True:
+        devices = [d for d in DEVICES.glob("input*") if (d / "inhibited").exists() and only in (None, d.name)]
+        if not devices:
+            return
+        at_screen = person_at_screen()
+        signed_in = people_signed_in()
+        holders = makers()
+        for device in devices:
+            silent = "0" if may_type(holders.get(device.name, set()), at_screen, signed_in) else "1"
+            try:
+                if (device / "inhibited").read_text().strip() != silent:
+                    (device / "inhibited").write_text(silent)
+            except OSError:
+                # Gone meanwhile.
+                continue
+        # The screen may have changed hands since it was looked up.
+        if person_at_screen() == at_screen:
+            return
+
+
+if __name__ == "__main__":
+    main()

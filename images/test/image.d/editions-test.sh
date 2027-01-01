@@ -27,7 +27,7 @@ reynard-[sgd]x | reynard-[sgd]x-nvidia) pass "the image is one of Reynard's edit
 *) fail "the image is one of Reynard's editions" "$IMAGE_NAME" ;;
 esac
 
-units=(greetd.service reynard-groups.service reynard-groups.path reynard-mask.socket
+units=(greetd.service reynard-groups.service reynard-groups.path reynard-virtual-input.path reynard-mask.socket
   homebrew-setup.service homebrew-update.timer)
 user_units=(voxtype.service gcr-ssh-agent.socket podman.socket)
 commands=(podman gum zsh bootc brew hyprctl quickshell voxtype gamemoderun aria2c nvtop
@@ -115,6 +115,21 @@ EOF
 check "the helpers its services call are there" <<'EOF'
 cat /usr/lib/systemd/{system,user}/*.service | grep -hoP '^Exec\w+=[-@:+!|]*\K/usr/(libexec|share/reynard)/\S+' |
   sort -u | while read -r helper; do [[ -x $helper ]] || echo "$helper"; done
+EOF
+
+# A keyboard made by software types for whoever is at the screen, and for the system.
+check "a program somebody left running can't type into the next person's desktop" <<'EOF'
+python3 -I - <<'PYTHON'
+from importlib.machinery import SourceFileLoader
+may_type = SourceFileLoader("virtual_input", "/usr/libexec/reynard/virtual-input").load_module().may_type
+both = {1000, 1001}
+for holders, at_screen, signed_in, expected in (
+    ({1000}, 1000, both, True), ({1001}, 1000, both, False), (both, 1000, both, False),
+    ({0}, 1000, both, True), ({0, 1001}, 1000, both, False), ({1000}, 966, {1000}, False),
+    ({1000}, None, {1000}, False), (set(), 1000, both, False), (set(), 1000, {1000}, True)):
+    if may_type(holders, at_screen, signed_in) != expected:
+        print(f"held by {holders} while {at_screen} of {signed_in} is at the screen: not {expected}")
+PYTHON
 EOF
 
 check "its device rules are valid" <<'EOF'

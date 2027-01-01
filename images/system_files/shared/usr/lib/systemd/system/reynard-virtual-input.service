@@ -1,0 +1,8 @@
+# /usr/lib/systemd/system/reynard-virtual-input.service
+[Unit]
+Description=Let only the person at the screen type with software
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/reynard/virtual-input

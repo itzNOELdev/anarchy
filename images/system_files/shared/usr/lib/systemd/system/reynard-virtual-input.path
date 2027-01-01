@@ -1,0 +1,11 @@
+# /usr/lib/systemd/system/reynard-virtual-input.path
+# logind writes this file whenever somebody else gets the screen.
+[Unit]
+Description=Follow who is at the screen
+
+[Path]
+PathChanged=/run/systemd/seats/seat0
+Unit=reynard-virtual-input.service
+
+[Install]
+WantedBy=paths.target

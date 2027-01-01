@@ -1,0 +1,9 @@
+# /usr/lib/systemd/system/reynard-virtual-input@.service
+# Started by 70-reynard-uinput.rules for each new one.
+[Unit]
+Description=Find out who made %i
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/reynard/virtual-input %i

@@ -3,3 +3,8 @@
 # support). Numbered 70- to come before systemd's 73-seat-late.rules, which gives
 # the access out.
 KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
+
+# A keyboard or mouse made through it stays silent until virtual-input has seen that
+# it comes from whoever is at the screen, and not from a program somebody else left
+# running.
+ACTION=="add", SUBSYSTEM=="input", KERNEL=="input[0-9]*", DEVPATH=="/devices/virtual/input/*", ATTR{inhibited}="1", TAG+="systemd", ENV{SYSTEMD_WANTS}+="reynard-virtual-input@$kernel.service"
