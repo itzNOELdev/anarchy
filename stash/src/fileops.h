@@ -169,6 +169,10 @@ public:
     Q_INVOKABLE void emptyTrash();
     Q_INVOKABLE int trashCount() const;
     // Empty string on success, or why not.
+    Q_INVOKABLE static QVariantMap renamePlan(const QVariantList &items, const QString &pattern,
+                                              const QString &find, const QString &replacement, int start);
+    Q_INVOKABLE QString renameMany(const QVariantList &items, const QString &pattern,
+                                   const QString &find, const QString &replacement, int start);
     Q_INVOKABLE QString rename(const QString &path, const QString &name);
     // Where a name's extension begins, for renaming and "(copy)" names:
     // ".pdf" in "Report v1.2.pdf", ".tar.gz" kept whole. -1 for folders and

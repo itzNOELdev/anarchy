@@ -2191,6 +2191,94 @@ void FileOps::emptyTrash() {
         });
 }
 
+// Compute a preview once per edit. Only the final commit touches the disk.
+// The model supplies the rows in display order, including their metadata.
+QVariantMap FileOps::renamePlan(const QVariantList &items, const QString &pattern,
+                                const QString &find, const QString &replacement, int start) {
+    QVariantList rows;
+    QSet<QString> destinations;
+    QString problem;
+    int changes = 0;
+    for (const auto &value : items) {
+        const QVariantMap item = value.toMap();
+        const QFileInfo source(item.value("path").toString());
+        const QString original = source.fileName();
+        const int dot = extensionStart(original, item.value("isDir").toBool());
+        QString base = original.left(dot);
+        if (!find.isEmpty())
+            base.replace(find, replacement);
+        const QString number = QString::number(qint64(start) + rows.size()).rightJustified(2, '0');
+        const QString date = item.value("modified").toDateTime().toString("yyyy-MM-dd");
+        QString name = pattern;
+        name.replace("{n}", number).replace("{date}", date).replace("{name}", base);
+        if (dot > 0)
+            name += original.mid(dot);
+        name = name.trimmed();
+        const QString target = source.dir().filePath(name);
+        if (name.isEmpty() || name == "." || name == ".." || name.contains('/') || name.contains(QChar::Null))
+            problem = tr("Enter a valid name for every item.");
+        else if (destinations.contains(target))
+            problem = tr("More than one item would be named %1.").arg(name);
+        destinations.insert(target);
+        changes += name != original;
+        rows << QVariantMap{{"before", original}, {"after", name}};
+    }
+    return {{"rows", rows}, {"problem", problem}, {"changes", changes}};
+}
+
+QString FileOps::renameMany(const QVariantList &items, const QString &pattern,
+                            const QString &find, const QString &replacement, int start) {
+    if (!canStart(Lane::Files))
+        return tr("Try again once the work under way is done.");
+    const auto plan = renamePlan(items, pattern, find, replacement, start);
+    if (!plan.value("problem").toString().isEmpty())
+        return plan.value("problem").toString();
+    const auto rows = plan.value("rows").toList();
+    QSet<QString> sources;
+    for (const auto &item : items)
+        sources.insert(item.toMap().value("path").toString());
+    if (sources.size() != items.size())
+        return tr("Select each item only once.");
+
+    QList<Step> pending;
+    for (int i = 0; i < items.size(); ++i) {
+        const QString path = items.at(i).toMap().value("path").toString();
+        if (!QDir::isAbsolutePath(path) || inTrash(path) || !taken(path))
+            return tr("Can't rename %1.").arg(path);
+        for (QString parent = QFileInfo(path).absolutePath(); parent != "/"; parent = QFileInfo(parent).absolutePath())
+            if (sources.contains(parent))
+                return tr("Rename folders and their contents separately.");
+        const auto name = rows.at(i).toMap().value("after").toString();
+        const QString destination = QFileInfo(path).dir().filePath(name);
+        if (path == destination)
+            continue;
+        if (taken(destination))
+            return tr("%1 already exists here.").arg(name);
+        pending << identified({false, path, destination});
+    }
+    // Never overwrite even when a destination appears after preflight.
+    // A late failure leaves exactly the successful steps available to Undo.
+    QList<Step> steps;
+    QString problem;
+    for (const Step &step : pending) {
+        if (!sameAsLeft(step, step.path) || !renameNoReplace(step.path, step.other)) {
+            problem = tr("Couldn't rename %1.").arg(QFileInfo(step.path).fileName());
+            if (!steps.isEmpty())
+                problem += " " + tr("Undo will restore the items already renamed.");
+            break;
+        }
+        steps << identified({false, step.other, step.path});
+    }
+    if (!steps.isEmpty()) {
+        remember({Renaming, tr("%Ln items", "", steps.size()), int(steps.size()), steps});
+        for (const auto &step : steps)
+            emit renamed(step.other, step.path);
+        const QFileInfo first(steps.first().path);
+        emit done(first.absolutePath(), first.fileName());
+    }
+    return problem;
+}
+
 QString FileOps::rename(const QString &path, const QString &name) {
     const QString clean = name.trimmed();
     const QFileInfo info(path);

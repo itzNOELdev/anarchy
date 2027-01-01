@@ -99,7 +99,16 @@ FocusScope {
         dialogLoader.source = qml
         init(dialogLoader.item)
     }
-    function openRename(target) { openDialog("RenameDialog.qml", d => d.open(target)) }
+    function openRename(target, many = false) {
+        if (many && backend.folder.selectedCount > 1) {
+            const items = []
+            for (let i = 0; i < backend.folder.count; ++i)
+                if (backend.folder.isSelected(i)) items.push(backend.folder.get(i))
+            openDialog("BatchRenameDialog.qml", d => d.open(items))
+        } else if (target.path) {
+            openDialog("RenameDialog.qml", d => d.open(target))
+        }
+    }
     function openNewFolder(folder) {
         if (!folder.startsWith("/")) {
             backend.showMessage(qsTr("Folders can't be made here."))
@@ -241,7 +250,7 @@ FocusScope {
     Shortcut { sequence: "Delete"; enabled: pane.fileKeys; onActivated: pane.deleteSelected() }
     // Shift+Delete skips the trash, after asking.
     Shortcut { sequence: "Shift+Del"; enabled: pane.fileKeys; onActivated: pane.confirmDelete(pane.selectedPaths()) }
-    Shortcut { sequence: "F2"; enabled: pane.fileKeys && !pane.inTrash; onActivated: if (pane.current.path) pane.openRename(pane.current) }
+    Shortcut { sequence: "F2"; enabled: pane.fileKeys && !pane.inTrash; onActivated: pane.openRename(pane.current, true) }
     Shortcut { sequence: "Ctrl+Z"; enabled: pane.paneKeys; onActivated: fileOps.undo() }
     Shortcut { sequences: ["Ctrl+Shift+Z", "Ctrl+Y"]; enabled: pane.paneKeys; onActivated: fileOps.redo() }
     Shortcut { sequences: [StandardKey.SelectAll]; enabled: pane.keys; onActivated: backend.folder.selectAll() }
@@ -499,7 +508,7 @@ FocusScope {
     }
     Connections {
         target: fileMenuLoader.item
-        function onRenameRequested(target) { pane.openRename(target) }
+        function onRenameRequested(target) { pane.openRename(target, fileMenuLoader.item.forSelection) }
         function onNewFolderRequested(folder) { pane.openNewFolder(folder) }
         function onDeleteRequested(paths) { pane.confirmDelete(paths) }
         function onEmptyTrashRequested() { pane.emptyTrash() }

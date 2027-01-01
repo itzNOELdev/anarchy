@@ -1900,6 +1900,28 @@ private slots:
         QCOMPARE(FileOps::freeName(dir.path(), "50%2 off.pdf"), QString("50%2 off (copy 2).pdf"));
     }
 
+    void batchRenameChecksAllNamesBeforeChangingAny()
+    {
+        QTemporaryDir dir;
+        const QString a = dir.filePath("one.tar.gz"), b = dir.filePath("two.tar.gz");
+        write(a, "1");
+        write(b, "2");
+        const QVariantList items{QVariantMap{{"path", a}}, QVariantMap{{"path", b}}};
+        FileOps ops;
+        QVERIFY(!ops.renameMany(items, "same", {}, {}, 1).isEmpty());
+        const QString pattern = "file-{n}-{name}";
+        const QString conflict = dir.filePath("file-02-twX.tar.gz");
+        write(conflict, "occupied");
+        QVERIFY(!ops.renameMany(items, pattern, "o", "X", 1).isEmpty());
+        QVERIFY(QFile::exists(a) && QFile::exists(b));
+        QVERIFY(QFile::remove(conflict));
+        QCOMPARE(ops.renameMany(items, pattern, "o", "X", 1), QString());
+        QVERIFY(QFile::exists(conflict) && QFile::exists(dir.filePath("file-01-Xne.tar.gz")));
+        ops.undo();
+        QTRY_VERIFY(QFile::exists(a) && QFile::exists(b));
+        QTRY_VERIFY(ops.busy().isEmpty());
+    }
+
     void fileOpsRenameNeverOverwrites()
     {
         // The rename itself refuses to overwrite. Nothing checks for the new
