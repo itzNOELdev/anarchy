@@ -320,7 +320,8 @@ if (( EUID == 0 )) || unshare --user --map-root-user --mount true 2>/dev/null; t
     "${unshare_cmd[@]}" bash -euo pipefail -c '
       mount --bind "$1" /var/lib/reynard/login
       mount --bind "$2" /usr/share/reynard/bin
-      mkdir -p /boot/efi
+      mount -t tmpfs tmpfs /boot
+      mkdir /boot/efi
       mount --bind "$8" /boot/efi
       "$3" "$4" "$5" "$6" "$7"
     ' _ "$ns_dir" "$ns_bin" "$ROOT/bin/reynard-theme-set-splash-colors" "$bg" "$fg" "$accent" "$err" "$ns_esp"
@@ -365,7 +366,8 @@ if (( EUID == 0 )) || unshare --user --map-root-user --mount true 2>/dev/null; t
         unshare_cmd=(unshare --user --map-root-user --mount)
       fi
       "${unshare_cmd[@]}" bash -euo pipefail -c '
-        mkdir -p /boot/efi
+        mount -t tmpfs tmpfs /boot
+        mkdir /boot/efi
         mount --bind "$1" /boot/efi
         HOME="$3" XDG_STATE_HOME="$2" "$4"
       ' _ "$ns_esp" "$ns_state" "$ns_home" "$ROOT/bin/reynard-theme-set-splash-scale"
