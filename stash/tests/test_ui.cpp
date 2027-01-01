@@ -7099,7 +7099,7 @@ private slots:
         QVERIFY(backBtn->mapToItem(bar, QPointF(0, 0)).x() > nonClosableRight);
 
         bar->setProperty("closable", true);
-        QQuickItem *closeBtn = findChildProp(bar, "glyph", QStringLiteral("close"));
+        QQuickItem *closeBtn = bar->findChild<QQuickItem *>("closePaneButton");
         QVERIFY(closeBtn);
         QTRY_VERIFY(closeBtn->isVisible());
         QTRY_COMPARE(closeBtn->mapToItem(bar, QPointF(0, 0)).x()
@@ -7217,7 +7217,7 @@ private slots:
             bar->setProperty("width", 169);
             QTRY_VERIFY(!back->isVisible());
             QVERIFY(!forward->isVisible());
-            QQuickItem *closeBtn = findChildProp(bar, "glyph", QStringLiteral("close"));
+            QQuickItem *closeBtn = bar->findChild<QQuickItem *>("closePaneButton");
             QVERIFY(closeBtn && closeBtn->isVisible());
             QTRY_COMPARE(closeBtn->width(), 72.0);
             QTRY_VERIFY(closeBtn->mapToItem(bar, QPointF(closeBtn->width(), 0)).x() <= bar->width());

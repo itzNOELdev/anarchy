@@ -1068,6 +1068,7 @@ FolderModel::Entry FolderModel::entryFor(const QFileInfo &info, const QMimeDatab
 struct SearchFilter {
     QString text;
     QStringList extensions;
+    bool fuzzy = false;
 
     explicit SearchFilter(const QString &query) {
         const QString q = query.trimmed();
@@ -1087,6 +1088,8 @@ struct SearchFilter {
             }
         }
         text = words.join(QLatin1Char(' ')).trimmed();
+        // Punctuation, spaces and extension filters retain literal semantics.
+        fuzzy = text.size() >= 3 && std::all_of(text.cbegin(), text.cend(), [](QChar c) { return c.isLetterOrNumber(); });
     }
 
     bool matchesName(const QString &name, bool isDir) const {
@@ -1097,7 +1100,15 @@ struct SearchFilter {
             if (dot < 0 || !extensions.contains(name.mid(dot + 1).toLower()))
                 return false;
         }
-        return name.contains(text, Qt::CaseInsensitive);
+        if (name.contains(text, Qt::CaseInsensitive))
+            return true;
+        if (!fuzzy || text.size() > name.size())
+            return false;
+        qsizetype i = 0;
+        for (QChar c : name)
+            if (c.toCaseFolded() == text.at(i).toCaseFolded() && ++i == text.size())
+                return true;
+        return false;
     }
 };
 
@@ -1107,6 +1118,11 @@ QVector<FolderModel::Entry> FolderModel::narrowed(const QVector<Entry> &entries,
     for (const Entry &e : entries)
         if (e.depth == 0 && wanted.matchesName(e.name, e.isDir))
             rows.push_back(e);
+    // Enter opens the first result. Prefer contiguous hits to abbreviations.
+    if (wanted.fuzzy)
+        std::stable_partition(rows.begin(), rows.end(), [&](const Entry &e) {
+            return e.name.contains(wanted.text, Qt::CaseInsensitive);
+        });
     return rows;
 }
 

@@ -263,6 +263,15 @@ FocusScope {
                 pathBar.endSearch()
         }
     }
+    Shortcut {
+        sequence: "Ctrl+F"
+        enabled: pane.viewKeys && (!chooser || chooser.filters.length <= 1)
+        onActivated: {
+            if (pathBar.editing) pathBar.stopEditing()
+            if (backend.path === "recent:") pathBar.narrowBy("")
+            else pathBar.search()
+        }
+    }
     Shortcut { sequence: "/"; enabled: pane.paneKeys && backend.path !== "recent:"; onActivated: pathBar.search() }
     // The right-click menu from the keyboard, beside the selected item.
     function showKeyFileMenu(openedWithShift) {
@@ -934,6 +943,7 @@ FocusScope {
     // the sidebar is on the right.
     PathBar {
         id: pathBar
+        sidebarWidth: pane.barLeft
         x: LayoutMirroring.enabled ? 0 : -pane.barLeft
         width: pane.barLeft + pane.width
         onEditDone: pane.focusView()

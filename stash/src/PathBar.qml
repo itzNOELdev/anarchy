@@ -105,7 +105,7 @@ Rectangle {
         function onPathChanged() {
             const pendingSearch = searchDelay.running
             searchDelay.stop()
-            if (!bar.narrowing && !pendingSearch)
+            if (!bar.narrowing && !pendingSearch && !searchField.activeFocus)
                 return
             bar.narrowing = false
             searchField.text = ""
@@ -117,36 +117,26 @@ Rectangle {
     // Transparent: the window draws one bar across the whole top, so the
     // path bars of one or two panes read as part of it.
     color: "transparent"
-    implicitHeight: Math.round(60 * theme.textScale)
+    property int sidebarWidth: 0
+    readonly property int barHeight: Math.round(60 * theme.textScale)
+    implicitHeight: barHeight + (searchRow.visible ? searchRow.height + 12 : 0)
 
     RowLayout {
-        anchors.fill: parent
-        anchors.leftMargin: 26
-        anchors.rightMargin: 14
+        id: searchRow
+        visible: bar.searching
+        height: Math.max(searchField.implicitHeight, Math.round(38 * theme.textScale))
+        y: bar.barHeight + 6
+        anchors.left: parent.left
+        anchors.leftMargin: bar.sidebarWidth + 12
+        anchors.right: parent.right
+        anchors.rightMargin: 12
         spacing: 4
-
-        PlainField {
-            id: pathField
-            Layout.fillWidth: true
-            visible: bar.editing
-            font.pixelSize: Math.round(14 * theme.textScale)
-            placeholderText: qsTr("A folder, or a server's address like sftp://host/")
-            onAccepted: {
-                if (backend.goTyped(text))
-                    bar.stopEditing()
-            }
-            Keys.onEscapePressed: bar.stopEditing()
-            Keys.onTabPressed: {
-                text = backend.completePath(text)
-                cursorPosition = text.length
-            }
-            onActiveFocusChanged: if (!activeFocus && bar.editing) bar.stopEditing()
-        }
-
         PlainField {
             id: searchField
             Layout.fillWidth: true
-            visible: bar.searching && !bar.editing
+            objectName: "searchField"
+            placeholderText: qsTr("Search")
+            Layout.minimumWidth: 0
             font.pixelSize: Math.round(14 * theme.textScale)
             // Room at the end for where it searches; padding isn't mirrored.
             readonly property int scopeRoom: scope.visible ? Math.ceil(scope.width) + 24 : 12
@@ -234,8 +224,46 @@ Rectangle {
             Keys.onEscapePressed: bar.endSearch()
         }
 
+        IconButton {
+            glyph: "close"
+            text: qsTr("Close search")
+            onClicked: bar.endSearch()
+        }
+    }
+
+    RowLayout {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: bar.barHeight
+        anchors.leftMargin: 26
+        anchors.rightMargin: 14
+        spacing: 4
+
+        PlainField {
+            id: pathField
+            Layout.fillWidth: true
+            visible: bar.editing
+            font.pixelSize: Math.round(14 * theme.textScale)
+            placeholderText: qsTr("A folder, or a server's address like sftp://host/")
+            onAccepted: {
+                if (backend.goTyped(text))
+                    bar.stopEditing()
+            }
+            Keys.onEscapePressed: bar.stopEditing()
+            Keys.onTabPressed: {
+                text = backend.completePath(text)
+                cursorPosition = text.length
+            }
+            onActiveFocusChanged: if (!activeFocus && bar.editing) bar.stopEditing()
+        }
+
         Flickable {
-            visible: !bar.editing && !bar.searching
+            visible: !bar.editing
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.IBeamCursor
+                onClicked: bar.editPath()
+            }
             Layout.fillWidth: true
             Layout.fillHeight: true
             // 4 px of bleed on each side keeps the first and last crumbs'
@@ -326,6 +354,17 @@ Rectangle {
             visible: bar.showNav
             spacing: 0
             IconButton {
+                visible: bar.width >= Math.round((bar.closable ? 220 : 160) * theme.textScale)
+                glyph: "search"
+                text: qsTr("Search")
+                active: bar.searching
+                onClicked: {
+                    if (bar.editing) bar.stopEditing()
+                    if (backend.path === "recent:") bar.narrowBy("")
+                    else bar.search()
+                }
+            }
+            IconButton {
                 objectName: "backButton"
                 implicitWidth: Math.round(28 * theme.textScale)
                 glyph: LayoutMirroring.enabled ? "forward" : "back"
@@ -354,6 +393,7 @@ Rectangle {
             implicitWidth: 14
         }
         IconButton {
+            objectName: "closePaneButton"
             visible: bar.closable
             glyph: "close"
             text: qsTr("Close this pane")

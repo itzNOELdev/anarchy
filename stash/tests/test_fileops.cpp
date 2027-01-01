@@ -317,6 +317,10 @@ private slots:
         // What's out of sight is let go of, so no file work reaches it.
         QCOMPARE(model.selectedCount(), 2);
 
+        model.setNarrow("BcH ext:txt");
+        QCOMPARE(names(), QString("beach.txt"));
+        model.setNarrow("hcb");
+        QCOMPARE(model.count(), 0);
         model.setNarrow("beach.");
         QCOMPARE(names(), QString("beach.txt"));
         model.setNarrow("nothing");
