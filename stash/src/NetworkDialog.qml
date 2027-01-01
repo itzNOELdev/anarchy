@@ -26,14 +26,18 @@ StashDialog {
             return
         }
         up = false
-        address.clear()
         backend.goTyped(value)
     }
     function save(value, add) {
         problem = backend.saveServer(value, add)
         saved = backend.savedServers()
     }
-    onToggled: if (up) address.forceActiveFocus()
+    onToggled: {
+        if (up)
+            address.forceActiveFocus()
+        else
+            address.clear()
+    }
     onScrimClicked: up = false
     Shortcut { sequence: "Escape"; enabled: dialog.up; onActivated: dialog.up = false }
     Connections {
