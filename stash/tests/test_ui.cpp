@@ -1595,6 +1595,11 @@ private slots:
                 property real textScale: 1.0
                 readonly property string fontFamily: baseTheme.fontFamily
                 readonly property int radius: baseTheme.radius
+                readonly property bool reduceMotion: baseTheme.reduceMotion
+                readonly property int iconRevision: baseTheme.iconRevision
+                readonly property string iconStyle: baseTheme.iconStyle
+                function folderGlyph(path) { return baseTheme.folderGlyph(path) }
+                function nativeIcon(name, mime, folder) { return baseTheme.nativeIcon(name, mime, folder) }
                 readonly property int openDuration: baseTheme.openDuration
                 readonly property int closeDuration: baseTheme.closeDuration
                 readonly property real closedScale: baseTheme.closedScale
@@ -5668,6 +5673,18 @@ private slots:
         QVERIFY(sortLoader);
         QVERIFY(!sortLoader->property("active").toBool());
 
+        // The icon picker changes the running view without changing its mode.
+        auto *icons = findChildProp(buttons, "glyph", QStringLiteral("palette"));
+        QVERIFY(icons);
+        clickItem(f.window, icons);
+        QQuickItem *symbolic = nullptr;
+        QTRY_VERIFY((symbolic = findVisibleItem(f.window->contentItem(), [](QQuickItem *it) {
+            return it->property("text").toString() == "Symbolic" && it->property("checked").isValid();
+        })));
+        clickItem(f.window, symbolic);
+        QTRY_COMPARE(f.theme.iconStyle(), "symbolic");
+        QCOMPARE(f.pane->property("viewMode").toString(), "columns");
+
         // Select a file in columns view so the preview/details column appears.
         const int alphaRow = f.backend->folder()->indexOf(QStringLiteral("alpha.txt"));
         QVERIFY(alphaRow >= 0);
@@ -7151,12 +7168,13 @@ private slots:
         QCOMPARE(sidebar->height() - sidebarFlick->height(), buttons->implicitHeight() + 24.0);
 
         // Scaling textScale live updates ViewButtons and the sidebar's bottom margin together.
+        const qreal originalHeight = buttons->implicitHeight() / theme.textScale();
         const QString tmp = dir.filePath("shell.tmp");
         write(tmp, "[font]\nbase-size = 18\n");
         QCOMPARE(::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(shellPath).constData()), 0);
         QTRY_COMPARE_WITH_TIMEOUT(theme.textScale(), 1.5, 2000);
         QCoreApplication::processEvents();
-        QCOMPARE(buttons->implicitHeight(), 39.0);
+        QCOMPARE(buttons->implicitHeight(), qRound(originalHeight * theme.textScale()));
         QCOMPARE(sidebar->height() - sidebarFlick->height(), buttons->implicitHeight() + 24.0);
 
         // Without a pane (footer unloaded), no bottom margin is reserved.
