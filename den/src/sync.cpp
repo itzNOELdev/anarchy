@@ -229,10 +229,10 @@ const QList<QPair<QString, QStringList>> &categories() {
 }
 
 // Files in ~/.config/hypr that stay behind: the displays, what Settings
-// writes from settings that sync on their own (den.lua, Night
-// Shift's hyprsunset.conf), backups, and lock files.
+// writes from settings that sync on their own (den.lua), backups, and lock
+// files.
 bool hyprLocal(const QString &rel) {
-    static const QRegularExpression skip(R"((^|/)(monitors\.lua|den\.lua|hyprsunset\.conf|\.lock)$|\.bak($|[.-])|\.den\.bak$|~$)");
+    static const QRegularExpression skip(R"((^|/)(monitors\.lua|den\.lua|\.lock)$|\.bak($|[.-])|\.den\.bak$|~$)");
     return skip.match(rel).hasMatch();
 }
 
@@ -1001,7 +1001,7 @@ static QVariantList planGroups(const QVariantMap &plan) {
     auto managedName = [](const QString &key) {
         return key == "bindings" ? tr("Keyboard shortcuts") : key == "unbinds" ? tr("Turned-off shortcuts")
              : key == "autostart" ? tr("Login items") : key == "windowRules" ? tr("Window rules")
-             : key == "gestures" ? tr("Gestures") : key == "nightShift" ? tr("Night Shift schedule") : key;
+             : key == "gestures" ? tr("Gestures") : key;
     };
     for (const QString &key : plan.value("managed").toStringList())
         settings << QVariantMap{{"label", managedName(key)}};

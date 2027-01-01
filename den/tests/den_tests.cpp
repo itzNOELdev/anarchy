@@ -1009,7 +1009,7 @@ private slots:
         QVERIFY(store.act("bar.move", {"reynard.audio", "right", 0, "middle", 0}).contains("section"));
     }
 
-    // ---- Shortcuts, login items, window rules, Night Shift, and the rest -------
+    // ---- Shortcuts, login items, window rules, Night Light, and the rest -------
     void keysAreWrittenOneWay() {
         QCOMPARE(Store::normalizeKeys("shift + super + r"), QString("SUPER + SHIFT + R"));
         QCOMPARE(Store::normalizeKeys("ALT+CTRL+comma"), QString("SUPER + CTRL + ALT + COMMA").mid(8));
@@ -1029,8 +1029,7 @@ private slots:
             {"unbinds", QJsonArray{"SUPER + F", "rm -rf"}},
             {"autostart", QJsonArray{QJsonObject{{"command", "syncthing"}}, QJsonObject{{"command", "a\nb"}}}},
             {"windowRules", QJsonArray{QJsonObject{{"class", "^(mpv)$"}, {"float", true}, {"workspace", "3"}, {"width", 800}, {"height", 600}, {"opacity", 0.9}},
-                                       QJsonObject{{"class", "x"}, {"workspace", "3; os.exit()"}}}},
-            {"nightShift", QJsonObject{{"schedule", true}}}};
+                                       QJsonObject{{"class", "x"}, {"workspace", "3; os.exit()"}}}}};
         const QString lua = Hypr::renderLua(state);
         QVERIFY(lua.contains(R"(hl.unbind("SUPER + F"))"));
         QVERIFY(!lua.contains("rm -rf"));
@@ -1038,7 +1037,6 @@ private slots:
         QVERIFY(lua.contains("o.rebind(\"SUPER + R\", \"Say \\\"hi\\\"\", \"notify-send hi\")"));
         QVERIFY(!lua.contains("bad keys") && !lua.contains("os.exit"));
         QVERIFY(lua.contains(R"(o.launch_on_start("syncthing"))"));
-        QVERIFY(lua.contains(R"(o.launch_on_start("hyprsunset"))"));
         QVERIFY(!lua.contains("a\\nb"));
         QVERIFY(lua.contains(R"(o.window({ class = "^(mpv)$" }, { float = true, workspace = "3", opacity = "0.90", size = { 800, 600 } }))"));
         QCOMPARE(lua.count("o.window("), 1);
@@ -1199,7 +1197,7 @@ private slots:
         // Panes, pages, and rows of every kind, each where it is.
         QCOMPARE(first("battery"), QString("power"));
         QCOMPARE(first("time zone"), QString("general/datetime#Time zone"));
-        QCOMPARE(first("night shift"), QString("displays#Night Shift"));
+        QCOMPARE(first("night light"), QString("displays#Night Light"));
         QCOMPARE(first("fingerprint"), QString("security#Fingerprint"));
         QCOMPARE(first("restart sound"), QString("general/troubleshooting#Sound"));
         QCOMPARE(first("hey jill"), QString("jill#Answer to \u201CHey Jill\u201D"));
@@ -1307,27 +1305,20 @@ private slots:
         QCOMPARE(others[3].toMap().value("source").toString(), QString("config"));
     }
 
-    void nightShiftScheduleOwnsHyprsunsetConf() {
+    void nightShiftGoesThroughTheCommand() {
         QTemporaryDir dir;
         FakeSystem sys;
-        writeText(dir.path() + "/config/hypr/hyprsunset.conf", "# mine\nprofile {\n    time = 07:00\n    identity = true\n}\n");
-        writeText(dir.path() + "/reynard/config/hypr/hyprsunset.conf", "# reynard default\n");
+        sys.answer("reynard-nightlight status", R"({"enabled":false,"temperature":null,"warmth":3400,"schedule":false,"from":"21:00","until":"06:30"})");
         Store store(pathsIn(dir), sys.exec());
+        QCOMPARE(store.read("display.nightTemperature").toInt(), 3400);
+        // One time changes, and the other one stays what it was.
         QCOMPARE(store.write("display.nightStart", "21:30"), QString());
-        // Changing a time while the schedule is off leaves the file alone.
-        QVERIFY(readText(dir.path() + "/config/hypr/hyprsunset.conf").startsWith("# mine"));
+        QVERIFY(sys.calls.contains("reynard-nightlight hours 21:30 06:30"));
+        QVERIFY(!sys.calls.contains("reynard-nightlight schedule on"));
+        QVERIFY(!store.write("display.nightEnd", "21:00").isEmpty());
         QCOMPARE(store.write("display.nightSchedule", true), QString());
-        const QString conf = readText(dir.path() + "/config/hypr/hyprsunset.conf");
-        QVERIFY(conf.contains("time = 21:30\n    temperature = 4000"));
-        QVERIFY(conf.contains("time = 07:00\n    identity = true"));
-        QCOMPARE(QDir(dir.path() + "/config/hypr").entryList({"hyprsunset.conf.bak.*"}).size(), 1);
-        QVERIFY(sys.calls.contains("reynard-restart-hyprsunset"));
-        QVERIFY(readText(store.managedLuaPath()).contains(R"(o.launch_on_start("hyprsunset"))"));
-        QCOMPARE(store.write("display.nightTemperature", 3000), QString());
-        QVERIFY(readText(dir.path() + "/config/hypr/hyprsunset.conf").contains("temperature = 3000"));
-        QCOMPARE(store.write("display.nightSchedule", false), QString());
-        QCOMPARE(readText(dir.path() + "/config/hypr/hyprsunset.conf"), QString("# reynard default\n"));
-        QVERIFY(!readText(store.managedLuaPath()).contains("hyprsunset"));
+        QVERIFY(sys.calls.contains("reynard-nightlight schedule on"));
+        QVERIFY(!QFile::exists(dir.path() + "/config/hypr/hyprsunset.conf"));
     }
 
     void menuEntryKeepsTheRestOfTheFile() {
@@ -1516,7 +1507,7 @@ private slots:
         QCOMPARE(readText(out + "/apps/mise.txt"), QString("node@22\nnpm:x@latest\n"));
         // Hyprland's files travel, but not the displays, what Settings
         // generates, backups, or locks.
-        QCOMPARE(QDir(out + "/hypr").entryList(QDir::Files | QDir::Hidden), QStringList{"bindings.lua"});
+        QCOMPARE(QDir(out + "/hypr").entryList(QDir::Files | QDir::Hidden), (QStringList{"bindings.lua", "hyprsunset.conf"}));
         QCOMPARE(QDir(out + "/hypr/keybindings-editor").entryList(QDir::Files | QDir::Hidden), QStringList{"overrides.lua"});
         // Left out here, so what the repository has stays.
         QCOMPARE(readText(out + "/dotfiles/kept.txt"), QString("from another computer"));

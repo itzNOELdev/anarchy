@@ -47,7 +47,7 @@ monospace font.
 | Agents | Claude, Codex, Grok, and Gemini accounts: switching, adding, and copying them to another computer, and when to warn that one is running out; the `AGENTS.md` instructions they share |
 | Appearance | Theme gallery, icon sets, installing and removing themes and icon sets, corners or a radius of your own, how see-through windows are, blur, animations and their speed, shadows, which apps follow the theme, text size, spacing, font |
 | Dock & Launcher, Bar, Reynard Menu, Windows, Plugins | Dock visibility, background, position, size, magnification, previews, badges, trash, and pinned apps, window layout and gaps, full screen desktop, window rules, focus and the pointer; which bar is used, the bar's widgets, their order, and each widget's own options (the clock, weather and its place, indicators, agents, and any plugin's), the bar's size and opacity; hiding parts of the Reynard menu, your own menu items, and every Settings page as a submenu under Settings in the menu (and in its search); shell plugins and updates |
-| Displays, Wallpaper | Arranging displays by dragging them edge to edge, identifying which is which, the main display, mirroring, which workspaces open on which display; resolution, refresh, scale, rotation, brightness, adaptive sync, 10-bit color and HDR, remembered per monitor whichever port it is plugged into; Night Shift and its schedule; wallpapers and adding your own |
+| Displays, Wallpaper | Arranging displays by dragging them edge to edge, identifying which is which, the main display, mirroring, which workspaces open on which display; resolution, refresh, scale, rotation, brightness, adaptive sync, 10-bit color and HDR, remembered per monitor whichever port it is plugged into; Night Light and its schedule; wallpapers and adding your own |
 | Dictation | Turning it on and off, how accurate it is and which languages it understands, downloading and removing its models, running them on the processor or the graphics card, what music does while you talk, names and words to spell right, Voxtype's own settings |
 | Notifications, Sound, Camera | Do Not Disturb, crash reports; output and input devices and volume, laptop speaker tuning, the Shure MV7+ microphone's own settings; the webcam's privacy switch, laptop camera tuning, and its picture |
 | Lock Screen, Login & Security, Firewall | Idle times; password, fingerprint, Face Unlock and what a face may open, security keys, the SSH server and agent, SSH keys on GitHub; firewalld on/off and open ports |
@@ -107,10 +107,11 @@ Settings never rewrites a file you wrote.
   Delete a line there (or run `den reset <id>`) to hand that option
   back to your own files. The choices behind the file are kept in
   `~/.config/reynard/den.json`.
-- So are your own shortcuts, login items, window rules, and Night Shift's
-  schedule (which also writes `~/.config/hypr/hyprsunset.conf`, after
-  backing up yours). Every change Settings keeps is listed under General >
+- So are your own shortcuts, login items and window rules. Every change
+  Settings keeps there is listed under General >
   Changes & Backup, with a reset for each.
+- Night Light belongs to `reynard nightlight`, which the bar, Hob and the menu
+  use too.
 - Idle and lock times are written into `~/.config/reynard/shell.json` in
   place, keeping its formatting. A file with a syntax error is left alone.
 - Display changes undo themselves after 15 seconds unless you keep them, and

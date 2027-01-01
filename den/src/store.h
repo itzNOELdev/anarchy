@@ -164,7 +164,7 @@ private:
     QVariant listAgents(const QString &name);
     QString actAgents(const QString &action, const QVariantList &args);
 
-    // features.cpp: apps, shortcuts, login items, rules, Night Shift, network
+    // features.cpp: apps, shortcuts, login items, rules, Night Light, network
     // and power details, firewall, printers, storage, export and import.
     void buildMore();
     QVariant listMore(const QString &name);
@@ -174,8 +174,8 @@ private:
     // Window rules set by Reynard or the user's own Hyprland files.
     QVariantList otherWindowRules() const;
     QString keyboardBacklight() const;
-    QString setNightShift(const QString &key, const QVariant &value);
-    QString writeNightShift(const QJsonObject &night);
+    QJsonObject nightShift() const;
+    QString setNightHours(const QString &from, const QString &until);
     QString menuPlace();
     QString setMenuPlace(const QString &place);
     // Settings' panes and pages in the Reynard menu's search (see features.cpp).

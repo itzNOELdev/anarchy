@@ -521,7 +521,7 @@ SettingsPage {
                 : qsTr("A schedule warms the colors every evening without thinking about it.")
         ToggleRow {
             setting: "display.nightLight"
-            label: qsTr("Night Shift")
+            label: qsTr("Night Light")
             sublabel: qsTr("Warmer colors that are easier on the eyes at night")
         }
         ToggleRow { setting: "display.nightSchedule"; label: qsTr("Turn on by schedule") }
@@ -538,10 +538,9 @@ SettingsPage {
             options: (backend.meta("display.nightEnd").choices || []).map(t => ({ value: t, text: t }))
         }
         SliderRow {
-            visible: backend.values["display.nightSchedule"] === true
             setting: "display.nightTemperature"
             label: qsTr("Warmth")
-            from: 6000; to: 2500; stepSize: 100
+            from: 5500; to: 2500; stepSize: 100
             fromText: qsTr("Less warm"); toText: qsTr("More warm")
             format: v => qsTr("%1 K").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
         }

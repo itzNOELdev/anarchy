@@ -284,11 +284,8 @@ QString renderLua(const QJsonObject &state) {
     if (!shortcuts.isEmpty())
         out += "\n" + shortcuts;
 
-    // Login items, and the night light's own process when it runs on a
-    // schedule.
+    // Login items.
     QString startup;
-    if (state.value("nightShift").toObject().value("schedule").toBool())
-        startup += "o.launch_on_start(\"hyprsunset\")\n";
     for (const QJsonValue &v : state.value("autostart").toArray()) {
         const QString command = v.toObject().value("command").toString();
         if (!command.trimmed().isEmpty() && !command.contains('\n'))

@@ -1025,16 +1025,9 @@ void Store::build() {
     // ---- Displays ------------------------------------------------------------------------
     {
         Setting s;
-        s.id = "display.nightLight"; s.pane = "displays"; s.type = "bool"; s.label = "Night Shift";
-        auto status = [this] {
-            return QJsonDocument::fromJson(output("reynard-toggle-nightlight", {"--status"}).toUtf8()).object().value("enabled").toBool();
-        };
-        s.read = [status] { return QVariant(status()); };
-        s.write = [this, status](const QVariant &v) {
-            if (status() == v.toBool())
-                return QString();
-            return runOk("reynard-toggle-nightlight", {}, 10000);
-        };
+        s.id = "display.nightLight"; s.pane = "displays"; s.type = "bool"; s.label = "Night Light";
+        s.read = [this] { return QVariant(nightShift().value("enabled").toBool()); };
+        s.write = [this](const QVariant &v) { return runOk("reynard-nightlight", {v.toBool() ? "on" : "off"}, 10000); };
         add(s);
     }
     {

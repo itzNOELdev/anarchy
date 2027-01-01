@@ -23,7 +23,7 @@ SettingsPage {
                 { label: qsTr("Wi-Fi"), glyph: "\u{F05A9}", action: "restart.wifi" },
                 { label: qsTr("Bluetooth"), glyph: "\u{F00AF}", action: "restart.bluetooth" },
                 { label: qsTr("Trackpad"), glyph: "\u{F037D}", action: "restart.trackpad" },
-                { label: qsTr("Night Shift"), glyph: "\u{F0594}", action: "restart.nightLight" }
+                { label: qsTr("Night Light"), glyph: "\u{F0594}", action: "restart.nightLight" }
             ]
             delegate: ButtonRow {
                 required property var modelData
@@ -46,7 +46,7 @@ SettingsPage {
                 { label: "looknfeel.lua", detail: qsTr("Gaps, borders, and animations"), file: "looknfeel" },
                 { label: "monitors.lua", detail: qsTr("Displays"), file: "monitors" },
                 { label: "autostart.lua", detail: qsTr("Programs started at login"), file: "autostart" },
-                { label: "hyprsunset.conf", detail: qsTr("Night Shift"), file: "hyprsunset" },
+                { label: "hyprsunset.conf", detail: qsTr("Night Light"), file: "hyprsunset" },
                 { label: "shell.json", detail: qsTr("The bar, dock, and idle times"), file: "shell" }
             ]
             delegate: ButtonRow {
@@ -67,7 +67,7 @@ SettingsPage {
                 { label: qsTr("Hyprland"), detail: qsTr("Keybindings, monitors, input, and look in ~/.config/hypr"), config: "hyprland", show: true },
                 { label: qsTr("The bar and shell"), detail: qsTr("shell.json: the bar's layout, plugins, and idle times"), config: "shell", show: true },
                 { label: qsTr("Dock"), detail: qsTr("Pinned apps, position, and visibility"), config: "dock", show: true },
-                { label: qsTr("Night Shift"), detail: qsTr("hyprsunset.conf"), config: "hyprsunset", show: true },
+                { label: qsTr("Night Light"), detail: qsTr("hyprsunset.conf"), config: "hyprsunset", show: true },
                 { label: qsTr("Tmux"), detail: qsTr("~/.config/tmux"), config: "tmux", show: true },
                 { label: "Herdr", detail: qsTr("~/.config/herdr"), config: "herdr", show: page.sys.herdr === true }
             ]
