@@ -585,6 +585,24 @@ FocusScope {
         function onCompareRequested() { if (pane.host) pane.host.openCompare() }
         function onSwapPanesRequested() { if (pane.host) pane.host.swapPanes() }
         function onManageTagsRequested() { if (pane.host && pane.host.openTagDialog) pane.host.openTagDialog() }
+        function onRevealOriginalRequested(path) {
+            if (!path) return
+            backend.folder.query = ""
+            backend.showItem(path)
+        }
+    }
+    // Auto-apply per-folder view/zoom overrides when navigating (Phase 11.6).
+    Connections {
+        target: backend
+        function onPathChanged() {
+            if (typeof sidebarConfig === "undefined" || !sidebarConfig || !pane.host || !backend.path.startsWith("/"))
+                return
+            const resolved = sidebarConfig.resolveFolderView(backend.path, pane.host.viewMode, pane.host.zoom, pane.host.density)
+            if (resolved.hasOverride) {
+                pane.viewMode = resolved.viewMode
+                pane.zoom = resolved.zoom
+            }
+        }
     }
 
     ColumnLayout {
@@ -1129,8 +1147,8 @@ FocusScope {
                     size: 12
                     color: theme.brightForeground
                     text: fileOps.clipboardMode === "cut"
-                        ? qsTr("%Ln cut items ready", "", fileOps.clipboardCount)
-                        : qsTr("%Ln copied items ready", "", fileOps.clipboardCount)
+                        ? qsTr("%Ln cut items ready", "", Number(fileOps.clipboardCount) || 0)
+                        : qsTr("%Ln copied items ready", "", Number(fileOps.clipboardCount) || 0)
                 }
                 StashText {
                     Layout.fillWidth: true

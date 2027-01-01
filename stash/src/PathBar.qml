@@ -41,6 +41,53 @@ Rectangle {
     // Whether the field narrows this folder to what's typed, rather than
     // searching every folder below it.
     property bool narrowing: false
+    // Graphical Filter Editor popover state (Phase 10 query round-trip).
+    property bool filterEditorOpen: false
+    property string feExt: ""
+    property string feType: ""
+    property string feSize: ""
+    property string feModified: ""
+    property string feTag: ""
+    property string feContent: ""
+    function loadFilterEditor() {
+        feExt = ""; feType = ""; feSize = ""; feModified = ""; feTag = ""; feContent = ""
+        const raw = searchField.text.trim()
+        const toks = raw.match(/(?:[^\s"]+|"[^"]*")+/g) || []
+        for (const t of toks) {
+            const idx = t.indexOf(":")
+            if (idx <= 0) continue
+            const k = t.slice(0, idx).toLowerCase()
+            const v = t.slice(idx + 1).replace(/^"|"$/g, "")
+            if (k === "ext") feExt = v
+            else if (k === "type") feType = v
+            else if (k === "size") feSize = v
+            else if (k === "modified") feModified = v
+            else if (k === "tag") feTag = v
+            else if (k === "content") feContent = v
+        }
+    }
+    function applyFilterEditor() {
+        const raw = searchField.text.trim()
+        const toks = (raw.match(/(?:[^\s"]+|"[^"]*")+/g) || []).filter(t => {
+            const idx = t.indexOf(":")
+            if (idx <= 0) return true
+            const k = t.slice(0, idx).toLowerCase()
+            return ["ext", "type", "size", "modified", "tag", "content"].indexOf(k) < 0
+        })
+        const quote = (v) => v.indexOf(" ") >= 0 ? "\"" + v + "\"" : v
+        if (feExt.trim()) toks.push("ext:" + feExt.trim())
+        if (feType.trim()) toks.push("type:" + feType.trim())
+        if (feSize.trim()) toks.push("size:" + feSize.trim())
+        if (feModified.trim()) toks.push("modified:" + feModified.trim())
+        if (feTag.trim()) toks.push("tag:" + quote(feTag.trim()))
+        if (feContent.trim()) toks.push("content:" + quote(feContent.trim()))
+        const combined = toks.join(" ")
+        narrowing = false
+        searchField.text = combined
+        backend.folder.query = combined
+        filterEditorOpen = false
+        searchField.forceActiveFocus()
+    }
     function search() {
         // What narrowed this folder becomes the search, looking deeper.
         const narrowed = backend.folder.narrow
@@ -121,9 +168,10 @@ Rectangle {
     readonly property int barHeight: Math.round(60 * theme.textScale)
     property int tabStripHeight: 0
     readonly property bool hasSearchWarnings: backend.folder.query.length > 0 && backend.folder.searchWarnings.length > 0
-    readonly property bool showPartialBanner: backend.folder.query.length > 0 && backend.folder.searchTruncated
+    readonly property bool showPartialBanner: backend.folder.query.length > 0 && (backend.folder.searchTruncated || backend.folder.searchInaccessibleCount > 0 || backend.folder.searchSkippedCount > 0)
     readonly property int extraSearchHeight: (hasSearchWarnings ? warningsRow.implicitHeight + 6 : 0)
                                              + (showPartialBanner ? partialRow.implicitHeight + 6 : 0)
+                                             + (filterEditorOpen && bar.searching ? filterEditorCard.implicitHeight + 6 : 0)
     implicitHeight: barHeight + tabStripHeight + (searchRow.visible ? searchRow.height + 12 + extraSearchHeight : 0)
 
     RowLayout {
@@ -256,9 +304,61 @@ Rectangle {
         }
 
         IconButton {
+            glyph: "filter"
+            active: bar.filterEditorOpen
+            text: qsTr("Search filters")
+            onClicked: {
+                if (!bar.filterEditorOpen)
+                    bar.loadFilterEditor()
+                bar.filterEditorOpen = !bar.filterEditorOpen
+            }
+        }
+        IconButton {
             glyph: "close"
             text: qsTr("Close search")
-            onClicked: bar.endSearch()
+            onClicked: { bar.filterEditorOpen = false; bar.endSearch() }
+        }
+    }
+
+    // Graphical Filter Editor round-tripping with the query field (Phase 10).
+    Rectangle {
+        id: filterEditorCard
+        objectName: "searchFilterEditor"
+        visible: bar.filterEditorOpen && bar.searching
+        y: searchRow.y + searchRow.height + 6
+        anchors.left: parent.left
+        anchors.leftMargin: bar.sidebarWidth + 12
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        implicitHeight: feGrid.implicitHeight + 16
+        radius: Math.min(6, theme.radius)
+        color: theme.lighterBackground
+        border.width: 1
+        border.color: Qt.alpha(theme.foreground, 0.16)
+        GridLayout {
+            id: feGrid
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 8
+            columns: 4
+            columnSpacing: 8
+            rowSpacing: 6
+            StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Extensions") }
+            PlainField { Layout.fillWidth: true; placeholderText: "jpg,png"; text: bar.feExt; onTextEdited: bar.feExt = text }
+            StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Type") }
+            PlainField { Layout.fillWidth: true; placeholderText: "image,video,pdf"; text: bar.feType; onTextEdited: bar.feType = text }
+            StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Size") }
+            PlainField { Layout.fillWidth: true; placeholderText: ">5MB or <=512MiB"; text: bar.feSize; onTextEdited: bar.feSize = text }
+            StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Modified") }
+            PlainField { Layout.fillWidth: true; placeholderText: "today, last-week"; text: bar.feModified; onTextEdited: bar.feModified = text }
+            StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Tag") }
+            PlainField { Layout.fillWidth: true; placeholderText: qsTr("Tag name"); text: bar.feTag; onTextEdited: bar.feTag = text }
+            StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Contains") }
+            PlainField { Layout.fillWidth: true; placeholderText: qsTr("Plain text"); text: bar.feContent; onTextEdited: bar.feContent = text }
+            Item { Layout.columnSpan: 2 }
+            PlainButton { text: qsTr("Clear"); onClicked: { bar.feExt = ""; bar.feType = ""; bar.feSize = ""; bar.feModified = ""; bar.feTag = ""; bar.feContent = "" } }
+            PlainButton { text: qsTr("Apply Filters"); primary: true; onClicked: bar.applyFilterEditor() }
         }
     }
 
@@ -267,7 +367,7 @@ Rectangle {
         id: warningsRow
         objectName: "searchWarningsBanner"
         visible: bar.hasSearchWarnings
-        y: searchRow.y + searchRow.height + 6
+        y: (bar.filterEditorOpen && bar.searching ? filterEditorCard.y + filterEditorCard.height : searchRow.y + searchRow.height) + 6
         anchors.left: parent.left
         anchors.leftMargin: bar.sidebarWidth + 12
         anchors.right: parent.right
@@ -289,12 +389,13 @@ Rectangle {
         }
     }
 
-    // Explicit partial-results indicator replacing the silent cap (Phase 10.3).
+    // Explicit partial-results & skipped/inaccessible indicator (Phase 10.3/10.5).
     Rectangle {
         id: partialRow
         objectName: "searchPartialBanner"
         visible: bar.showPartialBanner
-        y: (bar.hasSearchWarnings ? warningsRow.y + warningsRow.height : searchRow.y + searchRow.height) + 6
+        y: (bar.hasSearchWarnings ? warningsRow.y + warningsRow.height
+            : (bar.filterEditorOpen && bar.searching ? filterEditorCard.y + filterEditorCard.height : searchRow.y + searchRow.height)) + 6
         anchors.left: parent.left
         anchors.leftMargin: bar.sidebarWidth + 12
         anchors.right: parent.right
@@ -314,9 +415,21 @@ Rectangle {
                 elide: Text.ElideRight
                 size: 12
                 color: theme.foreground
-                text: qsTr("Partial results — showing first %1 matches").arg(backend.folder.searchLimit)
+                text: {
+                    const parts = []
+                    if (backend.folder.searchTruncated)
+                        parts.push(qsTr("Partial results — showing first %1 matches").arg(backend.folder.searchLimit))
+                    else
+                        parts.push(qsTr("%1 matches").arg(backend.folder.count))
+                    if (backend.folder.searchInaccessibleCount > 0)
+                        parts.push(qsTr("%1 unreadable folders skipped").arg(backend.folder.searchInaccessibleCount))
+                    if (backend.folder.searchSkippedCount > 0)
+                        parts.push(qsTr("%1 oversized files skipped").arg(backend.folder.searchSkippedCount))
+                    return parts.join(" · ")
+                }
             }
             PlainButton {
+                visible: backend.folder.searchTruncated
                 text: qsTr("Continue")
                 onClicked: backend.folder.continueSearch()
             }

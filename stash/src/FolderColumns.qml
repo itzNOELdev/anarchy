@@ -65,6 +65,27 @@ FocusScope {
     readonly property bool showInside: selected.isDir === true && slot > 0
     readonly property bool trailing: showInside || detailsColumn.active
     readonly property var host: ApplicationWindow.window
+    // Deliberate hover peek state (Phase 7.3.5): never commits history,
+    // changes selection, or moves the paste destination. Loaded lazily only
+    // when hoverPeek is enabled and active so idle trees stay untouched.
+    property string peekPath: ""
+    property real peekY: 0
+    function cancelPeek() {
+        peekTimer.stop()
+        peekPath = ""
+    }
+    Timer {
+        id: peekTimer
+        interval: 450
+        property string pendingPath: ""
+        property real pendingY: 0
+        onTriggered: {
+            if (view.host && view.host.hoverPeek && pendingPath) {
+                view.peekPath = pendingPath
+                view.peekY = pendingY
+            }
+        }
+    }
     readonly property string layoutKey: countShown + (slot ? "-preview" : "-plain")
     readonly property var ratios: host && host.columnRatios ? host.columnRatios[layoutKey] || [] : []
     // Boundary positions in logical pixels, relative to the first full column.
@@ -568,6 +589,68 @@ FocusScope {
             onTriggered: if (stripMenu.targetPath) view.focusFolder(stripMenu.targetPath, Qt.NoModifier, null)
         }
     }
+    // Read-only hover peek card (Phase 7.3.5), instantiated lazily only while
+    // peeking and kept before `flick` so `flick` stays the last child item.
+    Loader {
+        active: view.peekPath.length > 0 && !!view.host && view.host.hoverPeek
+        z: 30
+        x: Math.max(8, Math.min(view.width - width - 8, view.LayoutMirroring.enabled ? 12 : (view.edges[view.countShown] || 280) + 8))
+        y: Math.max(8, Math.min(view.height - height - 8, view.peekY))
+        sourceComponent: Rectangle {
+            id: peekCard
+            objectName: "hoverPeekCard"
+            width: Math.round(220 * theme.textScale)
+            height: Math.min(Math.round(180 * theme.textScale), peekCol.implicitHeight + 16)
+            radius: Math.min(6, theme.radius)
+            color: theme.tooltipBackground
+            border.width: 1
+            border.color: theme.accent
+            FolderModel {
+                id: peekFolder
+                path: view.peekPath
+                showHidden: backend.folder.showHidden
+                sortMode: "name"
+            }
+            Column {
+                id: peekCol
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: 8
+                spacing: 4
+                StashText {
+                    width: parent.width
+                    elide: Text.ElideMiddle
+                    font.weight: Font.DemiBold
+                    size: 12
+                    color: theme.tooltipForeground
+                    text: {
+                        const parts = view.peekPath.split("/")
+                        return parts[parts.length - 1] || view.peekPath
+                    }
+                }
+                StashText {
+                    width: parent.width
+                    size: 11
+                    color: theme.secondaryForeground
+                    text: peekFolder.loading ? qsTr("Loading…")
+                        : peekFolder.error ? peekFolder.error
+                        : qsTr("%1 items").arg(peekFolder.count)
+                }
+                Repeater {
+                    model: Math.min(5, peekFolder.count)
+                    StashText {
+                        required property int index
+                        width: peekCol.width
+                        elide: Text.ElideRight
+                        size: 11
+                        color: theme.tooltipForeground
+                        text: peekFolder.get(index).name || ""
+                    }
+                }
+            }
+        }
+    }
     Flickable {
         id: flick
         anchors.fill: parent
@@ -709,7 +792,10 @@ FocusScope {
                 Band { view: here; rowHeight: view.rowHeight }
                 ColumnDrop { items: here; folder: backend.path }
 
-                Keys.onPressed: (event) => selecting.handleKey(event)
+                Keys.onPressed: (event) => {
+                    view.cancelPeek()
+                    selecting.handleKey(event)
+                }
                 // Into a folder is the way the columns grow: leftward, when
                 // mirrored.
                 Keys.onRightPressed: (event) => {
@@ -722,12 +808,15 @@ FocusScope {
                 }
 
                 delegate: FileRow {
+                    id: hereRow
+                    searchContext: true
                     width: here.width
                     zoom: view.zoom
                     chevron: true
                     current: selected
                     cursor: ListView.isCurrentItem && !selected
                     onClicked: (modifiers) => {
+                        view.cancelPeek()
                         if (view.resumeDoubleClick(modifiers, tapScenePosition))
                             return
                         view.lastPickedPath = ""
@@ -735,7 +824,22 @@ FocusScope {
                         selecting.click(index, modifiers)
                         here.forceActiveFocus()
                     }
-                    onActivated: backend.open(path)
+                    onActivated: {
+                        view.cancelPeek()
+                        backend.open(path)
+                    }
+                    HoverHandler {
+                        enabled: !!view.host && view.host.hoverPeek === true && hereRow.isDir
+                        onHoveredChanged: {
+                            if (hovered && InputMode.pointer && view.host && view.host.hoverPeek) {
+                                peekTimer.pendingPath = hereRow.path
+                                peekTimer.pendingY = hereRow.mapToItem(view, 0, 0).y
+                                peekTimer.restart()
+                            } else if (!hovered && (peekTimer.pendingPath === hereRow.path || view.peekPath === hereRow.path)) {
+                                view.cancelPeek()
+                            }
+                        }
+                    }
                 }
 
                 ColumnEmpty {

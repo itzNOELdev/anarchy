@@ -388,23 +388,47 @@ ApplicationWindow {
             leftPane.focusView()
     }
 
-    Shortcut { sequence: "?"; enabled: !win.typing || win.helpVisible; onActivated: win.helpVisible = !win.helpVisible }
-    Shortcut { sequence: "Ctrl+Shift+P"; enabled: !chooser && !win.anyModalOpen; onActivated: win.openCommandPalette() }
+    function actionBound(id, seq) {
+        if (typeof actionRegistry === "undefined" || !actionRegistry)
+            return true
+        void actionRegistry.keymapRevision
+        return actionRegistry.shortcutsFor(id).indexOf(seq) >= 0
+    }
+    // Live dynamic shortcuts for custom bindings and non-default profiles (Phase 9.4).
+    Instantiator {
+        model: {
+            if (typeof actionRegistry === "undefined" || !actionRegistry || chooser)
+                return []
+            void actionRegistry.keymapRevision
+            const skip = new Set(["tab.new", "tab.reopen", "tab.close", "tab.next", "tab.prev",
+                                  "split.toggle", "window.commandPalette", "window.preferences", "window.help"])
+            return actionRegistry.activeBindings().filter(b => b.isCustom && !skip.has(b.id))
+        }
+        delegate: Shortcut {
+            required property var modelData
+            sequence: modelData.sequence
+            enabled: !chooser && !win.typing && !win.anyModalOpen
+                     && (modelData.sequence.length > 1 || (typeof actionRegistry !== "undefined" && !!actionRegistry && actionRegistry.profile === "vim"))
+            onActivated: win.executeAction(modelData.id)
+        }
+    }
+    Shortcut { sequence: "?"; enabled: (!win.typing || win.helpVisible) && win.actionBound("window.help", "?"); onActivated: win.helpVisible = !win.helpVisible }
+    Shortcut { sequence: "Ctrl+Shift+P"; enabled: !chooser && !win.anyModalOpen && win.actionBound("window.commandPalette", "Ctrl+Shift+P"); onActivated: win.openCommandPalette() }
     Shortcut { sequence: "Ctrl+Shift+F"; enabled: !chooser && !win.anyModalOpen; onActivated: win.distractionFree = !win.distractionFree }
-    Shortcut { sequence: "Ctrl+,"; enabled: !chooser && !win.anyModalOpen; onActivated: win.openPreferences("general") }
+    Shortcut { sequence: "Ctrl+,"; enabled: !chooser && !win.anyModalOpen && win.actionBound("window.preferences", "Ctrl+,"); onActivated: win.openPreferences("general") }
     Shortcut { sequence: "Escape"; enabled: win.helpVisible; onActivated: win.helpVisible = false }
     Shortcut { sequence: "Escape"; enabled: !chooser && typeof shelf !== "undefined" && !!shelf && shelf.open && !win.anyModalOpen; onActivated: shelfDrawer.closeDrawer() }
-    Shortcut { sequence: "Ctrl+Alt+N"; enabled: !win.typing; onActivated: win.openSplit() }
-    Shortcut { sequence: "Ctrl+T"; enabled: !chooser && !win.anyModalOpen; onActivated: windows.newTab(win, win.activeIsRight, "", true) }
-    Shortcut { sequence: "Ctrl+Shift+T"; enabled: !chooser && !win.anyModalOpen && windows.closedTabCount(win) > 0; onActivated: windows.reopenTab(win, win.activeIsRight) }
-    Shortcut { sequence: "Ctrl+Tab"; enabled: !chooser && !win.anyModalOpen && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.cycleTab(win, win.activeIsRight, 1) }
-    Shortcut { sequence: "Ctrl+Shift+Tab"; enabled: !chooser && !win.anyModalOpen && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.cycleTab(win, win.activeIsRight, -1) }
+    Shortcut { sequence: "Ctrl+Alt+N"; enabled: !win.typing && win.actionBound("split.toggle", "Ctrl+Alt+N"); onActivated: win.openSplit() }
+    Shortcut { sequence: "Ctrl+T"; enabled: !chooser && !win.anyModalOpen && win.actionBound("tab.new", "Ctrl+T"); onActivated: windows.newTab(win, win.activeIsRight, "", true) }
+    Shortcut { sequence: "Ctrl+Shift+T"; enabled: !chooser && !win.anyModalOpen && windows.closedTabCount(win) > 0 && win.actionBound("tab.reopen", "Ctrl+Shift+T"); onActivated: windows.reopenTab(win, win.activeIsRight) }
+    Shortcut { sequence: "Ctrl+Tab"; enabled: !chooser && !win.anyModalOpen && windows.pageCount(win, win.activeIsRight) > 1 && win.actionBound("tab.next", "Ctrl+Tab"); onActivated: windows.cycleTab(win, win.activeIsRight, 1) }
+    Shortcut { sequence: "Ctrl+Shift+Tab"; enabled: !chooser && !win.anyModalOpen && windows.pageCount(win, win.activeIsRight) > 1 && win.actionBound("tab.prev", "Ctrl+Shift+Tab"); onActivated: windows.cycleTab(win, win.activeIsRight, -1) }
     Shortcut { sequence: "Ctrl+Backtab"; enabled: !chooser && !win.anyModalOpen && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.cycleTab(win, win.activeIsRight, -1) }
-    Shortcut { sequence: "Ctrl+PgDown"; enabled: !chooser && !win.typing && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.cycleTab(win, win.activeIsRight, 1) }
-    Shortcut { sequence: "Ctrl+PgUp"; enabled: !chooser && !win.typing && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.cycleTab(win, win.activeIsRight, -1) }
+    Shortcut { sequence: "Ctrl+PgDown"; enabled: !chooser && !win.typing && windows.pageCount(win, win.activeIsRight) > 1 && win.actionBound("tab.next", "Ctrl+PgDown"); onActivated: windows.cycleTab(win, win.activeIsRight, 1) }
+    Shortcut { sequence: "Ctrl+PgUp"; enabled: !chooser && !win.typing && windows.pageCount(win, win.activeIsRight) > 1 && win.actionBound("tab.prev", "Ctrl+PgUp"); onActivated: windows.cycleTab(win, win.activeIsRight, -1) }
     Shortcut { sequence: "Ctrl+Shift+PgDown"; enabled: !chooser && !win.typing && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.reorderTab(win, win.activeIsRight, 0, 1) }
     Shortcut { sequence: "Ctrl+Shift+PgUp"; enabled: !chooser && !win.typing && windows.pageCount(win, win.activeIsRight) > 1; onActivated: windows.reorderTab(win, win.activeIsRight, 0, -1) }
-    Shortcut { sequence: "Ctrl+W"; enabled: !chooser && !win.anyModalOpen && (win.split || windows.pageCount(win, false) > 1); onActivated: windows.handleCloseShortcut(win, win.activeIsRight) }
+    Shortcut { sequence: "Ctrl+W"; enabled: !chooser && !win.anyModalOpen && (win.split || windows.pageCount(win, false) > 1) && win.actionBound("tab.close", "Ctrl+W"); onActivated: windows.handleCloseShortcut(win, win.activeIsRight) }
     // Tab moves the keyboard: sidebar, left pane and its details column
     // (while there's an app to pick there), right pane and its details, and
     // around. Shift+Tab goes back.

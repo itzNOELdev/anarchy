@@ -54,12 +54,29 @@ void TagStore::setWriteXattr(bool on) {
     bump();
 }
 
+void TagStore::pushUndo() {
+    m_undoTags = m_tags;
+    m_undoEntries = m_entries;
+    m_hasUndo = true;
+}
+
+bool TagStore::undoLast() {
+    if (!m_hasUndo)
+        return false;
+    m_tags = m_undoTags;
+    m_entries = m_undoEntries;
+    m_hasUndo = false;
+    bump();
+    return true;
+}
+
 QString TagStore::createTag(const QString &name, const QString &color) {
     const QString clean = name.trimmed();
     if (clean.isEmpty())
         return {};
     if (!tagIdByName(clean).isEmpty())
         return {};
+    pushUndo();
     const QString id = QUuid::createUuid().toString(QUuid::WithoutBraces);
     m_tags.append({id, clean, color.isEmpty() ? QStringLiteral("blue") : color});
     bump();
@@ -74,6 +91,7 @@ bool TagStore::renameTag(const QString &tagId, const QString &newName) {
         if (t.id == tagId) {
             if (t.name == clean)
                 return false;
+            pushUndo();
             t.name = clean;
             bump();
             return true;
@@ -85,6 +103,7 @@ bool TagStore::renameTag(const QString &tagId, const QString &newName) {
 bool TagStore::recolorTag(const QString &tagId, const QString &color) {
     for (TagDef &t : m_tags) {
         if (t.id == tagId) {
+            pushUndo();
             t.color = color;
             bump();
             return true;
@@ -94,9 +113,14 @@ bool TagStore::recolorTag(const QString &tagId, const QString &color) {
 }
 
 bool TagStore::deleteTag(const QString &tagId) {
-    const int removed = int(m_tags.removeIf([&](const TagDef &t) { return t.id == tagId; }));
-    if (!removed)
+    bool found = false;
+    for (const TagDef &t : m_tags)
+        if (t.id == tagId)
+            found = true;
+    if (!found)
         return false;
+    pushUndo();
+    m_tags.removeIf([&](const TagDef &t) { return t.id == tagId; });
     for (FileEntry &e : m_entries)
         e.tagIds.removeAll(tagId);
     m_entries.removeIf([](const FileEntry &e) { return e.tagIds.isEmpty(); });
@@ -107,6 +131,7 @@ bool TagStore::deleteTag(const QString &tagId) {
 bool TagStore::mergeTags(const QString &sourceTagId, const QString &targetTagId) {
     if (sourceTagId == targetTagId || !findTag(sourceTagId) || !findTag(targetTagId))
         return false;
+    pushUndo();
     for (FileEntry &e : m_entries) {
         if (e.tagIds.contains(sourceTagId)) {
             e.tagIds.removeAll(sourceTagId);
@@ -162,6 +187,8 @@ int TagStore::findEntry(const QString &path, bool validateIdentity) const {
 bool TagStore::assign(const QStringList &paths, const QString &tagId) {
     if (!findTag(tagId))
         return false;
+    const QList<TagDef> prevTags = m_tags;
+    const QList<FileEntry> prevEntries = m_entries;
     bool changed = false;
     for (const QString &raw : paths) {
         const QString clean = QDir::cleanPath(raw);
@@ -189,12 +216,18 @@ bool TagStore::assign(const QStringList &paths, const QString &tagId) {
             changed = true;
         }
     }
-    if (changed)
+    if (changed) {
+        m_undoTags = prevTags;
+        m_undoEntries = prevEntries;
+        m_hasUndo = true;
         bump();
+    }
     return changed;
 }
 
 bool TagStore::unassign(const QStringList &paths, const QString &tagId) {
+    const QList<TagDef> prevTags = m_tags;
+    const QList<FileEntry> prevEntries = m_entries;
     bool changed = false;
     for (const QString &raw : paths) {
         const int idx = findEntry(raw, true);
@@ -205,8 +238,12 @@ bool TagStore::unassign(const QStringList &paths, const QString &tagId) {
             changed = true;
         }
     }
-    if (changed)
+    if (changed) {
+        m_undoTags = prevTags;
+        m_undoEntries = prevEntries;
+        m_hasUndo = true;
         bump();
+    }
     return changed;
 }
 

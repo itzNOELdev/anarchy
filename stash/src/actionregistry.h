@@ -16,6 +16,7 @@ class ActionRegistry : public QObject {
     Q_PROPERTY(QString profile READ profile NOTIFY keymapChanged)
     Q_PROPERTY(QVariantList profiles READ profiles CONSTANT)
     Q_PROPERTY(int conflictCount READ conflictCount NOTIFY keymapChanged)
+    Q_PROPERTY(int keymapRevision READ keymapRevision NOTIFY keymapChanged)
     Q_PROPERTY(int menuRevision READ menuRevision NOTIFY menuChanged)
     Q_PROPERTY(QVariantList actions READ allActions NOTIFY changed)
 
@@ -39,8 +40,11 @@ public:
     QString profile() const { return m_profile; }
     QVariantList profiles() const;
     int conflictCount() const { return conflicts().size(); }
+    int keymapRevision() const { return m_keymapRevision; }
     int menuRevision() const { return m_menuRevision; }
     QVariantList allActions() const;
+    // Live flat list of { id, sequence } pairs for dynamic Shortcut binding in QML.
+    Q_INVOKABLE QVariantList activeBindings() const;
 
     // Context-aware lookup & ranked command palette search (9.1, 9.3).
     // `context` carries flags: choosing, split, inTrash, inView, hasSelection,
@@ -106,6 +110,7 @@ private:
     QHash<QString, QStringList> m_overrides; // actionId -> explicit shortcuts (empty list = unbound)
     QStringList m_menuOrder;
     QHash<QString, bool> m_menuHidden;
+    int m_keymapRevision = 0;
     int m_menuRevision = 0;
 
     static inline QString s_keymapFile;

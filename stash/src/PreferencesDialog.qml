@@ -432,18 +432,48 @@ StashDialog {
                     Repeater {
                         model: typeof sidebarConfig !== "undefined" && sidebarConfig ? sidebarConfig.customSections : []
                         RowLayout {
+                            id: csRow
                             required property var modelData
+                            required property int index
                             Layout.fillWidth: true
-                            spacing: 6
-                            StashText { Layout.fillWidth: true; text: modelData.title; color: theme.foreground; elide: Text.ElideRight }
+                            spacing: 4
+                            PlainField {
+                                Layout.fillWidth: true
+                                text: csRow.modelData.title
+                                onAccepted: {
+                                    const t = text.trim()
+                                    if (t.length > 0 && t !== csRow.modelData.title)
+                                        sidebarConfig.renameSection(csRow.modelData.id, t)
+                                }
+                            }
+                            IconButton {
+                                glyph: "back"
+                                rotation: 90
+                                glyphSize: 11
+                                implicitWidth: Math.round(22 * theme.textScale)
+                                implicitHeight: Math.round(22 * theme.textScale)
+                                enabled: csRow.index > 0
+                                text: qsTr("Move up")
+                                onClicked: sidebarConfig.moveSection(csRow.modelData.id, -1)
+                            }
+                            IconButton {
+                                glyph: "forward"
+                                rotation: 90
+                                glyphSize: 11
+                                implicitWidth: Math.round(22 * theme.textScale)
+                                implicitHeight: Math.round(22 * theme.textScale)
+                                enabled: csRow.index < sidebarConfig.customSections.length - 1
+                                text: qsTr("Move down")
+                                onClicked: sidebarConfig.moveSection(csRow.modelData.id, 1)
+                            }
                             PlainButton {
-                                text: modelData.hidden ? qsTr("Show") : qsTr("Hide")
-                                onClicked: sidebarConfig.setSectionHidden(modelData.id, !modelData.hidden)
+                                text: csRow.modelData.hidden ? qsTr("Show") : qsTr("Hide")
+                                onClicked: sidebarConfig.setSectionHidden(csRow.modelData.id, !csRow.modelData.hidden)
                             }
                             PlainButton {
                                 text: qsTr("Remove")
                                 destructive: true
-                                onClicked: sidebarConfig.removeSection(modelData.id, false)
+                                onClicked: sidebarConfig.removeSection(csRow.modelData.id, false)
                             }
                         }
                     }

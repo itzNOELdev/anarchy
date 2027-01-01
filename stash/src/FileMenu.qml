@@ -36,6 +36,7 @@ StashMenu {
     signal compareRequested()
     signal swapPanesRequested()
     signal manageTagsRequested()
+    signal revealOriginalRequested(string path)
     property bool isRightPane: false
     property var hostWindow: null
     readonly property string otherDest: !!hostWindow && hostWindow.split ? windows.otherPanePath(hostWindow, isRightPane) : ""
@@ -44,6 +45,44 @@ StashMenu {
             return true
         void actionRegistry.menuRevision
         return actionRegistry.isMenuItemVisible(actionId)
+    }
+    function actionKey(actionId, fallback) {
+        if (typeof actionRegistry === "undefined" || !actionRegistry)
+            return fallback
+        void actionRegistry.keymapRevision
+        return actionRegistry.primaryShortcut(actionId) || fallback
+    }
+    function applyMenuOrder() {
+        if (typeof actionRegistry === "undefined" || !actionRegistry)
+            return
+        const layout = actionRegistry.menuLayout()
+        const order = {}
+        for (let i = 0; i < layout.length; ++i)
+            order[layout[i].id] = i
+        // Collect items that carry an actionId and reorder them relative to each other.
+        const slots = []
+        const keyed = []
+        for (let i = 0; i < count; ++i) {
+            const it = itemAt(i)
+            if (it && it.actionId && order[it.actionId] !== undefined) {
+                slots.push(i)
+                keyed.push({ item: it, rank: order[it.actionId] })
+            }
+        }
+        if (keyed.length <= 1)
+            return
+        keyed.sort((a, b) => a.rank - b.rank)
+        for (let k = 0; k < keyed.length; ++k) {
+            const cur = itemAt(slots[k])
+            if (cur !== keyed[k].item) {
+                for (let j = slots[k] + 1; j < count; ++j) {
+                    if (itemAt(j) === keyed[k].item) {
+                        moveItem(j, slots[k])
+                        break
+                    }
+                }
+            }
+        }
     }
     // A program, and whether to run it in a terminal.
     signal runRequested(string path, bool inTerminal)
@@ -128,9 +167,12 @@ StashMenu {
                             : entry.subMenu === burnMenu ? canBurn
                             : entry.subMenu === copyAsMenu ? (forFiles && !trashView)
                             : entry.subMenu === tagsMenu ? (forItem && forFiles && !trashView && typeof tagStore !== "undefined" && !!tagStore)
+                            : entry.subMenu === folderColorMenu ? (forFolder && forFiles && !trashView && typeof sidebarConfig !== "undefined" && !!sidebarConfig)
+                            : entry.subMenu === sidebarSectionMenu ? (forItem && forFiles && !trashView && typeof sidebarConfig !== "undefined" && !!sidebarConfig && sidebarConfig.customSections.length > 0)
                             : entry.subMenu === documentMenu ? !forItem && !trashView && folder.startsWith("/")
                             : entry.subMenu === openWithMenu ? canOpenWith : true
         }
+        applyMenuOrder()
         openAt(near, at)
     }
 
@@ -244,16 +286,63 @@ StashMenu {
         }
     }
     StashMenuItem {
+        property string actionId: "file.preview"
         shown: fileMenu.forItem && fileMenu.forFiles && fileMenu.menuShown("file.preview")
         text: qsTr("Preview")
-        keys: "Space"
+        keys: fileMenu.actionKey("file.preview", "Space")
         onTriggered: backend.togglePreview(fileMenu.target.path)
     }
     StashMenuItem {
+        shown: fileMenu.forItem && fileMenu.forFiles && backend.folder.query.length > 0
+        text: qsTr("Reveal Original")
+        onTriggered: fileMenu.revealOriginalRequested(fileMenu.target.path)
+    }
+    StashMenuItem {
+        property string actionId: "file.pinFolder"
         shown: fileMenu.forFolder && fileMenu.menuShown("file.pinFolder")
         text: fileMenu.forFolder && places.isPinned(fileMenu.target.path) ? qsTr("Unpin") : qsTr("Pin")
-        keys: "Ctrl+P"
+        keys: fileMenu.actionKey("file.pinFolder", "Ctrl+P")
         onTriggered: fileMenu.pinRequested(fileMenu.target.path)
+    }
+    StashMenu {
+        id: folderColorMenu
+        title: qsTr("Folder Color")
+        Repeater {
+            model: [
+                { id: "red", label: qsTr("Red") },
+                { id: "orange", label: qsTr("Orange") },
+                { id: "yellow", label: qsTr("Yellow") },
+                { id: "green", label: qsTr("Green") },
+                { id: "cyan", label: qsTr("Cyan") },
+                { id: "blue", label: qsTr("Blue") },
+                { id: "magenta", label: qsTr("Magenta") }
+            ]
+            StashMenuItem {
+                required property var modelData
+                text: modelData.label
+                onTriggered: if (typeof sidebarConfig !== "undefined" && sidebarConfig && fileMenu.target)
+                    sidebarConfig.setItemStyle(fileMenu.target.path, modelData.id, "")
+            }
+        }
+        MenuLine { }
+        StashMenuItem {
+            text: qsTr("Reset Color")
+            onTriggered: if (typeof sidebarConfig !== "undefined" && sidebarConfig && fileMenu.target)
+                sidebarConfig.clearItemStyle(fileMenu.target.path)
+        }
+    }
+    StashMenu {
+        id: sidebarSectionMenu
+        title: qsTr("Add to Sidebar Section")
+        Repeater {
+            model: typeof sidebarConfig !== "undefined" && sidebarConfig ? sidebarConfig.customSections : []
+            StashMenuItem {
+                required property var modelData
+                text: modelData.title
+                onTriggered: if (typeof sidebarConfig !== "undefined" && sidebarConfig && fileMenu.target)
+                    sidebarConfig.addBookmark(modelData.id, fileMenu.forFolder ? "folder" : "file", fileMenu.target.path, fileMenu.target.name)
+            }
+        }
     }
     // A folder of home's hidden from its sidebar section goes back there.
     StashMenuItem {
@@ -269,12 +358,14 @@ StashMenu {
         onTriggered: fileMenu.renameRequested(fileMenu.target)
     }
     StashMenuItem {
+        property string actionId: "file.duplicate"
         shown: !fileMenu.trashView && fileMenu.forItem && fileMenu.forFiles && fileMenu.menuShown("file.duplicate")
         text: qsTr("Duplicate")
-        keys: "Ctrl+Shift+D"
+        keys: fileMenu.actionKey("file.duplicate", "Ctrl+Shift+D")
         onTriggered: fileOps.duplicate(fileMenu.target.path)
     }
     StashMenuItem {
+        property string actionId: "file.addToShelf"
         shown: fileMenu.forItem && fileMenu.forFiles && !fileMenu.trashView && (typeof chooser === "undefined" || !chooser) && typeof shelf !== "undefined" && !!shelf && fileMenu.menuShown("file.addToShelf")
         text: qsTr("Add to Shelf")
         onTriggered: shelf.add(fileMenu.paths)
@@ -397,6 +488,7 @@ StashMenu {
     // Archives are extracted, not compressed again.
     readonly property bool archives: !trashView && forItem && forFiles && fileOps.canExtract(paths)
     StashMenuItem {
+        property string actionId: "file.compress"
         shown: !fileMenu.trashView && fileMenu.forItem && fileMenu.forFiles && !fileMenu.archives && fileMenu.menuShown("file.compress")
         text: qsTr("Compress")
         onTriggered: fileOps.compress(fileMenu.paths)
@@ -512,8 +604,21 @@ StashMenu {
     StashMenuItem {
         shown: !fileMenu.forItem
         text: backend.folder.showHidden ? qsTr("Hide Hidden Files") : qsTr("Show Hidden Files")
-        keys: "Ctrl+H"
+        keys: fileMenu.actionKey("view.toggleHidden", "Ctrl+H")
         onTriggered: backend.folder.showHidden = !backend.folder.showHidden
+    }
+    StashMenuItem {
+        shown: !fileMenu.forItem && fileMenu.folder.startsWith("/") && typeof sidebarConfig !== "undefined" && !!sidebarConfig && !!fileMenu.hostWindow && !!fileMenu.hostWindow.activePane
+        text: qsTr("Save View for This Folder")
+        onTriggered: {
+            const p = fileMenu.hostWindow.activePane
+            sidebarConfig.setFolderView(fileMenu.folder, p.viewMode, p.zoom, fileMenu.hostWindow.density)
+        }
+    }
+    StashMenuItem {
+        shown: !fileMenu.forItem && fileMenu.folder.startsWith("/") && typeof sidebarConfig !== "undefined" && !!sidebarConfig && !!sidebarConfig.folderView(fileMenu.folder).viewMode
+        text: qsTr("Reset Folder View")
+        onTriggered: sidebarConfig.clearFolderView(fileMenu.folder)
     }
     MenuLine { shown: fileMenu.forItem && fileMenu.forFiles }
     // Moving to the trash and deleting for good are two things: Trash

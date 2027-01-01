@@ -16,7 +16,7 @@ StashDialog {
     readonly property var palette: ["red", "orange", "yellow", "green", "cyan", "blue", "magenta"]
 
     title: qsTr("Manage Tags")
-    cardWidth: 520
+    cardWidth: 580
     onScrimClicked: close()
 
     function colorHex(name) {
@@ -138,6 +138,38 @@ StashDialog {
         }
     }
 
+    // Merge one tag into another without touching files (Phase 10.6).
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        visible: typeof tagStore !== "undefined" && !!tagStore && tagStore.tags.length >= 2
+        StashText { text: qsTr("Merge"); size: 12; color: theme.secondaryForeground }
+        ComboBox {
+            id: mergeFrom
+            Layout.fillWidth: true
+            model: typeof tagStore !== "undefined" && tagStore ? tagStore.tags : []
+            textRole: "name"
+            valueRole: "id"
+        }
+        StashText { text: qsTr("into"); size: 12; color: theme.secondaryForeground }
+        ComboBox {
+            id: mergeInto
+            Layout.fillWidth: true
+            model: typeof tagStore !== "undefined" && tagStore ? tagStore.tags : []
+            textRole: "name"
+            valueRole: "id"
+            currentIndex: model.length > 1 ? 1 : 0
+        }
+        PlainButton {
+            text: qsTr("Merge")
+            enabled: mergeFrom.currentValue !== mergeInto.currentValue && !!mergeFrom.currentValue && !!mergeInto.currentValue
+            onClicked: {
+                if (tagStore.mergeTags(mergeFrom.currentValue, mergeInto.currentValue))
+                    dlg.notice = qsTr("Merged tags (files untouched).")
+            }
+        }
+    }
+
     StashCheckBox {
         text: qsTr("Also write user.xdg.tags extended attributes (opt-in)")
         checked: typeof tagStore !== "undefined" && !!tagStore && tagStore.writeXattr
@@ -155,6 +187,14 @@ StashDialog {
 
     RowLayout {
         Layout.fillWidth: true
+        PlainButton {
+            text: qsTr("Undo Last Tag Change")
+            enabled: typeof tagStore !== "undefined" && !!tagStore && tagStore.canUndo
+            onClicked: {
+                if (tagStore.undoLast())
+                    dlg.notice = qsTr("Undid last tag change.")
+            }
+        }
         Item { Layout.fillWidth: true }
         PlainButton {
             text: qsTr("Done")

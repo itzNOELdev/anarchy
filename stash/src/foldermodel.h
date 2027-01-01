@@ -39,6 +39,8 @@ class FolderModel : public QAbstractListModel, public QQmlParserStatus {
     Q_PROPERTY(QString searchScope READ searchScope WRITE setSearchScope NOTIFY searchStateChanged)
     Q_PROPERTY(int searchLimit READ searchLimit WRITE setSearchLimit NOTIFY searchStateChanged)
     Q_PROPERTY(bool searchTruncated READ searchTruncated NOTIFY searchStateChanged)
+    Q_PROPERTY(int searchSkippedCount READ searchSkippedCount NOTIFY searchStateChanged)
+    Q_PROPERTY(int searchInaccessibleCount READ searchInaccessibleCount NOTIFY searchStateChanged)
     Q_PROPERTY(QStringList searchWarnings READ searchWarnings NOTIFY searchStateChanged)
     Q_PROPERTY(QString searchRoot READ searchRoot NOTIFY searchStateChanged)
     // Set, the folder lists only its own items whose names contain it
@@ -69,6 +71,8 @@ public:
         IconRole,
         DepthRole,
         ExpandedRole,
+        SnippetRole,
+        MatchLineRole,
     };
 
     struct Entry {
@@ -90,6 +94,10 @@ public:
         // How deep in the tree: 0 for the folder's own items, 1 for those of
         // a folder opened in place under them, and so on.
         int depth = 0;
+        // Phase 10 search rank, content match line and escaped snippet.
+        int searchScore = 0;
+        int matchLine = 0;
+        QString snippet;
     };
 
     explicit FolderModel(QObject *parent = nullptr);
@@ -118,6 +126,8 @@ public:
     int searchLimit() const { return m_searchLimit; }
     void setSearchLimit(int limit);
     bool searchTruncated() const { return m_searchTruncated; }
+    int searchSkippedCount() const { return m_searchSkippedCount; }
+    int searchInaccessibleCount() const { return m_searchInaccessibleCount; }
     QStringList searchWarnings() const { return m_searchWarnings; }
     QString searchRoot() const;
     Q_INVOKABLE void continueSearch();
@@ -260,7 +270,10 @@ public:
                                  bool *truncatedOut = nullptr,
                                  const TagStore *tagStore = nullptr,
                                  QStringList *warningsOut = nullptr,
-                                 int maxDepth = -1);
+                                 int maxDepth = -1,
+                                 bool rankSort = false,
+                                 int *skippedOut = nullptr,
+                                 int *inaccessibleOut = nullptr);
 
 signals:
     void pathChanged();
@@ -330,6 +343,8 @@ private:
     QString m_searchScope = QStringLiteral("below");
     int m_searchLimit = 1000;
     bool m_searchTruncated = false;
+    int m_searchSkippedCount = 0;
+    int m_searchInaccessibleCount = 0;
     QStringList m_searchWarnings;
     TagStore *m_tagStore = nullptr;
     QString m_narrow;

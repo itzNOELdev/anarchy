@@ -9058,6 +9058,16 @@ private slots:
         QVERIFY(reg.applyProfile(QStringLiteral("commander")));
         QCOMPARE(reg.profile(), QStringLiteral("commander"));
         QCOMPARE(reg.primaryShortcut(QStringLiteral("file.copyOtherPane")), QStringLiteral("F5"));
+        const QVariantList liveBindings = reg.activeBindings();
+        bool foundCommanderF5 = false;
+        for (const QVariant &v : liveBindings) {
+            const QVariantMap m = v.toMap();
+            if (m.value("id").toString() == QStringLiteral("file.copyOtherPane")
+                && m.value("sequence").toString() == QStringLiteral("F5")
+                && m.value("isCustom").toBool())
+                foundCommanderF5 = true;
+        }
+        QVERIFY(foundCommanderF5);
         QVERIFY(QFileInfo::exists(keymapFile));
 
         // Conflict diagnostics detect overlapping scopes when two actions share Ctrl+C.
@@ -9239,6 +9249,12 @@ private slots:
         QVERIFY(tags.renameTag(reviewId, QStringLiteral("Reviewing")));
         QVERIFY(tags.mergeTags(reviewId, workId));
         QCOMPARE(tags.tagNamesFor(binFile), QStringList{QStringLiteral("Work")});
+        // Undo last tag change restores both tags cleanly.
+        QVERIFY(tags.canUndo());
+        QVERIFY(tags.undoLast());
+        QCOMPARE(tags.tagNamesFor(binFile), QStringList{QStringLiteral("Reviewing")});
+        QVERIFY(tags.mergeTags(reviewId, workId));
+        QCOMPARE(tags.tagNamesFor(binFile), QStringList{QStringLiteral("Work")});
         TagStore reloadedTags;
         QVERIFY(reloadedTags.load());
         QCOMPARE(reloadedTags.tagNamesFor(binFile), QStringList{QStringLiteral("Work")});
@@ -9261,6 +9277,24 @@ private slots:
                                                  {}, 2, QLocale(), {}, {}, false, &truncMore);
         QCOMPARE(capHits.size(), 2);
         QVERIFY(truncMore);
+
+        // Ranked search ordering: exact > prefix > substring > path-only.
+        QTemporaryDir rankDir;
+        QVERIFY(rankDir.isValid());
+        QVERIFY(QDir(rankDir.path()).mkpath("beta/plan"));
+        for (const QString &rel : {QStringLiteral("airplane.txt"), QStringLiteral("planner.txt"),
+                                   QStringLiteral("plan"), QStringLiteral("beta/plan/notes.txt")}) {
+            QFile f(rankDir.filePath(rel));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("x");
+        }
+        const auto ranked = FolderModel::search(rankDir.path(), QStringLiteral("plan"), false, QStringLiteral("name"),
+                                                {}, 20, QLocale(), {}, {}, false, nullptr, nullptr, nullptr, -1, true);
+        QVERIFY(ranked.size() >= 4);
+        QCOMPARE(ranked.at(0).name, QStringLiteral("plan"));        // exact, depth 0
+        QCOMPARE(ranked.at(1).name, QStringLiteral("beta/plan"));   // exact, depth 1
+        QCOMPARE(ranked.at(2).name, QStringLiteral("planner.txt")); // prefix
+        QCOMPARE(ranked.at(3).name, QStringLiteral("airplane.txt")); // substring
 
         // 5. SmartFolderStore: starter presets, CRUD, duplicate, pin, persistence, never touches real files.
         SmartFolderStore smart;

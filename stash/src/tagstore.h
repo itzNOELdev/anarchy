@@ -16,6 +16,7 @@ class TagStore : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantList tags READ allTags NOTIFY tagsChanged)
     Q_PROPERTY(bool writeXattr READ writeXattr WRITE setWriteXattr NOTIFY tagsChanged)
+    Q_PROPERTY(bool canUndo READ canUndo NOTIFY tagsChanged)
     Q_PROPERTY(int revision READ revision NOTIFY tagsChanged)
 
 public:
@@ -37,7 +38,9 @@ public:
     QVariantList allTags() const;
     bool writeXattr() const { return m_writeXattr; }
     void setWriteXattr(bool on);
+    bool canUndo() const { return m_hasUndo; }
     int revision() const { return m_revision; }
+    Q_INVOKABLE bool undoLast();
 
     // Tag definitions (7 editable theme-aware starter colors).
     Q_INVOKABLE QString createTag(const QString &name, const QString &color = QStringLiteral("blue"));
@@ -70,10 +73,14 @@ private:
     int findEntry(const QString &path, bool validateIdentity) const;
     const TagDef *findTag(const QString &id) const;
     void syncXattr(const QString &path, const QStringList &tagIds) const;
+    void pushUndo();
     void bump();
 
     QList<TagDef> m_tags;
     QList<FileEntry> m_entries;
+    QList<TagDef> m_undoTags;
+    QList<FileEntry> m_undoEntries;
+    bool m_hasUndo = false;
     bool m_writeXattr = false;
     int m_revision = 0;
     static inline QString s_tagsFile;

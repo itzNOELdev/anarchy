@@ -206,6 +206,22 @@ QVariantList ActionRegistry::previewProfile(const QString &profileId) const {
     return diff;
 }
 
+QVariantList ActionRegistry::activeBindings() const {
+    QVariantList out;
+    for (const Action &a : m_actions) {
+        const QStringList seqs = shortcutsFor(a.id);
+        for (const QString &seq : seqs) {
+            if (!seq.isEmpty())
+                out.append(QVariantMap{
+                    {QStringLiteral("id"), a.id},
+                    {QStringLiteral("sequence"), seq},
+                    {QStringLiteral("isCustom"), !a.defaultShortcuts.contains(seq) || m_profile != QLatin1String("anarchy")},
+                });
+        }
+    }
+    return out;
+}
+
 bool ActionRegistry::applyProfile(const QString &profileId) {
     static const QStringList valid{"anarchy", "vim", "finder", "explorer", "commander", "custom"};
     if (!valid.contains(profileId))
@@ -214,6 +230,7 @@ bool ActionRegistry::applyProfile(const QString &profileId) {
     if (profileId != QStringLiteral("custom"))
         m_overrides.clear();
     saveKeymap();
+    ++m_keymapRevision;
     emit keymapChanged();
     emit changed();
     return true;
@@ -237,6 +254,7 @@ bool ActionRegistry::setShortcuts(const QString &actionId, const QStringList &se
     if (m_profile != QStringLiteral("custom") && m_profile != QStringLiteral("vim"))
         m_profile = QStringLiteral("custom");
     saveKeymap();
+    ++m_keymapRevision;
     emit keymapChanged();
     emit changed();
     return true;
@@ -273,6 +291,7 @@ bool ActionRegistry::resetActionShortcuts(const QString &actionId) {
     if (m_overrides.isEmpty() && m_profile == QStringLiteral("custom"))
         m_profile = QStringLiteral("anarchy");
     saveKeymap();
+    ++m_keymapRevision;
     emit keymapChanged();
     emit changed();
     return true;
@@ -282,6 +301,7 @@ void ActionRegistry::resetKeymap() {
     m_profile = QStringLiteral("anarchy");
     m_overrides.clear();
     saveKeymap();
+    ++m_keymapRevision;
     emit keymapChanged();
     emit changed();
 }

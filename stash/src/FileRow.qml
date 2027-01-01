@@ -23,6 +23,10 @@ Item {
     required property bool selected
     required property int depth
     required property bool expanded
+    property string snippet: ""
+    property int matchLine: 0
+    // Only the active search result view highlights query spans (never ancestor columns).
+    property bool searchContext: false
 
     property bool current: false
     // The keyboard's cursor on an item that isn't selected (moved there with
@@ -72,6 +76,29 @@ Item {
         case "blue": case "accent": return theme.accent
         default: return name && name.startsWith("#") ? name : theme.accent
         }
+    }
+    function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    }
+    function highlightedName(rawName, rawQuery) {
+        if (!rawQuery || rawQuery.length === 0 || typeof backend === "undefined" || !backend || !backend.folder)
+            return escapeHtml(rawName)
+        const spans = backend.folder.highlightSpans(rawName, rawQuery)
+        if (!spans || spans.length === 0)
+            return escapeHtml(rawName)
+        const sorted = spans.slice().sort((a, b) => a[0] - b[0])
+        let out = ""
+        let pos = 0
+        for (const sp of sorted) {
+            const start = Math.max(pos, sp[0])
+            const end = Math.min(rawName.length, sp[0] + sp[1])
+            if (end <= start) continue
+            out += escapeHtml(rawName.slice(pos, start))
+            out += "<font color=\"" + theme.accent + "\"><b>" + escapeHtml(rawName.slice(start, end)) + "</b></font>"
+            pos = end
+        }
+        out += escapeHtml(rawName.slice(pos))
+        return out
     }
 
     signal clicked(int modifiers)
@@ -219,9 +246,21 @@ Item {
             Layout.fillWidth: true
             Layout.minimumWidth: 120
             horizontalAlignment: Text.AlignLeft
-            text: row.name
+            readonly property string activeQuery: row.searchContext && typeof backend !== "undefined" && backend && backend.folder ? backend.folder.query : ""
+            textFormat: activeQuery.length > 0 ? Text.StyledText : Text.PlainText
+            text: activeQuery.length > 0 ? row.highlightedName(row.name, activeQuery) : row.name
             color: row.cut ? theme.secondaryForeground : row.current ? theme.accent : theme.foreground
             elide: Text.ElideMiddle
+        }
+        // Bounded plain-text content search snippet with line number (Phase 10.5).
+        StashText {
+            visible: row.matchLine > 0 && row.snippet.length > 0 && row.width >= Math.round(360 * theme.textScale)
+            Layout.maximumWidth: Math.round(220 * theme.textScale)
+            size: 11
+            color: theme.secondaryForeground
+            elide: Text.ElideRight
+            textFormat: Text.StyledText
+            text: "L" + row.matchLine + ": " + row.snippet
         }
         // Subtle tag dots on tagged items (Phase 10.6).
         Row {

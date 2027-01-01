@@ -855,10 +855,50 @@ Rectangle {
             Repeater {
                 model: typeof smartFolders !== "undefined" && smartFolders && sidebar.defaultVisible("smartFolders") ? smartFolders : []
                 PlaceRow {
+                    id: sfRow
                     required property var modelData
                     text: modelData.name
                     glyph: "search"
                     onClicked: sidebar.openSmartFolder(modelData)
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton
+                        onTapped: (point) => {
+                            smartFolderMenu.targetItem = sfRow.modelData
+                            smartFolderMenu.openAt(null, point.scenePosition)
+                        }
+                    }
+                }
+            }
+            StashMenu {
+                id: smartFolderMenu
+                property var targetItem: null
+                StashMenuItem {
+                    text: qsTr("Open")
+                    onTriggered: sidebar.openSmartFolder(smartFolderMenu.targetItem)
+                }
+                StashMenuItem {
+                    text: qsTr("Edit Smart Folder…")
+                    onTriggered: {
+                        const win = sidebar.Window.window
+                        if (win && win.openSmartFolderDialog && smartFolderMenu.targetItem)
+                            win.openSmartFolderDialog(smartFolderMenu.targetItem)
+                    }
+                }
+                StashMenuItem {
+                    text: smartFolderMenu.targetItem && smartFolderMenu.targetItem.pinned ? qsTr("Unpin") : qsTr("Pin")
+                    onTriggered: if (typeof smartFolders !== "undefined" && smartFolders && smartFolderMenu.targetItem)
+                        smartFolders.setPinned(smartFolderMenu.targetItem.id, !smartFolderMenu.targetItem.pinned)
+                }
+                StashMenuItem {
+                    text: qsTr("Duplicate")
+                    onTriggered: if (typeof smartFolders !== "undefined" && smartFolders && smartFolderMenu.targetItem)
+                        smartFolders.duplicate(smartFolderMenu.targetItem.id)
+                }
+                MenuLine { }
+                StashMenuItem {
+                    text: qsTr("Delete Rule")
+                    onTriggered: if (typeof smartFolders !== "undefined" && smartFolders && smartFolderMenu.targetItem)
+                        smartFolders.remove(smartFolderMenu.targetItem.id)
                 }
             }
 
@@ -900,6 +940,19 @@ Rectangle {
                     glyph: ""
                     dotColor: sidebar.tagColor(tagSideRow.modelData.color)
                     onClicked: sidebar.openTagFilter(modelData)
+                    // Drag-to-tag: dropping local files onto a tag assigns it without moving originals (Phase 10.6).
+                    DropArea {
+                        anchors.fill: parent
+                        keys: ["text/uri-list"]
+                        onDropped: (drop) => {
+                            if (typeof tagStore !== "undefined" && tagStore && drop.hasUrls) {
+                                const paths = sidebar.targetFileOps ? sidebar.targetFileOps.localPaths(drop.urls) : []
+                                if (paths.length > 0)
+                                    tagStore.assign(paths, tagSideRow.modelData.id)
+                                drop.accept(Qt.LinkAction)
+                            }
+                        }
+                    }
                 }
             }
 
@@ -935,6 +988,7 @@ Rectangle {
                     Repeater {
                         model: customSec.modelData.collapsed ? [] : customSec.modelData.items
                         PlaceRow {
+                            id: customItemRow
                             required property var modelData
                             text: modelData.label
                             glyph: modelData.kind === "search" ? "search" : modelData.kind === "file" ? "file" : "folder"
@@ -946,8 +1000,40 @@ Rectangle {
                                     sidebar.go(modelData.target)
                                 }
                             }
+                            TapHandler {
+                                acceptedButtons: Qt.RightButton
+                                onTapped: (point) => {
+                                    customBmMenu.sectionId = customSec.modelData.id
+                                    customBmMenu.bm = customItemRow.modelData
+                                    customBmMenu.openAt(null, point.scenePosition)
+                                }
+                            }
                         }
                     }
+                }
+            }
+            StashMenu {
+                id: customBmMenu
+                property string sectionId: ""
+                property var bm: null
+                StashMenu {
+                    title: qsTr("Move to Section")
+                    Repeater {
+                        model: typeof sidebarConfig !== "undefined" && sidebarConfig ? sidebarConfig.customSections : []
+                        StashMenuItem {
+                            required property var modelData
+                            enabled: modelData.id !== customBmMenu.sectionId
+                            text: modelData.title
+                            onTriggered: if (customBmMenu.bm && typeof sidebarConfig !== "undefined" && sidebarConfig)
+                                sidebarConfig.moveBookmark(customBmMenu.sectionId, customBmMenu.bm.id, modelData.id)
+                        }
+                    }
+                }
+                MenuLine { }
+                StashMenuItem {
+                    text: qsTr("Remove from Section")
+                    onTriggered: if (customBmMenu.bm && typeof sidebarConfig !== "undefined" && sidebarConfig)
+                        sidebarConfig.removeBookmark(customBmMenu.sectionId, customBmMenu.bm.id)
                 }
             }
         }

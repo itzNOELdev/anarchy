@@ -66,6 +66,37 @@ Item {
 
     // The art is drawn at 128×92 and scaled, so a zoom keeps its shapes;
     // the box around it takes the scaled size for the layout.
+    // Row density & tag dots (Phases 10.6 & 11.4).
+    readonly property string density: {
+        const win = tile.Window.window
+        return (win && win.density) ? win.density : "standard"
+    }
+    readonly property int topPad: density === "compact" ? 10 : density === "comfortable" ? 26 : 18
+    readonly property var itemTags: {
+        if (typeof tagStore === "undefined" || !tagStore || !tile.path)
+            return []
+        void tagStore.revision
+        return tagStore.tagsFor(tile.path).slice(0, 3)
+    }
+    readonly property string styleColorToken: {
+        if (typeof sidebarConfig === "undefined" || !sidebarConfig || !tile.path)
+            return ""
+        void sidebarConfig.revision
+        const s = sidebarConfig.itemStyle(tile.path)
+        return (s && s.color) ? s.color : ""
+    }
+    function tokenColor(name) {
+        switch (name) {
+        case "red": return theme.red
+        case "orange": return "#d9822b"
+        case "yellow": return theme.yellow
+        case "green": return theme.green
+        case "cyan": return theme.cyan
+        case "magenta": return theme.magenta
+        case "blue": case "accent": return theme.accent
+        default: return name && name.startsWith("#") ? name : theme.accent
+        }
+    }
     Item {
         id: artBox
         objectName: "picture"
@@ -73,7 +104,7 @@ Item {
         width: 128 * tile.zoom
         height: 92 * tile.zoom
         anchors.top: parent.top
-        anchors.topMargin: 18
+        anchors.topMargin: tile.topPad
         anchors.horizontalCenter: parent.horizontalCenter
 
         Item {
@@ -128,6 +159,23 @@ Item {
         size: 10
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
+    }
+    Row {
+        visible: tile.itemTags.length > 0
+        anchors.top: artBox.top
+        anchors.right: artBox.right
+        anchors.margins: 4
+        spacing: 3
+        Repeater {
+            model: tile.itemTags
+            Rectangle {
+                required property var modelData
+                width: 8
+                height: 8
+                radius: 4
+                color: tile.tokenColor(modelData.color)
+            }
+        }
     }
 
     // A folder takes files dropped anywhere on its tile, picture or name,
@@ -230,7 +278,7 @@ Item {
                 folder: true
                 size: 92
                 scaled: false
-                color: theme.accent
+                color: tile.styleColorToken ? tile.tokenColor(tile.styleColorToken) : theme.accent
             }
         }
     }
