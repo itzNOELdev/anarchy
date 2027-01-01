@@ -1412,6 +1412,7 @@ Panel {
     component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       property alias heroMeta: heroMeta
+      property alias page: page
       implicitHeight: column.implicitHeight
       anchors.fill: parent
       // Freeze the cursor model while an inline field is open; the TextField
@@ -1512,564 +1513,572 @@ Panel {
         else if (t === "w" || t === "W") root.toggleNetwork()
       }
 
-    Column {
-      id: column
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.top: parent.top
-      spacing: Style.space(12)
-
-      // ---------- Hero: network icon · SSID + state · actions ----------
-      Item {
-        width: parent.width
-        implicitHeight: Math.max(heroIcon.implicitHeight, heroLabels.implicitHeight, heroActions.implicitHeight)
-
-        // Status only — the switch owns toggling, mouse and keyboard alike.
-        Text {
-          id: heroIcon
-          textFormat: Text.PlainText
-          text: root.icon
-          color: root.restricted ? root.bar.urgent : root.bar.foreground
-          font.family: root.bar.fontFamily
-          font.pixelSize: Style.font.display
-          opacity: root.networkManagerAvailable ? 1.0 : 0.5
-          anchors.left: parent.left
-          anchors.verticalCenter: parent.verticalCenter
-        }
-
-        // Sharing belongs to the connected-network hero rather than the scan
-        // result row. The radio switch remains beside it as the other hero action.
-        RowLayout {
-          id: heroActions
-          spacing: Style.space(8)
-          anchors.right: parent.right
-          anchors.verticalCenter: parent.verticalCenter
-
-          PanelActionButton {
-            id: qrAction
-            visible: root.canShareWifi || (root.switchingNetwork && root.switchHeldQr)
-            enabled: root.canShareWifi
-            iconText: "󰐲"
-            tooltipText: Commons.I18n.t("network.showQrCode")
-            foreground: root.bar.foreground
-            fontFamily: root.bar.fontFamily
-            fontSize: Style.font.subtitle * 1.5
-            hasCursor: root.qrHeaderHasCursor
-            Layout.alignment: Qt.AlignVCenter
-            onHovered: function(on) { if (on) root.setHeaderCursor(root.qrHeaderIndex) }
-            onClicked: root.summonWifiQr()
-          }
-
-          PanelActionButton {
-            id: speedAction
-            visible: root.canRunSpeedTest || (root.switchingNetwork && root.switchHeldSpeed)
-            enabled: root.canRunSpeedTest
-            iconText: "󰓅"
-            tooltipText: Commons.I18n.t("network.runSpeedTest")
-            foreground: root.bar.foreground
-            fontFamily: root.bar.fontFamily
-            fontSize: Style.font.subtitle * 1.5
-            hasCursor: root.speedHeaderHasCursor
-            Layout.alignment: Qt.AlignVCenter
-            onHovered: function(on) { if (on) root.setHeaderCursor(root.speedHeaderIndex) }
-            onClicked: root.summonSpeedTest()
-          }
-
-          ToggleSwitch {
-            id: powerSwitch
-            visible: root.canToggleWifi
-            checked: Networking.wifiEnabled
-            hasCursor: root.toggleHeaderHasCursor
-            foreground: root.bar.foreground
-            Layout.alignment: Qt.AlignVCenter
-            onHovered: function(on) { if (on) root.setHeaderCursor(root.toggleHeaderIndex) }
-            onToggled: root.toggleNetwork()
-
-            PanelToolTip {
-              visible: powerSwitch.containsMouse
-              text: root.toggleHint
-              fontFamily: root.bar.fontFamily
-            }
-          }
-        }
-
-        Column {
-          id: heroLabels
-          anchors.left: heroIcon.right
-          anchors.leftMargin: Style.heroTitleInset(heroIcon.width)
-          anchors.right: parent.right
-          anchors.rightMargin: heroActions.width > 0 ? heroActions.width + Style.space(12) : 0
-          anchors.verticalCenter: parent.verticalCenter
-          spacing: Style.space(2)
-
-          // Link detail rides inline after the name — "Ethernet (2.5gbit)" —
-          // rather than in a pill, which crowded the on/off switch.
-          Text {
-            id: heroSsid
-            textFormat: Text.PlainText
-            width: parent.width
-
-            readonly property string title: {
-              if (root.switchingNetwork) return root.actionSsid || Commons.I18n.t("network.hidden")
-              // The HTTP restriction does not undo association. Show the live
-              // SSID even before route/details polling has returned anything.
-              if (root.kind === "wifi" && root.connectedWifiNetwork) return root.connectedWifiNetwork.name || "Wi-Fi"
-              if (root.info.type === "wifi") return root.info.ssid || "Wi-Fi"
-              if (root.info.type === "ethernet") return Commons.I18n.t("network.ethernet")
-              return root.info.iface || (root.kind === "disconnected" ? Commons.I18n.t("network.disconnected") : Commons.I18n.t("network.noConnection"))
-            }
-            readonly property string detail: root.switchingNetwork ? "" : root.headerDetail()
-
-            text: heroSsid.detail !== "" ? heroSsid.title + " (" + heroSsid.detail + ")" : heroSsid.title
-            color: root.bar.foreground
-            font.family: root.bar.fontFamily
-            font.pixelSize: Style.font.title
-            font.bold: true
-            elide: Text.ElideRight
-          }
-
-          Text {
-            id: heroMeta
-            textFormat: Text.PlainText
-            width: parent.width
-            text: busyDots3.text
-            visible: text !== ""
-            color: root.restricted ? root.bar.urgent : Qt.darker(root.bar.foreground, 1.4)
-            font.family: root.bar.fontFamily
-            font.pixelSize: Style.font.caption
-            font.bold: true
-            font.letterSpacing: 1.2
-            elide: Text.ElideRight
-
-            BusyDots {
-              id: busyDots3
-              message: {
-                // The sign-in button right below already says what a portal needs.
-                if (root.switchingNetwork) return Commons.I18n.t("network.connecting").toUpperCase()
-                if (root.hasCaptivePortal) return ""
-                if (root.restricted) return Commons.I18n.t("network.limitedAccessHeader")
-                if (root.info.type === "wifi") {
-                  if (root.canDisconnect) return root.connectionPhrase.toUpperCase()
-                  if (root.kind === "disconnected") return Commons.I18n.t("network.notConnected")
-                  return ""
-                }
-                if (root.info.type === "ethernet") return root.connectionPhrase.toUpperCase()
-                if (root.kind === "disconnected") return Commons.I18n.t("network.notConnected")
-                return ""
-              }
-            }
-          }
-        }
-
-      }
-
-      Button {
-        id: portalAction
-        visible: root.hasCaptivePortal
-        width: parent.width
-        text: Commons.I18n.t("network.openCaptivePortal")
-        iconText: "󰏌"
-        foreground: root.bar.urgent
-        accent: root.bar.urgent
-        fontFamily: root.bar.fontFamily
-        verticalPadding: Style.space(10)
-        bordered: true
-        active: true
-        hasCursor: root.cursorActive && root.focusSection === "portal"
-        onHovered: function(on) {
-          if (!on) return
-          root.cursorActive = true
-          root.focusSection = "portal"
-        }
-        onClicked: root.openCaptivePortal()
-      }
-
-      // Connection details: transfer metrics first, then IP/Gateway.
-      Column {
-        // Held while connected but before the details poll has answered
-        // (just opened, or a switch that has just landed) as well as through
-        // a switch, so the grid never drops out for a beat and comes back.
-        visible: !!root.info.iface || root.kind !== "disconnected" || root.switchingNetwork
-        width: parent.width
-        spacing: Style.spacing.labelGap
-
-        GridLayout {
-          width: parent.width
-          columns: 4
-          columnSpacing: Style.space(20)
-          rowSpacing: Style.spacing.labelGap
-
-          // Always mounted: these two used to appear a beat after the panel
-          // opened, once the first probe returned, shoving everything below
-          // them down. They now hold their place and read "--" until there is
-          // a sample, and while the internet is out of reach.
-          InfoLabel { text: Commons.I18n.t("network.ping") }
-          DetailValue {
-            text: root.formatPingLatency(root.internetPingLatency)
-            color: root.hasInternetPing && root.internetPingPacketLoss > 0 ? root.bar.urgent : root.bar.foreground
-          }
-          InfoLabel { text: Commons.I18n.t("network.packetLoss") }
-          DetailValue {
-            text: root.formatPacketLoss(root.internetPingPacketLoss)
-            color: root.hasInternetPing && root.internetPingPacketLoss > 0 ? root.bar.urgent : root.bar.foreground
-          }
-
-          InfoLabel { text: Commons.I18n.t("network.receiving") }
-          DetailValue { text: root.hasTransferStats ? root.formatRate(root.downloadRate) : "--" }
-          InfoLabel { text: Commons.I18n.t("network.sending") }
-          DetailValue { text: root.hasTransferStats ? root.formatRate(root.uploadRate) : "--" }
-
-          InfoLabel { text: Commons.I18n.t("network.downloaded") }
-          DetailValue { text: root.hasTransferStats ? root.formatBytes(parseFloat(root.info.rx_bytes || "0")) : "--" }
-          InfoLabel { text: Commons.I18n.t("network.uploaded") }
-          DetailValue { text: root.hasTransferStats ? root.formatBytes(parseFloat(root.info.tx_bytes || "0")) : "--" }
-
-          InfoLabel { text: Commons.I18n.t("network.ipAddress") }
-          DetailValue {
-            text: root.info.ip || "--"
-            copyable: !!root.info.ip
-            tooltipText: Commons.I18n.t("network.copyIp")
-          }
-          InfoLabel { text: Commons.I18n.t("network.gateway") }
-          DetailValue {
-            text: root.info.gateway || "--"
-            copyable: !!root.info.gateway
-            tooltipText: Commons.I18n.t("network.copyGateway")
-          }
-        }
-      }
-
-      // Wi-Fi band selection. Only on Wi-Fi, and only when the network answers
-      // on more than one band -- a single-band AP has nothing to toggle.
-      PanelSeparator {
-        visible: root.canSelectBand
-        foreground: root.bar.foreground
-      }
+    PanelScroll {
+      id: page
+      keys: keyCatcher
+      contentHeight: column.implicitHeight
 
       Column {
-        visible: root.canSelectBand
-        width: parent.width
-        spacing: Style.space(10)
+        id: column
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        spacing: Style.space(12)
 
-        // "Automatic" rides on the header line rather than under the pills: it
-        // qualifies the whole row, and at header scale it reads as a modifier
-        // instead of competing with the band choices for attention.
+        // ---------- Hero: network icon · SSID + state · actions ----------
         Item {
           width: parent.width
-          implicitHeight: Math.max(bandHeader.implicitHeight, bandAutoRow.implicitHeight)
+          implicitHeight: Math.max(heroIcon.implicitHeight, heroLabels.implicitHeight, heroActions.implicitHeight)
 
-          PanelSectionHeader {
-            id: bandHeader
-            text: root.bandSectionTitle
-            foreground: root.bar.foreground
-            fontFamily: root.bar.fontFamily
+          // Status only — the switch owns toggling, mouse and keyboard alike.
+          Text {
+            id: heroIcon
+            textFormat: Text.PlainText
+            text: root.icon
+            color: root.restricted ? root.bar.urgent : root.bar.foreground
+            font.family: root.bar.fontFamily
+            font.pixelSize: Style.font.display
+            opacity: root.networkManagerAvailable ? 1.0 : 0.5
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
           }
 
-          Row {
-            id: bandAutoRow
+          // Sharing belongs to the connected-network hero rather than the scan
+          // result row. The radio switch remains beside it as the other hero action.
+          RowLayout {
+            id: heroActions
+            spacing: Style.space(8)
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Style.space(6)
 
-            PanelSectionHeader {
-              id: bandAutoLabel
-              text: Commons.I18n.t("network.automatic")
+            PanelActionButton {
+              id: qrAction
+              visible: root.canShareWifi || (root.switchingNetwork && root.switchHeldQr)
+              enabled: root.canShareWifi
+              iconText: "󰐲"
+              tooltipText: Commons.I18n.t("network.showQrCode")
               foreground: root.bar.foreground
               fontFamily: root.bar.fontFamily
-              anchors.verticalCenter: parent.verticalCenter
+              fontSize: Style.font.subtitle * 1.5
+              hasCursor: root.qrHeaderHasCursor
+              Layout.alignment: Qt.AlignVCenter
+              onHovered: function(on) { if (on) root.setHeaderCursor(root.qrHeaderIndex) }
+              onClicked: root.summonWifiQr()
             }
 
-            // Sized off the label rather than the theme's control height so it
-            // reads as part of the header, and centred on the label's *glyphs*:
-            // PanelSectionHeader carries topPadding to protect Nerd Font
-            // overshoot, which pushes its text below its own box centre, so a
-            // plain verticalCenter would sit the switch visibly high.
-            ToggleSwitch {
-              id: bandAutoSwitch
-              trackHeight: Math.round(bandAutoLabel.font.pixelSize * 1.2)
-              cursorPad: Style.space(3)
-              anchors.verticalCenter: bandAutoLabel.verticalCenter
-              anchors.verticalCenterOffset: Math.round(bandAutoLabel.topPadding / 2)
-              checked: !root.bandPinned
-              busy: root.bandBusy
-              hasCursor: root.cursorActive && root.focusSection === "band" && root.bandAutoFocused
+            PanelActionButton {
+              id: speedAction
+              visible: root.canRunSpeedTest || (root.switchingNetwork && root.switchHeldSpeed)
+              enabled: root.canRunSpeedTest
+              iconText: "󰓅"
+              tooltipText: Commons.I18n.t("network.runSpeedTest")
               foreground: root.bar.foreground
-              onToggled: root.toggleBandAuto()
+              fontFamily: root.bar.fontFamily
+              fontSize: Style.font.subtitle * 1.5
+              hasCursor: root.speedHeaderHasCursor
+              Layout.alignment: Qt.AlignVCenter
+              onHovered: function(on) { if (on) root.setHeaderCursor(root.speedHeaderIndex) }
+              onClicked: root.summonSpeedTest()
+            }
 
-              onHovered: function(isHovered) {
-                if (!isHovered) return
-                root.cursorActive = true
-                root.focusSection = "band"
-                root.bandAutoFocused = true
-              }
+            ToggleSwitch {
+              id: powerSwitch
+              visible: root.canToggleWifi
+              checked: Networking.wifiEnabled
+              hasCursor: root.toggleHeaderHasCursor
+              foreground: root.bar.foreground
+              Layout.alignment: Qt.AlignVCenter
+              onHovered: function(on) { if (on) root.setHeaderCursor(root.toggleHeaderIndex) }
+              onToggled: root.toggleNetwork()
 
               PanelToolTip {
-                visible: bandAutoSwitch.containsMouse
-                text: root.bandPinned
-                  ? Commons.I18n.t("network.bandAutoTooltip")
-                  : Commons.I18n.t("network.stayOnBand").arg(root.bandLabel(root.bandCurrent))
+                visible: powerSwitch.containsMouse
+                text: root.toggleHint
                 fontFamily: root.bar.fontFamily
               }
             }
-          }
-        }
-
-        // Collapsing container: the pills animate their height so toggling
-        // Automatic slides the sections below into place instead of snapping.
-        // `visible` only drops at a real zero, which keeps the row rendered for
-        // the whole animation and takes it out of the Column's spacing once
-        // it's actually gone.
-        Item {
-          id: bandPillsClip
-          width: parent.width
-          clip: true
-          visible: height > 0
-          height: root.bandPillsVisible ? bandRow.implicitHeight : 0
-          opacity: root.bandPillsVisible ? 1 : 0
-
-          Behavior on height {
-            NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
-          }
-          Behavior on opacity {
-            NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
-          }
-
-          Row {
-            id: bandRow
-            width: parent.width
-            spacing: Style.space(6)
-
-            readonly property int count: Math.max(1, root.bandAvailable.length)
-            readonly property real cellWidth: (width - spacing * (count - 1)) / count
-
-            // Wrapper takes modelData/index from the Repeater's delegate
-            // context, which doesn't bind into nested `component` declarations,
-            // and passes them down explicitly -- same shape as the network
-            // list delegate.
-            Repeater {
-              model: root.bandAvailable
-
-              delegate: Item {
-                id: bandChoice
-                required property var modelData
-                required property int index
-                width: bandRow.cellWidth
-                height: bandPill.implicitHeight
-
-                BandPill {
-                  id: bandPill
-                  band: bandChoice.modelData
-                  slot: bandChoice.index
-                  width: parent.width
-                }
-              }
-            }
-          }
-        }
-
-      }
-
-      // DNS provider selection.
-      PanelSeparator {
-        foreground: root.bar.foreground
-      }
-
-      Column {
-        width: parent.width
-        spacing: Style.space(10)
-
-        PanelSectionHeader {
-          text: Commons.I18n.t("network.dnsProvider")
-          foreground: root.bar.foreground
-          fontFamily: root.bar.fontFamily
-        }
-
-        Row {
-          id: dnsRow
-          width: parent.width
-          spacing: Style.space(6)
-
-          readonly property int count: root.dnsProviders.length
-          readonly property real cellWidth: (width - spacing * (count - 1)) / count
-
-          Repeater {
-            model: root.dnsProviders
-
-            DnsProviderPill {
-              required property string modelData
-              provider: modelData
-              tooltipText: modelData === "DHCP" ? Commons.I18n.t("network.dnsFromDhcp")
-                : modelData === "Custom" ? Commons.I18n.t("network.setCustomDns")
-                : Commons.I18n.t("network.setDnsTo").arg(modelData)
-              width: dnsRow.cellWidth
-              onClicked: root.setDns(provider)
-            }
-          }
-        }
-
-        // The servers for Custom, slid open under the pills like the bands.
-        Item {
-          width: parent.width
-          clip: true
-          visible: height > 0
-          height: root.customDnsOpen ? customDnsColumn.implicitHeight : 0
-          opacity: root.customDnsOpen ? 1 : 0
-
-          Behavior on height {
-            NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
-          }
-          Behavior on opacity {
-            NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
           }
 
           Column {
-            id: customDnsColumn
-            width: parent.width
-            spacing: Style.space(4)
+            id: heroLabels
+            anchors.left: heroIcon.right
+            anchors.leftMargin: Style.heroTitleInset(heroIcon.width)
+            anchors.right: parent.right
+            anchors.rightMargin: heroActions.width > 0 ? heroActions.width + Style.space(12) : 0
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Style.space(2)
 
-            Item {
+            // Link detail rides inline after the name — "Ethernet (2.5gbit)" —
+            // rather than in a pill, which crowded the on/off switch.
+            Text {
+              id: heroSsid
+              textFormat: Text.PlainText
               width: parent.width
-              implicitHeight: customDnsField.implicitHeight
 
-              TextField {
-                id: customDnsField
-                anchors.left: parent.left
-                anchors.right: customDnsApply.left
-                anchors.rightMargin: Style.space(6)
-                placeholderText: Commons.I18n.t("network.dnsServersHint")
-                font.family: Style.font.family
-                font.pixelSize: Style.font.body
-                foreground: root.bar.foreground
-                horizontalPadding: Style.spacing.controlGap
-                verticalPadding: Style.spacing.controlPaddingY
-                readOnly: root.pendingDnsProvider !== ""
-                text: root.customDnsText
-
-                onAccepted: root.applyCustomDns()
-                onTextChanged: if (text !== root.customDnsText) {
-                  root.customDnsText = text
-                  root.customDnsError = ""
-                }
-                Keys.onEscapePressed: root.closeCustomDns()
-
-                Connections {
-                  target: root
-                  function onCustomDnsOpenChanged() {
-                    if (!root.customDnsOpen) return
-                    customDnsField.text = root.customDnsText
-                    Qt.callLater(customDnsField.forceActiveFocus)
-                  }
-                }
+              readonly property string title: {
+                if (root.switchingNetwork) return root.actionSsid || Commons.I18n.t("network.hidden")
+                // The HTTP restriction does not undo association. Show the live
+                // SSID even before route/details polling has returned anything.
+                if (root.kind === "wifi" && root.connectedWifiNetwork) return root.connectedWifiNetwork.name || "Wi-Fi"
+                if (root.info.type === "wifi") return root.info.ssid || "Wi-Fi"
+                if (root.info.type === "ethernet") return Commons.I18n.t("network.ethernet")
+                return root.info.iface || (root.kind === "disconnected" ? Commons.I18n.t("network.disconnected") : Commons.I18n.t("network.noConnection"))
               }
+              readonly property string detail: root.switchingNetwork ? "" : root.headerDetail()
 
-              Button {
-                id: customDnsApply
-                anchors.right: parent.right
-                anchors.top: customDnsField.top
-                anchors.bottom: customDnsField.bottom
-                text: Commons.I18n.t("common.apply")
-                fontSize: Style.font.bodySmall
-                foreground: root.bar.foreground
-                fontFamily: root.bar.fontFamily
-                horizontalPadding: Style.spacing.controlPaddingX
-                bordered: true
-                enabled: root.pendingDnsProvider === "" && root.customDnsText.trim() !== ""
-                onClicked: root.applyCustomDns()
-              }
+              text: heroSsid.detail !== "" ? heroSsid.title + " (" + heroSsid.detail + ")" : heroSsid.title
+              color: root.bar.foreground
+              font.family: root.bar.fontFamily
+              font.pixelSize: Style.font.title
+              font.bold: true
+              elide: Text.ElideRight
             }
 
             Text {
+              id: heroMeta
               textFormat: Text.PlainText
-              visible: text !== ""
               width: parent.width
-              text: root.customDnsError
-              color: root.bar.urgent
+              text: busyDots3.text
+              visible: text !== ""
+              color: root.restricted ? root.bar.urgent : Qt.darker(root.bar.foreground, 1.4)
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.caption
-              wrapMode: Text.Wrap
+              font.bold: true
+              font.letterSpacing: 1.2
+              elide: Text.ElideRight
+
+              BusyDots {
+                id: busyDots3
+                message: {
+                  // The sign-in button right below already says what a portal needs.
+                  if (root.switchingNetwork) return Commons.I18n.t("network.connecting").toUpperCase()
+                  if (root.hasCaptivePortal) return ""
+                  if (root.restricted) return Commons.I18n.t("network.limitedAccessHeader")
+                  if (root.info.type === "wifi") {
+                    if (root.canDisconnect) return root.connectionPhrase.toUpperCase()
+                    if (root.kind === "disconnected") return Commons.I18n.t("network.notConnected")
+                    return ""
+                  }
+                  if (root.info.type === "ethernet") return root.connectionPhrase.toUpperCase()
+                  if (root.kind === "disconnected") return Commons.I18n.t("network.notConnected")
+                  return ""
+                }
+              }
+            }
+          }
+
+        }
+
+        Button {
+          id: portalAction
+          visible: root.hasCaptivePortal
+          width: parent.width
+          text: Commons.I18n.t("network.openCaptivePortal")
+          iconText: "󰏌"
+          foreground: root.bar.urgent
+          accent: root.bar.urgent
+          fontFamily: root.bar.fontFamily
+          verticalPadding: Style.space(10)
+          bordered: true
+          active: true
+          hasCursor: root.cursorActive && root.focusSection === "portal"
+          onHasCursorChanged: if (hasCursor && root.panelContent) root.panelContent.page.lit = this
+          onHovered: function(on) {
+            if (!on) return
+            root.cursorActive = true
+            root.focusSection = "portal"
+          }
+          onClicked: root.openCaptivePortal()
+        }
+
+        // Connection details: transfer metrics first, then IP/Gateway.
+        Column {
+          // Held while connected but before the details poll has answered
+          // (just opened, or a switch that has just landed) as well as through
+          // a switch, so the grid never drops out for a beat and comes back.
+          visible: !!root.info.iface || root.kind !== "disconnected" || root.switchingNetwork
+          width: parent.width
+          spacing: Style.spacing.labelGap
+
+          GridLayout {
+            width: parent.width
+            columns: 4
+            columnSpacing: Style.space(20)
+            rowSpacing: Style.spacing.labelGap
+
+            // Always mounted: these two used to appear a beat after the panel
+            // opened, once the first probe returned, shoving everything below
+            // them down. They now hold their place and read "--" until there is
+            // a sample, and while the internet is out of reach.
+            InfoLabel { text: Commons.I18n.t("network.ping") }
+            DetailValue {
+              text: root.formatPingLatency(root.internetPingLatency)
+              color: root.hasInternetPing && root.internetPingPacketLoss > 0 ? root.bar.urgent : root.bar.foreground
+            }
+            InfoLabel { text: Commons.I18n.t("network.packetLoss") }
+            DetailValue {
+              text: root.formatPacketLoss(root.internetPingPacketLoss)
+              color: root.hasInternetPing && root.internetPingPacketLoss > 0 ? root.bar.urgent : root.bar.foreground
+            }
+
+            InfoLabel { text: Commons.I18n.t("network.receiving") }
+            DetailValue { text: root.hasTransferStats ? root.formatRate(root.downloadRate) : "--" }
+            InfoLabel { text: Commons.I18n.t("network.sending") }
+            DetailValue { text: root.hasTransferStats ? root.formatRate(root.uploadRate) : "--" }
+
+            InfoLabel { text: Commons.I18n.t("network.downloaded") }
+            DetailValue { text: root.hasTransferStats ? root.formatBytes(parseFloat(root.info.rx_bytes || "0")) : "--" }
+            InfoLabel { text: Commons.I18n.t("network.uploaded") }
+            DetailValue { text: root.hasTransferStats ? root.formatBytes(parseFloat(root.info.tx_bytes || "0")) : "--" }
+
+            InfoLabel { text: Commons.I18n.t("network.ipAddress") }
+            DetailValue {
+              text: root.info.ip || "--"
+              copyable: !!root.info.ip
+              tooltipText: Commons.I18n.t("network.copyIp")
+            }
+            InfoLabel { text: Commons.I18n.t("network.gateway") }
+            DetailValue {
+              text: root.info.gateway || "--"
+              copyable: !!root.info.gateway
+              tooltipText: Commons.I18n.t("network.copyGateway")
             }
           }
         }
-      }
 
+        // Wi-Fi band selection. Only on Wi-Fi, and only when the network answers
+        // on more than one band -- a single-band AP has nothing to toggle.
+        PanelSeparator {
+          visible: root.canSelectBand
+          foreground: root.bar.foreground
+        }
 
-      // Wi-Fi networks (only if a Wi-Fi station is available).
-      PanelSeparator {
-        visible: root.wifiStationAvailable
-        foreground: root.bar.foreground
-      }
+        Column {
+          visible: root.canSelectBand
+          width: parent.width
+          spacing: Style.space(10)
 
-      PanelSectionHeader {
-        visible: root.wifiStationAvailable && root.scanning
-        text: busyDots.text
-        foreground: root.bar.foreground
-        fontFamily: root.bar.fontFamily
-
-        BusyDots { id: busyDots; message: Commons.I18n.t("network.scanningWifi") }
-      }
-
-      // Scrollable network list — cap the height so a busy neighbourhood
-      // doesn't push the popup off-screen. ListView (vs Repeater+Column)
-      // gives us positionViewAtIndex for free, which is what keeps the
-      // keyboard-selected row scrolled into view as j/k walk past the
-      // visible window.
-      ListView {
-        id: networkList
-        visible: root.wifiStationAvailable
-        width: parent.width
-        height: Math.min(contentHeight, Style.space(252))
-        spacing: Style.space(4)
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        interactive: contentHeight > height
-
-        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-
-        model: root.wifiStationAvailable ? root.wifiNetworks : []
-        currentIndex: root.selectedIndex
-        onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
-
-        // Wrapper takes the required props from ListView's delegate context
-        // (which doesn't bind into nested `component` declarations like
-        // NetworkRow) and passes them down explicitly.
-        delegate: Item {
-          id: networkEntry
-          required property var modelData
-          required property int index
-          readonly property string sectionTitle: root.wifiSectionTitle(index)
-          width: networkList.width
-          height: delegateColumn.implicitHeight
-
-          // Opening the passphrase prompt grows the row, which can push the
-          // field below the list's clip on the bottom rows; scroll it in.
-          function revealPrompt() {
-            if (networkRow.isPasswordOpen) networkList.positionViewAtIndex(index, ListView.Contain)
-          }
-          onHeightChanged: if (networkRow.isPasswordOpen) Qt.callLater(revealPrompt)
-
-          Column {
-            id: delegateColumn
+          // "Automatic" rides on the header line rather than under the pills: it
+          // qualifies the whole row, and at header scale it reads as a modifier
+          // instead of competing with the band choices for attention.
+          Item {
             width: parent.width
-            spacing: Style.space(4)
-            // A header that follows rows needs air above it, or it reads as
-            // a caption for the row it sits under.
-            topPadding: networkEntry.index > 0 && networkEntry.sectionTitle !== "" ? Style.space(8) : 0
+            implicitHeight: Math.max(bandHeader.implicitHeight, bandAutoRow.implicitHeight)
 
             PanelSectionHeader {
-              visible: networkEntry.sectionTitle !== ""
-              text: networkEntry.sectionTitle
+              id: bandHeader
+              text: root.bandSectionTitle
               foreground: root.bar.foreground
               fontFamily: root.bar.fontFamily
-              height: visible ? implicitHeight : 0
+              anchors.left: parent.left
+              anchors.verticalCenter: parent.verticalCenter
             }
 
-            NetworkRow {
-              id: networkRow
+            Row {
+              id: bandAutoRow
+              anchors.right: parent.right
+              anchors.verticalCenter: parent.verticalCenter
+              spacing: Style.space(6)
+
+              PanelSectionHeader {
+                id: bandAutoLabel
+                text: Commons.I18n.t("network.automatic")
+                foreground: root.bar.foreground
+                fontFamily: root.bar.fontFamily
+                anchors.verticalCenter: parent.verticalCenter
+              }
+
+              // Sized off the label rather than the theme's control height so it
+              // reads as part of the header, and centred on the label's *glyphs*:
+              // PanelSectionHeader carries topPadding to protect Nerd Font
+              // overshoot, which pushes its text below its own box centre, so a
+              // plain verticalCenter would sit the switch visibly high.
+              ToggleSwitch {
+                id: bandAutoSwitch
+                trackHeight: Math.round(bandAutoLabel.font.pixelSize * 1.2)
+                cursorPad: Style.space(3)
+                anchors.verticalCenter: bandAutoLabel.verticalCenter
+                anchors.verticalCenterOffset: Math.round(bandAutoLabel.topPadding / 2)
+                checked: !root.bandPinned
+                busy: root.bandBusy
+                hasCursor: root.cursorActive && root.focusSection === "band" && root.bandAutoFocused
+                onHasCursorChanged: if (hasCursor && root.panelContent) root.panelContent.page.lit = this
+                foreground: root.bar.foreground
+                onToggled: root.toggleBandAuto()
+
+                onHovered: function(isHovered) {
+                  if (!isHovered) return
+                  root.cursorActive = true
+                  root.focusSection = "band"
+                  root.bandAutoFocused = true
+                }
+
+                PanelToolTip {
+                  visible: bandAutoSwitch.containsMouse
+                  text: root.bandPinned
+                    ? Commons.I18n.t("network.bandAutoTooltip")
+                    : Commons.I18n.t("network.stayOnBand").arg(root.bandLabel(root.bandCurrent))
+                  fontFamily: root.bar.fontFamily
+                }
+              }
+            }
+          }
+
+          // Collapsing container: the pills animate their height so toggling
+          // Automatic slides the sections below into place instead of snapping.
+          // `visible` only drops at a real zero, which keeps the row rendered for
+          // the whole animation and takes it out of the Column's spacing once
+          // it's actually gone.
+          Item {
+            id: bandPillsClip
+            width: parent.width
+            clip: true
+            visible: height > 0
+            height: root.bandPillsVisible ? bandRow.implicitHeight : 0
+            opacity: root.bandPillsVisible ? 1 : 0
+
+            Behavior on height {
+              NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
+            }
+            Behavior on opacity {
+              NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
+            }
+
+            Row {
+              id: bandRow
               width: parent.width
-              net: networkEntry.modelData
-              index: networkEntry.index
+              spacing: Style.space(6)
+
+              readonly property int count: Math.max(1, root.bandAvailable.length)
+              readonly property real cellWidth: (width - spacing * (count - 1)) / count
+
+              // Wrapper takes modelData/index from the Repeater's delegate
+              // context, which doesn't bind into nested `component` declarations,
+              // and passes them down explicitly -- same shape as the network
+              // list delegate.
+              Repeater {
+                model: root.bandAvailable
+
+                delegate: Item {
+                  id: bandChoice
+                  required property var modelData
+                  required property int index
+                  width: bandRow.cellWidth
+                  height: bandPill.implicitHeight
+
+                  BandPill {
+                    id: bandPill
+                    band: bandChoice.modelData
+                    slot: bandChoice.index
+                    width: parent.width
+                  }
+                }
+              }
+            }
+          }
+
+        }
+
+        // DNS provider selection.
+        PanelSeparator {
+          foreground: root.bar.foreground
+        }
+
+        Column {
+          width: parent.width
+          spacing: Style.space(10)
+
+          PanelSectionHeader {
+            text: Commons.I18n.t("network.dnsProvider")
+            foreground: root.bar.foreground
+            fontFamily: root.bar.fontFamily
+          }
+
+          Row {
+            id: dnsRow
+            width: parent.width
+            spacing: Style.space(6)
+
+            readonly property int count: root.dnsProviders.length
+            readonly property real cellWidth: (width - spacing * (count - 1)) / count
+
+            Repeater {
+              model: root.dnsProviders
+
+              DnsProviderPill {
+                required property string modelData
+                provider: modelData
+                tooltipText: modelData === "DHCP" ? Commons.I18n.t("network.dnsFromDhcp")
+                  : modelData === "Custom" ? Commons.I18n.t("network.setCustomDns")
+                  : Commons.I18n.t("network.setDnsTo").arg(modelData)
+                width: dnsRow.cellWidth
+                onClicked: root.setDns(provider)
+              }
+            }
+          }
+
+          // The servers for Custom, slid open under the pills like the bands.
+          Item {
+            width: parent.width
+            clip: true
+            visible: height > 0
+            height: root.customDnsOpen ? customDnsColumn.implicitHeight : 0
+            opacity: root.customDnsOpen ? 1 : 0
+
+            Behavior on height {
+              NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
+            }
+            Behavior on opacity {
+              NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
+            }
+
+            Column {
+              id: customDnsColumn
+              width: parent.width
+              spacing: Style.space(4)
+
+              Item {
+                width: parent.width
+                implicitHeight: customDnsField.implicitHeight
+
+                TextField {
+                  id: customDnsField
+                  anchors.left: parent.left
+                  anchors.right: customDnsApply.left
+                  anchors.rightMargin: Style.space(6)
+                  placeholderText: Commons.I18n.t("network.dnsServersHint")
+                  font.family: Style.font.family
+                  font.pixelSize: Style.font.body
+                  foreground: root.bar.foreground
+                  horizontalPadding: Style.spacing.controlGap
+                  verticalPadding: Style.spacing.controlPaddingY
+                  readOnly: root.pendingDnsProvider !== ""
+                  text: root.customDnsText
+
+                  onAccepted: root.applyCustomDns()
+                  onTextChanged: if (text !== root.customDnsText) {
+                    root.customDnsText = text
+                    root.customDnsError = ""
+                  }
+                  Keys.onEscapePressed: root.closeCustomDns()
+
+                  Connections {
+                    target: root
+                    function onCustomDnsOpenChanged() {
+                      if (!root.customDnsOpen) return
+                      customDnsField.text = root.customDnsText
+                      Qt.callLater(customDnsField.forceActiveFocus)
+                    }
+                  }
+                }
+
+                Button {
+                  id: customDnsApply
+                  anchors.right: parent.right
+                  anchors.top: customDnsField.top
+                  anchors.bottom: customDnsField.bottom
+                  text: Commons.I18n.t("common.apply")
+                  fontSize: Style.font.bodySmall
+                  foreground: root.bar.foreground
+                  fontFamily: root.bar.fontFamily
+                  horizontalPadding: Style.spacing.controlPaddingX
+                  bordered: true
+                  enabled: root.pendingDnsProvider === "" && root.customDnsText.trim() !== ""
+                  onClicked: root.applyCustomDns()
+                }
+              }
+
+              Text {
+                textFormat: Text.PlainText
+                visible: text !== ""
+                width: parent.width
+                text: root.customDnsError
+                color: root.bar.urgent
+                font.family: root.bar.fontFamily
+                font.pixelSize: Style.font.caption
+                wrapMode: Text.Wrap
+              }
+            }
+          }
+        }
+
+
+        // Wi-Fi networks (only if a Wi-Fi station is available).
+        PanelSeparator {
+          visible: root.wifiStationAvailable
+          foreground: root.bar.foreground
+        }
+
+        PanelSectionHeader {
+          visible: root.wifiStationAvailable && root.scanning
+          text: busyDots.text
+          foreground: root.bar.foreground
+          fontFamily: root.bar.fontFamily
+
+          BusyDots { id: busyDots; message: Commons.I18n.t("network.scanningWifi") }
+        }
+
+        // Scrollable network list — cap the height so a busy neighbourhood
+        // doesn't push the popup off-screen. ListView (vs Repeater+Column)
+        // gives us positionViewAtIndex for free, which is what keeps the
+        // keyboard-selected row scrolled into view as j/k walk past the
+        // visible window.
+        ListView {
+          id: networkList
+          visible: root.wifiStationAvailable
+          width: parent.width
+          height: Math.min(contentHeight, Style.space(252))
+          spacing: Style.space(4)
+          clip: true
+          boundsBehavior: Flickable.StopAtBounds
+          interactive: contentHeight > height
+
+          ScrollBar.vertical: PanelScrollBar { }
+
+          model: root.wifiStationAvailable ? root.wifiNetworks : []
+          currentIndex: root.selectedIndex
+          onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
+
+          // Wrapper takes the required props from ListView's delegate context
+          // (which doesn't bind into nested `component` declarations like
+          // NetworkRow) and passes them down explicitly.
+          delegate: Item {
+            id: networkEntry
+            required property var modelData
+            required property int index
+            readonly property string sectionTitle: root.wifiSectionTitle(index)
+            width: networkList.width
+            height: delegateColumn.implicitHeight
+
+            // Opening the passphrase prompt grows the row, which can push the
+            // field below the list's clip on the bottom rows; scroll it in.
+            function revealPrompt() {
+              if (networkRow.isPasswordOpen) networkList.positionViewAtIndex(index, ListView.Contain)
+            }
+            onHeightChanged: if (networkRow.isPasswordOpen) Qt.callLater(revealPrompt)
+
+            Column {
+              id: delegateColumn
+              width: parent.width
+              spacing: Style.space(4)
+              // A header that follows rows needs air above it, or it reads as
+              // a caption for the row it sits under.
+              topPadding: networkEntry.index > 0 && networkEntry.sectionTitle !== "" ? Style.space(8) : 0
+
+              PanelSectionHeader {
+                visible: networkEntry.sectionTitle !== ""
+                text: networkEntry.sectionTitle
+                foreground: root.bar.foreground
+                fontFamily: root.bar.fontFamily
+                height: visible ? implicitHeight : 0
+              }
+
+              NetworkRow {
+                id: networkRow
+                width: parent.width
+                net: networkEntry.modelData
+                index: networkEntry.index
+              }
             }
           }
         }
@@ -2100,6 +2109,7 @@ Panel {
     selected: root.bandEffective === band
     hasCursor: root.cursorActive && root.focusSection === "band"
       && !root.bandAutoFocused && root.bandIndex === slot
+    onHasCursorChanged: if (hasCursor && root.panelContent) root.panelContent.page.lit = this
 
     onClicked: root.setBand(band)
 
@@ -2133,6 +2143,7 @@ Panel {
     // up `hasCursor`.
     active: root.dnsEffective === provider
     hasCursor: root.cursorActive && root.focusSection === "dns" && root.dnsIndex === index
+    onHasCursorChanged: if (hasCursor && root.panelContent) root.panelContent.page.lit = this
 
     onHovered: function(isHovered) {
       if (!isHovered) return
@@ -2163,6 +2174,7 @@ Panel {
     readonly property bool forgetVisible: canForget && (!requiresCredentials || forgetFocused || rightMouse.containsMouse)
 
     hasCursor: root.cursorActive && isSelected && !root.wifiActionFocused
+    onHasCursorChanged: if (hasCursor && root.panelContent) root.panelContent.page.lit = this
     current: isConnected
     foreground: root.bar.foreground
     fill: root.hoverFill

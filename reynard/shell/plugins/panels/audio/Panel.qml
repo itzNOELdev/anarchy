@@ -783,7 +783,7 @@ Panel {
         anchors.fill: parent
         clip: true
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-        ScrollBar.vertical.policy: panelColumn.implicitHeight > height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+        ScrollBar.vertical: PanelScrollBar { parent: scrollArea.parent; x: scrollArea.width; height: scrollArea.height }
         Binding {
           target: scrollArea.contentItem
           property: "interactive"

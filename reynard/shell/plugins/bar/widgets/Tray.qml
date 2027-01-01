@@ -811,7 +811,7 @@ BarWidget {
         flickableDirection: Flickable.VerticalFlick
         interactive: contentHeight > height
 
-        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+        ScrollBar.vertical: PanelScrollBar { }
 
         WheelScroll {
           flickable: trayMenuFlick

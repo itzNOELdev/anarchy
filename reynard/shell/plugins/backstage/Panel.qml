@@ -276,7 +276,7 @@ Panel {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height + 1
-        ScrollBar.vertical: ScrollBar { policy: view.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+        ScrollBar.vertical: PanelScrollBar { }
 
         function reveal(top, height) {
           var margin = Style.space(20)

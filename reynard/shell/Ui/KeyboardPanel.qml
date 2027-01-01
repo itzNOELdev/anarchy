@@ -51,7 +51,7 @@ PanelWindow {
   // (a Wi-Fi scan, Bluetooth devices turning up) grows the card toward it
   // rather than snapping it taller, cropping the new rows as it goes. Just
   // after opening it snaps, while freshly built content first measures itself.
-  property real drawnHeight: contentHeight
+  property real drawnHeight: cardHeight
   property bool heightLive: false
   Behavior on drawnHeight {
     enabled: root.heightLive && root.morph >= 1
@@ -238,6 +238,16 @@ PanelWindow {
     : 0
   readonly property real verticalContentInset: padding * 2 + Border.top(borderSpec) + Border.bottom(borderSpec)
 
+  // A panel a little too tall for the screen is drawn smaller, so it looks as
+  // it does anywhere else. Text would be hard to read below this, so from there
+  // on the panel is cut short and its content scrolls.
+  readonly property real smallestFit: 0.85
+  readonly property real fit: availableCardHeight > 0 && contentHeight > availableCardHeight
+    ? Math.max(smallestFit, (availableCardHeight - verticalContentInset) / Math.max(1, contentHeight - verticalContentInset))
+    : 1
+  readonly property int cardWidth: fit < 1 ? Math.round((contentWidth - padding * 2) * fit + padding * 2) : contentWidth
+  readonly property int cardHeight: availableCardHeight > 0 ? Math.round(Math.min(contentHeight, availableCardHeight)) : contentHeight
+
   function fittedContentWidth(width, cap) {
     var desired = Math.max(1, Number(width) || 1)
     var maxWidth = root.availableCardWidth > 0 ? root.availableCardWidth : desired
@@ -245,11 +255,10 @@ PanelWindow {
     return Math.round(Math.min(desired, maxWidth))
   }
 
+  // The height a panel would like, which cardHeight then fits to the screen.
   function fittedContentHeight(implicitHeight, cap) {
     var desired = Math.max(root.verticalContentInset, (Number(implicitHeight) || 0) + root.verticalContentInset)
-    var maxHeight = root.availableCardHeight > 0 ? root.availableCardHeight : desired
-    if (cap !== undefined && Number(cap) > 0) maxHeight = Math.min(maxHeight, Number(cap))
-    return Math.round(Math.min(desired, maxHeight))
+    return Math.round(cap !== undefined && Number(cap) > 0 ? Math.min(desired, Number(cap)) : desired)
   }
 
   function cappedContentHeight(height) {
@@ -285,23 +294,23 @@ PanelWindow {
     if (!anchorItem || !bar) return Qt.point(margin, margin)
     var x = 0, y = 0
     if (centerOnBar && (barPos === "top" || barPos === "bottom")) {
-      x = screenW / 2 - contentWidth / 2
+      x = screenW / 2 - cardWidth / 2
       y = barPos === "bottom" ? screenH - barThickness - drawnHeight - gap : barThickness + gap
     } else if (centerOnBar) {
-      x = barPos === "left" ? barThickness + gap : screenW - barThickness - contentWidth - gap
+      x = barPos === "left" ? barThickness + gap : screenW - barThickness - cardWidth - gap
       y = screenH / 2 - drawnHeight / 2
     } else if (barPos === "left" || barPos === "right") {
-      x = barPos === "left" ? barThickness + gap : screenW - barThickness - contentWidth - gap
+      x = barPos === "left" ? barThickness + gap : screenW - barThickness - cardWidth - gap
       y = sectionAlign === "start" ? margin
         : (sectionAlign === "end" ? screenH - drawnHeight - margin
           : anchorScreenPos.y + anchorH / 2 - drawnHeight / 2)
     } else { // "top" (default) or "bottom"
       x = sectionAlign === "start" ? margin
-        : (sectionAlign === "end" ? screenW - contentWidth - margin
-          : anchorScreenPos.x + anchorW / 2 - contentWidth / 2)
+        : (sectionAlign === "end" ? screenW - cardWidth - margin
+          : anchorScreenPos.x + anchorW / 2 - cardWidth / 2)
       y = barPos === "bottom" ? screenH - barThickness - drawnHeight - gap : barThickness + gap
     }
-    x = Math.max(margin, Math.min(x, screenW - contentWidth - margin))
+    x = Math.max(margin, Math.min(x, screenW - cardWidth - margin))
     y = Math.max(margin, Math.min(y, screenH - drawnHeight - margin))
     return Qt.point(Math.round(x), Math.round(y))
   }
@@ -309,11 +318,11 @@ PanelWindow {
   // Where the card grows from, in its own coordinates: the point on its
   // bar-facing edge nearest the icon it hangs from.
   readonly property point growOrigin: {
-    var x = Math.max(0, Math.min(anchorScreenPos.x + anchorW / 2 - cardOrigin.x, contentWidth))
+    var x = Math.max(0, Math.min(anchorScreenPos.x + anchorW / 2 - cardOrigin.x, cardWidth))
     var y = Math.max(0, Math.min(anchorScreenPos.y + anchorH / 2 - cardOrigin.y, drawnHeight))
     if (barPos === "bottom") return Qt.point(x, drawnHeight)
     if (barPos === "left") return Qt.point(0, y)
-    if (barPos === "right") return Qt.point(contentWidth, y)
+    if (barPos === "right") return Qt.point(cardWidth, y)
     return Qt.point(x, 0)
   }
 
@@ -377,7 +386,7 @@ PanelWindow {
   // bar where its card is, at the height it's drawn, so a switch while it's
   // still growing starts from what's on screen. Across sections the new panel
   // opens fresh.
-  readonly property rect cardTarget: Qt.rect(cardOrigin.x, cardOrigin.y, contentWidth, drawnHeight)
+  readonly property rect cardTarget: Qt.rect(cardOrigin.x, cardOrigin.y, cardWidth, drawnHeight)
   onCardTargetChanged: publishCard()
 
   function publishCard() {
@@ -548,11 +557,11 @@ PanelWindow {
     id: card
     x: root.morphed(root.morphFrom.x, root.cardOrigin.x)
     y: root.morphed(root.morphFrom.y, root.cardOrigin.y)
-    width: root.morphed(root.morphFrom.width, root.contentWidth)
+    width: root.morphed(root.morphFrom.width, root.cardWidth)
     height: root.morphed(root.morphFrom.height, root.drawnHeight)
     // While it morphs or grows, the content keeps its own size and the card
     // crops it.
-    clip: root.morph < 1 || root.drawnHeight < root.contentHeight - 0.5
+    clip: root.morph < 1 || root.drawnHeight < root.cardHeight - 0.5
     color: Commons.Color.popups.background
     borderSpec: root.borderSpec
     padding: root.padding
@@ -593,8 +602,10 @@ PanelWindow {
       id: contentHolder
       anchors.top: parent.top
       anchors.left: parent.left
-      width: root.contentWidth - card.contentLeftInset - card.contentRightInset
-      height: root.contentHeight - card.contentTopInset - card.contentBottomInset
+      width: (root.cardWidth - card.contentLeftInset - card.contentRightInset) / root.fit
+      height: (root.cardHeight - card.contentTopInset - card.contentBottomInset) / root.fit
+      scale: root.fit
+      transformOrigin: Item.TopLeft
       anchors.topMargin: card.contentTopInset
       anchors.leftMargin: card.contentLeftInset
       // Fades in with the morph, done by the time the card has mostly landed.

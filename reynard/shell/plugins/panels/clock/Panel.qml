@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -282,6 +283,7 @@ Panel {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height || contentWidth > width
+        ScrollBar.vertical: PanelScrollBar { parent: keyCatcher; x: keyCatcher.width; height: keyCatcher.height }
 
         Column {
           id: calendarColumn

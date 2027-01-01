@@ -750,7 +750,7 @@ Panel {
             boundsBehavior: Flickable.StopAtBounds
             flickableDirection: Flickable.VerticalFlick
             interactive: contentHeight > height
-            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+            ScrollBar.vertical: PanelScrollBar { }
 
             Column {
               id: accountColumn
@@ -811,7 +811,7 @@ Panel {
               boundsBehavior: Flickable.StopAtBounds
               flickableDirection: Flickable.VerticalFlick
               interactive: contentHeight > height
-              ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+              ScrollBar.vertical: PanelScrollBar { }
 
               delegate: ExitNodeRow {
                 required property var modelData
@@ -889,7 +889,7 @@ Panel {
                 boundsBehavior: Flickable.StopAtBounds
                 flickableDirection: Flickable.VerticalFlick
                 interactive: contentHeight > height
-                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                ScrollBar.vertical: PanelScrollBar { }
 
                 delegate: MullvadRegionRow {
                   required property var modelData

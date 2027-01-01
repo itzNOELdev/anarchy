@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
@@ -554,6 +555,7 @@ Panel {
         anchors.fill: parent
         contentWidth: width
         contentHeight: weatherColumn.implicitHeight
+        ScrollBar.vertical: PanelScrollBar { parent: weatherScroll.parent; x: weatherScroll.width; height: weatherScroll.height }
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height

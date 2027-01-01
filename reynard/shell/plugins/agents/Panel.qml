@@ -1613,10 +1613,7 @@ Panel {
         boundsBehavior: Flickable.StopAtBounds
         flickableDirection: Flickable.VerticalFlick
         interactive: contentHeight > height
-        ScrollBar.vertical: ScrollBar {
-          id: panelScroll
-          policy: ScrollBar.AsNeeded
-        }
+        ScrollBar.vertical: PanelScrollBar { }
 
         Column {
           id: sectionColumn

@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
@@ -1108,6 +1109,7 @@ Panel {
         interactive: false
         contentWidth: width
         contentHeight: clocks.implicitHeight
+        ScrollBar.vertical: PanelScrollBar { }
         boundsBehavior: Flickable.StopAtBounds
 
         // Follows maxScroll: the results arrive over several frames after the
