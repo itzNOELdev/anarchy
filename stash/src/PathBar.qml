@@ -266,7 +266,7 @@ Rectangle {
             Layout.fillWidth: true
             visible: bar.editing
             font.pixelSize: Math.round(14 * theme.textScale)
-            placeholderText: qsTr("A folder, or a server's address like sftp://host/")
+            placeholderText: qsTr("A folder, smb://host/share or sftp://host/")
             onAccepted: {
                 if (backend.goTyped(text))
                     bar.stopEditing()

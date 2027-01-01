@@ -7,6 +7,7 @@ Files (`stash`) is Reynard's file manager. It's one quiet window that follows yo
 - **Three views**: Finder-style columns, a list that opens folders in place as a tree, and a grid with real previews. Ctrl+1/2/3 switches.
 - **Space previews** pictures, video, audio, PDFs, text and Markdown at full size, and the names inside archives, in their own window.
 - **The sidebar** holds everything in your home folder, Stash-pinned folders, Recents, Trash with restore, your drives, and the machines on your tailnet, which open over SFTP.
+- **Network** in the sidebar or Ctrl+K opens server connections. Enter `smb://nas/share`, a Windows UNC path, `sftp://user@host`, `davs://host/path`, or an NFS export. Save an address for later or open it directly. Enter credentials only in the sign-in prompt. Connected GVfs shares can be opened or disconnected here. Stash needs gvfs-fuse and the matching GVfs backends.
 - **Right-click** (or Alt+Enter) to open with another app, rename, duplicate, compress, share by Dropbox link, Taildrop or LocalSend, and delete. Copy and paste work with other apps, and nothing is ever overwritten.
 - **Split** the window in two with Ctrl+Alt+N to move things between folders.
 - **Plugins** add sidebar sections, Share entries and views; Tailscale, Dropbox and LocalSend are plugins too. [docs/plugins.md](docs/plugins.md) shows how to write one.

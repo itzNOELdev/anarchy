@@ -689,6 +689,13 @@ private slots:
         // with the reason why, and goTyped shows that reason.
         QTemporaryDir home;
         Backend backend(home.path());
+        QVERIFY(backend.saveServer("cifs://nas/My Files", true).isEmpty());
+        QVERIFY(backend.saveServer("smb://nas/My%20Files", true).isEmpty());
+        QVERIFY(!backend.saveServer("smb://me:secret@nas/", true).isEmpty());
+        QVERIFY(!backend.saveServer("davs://nas/path?token=secret", true).isEmpty());
+        QCOMPARE(backend.savedServers(), QStringList{"smb://nas/My%20Files"});
+        QVERIFY(backend.saveServer(backend.savedServers().first(), false).isEmpty());
+        QVERIFY(backend.savedServers().isEmpty());
         for (const char *incomplete : {"nfs://nas", "nfs://nas/", "sftp://me:secret@nas/"}) {
             QString problem;
             QVERIFY2(Backend::serverAddress(incomplete, &problem).isEmpty(), incomplete);

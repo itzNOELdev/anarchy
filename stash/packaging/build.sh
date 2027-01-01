@@ -74,7 +74,9 @@ Requires:       xdg-utils
 Requires:       hicolor-icon-theme
 Recommends:     ffmpegthumbnailer
 Recommends:     poppler-utils
-Recommends:     gvfs
+Requires:       gvfs-fuse
+Requires:       gvfs-smb
+Requires:       gvfs-nfs
 Recommends:     jq
 
 %description

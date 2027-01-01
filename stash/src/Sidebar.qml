@@ -83,10 +83,11 @@ Rectangle {
     // Each plugin section's rows, then the row for its view.
     function sectionRows(section) { return section.view ? section.rows.concat([section.view]) : section.rows }
     readonly property var pluginRows: plugins.sections.reduce((all, section) => all.concat(sectionRows(section)), [])
-    readonly property var rows: [].concat(places.places, places.pinned, places.views, places.devices, pluginRows)
+    readonly property var views: places.views.concat([{ action: "network", icon: "tailnet" }])
+    readonly property var rows: [].concat(places.places, places.pinned, views, places.devices, pluginRows)
     readonly property int pinnedAt: places.places.length
     readonly property int viewsAt: pinnedAt + places.pinned.length
-    readonly property int devicesAt: viewsAt + places.views.length
+    readonly property int devicesAt: viewsAt + views.length
     readonly property int pluginsAt: devicesAt + places.devices.length
     // Where a plugin section's rows start in `rows`.
     function sectionAt(index) {
@@ -115,6 +116,10 @@ Rectangle {
         const row = rows[i]
         if (!row)
             return
+        if (row.action === "network") {
+            pane.openNetwork()
+            return
+        }
         if (row.root !== undefined)
             sidebar.target.open(row.path)
         else
@@ -603,17 +608,18 @@ Rectangle {
             SectionLabel { text: qsTr("Views") }
             Repeater {
                 id: viewRows
-                model: places.views
+                model: sidebar.views
                 PlaceRow {
                     id: viewRow
                     required property var modelData
                     required property int index
                     rowIndex: sidebar.viewsAt + index
                     dropTrashes: modelData.icon === "trash"
-                    text: modelData.icon === "trash" ? qsTr("Trash") : qsTr("Recents")
+                    text: modelData.action === "network" ? qsTr("Network")
+                        : modelData.icon === "trash" ? qsTr("Trash") : qsTr("Recents")
                     glyph: modelData.icon
                     active: sidebar.activePath === modelData.path
-                    onClicked: sidebar.go(modelData.path)
+                    onClicked: modelData.action ? sidebar.activate(rowIndex) : sidebar.go(modelData.path)
                     TapHandler {
                         acceptedButtons: Qt.RightButton
                         enabled: viewRow.modelData.icon === "recent"

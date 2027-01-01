@@ -4,6 +4,7 @@
 #include <QPointer>
 #include <QUrl>
 #include <unistd.h>
+#include <memory>
 
 // GIO's headers use `signals` as a struct member, which Qt defines as a
 // keyword.
@@ -76,7 +77,7 @@ struct MounterCallbacks {
                     Mounter::known()[self->m_url] = local;
                 self->finish();
                 if (local.isEmpty())
-                    emit self->failed(QObject::tr("GVfs gave no local folder for the mount"));
+                    emit self->failed(QObject::tr("GVfs gave no local folder for the mount. Check that gvfs-fuse is installed and running."));
                 else
                     emit self->mounted(local);
             } else {
@@ -99,6 +100,51 @@ Mounter::~Mounter() {
     if (m_operation)
         g_signal_handlers_disconnect_by_data(m_operation, this);
     finish();
+}
+
+// Use GIO's actual mount roots, including shares opened by other apps.
+// A path on a removable disk must never qualify as a network disconnect.
+static QVariantList shares(const QString &disconnectPath, Mounter *owner) {
+    QVariantList result;
+    auto *monitor = g_volume_monitor_get();
+    GList *mounts = g_volume_monitor_get_mounts(monitor);
+    for (auto *it = mounts; it; it = it->next) {
+        auto *mount = G_MOUNT(it->data);
+        auto *root = g_mount_get_root(mount);
+        g_autofree char *path = g_file_get_path(root);
+        const bool remote = !g_file_is_native(root);
+        g_object_unref(root);
+        const QString local = QString::fromUtf8(path ? path : "");
+        if (!remote || !local.startsWith(Mounter::root() + "/"))
+            continue;
+        g_autofree char *name = g_mount_get_name(mount);
+        result.append(QVariantMap{{"path", local}, {"name", QString::fromUtf8(name)},
+                                  {"removable", bool(g_mount_can_unmount(mount))}});
+        if (owner && local == disconnectPath && g_mount_can_unmount(mount)) {
+            g_mount_unmount_with_operation(mount, G_MOUNT_UNMOUNT_NONE, nullptr, nullptr,
+                [](GObject *object, GAsyncResult *reply, gpointer data) {
+                    std::unique_ptr<QPointer<Mounter>> guard(static_cast<QPointer<Mounter> *>(data));
+                    g_autoptr(GError) error = nullptr;
+                    g_mount_unmount_with_operation_finish(G_MOUNT(object), reply, &error);
+                    if (*guard)
+                        emit (*guard)->disconnected(error ? QString::fromUtf8(error->message) : QString());
+                }, new QPointer<Mounter>(owner));
+            owner = nullptr;
+        }
+    }
+    g_list_free_full(mounts, g_object_unref);
+    g_object_unref(monitor);
+    if (owner)
+        emit owner->disconnected(QObject::tr("This share is no longer connected."));
+    return result;
+}
+
+QVariantList Mounter::connections() const {
+    return shares({}, nullptr);
+}
+
+void Mounter::disconnectShare(const QString &path) {
+    shares(path, this);
 }
 
 QString Mounter::root() {

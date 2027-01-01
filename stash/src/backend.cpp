@@ -539,6 +539,38 @@ void Backend::arrive(const QString &folder) {
         showItem(target.filePath());
 }
 
+QString Backend::serverProblem(const QString &text) const {
+    QString problem;
+    const QString address = serverAddress(text, &problem);
+    if (address.isEmpty())
+        return problem.isEmpty() ? tr("Enter a server address with a protocol and host.") : problem;
+    const QUrl url(address);
+    if (url.hasQuery() || url.hasFragment())
+        return tr("Leave query parameters and fragments out of the server address.");
+    return {};
+}
+
+QStringList Backend::savedServers() const {
+    return sortSettings(s_settingsFile).value("network/servers").toStringList();
+}
+
+QString Backend::saveServer(const QString &text, bool save) {
+    if (save) {
+        const auto problem = serverProblem(text);
+        if (!problem.isEmpty())
+            return problem;
+    }
+    auto settings = sortSettings(s_settingsFile);
+    auto list = settings.value("network/servers").toStringList();
+    const auto url = save ? serverAddress(text) : text;
+    list.removeAll(url);
+    if (save)
+        list.prepend(url);
+    settings.setValue("network/servers", list);
+    settings.sync();
+    return settings.status() == QSettings::NoError ? QString() : tr("Could not save the server list.");
+}
+
 QString Backend::serverAddress(const QString &text, QString *problem) {
     if (problem)
         problem->clear();

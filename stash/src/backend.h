@@ -173,6 +173,9 @@ public:
     // davs://, or \\server\share) as GIO mounts it, or empty when the text
     // isn't one. `problem` says why when it's an address that can't be
     // mounted as written.
+    Q_INVOKABLE QString serverProblem(const QString &text) const;
+    Q_INVOKABLE QStringList savedServers() const;
+    Q_INVOKABLE QString saveServer(const QString &text, bool save);
     static QString serverAddress(const QString &text, QString *problem = nullptr);
 
 signals:

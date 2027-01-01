@@ -3,6 +3,7 @@
 #include <QHash>
 #include <QObject>
 #include <QString>
+#include <QVariantList>
 
 typedef struct _GMountOperation GMountOperation;
 
@@ -30,7 +31,7 @@ public:
     explicit Mounter(QObject *parent = nullptr);
     ~Mounter() override;
 
-    bool busy() const { return m_operation != nullptr; }
+    Q_INVOKABLE bool busy() const { return m_operation != nullptr; }
     bool asking() const { return m_asking; }
     QString prompt() const { return m_prompt; }
     QString user() const { return m_user; }
@@ -44,6 +45,8 @@ public:
     // verified location's questions are answered here, with their first
     // choice.
     void mount(const QString &uri, bool verified);
+    Q_INVOKABLE QVariantList connections() const;
+    Q_INVOKABLE void disconnectShare(const QString &path);
 
     // Where GVfs keeps its mounts, and the mount `url` is in (its root,
     // where its row is lit): worked out for SFTP, whose mount is named by
@@ -67,6 +70,7 @@ public:
     Q_INVOKABLE void cancel();
 
 signals:
+    void disconnected(const QString &error);
     void askingChanged();
     void mounted(const QString &path);
     void failed(const QString &error);
