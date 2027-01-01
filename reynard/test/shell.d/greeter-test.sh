@@ -78,7 +78,7 @@ mkdir -p "$test_tmp/reynard/default/splash" "$test_tmp/reynard/shell"
 cp -r "$ROOT/default/splash/ui" "$test_tmp/reynard/default/splash/ui"
 cp -r "$ROOT/shell/Ui" "$test_tmp/reynard/shell/Ui"
 echo "auth       [success=done default=ignore] pam_mask.so" >"$test_tmp/pam"
-sed -i "s|/etc/pam.d/greetd|$test_tmp/pam|" "$test_tmp/reynard/default/splash/ui/greeter.qml"
+sed -i "s|/etc/pam.d/reynard-login|$test_tmp/pam|" "$test_tmp/reynard/default/splash/ui/greeter.qml"
 echo "stranger" >"$test_tmp/face"
 : >"$test_tmp/log"
 python3 "$SHELL_TEST_DIR/fixtures/greeter/greetd.py" "$test_tmp/face.sock" "$test_tmp/log" "$test_tmp/face" &
