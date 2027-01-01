@@ -569,6 +569,17 @@ grep -qF $'64\tKeybindings menu\tK\texec\treynard-menu keybindings' <<<"$output"
 grep -qF $'64\tLua only bind\tcode:20\tlua\thl.dsp.workspace({ name = "special" })' <<<"$output" || fail "Lua bind scan reports Lua dispatcher binds (got: $output)"
 pass "Lua bind scan reports binds declared after load-time compositor reads"
 
+# Most people have no hyprland.lua, so Hyprland starts from Reynard's own, with
+# what was chosen in Settings.
+image_home=$tmpdir/image-home
+mkdir -p "$image_home/.config/reynard"
+echo '{"shortcuts": [{"keys": "SUPER + F9", "description": "Mine", "kind": "command", "value": "touch mine"}]}' >"$image_home/.config/reynard/hyprland.json"
+output=$(HOME="$image_home" REYNARD_PATH="$ROOT" DEBUG=1 timeout 60 lua -E - <<<"$scan" 2>&1) || fail "Lua bind scan reads Reynard's own entry point (output: $output)"
+[[ $output != *"lua bind scan failed"* ]] || fail "Lua bind scan gets through Reynard's own entry point" "$output"
+grep -qF $'64\tMine\tF9\texec\ttouch mine' <<<"$output" || fail "Lua bind scan reports a shortcut chosen in Settings" "$output"
+grep -qF $'64\tTerminal\tRETURN\t' <<<"$output" || fail "Lua bind scan reports Reynard's own binds" "$output"
+pass "Lua bind scan covers a home without a hyprland.lua"
+
 # A loop nothing in the stub can end is stopped inside the scan, well before
 # the timeout, and the binds declared ahead of it are still reported.
 cat >"$scan_home/.config/hypr/hyprland.lua" <<'LUA'
