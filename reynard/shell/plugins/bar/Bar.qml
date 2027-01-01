@@ -2382,12 +2382,14 @@ BarHost {
           pool: horizontalPool
           drawn: !barWindow.centerBesideRight
           notchSpan: barWindow.notchSpan
-          leftEnd: leftModules.x + leftModules.width + Style.space(4)
-          rightStart: rightModules.x - Style.space(4)
+          leftEnd: leftModules.x + leftModules.width * leftModules.scale + Style.space(4)
+          rightStart: rightModules.x + rightModules.width * (1 - rightModules.scale) - Style.space(4)
         }
 
         LeftModules {
           id: leftModules
+          scale: BarModel.squeeze(parent.width - Style.space(20), width + rightModules.width)
+          transformOrigin: Item.Left
           window: barWindow
           pool: horizontalPool
           anchors.left: parent.left
@@ -2399,6 +2401,8 @@ BarHost {
           window: barWindow
           pool: horizontalPool
           id: rightModules
+          scale: leftModules.scale
+          transformOrigin: Item.Right
           anchors.right: parent.right
           anchors.rightMargin: Style.space(8)
           anchors.verticalCenter: parent.verticalCenter
@@ -2434,9 +2438,14 @@ BarHost {
           anchors.fill: parent
           window: barWindow
           pool: verticalPool
+          leftEnd: topModules.y + topModules.height * topModules.scale + Style.space(4)
+          rightStart: bottomModules.y + bottomModules.height * (1 - bottomModules.scale) - Style.space(4)
         }
 
         LeftModules {
+          id: topModules
+          scale: BarModel.squeeze(parent.height - Style.space(20), height + bottomModules.height)
+          transformOrigin: Item.Top
           window: barWindow
           pool: verticalPool
           anchors.top: parent.top
@@ -2445,6 +2454,9 @@ BarHost {
         }
 
         RightModules {
+          id: bottomModules
+          scale: topModules.scale
+          transformOrigin: Item.Bottom
           window: barWindow
           pool: verticalPool
           anchors.bottom: parent.bottom
@@ -2731,8 +2743,9 @@ BarHost {
     // A display notch's width in the middle of the bar, which the center
     // sections split around.
     property real notchSpan: 0
+    // Where the outer sections end and begin, along the bar.
     property real leftEnd: 0
-    property real rightStart: width
+    property real rightStart: root.vertical ? height : width
 
     CenterGestureArea { anchors.fill: parent }
 
@@ -2748,8 +2761,8 @@ BarHost {
   }
 
   // The center box and the two sections hanging off its edges. In the middle
-  // of the bar the box is centered, and centerBegin and centerEnd grow away
-  // from it. Around a display notch, centerBegin ends at its left edge and the
+  // of the bar the box is centered, or moves over where the outer sections need
+  // the room, and centerBegin and centerEnd grow away from it. Around a display notch, centerBegin ends at its left edge and the
   // box and centerEnd start at its right one, growing away from it, so moving
   // a widget between the sections moves it across the notch. Beside the right
   // section the three run on as one, growing toward the start of the bar.
@@ -2766,7 +2779,7 @@ BarHost {
     property bool besideRight: false
     property real notchSpan: 0
     property real leftEnd: 0
-    property real rightStart: width
+    property real rightStart: root.vertical ? height : width
     // Around a notch, the room each side keeps clear of its edge.
     readonly property bool aroundNotch: !root.vertical && !besideRight && notchSpan > 0
     readonly property real notchStart: Math.round((width - notchSpan) / 2) - Style.space(4)
@@ -2778,8 +2791,14 @@ BarHost {
     // Hold the fit steady while a drag is opening spacers on this bar so a
     // spacer cannot hide its own section and yank the drop target out from
     // under the pointer.
-    readonly property var liveFit: aroundNotch ? BarModel.notchFit(notchStart - leftEnd, rightStart - notchEnd, beginList.width, centerBox.width, endList.width) : null
+    readonly property var liveFit: besideRight ? null
+      : aroundNotch ? BarModel.notchFit(notchStart - leftEnd, rightStart - notchEnd, beginList.width, centerBox.width, endList.width)
+      : BarModel.centerFit(rightStart - leftEnd, along(beginList), along(centerBox), along(endList))
     property var fit: null
+    readonly property real boxStart: BarModel.centerStart(along(sections), leftEnd, rightStart,
+      beginList.enabled ? along(beginList) : 0, along(centerBox), endList.enabled ? along(endList) : 0)
+
+    function along(item) { return root.vertical ? item.height : item.width }
 
     function sameFit(a, b) {
       if (a === b) return true
@@ -2788,7 +2807,7 @@ BarHost {
     }
 
     function syncFit(force) {
-      if (!force && aroundNotch && dragHere && fit !== null) return
+      if (!force && dragHere && fit !== null) return
       var next = liveFit
       if (!sameFit(fit, next)) {
         fit = next
@@ -2799,6 +2818,7 @@ BarHost {
     Component.onCompleted: syncFit(true)
     onAroundNotchChanged: syncFit(true)
     onWidthChanged: syncFit(true)
+    onHeightChanged: syncFit(true)
     onNotchSpanChanged: {
       syncFit(true)
       root.noteWidgetsMoved()
@@ -2848,8 +2868,8 @@ BarHost {
       allowBegin: beginList.enabled
       allowEnd: endList.enabled
       crossSize: root.vertical ? sections.width : sections.height
-      x: root.vertical ? 0 : (sections.besideRight ? beginList.width : (sections.aroundNotch ? sections.notchEnd : Math.round((sections.width - width) / 2)))
-      y: root.vertical ? Math.round((sections.height - height) / 2) : 0
+      x: root.vertical ? 0 : (sections.besideRight ? beginList.width : (sections.aroundNotch ? sections.notchEnd : sections.boxStart))
+      y: root.vertical ? sections.boxStart : 0
     }
   }
 

@@ -62,6 +62,11 @@ assertEqual(bar.notchSpan(wide, 'bottom', 'eDP-1', 1512, 982, 2, mode(3024, 1964
 assertDeepEqual(bar.notchFit(40, 100, 40, 80, 20), { begin: true, box: true, end: true }, 'an exact fit keeps all sections')
 assertDeepEqual(bar.notchFit(39, 99, 40, 80, 20), { begin: false, box: true, end: false }, 'the clock stays when only its neighbours overflow')
 assertDeepEqual(bar.notchFit(40, 79, 40, 80, 20), { begin: true, box: false, end: false }, 'a crowded right side leaves the left side alone')
+assertDeepEqual(bar.centerFit(139, 40, 80, 20), { begin: true, box: true, end: false }, 'a bar short of room gives up centerEnd first')
+assertDeepEqual(bar.centerFit(119, 40, 80, 20), { begin: false, box: true, end: false }, 'then centerBegin, and the clock stays')
+assertEqual(bar.centerStart(1000, 100, 900, 40, 80, 20), 460, 'with room to spare the clock is in the middle')
+assertEqual(bar.centerStart(1000, 100, 540, 40, 80, 20), 440, 'it moves over just as far as the right section needs')
+assertEqual(bar.centerStart(1000, 500, 900, 40, 80, 20), 540, 'and the other way for the left one')
 assertEqual(bar.pickDrawnSlot([{ ...drawn, enabled: false }, drawn]), drawn, 'a crowded copy cannot steal a panel from a visible one')
 assertEqual(
   bar.pickPanelSlot([

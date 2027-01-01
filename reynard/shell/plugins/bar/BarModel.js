@@ -691,6 +691,30 @@ function notchFit(leftRoom, rightRoom, beginWidth, boxWidth, endWidth) {
   }
 }
 
+// How much smaller the two outer sections are drawn where they would meet: a
+// short bar with many widgets.
+function squeeze(room, size) {
+  return size > room && room > 0 ? room / size : 1
+}
+
+// What fits between the outer sections of a bar with no cutout, such as one on
+// a small screen or down its side. The clock box goes last, and centerBegin,
+// which tells of a recording or a reminder, after centerEnd.
+function centerFit(room, beginSize, boxSize, endSize) {
+  return {
+    begin: beginSize + boxSize <= room,
+    box: boxSize <= room,
+    end: beginSize + boxSize + endSize <= room
+  }
+}
+
+// Where the box starts: in the middle of the bar, or as near to it as what is
+// shown beside it and the outer sections, ending at `start` and beginning at
+// `end`, leave it.
+function centerStart(size, start, end, beginSize, boxSize, endSize) {
+  return Math.round(Math.max(start + beginSize, Math.min((size - boxSize) / 2, end - endSize - boxSize)))
+}
+
 // A cutout of unknown width covers the middle of a top bar, so that bar draws
 // its center sections beside the right one. One of known width splits them
 // around it instead (notchSpan).
@@ -754,6 +778,9 @@ if (typeof module !== "undefined") {
     centerBesideRight: centerBesideRight,
     notchSpan: notchSpan,
     notchFit: notchFit,
+    centerFit: centerFit,
+    squeeze: squeeze,
+    centerStart: centerStart,
     cutoutPending: cutoutPending,
     cutoutTop: cutoutTop,
     isDrawnSlot: isDrawnSlot,
