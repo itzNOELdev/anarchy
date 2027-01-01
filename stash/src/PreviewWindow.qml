@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import "Format.js" as Format
 
@@ -33,11 +34,22 @@ ApplicationWindow {
     LayoutMirroring.childrenInherit: true
 
     property bool helpVisible: false
+    property bool infoVisible: false
+    property bool showSource: false
+    property bool showLineNumbers: false
+    property bool preserveZoom: false
+    property bool findOpen: false
+    property string findQuery: ""
+    property real savedImageZoom: 1
+    property int imageRotation: 0
+    property bool rawDataMode: false
+    property bool isFullscreen: visibility === Window.FullScreen
 
     readonly property bool rtl: Qt.application.layoutDirection === Qt.RightToLeft
     readonly property var item: previewer.item
     readonly property bool invalidLink: !!item && !!item.invalidLink
     readonly property string viewer: previewer.viewer
+    readonly property string subKind: previewer.textSubKind || "plain"
     readonly property bool external: viewer === "video" || viewer === "audio" || viewer === "pdf"
     // Whatever is showing; zooming, scrolling and playback keys go to it when
     // it knows how.
@@ -47,6 +59,17 @@ ApplicationWindow {
         if (win.view && typeof win.view[name] === "function")
             win.view[name](arg)
     }
+    function toggleFullscreen() {
+        visibility = (visibility === Window.FullScreen) ? Window.Windowed : Window.FullScreen
+    }
+
+    Connections {
+        target: previewer
+        function onChanged() {
+            if (!win.preserveZoom)
+                win.imageRotation = 0
+        }
+    }
 
     // Opened in its app, the file needs no preview: the window closes, as Quick Look's does.
     Connections {
@@ -54,8 +77,13 @@ ApplicationWindow {
         function onOpened() { Qt.quit() }
     }
 
-    Shortcut { sequences: ["Space", "Escape"]; context: Qt.ApplicationShortcut; onActivated: win.helpVisible ? win.helpVisible = false : Qt.quit() }
+    Shortcut { sequences: ["Space", "Escape"]; context: Qt.ApplicationShortcut; onActivated: win.findOpen ? (win.findOpen = false) : win.helpVisible ? win.helpVisible = false : Qt.quit() }
     Shortcut { sequence: "?"; context: Qt.ApplicationShortcut; onActivated: win.helpVisible = !win.helpVisible }
+    Shortcut { sequence: "I"; enabled: !win.findOpen; context: Qt.ApplicationShortcut; onActivated: win.infoVisible = !win.infoVisible }
+    Shortcut { sequence: "F11"; context: Qt.ApplicationShortcut; onActivated: win.toggleFullscreen() }
+    Shortcut { sequence: "R"; enabled: !win.findOpen && (win.viewer === "image" || win.viewer === "animated"); context: Qt.ApplicationShortcut; onActivated: win.imageRotation = (win.imageRotation + 90) % 360 }
+    Shortcut { sequence: "L"; enabled: !win.findOpen && win.viewer === "text"; context: Qt.ApplicationShortcut; onActivated: win.showLineNumbers = !win.showLineNumbers }
+    Shortcut { sequence: "Ctrl+F"; enabled: win.viewer === "text" || win.viewer === "markdown"; context: Qt.ApplicationShortcut; onActivated: win.findOpen = !win.findOpen }
     // The folder's files run right to left when mirrored, so Left is next.
     Shortcut { sequence: "Left"; enabled: !win.helpVisible; context: Qt.ApplicationShortcut; onActivated: win.rtl ? previewer.next() : previewer.previous() }
     Shortcut { sequence: "Right"; enabled: !win.helpVisible; context: Qt.ApplicationShortcut; onActivated: win.rtl ? previewer.previous() : previewer.next() }
@@ -150,6 +178,34 @@ ApplicationWindow {
                     // Mirrored, Next sits left of Previous; each points away
                     // from the other, at the key that does the same.
                     IconButton {
+                        visible: win.viewer === "image" || win.viewer === "animated"
+                        glyph: "swap"
+                        text: qsTr("Rotate 90° (R)")
+                        onClicked: win.imageRotation = (win.imageRotation + 90) % 360
+                    }
+                    PlainButton {
+                        visible: win.viewer === "markdown"
+                        text: win.showSource ? qsTr("Rendered") : qsTr("Source")
+                        onClicked: win.showSource = !win.showSource
+                    }
+                    PlainButton {
+                        visible: win.viewer === "text" && (win.subKind === "csv" || win.subKind === "json")
+                        text: win.rawDataMode ? (win.subKind === "csv" ? qsTr("Table") : qsTr("Tree")) : qsTr("Raw")
+                        onClicked: win.rawDataMode = !win.rawDataMode
+                    }
+                    IconButton {
+                        glyph: "list"
+                        active: win.infoVisible
+                        text: qsTr("Metadata (I)")
+                        onClicked: win.infoVisible = !win.infoVisible
+                    }
+                    IconButton {
+                        glyph: "columns"
+                        active: win.isFullscreen
+                        text: qsTr("Fullscreen (F11)")
+                        onClicked: win.toggleFullscreen()
+                    }
+                    IconButton {
                         glyph: win.rtl ? "forward" : "back"
                         text: qsTr("Previous (%1)").arg(win.rtl ? "→" : "←")
                         enabled: previewer.index > 0
@@ -183,9 +239,60 @@ ApplicationWindow {
                     anchors.fill: parent
                     active: !win.external
                     sourceComponent: win.viewer === "image" || win.viewer === "animated" ? imageView
-                                   : win.viewer === "text" || win.viewer === "markdown" || win.viewer === "archive" ? textView
+                                   : win.viewer === "font" ? fontView
+                                   : win.viewer === "archive" ? archiveView
+                                   : win.viewer === "text" && win.subKind === "csv" && !win.rawDataMode ? csvView
+                                   : win.viewer === "text" && win.subKind === "json" && !win.rawDataMode ? jsonView
+                                   : win.viewer === "text" || win.viewer === "markdown" ? textView
                                    : win.viewer === "folder" ? folderView
                                    : otherView
+                }
+
+                // Metadata sidebar drawer (Phase 12.1 / 12.3), GPS hidden by default.
+                Rectangle {
+                    objectName: "metadataDrawer"
+                    visible: win.infoVisible
+                    z: 25
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    width: Math.min(parent.width * 0.45, Math.round(280 * theme.textScale))
+                    color: theme.background
+                    border.width: 1
+                    border.color: Qt.alpha(theme.foreground, 0.14)
+                    Flickable {
+                        anchors.fill: parent
+                        anchors.margins: 14
+                        contentHeight: metaCol.implicitHeight
+                        clip: true
+                        ColumnLayout {
+                            id: metaCol
+                            width: parent.width
+                            spacing: 8
+                            StashText { text: qsTr("Metadata"); font.weight: Font.DemiBold; color: theme.brightForeground; size: 14 }
+                            Repeater {
+                                model: {
+                                    const m = previewer.metadata || ({})
+                                    const rows = []
+                                    if (m.mime) rows.push([qsTr("Type"), m.mime])
+                                    if (m.size !== undefined && !win.item.isDir) rows.push([qsTr("Size"), Format.size(m.size)])
+                                    if (m.width > 0 && m.height > 0) rows.push([qsTr("Dimensions"), m.width + " × " + m.height])
+                                    if (m.permissions) rows.push([qsTr("Permissions"), m.permissions])
+                                    if (previewer.encodingUsed) rows.push([qsTr("Encoding"), previewer.encodingUsed])
+                                    if (m.path) rows.push([qsTr("Location"), Format.homeless(m.path, previewer.home)])
+                                    if (m.gpsHidden) rows.push([qsTr("Location data (GPS)"), qsTr("Hidden by default")])
+                                    return rows
+                                }
+                                ColumnLayout {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    spacing: 1
+                                    StashText { text: modelData[0]; size: 11; color: theme.secondaryForeground }
+                                    StashText { Layout.fillWidth: true; text: modelData[1]; size: 12; color: theme.foreground; wrapMode: Text.WrapAnywhere }
+                                }
+                            }
+                        }
+                    }
                 }
 
                 // Media and PDFs come from optional Qt modules; if one is
@@ -346,6 +453,7 @@ ApplicationWindow {
                 smooth: true
                 mipmap: true
                 onStatusChanged: if (status === Image.Ready || status === Image.Error) quick.source = ""
+                rotation: win.imageRotation
             }
             AnimatedImage {
                 id: moving
@@ -355,6 +463,7 @@ ApplicationWindow {
                 x: (flick.contentWidth - width) / 2
                 y: (flick.contentHeight - height) / 2
                 smooth: true
+                rotation: win.imageRotation
                 source: flick.animated ? previewer.url : ""
             }
 
@@ -402,23 +511,343 @@ ApplicationWindow {
             TextEdit {
                 id: body
                 objectName: "previewText"
-                width: Math.min(flick.width - 96, win.viewer === "markdown" ? 820 : 1200)
+                width: Math.min(flick.width - 96, win.viewer === "markdown" && !win.showSource ? 820 : 1200)
                 x: (flick.width - width) / 2
-                y: 36
+                y: win.findOpen ? 56 : 36
                 readOnly: true
                 selectByMouse: true
                 activeFocusOnPress: false
                 wrapMode: TextEdit.Wrap
-                textFormat: win.viewer === "markdown" ? TextEdit.MarkdownText : TextEdit.PlainText
-                text: previewer.text
+                // HTML/scripts are always rendered strictly as plain text (Phase 12.2/12.3).
+                textFormat: win.viewer === "markdown" && !win.showSource ? TextEdit.MarkdownText : TextEdit.PlainText
+                text: {
+                    if (!win.showLineNumbers || (win.viewer === "markdown" && !win.showSource))
+                        return previewer.text
+                    const lines = previewer.text.split("\n")
+                    return lines.map((l, i) => String(i + 1).padStart(4, " ") + "  " + l).join("\n")
+                }
                 color: theme.foreground
                 selectionColor: theme.accent
                 selectedTextColor: theme.accentForeground
                 font.family: theme.fontFamily
                 font.pixelSize: Math.round(13 * theme.textScale)
             }
+            Rectangle {
+                visible: win.findOpen
+                z: 10
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: 10
+                width: Math.min(parent.width - 20, Math.round(300 * theme.textScale))
+                height: Math.round(36 * theme.textScale)
+                radius: Math.min(6, theme.radius)
+                color: theme.background
+                border.width: 1
+                border.color: theme.accent
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: 5
+                    spacing: 4
+                    PlainField {
+                        Layout.fillWidth: true
+                        placeholderText: qsTr("Find in text…")
+                        text: win.findQuery
+                        onTextEdited: win.findQuery = text
+                        Keys.onEscapePressed: win.findOpen = false
+                    }
+                    StashText {
+                        size: 11
+                        color: theme.secondaryForeground
+                        text: {
+                            if (!win.findQuery) return ""
+                            const re = new RegExp(win.findQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi")
+                            const m = previewer.text.match(re)
+                            return m ? String(m.length) : "0"
+                        }
+                    }
+                    IconButton { glyph: "close"; glyphSize: 12; implicitWidth: 22; implicitHeight: 22; onClicked: { win.findOpen = false; win.findQuery = "" } }
+                }
+            }
 
             ScrollBar.vertical: StashScrollBar { }
+        }
+    }
+
+    // Bounded CSV/TSV scrollable table view (Phase 12.3).
+    Component {
+        id: csvView
+        Item {
+            readonly property string sep: (previewer.item.extension || "").toLowerCase() === "tsv" ? "\t" : ","
+            readonly property var rows: previewer.text.split("\n").filter(l => l.length > 0).slice(0, 500).map(l => l.split(sep))
+            ListView {
+                anchors.fill: parent
+                anchors.margins: 16
+                clip: true
+                model: parent.rows
+                delegate: Row {
+                    required property var modelData
+                    required property int index
+                    spacing: 12
+                    height: Math.round(28 * theme.textScale)
+                    Repeater {
+                        model: modelData
+                        StashText {
+                            required property string modelData
+                            width: Math.round(140 * theme.textScale)
+                            elide: Text.ElideRight
+                            font.weight: index === 0 ? Font.DemiBold : Font.Normal
+                            color: index === 0 ? theme.brightForeground : theme.foreground
+                            size: 12
+                            text: modelData.replace(/^"|"$/g, "")
+                        }
+                    }
+                }
+                ScrollBar.vertical: StashScrollBar { }
+            }
+        }
+    }
+
+    // Bounded collapsible JSON tree view (Phase 12.3).
+    Component {
+        id: jsonView
+        Item {
+            id: jRoot
+            property var expanded: ({ "": true })
+            readonly property var parsed: {
+                try { return { ok: true, value: JSON.parse(previewer.text) } }
+                catch (e) { return { ok: false, error: String(e) } }
+            }
+            readonly property var flatRows: {
+                if (!parsed.ok) return []
+                const out = []
+                function walk(key, val, depth, path) {
+                    if (out.length >= 400) return
+                    const isObj = val !== null && typeof val === "object"
+                    if (isObj) {
+                        const isArr = Array.isArray(val)
+                        const keys = isArr ? val.map((_, i) => String(i)) : Object.keys(val)
+                        const open = !!jRoot.expanded[path]
+                        out.push({ path: path, depth: depth, label: key, summary: isArr ? ("[" + keys.length + "]") : ("{" + keys.length + "}"), expandable: true, open: open })
+                        if (open)
+                            for (const k of keys)
+                                walk(k, val[k], depth + 1, path + "/" + k)
+                    } else {
+                        out.push({ path: path, depth: depth, label: key, summary: JSON.stringify(val), expandable: false, open: false })
+                    }
+                }
+                walk("root", parsed.value, 0, "")
+                return out
+            }
+            ListView {
+                anchors.fill: parent
+                anchors.margins: 16
+                clip: true
+                visible: jRoot.parsed.ok
+                model: jRoot.flatRows
+                delegate: Row {
+                    required property var modelData
+                    height: Math.round(24 * theme.textScale)
+                    x: modelData.depth * 18
+                    spacing: 6
+                    StashText {
+                        width: 14
+                        size: 11
+                        color: theme.secondaryForeground
+                        text: modelData.expandable ? (modelData.open ? "▾" : "▸") : " "
+                    }
+                    StashText { size: 12; color: theme.accent; text: modelData.label + ":" }
+                    StashText { size: 12; color: modelData.expandable ? theme.secondaryForeground : theme.foreground; text: modelData.summary }
+                    TapHandler {
+                        enabled: modelData.expandable
+                        onTapped: {
+                            const next = Object.assign({}, jRoot.expanded)
+                            next[modelData.path] = !next[modelData.path]
+                            jRoot.expanded = next
+                        }
+                    }
+                }
+                ScrollBar.vertical: StashScrollBar { }
+            }
+            StashText {
+                anchors.centerIn: parent
+                visible: !jRoot.parsed.ok
+                color: theme.secondaryForeground
+                text: qsTr("Invalid JSON — switch to Raw to inspect.")
+            }
+        }
+    }
+
+    // Live local font specimen view (Phase 12.3).
+    Component {
+        id: fontView
+        ColumnLayout {
+            spacing: 16
+            FontLoader { id: specimen; source: previewer.url }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.margins: 20
+                spacing: 12
+                PlainField {
+                    id: sampleInput
+                    Layout.fillWidth: true
+                    text: qsTr("The quick brown fox jumps over the lazy dog 0123456789")
+                }
+                Slider {
+                    id: sizeSlider
+                    Layout.preferredWidth: Math.round(160 * theme.textScale)
+                    from: 12; to: 96; value: 36
+                }
+                StashText { size: 12; color: theme.secondaryForeground; text: Math.round(sizeSlider.value) + " px" }
+            }
+            Flickable {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                contentHeight: sampleText.implicitHeight + 48
+                clip: true
+                Text {
+                    id: sampleText
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 24
+                    wrapMode: Text.Wrap
+                    font.family: specimen.status === FontLoader.Ready ? specimen.name : theme.fontFamily
+                    font.pixelSize: Math.round(sizeSlider.value)
+                    color: theme.brightForeground
+                    text: sampleInput.text
+                }
+            }
+        }
+    }
+
+    // Read-only boundary-hardened archive browser (Phase 12.4–12.5).
+    Component {
+        id: archiveView
+        ColumnLayout {
+            id: archRoot
+            property var selectedPaths: []
+            property string previewSnippet: ""
+            spacing: 8
+            FolderDialog {
+                id: extractDest
+                title: qsTr("Extract Selected Items To…")
+                onAccepted: previewer.extractArchiveSelection(archRoot.selectedPaths, selectedFolder.toString())
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 12
+                spacing: 8
+                IconButton {
+                    glyph: "back"
+                    enabled: previewer.archiveFolder.length > 0
+                    text: qsTr("Up")
+                    onClicked: previewer.upArchiveFolder()
+                }
+                StashText {
+                    Layout.fillWidth: true
+                    elide: Text.ElideMiddle
+                    color: theme.brightForeground
+                    size: 13
+                    text: previewer.archiveFolder ? ("/" + previewer.archiveFolder) : "/"
+                }
+                PlainField {
+                    Layout.preferredWidth: Math.round(180 * theme.textScale)
+                    placeholderText: qsTr("Filter members…")
+                    text: previewer.archiveFilter
+                    onTextEdited: previewer.archiveFilter = text
+                }
+                PlainButton {
+                    text: qsTr("Extract Selected…")
+                    enabled: selectedPaths.length > 0 && !previewer.archiveEncrypted
+                    onClicked: extractDest.open()
+                }
+            }
+            StashText {
+                visible: previewer.archiveError.length > 0 || previewer.archiveStatus.length > 0 || previewer.archiveTruncated
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                size: 12
+                color: previewer.archiveError.length > 0 ? theme.red : theme.accent
+                text: previewer.archiveError || previewer.archiveStatus || qsTr("Showing first 2,000 archive entries.")
+            }
+            ListView {
+                id: memberList
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                clip: true
+                model: previewer.archiveEntries
+                delegate: Rectangle {
+                    id: mRow
+                    required property var modelData
+                    readonly property bool picked: selectedPaths.indexOf(modelData.path) >= 0
+                    width: memberList.width
+                    height: Math.round(30 * theme.textScale)
+                    radius: Math.min(4, theme.radius)
+                    color: picked ? Qt.alpha(theme.accent, 0.18) : "transparent"
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
+                        Glyph {
+                            name: modelData.isDir ? "folder" : modelData.safe ? "file" : "warning"
+                            size: 15
+                            color: modelData.safe ? (modelData.isDir ? theme.accent : theme.secondaryForeground) : theme.red
+                        }
+                        StashText {
+                            Layout.fillWidth: true
+                            elide: Text.ElideMiddle
+                            color: modelData.safe ? theme.foreground : theme.red
+                            text: modelData.name + (modelData.safe ? "" : (" — " + modelData.unsafeReason))
+                        }
+                        StashText {
+                            size: 11
+                            color: theme.secondaryForeground
+                            text: modelData.isDir ? "" : Format.size(modelData.size)
+                        }
+                    }
+                    TapHandler {
+                        enabled: mRow.modelData.safe
+                        onTapped: {
+                            const next = selectedPaths.slice()
+                            const idx = next.indexOf(mRow.modelData.path)
+                            if (idx >= 0) next.splice(idx, 1)
+                            else next.push(mRow.modelData.path)
+                            selectedPaths = next
+                        }
+                        onDoubleTapped: {
+                            if (mRow.modelData.isDir) {
+                                selectedPaths = []
+                                previewSnippet = ""
+                                previewer.enterArchiveFolder(mRow.modelData.path)
+                            } else {
+                                previewSnippet = previewer.previewArchiveMemberText(mRow.modelData.path)
+                            }
+                        }
+                    }
+                }
+                ScrollBar.vertical: StashScrollBar { }
+            }
+            Rectangle {
+                visible: previewSnippet.length > 0
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.round(140 * theme.textScale)
+                Layout.margins: 16
+                color: theme.background
+                border.width: 1
+                border.color: Qt.alpha(theme.foreground, 0.14)
+                Flickable {
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    contentHeight: snipText.implicitHeight
+                    clip: true
+                    StashText { id: snipText; width: parent.width; size: 11; wrapMode: Text.WrapAnywhere; text: previewSnippet }
+                }
+            }
         }
     }
 

@@ -1,4 +1,5 @@
 #include "test_helpers.h"
+#include "archivebrowser.h"
 
 #include <QClipboard>
 #include <QImage>
@@ -2793,6 +2794,83 @@ private slots:
         QTRY_COMPARE(openButton->property("text").toString(), QStringLiteral("Open with Archive Manager"));
         QCOMPARE(host->property("canExtractCalls").toInt(), 0);
         QCOMPARE(host->property("inTrashCalls").toInt(), 0);
+    }
+
+    void phase12ArchiveBrowserAndPreviewers()
+    {
+        // 1. Archive boundary safety rejects traversal, absolute, drive-prefix, backslash, and null-byte paths.
+        QVERIFY(ArchiveBrowser::isSafeMemberPath(QStringLiteral("docs/readme.txt")));
+        QVERIFY(ArchiveBrowser::isSafeMemberPath(QStringLiteral("./nested/file.json")));
+        QVERIFY(!ArchiveBrowser::isSafeMemberPath(QStringLiteral("/etc/passwd")));
+        QVERIFY(!ArchiveBrowser::isSafeMemberPath(QStringLiteral("../escape.txt")));
+        QVERIFY(!ArchiveBrowser::isSafeMemberPath(QStringLiteral("a/../../b.txt")));
+        QVERIFY(!ArchiveBrowser::isSafeMemberPath(QStringLiteral("C:\\Windows\\system32")));
+        QVERIFY(!ArchiveBrowser::isSafeMemberPath(QStringLiteral("a\\b.txt")));
+        QVERIFY(!ArchiveBrowser::isSafeMemberPath(QString::fromUtf8("bad\0name", 8)));
+
+        // 2. Real archive listing, hierarchy navigation, selective extraction, and temp member preview.
+        QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkpath("src/sub"));
+        write(dir.filePath("src/top.txt"), "top content");
+        write(dir.filePath("src/sub/inner.txt"), "inner content");
+        const QString archive = dir.filePath("sample.tar");
+        pack(archive, dir.filePath("src"), {"top.txt", "sub"});
+
+        const auto listed = ArchiveBrowser::listMembers(archive);
+        QVERIFY2(listed.ok, qPrintable(listed.error));
+        QVERIFY(!listed.encrypted);
+        const QVariantList rootChildren = ArchiveBrowser::childrenAt(listed.members, {});
+        QCOMPARE(rootChildren.size(), 2);
+        const QVariantList subChildren = ArchiveBrowser::childrenAt(listed.members, QStringLiteral("sub"));
+        QCOMPARE(subChildren.size(), 1);
+        QCOMPARE(subChildren.first().toMap().value("name").toString(), QStringLiteral("inner.txt"));
+
+        // Selective extraction writes only chosen safe file and refuses traversal.
+        const QString dest = dir.filePath("out");
+        const auto ext = ArchiveBrowser::extractSelected(archive, listed.members,
+                                                         {QStringLiteral("sub/inner.txt"), QStringLiteral("../evil.txt")}, dest);
+        QVERIFY(ext.ok);
+        QCOMPARE(ext.extracted, 1);
+        QCOMPARE(ext.rejected, 1);
+        QVERIFY(QFileInfo::exists(dest + "/sub/inner.txt"));
+        QVERIFY(!QFileInfo::exists(dest + "/top.txt"));
+
+        // Temp preview helper extracts a single safe member cleanly.
+        QTemporaryDir tmpPreview;
+        const QString tempFile = ArchiveBrowser::extractMemberToTemp(archive, listed.members, QStringLiteral("top.txt"), tmpPreview.path());
+        QVERIFY(!tempFile.isEmpty());
+        QCOMPARE(Previewer::readText(tempFile), QStringLiteral("top content"));
+
+        // 3. Encoding fallback: valid UTF-8 vs Latin-1.
+        const QString latinFile = dir.filePath("latin.txt");
+        {
+            QFile f(latinFile);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QByteArray("caf\xe9\n"));
+        }
+        QString enc;
+        const QString latinText = Previewer::readText(latinFile, 4096, &enc);
+        QCOMPARE(enc, QStringLiteral("ISO-8859-1"));
+        QVERIFY(latinText.contains(QStringLiteral("café")));
+
+        // 4. New viewer classifications & textSubKind while preserving existing test expectations.
+        QCOMPARE(Previewer::viewerFor("font/ttf", false), QStringLiteral("font"));
+        QCOMPARE(Previewer::viewerFor("text/csv", false), QStringLiteral("text"));
+        const QString jsonPath = dir.filePath("data.json");
+        write(jsonPath, R"({"hello":"world"})");
+        Previewer pv;
+        pv.start(jsonPath, false, "name");
+        QTRY_VERIFY(!pv.readingText());
+        QCOMPARE(pv.viewer(), QStringLiteral("text"));
+        QCOMPARE(pv.textSubKind(), QStringLiteral("json"));
+        QVERIFY(pv.metadata().value("gpsHidden").toBool());
+
+        // 5. Autoplay is off by default in MediaPreview.qml (Phase 12.3).
+        QFile mediaQml(sourceFolder() + "/MediaPreview.qml");
+        QVERIFY(mediaQml.open(QIODevice::ReadOnly));
+        const QString mediaSrc = QString::fromUtf8(mediaQml.readAll());
+        QVERIFY(mediaSrc.contains(QStringLiteral("autoPlay: false")));
+        QVERIFY(!mediaSrc.contains(QStringLiteral("autoPlay: true")));
     }
 };
 

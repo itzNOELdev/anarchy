@@ -29,9 +29,8 @@ Item {
         source: previewer.url
         videoOutput: video
         audioOutput: AudioOutput { }
-        // Starts each file once it has loaded; play() before then is
-        // ignored.
-        autoPlay: true
+        // Autoplay off by default (Phase 12.3); user presses K, Space or clicks Play.
+        autoPlay: false
     }
 
     ColumnLayout {
@@ -140,6 +139,19 @@ Item {
                     text: media.clock(player.duration)
                     color: theme.secondaryForeground
                     size: 12
+                }
+                StashText {
+                    visible: text.length > 0
+                    size: 11
+                    color: theme.secondaryForeground
+                    text: {
+                        const parts = []
+                        const codec = player.metaData.stringValue(MediaMetaData.VideoCodec) || player.metaData.stringValue(MediaMetaData.AudioCodec)
+                        if (codec) parts.push(codec)
+                        const res = player.metaData.value(MediaMetaData.Resolution)
+                        if (res && res.width > 0) parts.push(res.width + "×" + res.height)
+                        return parts.join(" · ")
+                    }
                 }
             }
         }

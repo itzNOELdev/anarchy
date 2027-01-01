@@ -7,6 +7,8 @@
 #include <QFileInfo>
 #include <QFutureWatcher>
 #include <QImageReader>
+#include <QTemporaryDir>
+#include <QStringDecoder>
 #include <QKeyEvent>
 #include <QKeySequence>
 #include <QQuickItem>
@@ -56,6 +58,8 @@ QString Previewer::viewerFor(const QString &mime, bool isDir, const QString &ext
             return "image";
         return "thumbnail";
     }
+    if (mime.startsWith("font/") || mime.startsWith("application/font-") || mime.startsWith("application/x-font-"))
+        return "font";
     if (listsArchive(mime))
         return "archive";
     if (mime == "text/markdown")
@@ -63,6 +67,26 @@ QString Previewer::viewerFor(const QString &mime, bool isDir, const QString &ext
     if (readsAsText(FolderModel::kindForMime(mime, extension), mime))
         return "text";
     return "other";
+}
+
+QString Previewer::textSubKind() const {
+    if (m_index < 0 || m_index >= m_entries.size())
+        return QStringLiteral("plain");
+    const FolderModel::Entry &e = m_entries.at(m_index);
+    const QString mime = (m_readType.isEmpty() ? e.mime : m_readType).toLower();
+    const QString ext = e.extension.toLower();
+    if (mime == QLatin1String("text/csv") || mime == QLatin1String("text/tab-separated-values")
+        || ext == QLatin1String("csv") || ext == QLatin1String("tsv"))
+        return QStringLiteral("csv");
+    if (mime == QLatin1String("application/json") || mime.endsWith(QLatin1String("+json"))
+        || ext == QLatin1String("json"))
+        return QStringLiteral("json");
+    if (mime == QLatin1String("text/html") || mime == QLatin1String("application/xhtml+xml")
+        || ext == QLatin1String("html") || ext == QLatin1String("htm"))
+        return QStringLiteral("html");
+    if (FolderModel::kindForMime(mime, ext) == QLatin1String("code"))
+        return QStringLiteral("code");
+    return QStringLiteral("plain");
 }
 
 bool Previewer::readsAsText(const QString &kind, const QString &mime) {
@@ -173,7 +197,9 @@ QString Previewer::archiveNames(const QString &path, int shown, bool *ok,
     return succeeded ? names.join('\n') : tr("Couldn't list this archive.");
 }
 
-QString Previewer::readText(const QString &path, qint64 limit) {
+QString Previewer::readText(const QString &path, qint64 limit, QString *encodingOut) {
+    if (encodingOut)
+        *encodingOut = QStringLiteral("UTF-8");
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly))
         return {};
@@ -198,7 +224,14 @@ QString Previewer::readText(const QString &path, qint64 limit) {
                 data.truncate(start);
         }
     }
-    return QString::fromUtf8(data);
+    QStringDecoder utf8(QStringDecoder::Utf8, QStringConverter::Flag::Stateless);
+    const QString decoded = utf8(data);
+    if (!utf8.hasError())
+        return decoded;
+    // Safe fallback for legacy Latin-1 files (Phase 12.3).
+    if (encodingOut)
+        *encodingOut = QStringLiteral("ISO-8859-1");
+    return QString::fromLatin1(data);
 }
 
 QString Previewer::markdownOpening(const QString &text, int cells) {
@@ -462,14 +495,113 @@ void Previewer::suppressCopyRelease(QObject *window) {
         new CopyReleaseGuard(quickWindow);
 }
 
+void Previewer::setArchiveFilter(const QString &filter) {
+    if (m_archiveFilter == filter)
+        return;
+    m_archiveFilter = filter;
+    emit archiveChanged();
+}
+
+QVariantList Previewer::archiveEntries() const {
+    return ArchiveBrowser::childrenAt(m_archiveMembers, m_archiveFolder, m_archiveFilter);
+}
+
+void Previewer::enterArchiveFolder(const QString &path) {
+    if (m_archiveFolder == path)
+        return;
+    m_archiveFolder = path;
+    emit archiveChanged();
+}
+
+void Previewer::upArchiveFolder() {
+    if (m_archiveFolder.isEmpty())
+        return;
+    const int slash = m_archiveFolder.lastIndexOf(QLatin1Char('/'));
+    m_archiveFolder = slash >= 0 ? m_archiveFolder.left(slash) : QString();
+    emit archiveChanged();
+}
+
+bool Previewer::extractArchiveSelection(const QStringList &memberPaths, const QString &destinationDir) {
+    if (m_index < 0 || m_index >= m_entries.size())
+        return false;
+    const QString dest = destinationDir.startsWith(QStringLiteral("file://"))
+        ? QUrl(destinationDir).toLocalFile() : destinationDir;
+    const auto res = ArchiveBrowser::extractSelected(m_entries.at(m_index).path, m_archiveMembers, memberPaths, dest);
+    if (res.ok) {
+        m_archiveStatus = tr("Extracted %1 item(s) (skipped %2, rejected %3 unsafe).")
+            .arg(res.extracted).arg(res.skipped).arg(res.rejected);
+    } else {
+        m_archiveStatus = res.error;
+    }
+    emit archiveChanged();
+    return res.ok;
+}
+
+QString Previewer::previewArchiveMemberText(const QString &memberPath) {
+    if (m_index < 0 || m_index >= m_entries.size())
+        return {};
+    QTemporaryDir tmp;
+    if (!tmp.isValid())
+        return {};
+    const QString extracted = ArchiveBrowser::extractMemberToTemp(
+        m_entries.at(m_index).path, m_archiveMembers, memberPath, tmp.path(), 512 * 1024);
+    if (extracted.isEmpty())
+        return {};
+    return readText(extracted, 64 * 1024);
+}
+
+static QVariantMap buildMetadata(const FolderModel::Entry &e, const QString &effectiveMime) {
+    const QFileInfo fi(e.path);
+    const auto perms = fi.permissions();
+    QString permStr;
+    permStr += (perms & QFileDevice::ReadOwner) ? 'r' : '-';
+    permStr += (perms & QFileDevice::WriteOwner) ? 'w' : '-';
+    permStr += (perms & QFileDevice::ExeOwner) ? 'x' : '-';
+    permStr += (perms & QFileDevice::ReadGroup) ? 'r' : '-';
+    permStr += (perms & QFileDevice::WriteGroup) ? 'w' : '-';
+    permStr += (perms & QFileDevice::ExeGroup) ? 'x' : '-';
+    permStr += (perms & QFileDevice::ReadOther) ? 'r' : '-';
+    permStr += (perms & QFileDevice::WriteOther) ? 'w' : '-';
+    permStr += (perms & QFileDevice::ExeOther) ? 'x' : '-';
+    QVariantMap meta{
+        {QStringLiteral("name"), e.name},
+        {QStringLiteral("path"), e.path},
+        {QStringLiteral("mime"), effectiveMime},
+        {QStringLiteral("kind"), e.kind},
+        {QStringLiteral("size"), e.size},
+        {QStringLiteral("modified"), e.modified},
+        {QStringLiteral("permissions"), permStr},
+        {QStringLiteral("gpsHidden"), true},
+    };
+    if (effectiveMime.startsWith(QStringLiteral("image/")) && !e.isDir) {
+        QImageReader reader(e.path);
+        const QSize sz = reader.size();
+        if (sz.isValid()) {
+            meta.insert(QStringLiteral("width"), sz.width());
+            meta.insert(QStringLiteral("height"), sz.height());
+        }
+    }
+    return meta;
+}
+
 void Previewer::setIndex(int index, bool report) {
     m_index = index;
     const FolderModel::Entry e = m_entries.at(index);
     m_viewer = viewerFor(e.mime, e.isDir, e.extension);
     m_text.clear();
+    m_encodingUsed.clear();
     m_readType.clear();
+    m_archiveMembers.clear();
+    m_archiveFolder.clear();
+    m_archiveFilter.clear();
+    m_archiveTruncated = false;
+    m_archiveEncrypted = false;
+    m_archiveError.clear();
+    m_archiveStatus.clear();
+    m_metadata = buildMetadata(e, e.mime);
     m_linkTarget = isInvalidLink(e) ? QFileInfo(e.path).readSymLink() : QString();
     m_readingText = false;
+    emit archiveChanged();
 
     // A folder's count and first pictures, a text's opening part and an
     // archive's names are read off the UI thread: a big folder, or any file
@@ -482,41 +614,63 @@ void Previewer::setIndex(int index, bool report) {
     if (count || text || unnamed) {
         // A file its name gave no type may turn out to be a long text.
         m_readingText = text || unnamed;
-        auto *watcher = new QFutureWatcher<QPair<FolderModel::Entry, QString>>(this);
+        struct LoadOut {
+            FolderModel::Entry entry;
+            QString read;
+            QString encoding;
+            ArchiveBrowser::ListResult archive;
+        };
+        auto *watcher = new QFutureWatcher<LoadOut>(this);
         connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, generation, unnamed] {
             watcher->deleteLater();
             if (generation != *m_reading)
                 return; // Stepped on to another item while this was read.
-            const auto [entry, read] = watcher->result();
+            const LoadOut out = watcher->result();
             if (unnamed)
-                m_readType = entry.mime;
+                m_readType = out.entry.mime;
             else
-                m_entries[m_index] = entry;
-            m_text = read;
-            m_viewer = viewerFor(entry.mime, entry.isDir, entry.extension);
+                m_entries[m_index] = out.entry;
+            m_text = out.read;
+            m_encodingUsed = out.encoding;
+            m_viewer = viewerFor(out.entry.mime, out.entry.isDir, out.entry.extension);
+            m_metadata = buildMetadata(out.entry, out.entry.mime);
+            if (m_viewer == "archive") {
+                m_archiveMembers = out.archive.members;
+                m_archiveTruncated = out.archive.truncated;
+                m_archiveEncrypted = out.archive.encrypted;
+                m_archiveError = out.archive.error;
+                emit archiveChanged();
+            }
             m_readingText = false;
             // A ".txt" that turns out to be binary is shown as a plain file.
-            if ((m_viewer == "text" || m_viewer == "markdown") && m_text.isEmpty() && entry.size > 0)
+            if ((m_viewer == "text" || m_viewer == "markdown") && m_text.isEmpty() && out.entry.size > 0)
                 m_viewer = "other";
             emit changed();
         });
         const bool showHidden = m_showHidden;
         watcher->setFuture(QtConcurrent::run([entry = e, showHidden, count,
                                               latest = m_reading, generation]() mutable {
+            LoadOut out;
+            out.entry = entry;
             const auto cancelled = [&] { return *latest != generation; };
             if (cancelled())
-                return qMakePair(entry, QString());
+                return out;
             if (count)
-                FolderModel::summarize(entry, showHidden);
+                FolderModel::summarize(out.entry, showHidden);
             if (cancelled())
-                return qMakePair(entry, QString());
-            entry.mime = FolderModel::typeByContent(entry.path, entry.mime);
+                return out;
+            out.entry.mime = FolderModel::typeByContent(out.entry.path, out.entry.mime);
             if (cancelled())
-                return qMakePair(entry, QString());
-            const QString viewer = viewerFor(entry.mime, entry.isDir, entry.extension);
-            const QString read = viewer == "archive" ? archiveNames(entry.path, 500, nullptr, cancelled)
-                               : viewer == "text" || viewer == "markdown" ? readText(entry.path) : QString();
-            return qMakePair(entry, viewer == "markdown" ? markdownOpening(read) : read);
+                return out;
+            const QString viewer = viewerFor(out.entry.mime, out.entry.isDir, out.entry.extension);
+            if (viewer == "archive") {
+                out.archive = ArchiveBrowser::listMembers(out.entry.path, 2000, cancelled);
+                out.read = archiveNames(out.entry.path, 500, nullptr, cancelled);
+            } else if (viewer == "text" || viewer == "markdown") {
+                const QString raw = readText(out.entry.path, 128 * 1024, &out.encoding);
+                out.read = viewer == "markdown" ? markdownOpening(raw) : raw;
+            }
+            return out;
         }));
     }
     emit changed();

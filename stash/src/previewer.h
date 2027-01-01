@@ -7,6 +7,7 @@
 #include <QVariantMap>
 #include <QVector>
 
+#include "archivebrowser.h"
 #include "foldermodel.h"
 
 // The state behind `stash preview`: the file being looked at, its siblings
@@ -30,8 +31,19 @@ class Previewer : public QObject {
     Q_PROPERTY(int index READ index NOTIFY listed)
     Q_PROPERTY(QVariantMap item READ item NOTIFY changed)
     Q_PROPERTY(QString viewer READ viewer NOTIFY changed)
+    Q_PROPERTY(QString textSubKind READ textSubKind NOTIFY changed)
     Q_PROPERTY(QString url READ url NOTIFY changed)
     Q_PROPERTY(QString text READ text NOTIFY changed)
+    Q_PROPERTY(QVariantMap metadata READ metadata NOTIFY changed)
+    Q_PROPERTY(QString encodingUsed READ encodingUsed NOTIFY changed)
+    // Safe read-only archive browser state (Phase 12.4–12.5).
+    Q_PROPERTY(QString archiveFolder READ archiveFolder NOTIFY archiveChanged)
+    Q_PROPERTY(QString archiveFilter READ archiveFilter WRITE setArchiveFilter NOTIFY archiveChanged)
+    Q_PROPERTY(QVariantList archiveEntries READ archiveEntries NOTIFY archiveChanged)
+    Q_PROPERTY(bool archiveTruncated READ archiveTruncated NOTIFY archiveChanged)
+    Q_PROPERTY(bool archiveEncrypted READ archiveEncrypted NOTIFY archiveChanged)
+    Q_PROPERTY(QString archiveError READ archiveError NOTIFY archiveChanged)
+    Q_PROPERTY(QString archiveStatus READ archiveStatus NOTIFY archiveChanged)
     // A text's opening part, or the type of a file its name gave none, is
     // still being read: until it's in, whether it's a long text (whether ↑
     // and ↓ scroll it or step past it) isn't known.
@@ -64,8 +76,25 @@ public:
     int index() const { return m_index; }
     QVariantMap item() const;
     QString viewer() const { return m_viewer; }
+    QString textSubKind() const;
     QString url() const;
     QString text() const { return m_text; }
+    QVariantMap metadata() const { return m_metadata; }
+    QString encodingUsed() const { return m_encodingUsed; }
+    QString archiveFolder() const { return m_archiveFolder; }
+    QString archiveFilter() const { return m_archiveFilter; }
+    void setArchiveFilter(const QString &filter);
+    QVariantList archiveEntries() const;
+    bool archiveTruncated() const { return m_archiveTruncated; }
+    bool archiveEncrypted() const { return m_archiveEncrypted; }
+    QString archiveError() const { return m_archiveError; }
+    QString archiveStatus() const { return m_archiveStatus; }
+
+    // Archive browser actions (Phase 12.4–12.5).
+    Q_INVOKABLE void enterArchiveFolder(const QString &path);
+    Q_INVOKABLE void upArchiveFolder();
+    Q_INVOKABLE bool extractArchiveSelection(const QStringList &memberPaths, const QString &destinationDir);
+    Q_INVOKABLE QString previewArchiveMemberText(const QString &memberPath);
     bool readingText() const { return m_readingText; }
     QString type() const;
     QString home() const;
@@ -100,7 +129,7 @@ public:
     // The opening part of a text file, ending at a line when there's more,
     // or nothing when it looks binary. Laying out text takes the UI thread
     // about a third of a millisecond per KB, so the preview reads 128 KB.
-    static QString readText(const QString &path, qint64 limit = 128 * 1024);
+    static QString readText(const QString &path, qint64 limit = 128 * 1024, QString *encodingOut = nullptr);
     // The top of a Markdown text up to the line where its tables pass
     // `cells` cells: laid out, each costs the UI thread about as much as a
     // whole line of prose, and a long table froze the preview for seconds.
@@ -108,6 +137,7 @@ public:
 
 signals:
     void changed();
+    void archiveChanged();
     void listed();
     // The item was handed to its app, and the preview has done its part.
     void opened();
@@ -127,6 +157,15 @@ private:
     int m_index = -1;
     QString m_viewer;
     QString m_text;
+    QString m_encodingUsed;
+    QVariantMap m_metadata;
+    QList<ArchiveBrowser::Member> m_archiveMembers;
+    QString m_archiveFolder;
+    QString m_archiveFilter;
+    bool m_archiveTruncated = false;
+    bool m_archiveEncrypted = false;
+    QString m_archiveError;
+    QString m_archiveStatus;
     // The type read from what the shown file holds when its name gave none, for this showing only: a file written since is read again.
     QString m_readType;
     // Where an invalid symlink points, shown in the preview window.

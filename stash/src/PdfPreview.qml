@@ -1,4 +1,6 @@
 import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import QtQuick.Pdf
 import "Format.js" as Format
 
@@ -12,8 +14,14 @@ Item {
 
     property var activeSelection: null
     property int activeSelectionPage: -1
+    property bool searchOpen: false
     readonly property var tracked: new WeakSet()
 
+    function toggleSearch() {
+        searchOpen = !searchOpen
+        if (searchOpen)
+            pdfSearchInput.forceActiveFocus()
+    }
     function fit() { view.scaleToWidth(Math.min(width - 48, 960), height) }
     function zoomBy(factor) { view.renderScale = Math.max(0.1, Math.min(10, view.renderScale * factor)) }
     function scroll(direction) { page(direction) }
@@ -75,10 +83,69 @@ Item {
         onStatusChanged: if (doc.status === PdfDocument.Ready) Qt.callLater(() => { pdf.fit(); pdf.trackSelections() })
     }
 
+    Shortcut { sequence: "Ctrl+F"; context: Qt.WindowShortcut; onActivated: pdf.toggleSearch() }
+    PdfSearchModel {
+        id: searchModel
+        document: doc
+        searchString: pdfSearchInput.text
+    }
+    Rectangle {
+        id: searchBar
+        visible: pdf.searchOpen
+        z: 10
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: 12
+        width: Math.min(parent.width - 24, Math.round(340 * theme.textScale))
+        height: Math.round(38 * theme.textScale)
+        radius: Math.min(6, theme.radius)
+        color: theme.background
+        border.width: 1
+        border.color: theme.accent
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 6
+            spacing: 4
+            PlainField {
+                id: pdfSearchInput
+                Layout.fillWidth: true
+                placeholderText: qsTr("Find in PDF…")
+                onAccepted: searchModel.currentResult = (searchModel.currentResult + 1) % Math.max(1, searchModel.count)
+                Keys.onEscapePressed: pdf.searchOpen = false
+            }
+            StashText {
+                size: 11
+                color: theme.secondaryForeground
+                text: pdfSearchInput.text.length > 0 && searchModel.count > 0
+                    ? qsTr("%1/%2").arg(searchModel.currentResult + 1).arg(searchModel.count) : ""
+            }
+            IconButton {
+                glyph: "back"
+                glyphSize: 12
+                implicitWidth: 24; implicitHeight: 24
+                enabled: searchModel.count > 0
+                onClicked: searchModel.currentResult = (searchModel.currentResult - 1 + searchModel.count) % searchModel.count
+            }
+            IconButton {
+                glyph: "forward"
+                glyphSize: 12
+                implicitWidth: 24; implicitHeight: 24
+                enabled: searchModel.count > 0
+                onClicked: searchModel.currentResult = (searchModel.currentResult + 1) % searchModel.count
+            }
+            IconButton {
+                glyph: "close"
+                glyphSize: 12
+                implicitWidth: 24; implicitHeight: 24
+                onClicked: { pdf.searchOpen = false; pdfSearchInput.text = "" }
+            }
+        }
+    }
     PdfMultiPageView {
         id: view
         anchors.fill: parent
         document: doc
+        searchModel: searchModel
         visible: doc.status === PdfDocument.Ready
         Component.onCompleted: pdf.trackSelections()
     }
