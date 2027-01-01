@@ -293,16 +293,6 @@ fn tile_glyph(
 }
 
 fn resolve_monospace_font() -> Result<PathBuf> {
-    let mut candidates = vec![PathBuf::from(
-        "/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf",
-    )];
-    if let Some(home) = env::var_os("HOME").map(PathBuf::from) {
-        candidates.push(home.join(".local/share/fonts/JetBrainsMonoNerdFont-Regular.ttf"));
-        candidates.push(home.join(".fonts/JetBrainsMonoNerdFont-Regular.ttf"));
-    }
-    if let Some(path) = candidates.into_iter().find(|path| path.is_file()) {
-        return Ok(path);
-    }
     let output = Command::new("fc-match")
         .args([
             "-f",
