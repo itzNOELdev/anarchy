@@ -37,6 +37,8 @@ jobs:
           skip-if-available: '64G'
       - uses: actions/checkout@v7.0.1
         with:
+          # A PR merge has the base as a parent. A push may span many commits.
+          fetch-depth: ${{ !inputs.session-test && '1' || github.event_name == 'push' && '0' || '2' }}
           persist-credentials: false
       - name: Name its place in the registry
         run: echo "REPOSITORY=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$IMAGE_NAME" >>"$GITHUB_ENV"
@@ -69,14 +71,16 @@ jobs:
         run: sudo packaging/published --image "localhost/$IMAGE_NAME:ci"
       # The image has no Qt development tools, so the lint runs in a copy of it
       # that does.
-      - name: Lint the shell's QML
+      - name: Lint the shell's QML and JavaScript
         if: inputs.session-test
+        env:
+          LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
         run: |
           sudo podman build --pull=never --tag localhost/lint:ci - <<EOF
           FROM localhost/$IMAGE_NAME:ci
           RUN dnf -y install qt6-qtdeclarative-devel
           EOF
-          sudo REYNARD_TEST_IMAGE=localhost/lint:ci reynard/test/in-image bash test/shell.d/qmllint-test.sh | tee "$RUNNER_TEMP/qmllint.log"
+          sudo REYNARD_TEST_IMAGE=localhost/lint:ci reynard/test/in-image bash test/shell.d/qmllint-test.sh "$LINT_BASE" | tee "$RUNNER_TEMP/qmllint.log"
           # Skipped is not passed.
           grep -q '^ok - all' "$RUNNER_TEMP/qmllint.log"
           # These Qt tests can only run in the image with development tools.

@@ -18,39 +18,32 @@ if [[ -z $qmllint_bin ]]; then
   exit 0
 fi
 
-qml_list=$(find "$ROOT/shell" -name '*.qml' -type f | sort)
-[[ -n $qml_list ]] || fail "shell QML files exist under $ROOT/shell"
-mapfile -t qml_files <<<"$qml_list"
-
-# Expose the checkout's shell/ tree under the `qs` import URI so qmllint
-# resolves `import qs.Commons` and `import qs.Ui` against this checkout.
-import_root=$(mktemp -d)
-trap 'rm -rf "$import_root"' EXIT
-ln -s "$ROOT/shell" "$import_root/qs"
-
-import_args=(-I "$import_root")
-[[ -d /usr/lib64/qt6/qml ]] && import_args+=(-I /usr/lib64/qt6/qml)
-
-json_out="$import_root/qmllint.json"
-err_out="$import_root/qmllint.err"
-"$qmllint_bin" --json "$json_out" "${import_args[@]}" "${qml_files[@]}" 2>"$err_out" || true
-
-if [[ ! -s $json_out ]]; then
-  fail "qmllint produced JSON report ($(cat "$err_out"))"
+# CI passes a base revision. The extra categories have existing warnings,
+# so compare both trees using the very same Qt and Quickshell metadata.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+if (( $# )); then
+  repo=$(dirname "$ROOT")
+  git -C "$repo" -c safe.directory="$repo" archive --format=tar "$1" -- reynard/shell | tar -xf - -C "$work"
 fi
 
-# Filter only the Qt 6.12 / Quickshell .qmltypes metadata false positives
-# that cannot be suppressed inline without masking real ImportFailure errors:
-#   - shell/shell.qml: Quickshell's ShellRoot qmltypes references PostReloadHook
-#   - a PanelWindow's margins, and polkit's Identity, which Quickshell exports no type for
-#   - shell/plugins/bar/widgets/Tray.qml: inline component SectionArea inside Loader
-if violations=$(python3 - "$ROOT" "$json_out" "${qml_files[@]}" <<'PY'
-import json, os, sys
+python3 - "$ROOT" "$work" "$qmllint_bin" <<'PY'
+from collections import Counter
+import json
+from pathlib import Path
+import subprocess
+import sys
 
-root = os.path.realpath(sys.argv[1])
-data = json.load(open(sys.argv[2]))
-expected = {os.path.relpath(os.path.realpath(p), root) for p in sys.argv[3:]}
+root, work, qmllint = map(Path, sys.argv[1:])
+base = work / "reynard"
+incremental = {
+  "block-scope-var-declaration", "id-shadows-member", "incompatible-type",
+  "missing-property", "property-override", "renamed-type", "uncreatable-type",
+  "unqualified",
+}
 
+# Qt 6.12 and Quickshell metadata gaps. Match individual messages so other
+# import and type errors in the same files still fail the test.
 KNOWN_METADATA_BUGS = {
   ("shell/shell.qml", "import", "PostReloadHook was not found. Did you add all imports and dependencies?"),
   ("shell/plugins/bar/widgets/Tray.qml", "import", "SectionArea was not found. Did you add all imports and dependencies?"),
@@ -59,29 +52,61 @@ KNOWN_METADATA_BUGS = {
   ("shell/plugins/polkit/PolkitAgent.qml", "unresolved-type", 'Type "qs::service::polkit::Identity" of property "selectedIdentity" not found. This is likely due to a missing dependency entry or a type not being exposed declaratively.'),
 }
 
-issues = []
-reported = set()
-for entry in data.get("files", []):
-  rel = os.path.relpath(os.path.realpath(entry["filename"]), root)
-  reported.add(rel)
-  for w in entry.get("warnings", []):
-    wid = w.get("id", "")
-    msg = w.get("message", "")
-    if (rel, wid, msg) in KNOWN_METADATA_BUGS:
-      continue
-    issues.append(f"{rel}:{w.get('line', 0)}:{w.get('column', 0)}: [{wid}] {msg}")
+def lint(tree, name):
+  files = sorted(p for p in (tree / "shell").rglob("*")
+                 if p.suffix in {".qml", ".js", ".mjs"} and p.is_file())
+  if not files:
+    sys.exit(f"No shell sources under {tree}")
+  imports = work / name
+  imports.mkdir()
+  (imports / "qs").symlink_to(tree / "shell")
+  report = imports / "report.json"
+  args = [qmllint, "--json", report, "-I", imports, "-I", "/usr/lib64/qt6/qml"]
+  if base.exists():
+    for category in sorted(incremental):
+      args.extend(["--" + category, "warning"])
+  # Qt 6.12 exits 255 for diagnostics, including the metadata gaps above.
+  result = subprocess.run(args + files)
+  if result.returncode not in (0, 255):
+    result.check_returncode()
+  entries = json.loads(report.read_bytes())["files"]
+  missing = set(files) - {Path(entry["filename"]) for entry in entries}
+  if missing:
+    sys.exit("qmllint omitted " + ", ".join(map(str, sorted(missing))))
+  return entries
 
-missing = sorted(expected - reported)
-for rel in missing:
-  issues.append(f"{rel}:0:0: [missing-report] qmllint omitted file from JSON report")
+def diagnostics(tree, entries):
+  for entry in entries:
+    path = Path(entry["filename"])
+    rel = str(path.relative_to(tree))
+    if not entry["success"] and not entry["warnings"]:
+      sys.exit(f"{rel}: qmllint failed without a diagnostic")
+    lines = path.read_text().split("\n")
+    for warning in entry["warnings"]:
+      category = warning.get("id", "")
+      # Component names in Qt diagnostics can include the absolute checkout path.
+      message = warning["message"].replace(str(tree) + "/", "")
+      if (rel, category, message) in KNOWN_METADATA_BUGS:
+        continue
+      line = warning.get("line", 0)
+      key = None
+      if category in incremental and warning["type"] == "warning":
+        # A moved line retains its warning. A second copy needs its own match.
+        key = (rel, category, message, lines[line - 1].strip() if line else "")
+      yield key, f"{rel}:{line}:{warning.get('column', 0)}: [{category}] {message}"
 
-if issues:
-  print("\n".join(issues))
-  sys.exit(1)
+known = Counter()
+if base.exists():
+  known.update(key for key, _ in diagnostics(base, lint(base, "before")) if key)
+entries = lint(root, "after")
+failed = False
+for key, message in diagnostics(root, entries):
+  if known[key]:
+    known[key] -= 1
+  else:
+    print(message, file=sys.stderr)
+    failed = True
+if failed:
+  sys.exit("not ok - shell QML and JavaScript pass qmllint")
+print(f"ok - all {len(entries)} shell QML and JavaScript files pass qmllint")
 PY
-); then
-  pass "all ${#qml_files[@]} shell QML files pass qmllint"
-else
-  printf '%s\n' "$violations" >&2
-  fail "shell QML files pass qmllint"
-fi

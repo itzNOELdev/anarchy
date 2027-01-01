@@ -20,6 +20,12 @@ From the repository root, run `packaging/lint` to check tracked Bash scripts acr
 
 The default comparison is the working tree against `HEAD`. Pass a commit to include committed changes, for example `packaging/lint origin/main`. CI uses the pull request base or the commit before the push. Both sides run through the same installed ShellCheck version.
 
+## Quickshell lint and Qt tests
+
+Run `bash test/shell.d/qmllint-test.sh` from `reynard/` to lint the shell's QML and JavaScript with the checkout exposed as the `qs` import. Pass a base revision such as `origin/main` to also check for new warnings in the categories disabled in `shell/.qmllint.ini`. This mode needs a Git checkout. It compares both trees with the same Qt tools, matching warnings by file, category, message and source line text.
+
+The standard image omits Qt development tools. The session image job adds `qt6-qtdeclarative-devel` to a disposable copy, requires a complete lint report and runs the offscreen Qt tests there. To use that copy locally, set `REYNARD_TEST_IMAGE` to its tag and run `test/in-image bash test/shell.d/qmllint-test.sh origin/main`.
+
 ## Suite map
 
 `./test/all` runs both suites below and keeps going when one fails, so a single
