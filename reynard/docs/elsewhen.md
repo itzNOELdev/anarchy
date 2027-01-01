@@ -395,10 +395,10 @@ The rule is Qt's CLDR data and it is not a survey of thermometers: Liberia, whic
 No pointer can be injected into the running shell, but `qmltestrunner` synthesises real mouse events into an offscreen window, and the structures worth checking are small enough to rebuild in a test:
 
 ```bash
-QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input test/shell.d/elsewhen/qml
+QT_QPA_PLATFORM=offscreen qmltestrunner-qt6 -input test/shell.d/elsewhen/qml
 ```
 
-Use that full path. `/usr/bin/qmltestrunner` is the Qt5 binary; it exits 0 having run nothing and printed nothing, which looks exactly like success.
+Use the name with `-qt6`, from `qt6-qtdeclarative-devel`. A plain `qmltestrunner`, where there is one, is Qt5's; it exits 0 having run nothing and printed nothing, which looks exactly like success.
 
 A click on an item in front does not also reach a `MouseArea` behind it.
 
