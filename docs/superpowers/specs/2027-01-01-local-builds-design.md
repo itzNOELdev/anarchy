@@ -47,16 +47,22 @@ Skipped here: rechunking and the strongest compression, which only make download
 
 The recipe runner moves from `reynard-linux/packages` into this repository, and both use it.
 
-## Trying a change without building
+## Running the desktop from a checkout
 
-`reynard dev try <checkout>` is a link that lasts until the computer restarts. After logging out and in, the desktop runs its commands, shell, themes and defaults from the checkout.
+Two commands point the desktop at a checkout without building, and differ only in how long it lasts:
 
-- It is today's repoint of `REYNARD_PATH`, written to `/run/reynard/try/<uid>` instead of `/etc/reynard.conf`. `/run` is emptied at every start, so nothing is left to undo.
-- It counts only for the administrator who started it. The others, the login screen and the system's services keep the image's files.
-- `reynard dev try --stop` ends it sooner, also at the next login, and `reynard dev status` says whether one is on.
-- It covers what is found through `REYNARD_PATH`. An app, a file in `/etc` or anything deeper takes `reynard image build`.
+| Command | Lasts | Written to |
+| --- | --- | --- |
+| `reynard dev try <checkout>` | until the computer restarts | `/run/reynard/dev/<uid>`, which every start empties |
+| `reynard dev link <checkout>` | until `reynard dev unlink` | `/etc/reynard/dev/<uid>` |
 
-`reynard dev link` and `unlink` are removed, with `/etc/reynard.conf` and the `sudo` rule they wrote: a link that outlives updates leaves an old desktop on a newer system.
+- Both are today's repoint of `REYNARD_PATH`, in one shared piece of code, and count from the next login. With both on, `try` wins, and the link is back after the restart.
+- `reynard dev unlink` ends whichever are on. `reynard dev status` says which is on and where it points.
+- They count only for the administrator who started them. The others, the login screen and the system's services keep the image's files.
+- They cover what is found through `REYNARD_PATH`: commands, shell, themes and defaults. An app, a file in `/etc` or anything deeper takes `reynard image build`.
+- A link outlives updates, so after one `reynard update` says that the desktop still runs from the checkout.
+
+`/etc/reynard.conf` goes. So does the `sudo` rule `link` writes, if `sudo` keeping an administrator's own `PATH` proves to cover it.
 
 ## Who may
 
@@ -66,14 +72,14 @@ The recipe runner moves from `reynard-linux/packages` into this repository, and 
 | Rebuild what was already approved, during `reynard update` | yes | as "Update the system" is set |
 | Switch the channel between Stable and Latest | password | as "Switch the edition or channel" is set |
 | Change the package list or Containerfile | password | an administrator types theirs |
-| Dev builds and `reynard dev try` | password | no |
+| Dev builds, `reynard dev try` and `link` | password | no |
 
 A Dev checkout has to belong to an administrator, and nobody else may be able to write in it or the folders above it, as its code becomes the system.
 
 ## Checks
 
 - Tests for the list (add, remove, both at once, an own Containerfile, a damaged file), the choice of apps to build, and the checkout's ownership.
-- In a VM: each channel from Stable and back, an update with a package list, a failed and a stopped build, going back a version, a full disk, and `dev try` that is gone after a restart and never reaches another user.
+- In a VM: each channel from Stable and back, an update with a package list, a failed and a stopped build, going back a version, a full disk, `dev try` gone after a restart, `dev link` still there, and neither reaching another user.
 - Once with SELinux on.
 - Build times measured on the average user's computer before the manual names one.
 - A manual chapter, and Settings > General > Updates shows the channel and the added packages.
