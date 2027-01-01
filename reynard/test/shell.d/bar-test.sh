@@ -410,6 +410,20 @@ const utilSource = fs.readFileSync(root + '/shell/Commons/Util.qml', 'utf8')
 const utilSections = JSON.parse(utilSource.match(/readonly property var barSections: (\[[^\]]*\])/)[1])
 assertDeepEqual(bar.sections, ['left', 'centerBegin', 'center', 'centerEnd', 'right', 'tray'], 'the bar runs left, centerBegin, center, centerEnd, right, with tray in the tray\'s drawer')
 assertDeepEqual(utilSections, bar.sections, 'Util and BarModel list the same bar sections')
+
+// Everything the shell launches goes through env with this prefix, whichever of
+// the two variables the session had set.
+const childEnvPrefix = utilSource.match(/function childEnvPrefix\(\) \{[\s\S]*?\n  \}\n/)[0]
+for (const saved of [{}, { QT_QPA_PLATFORMTHEME: 'qtengine' }, { INTEL_DEBUG: 'bat' }, { QT_QPA_PLATFORMTHEME: 'qtengine', INTEL_DEBUG: 'bat' }]) {
+  const Quickshell = { env: name => saved[name.replace('REYNARD_CHILD_', '')] || '' }
+  const argv = new Function('Quickshell', childEnvPrefix + 'return childEnvPrefix()')(Quickshell)
+    .concat(['bash', '-c', 'printf "%s %s %s" "${QT_QPA_PLATFORMTHEME-unset}" "${INTEL_DEBUG-unset}" "${MALLOC_CONF-unset}"'])
+  const run = require('child_process').spawnSync(argv[0], argv.slice(1), {
+    encoding: 'utf8', env: { PATH: process.env.PATH, QT_QPA_PLATFORMTHEME: 'shell', INTEL_DEBUG: 'reemit', MALLOC_CONF: 'shell' }
+  })
+  assertEqual(run.stdout, `${saved.QT_QPA_PLATFORMTHEME || 'unset'} ${saved.INTEL_DEBUG || 'unset'} unset`,
+    `a launched app starts with its own environment (${Object.keys(saved).join(' and ') || 'nothing'} set)`)
+}
 const trayModel = requireFromRoot('shell/plugins/bar/widgets/TrayModel.js')
 for (const section of bar.sections)
   assert(trayModel.layoutHasWidget({ [section]: ['reynard.dropbox'] }, 'reynard.dropbox'), `the tray finds a widget in ${section}`)

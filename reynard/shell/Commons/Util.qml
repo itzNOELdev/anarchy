@@ -100,22 +100,26 @@ QtObject {
   }
 
   function childEnvPrefix() {
-    var prefix = [
-      "env",
-      "-u", "MALLOC_CONF",
-      "-u", "QT_NO_XDG_DESKTOP_PORTAL",
-      "-u", "REYNARD_CHILD_QT_QPA_PLATFORMTHEME",
-      "-u", "REYNARD_CHILD_INTEL_DEBUG",
-      "-u", "REYNARD_STARTUP_BACKGROUND",
-      "-u", "REYNARD_STARTUP_COVER_IMAGE"
+    var unset = [
+      "MALLOC_CONF",
+      "QT_NO_XDG_DESKTOP_PORTAL",
+      "REYNARD_CHILD_QT_QPA_PLATFORMTHEME",
+      "REYNARD_CHILD_INTEL_DEBUG",
+      "REYNARD_STARTUP_BACKGROUND",
+      "REYNARD_STARTUP_COVER_IMAGE"
     ]
-    var savedTheme = Quickshell.env("REYNARD_CHILD_QT_QPA_PLATFORMTHEME")
-    if (savedTheme && savedTheme.length > 0) prefix.push("QT_QPA_PLATFORMTHEME=" + savedTheme)
-    else prefix.push("-u", "QT_QPA_PLATFORMTHEME")
-    var savedIntelDebug = Quickshell.env("REYNARD_CHILD_INTEL_DEBUG")
-    if (savedIntelDebug && savedIntelDebug.length > 0) prefix.push("INTEL_DEBUG=" + savedIntelDebug)
-    else prefix.push("-u", "INTEL_DEBUG")
-    return prefix
+    // env takes no option after the first assignment: it would look for a
+    // program named "-u", and nothing the shell launches would start.
+    var set = []
+    var names = ["QT_QPA_PLATFORMTHEME", "INTEL_DEBUG"]
+    for (let i = 0; i < names.length; i++) {
+      const saved = Quickshell.env("REYNARD_CHILD_" + names[i])
+      if (saved && saved.length > 0) set.push(names[i] + "=" + saved)
+      else unset.push(names[i])
+    }
+    var prefix = ["env"]
+    for (let i = 0; i < unset.length; i++) prefix.push("-u", unset[i])
+    return prefix.concat(set)
   }
 
   function execDetached(command) {
