@@ -181,3 +181,18 @@ load_module()
 check(#applied == 0, "a scale for every monitor is a choice for each")
 ' || fail "monitors start at the scale that suits them unless one was chosen"
 pass "monitors start at the scale that suits them unless one was chosen"
+
+# A choice saved in the panel names the connector, and keeps what the monitor's
+# rule by description says besides. Settings writes those after it was applied,
+# and has it applied once more.
+printf '%s\t%s\t%s\t%s\n' "" "" "2" "Dell" >"$settings"
+run_lua '
+plug("DP-1", "Dell", { description = "Dell Inc. U2723QE 1", width = 3840, height = 2160, scale = 1.5, x = 0, y = 0 })
+load_module()
+hl.monitor({ output = "desc:Dell Inc. U2723QE 1", mode = "3840x2160@60", scale = 1.5, bitdepth = 10 })
+o.monitor_settings.apply(true)
+local last = applied[#applied]
+check(last.output == "DP-1" and last.scale == 2 and last.bitdepth == 10 and last.mode == "3840x2160@60",
+  "the saved scale wins and the rest of the rule stays")
+' || fail "a saved scale goes on from the monitor's own rule"
+pass "a saved scale goes on from the monitor's own rule"

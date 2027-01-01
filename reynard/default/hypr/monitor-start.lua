@@ -16,23 +16,8 @@ local order = {}
 
 local hl_monitor = hl.monitor
 
--- From here on, note every rule made. Called after Reynard's own catch-all.
-function M.watch()
-  hl.monitor = function(spec)
-    if type(spec) == "table" and type(spec.output) == "string" then
-      if not rules[spec.output] then
-        rules[spec.output] = {}
-        order[#order + 1] = spec.output
-      end
-      for field, value in pairs(spec) do
-        rules[spec.output][field] = value
-      end
-    end
-    return hl_monitor(spec)
-  end
-end
-
--- The rule written for this monitor, by connector or description.
+-- The latest rule written for this monitor, by connector or description, which
+-- is the one Hyprland follows.
 local function own_rule(monitor)
   for i = #order, 1, -1 do
     local output = order[i]
@@ -41,6 +26,46 @@ local function own_rule(monitor)
       or (description and (monitor.description or ""):sub(1, #description) == description) then
       return rules[output]
     end
+  end
+end
+
+local function note(spec)
+  for i, output in ipairs(order) do
+    if output == spec.output then
+      table.remove(order, i)
+      break
+    end
+  end
+  order[#order + 1] = spec.output
+  rules[spec.output] = rules[spec.output] or {}
+  for field, value in pairs(spec) do
+    rules[spec.output][field] = value
+  end
+end
+
+-- From here on, note every rule made. Called after Reynard's own catch-all.
+--
+-- One naming a connector, as the display panel's do, would also hide a rule the
+-- monitor has by description, 10-bit color and all, since Hyprland follows only
+-- the latest. So it goes on from that one.
+function M.watch()
+  hl.monitor = function(spec)
+    if type(spec) ~= "table" or type(spec.output) ~= "string" then
+      return hl_monitor(spec)
+    end
+    local whole = {}
+    for _, monitor in ipairs(hl.get_monitors()) do
+      if monitor.name == spec.output then
+        for field, value in pairs(own_rule(monitor) or {}) do
+          whole[field] = value
+        end
+      end
+    end
+    for field, value in pairs(spec) do
+      whole[field] = value
+    end
+    note(whole)
+    return hl_monitor(whole)
   end
 end
 

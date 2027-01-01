@@ -359,3 +359,9 @@ if HOME="$home_dir" PATH="$stub_bin:$ROOT/bin:$PATH" "$ROOT/bin/reynard-hyprland
 fi
 [[ ! -e $settings_file ]] || fail "monitor persist saves nothing when it refuses"
 pass "monitor persist refuses a setting that would misconfigure the monitor"
+
+fresh
+REYNARD_TEST_OTHER_MONITOR_SCALE=1 run_scaling 1.6
+HOME="$home_dir" PATH="$stub_bin:$ROOT/bin:$PATH" REYNARD_TEST_HYPRCTL_EVAL_OUT="$eval_out" "$ROOT/bin/reynard-hyprland-monitor-persist" --forget eDP-1
+[[ -z $(setting eDP-1) && -n $(setting DP-1) ]] || fail "monitor persist forgets one monitor and no other" "$(<"$settings_file")"
+pass "monitor persist forgets one monitor's settings"
