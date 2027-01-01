@@ -54,12 +54,14 @@ GRAPHICS=(
   vulkan-tools nvtop
 )
 
+# The last two are what the speaker tunings of some laptops are made with.
 AUDIO=(
   alsa-ucm pipewire alsa-utils alsa-tools wireplumber pipewire-alsa pipewire-libs pipewire-v4l2
   alsa-ucm-utils pipewire-gstreamer pipewire-libs-extra pipewire-pulseaudio
   alsa-topology-utils pipewire-config-raop pipewire-config-rates
   pipewire-plugin-libcamera pipewire-jack-audio-connection-kit
   pipewire-jack-audio-connection-kit-libs
+  pipewire-module-filter-chain-lv2 lsp-plugins-lv2
 )
 
 CAMERA=(
