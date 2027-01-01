@@ -9,7 +9,7 @@ if grep -rlE '^(Path[A-Za-z]+|DirectoryNotEmpty)=.*/usr/share/reynard/migrations
 fi
 pass "no unit watches the migration directory, so package updates cannot trigger the notifier"
 
-# Hyprland lives in session.slice/wayland-wm@hyprland.desktop.service. Marking
+# Hyprland lives in session.slice, in its wayland-wm@ service. Marking
 # any ancestor of that as a kill candidate puts the compositor back in the
 # victim pool, which is the crash this whole thing exists to prevent.
 oomd_slice="$ROOT/default/systemd/user/app.slice.d/10-oomd.conf"

@@ -82,7 +82,7 @@ SYSTEM=(
   xsel mise which xclip otter audit fwupd polkit udisks2 flatpak freerdp plymouth
   cliphist i2c-tools uresourced dbus-daemon homebrew shadow-utils wl-clipboard
   nodejs26-bin inotify-tools unbound-anchor usb_modeswitch zram-generator
-  nodejs26-npm-bin kernel-tools-libs systemd-oomd-defaults fuse
+  nodejs26-npm-bin kernel-tools-libs fuse
   fuse3 fuse-libs fuse3-libs fuse-common crun bootc podman
 )
 
@@ -163,4 +163,9 @@ install_rpms "kernel-modules-extra-$kernel" "kernel-devel-matched-$kernel" $(kmo
 dnf5 remove -y nano htop micro toolbox firefox firefox-langpacks fdk-aac-free \
   fedora-repos-archive glibc-minimal-langpack jack-audio-connection-kit \
   gstreamer1-plugins-bad-free gstreamer1-plugins-bad-free-extras
+# Fedora has the out-of-memory guard end programs in any part of a session, the
+# compositor's included. Ours may end apps only (app.slice.d/10-oomd.conf).
+if rpm -q systemd-oomd-defaults; then
+  dnf5 remove -y --no-autoremove systemd-oomd-defaults
+fi
 dnf5 autoremove -y

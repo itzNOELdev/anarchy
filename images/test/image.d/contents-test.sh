@@ -24,6 +24,17 @@ test_desktop_installed() {
   fi
 }
 
+# A package's drop-in for every slice has made the compositor fair game before.
+test_memory_guard_spares_the_session() {
+  local found
+  found=$(in_image 'grep -rlE "^ManagedOOM(MemoryPressure|Swap)=kill" /usr/lib/systemd/{system,user} /etc/systemd || true')
+  if [[ $found == "/usr/lib/systemd/user/app.slice.d/10-oomd.conf" ]]; then
+    pass "systemd-oomd may end apps and nothing else"
+  else
+    fail "systemd-oomd may end apps and nothing else" "$found"
+  fi
+}
+
 test_reynard_icon_font_registered() {
   local resolved
   if resolved=$(in_image "fc-match --format='%{file}' 'reynard:charset=f2000'") &&
