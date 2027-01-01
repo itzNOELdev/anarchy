@@ -42,7 +42,7 @@ FROM ${REYNARD_IMAGE}
 
 # The repositories Reynard is built with, for this build only. Without the #, dnf
 # finds their packages too; conflicts between them are yours to sort out.
-# RUN cp /usr/share/reynard/image/repos/*.repo /etc/yum.repos.d/
+# RUN cp -r /usr/share/reynard/image/repos/. /etc/
 
 # Your changes go here.
 RUN dnf -y install htop
@@ -60,7 +60,7 @@ RUN bootc container lint
 
 ### The repositories we build with
 
-Our build deletes its extra repositories when it is done, and the installed system never has them. Their files, with the order our build gives them, are kept in `/usr/share/reynard/image/repos/`, where `dnf` doesn't look. The one line in the Containerfile copies them in, for somebody who wants everything our build can reach. They are deleted again after the last layer, as in our own build. No command turns them on, and the package list never uses them.
+Our build deletes its extra repositories when it is done, and the installed system never has them. `finish.sh` moves the very files it used to `/usr/share/reynard/image/repos/`, where `dnf` doesn't look, instead of deleting them: `yum.repos.d/` with each repository, and `dnf/repos.override.d/` with which are on and which comes first. Nothing is written out a second time, so they can't differ from our build's. The one line in the Containerfile copies both in, for somebody who wants everything our build can reach. They are deleted again after the last layer, as in our own build. No command turns them on, and the package list never uses them.
 
 ## Files
 
