@@ -11,14 +11,18 @@ StashDialog {
     property var result: ({ rows: [], leftOnly: 0, rightOnly: 0, changed: 0, equal: 0, uncertain: 0, error: "" })
 
     title: qsTr("Compare Folders")
-    dialogWidth: 680
+    cardWidth: 680
+    onScrimClicked: close()
 
     function openFor(leftDir, rightDir) {
         leftPath = leftDir
         rightPath = rightDir
         result = windows.compareFolders(leftDir, rightDir)
-        open()
+        up = true
+        closeButton.forceActiveFocus()
     }
+    function close() { up = false }
+    Keys.onEscapePressed: dialog.close()
 
     function statusLabel(status) {
         switch (status) {
@@ -126,13 +130,12 @@ StashDialog {
         }
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        Item { Layout.fillWidth: true }
+    actions: [
         PlainButton {
+            id: closeButton
             text: qsTr("Close")
             primary: true
             onClicked: dialog.close()
         }
-    }
+    ]
 }

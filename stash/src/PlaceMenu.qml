@@ -38,16 +38,6 @@ StashMenu {
         onTriggered: menu.renameRequested(menu.place.path)
     }
     StashMenuItem {
-        shown: typeof chooser === "undefined" || !chooser
-        text: qsTr("Open in New Tab")
-        onTriggered: menu.openInTabRequested(menu.place.path, true)
-    }
-    StashMenuItem {
-        shown: typeof chooser === "undefined" || !chooser
-        text: qsTr("Open in Background Tab")
-        onTriggered: menu.openInTabRequested(menu.place.path, false)
-    }
-    StashMenuItem {
         text: menu.pinned ? qsTr("Unpin") : qsTr("Hide")
         onTriggered: menu.pinned ? places.unpin(menu.place.path) : places.hideFromHome(menu.place.path)
     }
@@ -62,6 +52,16 @@ StashMenu {
         enabled: menu.pinIndex >= 0 && menu.pinIndex < menu.section.length - 1
         text: qsTr("Move Down")
         onTriggered: menu.movePinRequested(menu.place.path, menu.section[menu.pinIndex + 1].path)
+    }
+    StashMenuItem {
+        shown: typeof chooser === "undefined" || !chooser
+        text: qsTr("Open in New Tab")
+        onTriggered: menu.openInTabRequested(menu.place.path, true)
+    }
+    StashMenuItem {
+        shown: typeof chooser === "undefined" || !chooser
+        text: qsTr("Open in Background Tab")
+        onTriggered: menu.openInTabRequested(menu.place.path, false)
     }
     MenuLine { }
     StashMenuItem {

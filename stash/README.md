@@ -10,7 +10,9 @@ Files (`stash`) is Reynard's file manager. It's one quiet window that follows yo
 - **Network** in the sidebar or Ctrl+K opens server connections. Enter `smb://nas/share`, a Windows UNC path, `sftp://user@host`, `davs://host/path`, or an NFS export. Save an address for later or open it directly. Enter credentials only in the sign-in prompt. Connected GVfs shares can be opened or disconnected here. Stash needs gvfs-fuse and the matching GVfs backends.
 - **LocalSend** in the sidebar or Ctrl+Shift+K opens nearby sharing. Select files or folders first, or use Share → LocalSend from their context menu. Choose a device to send. To receive, keep the dialog open and review the sender, address, filenames and size before accepting. Stash saves to Downloads, keeps duplicate names separate and puts nested transfers in a new folder. Closing the dialog ends discovery and cancels pending work.
 - **Right-click** (or Alt+Enter) to open with another app, rename, duplicate, compress, share by Dropbox link, Taildrop or LocalSend, and delete. Copy and paste work with other apps, and nothing is ever overwritten.
-- **Split** the window in two with Ctrl+Alt+N to move things between folders.
+- **Tabs** keep multiple folders open inside either pane. Press **Ctrl+T** for a new tab, **Ctrl+Tab** / **Ctrl+PageDown** to cycle, **Ctrl+Shift+PageUp/Down** to reorder, **Ctrl+Shift+T** to reopen a closed tab, and middle-click folders or bookmarks to open them in the background. The tab strip stays hidden while a pane has a single unpinned tab. Pin tabs, duplicate them, drag them between panes or windows, or detach them from the tab menu.
+- **Split** the window in two with **Ctrl+Alt+N** to compare or move things between folders. Right-click the divider between panes to stack panes vertically, swap tab groups, reset ratios, link navigation across matching subfolders, or open a read-only **Compare Folders** summary. In narrow windows, one pane fills the view with a switch button for the other.
+- **Optional session restore** is off by default (`startupMode = "home"`). Setting `startupMode = "restore"` saves safe local tabs, pins, split layout, ratios and views across launches, loading inactive tabs lazily.
 - **Plugins** add sidebar sections, Share entries and views; Tailscale, Dropbox and the optional LocalSend app launcher are plugins too. [docs/plugins.md](docs/plugins.md) shows how to write one.
 
 | Columns | Preview |
@@ -44,7 +46,12 @@ Select several items and press **F2** to preview a batch rename. Find and replac
 | F2, Delete | Rename, move to the trash |
 | Ctrl+Shift+N | New folder |
 | Ctrl+P | Pin the folder |
+| Ctrl+T, Ctrl+Shift+T | New tab, reopen closed tab |
+| Ctrl+Tab / Ctrl+Shift+Tab | Next or previous tab |
+| Ctrl+PageDown / Ctrl+PageUp | Step tabs in strip order |
+| Ctrl+Shift+PageDown / PageUp | Reorder tab within group |
 | Ctrl+N, Ctrl+Alt+N | New window, split |
+| Ctrl+W | Close tab or right pane |
 | Tab, Shift+Tab | Sidebar, panes and details |
 | ? | Every other shortcut |
 

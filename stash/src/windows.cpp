@@ -637,6 +637,7 @@ QObject *Windows::openSplit(QObject *window, const QString &folder) {
     Window *w = find(window);
     if (!w)
         return nullptr;
+    const QString target = folder.isEmpty() ? realLocationOrHome(w->left.tabs ? w->left.tabs->activeBackend() : nullptr) : folder;
     if (!w->right.tabs) {
         initPane(w->right, w->context, true, w->choosing);
         Backend *backend = makeBackend(w->choosing);
@@ -648,7 +649,7 @@ QObject *Windows::openSplit(QObject *window, const QString &folder) {
             releasePane(w->right);
             return nullptr;
         }
-        backend->navigate(folder);
+        backend->navigate(target);
     } else if (!w->right.item) {
         mountActivePage(*w, w->right);
     }

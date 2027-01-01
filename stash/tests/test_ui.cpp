@@ -7294,6 +7294,7 @@ private slots:
 
         auto *rightBack = f.rightPane->findChild<QQuickItem *>("backButton");
         QVERIFY(rightBack && rightBack->isVisible() && rightBack->isEnabled());
+        QTRY_VERIFY(rightBack->mapToItem(f.rightPane, QPointF(0, 0)).x() > f.rightPane->width() / 2);
         clickItem(f.window, rightBack);
         QTRY_COMPARE(f.rightBackend->path(), splitHome.path());
         QTRY_COMPARE(f.window->property("activePane").value<QQuickItem *>(), f.rightPane);

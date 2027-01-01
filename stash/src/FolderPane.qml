@@ -47,7 +47,7 @@ FocusScope {
     // first pane's path starts at the window's edge.
     property int barLeft: 0
     property int tabStripHeight: 0
-    readonly property bool isRight: !!host && !!windows && windows.isRightPane(host, pane)
+    readonly property bool isRight: !!host && typeof windows !== "undefined" && !!windows && windows.isRightPane(host, pane)
     readonly property bool tabMissing: typeof tabs !== "undefined" && !!tabs && tabs.isMissing && tabs.isMissing(backend.pageId)
     // The columns' details column, while it shows a file, for Tab to reach.
     readonly property var details: view.item && view.item.details ? view.item.details : null

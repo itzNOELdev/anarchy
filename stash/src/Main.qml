@@ -119,7 +119,9 @@ ApplicationWindow {
     function attachLeftPane(pane) {
         if (leftPane === pane)
             return
+        const prev = leftPane
         leftPane = pane
+        leftTabStrip.tabModel = windows.tabsFor(win, false)
         if (!pane)
             return
         pane.parent = leftHost
@@ -127,15 +129,17 @@ ApplicationWindow {
         pane.barLeft = Qt.binding(() => sidebar.width + 1)
         pane.tabStripHeight = Qt.binding(() => leftTabStrip.height)
         pane.closable = false
-        if (!activePane)
+        if (!activePane || activePane === prev)
             activePane = pane
     }
     function attachRightPane(pane) {
         if (rightPane === pane)
             return
-        if (rightPane && rightPane.closeRequested)
-            rightPane.closeRequested.disconnect(closeSplit)
+        const prev = rightPane
+        if (prev && prev.closeRequested)
+            prev.closeRequested.disconnect(closeSplit)
         rightPane = pane
+        rightTabStrip.tabModel = pane ? windows.tabsFor(win, true) : null
         if (!pane)
             return
         pane.parent = splitHost
@@ -144,6 +148,8 @@ ApplicationWindow {
         pane.tabStripHeight = Qt.binding(() => rightTabStrip.height)
         pane.closable = true
         pane.closeRequested.connect(closeSplit)
+        if (activePane === prev)
+            activePane = pane
     }
     readonly property int minSplitPaneSize: Math.round(300 * theme.textScale)
     readonly property bool compactSplit: split && (
@@ -244,6 +250,7 @@ ApplicationWindow {
             return
         activePane = leftPane
         rightPane = null
+        rightTabStrip.tabModel = null
         windows.closeSplit(win)
         if (leftPane)
             leftPane.focusView()
@@ -361,7 +368,7 @@ ApplicationWindow {
                         y: Math.round(60 * theme.textScale)
                         width: parent.width
                         isRight: false
-                        tabModel: windows.tabsFor(win, false)
+                        tabModel: null
                     }
                 }
 
@@ -457,7 +464,7 @@ ApplicationWindow {
                         y: Math.round(60 * theme.textScale)
                         width: parent.width
                         isRight: true
-                        tabModel: win.split ? windows.tabsFor(win, true) : null
+                        tabModel: null
                     }
                 }
 
