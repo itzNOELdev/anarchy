@@ -15,3 +15,11 @@ rpm -qa --qf '[%{FILENAMES}\t%{FILEMTIMES}\n]' | sort -u >/tmp/packaged
   comm -23 <(sed -n 's/^[^d] //p' /tmp/newer | sort) /tmp/packaged
 } | cut -f 1 | xargs -r -d '\n' touch --no-create --no-dereference --date "@$SOURCE_DATE_EPOCH"
 rm /tmp/newer /tmp/packaged
+
+# Only now: fontconfig writes no cache for a folder newer than the build's date,
+# and says nothing. Without one, every first login reads all the fonts again,
+# which takes seconds.
+fonts=/usr/lib/fontconfig/cache
+fc-cache -f /usr/share/fonts
+compgen -G "$fonts/*.cache-*" >/dev/null || { echo "settle.sh: the font cache is empty" >&2; exit 1; }
+find "$fonts" -exec touch --no-dereference --date "@$SOURCE_DATE_EPOCH" {} +
