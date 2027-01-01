@@ -7,6 +7,10 @@
     "one": "%Ln item will be deleted permanently. This can't be undone.",
     "other": "%Ln items will be deleted permanently. This can't be undone."
   },
+  "%Ln selected": {
+    "one": "%Ln selected",
+    "other": "%Ln selected"
+  },
   "Compressing %L1 of %Ln items into %2…": {
     "one": "Compressing %L1 of %Ln item into %2…",
     "other": "Compressing %L1 of %Ln items into %2…"
@@ -110,6 +114,10 @@
   "Redoing %L1 of %Ln items…": {
     "one": "Redoing %L1 of %Ln item…",
     "other": "Redoing %L1 of %Ln items…"
+  },
+  "Rename %Ln items": {
+    "one": "Rename %Ln item",
+    "other": "Rename %Ln items"
   },
   "Replace %Ln files?": {
     "one": "Replace %Ln file?",
