@@ -15,7 +15,7 @@
 
 local M = {}
 
-local ROAM = "/usr/lib/roam/roam.so"
+local ROAM = "/usr/lib64/roam/roam.so"
 -- As long as windows take to move (looknfeel.lua), which the camera does with them.
 local GLIDE = 303
 

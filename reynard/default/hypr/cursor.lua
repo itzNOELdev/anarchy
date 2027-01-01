@@ -5,7 +5,7 @@
 -- works for a set whose arrows are one drawing. Perk draws it all. It reloads
 -- the config once it is in, which is the pass that finds its options here, and
 -- without it the cursor is Hyprland's own.
-local PERK = "/usr/lib/perk/perk.so"
+local PERK = "/usr/lib64/perk/perk.so"
 
 local cursor = require("default.hypr.shell-toml")("cursor", {
   shake = { ["true"] = true, ["false"] = true },
