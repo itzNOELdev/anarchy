@@ -80,6 +80,7 @@ package.path = os.getenv("REYNARD_PATH") .. "/?.lua;" .. package.path
 local seen = {}
 hl = setmetatable({
   get_windows = function() return {} end,
+  get_monitors = function() return {} end,
   config = function() end,
   get_config = function() end,
   plugin = { load = function() end },
@@ -88,6 +89,7 @@ hl = setmetatable({
 require("default.hypr.helpers")
 require("default.hypr.windows")
 o.window("some-app", { opacity = "0.6 0.6" })
+o.workspaces = { identities = function() return {} end }
 require("default.hypr.toggles")
 local values = {}
 for value in pairs(seen) do table.insert(values, value) end
