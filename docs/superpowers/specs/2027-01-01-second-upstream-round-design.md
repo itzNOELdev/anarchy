@@ -132,6 +132,8 @@ A bar panel listing libvirt's machines: state, start, pause, stop, open the scre
 
 In this order; the number is what the user names to start one.
 
+Two plans come before the list: [what each user may do](2027-01-01-user-permissions-design.md), then [local builds](2027-01-01-local-builds-design.md).
+
 | # | What | Size | Section |
 | --- | --- | --- | --- |
 | 1 | The 37 most important upstream fixes | medium | 2 |
