@@ -15,6 +15,18 @@ Files (`stash`) is Reynard's file manager. It's one quiet window that follows yo
 | --- | --- |
 | ![The column view, four folders deep](docs/columns.png) | ![A photo in the preview window](docs/preview.png) |
 
+## Working with folders
+
+Drag a divider to resize the sidebar or a column. Files remembers the sidebar width and the column proportions for each layout. Double-click a divider to reset the sidebar or the current column layout. In a narrow window, click a vertical folder name to return to that folder. Scroll horizontally to reach older folders.
+
+Drag folders to reorder them within Home or Pinned. The right-click menu also offers Move Up and Move Down. The sort button at the bottom of the sidebar sets the order for the current folder, including reverse name and kind order, smallest first and both date directions.
+
+Type over the files to filter the current folder. Three or more letters or digits can match in order with gaps, so `bch` finds `beach`. Add `ext:jpg,png` to limit the file types. Click the scope label to include or exclude subfolders. Escape ends the search. Click empty space in the path bar to enter a path.
+
+Right-click empty space and choose **New Document** for an empty file or a copy of a file from your Templates folder. The menu includes templates in subfolders. The arrow beside **Open** in a file preview lets you choose another application for just that launch.
+
+Select several items and press **F2** to preview a batch rename. Find and replace applies to the name before the extension. Use `{name}` for that name, `{n}` for a sequence number in display order and `{date}` for the modification date. For example, `Trip-{n}-{name}` turns `Beach.jpg` into `Trip-01-Beach.jpg`. Ctrl+Z undoes the batch.
+
 ## Keys
 
 | Key | Does |
@@ -24,7 +36,8 @@ Files (`stash`) is Reynard's file manager. It's one quiet window that follows yo
 | Backspace, Alt+← / Alt+→ | Up, back, forward |
 | Ctrl+L | Type a path |
 | Type a name | Show only what matches here |
-| / | Search here and below |
+| / or Ctrl+F | Search here and below |
+| Ctrl+I | Invert selection |
 | Ctrl+C / X / V | Copy, cut, paste |
 | F2, Delete | Rename, move to the trash |
 | Ctrl+Shift+N | New folder |
