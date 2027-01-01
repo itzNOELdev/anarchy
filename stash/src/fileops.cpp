@@ -2493,8 +2493,9 @@ QVariantMap FileOps::renamePlanAdvanced(const QVariantList &items, const QString
         ++seq;
         const QString number = QString::number(qint64(numVal)).rightJustified(2, '0');
         const QString date = item.value("modified").toDateTime().toString("yyyy-MM-dd");
+        const QString parentName = source.dir().dirName();
         QString name = pattern;
-        name.replace("{n}", number).replace("{date}", date).replace("{name}", base);
+        name.replace("{n}", number).replace("{date}", date).replace("{parent}", parentName).replace("{name}", base);
         name = applyCaseTransform(name, caseMode);
         if (dot > 0)
             name += original.mid(dot);
@@ -2594,8 +2595,9 @@ QVariantMap FileOps::renamePlan(const QVariantList &items, const QString &patter
             base.replace(find, replacement);
         const QString number = QString::number(qint64(start) + rows.size()).rightJustified(2, '0');
         const QString date = item.value("modified").toDateTime().toString("yyyy-MM-dd");
+        const QString parentName = source.dir().dirName();
         QString name = pattern;
-        name.replace("{n}", number).replace("{date}", date).replace("{name}", base);
+        name.replace("{n}", number).replace("{date}", date).replace("{parent}", parentName).replace("{name}", base);
         if (dot > 0)
             name += original.mid(dot);
         name = name.trimmed();

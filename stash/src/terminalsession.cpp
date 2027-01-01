@@ -105,11 +105,15 @@ QString TerminalSession::quotePath(const QString &path) {
 }
 
 QString TerminalSession::stripAnsi(const QString &raw) {
+    static const QRegularExpression dcsRe(QStringLiteral("\\x1b[P_^X].*?(?:\\x07|\\x1b\\\\)"), QRegularExpression::DotMatchesEverythingOption);
     static const QRegularExpression oscRe(QStringLiteral("\\x1b\\][^\\x07\\x1b]*(?:\\x07|\\x1b\\\\)"));
-    static const QRegularExpression csiRe(QStringLiteral("\\x1b\\[[0-9;?]*[ -/]*[@-~]"));
+    static const QRegularExpression csiRe(QStringLiteral("\\x1b\\[[0-9;?><=!]*[ -/]*[@-~]"));
+    static const QRegularExpression escRe(QStringLiteral("\\x1b[@-Z\\\\-_]"));
     QString s = raw;
+    s.remove(dcsRe);
     s.remove(oscRe);
     s.remove(csiRe);
+    s.remove(escRe);
     s.remove(QLatin1Char('\r'));
     return s;
 }
@@ -230,7 +234,7 @@ void TerminalSession::startForPage(quint64 pageId, const QString &cwd) {
         ::close(master);
         if (::chdir(dirBytes.constData()) != 0)
             (void)::chdir("/");
-        ::setenv("TERM", "xterm-256color", 1);
+        ::setenv("TERM", "dumb", 1);
         char *argv[] = {const_cast<char *>(shell.constData()), nullptr};
         ::execvp(shell.constData(), argv);
         _exit(127);

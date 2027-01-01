@@ -47,8 +47,8 @@ StashDialog {
     RowLayout {
         Layout.fillWidth: true
         spacing: 6
-        PlainButton { text: qsTr("Drives & Devices"); highlighted: dlg.tab === 0; onClicked: dlg.tab = 0 }
-        PlainButton { text: qsTr("Disk Usage"); highlighted: dlg.tab === 1; onClicked: dlg.tab = 1 }
+        PlainButton { text: qsTr("Drives & Devices"); primary: dlg.tab === 0; onClicked: dlg.tab = 0 }
+        PlainButton { text: qsTr("Disk Usage"); primary: dlg.tab === 1; onClicked: dlg.tab = 1 }
         Item { Layout.fillWidth: true }
         PlainButton {
             visible: dlg.tab === 0

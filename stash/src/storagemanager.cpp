@@ -207,6 +207,14 @@ void StorageManager::refresh() {
             }
             const bool isEncrypted = (v.type == QLatin1String("crypto_LUKS"));
             const bool isUnlocked = d.unlocked.contains(v.block) || !v.cryptoBacking.isEmpty();
+            bool anySystemMount = false;
+            for (const QString &m : v.mounts) {
+                if (Disks::isSystemMount(m)) {
+                    anySystemMount = true;
+                    break;
+                }
+            }
+            const bool safeToRelease = !anySystemMount && !d.inUse;
             parts.append(QVariantMap{
                 {QStringLiteral("block"), v.block},
                 {QStringLiteral("device"), v.device},
@@ -220,11 +228,11 @@ void StorageManager::refresh() {
                 {QStringLiteral("freeBytes"), freeBytes},
                 {QStringLiteral("usedBytes"), (totalBytes > 0 && freeBytes >= 0) ? (totalBytes - freeBytes) : qint64(-1)},
                 {QStringLiteral("canMount"), mp.isEmpty() && !v.type.isEmpty() && !isEncrypted},
-                {QStringLiteral("canUnmount"), !mp.isEmpty() && !Disks::isSystemMount(mp)},
+                {QStringLiteral("canUnmount"), !mp.isEmpty() && safeToRelease},
                 {QStringLiteral("isEncrypted"), isEncrypted},
                 {QStringLiteral("isUnlocked"), isUnlocked},
                 {QStringLiteral("canUnlock"), isEncrypted && !isUnlocked},
-                {QStringLiteral("canLock"), !v.cryptoBacking.isEmpty() || (isEncrypted && isUnlocked)},
+                {QStringLiteral("canLock"), safeToRelease && (!v.cryptoBacking.isEmpty() || (isEncrypted && isUnlocked))},
                 {QStringLiteral("cryptoBacking"), v.cryptoBacking},
                 {QStringLiteral("localLabel"), m_labels.value(v.uuid.isEmpty() ? v.block : v.uuid)},
             });

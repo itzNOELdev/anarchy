@@ -141,6 +141,10 @@ void OperationsCenter::finishJob(const QString &id, const QString &state, const 
     if (!error.isEmpty())
         j.error = error;
     emit jobsChanged();
+    if (state == QLatin1String("failed") || state == QLatin1String("partial"))
+        emit jobFailed(j.id, j.label, j.error);
+    else if (state == QLatin1String("completed") || state == QLatin1String("cancelled"))
+        emit jobRetired(j.id);
 }
 
 bool OperationsCenter::dismissJob(const QString &id) {
@@ -148,6 +152,7 @@ bool OperationsCenter::dismissJob(const QString &id) {
     if (idx < 0)
         return false;
     m_jobs.removeAt(idx);
+    emit jobRetired(id);
     emit jobsChanged();
     return true;
 }

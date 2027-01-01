@@ -420,6 +420,20 @@ ApplicationWindow {
                 true
             )
             windowConfirm.preferCancel()
+        } else if (typeof terminalSession !== "undefined" && terminalSession && terminalSession.foregroundBusy) {
+            close.accepted = false
+            windowConfirm.ask(
+                qsTr("A terminal command is still running"),
+                qsTr("Closing this window will end the active foreground process in the terminal drawer."),
+                qsTr("Close Anyway"),
+                () => {
+                    terminalSession.stopForPage(terminalSession.activePageId)
+                    win.closingConfirmed = true
+                    win.close()
+                },
+                true
+            )
+            windowConfirm.preferCancel()
         }
     }
 

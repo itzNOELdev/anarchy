@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Dialogs
 import "Format.js" as Format
 
 // Resizable single- and multi-selection Properties dialog (Phase 14.1-14.3).
@@ -67,7 +68,7 @@ StashDialog {
                 required property string modelData
                 required property int index
                 text: modelData
-                highlighted: dlg.tab === index
+                primary: dlg.tab === index
                 onClicked: dlg.tab = index
             }
         }
@@ -188,7 +189,42 @@ StashDialog {
             StashText { visible: !dlg.info.multi; Layout.fillWidth: true; size: 12; color: theme.foreground; text: dlg.info.accessed || qsTr("Unknown") }
 
             StashText { visible: !dlg.info.multi; size: 12; color: theme.secondaryForeground; text: qsTr("Default App") }
-            StashText { visible: !dlg.info.multi; Layout.fillWidth: true; size: 12; color: theme.foreground; text: dlg.info.defaultApp || qsTr("Unknown") }
+            RowLayout {
+                visible: !dlg.info.multi
+                Layout.fillWidth: true
+                spacing: 8
+                StashText { Layout.fillWidth: true; size: 12; elide: Text.ElideRight; color: theme.foreground; text: dlg.info.defaultApp || qsTr("Unknown") }
+                PlainButton {
+                    visible: !dlg.info.isDir && dlg.paths.length === 1
+                    text: qsTr("Change…")
+                    onClicked: {
+                        const w = dlg.Window.window
+                        if (w && w.activePane && w.activePane.openOpenWith) {
+                            const p = dlg.paths[0], m = dlg.info.mimeType || ""
+                            dlg.close()
+                            w.activePane.openOpenWith(p, m)
+                        }
+                    }
+                }
+                PlainButton {
+                    visible: !!dlg.info.isDir && dlg.paths.length === 1 && typeof sidebarConfig !== "undefined" && !!sidebarConfig
+                    text: qsTr("Custom Icon…")
+                    onClicked: propIconPicker.open()
+                }
+            }
+        }
+        FileDialog {
+            id: propIconPicker
+            title: qsTr("Choose Custom Folder Icon")
+            nameFilters: [qsTr("Icons (*.svg *.png *.webp)")]
+            onAccepted: {
+                const iconPath = decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, ""))
+                if (dlg.paths.length === 1 && typeof sidebarConfig !== "undefined" && sidebarConfig) {
+                    const cur = sidebarConfig.itemStyle(dlg.paths[0])
+                    sidebarConfig.setItemStyle(dlg.paths[0], (cur && cur.color) ? cur.color : "", iconPath)
+                    dlg.statusText = qsTr("Folder icon updated.")
+                }
+            }
         }
     }
 
@@ -360,7 +396,7 @@ StashDialog {
         spacing: 8
 
         ColumnLayout {
-            visible: !dlg.info.multi && dlg.info.media && Object.keys(dlg.info.media).length > 0
+            visible: !dlg.info.multi && !!dlg.info.media && Object.keys(dlg.info.media).length > 0
             Layout.fillWidth: true
             spacing: 4
             StashText { size: 11; font.weight: Font.DemiBold; color: theme.secondaryForeground; text: qsTr("Media Details") }

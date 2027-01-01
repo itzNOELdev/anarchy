@@ -6533,6 +6533,26 @@ private slots:
         QQmlEngine engine;
         Plugins plugins({}, {});
         Windows windows(&engine, &plugins);
+        QVERIFY(windows.latestWindow() == nullptr);
+        // OperationsCenter emits jobFailed/jobRetired for notification routing.
+        QSignalSpy failSpy(windows.opsCenter(), &OperationsCenter::jobFailed);
+        QSignalSpy retireSpy(windows.opsCenter(), &OperationsCenter::jobRetired);
+        const QString jid = windows.opsCenter()->recordJob(QStringLiteral("copy"), QStringLiteral("Copy Test"), {}, QStringLiteral("running"));
+        windows.opsCenter()->finishJob(jid, QStringLiteral("failed"), QStringLiteral("EACCES"));
+        QCOMPARE(failSpy.count(), 1);
+        QVERIFY(windows.opsCenter()->dismissJob(jid));
+        QCOMPARE(retireSpy.count(), 1);
+
+        // {parent} token in advanced batch rename.
+        QTemporaryDir renPar;
+        QVERIFY(QDir(renPar.path()).mkpath("Album"));
+        const QString pf = renPar.filePath("Album/shot.jpg");
+        write(pf, "jpg");
+        const QVariantMap parPlan = FileOps::renamePlanAdvanced(
+            {QVariantMap{{"path", pf}, {"isDir", false}, {"modified", QDateTime::currentDateTime()}}},
+            QStringLiteral("{parent}_{n}"), {}, {}, 1, 1, false, QStringLiteral("none"), {});
+        QCOMPARE(parPlan.value("rows").toList().at(0).toMap().value("after").toString(), QStringLiteral("Album_01.jpg"));
+
         ShelfBridge bridge(&windows);
         QSignalSpy changedSpy(&bridge, &ShelfBridge::Changed);
         QTemporaryDir d;

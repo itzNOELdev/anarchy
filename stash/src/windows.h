@@ -53,6 +53,8 @@ public:
 
     // The most recently opened window's active backend.
     Backend *latest() const;
+    // The most recently opened QQuickWindow (used by FileManager1::ShowItemProperties).
+    QObject *latestWindow() const;
 
     // Splits a window: a second folder pane, with its own TabModel, history,
     // selection and file work, starting at `folder`. Returns its active

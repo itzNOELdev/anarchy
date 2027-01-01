@@ -51,8 +51,8 @@ StashDialog {
     RowLayout {
         Layout.fillWidth: true
         spacing: 6
-        PlainButton { text: qsTr("Installed Plugins"); highlighted: dlg.tab === 0; onClicked: dlg.tab = 0 }
-        PlainButton { text: qsTr("Integration Roadmap"); highlighted: dlg.tab === 1; onClicked: dlg.tab = 1 }
+        PlainButton { text: qsTr("Installed Plugins"); primary: dlg.tab === 0; onClicked: dlg.tab = 0 }
+        PlainButton { text: qsTr("Integration Roadmap"); primary: dlg.tab === 1; onClicked: dlg.tab = 1 }
         Item { Layout.fillWidth: true }
         PlainButton { text: qsTr("Install Local…"); onClicked: installPicker.open() }
         PlainButton { text: qsTr("Refresh"); onClicked: plugins.refresh() }

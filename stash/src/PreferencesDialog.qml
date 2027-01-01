@@ -243,6 +243,38 @@ StashDialog {
                         checked: !!prefs.host && prefs.host.hoverPeek
                         onToggled: prefs.setPref("hoverPeek", checked)
                     }
+                    StashCheckBox {
+                        visible: prefs.matches("git status indicators branch diff developer") && typeof gitProvider !== "undefined" && !!gitProvider
+                        text: qsTr("Enable Git status indicators (optional, async)")
+                        checked: typeof gitProvider !== "undefined" && !!gitProvider && gitProvider.enabled
+                        onToggled: if (typeof gitProvider !== "undefined" && gitProvider) gitProvider.enabled = checked
+                    }
+                    StashCheckBox {
+                        visible: prefs.matches("terminal drawer embedded shell pty developer") && typeof terminalSession !== "undefined" && !!terminalSession
+                        text: qsTr("Enable embedded terminal drawer")
+                        checked: typeof terminalSession !== "undefined" && !!terminalSession && terminalSession.enabled
+                        onToggled: if (typeof terminalSession !== "undefined" && terminalSession) terminalSession.enabled = checked
+                    }
+                    RowLayout {
+                        visible: prefs.matches("plugins extensions providers integrations localsend") && !!prefs.host && !!prefs.host.openPluginManager
+                        Layout.fillWidth: true
+                        spacing: 12
+                        StashText {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            wrapMode: Text.Wrap
+                            color: theme.secondaryForeground
+                            size: 12
+                            text: qsTr("Manage installed plugins, permissions, and external providers.")
+                        }
+                        PlainButton {
+                            text: qsTr("Plugins & Integrations…")
+                            onClicked: {
+                                prefs.close()
+                                prefs.host.openPluginManager()
+                            }
+                        }
+                    }
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 1

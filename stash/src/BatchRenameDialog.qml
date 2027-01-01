@@ -101,7 +101,7 @@ StashDialog {
         Layout.fillWidth: true
         color: theme.secondaryForeground
         wrapMode: Text.Wrap
-        text: qsTr("Use {name} for the original name, {n} for a number and {date} for the modified date. Extensions stay in place.")
+        text: qsTr("Use {name} for the original name, {n} for a number, {date} for the modified date, and {parent} for the parent folder. Extensions stay in place.")
     }
     ListView {
         Layout.fillWidth: true

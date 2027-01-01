@@ -27,6 +27,7 @@
 #include "foreignparent.h"
 #include "gitprovider.h"
 #include "mounter.h"
+#include "notifications.h"
 #include "operationscenter.h"
 #include "shelfmodel.h"
 #include "sidebarconfig.h"
@@ -102,6 +103,22 @@ Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *
     engine->rootContext()->setContextProperty("storage", m_storage);
     engine->rootContext()->setContextProperty("gitProvider", m_git);
     engine->rootContext()->setContextProperty("terminalSession", m_terminal);
+    // Connect Operations Center failures & dismissals to rate-limited, redacted notifications (17.3).
+    connect(m_opsCenter, &OperationsCenter::jobFailed, this,
+            [this](const QString &jobId, const QString &label, const QString &error) {
+                Q_UNUSED(error);
+                Notifications::instance()->send(
+                    {label.isEmpty() ? tr("File operation failed") : label,
+                     QString(), true, jobId, true},
+                    this,
+                    [this] {
+                        if (QObject *win = latestWindow())
+                            QMetaObject::invokeMethod(win, "openOperations");
+                    });
+            });
+    connect(m_opsCenter, &OperationsCenter::jobRetired, this, [](const QString &jobId) {
+        Notifications::instance()->retireJob(jobId);
+    });
     // Opt-in bidirectional terminal->folder sync with tab validation (15.4).
     connect(m_terminal, &TerminalSession::shellDirectoryChanged, this, [this](quint64 pageId, const QString &path) {
         if (!QFileInfo(path).isDir())
@@ -357,6 +374,10 @@ Backend *Windows::open(const QString &folder, const QString &select, QObject *ch
 
 Backend *Windows::latest() const {
     return m_windows.isEmpty() || !m_windows.first().left.tabs ? nullptr : m_windows.first().left.tabs->activeBackend();
+}
+
+QObject *Windows::latestWindow() const {
+    return m_windows.isEmpty() ? nullptr : m_windows.first().window.data();
 }
 
 void Windows::close(QObject *window) {

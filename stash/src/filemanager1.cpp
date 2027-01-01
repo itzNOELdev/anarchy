@@ -67,13 +67,13 @@ void FileManager1::ShowItems(const QStringList &uris, const QString &) {
         openInNewWindow(m_windows, info.absolutePath(), info.fileName());
 }
 
-// Open the item's folder and launch the Properties dialog for it (Phase 17.2).
+// Open the item's folder and launch the Properties dialog on that window (Phase 17.2).
 void FileManager1::ShowItemProperties(const QStringList &uris, const QString &startupId) {
     const QString path = firstLocalPath(uris);
     if (path.isEmpty())
         return;
     ShowItems(uris, startupId);
-    if (QObject *win = m_windows->paneView(nullptr, false)) {
+    if (QObject *win = m_windows->latestWindow()) {
         QMetaObject::invokeMethod(win, "openProperties", Q_ARG(QVariant, QVariant::fromValue(QStringList{path})));
     }
 }

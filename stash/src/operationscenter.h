@@ -94,6 +94,8 @@ signals:
     void duplicatesChanged();
     void compareChanged();
     void checksumChanged(const QString &path, const QString &algorithm, const QString &digest);
+    void jobFailed(const QString &jobId, const QString &label, const QString &error);
+    void jobRetired(const QString &jobId);
 
 private:
     struct JobRecord {
