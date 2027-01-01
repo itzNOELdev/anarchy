@@ -1,0 +1,650 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// Searchable Preferences window (Phase 9.2, 9.4, 9.5) exposing only backed
+// settings with per-setting & category reset, live reversible updates across
+// all windows, explicit Apply for profile changes and destructive clears,
+// keymap conflict diagnostics, and context-menu customization.
+StashDialog {
+    id: prefs
+
+    property var host: ApplicationWindow.window
+    property string category: "general"
+    property string filterText: ""
+    property string pendingProfile: ""
+    property var profileDiff: []
+    property string statusNotice: ""
+    property string editingActionId: ""
+    property string bindingDraft: ""
+    property var conflictsList: []
+    property var menuItems: []
+
+    readonly property var categories: [
+        { id: "general", label: qsTr("General & Navigation") },
+        { id: "views", label: qsTr("Appearance & Views") },
+        { id: "shelf", label: qsTr("Shelf") },
+        { id: "keyboard", label: qsTr("Keyboard & Actions") },
+        { id: "menus", label: qsTr("Context Menus") },
+        { id: "advanced", label: qsTr("Advanced") }
+    ]
+
+    title: qsTr("Preferences")
+    cardWidth: 780
+    onScrimClicked: close()
+
+    function openPrefs(initialCategory) {
+        if (initialCategory)
+            category = initialCategory
+        filterText = ""
+        pendingProfile = ""
+        profileDiff = []
+        statusNotice = ""
+        editingActionId = ""
+        bindingDraft = ""
+        refreshRegistryState()
+        up = true
+        searchField.forceActiveFocus()
+    }
+
+    function refreshRegistryState() {
+        if (typeof actionRegistry === "undefined" || !actionRegistry)
+            return
+        conflictsList = actionRegistry.conflicts()
+        menuItems = actionRegistry.menuLayout()
+    }
+
+    function close() {
+        up = false
+        pendingProfile = ""
+        profileDiff = []
+        editingActionId = ""
+        if (host && host.activePane)
+            host.activePane.focusView()
+    }
+
+    function matches(label) {
+        const q = filterText.trim().toLowerCase()
+        return q.length === 0 || label.toLowerCase().includes(q)
+    }
+
+    function setPref(key, value) {
+        if (!host)
+            return
+        host[key] = value
+        windows.broadcastPreference(key, value)
+    }
+
+    function resetCategory() {
+        if (category === "general") {
+            setPref("startupMode", "home")
+            setPref("startupFolder", "")
+            setPref("hoverPeek", false)
+            statusNotice = qsTr("Reset General & Navigation settings.")
+        } else if (category === "views") {
+            setPref("viewMode", "columns")
+            setPref("zoom", 1.0)
+            setPref("sidebarSize", 190)
+            setPref("splitOrientation", "horizontal")
+            setPref("splitRatioHorizontal", 0.5)
+            setPref("splitRatioVertical", 0.5)
+            setPref("columnRatios", ({}))
+            statusNotice = qsTr("Reset Appearance & Views settings.")
+        } else if (category === "keyboard" && typeof actionRegistry !== "undefined" && actionRegistry) {
+            actionRegistry.resetKeymap()
+            pendingProfile = ""
+            profileDiff = []
+            refreshRegistryState()
+            statusNotice = qsTr("Reset keyboard shortcuts to Anarchy default.")
+        } else if (category === "menus" && typeof actionRegistry !== "undefined" && actionRegistry) {
+            actionRegistry.resetMenuLayout()
+            refreshRegistryState()
+            statusNotice = qsTr("Reset context menu arrangement.")
+        }
+    }
+
+    Connections {
+        target: typeof actionRegistry !== "undefined" ? actionRegistry : null
+        function onKeymapChanged() { prefs.refreshRegistryState() }
+        function onMenuChanged() { prefs.refreshRegistryState() }
+    }
+
+    Keys.onEscapePressed: prefs.close()
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        PlainField {
+            id: searchField
+            Layout.fillWidth: true
+            placeholderText: qsTr("Search preferences and shortcuts…")
+            text: prefs.filterText
+            onTextEdited: prefs.filterText = text
+        }
+        PlainButton {
+            visible: prefs.category !== "shelf" && prefs.category !== "advanced"
+            text: qsTr("Reset Category")
+            onClicked: prefs.resetCategory()
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.round(380 * theme.textScale)
+        spacing: 12
+
+        // Category rail
+        ColumnLayout {
+            Layout.fillWidth: false
+            Layout.minimumWidth: Math.round(180 * theme.textScale)
+            Layout.preferredWidth: Math.round(190 * theme.textScale)
+            Layout.maximumWidth: Math.round(200 * theme.textScale)
+            Layout.fillHeight: true
+            spacing: 2
+            Repeater {
+                model: prefs.categories
+                Rectangle {
+                    id: catItem
+                    required property var modelData
+                    Layout.fillWidth: true
+                    height: Math.round(32 * theme.textScale)
+                    radius: Math.min(4, theme.radius)
+                    color: prefs.category === modelData.id ? Qt.alpha(theme.accent, 0.16)
+                         : catHover.hovered && InputMode.pointer ? Qt.alpha(theme.foreground, 0.06)
+                         : "transparent"
+                    HoverHandler { id: catHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: prefs.category = catItem.modelData.id }
+                    StashText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 8
+                        elide: Text.ElideRight
+                        color: prefs.category === catItem.modelData.id ? theme.brightForeground : theme.foreground
+                        font.weight: prefs.category === catItem.modelData.id ? Font.DemiBold : Font.Normal
+                        text: catItem.modelData.label
+                    }
+                }
+            }
+            Item { Layout.fillHeight: true }
+        }
+
+        Rectangle { Layout.fillHeight: true; implicitWidth: 1; color: Qt.alpha(theme.foreground, 0.12) }
+
+        // Content pane
+        Flickable {
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            Layout.fillHeight: true
+            contentWidth: width
+            contentHeight: contentCol.implicitHeight + 8
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: StashScrollBar { }
+
+            ColumnLayout {
+                id: contentCol
+                width: parent.width - 10
+                spacing: 10
+
+                // ── General & Navigation ──
+                ColumnLayout {
+                    visible: prefs.category === "general"
+                    Layout.fillWidth: true
+                    spacing: 10
+                    RowLayout {
+                        visible: prefs.matches("startup mode home folder restore session")
+                        Layout.fillWidth: true
+                        StashText { Layout.fillWidth: true; text: qsTr("Startup mode"); color: theme.foreground }
+                        ComboBox {
+                            id: startupCombo
+                            Layout.preferredWidth: Math.round(220 * theme.textScale)
+                            model: [
+                                { id: "home", label: qsTr("Home folder") },
+                                { id: "folder", label: qsTr("Chosen folder") },
+                                { id: "restore", label: qsTr("Restore last session") }
+                            ]
+                            textRole: "label"
+                            valueRole: "id"
+                            currentIndex: prefs.host ? Math.max(0, ["home", "folder", "restore"].indexOf(prefs.host.startupMode)) : 0
+                            onActivated: prefs.setPref("startupMode", currentValue)
+                        }
+                    }
+                    RowLayout {
+                        visible: prefs.matches("startup folder path") && !!prefs.host && prefs.host.startupMode === "folder"
+                        Layout.fillWidth: true
+                        StashText { text: qsTr("Startup folder"); color: theme.foreground }
+                        PlainField {
+                            Layout.fillWidth: true
+                            text: prefs.host ? prefs.host.startupFolder : ""
+                            placeholderText: qsTr("/path/to/folder")
+                            onAccepted: prefs.setPref("startupFolder", text)
+                        }
+                    }
+                    StashCheckBox {
+                        visible: prefs.matches("hover peek preview")
+                        text: qsTr("Enable hover peek in columns")
+                        checked: !!prefs.host && prefs.host.hoverPeek
+                        onToggled: prefs.setPref("hoverPeek", checked)
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: 1
+                        color: Qt.alpha(theme.foreground, 0.12)
+                    }
+                    RowLayout {
+                        visible: prefs.matches("clear session data reset")
+                        Layout.fillWidth: true
+                        spacing: 12
+                        StashText {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            wrapMode: Text.Wrap
+                            color: theme.secondaryForeground
+                            size: 12
+                            text: qsTr("Remove saved local tab & split session snapshot.")
+                        }
+                        PlainButton {
+                            text: qsTr("Clear Session Data")
+                            onClicked: {
+                                windows.clearSessionData()
+                                prefs.statusNotice = qsTr("Saved session data cleared.")
+                            }
+                        }
+                    }
+                }
+
+                // ── Appearance & Views ──
+                ColumnLayout {
+                    visible: prefs.category === "views"
+                    Layout.fillWidth: true
+                    spacing: 10
+                    RowLayout {
+                        visible: prefs.matches("default view columns list grid")
+                        Layout.fillWidth: true
+                        StashText { Layout.fillWidth: true; text: qsTr("Default view mode"); color: theme.foreground }
+                        PlainButton {
+                            text: qsTr("Columns")
+                            primary: !!prefs.host && prefs.host.viewMode === "columns"
+                            onClicked: prefs.setPref("viewMode", "columns")
+                        }
+                        PlainButton {
+                            text: qsTr("List")
+                            primary: !!prefs.host && prefs.host.viewMode === "list"
+                            onClicked: prefs.setPref("viewMode", "list")
+                        }
+                        PlainButton {
+                            text: qsTr("Grid")
+                            primary: !!prefs.host && prefs.host.viewMode === "grid"
+                            onClicked: prefs.setPref("viewMode", "grid")
+                        }
+                    }
+                    RowLayout {
+                        visible: prefs.matches("zoom size scale")
+                        Layout.fillWidth: true
+                        StashText { Layout.fillWidth: true; text: qsTr("Default zoom"); color: theme.foreground }
+                        StashText {
+                            text: prefs.host ? Math.round(prefs.host.zoom * 100) + "%" : "100%"
+                            color: theme.secondaryForeground
+                        }
+                        PlainButton { text: "−"; onClicked: if (prefs.host) prefs.setPref("zoom", Math.max(0.75, prefs.host.zoom - 0.25)) }
+                        PlainButton { text: "100%"; onClicked: prefs.setPref("zoom", 1.0) }
+                        PlainButton { text: "+"; onClicked: if (prefs.host) prefs.setPref("zoom", Math.min(2.0, prefs.host.zoom + 0.25)) }
+                    }
+                    RowLayout {
+                        visible: prefs.matches("split orientation stacked side by side")
+                        Layout.fillWidth: true
+                        StashText { Layout.fillWidth: true; text: qsTr("Split orientation"); color: theme.foreground }
+                        PlainButton {
+                            text: qsTr("Side by side")
+                            primary: !!prefs.host && prefs.host.splitOrientation === "horizontal"
+                            onClicked: prefs.setPref("splitOrientation", "horizontal")
+                        }
+                        PlainButton {
+                            text: qsTr("Stacked")
+                            primary: !!prefs.host && prefs.host.splitOrientation === "vertical"
+                            onClicked: prefs.setPref("splitOrientation", "vertical")
+                        }
+                    }
+                    RowLayout {
+                        visible: prefs.matches("reset column divider proportions")
+                        Layout.fillWidth: true
+                        StashText { Layout.fillWidth: true; text: qsTr("Remembered column widths"); color: theme.foreground }
+                        PlainButton {
+                            text: qsTr("Reset Columns")
+                            onClicked: {
+                                prefs.setPref("columnRatios", ({}))
+                                prefs.statusNotice = qsTr("Column proportions reset.")
+                            }
+                        }
+                    }
+                }
+
+                // ── Shelf ──
+                ColumnLayout {
+                    visible: prefs.category === "shelf"
+                    Layout.fillWidth: true
+                    spacing: 10
+                    StashText {
+                        Layout.fillWidth: true
+                        color: theme.foreground
+                        text: typeof shelf !== "undefined" && shelf
+                            ? qsTr("%1 item(s) on Shelf (%2 pinned).").arg(shelf.count).arg(shelf.pinnedCount)
+                            : ""
+                    }
+                    StashText {
+                        Layout.fillWidth: true
+                        size: 12
+                        wrapMode: Text.Wrap
+                        color: theme.secondaryForeground
+                        text: qsTr("Unpinned Shelf items expire when the last normal window closes. Only explicitly pinned safe local references persist.")
+                    }
+                    RowLayout {
+                        spacing: 8
+                        PlainButton {
+                            text: qsTr("Clear Unpinned")
+                            enabled: typeof shelf !== "undefined" && !!shelf && shelf.count > shelf.pinnedCount
+                            onClicked: {
+                                shelf.clearUnpinned()
+                                prefs.statusNotice = qsTr("Cleared unpinned Shelf references.")
+                            }
+                        }
+                        PlainButton {
+                            text: qsTr("Clear All Pins")
+                            destructive: true
+                            enabled: typeof shelf !== "undefined" && !!shelf && shelf.count > 0
+                            onClicked: {
+                                shelf.clearAll()
+                                prefs.statusNotice = qsTr("Cleared all Shelf references and saved pins.")
+                            }
+                        }
+                    }
+                }
+
+                // ── Keyboard & Actions (9.4) ──
+                ColumnLayout {
+                    visible: prefs.category === "keyboard"
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        StashText { text: qsTr("Profile:"); color: theme.foreground }
+                        ComboBox {
+                            id: profileCombo
+                            Layout.fillWidth: true
+                            model: typeof actionRegistry !== "undefined" && actionRegistry ? actionRegistry.profiles : []
+                            textRole: "name"
+                            valueRole: "id"
+                            currentIndex: {
+                                if (typeof actionRegistry === "undefined" || !actionRegistry) return 0
+                                const target = prefs.pendingProfile || actionRegistry.profile
+                                const idx = model.findIndex(p => p.id === target)
+                                return idx >= 0 ? idx : 0
+                            }
+                            onActivated: {
+                                const chosen = currentValue
+                                if (chosen === actionRegistry.profile) {
+                                    prefs.pendingProfile = ""
+                                    prefs.profileDiff = []
+                                } else {
+                                    prefs.pendingProfile = chosen
+                                    prefs.profileDiff = actionRegistry.previewProfile(chosen)
+                                }
+                            }
+                        }
+                        PlainButton {
+                            visible: prefs.pendingProfile.length > 0
+                            text: qsTr("Apply Profile")
+                            primary: true
+                            onClicked: {
+                                actionRegistry.applyProfile(prefs.pendingProfile)
+                                prefs.statusNotice = qsTr("Applied keymap profile: %1").arg(prefs.pendingProfile)
+                                prefs.pendingProfile = ""
+                                prefs.profileDiff = []
+                                prefs.refreshRegistryState()
+                            }
+                        }
+                    }
+
+                    // Effect preview before applying a profile switch (9.4).
+                    Rectangle {
+                        visible: prefs.pendingProfile.length > 0
+                        Layout.fillWidth: true
+                        implicitHeight: diffCol.implicitHeight + 12
+                        color: Qt.alpha(theme.accent, 0.08)
+                        border.width: 1
+                        border.color: Qt.alpha(theme.accent, 0.3)
+                        radius: Math.min(4, theme.radius)
+                        ColumnLayout {
+                            id: diffCol
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            spacing: 2
+                            StashText {
+                                size: 11
+                                font.weight: Font.DemiBold
+                                color: theme.brightForeground
+                                text: qsTr("Changes (%1):").arg(prefs.profileDiff.length)
+                            }
+                            Repeater {
+                                model: prefs.profileDiff.slice(0, 8)
+                                StashText {
+                                    required property var modelData
+                                    size: 11
+                                    color: theme.secondaryForeground
+                                    text: modelData.name + ": " + (modelData.before.join(", ") || qsTr("Unbound"))
+                                          + " → " + (modelData.after.join(", ") || qsTr("Unbound"))
+                                }
+                            }
+                        }
+                    }
+
+                    // Conflict diagnostics per overlapping scope (9.4).
+                    Rectangle {
+                        visible: prefs.conflictsList.length > 0
+                        Layout.fillWidth: true
+                        implicitHeight: conflictCol.implicitHeight + 12
+                        color: Qt.alpha(theme.red, 0.10)
+                        border.width: 1
+                        border.color: Qt.alpha(theme.red, 0.4)
+                        radius: Math.min(4, theme.radius)
+                        ColumnLayout {
+                            id: conflictCol
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            spacing: 2
+                            StashText {
+                                size: 11
+                                font.weight: Font.DemiBold
+                                color: theme.red
+                                text: qsTr("Shortcut conflicts (%1):").arg(prefs.conflictsList.length)
+                            }
+                            Repeater {
+                                model: prefs.conflictsList.slice(0, 5)
+                                StashText {
+                                    required property var modelData
+                                    size: 11
+                                    color: theme.foreground
+                                    text: qsTr("%1: %2 (%3) ↔ %4 (%5)")
+                                        .arg(modelData.sequence, modelData.nameA, modelData.scopeA, modelData.nameB, modelData.scopeB)
+                                }
+                            }
+                        }
+                    }
+
+                    // Action binding list
+                    Repeater {
+                        model: typeof actionRegistry !== "undefined" && actionRegistry ? actionRegistry.search(prefs.filterText, {}) : []
+                        RowLayout {
+                            id: actionRow
+                            required property var modelData
+                            Layout.fillWidth: true
+                            spacing: 6
+                            StashText {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                size: 12
+                                color: theme.foreground
+                                text: modelData.name
+                            }
+                            StashText {
+                                visible: prefs.editingActionId !== modelData.id
+                                size: 11
+                                color: modelData.shortcuts.length > 0 ? theme.accent : theme.secondaryForeground
+                                text: modelData.shortcuts.length > 0 ? modelData.shortcuts.join(", ") : qsTr("Unbound")
+                            }
+                            PlainField {
+                                visible: prefs.editingActionId === actionRow.modelData.id
+                                Layout.preferredWidth: Math.round(140 * theme.textScale)
+                                placeholderText: qsTr("Ctrl+Alt+X")
+                                text: prefs.bindingDraft
+                                onTextEdited: prefs.bindingDraft = text
+                                onAccepted: {
+                                    const seqs = prefs.bindingDraft.split(",").map(s => s.trim()).filter(s => s.length > 0)
+                                    actionRegistry.setShortcuts(actionRow.modelData.id, seqs)
+                                    prefs.editingActionId = ""
+                                    prefs.refreshRegistryState()
+                                }
+                            }
+                            PlainButton {
+                                implicitHeight: Math.round(24 * theme.textScale)
+                                text: prefs.editingActionId === actionRow.modelData.id ? qsTr("Cancel") : qsTr("Edit")
+                                onClicked: {
+                                    if (prefs.editingActionId === actionRow.modelData.id) {
+                                        prefs.editingActionId = ""
+                                    } else {
+                                        prefs.editingActionId = actionRow.modelData.id
+                                        prefs.bindingDraft = actionRow.modelData.shortcuts.join(", ")
+                                    }
+                                }
+                            }
+                            IconButton {
+                                glyph: "close"
+                                glyphSize: 12
+                                implicitWidth: Math.round(22 * theme.textScale)
+                                implicitHeight: Math.round(22 * theme.textScale)
+                                text: qsTr("Unbind")
+                                onClicked: {
+                                    actionRegistry.clearShortcuts(actionRow.modelData.id)
+                                    prefs.refreshRegistryState()
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ── Context Menus (9.5) ──
+                ColumnLayout {
+                    visible: prefs.category === "menus"
+                    Layout.fillWidth: true
+                    spacing: 4
+                    StashText {
+                        Layout.fillWidth: true
+                        size: 12
+                        wrapMode: Text.Wrap
+                        color: theme.secondaryForeground
+                        text: qsTr("Reorder or hide optional context-menu actions. Essential recovery actions remain visible.")
+                    }
+                    Repeater {
+                        model: prefs.menuItems
+                        RowLayout {
+                            id: menuRow
+                            required property var modelData
+                            required property int index
+                            Layout.fillWidth: true
+                            spacing: 6
+                            StashCheckBox {
+                                enabled: !menuRow.modelData.essential
+                                checked: menuRow.modelData.visible
+                                text: menuRow.modelData.name + (menuRow.modelData.essential ? qsTr(" (required)") : "")
+                                onToggled: {
+                                    actionRegistry.setMenuItemVisible(menuRow.modelData.id, checked)
+                                    prefs.refreshRegistryState()
+                                }
+                                Layout.fillWidth: true
+                            }
+                            IconButton {
+                                glyph: "back"
+                                rotation: 90
+                                glyphSize: 11
+                                implicitWidth: Math.round(22 * theme.textScale)
+                                implicitHeight: Math.round(22 * theme.textScale)
+                                enabled: menuRow.index > 0
+                                text: qsTr("Move up")
+                                onClicked: {
+                                    actionRegistry.moveMenuItem(menuRow.modelData.id, -1)
+                                    prefs.refreshRegistryState()
+                                }
+                            }
+                            IconButton {
+                                glyph: "forward"
+                                rotation: 90
+                                glyphSize: 11
+                                implicitWidth: Math.round(22 * theme.textScale)
+                                implicitHeight: Math.round(22 * theme.textScale)
+                                enabled: menuRow.index < prefs.menuItems.length - 1
+                                text: qsTr("Move down")
+                                onClicked: {
+                                    actionRegistry.moveMenuItem(menuRow.modelData.id, 1)
+                                    prefs.refreshRegistryState()
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ── Advanced ──
+                ColumnLayout {
+                    visible: prefs.category === "advanced"
+                    Layout.fillWidth: true
+                    spacing: 10
+                    PlainButton {
+                        text: qsTr("Open Command Palette…")
+                        onClicked: {
+                            prefs.close()
+                            if (prefs.host && prefs.host.openCommandPalette)
+                                prefs.host.openCommandPalette()
+                        }
+                    }
+                    PlainButton {
+                        text: qsTr("Reset All Preferences, Keymap & Menus")
+                        destructive: true
+                        onClicked: {
+                            if (typeof actionRegistry !== "undefined" && actionRegistry)
+                                actionRegistry.resetAll()
+                            windows.clearSessionData()
+                            prefs.setPref("startupMode", "home")
+                            prefs.setPref("startupFolder", "")
+                            prefs.setPref("hoverPeek", false)
+                            prefs.setPref("viewMode", "columns")
+                            prefs.setPref("zoom", 1.0)
+                            prefs.setPref("sidebarSize", 190)
+                            prefs.setPref("columnRatios", ({}))
+                            prefs.refreshRegistryState()
+                            prefs.statusNotice = qsTr("All preferences reset to defaults.")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    StashText {
+        visible: prefs.statusNotice.length > 0
+        Layout.fillWidth: true
+        size: 12
+        color: theme.accent
+        text: prefs.statusNotice
+    }
+
+    actions: [
+        PlainButton {
+            text: qsTr("Close")
+            primary: true
+            onClicked: prefs.close()
+        }
+    ]
+}

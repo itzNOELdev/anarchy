@@ -177,6 +177,118 @@ ApplicationWindow {
 
     readonly property bool activeIsRight: split && activePane === rightPane
     readonly property bool anyModalOpen: (!!activePane && activePane.modalOpen) || (!!rightPane && rightPane.modalOpen) || helpVisible || chooserAsking || windowConfirm.up
+                                         || (!!paletteLoader.item && paletteLoader.item.up) || (!!prefsLoader.item && prefsLoader.item.up)
+
+    function openCommandPalette() {
+        if (chooser) return
+        paletteLoader.active = true
+        paletteLoader.item.openPalette()
+    }
+    function openPreferences(initialCategory) {
+        if (chooser) return
+        prefsLoader.active = true
+        prefsLoader.item.openPrefs(initialCategory || "general")
+    }
+    function actionContext() {
+        const p = activePane
+        const b = p ? p.paneBackend : null
+        const ops = p ? p.paneFileOps : null
+        const path = b ? b.path : ""
+        const cur = p ? p.current : ({})
+        const isLocal = path.startsWith("/")
+        return {
+            choosing: !!chooser,
+            split: win.split,
+            inTrash: p ? p.inTrash : false,
+            inView: p ? p.inView : false,
+            isLocal: isLocal,
+            hasCurrent: !!cur && !!cur.path,
+            currentIsDir: !!cur && cur.isDir === true,
+            hasSelection: !!b && b.folder.selectedCount > 0,
+            hasMultiSelection: !!b && b.folder.selectedCount > 1,
+            canPaste: !!ops && ops.canPaste,
+            hasOtherDest: win.split && windows.otherPanePath(win, win.activeIsRight).length > 0,
+            closedTabCount: windows.closedTabCount(win),
+            tabCount: windows.pageCount(win, win.activeIsRight),
+            canBack: !!b && b.canBack,
+            canForward: !!b && b.canForward,
+            shelfCount: typeof shelf !== "undefined" && shelf ? shelf.count : 0,
+            shelfUnpinnedCount: typeof shelf !== "undefined" && shelf ? (shelf.count - shelf.pinnedCount) : 0
+        }
+    }
+    function executeAction(id) {
+        const p = activePane
+        const b = p ? p.paneBackend : null
+        const ops = p ? p.paneFileOps : null
+        const paths = p ? p.selectedPaths() : []
+        const cur = p ? p.current : ({})
+        const otherDest = win.split ? windows.otherPanePath(win, win.activeIsRight) : ""
+        switch (id) {
+        case "file.open": if (b && cur.path) b.open(cur.path); break
+        case "file.preview": if (b) b.togglePreview(cur.path || ""); break
+        case "file.rename": if (p) p.renameSelection(cur, true); break
+        case "file.duplicate": if (ops && cur.path) ops.duplicate(cur.path); break
+        case "file.copy": if (ops && paths.length > 0) ops.copy(paths); break
+        case "file.cut": if (ops && paths.length > 0) ops.cut(paths); break
+        case "file.paste": if (ops && b) ops.paste(b.path); break
+        case "file.pasteSymlinks": if (ops && b) ops.pasteSymlinks(b.path); break
+        case "file.copyNames": if (ops && paths.length > 0) ops.copyNames(paths); break
+        case "file.copyPaths": if (ops && b) ops.yank(paths.length > 0 ? paths : [b.path]); break
+        case "file.copyRelativePaths": if (ops && b && paths.length > 0) ops.copyRelativePaths(paths, b.path); break
+        case "file.copyFileUrls": if (ops && paths.length > 0) ops.copyFileUrls(paths); break
+        case "file.newFolder": if (p && b) p.openNewFolder(b.path); break
+        case "file.addToShelf": if (typeof shelf !== "undefined" && shelf && paths.length > 0) shelf.add(paths); break
+        case "file.compress": if (ops && paths.length > 0) ops.compress(paths); break
+        case "file.extract": if (ops && paths.length > 0) ops.extract(paths); break
+        case "file.pinFolder": if (p && b) p.togglePin(cur.isDir ? cur.path : b.path); break
+        case "file.trash": if (p) p.deleteSelected(); break
+        case "file.deleteForever": if (p) p.confirmDelete(paths); break
+        case "file.openOtherPane": if (b) windows.openInOtherPane(win, win.activeIsRight, cur.isDir ? cur.path : b.path); break
+        case "file.copyOtherPane": if (ops && otherDest && paths.length > 0) ops.copyTo(paths, otherDest); break
+        case "file.moveOtherPane": if (ops && otherDest && paths.length > 0) ops.moveTo(paths, otherDest); break
+        case "file.undo": if (ops) ops.undo(); break
+        case "file.redo": if (ops) ops.redo(); break
+        case "file.selectAll": if (b) b.folder.selectAll(); break
+        case "file.invertSelection": if (b) b.folder.invertSelection(); break
+        case "nav.back": if (b) b.back(); break
+        case "nav.forward": if (b) b.forward(); break
+        case "nav.up": if (b) b.goUp(); break
+        case "nav.home": if (b) b.navigate(places.home); break
+        case "nav.editPath": if (p) p.editPath(); break
+        case "nav.search": if (p) p.openSearch(); break
+        case "nav.reload": if (b) { b.folder.reload(); places.refresh(); plugins.refresh() } break
+        case "view.columns": if (p) p.viewMode = "columns"; break
+        case "view.list": if (p) p.viewMode = "list"; break
+        case "view.grid": if (p) p.viewMode = "grid"; break
+        case "view.toggleHidden": if (b) b.folder.showHidden = !b.folder.showHidden; break
+        case "view.zoomIn": if (p) p.zoomBy(1); break
+        case "view.zoomOut": if (p) p.zoomBy(-1); break
+        case "view.zoomReset": if (p) p.zoom = 1; break
+        case "view.sortNext": if (p) p.stepSort(1); break
+        case "view.sortPrev": if (p) p.stepSort(-1); break
+        case "view.toggleFoldersFirst": if (p) p.toggleFoldersFirst(); break
+        case "tab.new": windows.newTab(win, win.activeIsRight, "", true); break
+        case "tab.reopen": windows.reopenTab(win, win.activeIsRight); break
+        case "tab.close": windows.handleCloseShortcut(win, win.activeIsRight); break
+        case "tab.next": windows.cycleTab(win, win.activeIsRight, 1); break
+        case "tab.prev": windows.cycleTab(win, win.activeIsRight, -1); break
+        case "tab.duplicate": windows.duplicateTab(win, win.activeIsRight, 0); break
+        case "tab.togglePin": windows.togglePinTab(win, win.activeIsRight, 0); break
+        case "split.toggle": win.openSplit(); break
+        case "split.swap": win.swapPanes(); break
+        case "split.stack": win.toggleSplitOrientation(); break
+        case "split.link": windows.toggleLinkedNav(win); break
+        case "split.compare": win.openCompare(); break
+        case "shelf.toggle": if (typeof shelf !== "undefined" && shelf) shelf.open = !shelf.open; break
+        case "shelf.clearUnpinned": if (typeof shelf !== "undefined" && shelf) shelf.clearUnpinned(); break
+        case "network.connect": if (p) p.openNetwork(); break
+        case "nearby.localsend": if (p) p.openNearby(); break
+        case "window.new": if (b) b.newWindow(); break
+        case "window.commandPalette": win.openCommandPalette(); break
+        case "window.preferences": win.openPreferences("general"); break
+        case "window.help": win.helpVisible = !win.helpVisible; break
+        }
+    }
     property bool closingConfirmed: false
     property bool waitingForCancel: false
 
@@ -257,6 +369,8 @@ ApplicationWindow {
     }
 
     Shortcut { sequence: "?"; enabled: !win.typing || win.helpVisible; onActivated: win.helpVisible = !win.helpVisible }
+    Shortcut { sequence: "Ctrl+Shift+P"; enabled: !chooser && !win.anyModalOpen; onActivated: win.openCommandPalette() }
+    Shortcut { sequence: "Ctrl+,"; enabled: !chooser && !win.anyModalOpen; onActivated: win.openPreferences("general") }
     Shortcut { sequence: "Escape"; enabled: win.helpVisible; onActivated: win.helpVisible = false }
     Shortcut { sequence: "Escape"; enabled: !chooser && typeof shelf !== "undefined" && !!shelf && shelf.open && !win.anyModalOpen; onActivated: shelfDrawer.closeDrawer() }
     Shortcut { sequence: "Ctrl+Alt+N"; enabled: !win.typing; onActivated: win.openSplit() }
@@ -601,6 +715,22 @@ ApplicationWindow {
             anchors.fill: parent
             active: false
             source: "CompareDialog.qml"
+        }
+
+        Loader {
+            id: paletteLoader
+            anchors.fill: parent
+            z: 50
+            active: false
+            source: "CommandPalette.qml"
+        }
+
+        Loader {
+            id: prefsLoader
+            anchors.fill: parent
+            z: 51
+            active: false
+            source: "PreferencesDialog.qml"
         }
     }
 }

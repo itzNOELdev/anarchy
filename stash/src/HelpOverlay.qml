@@ -95,6 +95,8 @@ Rectangle {
             [qsTr("Split into two panes"), [["Ctrl", "Alt", "N"]]],
             [qsTr("Close tab or right pane"), [["Ctrl", "W"]]],
             [qsTr("Unpin from the sidebar"), [["Delete"]]],
+            [qsTr("Command palette"), [["Ctrl", "Shift", "P"]]],
+            [qsTr("Preferences"), [["Ctrl", ","]]],
             [qsTr("Show these shortcuts"), [["?"]]]
         ]}
     ]

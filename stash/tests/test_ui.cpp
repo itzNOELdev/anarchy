@@ -1,4 +1,5 @@
 #include "test_helpers.h"
+#include "actionregistry.h"
 #include "shelfmodel.h"
 #include "tabmodel.h"
 
@@ -9009,6 +9010,100 @@ private slots:
         const QByteArray body = urlFile.readAll();
         QVERIFY(body.contains("[InternetShortcut]"));
         QVERIFY(body.contains("https://example.com/a"));
+    }
+
+    // Phase 9.1-9.5: ActionRegistry ranking, live context disabled reasons,
+    // keymap profiles & preview diff, single-letter guard, conflict diagnostics,
+    // menu reorder/hide protecting essential recovery actions, and atomic persistence.
+    void actionRegistryProfilesConflictsPaletteAndMenu()
+    {
+        QTemporaryDir stateDir;
+        QVERIFY(stateDir.isValid());
+        const QString keymapFile = stateDir.filePath("keymap.json");
+        const QString menuFile = stateDir.filePath("menu.json");
+        ActionRegistry::setKeymapFile(keymapFile);
+        ActionRegistry::setMenuFile(menuFile);
+        const auto resetPaths = qScopeGuard([] {
+            ActionRegistry::setKeymapFile({});
+            ActionRegistry::setMenuFile({});
+        });
+
+        ActionRegistry reg;
+        QCOMPARE(reg.profile(), QStringLiteral("anarchy"));
+
+        // Exact & prefix match rank above fuzzy match.
+        const QVariantList results = reg.search(QStringLiteral("copy"), QVariantMap{{"hasSelection", true}, {"isLocal", true}});
+        QVERIFY(!results.isEmpty());
+        QCOMPARE(results.first().toMap().value("id").toString(), QStringLiteral("file.copy"));
+
+        // Live context availability + disabled reasons.
+        const QVariantMap unsplit = reg.evaluate(QStringLiteral("file.copyOtherPane"),
+                                                 QVariantMap{{"split", false}, {"hasOtherDest", false}, {"hasSelection", true}});
+        QVERIFY(!unsplit.value("enabled").toBool());
+        QVERIFY(!unsplit.value("disabledReason").toString().isEmpty());
+        const QVariantMap chooserNewTab = reg.evaluate(QStringLiteral("tab.new"), QVariantMap{{"choosing", true}});
+        QVERIFY(!chooserNewTab.value("enabled").toBool());
+        QVERIFY(!reg.trigger(QStringLiteral("tab.new"), QVariantMap{{"choosing", true}}));
+
+        // Single-letter plain keys are rejected outside Vim/Yazi profile.
+        QVERIFY(!reg.addShortcut(QStringLiteral("file.rename"), QStringLiteral("r")));
+
+        // Profile preview diff + apply Commander profile.
+        const QVariantList diff = reg.previewProfile(QStringLiteral("commander"));
+        QVERIFY(!diff.isEmpty());
+        QVERIFY(reg.applyProfile(QStringLiteral("commander")));
+        QCOMPARE(reg.profile(), QStringLiteral("commander"));
+        QCOMPARE(reg.primaryShortcut(QStringLiteral("file.copyOtherPane")), QStringLiteral("F5"));
+        QVERIFY(QFileInfo::exists(keymapFile));
+
+        // Conflict diagnostics detect overlapping scopes when two actions share Ctrl+C.
+        QVERIFY(reg.setShortcuts(QStringLiteral("file.duplicate"), {QStringLiteral("Ctrl+C")}));
+        const QVariantList conf = reg.conflicts();
+        QVERIFY(!conf.isEmpty());
+        QCOMPARE(conf.first().toMap().value("sequence").toString(), QStringLiteral("Ctrl+C"));
+
+        // Multi-binding, unbind, and restore default.
+        QVERIFY(reg.setShortcuts(QStringLiteral("file.duplicate"), {QStringLiteral("Ctrl+Alt+D"), QStringLiteral("Ctrl+Shift+D")}));
+        QCOMPARE(reg.shortcutsFor(QStringLiteral("file.duplicate")).size(), 2);
+        QVERIFY(reg.clearShortcuts(QStringLiteral("file.duplicate")));
+        QVERIFY(reg.shortcutsFor(QStringLiteral("file.duplicate")).isEmpty());
+        reg.resetKeymap();
+        QCOMPARE(reg.profile(), QStringLiteral("anarchy"));
+        QCOMPARE(reg.primaryShortcut(QStringLiteral("file.duplicate")), QStringLiteral("Ctrl+Shift+D"));
+
+        // Vim profile permits single-letter modal bindings.
+        QVERIFY(reg.applyProfile(QStringLiteral("vim")));
+        QVERIFY(reg.shortcutsFor(QStringLiteral("nav.up")).contains(QStringLiteral("h")));
+        reg.resetKeymap();
+
+        // Context menu customization: hide optional, protect essential, reorder & persist.
+        QVERIFY(reg.setMenuItemVisible(QStringLiteral("file.duplicate"), false));
+        QVERIFY(!reg.isMenuItemVisible(QStringLiteral("file.duplicate")));
+        QVERIFY(!reg.setMenuItemVisible(QStringLiteral("file.trash"), false));
+        QVERIFY(reg.isMenuItemVisible(QStringLiteral("file.trash")));
+        QVERIFY(!reg.setMenuItemVisible(QStringLiteral("file.open"), false));
+        QVERIFY(reg.moveMenuItem(QStringLiteral("file.preview"), 1));
+        QVERIFY(QFileInfo::exists(menuFile));
+
+        ActionRegistry reloaded;
+        QVERIFY(!reloaded.isMenuItemVisible(QStringLiteral("file.duplicate")));
+        QVERIFY(reloaded.isMenuItemVisible(QStringLiteral("file.trash")));
+        reloaded.resetMenuLayout();
+        QVERIFY(reloaded.isMenuItemVisible(QStringLiteral("file.duplicate")));
+
+        // Verify Preferences broadcast across two open normal windows.
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        StashWindowFixture f(home.path(), home.path(), QStringLiteral("columns"), QSize(1024, 700), 0);
+        QVERIFY(f.ready);
+        Backend *second = f.windows->open(home.path());
+        QVERIFY(second);
+        f.windows->broadcastPreference(QStringLiteral("hoverPeek"), true);
+        QVERIFY(f.window->property("hoverPeek").toBool());
+        for (QWindow *w : QGuiApplication::topLevelWindows())
+            if (w != f.window.data())
+                w->close();
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     }
 };
 

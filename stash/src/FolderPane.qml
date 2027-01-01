@@ -246,6 +246,12 @@ FocusScope {
     // follow.
     onActiveFocusChanged: if (activeFocus && host) host.activePane = pane
     function focusView() { if (view.item) view.item.focusView() }
+    function editPath() { pathBar.editPath() }
+    function openSearch() {
+        if (pathBar.editing) pathBar.stopEditing()
+        if (backend.path === "recent:") pathBar.narrowBy("")
+        else pathBar.search()
+    }
     // Rename… in a sidebar folder's menu.
     function renameFolder(path) { openRename({ path: path, isDir: true }) }
     // A place picked in the sidebar: the columns start at it.
@@ -542,7 +548,10 @@ FocusScope {
         active: false
         visible: false
         source: "FileMenu.qml"
-        onLoaded: item.isRightPane = Qt.binding(() => pane.isRight)
+        onLoaded: {
+            item.isRightPane = Qt.binding(() => pane.isRight)
+            item.hostWindow = Qt.binding(() => pane.host)
+        }
     }
     Connections {
         target: fileMenuLoader.item

@@ -6,6 +6,7 @@
 #include <QQmlComponent>
 #include <QUrl>
 
+class ActionRegistry;
 class Backend;
 class FileOps;
 class Places;
@@ -51,8 +52,11 @@ public:
     Q_INVOKABLE QObject *openSplit(QObject *window, const QString &folder);
     Q_INVOKABLE void closeSplit(QObject *window);
 
-    // Shared Shelf across normal windows (Phase 8).
+    // Shared Shelf and ActionRegistry across normal windows (Phases 8 & 9).
     ShelfModel *shelf() const { return m_shelf; }
+    ActionRegistry *actions() const { return m_actions; }
+    // Broadcasts a preference change live to all open normal windows (9.2).
+    Q_INVOKABLE void broadcastPreference(const QString &key, const QVariant &value);
 
     // Tab model accessors for QML and tests.
     Q_INVOKABLE QObject *tabsFor(QObject *window, bool right) const;
@@ -175,6 +179,7 @@ private:
     Plugins *m_plugins;
     Places *m_places;
     ShelfModel *m_shelf = nullptr;
+    ActionRegistry *m_actions = nullptr;
     QQmlComponent m_component;
     QQmlComponent m_pane;
     // Most recently used first.

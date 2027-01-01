@@ -36,8 +36,14 @@ StashMenu {
     signal compareRequested()
     signal swapPanesRequested()
     property bool isRightPane: false
-    readonly property var hostWindow: ApplicationWindow.window
+    property var hostWindow: null
     readonly property string otherDest: !!hostWindow && hostWindow.split ? windows.otherPanePath(hostWindow, isRightPane) : ""
+    function menuShown(actionId) {
+        if (typeof actionRegistry === "undefined" || !actionRegistry)
+            return true
+        void actionRegistry.menuRevision
+        return actionRegistry.isMenuItemVisible(actionId)
+    }
     // A program, and whether to run it in a terminal.
     signal runRequested(string path, bool inTerminal)
     // A disk image, and the drive (from fileOps.burnTargets) to burn it to.
@@ -119,7 +125,7 @@ StashMenu {
             if (entry && entry.subMenu)
                 entry.shown = entry.subMenu === shareMenu ? canShare
                             : entry.subMenu === burnMenu ? canBurn
-                            : entry.subMenu === copyAsMenu ? forFiles
+                            : entry.subMenu === copyAsMenu ? (forFiles && !trashView)
                             : entry.subMenu === documentMenu ? !forItem && !trashView && folder.startsWith("/")
                             : entry.subMenu === openWithMenu ? canOpenWith : true
         }
@@ -236,13 +242,13 @@ StashMenu {
         }
     }
     StashMenuItem {
-        shown: fileMenu.forItem && fileMenu.forFiles
+        shown: fileMenu.forItem && fileMenu.forFiles && fileMenu.menuShown("file.preview")
         text: qsTr("Preview")
         keys: "Space"
         onTriggered: backend.togglePreview(fileMenu.target.path)
     }
     StashMenuItem {
-        shown: fileMenu.forFolder
+        shown: fileMenu.forFolder && fileMenu.menuShown("file.pinFolder")
         text: fileMenu.forFolder && places.isPinned(fileMenu.target.path) ? qsTr("Unpin") : qsTr("Pin")
         keys: "Ctrl+P"
         onTriggered: fileMenu.pinRequested(fileMenu.target.path)
@@ -261,13 +267,13 @@ StashMenu {
         onTriggered: fileMenu.renameRequested(fileMenu.target)
     }
     StashMenuItem {
-        shown: !fileMenu.trashView && fileMenu.forItem && fileMenu.forFiles
+        shown: !fileMenu.trashView && fileMenu.forItem && fileMenu.forFiles && fileMenu.menuShown("file.duplicate")
         text: qsTr("Duplicate")
         keys: "Ctrl+Shift+D"
         onTriggered: fileOps.duplicate(fileMenu.target.path)
     }
     StashMenuItem {
-        shown: fileMenu.forItem && fileMenu.forFiles && !fileMenu.trashView && (typeof chooser === "undefined" || !chooser) && typeof shelf !== "undefined" && !!shelf
+        shown: fileMenu.forItem && fileMenu.forFiles && !fileMenu.trashView && (typeof chooser === "undefined" || !chooser) && typeof shelf !== "undefined" && !!shelf && fileMenu.menuShown("file.addToShelf")
         text: qsTr("Add to Shelf")
         onTriggered: shelf.add(fileMenu.paths)
     }
@@ -353,7 +359,7 @@ StashMenu {
     // Archives are extracted, not compressed again.
     readonly property bool archives: !trashView && forItem && forFiles && fileOps.canExtract(paths)
     StashMenuItem {
-        shown: !fileMenu.trashView && fileMenu.forItem && fileMenu.forFiles && !fileMenu.archives
+        shown: !fileMenu.trashView && fileMenu.forItem && fileMenu.forFiles && !fileMenu.archives && fileMenu.menuShown("file.compress")
         text: qsTr("Compress")
         onTriggered: fileOps.compress(fileMenu.paths)
     }
