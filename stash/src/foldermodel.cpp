@@ -1239,7 +1239,7 @@ QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QStri
 QStringList FolderModel::sortModes() {
     // "modified" is newest first; it keeps its name so saved settings
     // from before "oldest" existed still read right.
-    return {"name", "kind", "modified", "oldest", "size"};
+    return {"name", "kind", "modified", "oldest", "size", "name-desc", "kind-desc", "size-asc"};
 }
 
 static QCollator collatorFor(const QLocale &locale) {
@@ -1252,9 +1252,10 @@ static QCollator collatorFor(const QLocale &locale) {
 // The order a sort mode names, read once rather than on every compare.
 struct Order {
     explicit Order(const QString &sort, bool foldersFirst = false)
-        : newest(sort == "modified"), oldest(sort == "oldest"), size(sort == "size"), kind(sort == "kind"),
-          foldersFirst(foldersFirst) {}
-    bool newest, oldest, size, kind, foldersFirst;
+        : newest(sort == "modified"), oldest(sort == "oldest"), size(sort == "size" || sort == "size-asc"),
+          kind(sort == "kind" || sort == "kind-desc"), foldersFirst(foldersFirst),
+          reverse(sort.endsWith("-desc") || sort == "size-asc") {}
+    bool newest, oldest, size, kind, foldersFirst, reverse;
 
     // Whether `a` comes before `b`, `collate` comparing their names (or,
     // given true, their extensions) as a collator does.
@@ -1272,15 +1273,15 @@ struct Order {
             if (a.isDir != b.isDir)
                 return !a.isDir;
             if (!a.isDir && a.size != b.size)
-                return a.size > b.size;
+                return reverse ? a.size < b.size : a.size > b.size;
         }
         if (kind) {
             if (a.kind != b.kind)
-                return a.kind < b.kind;
+                return reverse ? a.kind > b.kind : a.kind < b.kind;
             if (!a.isDir && !b.isDir && a.extension != b.extension)
-                return collate(true) < 0;
+                return reverse ? collate(true) > 0 : collate(true) < 0;
         }
-        return collate(false) < 0;
+        return reverse && !size ? collate(false) > 0 : collate(false) < 0;
     }
 };
 
@@ -2307,6 +2308,14 @@ void FolderModel::selectAll() {
     QSet<QString> paths;
     for (const Entry &e : m_entries)
         paths.insert(e.path);
+    setSelected(paths);
+}
+
+void FolderModel::invertSelection() {
+    QSet<QString> paths;
+    for (const Entry &e : m_entries)
+        if (!m_selected.contains(e.path))
+            paths.insert(e.path);
     setSelected(paths);
 }
 

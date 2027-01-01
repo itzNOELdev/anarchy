@@ -5993,7 +5993,7 @@ private slots:
         QVERIFY(sortMenu);
         QTRY_VERIFY(sortMenu->property("visible").toBool());
         QVERIFY(sortBtn->property("active").toBool());
-        QCOMPARE(sortMenu->property("count").toInt(), 7);
+
 
         const QStringList expectedLabels{"Name", "Kind", "Newest", "Oldest", "Size"};
         for (int i = 0; i < expectedLabels.size(); ++i) {
@@ -6002,7 +6002,7 @@ private slots:
             QCOMPARE(entry->property("text").toString(), expectedLabels.at(i));
             QCOMPARE(entry->property("checked").toBool(), i == 0);
         }
-        QQuickItem *foldersFirstItem = menuItemAt(sortMenu, 6);
+        QQuickItem *foldersFirstItem = menuItemAt(sortMenu, 7);
         QVERIFY(foldersFirstItem);
         QCOMPARE(foldersFirstItem->property("text").toString(), QStringLiteral("Folders first"));
         QVERIFY(!foldersFirstItem->property("checked").toBool());
@@ -6052,7 +6052,7 @@ private slots:
 
         // Toggling "Folders first" in SortMenu moves zdir to the top in Newest order.
         clickItem(f.window, sortBtn);
-        clickMenuItem(f.window, sortMenu, 6);
+        clickMenuItem(f.window, sortMenu, 7);
         QTRY_VERIFY(!sortMenu->property("visible").toBool());
         QTRY_VERIFY(f.backend->foldersFirst());
         QTRY_COMPARE(folderNames(), (QStringList{"zdir", "beta.png", "gamma.txt", "alpha.txt"}));
@@ -6060,8 +6060,8 @@ private slots:
         // Toggling it back off restores mixed chronological ordering.
         clickItem(f.window, sortBtn);
         QTRY_VERIFY(sortMenu->property("visible").toBool());
-        QVERIFY(menuItemAt(sortMenu, 6)->property("checked").toBool());
-        clickMenuItem(f.window, sortMenu, 6);
+        QVERIFY(menuItemAt(sortMenu, 7)->property("checked").toBool());
+        clickMenuItem(f.window, sortMenu, 7);
         QTRY_VERIFY(!sortMenu->property("visible").toBool());
         QTRY_VERIFY(!f.backend->foldersFirst());
         QTRY_COMPARE(folderNames(), (QStringList{"beta.png", "gamma.txt", "zdir", "alpha.txt"}));

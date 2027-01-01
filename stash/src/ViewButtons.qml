@@ -116,7 +116,7 @@ Row {
         implicitHeight: buttons.buttonSize
         // Shows the order in use, and says it on hover.
         glyph: buttons.pane.currentSort.glyph
-        text: buttons.pane.currentSort.tip
+        text: buttons.pane.sortTip || buttons.pane.currentSort.tip
         active: !!sortMenuLoader.item && sortMenuLoader.item.visible
         // A second click closes it.
         onClicked: {

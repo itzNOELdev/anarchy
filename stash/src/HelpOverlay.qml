@@ -62,6 +62,7 @@ Rectangle {
         { title: qsTr("Files"), shortcuts: [
             [qsTr("Copy, cut, paste"), [["Ctrl", "C"], ["Ctrl", "X"], ["Ctrl", "V"]]],
             [qsTr("Copy the path as text"), [["Ctrl", "Shift", "C"]]],
+            [qsTr("Invert selection"), [["Ctrl", "I"]]],
             [qsTr("Rename"), [["F2"]]],
             [qsTr("Duplicate"), [["Ctrl", "Shift", "D"]]],
             [qsTr("New folder"), [["Ctrl", "Shift", "N"]]],

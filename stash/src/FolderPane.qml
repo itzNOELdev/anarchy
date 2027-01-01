@@ -20,17 +20,21 @@ FocusScope {
     // Each sort order, for the sidebar's button and its menu, and for Ctrl+S
     // and Ctrl+Shift+S.
     readonly property var sortOrders: [
-        { mode: "name", label: qsTr("Name"), glyph: "sort-name", tip: qsTr("Sorted by name") },
-        { mode: "kind", label: qsTr("Kind"), glyph: "sort-kind", tip: qsTr("Sorted by kind") },
+        { mode: "name", opposite: "name-desc", label: qsTr("Name"), glyph: "sort-name", tip: qsTr("Sorted by name") },
+        { mode: "kind", opposite: "kind-desc", label: qsTr("Kind"), glyph: "sort-kind", tip: qsTr("Sorted by kind") },
         { mode: "modified", label: qsTr("Newest"), glyph: "sort-newest", tip: qsTr("Newest first") },
         { mode: "oldest", label: qsTr("Oldest"), glyph: "sort-oldest", tip: qsTr("Oldest first") },
-        { mode: "size", label: qsTr("Size"), glyph: "sort-size", tip: qsTr("Biggest first") }
+        { mode: "size", opposite: "size-asc", label: qsTr("Size"), glyph: "sort-size", tip: qsTr("Biggest first") }
     ]
-    readonly property var currentSort: sortOrders.find(o => o.mode === backend.folder.sortMode) || sortOrders[0]
+    readonly property var currentSort: sortOrders.find(o => o.mode === backend.folder.sortMode || o.opposite === backend.folder.sortMode) || sortOrders[0]
+    readonly property string sortTip: backend.folder.sortMode === "size-asc" ? qsTr("Smallest first")
+        : backend.folder.sortMode === "name-desc" ? qsTr("Name, Z to A")
+        : backend.folder.sortMode === "kind-desc" ? qsTr("Kind, Z to A") : currentSort.tip
     // Ctrl+S and Ctrl+Shift+S, through the sort orders.
     function stepSort(by) {
-        const i = sortOrders.findIndex(o => o.mode === backend.folder.sortMode)
-        backend.chooseSort(sortOrders[(i + by + sortOrders.length) % sortOrders.length].mode)
+        const i = sortOrders.indexOf(currentSort)
+        const next = sortOrders[(i + by + sortOrders.length) % sortOrders.length]
+        backend.chooseSort(next.mode)
         // The sort button is out at the sidebar's foot: the order chosen
         // from the keyboard is said over the files, where the eyes are.
         sortSaid.say(currentSort.glyph, currentSort.tip)
@@ -241,6 +245,7 @@ FocusScope {
     Shortcut { sequence: "Ctrl+Z"; enabled: pane.paneKeys; onActivated: fileOps.undo() }
     Shortcut { sequences: ["Ctrl+Shift+Z", "Ctrl+Y"]; enabled: pane.paneKeys; onActivated: fileOps.redo() }
     Shortcut { sequences: [StandardKey.SelectAll]; enabled: pane.keys; onActivated: backend.folder.selectAll() }
+    Shortcut { sequence: "Ctrl+I"; enabled: pane.fileKeys; onActivated: backend.folder.invertSelection() }
     // Escape stops file work under way; otherwise it dismisses a problem
     // the banner says, narrows a selection of several back to the cursor,
     // then ends a search.
@@ -934,6 +939,23 @@ FocusScope {
                         }
                     }
                 }
+            }
+        }
+        RowLayout {
+            visible: backend.folder.selectedCount > 1
+            Layout.fillWidth: true
+            Layout.leftMargin: 12
+            Layout.rightMargin: 12
+            StashText {
+                Layout.fillWidth: true
+                color: theme.foreground
+                elide: Text.ElideRight
+                text: qsTr("%Ln selected", "", backend.folder.selectedCount)
+            }
+            PlainButton {
+                visible: !pane.inView
+                text: qsTr("Invert")
+                onClicked: backend.folder.invertSelection()
             }
         }
     }

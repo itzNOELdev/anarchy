@@ -15,7 +15,7 @@ StashMenu {
         delegate: StashMenuItem {
             required property var modelData
             text: modelData.label
-            checked: menu.target.folder.sortMode === modelData.mode
+            checked: menu.target.folder.sortMode === modelData.mode || menu.target.folder.sortMode === modelData.opposite
             onTriggered: menu.target.chooseSort(modelData.mode)
         }
         onObjectAdded: (index, object) => menu.insertItem(index, object)
@@ -23,6 +23,14 @@ StashMenu {
     }
 
     MenuLine { }
+    StashMenuItem {
+        readonly property string mode: menu.target.folder.sortMode
+        readonly property var order: menu.orders.find(o => o.mode === mode || o.opposite === mode)
+        shown: !!order && !!order.opposite
+        text: mode.startsWith("size") ? qsTr("Smallest first") : qsTr("Z to A")
+        checked: !!order && mode === order.opposite
+        onTriggered: menu.target.chooseSort(mode === order.opposite ? order.mode : order.opposite)
+    }
 
     StashMenuItem {
         text: qsTr("Folders first")

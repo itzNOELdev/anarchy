@@ -3212,7 +3212,7 @@ private slots:
         QVERIFY(FolderModel::listTrash(dirs, {}, false, "name", [&] { return ++checks > 2; }).isEmpty());
     }
 
-    void folderSortsFiveWays()
+    void folderSortsInBothDirections()
     {
         QVector<FolderModel::Entry> e(5);
         e[0].name = "b.txt"; e[0].kind = "text"; e[0].extension = "TXT"; e[0].size = 10; e[0].modified = QDateTime::fromSecsSinceEpoch(300);
@@ -3233,6 +3233,10 @@ private slots:
         QCOMPARE(order("modified", false), QString("b.txt c.txt Zeta a.png pack.zip"));
         QCOMPARE(order("oldest", false), QString("pack.zip a.png Zeta c.txt b.txt"));
         QCOMPARE(order("size", false), QString("a.png c.txt pack.zip b.txt Zeta"));
+
+        QCOMPARE(order("name-desc", true), QString("Zeta pack.zip c.txt b.txt a.png"));
+        QCOMPARE(order("size-asc", true), QString("Zeta b.txt pack.zip c.txt a.png"));
+        QCOMPARE(order("kind-desc", true), QString("Zeta c.txt b.txt a.png pack.zip"));
 
         // Folders first enabled: folders stay at the top in every order.
         QCOMPARE(order("name", true), QString("Zeta a.png b.txt c.txt pack.zip"));
@@ -3352,6 +3356,10 @@ private slots:
         QVERIFY(!model.isSelected(2));
         model.selectRange(0, 0, true);
         QCOMPARE(model.selectedCount(), 3);
+
+        model.invertSelection();
+        QCOMPARE(model.selectedPaths(), QStringList({dir.filePath("c.txt")}));
+        model.invertSelection();
 
         // A file that goes away leaves the selection; the rest stay.
         QFile::remove(dir.filePath("b.txt"));
