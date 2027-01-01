@@ -940,6 +940,9 @@ void Store::build() {
         s.write = [this](const QVariant &v) { return runOk("reynard-workspace", {"count", QString::number(v.toInt())}); };
         add(s);
     }
+    add(commandSetting("display.workspaces", "displays", "Workspace numbers on several displays", strings({"own", "counted", "shared"}),
+        [this] { return output("reynard-workspace", {"displays"}); },
+        [this](const QString &v) { return runOk("reynard-workspace", {"displays", v}, 8000); }));
     add(commandSetting("desktop.layout", "desktop", "Window layout", strings({"dwindle", "floating", "scrolling", "orbit", "grid", "atlas", "canvas", "deck", "duo", "zones"}),
         [this] { return output("reynard-hyprland-workspace-layout-default", {}); },
         [this](const QString &v) { return runOk("reynard-hyprland-workspace-layout-default", {v}, 10000); }));
@@ -1521,7 +1524,7 @@ QVariant Store::list(const QString &name) {
         QVariantList out;
         const QJsonObject state = managedState();
         const QJsonObject managed = state.value("monitors").toObject();
-        const QJsonObject workspaces = state.value("workspaces").toObject();
+        const QStringList ties = output("reynard-workspace", {"tie"}).split('\n', Qt::SkipEmptyParts);
         const QJsonArray live = QJsonDocument::fromJson(run("hyprctl", {"-j", "monitors", "all"}).out).array();
         const QHash<QString, QString> keys = monitorKeys(live);
         const QJsonObject scales = QJsonDocument::fromJson(run("reynard-hyprland-monitor-scales",
@@ -1541,9 +1544,9 @@ QVariant Store::list(const QString &name) {
             // before monitors were matched by description still shows.
             const QJsonObject saved = managed.value(key).toObject(managed.value(connector).toObject());
             QVariantList assigned;
-            for (auto it = workspaces.begin(); it != workspaces.end(); ++it)
-                if (it.value().toString() == key || it.value().toString() == connector)
-                    assigned << it.key().toInt();
+            for (const QString &tie : ties)
+                if (tie.section('\t', 1) == connector)
+                    assigned << tie.section('\t', 0, 0).toInt();
             // hyprctl gives the id of the display a mirror shows, or "none";
             // the page knows displays by connector name.
             QString mirrorOf = o.value("mirrorOf").toString();
@@ -1853,13 +1856,22 @@ QString Store::monitorAction(const QString &action, const QVariantList &args) {
         const ProcResult r = run("reynard-hyprland-monitor-scaling", call, 8000);
         return r.ok() ? QString() : r.failure("reynard-hyprland-monitor-scaling");
     }
-    if (action != "monitors.apply" && action != "monitors.restore" && action != "monitors.reset" && action != "monitors.workspaces" && action != "monitors.primary")
+    if (action == "monitors.workspaces") {
+        // args: {"6": "DP-2", "7": null}
+        const QVariantMap changes = args.value(0).toMap();
+        for (auto it = changes.cbegin(); it != changes.cend(); ++it) {
+            const QString connector = it.value().toString();
+            if (QString error = runOk("reynard-workspace", {"tie", it.key(), connector.isEmpty() ? QStringLiteral("none") : connector}, 8000); !error.isEmpty())
+                return error;
+        }
+        return {};
+    }
+    if (action != "monitors.apply" && action != "monitors.restore" && action != "monitors.reset" && action != "monitors.primary")
         return tr("Unknown action %1").arg(action);
 
     QMutexLocker lock(&m_stateLock);
     QJsonObject state = managedState();
     QJsonObject monitors = state.value("monitors").toObject();
-    QJsonObject workspaces = state.value("workspaces").toObject();
     const QJsonArray live = QJsonDocument::fromJson(run("hyprctl", {"-j", "monitors", "all"}).out).array();
     const QHash<QString, QString> keys = monitorKeys(live);
 
@@ -1875,9 +1887,6 @@ QString Store::monitorAction(const QString &action, const QVariantList &args) {
         return out;
     };
     auto rename = [&](const QString &from, const QString &to) {
-        for (auto it = workspaces.begin(); it != workspaces.end(); ++it)
-            if (it.value().toString() == from)
-                it.value() = to;
         if (state.value("primary").toString() == from)
             state.insert("primary", to);
     };
@@ -1950,22 +1959,6 @@ QString Store::monitorAction(const QString &action, const QVariantList &args) {
             if (!live.isEmpty() && showing == 0)
                 return tr("This is the only display, so it stays on");
         }
-    } else if (action == "monitors.workspaces") {
-        // args: {"6": "desc:…", "7": null}
-        const QVariantMap changes = args.value(0).toMap();
-        for (auto it = changes.cbegin(); it != changes.cend(); ++it) {
-            bool ok = false;
-            const int id = it.key().toInt(&ok);
-            if (!ok || id < 1 || id > 10)
-                return tr("Workspaces are numbered 1 to 10");
-            const QString key = it.value().toString();
-            if (key.isEmpty())
-                workspaces.remove(QString::number(id));
-            else if (!Hypr::validMonitorKey(key))
-                return tr("Unknown display %1").arg(key);
-            else
-                workspaces.insert(QString::number(id), key);
-        }
     } else if (action == "monitors.primary") {
         const QString key = args.value(0).toString();
         if (key.isEmpty())
@@ -1980,10 +1973,6 @@ QString Store::monitorAction(const QString &action, const QVariantList &args) {
         state.remove("monitors");
     else
         state.insert("monitors", monitors);
-    if (workspaces.isEmpty())
-        state.remove("workspaces");
-    else
-        state.insert("workspaces", workspaces);
 
     // The shared file first, as the reload that applies this reads it.
     const QString shared = sharedMonitorsPath();
@@ -2018,26 +2007,6 @@ QString Store::monitorAction(const QString &action, const QVariantList &args) {
         if (action == "monitors.apply" && m_sharedMonitorsBefore && readFile(shared) != sharedNow)
             writeAtomically(shared, sharedNow.toUtf8());
         return error;
-    }
-
-    // Rules only place workspaces as they are made, so move the ones that
-    // are open now, then go back to the workspace that was showing.
-    if (action == "monitors.workspaces" && m_paths.hyprland) {
-        const QString active = QString::number(QJsonDocument::fromJson(run("hyprctl", {"-j", "activeworkspace"}).out)
-                                                   .object().value("id").toInt());
-        bool moved = false;
-        for (const QJsonValue &v : QJsonDocument::fromJson(run("hyprctl", {"-j", "workspaces"}).out).array()) {
-            const QJsonObject w = v.toObject();
-            const QString id = QString::number(w.value("id").toInt()), want = workspaces.value(id).toString();
-            const QString on = w.value("monitor").toString();
-            if (want.isEmpty() || want == on || keys.value(on) == want)
-                continue;
-            run("hyprctl", {"dispatch", "hl.dsp.workspace.move({ workspace = " + Hypr::luaString(id) +
-                                            ", monitor = " + Hypr::luaString(want) + " })"}, 3000);
-            moved = true;
-        }
-        if (moved && active != "0")
-            run("hyprctl", {"dispatch", "hl.dsp.focus({ workspace = " + Hypr::luaString(active) + " })"}, 3000);
     }
     return {};
 }

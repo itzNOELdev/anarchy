@@ -37,6 +37,8 @@ QList<WatchRule> StateWatcher::rules(const Paths &p) {
         {state + "/current", true, {"appearance.theme", "appearance.icons", "appearance.cursors", "lock.screensaverName"},
          {"themes", "iconSets", "iconMatch", "cursorSets", "screensavers", "backgrounds"}},
         {state + "/workspace-layouts", true, {"desktop.layout"}, {"workspaces"}},
+        {state + "/monitors/numbering", false, {"display.workspaces"}, {}},
+        {state + "/monitors/tied", false, {}, {"monitors"}},
         {state + "/zones", false, {"desktop.zones"}, {}},
         {state + "/snap-offer", false, {"desktop.snapOffer"}, {}},
         {state + "/deck-cards", false, {"desktop.deckCards"}, {}},

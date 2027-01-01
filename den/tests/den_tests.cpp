@@ -663,26 +663,14 @@ private slots:
         QVERIFY(lua.contains(R"(hl.monitor({ output = "desc:Dell Inc. U2723QE 1234", mode = "3840x2160@60", position = "0x0", scale = 1.5, vrr = 1, bitdepth = 10, cm = "hdr", sdrbrightness = 1.2 }))"));
         // A mirror has no place of its own, and bad values are left out.
         QVERIFY(lua.contains(R"(hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "auto", scale = 1, mirror = "desc:Dell Inc. U2723QE 1234" }))"));
-        QVERIFY(lua.contains(R"(output = "desc:Evil\"); os.execute(\"x")"));
+        QVERIFY(lua.contains("output = \"desc:Evil\\\"); os.execute(\\\"x\""));
         QVERIFY(!lua.contains(R"(output = "desc:")"));
         QVERIFY(!lua.contains("sdrsaturation"));
     }
 
-    void luaWritesWorkspacesAndMainDisplay() {
-        QJsonObject state{{"primary", "desc:Dell Inc. U2723QE 1234"},
-                          {"workspaces", QJsonObject{{"7", "HDMI-A-1"}, {"6", "HDMI-A-1"}, {"11", "HDMI-A-1"}, {"2", "bad;name"}}}};
-        QString lua = Hypr::renderLua(state);
-        QVERIFY(lua.contains(R"(default_monitor = "desc:Dell Inc. U2723QE 1234",)"));
-        QVERIFY(lua.contains(R"(hl.workspace_rule({ workspace = "1", monitor = "desc:Dell Inc. U2723QE 1234", default = true }))"));
-        QVERIFY(lua.contains(R"(hl.workspace_rule({ workspace = "6", monitor = "HDMI-A-1", default = true }))"));
-        QVERIFY(lua.contains(R"(hl.workspace_rule({ workspace = "7", monitor = "HDMI-A-1" }))"));
-        QVERIFY(!lua.contains(R"(workspace = "11")"));
-        QVERIFY(!lua.contains(R"(workspace = "2")"));
-        // Workspace 1 put elsewhere wins over the main display.
-        state.insert("workspaces", QJsonObject{{"1", "HDMI-A-1"}});
-        lua = Hypr::renderLua(state);
-        QVERIFY(lua.contains(R"(hl.workspace_rule({ workspace = "1", monitor = "HDMI-A-1", default = true }))"));
-        QVERIFY(!lua.contains(R"(monitor = "desc:Dell)"));
+    void luaWritesMainDisplay() {
+        const QString lua = Hypr::renderLua(QJsonObject{{"primary", "desc:Dell Inc. U2723QE 1234"}});
+        QVERIFY(lua.contains("default_monitor = \"desc:Dell Inc. U2723QE 1234\","));
     }
 
     void monitorKeysAreDescriptionsUnlessShared() {
@@ -739,31 +727,24 @@ private slots:
         QVERIFY(!readText(store.managedLuaPath()).contains("LG TV"));
     }
 
-    void workspacesMoveToTheirDisplay() {
+    void workspacesAreTiedToADisplay() {
         QTemporaryDir dir;
         FakeSystem sys;
         sys.answer("hyprctl -j monitors all", R"([{"name":"DP-1","description":"Dell U2723QE 1"},{"name":"HDMI-A-1","description":"LG TV"}])");
-        sys.answer("hyprctl -j activeworkspace", R"({"id":2})");
-        sys.answer("hyprctl -j workspaces", R"([{"id":2,"monitor":"DP-1"},{"id":6,"monitor":"DP-1"},{"id":7,"monitor":"HDMI-A-1"}])");
+        sys.answer("reynard-workspace tie", "6\tHDMI-A-1\n7\tSamsung that is away\n");
         Store store(pathsIn(dir), sys.exec());
-        QCOMPARE(store.act("monitors.workspaces", {QVariantMap{{"6", "desc:LG TV"}, {"7", "desc:LG TV"}}}), QString());
-        QVERIFY(readText(store.managedLuaPath()).contains(R"(hl.workspace_rule({ workspace = "6", monitor = "desc:LG TV", default = true }))"));
-        const QString calls = sys.calls.join('\n');
-        QVERIFY(calls.contains(R"(hl.dsp.workspace.move({ workspace = "6", monitor = "desc:LG TV" }))"));
-        QVERIFY(!calls.contains(R"(workspace = "7", monitor)"));
-        QVERIFY(calls.contains(R"(hl.dsp.focus({ workspace = "2" }))"));
-        QVERIFY(store.act("monitors.workspaces", {QVariantMap{{"11", "desc:LG TV"}}}).contains("1 to 10"));
-        // Restore Defaults for Displays forgets layout, workspaces, and the
-        // main display together.
+        const QVariantList monitors = store.list("monitors").toList();
+        QCOMPARE(monitors.value(0).toMap().value("workspaces").toList(), QVariantList());
+        QCOMPARE(monitors.value(1).toMap().value("workspaces").toList(), QVariantList{6});
+        QCOMPARE(store.act("monitors.workspaces", {QVariantMap{{"6", QString()}, {"8", "DP-1"}}}), QString());
+        QVERIFY(sys.calls.contains("reynard-workspace tie 6 none"));
+        QVERIFY(sys.calls.contains("reynard-workspace tie 8 DP-1"));
+        // Restore Defaults for Displays forgets the layout and the main display together.
         QCOMPARE(store.act("monitors.primary", {"desc:LG TV"}), QString());
         QCOMPARE(store.act("monitor.apply", {"desc:LG TV", QVariantMap{{"mode", "preferred"}, {"position", "0x0"}}}), QString());
         QCOMPARE(store.resetPane("displays"), QString());
         QVERIFY(!readText(store.managedLuaPath()).contains("hl.monitor"));
         QVERIFY(!readText(store.managedLuaPath()).contains("default_monitor"));
-        QVERIFY(!readText(store.managedLuaPath()).contains("workspace_rule"));
-        QCOMPARE(store.act("monitors.workspaces", {QVariantMap{{"6", "desc:LG TV"}, {"7", "desc:LG TV"}}}), QString());
-        QCOMPARE(store.act("monitors.workspaces", {QVariantMap{{"6", QString()}, {"7", QString()}}}), QString());
-        QVERIFY(!readText(store.managedLuaPath()).contains("workspace_rule"));
     }
 
     void identifyMovesEachNumberToItsDisplay() {

@@ -128,7 +128,7 @@ SettingsPage {
 
     function setWorkspace(id, here) {
         const change = {}
-        change[String(id)] = here ? selected.key : ""
+        change[String(id)] = here ? selected.name : ""
         backend.act("monitors.workspaces", [change], ["monitors"])
     }
 
@@ -362,9 +362,23 @@ SettingsPage {
     SettingsGroup {
         visible: page.multiple && !!page.selected && !page.selected.disabled && !page.selected.mirrorOf
         title: qsTr("Workspaces")
-        footer: qsTr("Chosen workspaces always open on %1; the others open on whichever display you're using.").arg(page.label(page.selected))
+        readonly property string style: backend.values["display.workspaces"] || "own"
+        footer: style === "counted" ? qsTr("The numbers go on from one display to the next: 1 to 10 on the first, 11 to 20 on the second. Your hotkeys still mean the workspaces of the display you're using.")
+              : style === "shared" ? qsTr("Each number exists once and opens on whichever display you're using. The ones you choose here always open on %1.").arg(page.label(page.selected))
+              : qsTr("Every display has workspaces 1 to 10 of its own, and your hotkeys mean those of the display you're using.")
+        ChoiceRow {
+            setting: "display.workspaces"
+            label: qsTr("Numbers on your displays")
+            keywords: qsTr("workspace numbers monitors shared independent separate")
+            options: [
+                { value: "own", text: qsTr("1 to 10 on each") },
+                { value: "counted", text: qsTr("Counted across displays") },
+                { value: "shared", text: qsTr("One set for all") }
+            ]
+        }
         SettingRow {
             id: workspacesRow
+            visible: backend.values["display.workspaces"] === "shared"
             label: qsTr("Open on this display")
             // One line of ten when there is room beside the label, two of
             // five when there isn't.

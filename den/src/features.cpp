@@ -801,10 +801,6 @@ QVariant Store::listMore(const QString &name) {
             out << QVariantMap{{"kind", "monitor"}, {"key", it.key()}, {"label", QString(it.key()).remove(QRegularExpression("^desc:"))},
                                {"value", it.value().toObject().value("disabled").toBool() ? QStringLiteral("off")
                                                                                           : it.value().toObject().value("mode").toString()}};
-        const QJsonObject workspaces = state.value("workspaces").toObject();
-        for (auto it = workspaces.begin(); it != workspaces.end(); ++it)
-            out << QVariantMap{{"kind", "workspace"}, {"key", it.key()},
-                               {"label", it.value().toString().remove(QRegularExpression("^desc:"))}, {"value", it.key()}};
         if (state.contains("primary"))
             out << QVariantMap{{"kind", "primary"}, {"key", "primary"},
                                {"label", state.value("primary").toString().remove(QRegularExpression("^desc:"))}, {"value", ""}};
@@ -1139,8 +1135,6 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
         const QString kind = a0, key = args.value(1).toString();
         if (kind == "monitor")
             return monitorAction("monitor.reset", {key});
-        if (kind == "workspace")
-            return monitorAction("monitors.workspaces", {QVariantMap{{key, QString()}}});
         if (kind == "primary")
             return monitorAction("monitors.primary", {QString()});
         if (kind == "binding")
@@ -1166,7 +1160,7 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
     }
     if (action == "managed.resetAll") {
         return updateState([](QJsonObject &state) {
-            for (const char *key : {"hypr", "monitors", "workspaces", "primary", "gestures", "bindings", "unbinds", "autostart", "windowRules"})
+            for (const char *key : {"hypr", "monitors", "primary", "gestures", "bindings", "unbinds", "autostart", "windowRules"})
                 state.remove(key);
             return QString();
         });

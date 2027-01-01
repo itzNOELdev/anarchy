@@ -226,32 +226,6 @@ QString renderLua(const QJsonObject &state) {
         out += "if o and o.monitor_settings then o.monitor_settings.apply(true) end\n";
     }
 
-    // Which display each workspace opens on. The lowest workspace a display
-    // has is the one it shows when it connects; the main display starts on
-    // workspace 1 unless 1 was put somewhere else.
-    QMap<int, QString> workspaces;
-    const QJsonObject assigned = state.value("workspaces").toObject();
-    for (auto it = assigned.begin(); it != assigned.end(); ++it) {
-        bool ok = false;
-        const int id = it.key().toInt(&ok);
-        if (ok && id >= 1 && id <= 10 && validMonitorKey(it.value().toString()))
-            workspaces.insert(id, it.value().toString());
-    }
-    if (!workspaces.contains(1) && validMonitorKey(primary))
-        workspaces.insert(1, primary);
-    QString workspaceRules;
-    QStringList hasDefault;
-    for (auto it = workspaces.cbegin(); it != workspaces.cend(); ++it) {
-        QString rule = "hl.workspace_rule({ workspace = " + luaString(QString::number(it.key())) +
-                       ", monitor = " + luaString(it.value());
-        if (!hasDefault.contains(it.value())) {
-            rule += ", default = true";
-            hasDefault << it.value();
-        }
-        workspaceRules += rule + " })\n";
-    }
-    if (!workspaceRules.isEmpty())
-        out += "\n" + workspaceRules;
 
     if (state.value("gestures").toObject().value("disableDefaults").toBool()) {
         out += "\n-- Turn off Reynard's default touchpad gestures.\n";
