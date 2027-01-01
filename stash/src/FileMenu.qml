@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Dialogs
 
 // The right-click menu. On an item: Open, Run (for programs), Open With
 // (each app that can, and any other that takes a file or a folder), Preview,
@@ -306,7 +307,19 @@ StashMenu {
     }
     StashMenu {
         id: folderColorMenu
-        title: qsTr("Folder Color")
+        title: qsTr("Folder Color & Icon")
+        FileDialog {
+            id: iconPicker
+            title: qsTr("Choose Local Icon (SVG, PNG, WebP)")
+            nameFilters: [qsTr("Icons (*.svg *.png *.webp)")]
+            onAccepted: {
+                if (typeof sidebarConfig === "undefined" || !sidebarConfig || !fileMenu.target)
+                    return
+                const local = selectedFile.toString().replace(/^file:\/\//, "")
+                const cur = sidebarConfig.itemStyle(fileMenu.target.path)
+                sidebarConfig.setItemStyle(fileMenu.target.path, (cur && cur.color) ? cur.color : "", decodeURIComponent(local))
+            }
+        }
         Repeater {
             model: [
                 { id: "red", label: qsTr("Red") },
@@ -320,13 +333,19 @@ StashMenu {
             StashMenuItem {
                 required property var modelData
                 text: modelData.label
-                onTriggered: if (typeof sidebarConfig !== "undefined" && sidebarConfig && fileMenu.target)
-                    sidebarConfig.setItemStyle(fileMenu.target.path, modelData.id, "")
+                onTriggered: if (typeof sidebarConfig !== "undefined" && sidebarConfig && fileMenu.target) {
+                    const cur = sidebarConfig.itemStyle(fileMenu.target.path)
+                    sidebarConfig.setItemStyle(fileMenu.target.path, modelData.id, (cur && cur.icon) ? cur.icon : "")
+                }
             }
         }
         MenuLine { }
         StashMenuItem {
-            text: qsTr("Reset Color")
+            text: qsTr("Choose Custom Icon…")
+            onTriggered: iconPicker.open()
+        }
+        StashMenuItem {
+            text: qsTr("Reset Color & Icon")
             onTriggered: if (typeof sidebarConfig !== "undefined" && sidebarConfig && fileMenu.target)
                 sidebarConfig.clearItemStyle(fileMenu.target.path)
         }

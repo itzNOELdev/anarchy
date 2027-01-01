@@ -1194,7 +1194,7 @@ QVector<FolderModel::Entry> FolderModel::narrowed(const QVector<Entry> &entries,
 static bool hasStructuredClauses(const SearchQuery &sq, const QString &raw) {
     if (!sq.types.isEmpty() || !sq.tags.isEmpty() || !sq.paths.isEmpty()
         || !sq.contents.isEmpty() || !sq.sizes.isEmpty() || !sq.dates.isEmpty()
-        || sq.requireEmpty || sq.excludeEmpty)
+        || sq.requireEmpty || sq.excludeEmpty || sq.requireUntagged || sq.excludeUntagged)
         return true;
     for (const auto &r : sq.extensions)
         if (r.negated)

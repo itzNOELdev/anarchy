@@ -162,6 +162,12 @@ bool SidebarConfig::removeSection(const QString &sectionId, bool moveBookmarksTo
     return true;
 }
 
+QStringList SidebarConfig::removeSectionAndReturnPaths(const QString &sectionId, bool moveBookmarksToPinned) {
+    QStringList moved;
+    removeSection(sectionId, moveBookmarksToPinned, &moved);
+    return moved;
+}
+
 QString SidebarConfig::addBookmark(const QString &sectionId, const QString &kind,
                                    const QString &target, const QString &label) {
     const int idx = indexOfSection(sectionId);

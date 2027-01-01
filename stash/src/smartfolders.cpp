@@ -22,6 +22,7 @@ void SmartFolderStore::ensurePresets() {
     m_folders = {
         {QStringLiteral("preset-downloads"), tr("Recently Downloaded"), QStringLiteral("modified:this-week"), {home + "/Downloads"}, QStringLiteral("modified"), false},
         {QStringLiteral("preset-screenshots"), tr("Screenshots"), QStringLiteral("screenshot type:image"), {home + "/Pictures"}, QStringLiteral("modified"), false},
+        {QStringLiteral("preset-untagged-photos"), tr("Untagged Photos"), QStringLiteral("type:image is:untagged"), {home + "/Pictures"}, QStringLiteral("modified"), false},
         {QStringLiteral("preset-large"), tr("Large Files"), QStringLiteral("size:>100MB"), {home}, QStringLiteral("size"), false},
         {QStringLiteral("preset-recent"), tr("Recently Changed"), QStringLiteral("modified:today"), {home}, QStringLiteral("modified"), false},
     };

@@ -604,6 +604,15 @@ FocusScope {
             }
         }
     }
+    // Live-refresh smart-folder / tag searches when tag assignments change (Phase 10.8).
+    Connections {
+        target: typeof tagStore !== "undefined" ? tagStore : null
+        function onTagsChanged() {
+            const q = backend.folder.query.toLowerCase()
+            if (q.indexOf("tag:") >= 0 || q.indexOf("is:untagged") >= 0)
+                backend.folder.reload()
+        }
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -611,7 +620,7 @@ FocusScope {
 
         // Room for the path bar, which is drawn on top so it can reach over
         // the sidebar.
-        Item { Layout.fillWidth: true; implicitHeight: pathBar.implicitHeight }
+        Item { Layout.fillWidth: true; implicitHeight: pathBar.visible ? pathBar.implicitHeight : 0 }
         // Shown when a reopened or restored tab's local folder is missing.
         Rectangle {
             id: missingBanner
@@ -1192,7 +1201,7 @@ FocusScope {
         }
 
         RowLayout {
-            visible: backend.folder.selectedCount > 1
+            visible: backend.folder.selectedCount > 1 && (!pane.host || pane.host.showStatusBar !== false)
             Layout.fillWidth: true
             Layout.leftMargin: 12
             Layout.rightMargin: 12
@@ -1215,6 +1224,7 @@ FocusScope {
     // the sidebar is on the right.
     PathBar {
         id: pathBar
+        visible: !pane.host || pane.host.showPathBar !== false
         enabled: !pane.asking
         sidebarWidth: pane.barLeft
         tabStripHeight: pane.tabStripHeight

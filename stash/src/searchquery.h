@@ -47,7 +47,9 @@ struct SearchQuery {
     QList<DateRule> dates;
     bool requireEmpty = false;
     bool excludeEmpty = false;
-    QStringList warnings; // Inline corrections for malformed recognized filters.
+    bool requireUntagged = false;
+    bool excludeUntagged = false;
+    QStringList warnings;
 
     static SearchQuery parse(const QString &raw, const QDate &today = QDate::currentDate());
     static qint64 parseSizeBytes(const QString &text, bool *ok = nullptr);

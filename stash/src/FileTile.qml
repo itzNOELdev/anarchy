@@ -71,6 +71,17 @@ Item {
         const win = tile.Window.window
         return (win && win.density) ? win.density : "standard"
     }
+    readonly property string styleIcon: {
+        if (typeof sidebarConfig === "undefined" || !sidebarConfig || !tile.path)
+            return ""
+        void sidebarConfig.revision
+        const s = sidebarConfig.itemStyle(tile.path)
+        return (s && s.icon) ? s.icon : ""
+    }
+    readonly property string thumbBgMode: {
+        const win = tile.Window.window
+        return (win && win.thumbBg) ? win.thumbBg : "transparent"
+    }
     readonly property int topPad: density === "compact" ? 10 : density === "comfortable" ? 26 : 18
     readonly property var itemTags: {
         if (typeof tagStore === "undefined" || !tagStore || !tile.path)
@@ -274,7 +285,7 @@ Item {
             }
             Glyph {
                 anchors.centerIn: parent
-                name: theme.folderGlyph(tile.path)
+                name: tile.styleIcon || theme.folderGlyph(tile.path)
                 folder: true
                 size: 92
                 scaled: false
@@ -293,6 +304,16 @@ Item {
             readonly property bool crop: tile.kind === "video"
             readonly property size natural: thumb.implicitWidth > 0 ? Qt.size(thumb.implicitWidth, thumb.implicitHeight) : Qt.size(1, 1)
             readonly property real fit: Math.min(width / natural.width, height / natural.height)
+            // Optional thumbnail background behind transparent images (Phase 11.4).
+            Rectangle {
+                visible: thumb.status === Image.Ready && tile.thumbBgMode !== "transparent" && tile.kind === "image"
+                x: thumb.x
+                y: thumb.y
+                width: thumb.width
+                height: thumb.height
+                radius: tile.iconRadius
+                color: tile.thumbBgMode === "checker" ? Qt.alpha(theme.foreground, 0.14) : theme.lighterBackground
+            }
             Image {
                 id: thumb
                 width: parent.crop ? parent.width : parent.natural.width * parent.fit

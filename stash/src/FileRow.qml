@@ -65,6 +65,13 @@ Item {
         const s = sidebarConfig.itemStyle(row.path)
         return (s && s.color) ? s.color : ""
     }
+    readonly property string styleIcon: {
+        if (typeof sidebarConfig === "undefined" || !sidebarConfig || !row.path)
+            return ""
+        void sidebarConfig.revision
+        const s = sidebarConfig.itemStyle(row.path)
+        return (s && s.icon) ? s.icon : ""
+    }
     function tokenColor(name) {
         switch (name) {
         case "red": return theme.red
@@ -115,9 +122,13 @@ Item {
 
     // The name always gets room: in a narrow window the date goes first,
     // then the size. (The icon says what kind a file is; there's no column
-    // for it.)
-    readonly property bool showDate: detailed && width >= Math.max(Math.round(480 * theme.textScale), minWidthForDate)
-    readonly property bool showSize: detailed && width >= Math.max(Math.round(380 * theme.textScale), minWidthForSize)
+    // for it.) Respects Phase 11.4 list field visibility & ordering preferences.
+    readonly property var hostWin: row.Window.window
+    readonly property bool allowSize: !hostWin || hostWin.showSizeCol !== false
+    readonly property bool allowDate: !hostWin || hostWin.showDateCol !== false
+    readonly property bool dateFirst: !!hostWin && hostWin.listColOrder === "date-size"
+    readonly property bool showDate: detailed && allowDate && width >= Math.max(Math.round(480 * theme.textScale), minWidthForDate)
+    readonly property bool showSize: detailed && allowSize && width >= Math.max(Math.round(380 * theme.textScale), minWidthForSize)
 
     readonly property string glyph: Format.itemGlyph(row)
 
@@ -230,7 +241,7 @@ Item {
             Glyph {
                 anchors.centerIn: parent
                 visible: !thumb.visible
-                name: row.isDir ? theme.folderGlyph(row.path) : row.glyph
+                name: row.styleIcon || (row.isDir ? theme.folderGlyph(row.path) : row.glyph)
                 folder: row.isDir
                 kind: row.kind
                 mime: row.mime
@@ -281,7 +292,17 @@ Item {
             }
         }
         // The size and date columns grow with the text, so the system's text
-        // size doesn't push them into the name.
+        // size doesn't push them into the name; order follows Preferences (11.4).
+        StashText {
+            visible: row.showDate && row.dateFirst
+            Layout.preferredWidth: row.metaWidth
+            Layout.leftMargin: 12
+            horizontalAlignment: Text.AlignLeft
+            text: Format.when(row.modified, translator.dateLocale)
+            color: theme.secondaryForeground
+            size: 12
+            elide: Text.ElideRight
+        }
         StashText {
             visible: row.showSize
             Layout.preferredWidth: row.metaWidth
@@ -294,7 +315,7 @@ Item {
             elide: Text.ElideRight
         }
         StashText {
-            visible: row.showDate
+            visible: row.showDate && !row.dateFirst
             Layout.preferredWidth: row.metaWidth
             Layout.leftMargin: 12
             horizontalAlignment: Text.AlignLeft

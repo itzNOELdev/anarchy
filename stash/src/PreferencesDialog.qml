@@ -88,6 +88,12 @@ StashDialog {
             setPref("zoom", 1.0)
             setPref("density", "standard")
             setPref("distractionFree", false)
+            setPref("showPathBar", true)
+            setPref("showStatusBar", true)
+            setPref("showSizeCol", true)
+            setPref("showDateCol", true)
+            setPref("listColOrder", "size-date")
+            setPref("thumbBg", "transparent")
             setPref("sidebarSize", 190)
             setPref("splitOrientation", "horizontal")
             setPref("splitRatioHorizontal", 0.5)
@@ -354,6 +360,57 @@ StashDialog {
                         checked: !!prefs.host && prefs.host.distractionFree
                         onToggled: prefs.setPref("distractionFree", checked)
                     }
+                    StashCheckBox {
+                        visible: prefs.matches("path bar toolbar show hide chrome")
+                        text: qsTr("Show path bar")
+                        checked: !prefs.host || prefs.host.showPathBar !== false
+                        onToggled: prefs.setPref("showPathBar", checked)
+                    }
+                    StashCheckBox {
+                        visible: prefs.matches("status bar selection bar show hide")
+                        text: qsTr("Show status bar")
+                        checked: !prefs.host || prefs.host.showStatusBar !== false
+                        onToggled: prefs.setPref("showStatusBar", checked)
+                    }
+                    RowLayout {
+                        visible: prefs.matches("list columns size date order visibility")
+                        Layout.fillWidth: true
+                        StashText { Layout.fillWidth: true; text: qsTr("List columns"); color: theme.foreground }
+                        StashCheckBox {
+                            text: qsTr("Size")
+                            checked: !prefs.host || prefs.host.showSizeCol !== false
+                            onToggled: prefs.setPref("showSizeCol", checked)
+                        }
+                        StashCheckBox {
+                            text: qsTr("Date")
+                            checked: !prefs.host || prefs.host.showDateCol !== false
+                            onToggled: prefs.setPref("showDateCol", checked)
+                        }
+                        PlainButton {
+                            text: prefs.host && prefs.host.listColOrder === "date-size" ? qsTr("Date · Size") : qsTr("Size · Date")
+                            onClicked: prefs.setPref("listColOrder", prefs.host && prefs.host.listColOrder === "date-size" ? "size-date" : "date-size")
+                        }
+                    }
+                    RowLayout {
+                        visible: prefs.matches("thumbnail background transparency checker surface")
+                        Layout.fillWidth: true
+                        StashText { Layout.fillWidth: true; text: qsTr("Thumbnail background"); color: theme.foreground }
+                        PlainButton {
+                            text: qsTr("None")
+                            primary: !prefs.host || prefs.host.thumbBg === "transparent"
+                            onClicked: prefs.setPref("thumbBg", "transparent")
+                        }
+                        PlainButton {
+                            text: qsTr("Surface")
+                            primary: !!prefs.host && prefs.host.thumbBg === "surface"
+                            onClicked: prefs.setPref("thumbBg", "surface")
+                        }
+                        PlainButton {
+                            text: qsTr("Checker")
+                            primary: !!prefs.host && prefs.host.thumbBg === "checker"
+                            onClicked: prefs.setPref("thumbBg", "checker")
+                        }
+                    }
                     RowLayout {
                         visible: prefs.matches("per folder view overrides reset")
                         Layout.fillWidth: true
@@ -430,6 +487,7 @@ StashDialog {
                         }
                     }
                     Repeater {
+                        id: customSecList
                         model: typeof sidebarConfig !== "undefined" && sidebarConfig ? sidebarConfig.customSections : []
                         RowLayout {
                             id: csRow
@@ -437,6 +495,23 @@ StashDialog {
                             required property int index
                             Layout.fillWidth: true
                             spacing: 4
+                            // Drag handle to reorder custom sections (Phase 11.1).
+                            StashText {
+                                text: "⋮⋮"
+                                color: theme.secondaryForeground
+                                size: 12
+                                HoverHandler { cursorShape: Qt.OpenHandCursor }
+                                DragHandler {
+                                    target: null
+                                    onActiveChanged: {
+                                        if (!active) {
+                                            const steps = Math.round(centroid.pressPosition.y - centroid.position.y)
+                                            if (Math.abs(steps) >= 24)
+                                                sidebarConfig.moveSection(csRow.modelData.id, steps > 0 ? -1 : 1)
+                                        }
+                                    }
+                                }
+                            }
                             PlainField {
                                 Layout.fillWidth: true
                                 text: csRow.modelData.title
@@ -469,6 +544,16 @@ StashDialog {
                             PlainButton {
                                 text: csRow.modelData.hidden ? qsTr("Show") : qsTr("Hide")
                                 onClicked: sidebarConfig.setSectionHidden(csRow.modelData.id, !csRow.modelData.hidden)
+                            }
+                            PlainButton {
+                                text: qsTr("Pin & Remove")
+                                visible: csRow.modelData.items && csRow.modelData.items.length > 0
+                                onClicked: {
+                                    const paths = sidebarConfig.removeSectionAndReturnPaths(csRow.modelData.id, true)
+                                    for (const p of paths)
+                                        places.pin(p)
+                                    prefs.statusNotice = qsTr("Removed section and pinned %1 folder(s).").arg(paths.length)
+                                }
                             }
                             PlainButton {
                                 text: qsTr("Remove")

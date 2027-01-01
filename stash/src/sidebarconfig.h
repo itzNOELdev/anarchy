@@ -58,6 +58,7 @@ public:
     Q_INVOKABLE bool moveSection(const QString &sectionId, int delta);
     Q_INVOKABLE bool removeSection(const QString &sectionId, bool moveBookmarksToPinned = false,
                                    QStringList *movedPathsOut = nullptr);
+    Q_INVOKABLE QStringList removeSectionAndReturnPaths(const QString &sectionId, bool moveBookmarksToPinned);
 
     // Rich bookmarks inside custom sections.
     Q_INVOKABLE QString addBookmark(const QString &sectionId, const QString &kind,

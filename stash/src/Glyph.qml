@@ -15,11 +15,11 @@ Item {
     property string kind
     readonly property bool document: !folder && mime.length > 0 && kind !== "item"
     readonly property string nativeName: {
-        if (!theme.iconRevision || picture || theme.iconStyle === "symbolic" || kind === "item")
+        if (!theme.iconRevision || picture || localImage || theme.iconStyle === "symbolic" || kind === "item")
             return ""
         return theme.nativeIcon(name, mime, folder)
     }
-    readonly property bool paper: !nativeName && theme.iconStyle === "papercraft" && (folder || document) && !picture
+    readonly property bool paper: !nativeName && theme.iconStyle === "papercraft" && (folder || document) && !picture && !localImage
     readonly property color tint: folder ? theme.accent
         : kind === "pdf" ? theme.red
         : kind === "code" || kind === "image" || kind === "database" ? theme.cyan
@@ -61,7 +61,8 @@ Item {
     // scaling twice.
     property bool scaled: true
     readonly property real effectiveSize: scaled ? Math.round(size * theme.textScale) : size
-    readonly property bool picture: name.endsWith(".svg")
+    readonly property bool localImage: name.startsWith("/") && (name.endsWith(".svg") || name.endsWith(".png") || name.endsWith(".webp"))
+    readonly property bool picture: !localImage && name.endsWith(".svg")
 
     implicitWidth: effectiveSize
     implicitHeight: effectiveSize
@@ -160,6 +161,15 @@ Item {
 
     Loader {
         anchors.fill: parent
+        active: glyph.localImage
+        sourceComponent: Image {
+            source: "file://" + glyph.name
+            fillMode: Image.PreserveAspectFit
+            sourceSize: Qt.size(glyph.effectiveSize * Screen.devicePixelRatio, glyph.effectiveSize * Screen.devicePixelRatio)
+        }
+    }
+    Loader {
+        anchors.fill: parent
         active: glyph.picture
         sourceComponent: Image {
             source: "image://plugin-icon/" + String(glyph.color).slice(-6) + "/" + encodeURIComponent(glyph.name)
@@ -204,7 +214,7 @@ Item {
     }
     Shape {
         anchors.fill: parent
-        visible: !glyph.picture && !glyph.paper && glyph.nativeName === ""
+        visible: !glyph.picture && !glyph.localImage && !glyph.paper && glyph.nativeName === ""
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {

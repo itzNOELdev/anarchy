@@ -93,6 +93,12 @@ ApplicationWindow {
     property bool compactSidebar: false
     property string density: "standard"
     property bool distractionFree: false
+    property bool showPathBar: true
+    property bool showStatusBar: true
+    property bool showSizeCol: true
+    property bool showDateCol: true
+    property string listColOrder: "size-date"
+    property string thumbBg: "transparent"
     property bool hoverPeek: false
     property string startupMode: "home"
     property string startupFolder: ""
@@ -106,6 +112,12 @@ ApplicationWindow {
         property alias sidebarSize: win.sidebarSize
         property alias compactSidebar: win.compactSidebar
         property alias density: win.density
+        property alias showPathBar: win.showPathBar
+        property alias showStatusBar: win.showStatusBar
+        property alias showSizeCol: win.showSizeCol
+        property alias showDateCol: win.showDateCol
+        property alias listColOrder: win.listColOrder
+        property alias thumbBg: win.thumbBg
         property alias hoverPeek: win.hoverPeek
         property alias startupMode: win.startupMode
         property alias startupFolder: win.startupFolder
@@ -799,10 +811,10 @@ ApplicationWindow {
             source: "SmartFolderDialog.qml"
         }
 
-        // Obvious way out of distraction-free mode (Phase 11).
+        // Obvious way out of distraction-free or hidden path-bar mode (Phase 11.4).
         Rectangle {
             objectName: "distractionFreeExit"
-            visible: win.distractionFree
+            visible: win.distractionFree || !win.showPathBar
             z: 60
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter
@@ -818,9 +830,14 @@ ApplicationWindow {
                 anchors.centerIn: parent
                 size: 12
                 color: theme.tooltipForeground
-                text: qsTr("Exit Distraction-Free · Ctrl+Shift+F")
+                text: win.distractionFree ? qsTr("Exit Distraction-Free · Ctrl+Shift+F") : qsTr("Show Path Bar")
             }
-            TapHandler { onTapped: win.distractionFree = false }
+            TapHandler {
+                onTapped: {
+                    win.distractionFree = false
+                    win.showPathBar = true
+                }
+            }
         }
     }
 }

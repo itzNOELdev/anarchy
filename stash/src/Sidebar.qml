@@ -748,7 +748,13 @@ Rectangle {
                     dimmed: unmounted && !eject.pointerHovered && !mounting
                     onClicked: sidebar.openDrive(modelData)
                     detail: {
-                        return modelData.free < 0 ? "" : Format.free(modelData.free)
+                        const freeText = modelData.free < 0 ? "" : Format.free(modelData.free)
+                        // Group partitions beneath their physical drive label when available (Phase 11.3).
+                        const diskName = modelData.disk ? String(modelData.disk).split("/").pop() : ""
+                        const sameDiskCount = diskName ? places.devices.filter(d => d.disk === modelData.disk).length : 0
+                        if (sameDiskCount > 1 && diskName)
+                            return freeText ? (diskName + " · " + freeText) : diskName
+                        return freeText
                     }
                     TapHandler {
                         acceptedButtons: Qt.RightButton
@@ -778,6 +784,25 @@ Rectangle {
                         visible: driveRow.mounting
                         color: theme.foreground
                     }
+                }
+            }
+
+            // Saved disconnected network shares with explicit user-initiated reconnect (Phase 11.3).
+            Repeater {
+                model: {
+                    if (!sidebar.defaultVisible("devices") || !sidebar.target || !sidebar.target.savedServers)
+                        return []
+                    return sidebar.target.savedServers()
+                }
+                PlaceRow {
+                    id: savedServerRow
+                    required property string modelData
+                    text: modelData
+                    glyph: "network"
+                    dimmed: true
+                    status: qsTr("Reconnect")
+                    statusColor: theme.secondaryForeground
+                    onClicked: if (sidebar.target) { sidebar.target.goTyped(savedServerRow.modelData); sidebar.finish() }
                 }
             }
 

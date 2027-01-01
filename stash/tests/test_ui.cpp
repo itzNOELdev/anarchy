@@ -9296,9 +9296,20 @@ private slots:
         QCOMPARE(ranked.at(2).name, QStringLiteral("planner.txt")); // prefix
         QCOMPARE(ranked.at(3).name, QStringLiteral("airplane.txt")); // substring
 
-        // 5. SmartFolderStore: starter presets, CRUD, duplicate, pin, persistence, never touches real files.
+        // 5. SmartFolderStore: 5 starter presets (incl. Untagged Photos), CRUD, duplicate, pin, persistence.
         SmartFolderStore smart;
-        QCOMPARE(smart.count(), 4);
+        QCOMPARE(smart.count(), 5);
+        // is:untagged matches only files with zero tags.
+        const SearchQuery untaggedQ = SearchQuery::parse(QStringLiteral("is:untagged"), wed);
+        QVERIFY(untaggedQ.warnings.isEmpty());
+        QVERIFY(untaggedQ.matchEntry(binFile, "blob.bin", "blob.bin", false, 15, now, now, "application/octet-stream", "other", &tags) == 0);
+        const QString plainFile = root.filePath("untagged.txt");
+        {
+            QFile pf(plainFile);
+            QVERIFY(pf.open(QIODevice::WriteOnly));
+            pf.write("hi");
+        }
+        QVERIFY(untaggedQ.matchEntry(plainFile, "untagged.txt", "untagged.txt", false, 2, now, now, "text/plain", "text", &tags) > 0);
         const QString sid = smart.create(QStringLiteral("My PDFs"), QStringLiteral("ext:pdf"), {root.path()}, QStringLiteral("modified"));
         QVERIFY(!sid.isEmpty());
         const QString dupId = smart.duplicate(sid);
@@ -9346,8 +9357,7 @@ private slots:
         QCOMPARE(cfg.customSections().at(0).toMap().value("id").toString(), s2);
 
         // Removing section can collect local folders for Pinned and never deletes real files.
-        QStringList moved;
-        QVERIFY(cfg.removeSection(s2, true, &moved));
+        const QStringList moved = cfg.removeSectionAndReturnPaths(s2, true);
         QCOMPARE(moved, QStringList{folderPath});
         QVERIFY(QFileInfo::exists(folderPath));
 

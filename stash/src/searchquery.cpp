@@ -244,8 +244,13 @@ SearchQuery SearchQuery::parse(const QString &raw, const QDate &today) {
                     q.excludeEmpty = true;
                 else
                     q.requireEmpty = true;
+            } else if (v == QStringLiteral("untagged")) {
+                if (negated)
+                    q.excludeUntagged = true;
+                else
+                    q.requireUntagged = true;
             } else {
-                q.warnings.append(QStringLiteral("is: supports is:empty"));
+                q.warnings.append(QStringLiteral("is: supports is:empty, is:untagged"));
             }
         } else {
             // Unknown prefix stays plain literal text (spec: filenames with colons!).
@@ -373,6 +378,14 @@ int SearchQuery::matchEntry(const QString &fullPath, const QString &name, const 
         if (requireEmpty && !empty)
             return 0;
         if (excludeEmpty && empty)
+            return 0;
+    }
+    // Untagged rule
+    if (requireUntagged || excludeUntagged) {
+        const bool untagged = !tagStore || tagStore->tagNamesFor(fullPath).isEmpty();
+        if (requireUntagged && !untagged)
+            return 0;
+        if (excludeUntagged && untagged)
             return 0;
     }
     // Plain name/path terms
