@@ -1,7 +1,7 @@
 #!/bin/bash
 #
-# Tests packaging/pin, packaging/check, packaging/published and packaging/ready in
-# a throwaway repository with two app folders. Needs only git, jq, zstd and bash.
+# Tests packaging/lint, packaging/pin, packaging/check, packaging/published and packaging/ready in
+# a throwaway repository with two app folders. Needs git, jq, zstd, bash, python3 and shellcheck.
 
 set -euo pipefail
 
@@ -46,6 +46,19 @@ git commit -qm one
 first=$(git rev-parse HEAD)
 echo 'echo a2' > a/packaging/build.sh
 git commit -qam two
+
+# Moving a warning down a line is harmless. A second occurrence must fail,
+# including in an app script outside the desktop and packaging trees.
+script="a/app helper"
+printf '%s\n' '#!/bin/bash' '[[ $1 == $2 ]]' >"$script"
+git add "$script"
+git commit -qm "add app helper"
+sed -i '2i# comment' "$script"
+expect "lint tolerates a shifted existing warning" "$HERE/lint"
+echo '[[ $1 == $2 ]]' >>"$script"
+refuse "lint catches another copy of the warning" "$HERE/lint"
+assert "lint identifies the offending script" grep -Fq "$script:4:" "$WORK/out"
+git restore "$script"
 head=$(git rev-parse HEAD)
 
 expect "pin a writes HEAD for a" packaging/pin a

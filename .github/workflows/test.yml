@@ -21,7 +21,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Lint every shell script
-        run: packaging/lint
+        env:
+          LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
+        run: packaging/lint "$LINT_BASE"
       - name: Test the packaging commands
         run: packaging/test
       - name: Check the pins

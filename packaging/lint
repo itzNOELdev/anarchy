@@ -1,23 +1,80 @@
 #!/bin/bash
-#
-# packaging/lint
-#
-# Runs shellcheck on every Bash script of the desktop, the images and the
-# packaging, and fails on anything it calls an error.
-
+# Check every tracked Bash script. Compare warnings to the same ShellCheck
+# version on the base revision, so upgrading the runner doesn't break a release.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
-scripts=()
-while IFS= read -r file; do
-  [[ -f $file && ! -L $file ]] || continue
-  first=""
-  IFS= read -r first <"$file" 2>/dev/null || true
-  [[ $first == "#!/bin/bash"* ]] && scripts+=("$file")
-done < <(git ls-files reynard images packaging)
-((${#scripts[@]} > 0)) || {
-  echo "packaging/lint: no scripts found" >&2
-  exit 1
-}
-printf '%s\0' "${scripts[@]}" | xargs -0 -P "$(nproc)" -n 40 shellcheck --severity=error --format=gcc
-echo "packaging/lint: ${#scripts[@]} scripts ok"
+base=$(git rev-parse --verify --end-of-options "${1:-HEAD}^{commit}")
+python3 - "$base" <<'PY'
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+import re
+from pathlib import Path
+import subprocess
+import sys
+
+base = sys.argv[1]
+
+def paths(*args):
+  output = subprocess.check_output(["git", *args, "-z"])
+  return {os.fsdecode(name) for name in output.split(b"\0") if name}
+
+def is_bash(path):
+  if path.is_symlink() or not path.is_file():
+    return False
+  with path.open("rb") as source:
+    return re.match(rb"^#!\s*(?:/usr/bin/env\s+|/(?:usr/)?bin/)bash(?:\s|$)", source.readline(128))
+
+def shellcheck(files, source=None):
+  result = subprocess.run(["shellcheck", "--severity=warning", "--format=json", "--", *files],
+                          input=source, stdout=subprocess.PIPE)
+  if result.returncode not in (0, 1):
+    result.check_returncode()
+  return json.loads(result.stdout)
+
+def identity(issue, lines):
+  # Inserting lines above a warning doesn't make it new. Count duplicates.
+  return issue["code"], issue["message"], lines[issue["line"] - 1].strip()
+
+def previous_warnings(name):
+  if name not in modified:
+    return Counter()
+  source = subprocess.check_output(["git", "show", f"{base}:{name}"])
+  lines = source.split(b"\n")
+  return Counter(identity(item, lines) for item in shellcheck(["-"], source)
+                 if item["level"] == "warning")
+
+def check(files):
+  for name in files:
+    subprocess.run(["bash", "-n", "--", name], check=True)
+  known = {}
+  failures = []
+  for issue in shellcheck(files):
+    name = issue["file"]
+    if issue["level"] == "warning":
+      if name not in changed:
+        continue
+      if name not in known:
+        known[name] = previous_warnings(name), Path(name).read_bytes().split(b"\n")
+      warnings, lines = known[name]
+      key = identity(issue, lines)
+      if warnings[key]:
+        warnings[key] -= 1
+        continue
+    failures.append(f'{name}:{issue["line"]}:{issue["column"]}: {issue["level"]}: {issue["message"]} [SC{issue["code"]}]')
+  return failures
+
+scripts = sorted(name for name in paths("ls-files") if is_bash(Path(name)))
+if not scripts:
+  sys.exit("packaging/lint: no scripts found")
+changed = paths("diff", "--name-only", "--no-renames", base)
+modified = paths("diff", "--name-only", "--no-renames", "--diff-filter=M", base)
+batches = (scripts[i:i+40] for i in range(0, len(scripts), 40))
+with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
+  failures = [line for batch in pool.map(check, batches) for line in batch]
+if failures:
+  sys.exit("\n".join(failures))
+print(f"packaging/lint: {len(scripts)} scripts ok")
+PY
