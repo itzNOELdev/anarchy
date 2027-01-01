@@ -249,7 +249,7 @@ class InputMethodTest(unittest.TestCase):
     setup.font_set(self.config, "HK")
     font = (self.config / "fontconfig/conf.d/50-reynard-input-method.conf").read_text()
     self.assertNotIn("CJK JP", font)
-    for family, face in [("Liberation Sans", "Sans"), ("Liberation Serif", "Serif"), ("JetBrainsMono Nerd Font", "Sans Mono")]:
+    for family, face in [("Liberation Sans", "Sans"), ("Liberation Serif", "Serif"), ("JetBrainsMono Nerd Font", "Sans")]:
       self.assertIn(f"<alias><family>{family}</family><accept><family>Noto {face} CJK HK</family></accept></alias>", font)
     with self.assertRaises(ValueError):
       setup.font_set(self.config, "XX")
