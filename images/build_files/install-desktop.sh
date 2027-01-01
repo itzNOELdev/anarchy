@@ -40,7 +40,6 @@ place() {
 place "$SRC/etc/sysctl.d" /usr/lib/sysctl.d
 place "$SRC/etc/tmpfiles.d" /usr/lib/tmpfiles.d
 place "$SRC/etc/udev/rules.d" /usr/lib/udev/rules.d
-place "$SRC/etc/modprobe.d" /usr/lib/modprobe.d
 place "$SRC/etc/sysusers.d" /usr/lib/sysusers.d
 for dir in "$SRC"/etc/systemd/*.conf.d; do
   place "$dir" "/usr/lib/systemd/${dir##*/}"

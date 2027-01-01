@@ -11,4 +11,7 @@ kargs = [
   # Huge pages for programs that ask, such as virtual machines (see
   # tmpfiles.d/reynard-thp.conf).
   "transparent_hugepage=madvise",
+  # Don't put USB devices to sleep between uses: keyboards, audio and docks drop
+  # out or wake late. Fedora's kernel has USB built in, so modprobe.d can't say so.
+  "usbcore.autosuspend=-1",
 ]
