@@ -49,9 +49,14 @@ The recipe runner moves from `reynard-linux/packages` into this repository, and 
 
 ## Trying a change without building
 
-`reynard dev link <checkout>`, `unlink` and `status` stay as they are: after a restart the desktop runs its commands, shell, themes and defaults from the checkout, until it is unlinked. Anything else, such as an app or a file in `/etc`, takes `reynard image build`. The only change is that they say at once that they are an administrator's.
+`reynard dev try <checkout>` is a link that lasts until the computer restarts. After logging out and in, the desktop runs its commands, shell, themes and defaults from the checkout.
 
-A temporary layer over `/usr` (`reynard dev try`) was considered and dropped as too much for what it adds.
+- It is today's repoint of `REYNARD_PATH`, written to `/run/reynard/try/<uid>` instead of `/etc/reynard.conf`. `/run` is emptied at every start, so nothing is left to undo.
+- It counts only for the administrator who started it. The others, the login screen and the system's services keep the image's files.
+- `reynard dev try --stop` ends it sooner, also at the next login, and `reynard dev status` says whether one is on.
+- It covers what is found through `REYNARD_PATH`. An app, a file in `/etc` or anything deeper takes `reynard image build`.
+
+`reynard dev link` and `unlink` are removed, with `/etc/reynard.conf` and the `sudo` rule they wrote: a link that outlives updates leaves an old desktop on a newer system.
 
 ## Who may
 
@@ -61,14 +66,14 @@ A temporary layer over `/usr` (`reynard dev try`) was considered and dropped as 
 | Rebuild what was already approved, during `reynard update` | yes | as "Update the system" is set |
 | Switch the channel between Stable and Latest | password | as "Switch the edition or channel" is set |
 | Change the package list or Containerfile | password | an administrator types theirs |
-| Dev builds and `reynard dev link` | password | no |
+| Dev builds and `reynard dev try` | password | no |
 
 A Dev checkout has to belong to an administrator, and nobody else may be able to write in it or the folders above it, as its code becomes the system.
 
 ## Checks
 
 - Tests for the list (add, remove, both at once, an own Containerfile, a damaged file), the choice of apps to build, and the checkout's ownership.
-- In a VM: each channel from Stable and back, an update with a package list, a failed and a stopped build, going back a version, and a full disk.
+- In a VM: each channel from Stable and back, an update with a package list, a failed and a stopped build, going back a version, a full disk, and `dev try` that is gone after a restart and never reaches another user.
 - Once with SELinux on.
 - Build times measured on the average user's computer before the manual names one.
 - A manual chapter, and Settings > General > Updates shows the channel and the added packages.
