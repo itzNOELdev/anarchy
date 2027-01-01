@@ -122,6 +122,22 @@ Looked for in our image and code on 2027-01-01.
 
 Latest's code comes from GitHub over an encrypted connection, but the commits themselves aren't signed, so it is trusted as far as the repository is. Choosing Latest says so.
 
+## Order of work
+
+Each step is committed by itself, with its tests passing. Nothing is pushed until the user does it, as a push is a release.
+
+1. The signature check (1), tried on the published image: ours is accepted, an unsigned one and one with another key are refused.
+2. The one thing not proven yet: an installed system, in a VM, switches to an image built on it, from our builds' own storage, restarts into it, and goes back (7). If `bootc` can't read from there, the builds go into the computer's ordinary root storage instead, under a name of their own. Nothing that follows is built before this works.
+3. `reynard dev try` and `link`.
+4. The package list: `search`, `add`, `remove`, `list`, with the allowed removals and the protected packages (2, 5, 8, 9).
+5. `reynard image build` on Stable, and `reynard update` with a list (3, 4, 6, 10, 11).
+6. Building changed apps, then Latest and Dev.
+7. `reynard image custom`, with our build's repositories.
+8. Settings, after its pictures are approved.
+9. The checks below in a VM, then the manual.
+
+The list of apps that may be removed, until the user changes it: Helium, Ghostty, Kitty, imv, mpv, Papers, KDE Partition Manager, Stash, Albino and the extra input methods. Each comes out without taking another of our packages along. Ghostty, Kitty and Foot can't all go, since one terminal has to stay.
+
 ## Who may
 
 | | Administrator | Standard account |
