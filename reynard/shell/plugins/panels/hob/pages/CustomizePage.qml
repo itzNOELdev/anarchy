@@ -28,13 +28,13 @@ Flickable {
   }
 
   width: parent ? parent.width : Style.space(356)
-  implicitHeight: Math.min(col.implicitHeight, Style.space(560))
+  implicitHeight: Math.min(col.implicitHeight, root.pageRoom)
   contentWidth: width
   contentHeight: col.implicitHeight
   clip: true
   interactive: draggingKey === ""
   boundsBehavior: Flickable.StopAtBounds
-  ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+  ScrollBar.vertical: PanelScrollBar { parent: page.parent; x: page.width + Style.space(2); height: page.height }
   TouchpadScroll { flickable: page }
 
   // Reusable compact toggle chip component for individual tiles

@@ -1908,6 +1908,15 @@ Panel {
   // =========================================================================
   // MAIN FLOATING CONTROL CENTER PANEL
   // =========================================================================
+  // How tall a page may be before it scrolls under its own header, which then
+  // stays in view.
+  readonly property real pageRoom: {
+    const most = Style.space(560)
+    if (panel.availableCardHeight <= 0) return most
+    const room = (panel.availableCardHeight - panel.verticalContentInset) / panel.smallestFit
+    return Math.max(Style.space(160), Math.min(most, room - subPageColumn.headerHeight))
+  }
+
   KeyboardPanel {
     id: panel
     anchorItem: barButton
@@ -1986,1190 +1995,1197 @@ Panel {
         }
       }
 
-      Item {
-        id: activePageContainer
-        width: parent.width
-        implicitHeight: root.currentPage === "main" ? mainColumn.implicitHeight : subPageColumn.implicitHeight
-        height: implicitHeight
-        clip: true
+      PanelScroll {
+        id: pageScroll
+        contentHeight: activePageContainer.implicitHeight
 
-        property Item _slideTarget: null
-        property real _slideFromX: 0
-
-        function runPageTransition(target, dir) {
-          if (!target) return
-          pageSlideAnim.stop()
-          mainColumn.x = 0
-          mainColumn.opacity = 1
-          subPageColumn.x = 0
-          subPageColumn.opacity = 1
-          subPageBody.x = 0
-          subPageBody.opacity = 1
-          var dur = Style.duration(180)
-          if (dur <= 0) return
-          _slideTarget = target
-          _slideFromX = (dir >= 0 ? 1 : -1) * Style.space(18)
-          target.x = _slideFromX
-          target.opacity = 0
-          pageSlideAnim.restart()
-        }
-
-        ParallelAnimation {
-          id: pageSlideAnim
-          NumberAnimation {
-            target: activePageContainer._slideTarget
-            property: "x"
-            from: activePageContainer._slideFromX
-            to: 0
-            duration: Style.duration(180)
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Style.easeOut
-          }
-          NumberAnimation {
-            target: activePageContainer._slideTarget
-            property: "opacity"
-            from: 0
-            to: 1
-            duration: Style.duration(150)
-            easing.type: Easing.OutCubic
-          }
-        }
-
-        // =====================================================================
-        // MAIN BENTO GRID VIEW (Dynamic macOS-style customizable order & visibility)
-        // =====================================================================
         Item {
-          id: mainColumn
-          visible: root.currentPage === "main"
-          width: parent.width
-          readonly property int spacing: Style.space(10)
-          // Only animate section y-shifts while actively viewing main (e.g. media
-          // appearing/disappearing); never while opening or navigating back.
-          readonly property bool layoutAnimReady: root.opened && root.currentPage === "main" && !pageSlideAnim.running
+          id: activePageContainer
+          width: pageScroll.width
+          implicitHeight: root.currentPage === "main" ? mainColumn.implicitHeight : subPageColumn.implicitHeight
+          height: implicitHeight
+          clip: true
 
-          function sectionItem(key) {
-            if (key === "bento") return topBentoRow
-            if (key === "system") return systemBentoCard
-            if (key === "display") return displayBentoCard
-            if (key === "sound") return soundBentoCard
-            if (key === "media") return mediaBentoCard
-            if (key === "actions") return footerActionsRow
-            return null
+          property Item _slideTarget: null
+          property real _slideFromX: 0
+
+          function runPageTransition(target, dir) {
+            if (!target) return
+            pageSlideAnim.stop()
+            mainColumn.x = 0
+            mainColumn.opacity = 1
+            subPageColumn.x = 0
+            subPageColumn.opacity = 1
+            subPageBody.x = 0
+            subPageBody.opacity = 1
+            var dur = Style.duration(180)
+            if (dur <= 0) return
+            _slideTarget = target
+            _slideFromX = (dir >= 0 ? 1 : -1) * Style.space(18)
+            target.x = _slideFromX
+            target.opacity = 0
+            pageSlideAnim.restart()
           }
 
-          // Pure data visibility check (independent of mainColumn/panel .visible)
-          // so cards keep their true y positions while closed or on a sub-page.
-          function sectionShown(key) {
-            if (!root.isSectionEnabled(key)) return false
-            if (key === "bento") {
-              return root.tileVisible("wifi") || root.tileVisible("bluetooth")
-                  || root.tileVisible("dnd") || root.tileVisible("nightlight") || root.tileVisible("stayawake")
+          ParallelAnimation {
+            id: pageSlideAnim
+            NumberAnimation {
+              target: activePageContainer._slideTarget
+              property: "x"
+              from: activePageContainer._slideFromX
+              to: 0
+              duration: Style.duration(180)
+              easing.type: Easing.Bezier
+              easing.bezierCurve: Style.easeOut
             }
-            if (key === "media") {
-              return root.hasMedia
+            NumberAnimation {
+              target: activePageContainer._slideTarget
+              property: "opacity"
+              from: 0
+              to: 1
+              duration: Style.duration(150)
+              easing.type: Easing.OutCubic
             }
-            if (key === "actions") {
-              return root.visibleQuickActions.length > 0
-            }
-            return true
           }
 
-          function sectionHeight(key) {
-            var it = sectionItem(key)
-            if (!it) return 0
-            return it.height > 0 ? it.height : it.implicitHeight
-          }
+          // =====================================================================
+          // MAIN BENTO GRID VIEW (Dynamic macOS-style customizable order & visibility)
+          // =====================================================================
+          Item {
+            id: mainColumn
+            visible: root.currentPage === "main"
+            width: pageScroll.contentWidth
+            readonly property int spacing: Style.space(10)
+            // Only animate section y-shifts while actively viewing main (e.g. media
+            // appearing/disappearing); never while opening or navigating back.
+            readonly property bool layoutAnimReady: root.opened && root.currentPage === "main" && !pageSlideAnim.running
 
-          function sectionY(key) {
-            var order = root.layoutOrder
-            var pos = 0
-            for (let i = 0; i < order.length; i++) {
-              const k = order[i]
-              if (k === key) return pos
-              if (sectionShown(k)) pos += sectionHeight(k) + spacing
+            function sectionItem(key) {
+              if (key === "bento") return topBentoRow
+              if (key === "system") return systemBentoCard
+              if (key === "display") return displayBentoCard
+              if (key === "sound") return soundBentoCard
+              if (key === "media") return mediaBentoCard
+              if (key === "actions") return footerActionsRow
+              return null
             }
-            return pos
-          }
 
-          readonly property real sectionsTotalHeight: {
-            var order = root.layoutOrder
-            var h = 0
-            var shown = 0
-            for (let i = 0; i < order.length; i++) {
-              const k = order[i]
-              if (sectionShown(k)) {
-                if (shown > 0) h += spacing
-                h += sectionHeight(k)
-                shown++
+            // Pure data visibility check (independent of mainColumn/panel .visible)
+            // so cards keep their true y positions while closed or on a sub-page.
+            function sectionShown(key) {
+              if (!root.isSectionEnabled(key)) return false
+              if (key === "bento") {
+                return root.tileVisible("wifi") || root.tileVisible("bluetooth")
+                    || root.tileVisible("dnd") || root.tileVisible("nightlight") || root.tileVisible("stayawake")
               }
+              if (key === "media") {
+                return root.hasMedia
+              }
+              if (key === "actions") {
+                return root.visibleQuickActions.length > 0
+              }
+              return true
             }
-            return h
-          }
 
-          implicitHeight: sectionsTotalHeight + (sectionsTotalHeight > 0 ? Style.space(6) : 0) + editControlsStrip.implicitHeight
+            function sectionHeight(key) {
+              var it = sectionItem(key)
+              if (!it) return 0
+              return it.height > 0 ? it.height : it.implicitHeight
+            }
 
-          // --- ROW 1: Connectivity Left | Focus + NightLight/StayAwake Right ---
-          Row {
-            id: topBentoRow
-            readonly property bool hasConn: root.tileVisible("wifi") || root.tileVisible("bluetooth")
-            readonly property bool hasFocus: root.tileVisible("dnd") || root.tileVisible("nightlight") || root.tileVisible("stayawake")
-            visible: root.isSectionEnabled("bento") && (hasConn || hasFocus)
-            y: mainColumn.sectionY("bento")
-            width: parent.width
-            height: bentoHeight
-            spacing: Style.space(10)
-            readonly property real colWidth: (hasConn && hasFocus) ? Math.floor((width - spacing) / 2) : width
-            readonly property int bentoHeight: Style.space(184)
-            Behavior on y { enabled: mainColumn.layoutAnimReady; NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
+            function sectionY(key) {
+              var order = root.layoutOrder
+              var pos = 0
+              for (let i = 0; i < order.length; i++) {
+                const k = order[i]
+                if (k === key) return pos
+                if (sectionShown(k)) pos += sectionHeight(k) + spacing
+              }
+              return pos
+            }
 
-            BentoCard {
-              visible: topBentoRow.hasConn
-              theme: themeTokens
-              width: topBentoRow.colWidth
-              height: topBentoRow.bentoHeight
-              padding: Style.space(10)
-
-              Column {
-                anchors.fill: parent
-                spacing: Style.space(6)
-                readonly property int visCount: (root.tileVisible("wifi") ? 1 : 0) + (root.tileVisible("bluetooth") ? 1 : 0)
-                readonly property real rowH: Math.floor((height - spacing * Math.max(0, visCount - 1)) / Math.max(1, visCount))
-
-                ConnectivityRow {
-                  visible: root.tileVisible("wifi")
-                  theme: themeTokens
-                  width: parent.width
-                  height: parent.rowH
-                  iconText: root.wifiCardGlyph
-                  title: root.wifiCardTitle
-                  subtitle: root.wifiSubtitle
-                  active: root.wifiEnabled || root.isEthernetActive || root.vpnActive
-                  onIconClicked: root.toggleWifi()
-                  onRowClicked: root.navigateTo("wifi")
-                }
-
-                ConnectivityRow {
-                  visible: root.tileVisible("bluetooth")
-                  theme: themeTokens
-                  width: parent.width
-                  height: parent.rowH
-                  iconText: !root.btEnabled ? "󰂲" : (root.btConnected.length > 0 ? "󰂱" : "󰂯")
-                  title: "Bluetooth"
-                  subtitle: root.btSubtitle
-                  active: root.btEnabled
-                  onIconClicked: root.toggleBluetooth()
-                  onRowClicked: root.navigateTo("bluetooth")
+            readonly property real sectionsTotalHeight: {
+              var order = root.layoutOrder
+              var h = 0
+              var shown = 0
+              for (let i = 0; i < order.length; i++) {
+                const k = order[i]
+                if (sectionShown(k)) {
+                  if (shown > 0) h += spacing
+                  h += sectionHeight(k)
+                  shown++
                 }
               }
+              return h
             }
 
-            Column {
-              visible: topBentoRow.hasFocus
-              width: topBentoRow.colWidth
-              height: topBentoRow.bentoHeight
+            implicitHeight: sectionsTotalHeight + (sectionsTotalHeight > 0 ? Style.space(6) : 0) + editControlsStrip.implicitHeight
+
+            // --- ROW 1: Connectivity Left | Focus + NightLight/StayAwake Right ---
+            Row {
+              id: topBentoRow
+              readonly property bool hasConn: root.tileVisible("wifi") || root.tileVisible("bluetooth")
+              readonly property bool hasFocus: root.tileVisible("dnd") || root.tileVisible("nightlight") || root.tileVisible("stayawake")
+              visible: root.isSectionEnabled("bento") && (hasConn || hasFocus)
+              y: mainColumn.sectionY("bento")
+              width: parent.width
+              height: bentoHeight
               spacing: Style.space(10)
-              readonly property bool hasDnd: root.tileVisible("dnd")
-              readonly property bool hasBottomModes: root.tileVisible("nightlight") || root.tileVisible("stayawake")
-              readonly property int halfHeight: Math.floor((height - spacing) / 2)
+              readonly property real colWidth: (hasConn && hasFocus) ? Math.floor((width - spacing) / 2) : width
+              readonly property int bentoHeight: Style.space(184)
+              Behavior on y { enabled: mainColumn.layoutAnimReady; NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
 
               BentoCard {
-                visible: parent.hasDnd
+                visible: topBentoRow.hasConn
                 theme: themeTokens
-                width: parent.width
-                height: parent.hasBottomModes ? parent.halfHeight : parent.height
-                active: root.dndEnabled
-                clickable: true
-                onClicked: root.toggleDnd()
+                width: topBentoRow.colWidth
+                height: topBentoRow.bentoHeight
+                padding: Style.space(10)
+
+                Column {
+                  anchors.fill: parent
+                  spacing: Style.space(6)
+                  readonly property int visCount: (root.tileVisible("wifi") ? 1 : 0) + (root.tileVisible("bluetooth") ? 1 : 0)
+                  readonly property real rowH: Math.floor((height - spacing * Math.max(0, visCount - 1)) / Math.max(1, visCount))
+
+                  ConnectivityRow {
+                    visible: root.tileVisible("wifi")
+                    theme: themeTokens
+                    width: parent.width
+                    height: parent.rowH
+                    iconText: root.wifiCardGlyph
+                    title: root.wifiCardTitle
+                    subtitle: root.wifiSubtitle
+                    active: root.wifiEnabled || root.isEthernetActive || root.vpnActive
+                    onIconClicked: root.toggleWifi()
+                    onRowClicked: root.navigateTo("wifi")
+                  }
+
+                  ConnectivityRow {
+                    visible: root.tileVisible("bluetooth")
+                    theme: themeTokens
+                    width: parent.width
+                    height: parent.rowH
+                    iconText: !root.btEnabled ? "󰂲" : (root.btConnected.length > 0 ? "󰂱" : "󰂯")
+                    title: "Bluetooth"
+                    subtitle: root.btSubtitle
+                    active: root.btEnabled
+                    onIconClicked: root.toggleBluetooth()
+                    onRowClicked: root.navigateTo("bluetooth")
+                  }
+                }
+              }
+
+              Column {
+                visible: topBentoRow.hasFocus
+                width: topBentoRow.colWidth
+                height: topBentoRow.bentoHeight
+                spacing: Style.space(10)
+                readonly property bool hasDnd: root.tileVisible("dnd")
+                readonly property bool hasBottomModes: root.tileVisible("nightlight") || root.tileVisible("stayawake")
+                readonly property int halfHeight: Math.floor((height - spacing) / 2)
+
+                BentoCard {
+                  visible: parent.hasDnd
+                  theme: themeTokens
+                  width: parent.width
+                  height: parent.hasBottomModes ? parent.halfHeight : parent.height
+                  active: root.dndEnabled
+                  clickable: true
+                  onClicked: root.toggleDnd()
+
+                  Row {
+                    anchors.fill: parent
+                    anchors.leftMargin: Style.space(12)
+                    anchors.rightMargin: Style.space(12)
+                    spacing: Style.space(10)
+
+                    IconBadge {
+                      theme: themeTokens
+                      anchors.verticalCenter: parent.verticalCenter
+                      size: Style.space(34)
+                      iconText: root.dndEnabled ? "󰂛" : "󰂚"
+                      active: root.dndEnabled
+                      interactive: false
+                    }
+
+                    Column {
+                      anchors.verticalCenter: parent.verticalCenter
+                      width: parent.width - Style.space(44)
+                      spacing: Style.space(1)
+
+                      Text {
+                        width: parent.width
+                        textFormat: Text.PlainText
+                        text: I18n.t("hob.dnd.title")
+                        color: themeTokens.fg
+                        font.family: themeTokens.uiFontFamily
+                        font.pixelSize: Style.font.bodySmall
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideRight
+                      }
+
+                      Text {
+                        width: parent.width
+                        textFormat: Text.PlainText
+                        text: root.dndEnabled ? I18n.t("hob.dnd.enabled") : I18n.t("hob.common.off")
+                        color: root.dndEnabled ? themeTokens.accent : themeTokens.dimFg
+                        font.family: themeTokens.uiFontFamily
+                        font.pixelSize: Style.font.caption
+                        elide: Text.ElideRight
+                      }
+                    }
+                  }
+                }
 
                 Row {
-                  anchors.fill: parent
-                  anchors.leftMargin: Style.space(12)
-                  anchors.rightMargin: Style.space(12)
+                  visible: parent.hasBottomModes
+                  width: parent.width
+                  height: parent.hasDnd ? parent.halfHeight : parent.height
+                  spacing: Style.space(10)
+                  readonly property bool bothModes: root.tileVisible("nightlight") && root.tileVisible("stayawake")
+                  readonly property real miniWidth: bothModes ? Math.floor((width - spacing) / 2) : width
+
+                  BentoCard {
+                    visible: root.tileVisible("nightlight")
+                    theme: themeTokens
+                    width: parent.miniWidth
+                    height: parent.height
+                    active: root.nightlightEnabled
+                    clickable: true
+                    onClicked: root.toggleNightlight()
+
+                    Column {
+                      anchors.centerIn: parent
+                      width: parent.width - Style.space(10)
+                      spacing: Style.space(6)
+
+                      IconBadge {
+                        theme: themeTokens
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        size: Style.space(30)
+                        iconText: "󰔎"
+                        active: root.nightlightEnabled
+                        interactive: false
+                      }
+
+                      Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        textFormat: Text.PlainText
+                        text: I18n.t("hob.nightlight.title")
+                        color: themeTokens.fg
+                        font.family: themeTokens.uiFontFamily
+                        font.pixelSize: Style.font.caption
+                        font.weight: Font.Medium
+                        elide: Text.ElideRight
+                      }
+                    }
+                  }
+
+                  BentoCard {
+                    visible: root.tileVisible("stayawake")
+                    theme: themeTokens
+                    width: parent.miniWidth
+                    height: parent.height
+                    active: root.stayAwake
+                    clickable: true
+                    onClicked: root.toggleStayAwake()
+
+                    Column {
+                      anchors.centerIn: parent
+                      width: parent.width - Style.space(10)
+                      spacing: Style.space(6)
+
+                      IconBadge {
+                        theme: themeTokens
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        size: Style.space(30)
+                        iconText: "󰅶"
+                        active: root.stayAwake
+                        interactive: false
+                      }
+
+                      Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        textFormat: Text.PlainText
+                        text: I18n.t("hob.stayAwake.title")
+                        color: themeTokens.fg
+                        font.family: themeTokens.uiFontFamily
+                        font.pixelSize: Style.font.caption
+                        font.weight: Font.Medium
+                        elide: Text.ElideRight
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+            // --- ROW 2: Live Dual-Trace Oscilloscope & Hardware Telemetry Card ---
+            BentoCard {
+              id: systemBentoCard
+              visible: root.isSectionEnabled("system")
+              y: mainColumn.sectionY("system")
+              theme: themeTokens
+              width: parent.width
+              implicitHeight: sysCardCol.implicitHeight + Style.space(16)
+              padding: Style.space(8)
+              Behavior on y { enabled: mainColumn.layoutAnimReady; NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
+
+              Column {
+                id: sysCardCol
+                width: parent.width
+                spacing: Style.space(6)
+                readonly property var cpuObj: root.sysMetrics && root.sysMetrics.cpu ? root.sysMetrics.cpu : ({ percent: 0, temp: -1, freqGhz: 0 })
+                readonly property var gpuObj: root.sysMetrics && root.sysMetrics.gpu ? root.sysMetrics.gpu : ({ available: false, percent: 0, temp: -1, powerW: 0 })
+                readonly property var ramObj: root.sysMetrics && root.sysMetrics.ram ? root.sysMetrics.ram : ({ usedGb: 0, totalGb: 0, percent: 0, cachedPercent: 0 })
+                readonly property var diskObj: root.sysMetrics && root.sysMetrics.disk ? root.sysMetrics.disk : ({ percent: 0, availGb: 0, totalGb: 0, latencyMs: 0 })
+                readonly property bool cpuHot: Number(cpuObj.percent || 0) >= 85 || Number(cpuObj.temp || 0) >= 80
+                readonly property bool gpuHot: Number(gpuObj.percent || 0) >= 90 || Number(gpuObj.temp || 0) >= 82
+                readonly property bool ramHot: Number(ramObj.percent || 0) >= 88
+                readonly property bool diskHot: Number(diskObj.percent || 0) >= 90 || Number(diskObj.latencyMs || 0) >= 20
+
+                CardHeader {
+                  theme: themeTokens
+                  title: I18n.t("hob.sys.header")
+                  summary: root.sysCardSummary
+                  onClicked: root.navigateTo("system")
+                }
+
+                TelemetryGraph {
+                  theme: themeTokens
+                  width: parent.width - Style.space(4)
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  height: Style.space(66)
+                  primaryHistory: root.sysCpuHistory
+                  secondaryHistory: root.sysGpuHistory
+                  secondaryVisible: !!sysCardCol.gpuObj.available
+                  historyVersion: root.sysHistoryVersion
+                  primaryLabel: "CPU"
+                  secondaryLabel: "GPU"
+                  primaryColor: sysCardCol.cpuHot ? themeTokens.urgent : themeTokens.accent
+                  secondaryColor: sysCardCol.gpuHot ? themeTokens.urgent : themeTokens.secondaryAccent
+                  sampleIntervalSec: 1.0
+                }
+
+                Row {
+                  width: parent.width - Style.space(4)
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  spacing: Style.space(6)
+                  readonly property int cols: 3
+                  readonly property real tileW: Math.floor((width - spacing * (cols - 1)) / cols)
+
+                  // CPU micro-tile
+                  Rectangle {
+                    width: parent.tileW
+                    height: Style.space(34)
+                    radius: Math.min(themeTokens.radius, Style.space(4))
+                    color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.04)
+                    border.width: 1
+                    border.color: themeTokens.cardBorder
+
+                    Column {
+                      anchors.fill: parent
+                      anchors.leftMargin: Style.space(7)
+                      anchors.rightMargin: Style.space(7)
+                      anchors.topMargin: Style.space(4)
+                      anchors.bottomMargin: Style.space(5)
+                      spacing: Style.space(2)
+
+                      RowLayout {
+                        width: parent.width
+                        spacing: Style.space(3)
+                        Text {
+                          textFormat: Text.PlainText
+                          text: "CPU"
+                          color: themeTokens.dimFg
+                          font.family: themeTokens.fontFamily
+                          font.pixelSize: Style.font.caption - 1
+                          font.weight: Font.Bold
+                          Layout.fillWidth: true
+                        }
+                        Text {
+                          textFormat: Text.PlainText
+                          text: Number(sysCardCol.cpuObj.temp || 0) > 0
+                            ? (Math.round(Number(sysCardCol.cpuObj.temp)) + "°C")
+                            : (Number(sysCardCol.cpuObj.freqGhz || 0) > 0
+                                ? (Number(sysCardCol.cpuObj.freqGhz).toFixed(2) + " GHz")
+                                : (Math.round(Number(sysCardCol.cpuObj.percent || 0)) + "%"))
+                          color: sysCardCol.cpuHot ? themeTokens.urgent : themeTokens.fg
+                          font.family: themeTokens.fontFamily
+                          font.pixelSize: Style.font.caption - 1
+                          font.weight: Font.DemiBold
+                        }
+                      }
+
+                      Text {
+                        width: parent.width
+                        textFormat: Text.PlainText
+                        text: Number(sysCardCol.cpuObj.temp || 0) > 0 && Number(sysCardCol.cpuObj.freqGhz || 0) > 0
+                          ? (Number(sysCardCol.cpuObj.freqGhz).toFixed(2) + " GHz")
+                          : (Number(sysCardCol.cpuObj.load1 || 0) > 0
+                              ? ("Load " + Number(sysCardCol.cpuObj.load1).toFixed(2))
+                              : (Math.round(Number(sysCardCol.cpuObj.percent || 0)) + "% load"))
+                        color: themeTokens.subtleFg
+                        font.family: themeTokens.fontFamily
+                        font.pixelSize: Style.font.caption - 2
+                        elide: Text.ElideRight
+                      }
+                    }
+                  }
+
+                  // GPU micro-tile
+                  Rectangle {
+                    visible: !!sysCardCol.gpuObj.available
+                    width: parent.tileW
+                    height: Style.space(34)
+                    radius: Math.min(themeTokens.radius, Style.space(4))
+                    color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.04)
+                    border.width: 1
+                    border.color: themeTokens.cardBorder
+
+                    Column {
+                      anchors.fill: parent
+                      anchors.leftMargin: Style.space(7)
+                      anchors.rightMargin: Style.space(7)
+                      anchors.topMargin: Style.space(4)
+                      anchors.bottomMargin: Style.space(5)
+                      spacing: Style.space(2)
+
+                      RowLayout {
+                        width: parent.width
+                        spacing: Style.space(3)
+                        Text {
+                          textFormat: Text.PlainText
+                          text: "GPU"
+                          color: themeTokens.dimFg
+                          font.family: themeTokens.fontFamily
+                          font.pixelSize: Style.font.caption - 1
+                          font.weight: Font.Bold
+                          Layout.fillWidth: true
+                        }
+                        Text {
+                          textFormat: Text.PlainText
+                          text: Number(sysCardCol.gpuObj.temp || 0) > 0 ? (Math.round(Number(sysCardCol.gpuObj.temp)) + "°C") : "—"
+                          color: sysCardCol.gpuHot ? themeTokens.urgent : themeTokens.fg
+                          font.family: themeTokens.fontFamily
+                          font.pixelSize: Style.font.caption - 1
+                          font.weight: Font.DemiBold
+                        }
+                      }
+
+                      Text {
+                        width: parent.width
+                        textFormat: Text.PlainText
+                        text: Number(sysCardCol.gpuObj.vramTotalGb || 0) > 0
+                          ? (Number(sysCardCol.gpuObj.vramUsedGb || 0).toFixed(1) + "/" + Math.round(Number(sysCardCol.gpuObj.vramTotalGb)) + "G")
+                          : (Math.round(Number(sysCardCol.gpuObj.percent || 0)) + "%")
+                        color: themeTokens.subtleFg
+                        font.family: themeTokens.fontFamily
+                        font.pixelSize: Style.font.caption - 2
+                        elide: Text.ElideRight
+                      }
+                    }
+                  }
+
+                  // RAM micro-tile with Active + Cached stacked bar
+                  Rectangle {
+                    width: parent.tileW
+                    height: Style.space(34)
+                    radius: Math.min(themeTokens.radius, Style.space(4))
+                    color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.04)
+                    border.width: 1
+                    border.color: themeTokens.cardBorder
+
+                    Column {
+                      anchors.fill: parent
+                      anchors.leftMargin: Style.space(7)
+                      anchors.rightMargin: Style.space(7)
+                      anchors.topMargin: Style.space(4)
+                      anchors.bottomMargin: Style.space(5)
+                      spacing: Style.space(4)
+
+                      RowLayout {
+                        width: parent.width
+                        spacing: Style.space(3)
+                        Text {
+                          textFormat: Text.PlainText
+                          text: "RAM"
+                          color: themeTokens.dimFg
+                          font.family: themeTokens.fontFamily
+                          font.pixelSize: Style.font.caption - 1
+                          font.weight: Font.Bold
+                          Layout.fillWidth: true
+                        }
+                        Text {
+                          textFormat: Text.PlainText
+                          text: Number(sysCardCol.ramObj.totalGb || 0) > 0
+                            ? (Number(sysCardCol.ramObj.usedGb || 0).toFixed(1) + "/" + Math.round(Number(sysCardCol.ramObj.totalGb)) + "G")
+                            : "—"
+                          color: sysCardCol.ramHot ? themeTokens.urgent : themeTokens.fg
+                          font.family: themeTokens.fontFamily
+                          font.pixelSize: Style.font.caption - 1
+                          font.weight: Font.DemiBold
+                        }
+                      }
+
+                      Rectangle {
+                        width: parent.width
+                        height: Style.space(4)
+                        radius: Math.min(themeTokens.radius, 2)
+                        color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.12)
+                        clip: true
+
+                        Rectangle {
+                          id: ramMiniActive
+                          height: parent.height
+                          width: Math.max(0, Math.min(parent.width, parent.width * (Number(sysCardCol.ramObj.percent || 0) / 100.0)))
+                          color: sysCardCol.ramHot ? themeTokens.urgent : themeTokens.accent
+                          Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
+                        }
+
+                        Rectangle {
+                          anchors.left: ramMiniActive.right
+                          anchors.leftMargin: ramMiniActive.width > 0 ? 1 : 0
+                          height: parent.height
+                          width: Math.max(0, Math.min(parent.width - ramMiniActive.width - 1, parent.width * (Number(sysCardCol.ramObj.cachedPercent || 0) / 100.0)))
+                          color: Qt.rgba(themeTokens.secondaryAccent.r, themeTokens.secondaryAccent.g, themeTokens.secondaryAccent.b, 0.5)
+                          Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
+                        }
+                      }
+                    }
+                  }
+
+                  // DISK micro-tile (matching RAM bar layout, shown when GPU tile is absent)
+                  Rectangle {
+                    visible: !sysCardCol.gpuObj.available
+                    width: parent.tileW
+                    height: Style.space(34)
+                    radius: Math.min(themeTokens.radius, Style.space(4))
+                    color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.04)
+                    border.width: 1
+                    border.color: themeTokens.cardBorder
+
+                    Column {
+                      anchors.fill: parent
+                      anchors.leftMargin: Style.space(7)
+                      anchors.rightMargin: Style.space(7)
+                      anchors.topMargin: Style.space(4)
+                      anchors.bottomMargin: Style.space(5)
+                      spacing: Style.space(4)
+
+                      RowLayout {
+                        width: parent.width
+                        spacing: Style.space(3)
+                        Text {
+                          textFormat: Text.PlainText
+                          text: "DISK"
+                          color: themeTokens.dimFg
+                          font.family: themeTokens.fontFamily
+                          font.pixelSize: Style.font.caption - 1
+                          font.weight: Font.Bold
+                          Layout.fillWidth: true
+                        }
+                        Text {
+                          textFormat: Text.PlainText
+                          text: Number(sysCardCol.diskObj.totalGb || 0) > 0
+                            ? (Math.round(Number(sysCardCol.diskObj.usedGb || 0)) + "/" + Math.round(Number(sysCardCol.diskObj.totalGb)) + "G")
+                            : "—"
+                          color: sysCardCol.diskHot ? themeTokens.urgent : themeTokens.fg
+                          font.family: themeTokens.fontFamily
+                          font.pixelSize: Style.font.caption - 1
+                          font.weight: Font.DemiBold
+                        }
+                      }
+
+                      Rectangle {
+                        width: parent.width
+                        height: Style.space(4)
+                        radius: Math.min(themeTokens.radius, 2)
+                        color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.12)
+                        clip: true
+
+                        Rectangle {
+                          height: parent.height
+                          width: Math.max(0, Math.min(parent.width, parent.width * (Number(sysCardCol.diskObj.percent || 0) / 100.0)))
+                          color: sysCardCol.diskHot ? themeTokens.urgent : themeTokens.secondaryAccent
+                          Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+            // --- ROW 3: Display Card (Full-width clickable header!) ---
+            BentoCard {
+              id: displayBentoCard
+              visible: root.isSectionEnabled("display")
+              y: mainColumn.sectionY("display")
+              theme: themeTokens
+              width: parent.width
+              implicitHeight: displayCardCol.implicitHeight + Style.space(16)
+              padding: Style.space(8)
+              Behavior on y { enabled: mainColumn.layoutAnimReady; NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
+
+              Column {
+                id: displayCardCol
+                width: parent.width
+                spacing: Style.space(6)
+
+                CardHeader {
+                  theme: themeTokens
+                  title: I18n.t("hob.display.header")
+                  summary: root.displayCardSummary
+                  onClicked: root.navigateTo("display")
+                }
+
+                Row {
+                  width: parent.width - Style.space(4)
+                  anchors.horizontalCenter: parent.horizontalCenter
                   spacing: Style.space(10)
 
                   IconBadge {
+                    id: sunBadge
                     theme: themeTokens
                     anchors.verticalCenter: parent.verticalCenter
-                    size: Style.space(34)
-                    iconText: root.dndEnabled ? "󰂛" : "󰂚"
-                    active: root.dndEnabled
-                    interactive: false
+                    size: Style.space(28)
+                    iconText: "󰃟"
+                    active: root.brightnessPercent >= 50
+                    onClicked: root.setBrightness(root.brightnessPercent >= 75 ? 35 : 100)
+                  }
+
+                  ControlSlider {
+                    id: brightnessSlider
+                    bar: root.bar
+                    width: parent.width - sunBadge.width - parent.spacing
+                    anchors.verticalCenter: parent.verticalCenter
+                    minimum: 1
+                    maximum: 100
+                    step: 5
+                    integer: true
+                    value: root.brightnessPercent
+                    onMoved: function(v) { root.setBrightness(v) }
+                  }
+                }
+              }
+            }
+
+            // --- ROW 4: Sound Card (Full-width clickable header!) ---
+            BentoCard {
+              id: soundBentoCard
+              visible: root.isSectionEnabled("sound")
+              y: mainColumn.sectionY("sound")
+              theme: themeTokens
+              width: parent.width
+              implicitHeight: soundCardCol.implicitHeight + Style.space(16)
+              padding: Style.space(8)
+              Behavior on y { enabled: mainColumn.layoutAnimReady; NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
+
+              Column {
+                id: soundCardCol
+                width: parent.width
+                spacing: Style.space(6)
+
+                CardHeader {
+                  theme: themeTokens
+                  title: I18n.t("hob.sound.header")
+                  summary: root.activeSinkLabel + " · "
+                    + (root.outputMuted ? I18n.t("hob.common.off") : Math.round((volumeSlider.dragging ? volumeSlider.liveValue : root.outputVolume) * 100) + "%")
+                  onClicked: root.navigateTo("audio")
+                }
+
+                Row {
+                  width: parent.width - Style.space(4)
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  spacing: Style.space(10)
+                  readonly property bool showMicBtn: !!root.source
+
+                  IconBadge {
+                    id: volBadge
+                    theme: themeTokens
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: Style.space(28)
+                    iconText: root.outputIcon(volumeSlider.dragging ? volumeSlider.liveValue : root.outputVolume)
+                    active: !root.outputMuted && root.outputVolume > 0
+                    onClicked: root.toggleOutputMute()
+                  }
+
+                  ControlSlider {
+                    id: volumeSlider
+                    bar: root.bar
+                    width: parent.width - volBadge.width - parent.spacing - (parent.showMicBtn ? (micMuteBadge.width + parent.spacing) : 0)
+                    anchors.verticalCenter: parent.verticalCenter
+                    minimum: 0
+                    maximum: 1
+                    step: 0.05
+                    value: root.outputVolume
+                    onMoved: function(v) { root.setOutputVolume(v) }
+                    onRightClicked: root.toggleOutputMute()
+                  }
+
+                  IconBadge {
+                    id: micMuteBadge
+                    visible: parent.showMicBtn
+                    theme: themeTokens
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: Style.space(28)
+                    iconText: root.inputMuted ? "󰍭" : "󰍬"
+                    active: !root.inputMuted
+                    urgent: root.inputMuted
+                    onClicked: root.toggleInputMute()
+                  }
+                }
+              }
+            }
+
+            // --- ROW 5: Now Playing (Auto-collapses when idle, live seek bar when playing) ---
+            BentoCard {
+              id: mediaBentoCard
+              visible: root.isSectionEnabled("media") && root.hasMedia
+              y: mainColumn.sectionY("media")
+              theme: themeTokens
+              width: parent.width
+              implicitHeight: Style.space(root.mediaLength > 0 ? 72 : 66)
+              height: implicitHeight
+              padding: Style.space(10)
+              Behavior on y { enabled: mainColumn.layoutAnimReady; NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
+
+              Item {
+                anchors.fill: parent
+                clip: true
+
+                Row {
+                  anchors.top: parent.top
+                  anchors.left: parent.left
+                  anchors.right: parent.right
+                  height: parent.height - (root.mediaLength > 0 ? Style.space(8) : 0)
+                  spacing: Style.space(10)
+
+                  Rectangle {
+                    id: artBox
+                    width: Math.min(Style.space(42), parent.height)
+                    height: width
+                    anchors.verticalCenter: parent.verticalCenter
+                    radius: Math.min(themeTokens.radius, height / 2)
+                    color: root.mediaPlaying ? themeTokens.cardActiveFill : themeTokens.badgeOffFill
+                    border.width: 1
+                    border.color: themeTokens.cardBorder
+                    clip: true
+
+                    Image {
+                      id: albumArtImg
+                      anchors.fill: parent
+                      visible: root.mediaArtUrl !== "" && status === Image.Ready
+                      source: root.mediaArtUrl
+                      fillMode: Image.PreserveAspectCrop
+                      asynchronous: true
+                      smooth: true
+                    }
+
+                    Text {
+                      anchors.centerIn: parent
+                      visible: !albumArtImg.visible
+                      textFormat: Text.PlainText
+                      text: root.mediaPlaying ? "󰎈" : "󰎆"
+                      color: root.mediaPlaying ? themeTokens.accent : themeTokens.dimFg
+                      font.family: themeTokens.fontFamily
+                      font.pixelSize: Style.font.heading
+                    }
+
+                    MouseArea {
+                      anchors.fill: parent
+                      cursorShape: root.mprisPlayers.length > 1 ? Qt.PointingHandCursor : Qt.ArrowCursor
+                      onClicked: root.cycleMediaPlayer()
+                    }
                   }
 
                   Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - Style.space(44)
-                    spacing: Style.space(1)
+                    width: Math.max(0, parent.width - artBox.width - mediaControlsRow.width - parent.spacing * 2)
+                    spacing: Style.space(2)
+                    clip: true
 
                     Text {
                       width: parent.width
+                      text: root.mediaTitle
                       textFormat: Text.PlainText
-                      text: I18n.t("hob.dnd.title")
                       color: themeTokens.fg
                       font.family: themeTokens.uiFontFamily
                       font.pixelSize: Style.font.bodySmall
                       font.weight: Font.DemiBold
+                      maximumLineCount: 1
                       elide: Text.ElideRight
                     }
 
                     Text {
                       width: parent.width
+                      text: root.mediaArtist + (root.mprisPlayers.length > 1 ? " (" + (root.selectedPlayerIndex + 1) + "/" + root.mprisPlayers.length + ")" : "")
                       textFormat: Text.PlainText
-                      text: root.dndEnabled ? I18n.t("hob.dnd.enabled") : I18n.t("hob.common.off")
-                      color: root.dndEnabled ? themeTokens.accent : themeTokens.dimFg
+                      color: themeTokens.dimFg
                       font.family: themeTokens.uiFontFamily
                       font.pixelSize: Style.font.caption
+                      maximumLineCount: 1
                       elide: Text.ElideRight
                     }
                   }
-                }
-              }
 
-              Row {
-                visible: parent.hasBottomModes
-                width: parent.width
-                height: parent.hasDnd ? parent.halfHeight : parent.height
-                spacing: Style.space(10)
-                readonly property bool bothModes: root.tileVisible("nightlight") && root.tileVisible("stayawake")
-                readonly property real miniWidth: bothModes ? Math.floor((width - spacing) / 2) : width
-
-                BentoCard {
-                  visible: root.tileVisible("nightlight")
-                  theme: themeTokens
-                  width: parent.miniWidth
-                  height: parent.height
-                  active: root.nightlightEnabled
-                  clickable: true
-                  onClicked: root.toggleNightlight()
-
-                  Column {
-                    anchors.centerIn: parent
-                    width: parent.width - Style.space(10)
-                    spacing: Style.space(6)
+                  Row {
+                    id: mediaControlsRow
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Style.space(4)
 
                     IconBadge {
                       theme: themeTokens
-                      anchors.horizontalCenter: parent.horizontalCenter
+                      anchors.verticalCenter: parent.verticalCenter
                       size: Style.space(30)
-                      iconText: "󰔎"
-                      active: root.nightlightEnabled
-                      interactive: false
+                      iconText: "󰒮"
+                      active: false
+                      opacity: root.activePlayer && root.activePlayer.canGoPrevious ? 1.0 : 0.35
+                      interactive: !!(root.activePlayer && root.activePlayer.canGoPrevious)
+                      onClicked: if (root.activePlayer) root.activePlayer.previous()
                     }
-
-                    Text {
-                      width: parent.width
-                      horizontalAlignment: Text.AlignHCenter
-                      textFormat: Text.PlainText
-                      text: I18n.t("hob.nightlight.title")
-                      color: themeTokens.fg
-                      font.family: themeTokens.uiFontFamily
-                      font.pixelSize: Style.font.caption
-                      font.weight: Font.Medium
-                      elide: Text.ElideRight
-                    }
-                  }
-                }
-
-                BentoCard {
-                  visible: root.tileVisible("stayawake")
-                  theme: themeTokens
-                  width: parent.miniWidth
-                  height: parent.height
-                  active: root.stayAwake
-                  clickable: true
-                  onClicked: root.toggleStayAwake()
-
-                  Column {
-                    anchors.centerIn: parent
-                    width: parent.width - Style.space(10)
-                    spacing: Style.space(6)
 
                     IconBadge {
                       theme: themeTokens
-                      anchors.horizontalCenter: parent.horizontalCenter
+                      anchors.verticalCenter: parent.verticalCenter
                       size: Style.space(30)
-                      iconText: "󰅶"
-                      active: root.stayAwake
-                      interactive: false
+                      iconText: root.mediaPlaying ? "󰏤" : "󰐊"
+                      active: root.hasMedia
+                      opacity: root.activePlayer && (root.activePlayer.canTogglePlaying || root.activePlayer.canPlay || root.activePlayer.canPause) ? 1.0 : 0.35
+                      interactive: !!(root.activePlayer && (root.activePlayer.canTogglePlaying || root.activePlayer.canPlay || root.activePlayer.canPause))
+                      onClicked: if (root.activePlayer) root.activePlayer.togglePlaying()
                     }
 
-                    Text {
-                      width: parent.width
-                      horizontalAlignment: Text.AlignHCenter
-                      textFormat: Text.PlainText
-                      text: I18n.t("hob.stayAwake.title")
-                      color: themeTokens.fg
-                      font.family: themeTokens.uiFontFamily
-                      font.pixelSize: Style.font.caption
-                      font.weight: Font.Medium
-                      elide: Text.ElideRight
-                    }
-                  }
-                }
-              }
-            }
-          }
-
-          // --- ROW 2: Live Dual-Trace Oscilloscope & Hardware Telemetry Card ---
-          BentoCard {
-            id: systemBentoCard
-            visible: root.isSectionEnabled("system")
-            y: mainColumn.sectionY("system")
-            theme: themeTokens
-            width: parent.width
-            implicitHeight: sysCardCol.implicitHeight + Style.space(16)
-            padding: Style.space(8)
-            Behavior on y { enabled: mainColumn.layoutAnimReady; NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
-
-            Column {
-              id: sysCardCol
-              width: parent.width
-              spacing: Style.space(6)
-              readonly property var cpuObj: root.sysMetrics && root.sysMetrics.cpu ? root.sysMetrics.cpu : ({ percent: 0, temp: -1, freqGhz: 0 })
-              readonly property var gpuObj: root.sysMetrics && root.sysMetrics.gpu ? root.sysMetrics.gpu : ({ available: false, percent: 0, temp: -1, powerW: 0 })
-              readonly property var ramObj: root.sysMetrics && root.sysMetrics.ram ? root.sysMetrics.ram : ({ usedGb: 0, totalGb: 0, percent: 0, cachedPercent: 0 })
-              readonly property var diskObj: root.sysMetrics && root.sysMetrics.disk ? root.sysMetrics.disk : ({ percent: 0, availGb: 0, totalGb: 0, latencyMs: 0 })
-              readonly property bool cpuHot: Number(cpuObj.percent || 0) >= 85 || Number(cpuObj.temp || 0) >= 80
-              readonly property bool gpuHot: Number(gpuObj.percent || 0) >= 90 || Number(gpuObj.temp || 0) >= 82
-              readonly property bool ramHot: Number(ramObj.percent || 0) >= 88
-              readonly property bool diskHot: Number(diskObj.percent || 0) >= 90 || Number(diskObj.latencyMs || 0) >= 20
-
-              CardHeader {
-                theme: themeTokens
-                title: I18n.t("hob.sys.header")
-                summary: root.sysCardSummary
-                onClicked: root.navigateTo("system")
-              }
-
-              TelemetryGraph {
-                theme: themeTokens
-                width: parent.width - Style.space(4)
-                anchors.horizontalCenter: parent.horizontalCenter
-                height: Style.space(66)
-                primaryHistory: root.sysCpuHistory
-                secondaryHistory: root.sysGpuHistory
-                secondaryVisible: !!sysCardCol.gpuObj.available
-                historyVersion: root.sysHistoryVersion
-                primaryLabel: "CPU"
-                secondaryLabel: "GPU"
-                primaryColor: sysCardCol.cpuHot ? themeTokens.urgent : themeTokens.accent
-                secondaryColor: sysCardCol.gpuHot ? themeTokens.urgent : themeTokens.secondaryAccent
-                sampleIntervalSec: 1.0
-              }
-
-              Row {
-                width: parent.width - Style.space(4)
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Style.space(6)
-                readonly property int cols: 3
-                readonly property real tileW: Math.floor((width - spacing * (cols - 1)) / cols)
-
-                // CPU micro-tile
-                Rectangle {
-                  width: parent.tileW
-                  height: Style.space(34)
-                  radius: Math.min(themeTokens.radius, Style.space(4))
-                  color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.04)
-                  border.width: 1
-                  border.color: themeTokens.cardBorder
-
-                  Column {
-                    anchors.fill: parent
-                    anchors.leftMargin: Style.space(7)
-                    anchors.rightMargin: Style.space(7)
-                    anchors.topMargin: Style.space(4)
-                    anchors.bottomMargin: Style.space(5)
-                    spacing: Style.space(2)
-
-                    RowLayout {
-                      width: parent.width
-                      spacing: Style.space(3)
-                      Text {
-                        textFormat: Text.PlainText
-                        text: "CPU"
-                        color: themeTokens.dimFg
-                        font.family: themeTokens.fontFamily
-                        font.pixelSize: Style.font.caption - 1
-                        font.weight: Font.Bold
-                        Layout.fillWidth: true
-                      }
-                      Text {
-                        textFormat: Text.PlainText
-                        text: Number(sysCardCol.cpuObj.temp || 0) > 0
-                          ? (Math.round(Number(sysCardCol.cpuObj.temp)) + "°C")
-                          : (Number(sysCardCol.cpuObj.freqGhz || 0) > 0
-                              ? (Number(sysCardCol.cpuObj.freqGhz).toFixed(2) + " GHz")
-                              : (Math.round(Number(sysCardCol.cpuObj.percent || 0)) + "%"))
-                        color: sysCardCol.cpuHot ? themeTokens.urgent : themeTokens.fg
-                        font.family: themeTokens.fontFamily
-                        font.pixelSize: Style.font.caption - 1
-                        font.weight: Font.DemiBold
-                      }
-                    }
-
-                    Text {
-                      width: parent.width
-                      textFormat: Text.PlainText
-                      text: Number(sysCardCol.cpuObj.temp || 0) > 0 && Number(sysCardCol.cpuObj.freqGhz || 0) > 0
-                        ? (Number(sysCardCol.cpuObj.freqGhz).toFixed(2) + " GHz")
-                        : (Number(sysCardCol.cpuObj.load1 || 0) > 0
-                            ? ("Load " + Number(sysCardCol.cpuObj.load1).toFixed(2))
-                            : (Math.round(Number(sysCardCol.cpuObj.percent || 0)) + "% load"))
-                      color: themeTokens.subtleFg
-                      font.family: themeTokens.fontFamily
-                      font.pixelSize: Style.font.caption - 2
-                      elide: Text.ElideRight
+                    IconBadge {
+                      theme: themeTokens
+                      anchors.verticalCenter: parent.verticalCenter
+                      size: Style.space(30)
+                      iconText: "󰒭"
+                      active: false
+                      opacity: root.activePlayer && root.activePlayer.canGoNext ? 1.0 : 0.35
+                      interactive: !!(root.activePlayer && root.activePlayer.canGoNext)
+                      onClicked: if (root.activePlayer) root.activePlayer.next()
                     }
                   }
                 }
 
-                // GPU micro-tile
+                // Live seekable progress hairline along the bottom edge
                 Rectangle {
-                  visible: !!sysCardCol.gpuObj.available
-                  width: parent.tileW
-                  height: Style.space(34)
-                  radius: Math.min(themeTokens.radius, Style.space(4))
-                  color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.04)
-                  border.width: 1
-                  border.color: themeTokens.cardBorder
-
-                  Column {
-                    anchors.fill: parent
-                    anchors.leftMargin: Style.space(7)
-                    anchors.rightMargin: Style.space(7)
-                    anchors.topMargin: Style.space(4)
-                    anchors.bottomMargin: Style.space(5)
-                    spacing: Style.space(2)
-
-                    RowLayout {
-                      width: parent.width
-                      spacing: Style.space(3)
-                      Text {
-                        textFormat: Text.PlainText
-                        text: "GPU"
-                        color: themeTokens.dimFg
-                        font.family: themeTokens.fontFamily
-                        font.pixelSize: Style.font.caption - 1
-                        font.weight: Font.Bold
-                        Layout.fillWidth: true
-                      }
-                      Text {
-                        textFormat: Text.PlainText
-                        text: Number(sysCardCol.gpuObj.temp || 0) > 0 ? (Math.round(Number(sysCardCol.gpuObj.temp)) + "°C") : "—"
-                        color: sysCardCol.gpuHot ? themeTokens.urgent : themeTokens.fg
-                        font.family: themeTokens.fontFamily
-                        font.pixelSize: Style.font.caption - 1
-                        font.weight: Font.DemiBold
-                      }
-                    }
-
-                    Text {
-                      width: parent.width
-                      textFormat: Text.PlainText
-                      text: Number(sysCardCol.gpuObj.vramTotalGb || 0) > 0
-                        ? (Number(sysCardCol.gpuObj.vramUsedGb || 0).toFixed(1) + "/" + Math.round(Number(sysCardCol.gpuObj.vramTotalGb)) + "G")
-                        : (Math.round(Number(sysCardCol.gpuObj.percent || 0)) + "%")
-                      color: themeTokens.subtleFg
-                      font.family: themeTokens.fontFamily
-                      font.pixelSize: Style.font.caption - 2
-                      elide: Text.ElideRight
-                    }
-                  }
-                }
-
-                // RAM micro-tile with Active + Cached stacked bar
-                Rectangle {
-                  width: parent.tileW
-                  height: Style.space(34)
-                  radius: Math.min(themeTokens.radius, Style.space(4))
-                  color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.04)
-                  border.width: 1
-                  border.color: themeTokens.cardBorder
-
-                  Column {
-                    anchors.fill: parent
-                    anchors.leftMargin: Style.space(7)
-                    anchors.rightMargin: Style.space(7)
-                    anchors.topMargin: Style.space(4)
-                    anchors.bottomMargin: Style.space(5)
-                    spacing: Style.space(4)
-
-                    RowLayout {
-                      width: parent.width
-                      spacing: Style.space(3)
-                      Text {
-                        textFormat: Text.PlainText
-                        text: "RAM"
-                        color: themeTokens.dimFg
-                        font.family: themeTokens.fontFamily
-                        font.pixelSize: Style.font.caption - 1
-                        font.weight: Font.Bold
-                        Layout.fillWidth: true
-                      }
-                      Text {
-                        textFormat: Text.PlainText
-                        text: Number(sysCardCol.ramObj.totalGb || 0) > 0
-                          ? (Number(sysCardCol.ramObj.usedGb || 0).toFixed(1) + "/" + Math.round(Number(sysCardCol.ramObj.totalGb)) + "G")
-                          : "—"
-                        color: sysCardCol.ramHot ? themeTokens.urgent : themeTokens.fg
-                        font.family: themeTokens.fontFamily
-                        font.pixelSize: Style.font.caption - 1
-                        font.weight: Font.DemiBold
-                      }
-                    }
-
-                    Rectangle {
-                      width: parent.width
-                      height: Style.space(4)
-                      radius: Math.min(themeTokens.radius, 2)
-                      color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.12)
-                      clip: true
-
-                      Rectangle {
-                        id: ramMiniActive
-                        height: parent.height
-                        width: Math.max(0, Math.min(parent.width, parent.width * (Number(sysCardCol.ramObj.percent || 0) / 100.0)))
-                        color: sysCardCol.ramHot ? themeTokens.urgent : themeTokens.accent
-                        Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
-                      }
-
-                      Rectangle {
-                        anchors.left: ramMiniActive.right
-                        anchors.leftMargin: ramMiniActive.width > 0 ? 1 : 0
-                        height: parent.height
-                        width: Math.max(0, Math.min(parent.width - ramMiniActive.width - 1, parent.width * (Number(sysCardCol.ramObj.cachedPercent || 0) / 100.0)))
-                        color: Qt.rgba(themeTokens.secondaryAccent.r, themeTokens.secondaryAccent.g, themeTokens.secondaryAccent.b, 0.5)
-                        Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
-                      }
-                    }
-                  }
-                }
-
-                // DISK micro-tile (matching RAM bar layout, shown when GPU tile is absent)
-                Rectangle {
-                  visible: !sysCardCol.gpuObj.available
-                  width: parent.tileW
-                  height: Style.space(34)
-                  radius: Math.min(themeTokens.radius, Style.space(4))
-                  color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.04)
-                  border.width: 1
-                  border.color: themeTokens.cardBorder
-
-                  Column {
-                    anchors.fill: parent
-                    anchors.leftMargin: Style.space(7)
-                    anchors.rightMargin: Style.space(7)
-                    anchors.topMargin: Style.space(4)
-                    anchors.bottomMargin: Style.space(5)
-                    spacing: Style.space(4)
-
-                    RowLayout {
-                      width: parent.width
-                      spacing: Style.space(3)
-                      Text {
-                        textFormat: Text.PlainText
-                        text: "DISK"
-                        color: themeTokens.dimFg
-                        font.family: themeTokens.fontFamily
-                        font.pixelSize: Style.font.caption - 1
-                        font.weight: Font.Bold
-                        Layout.fillWidth: true
-                      }
-                      Text {
-                        textFormat: Text.PlainText
-                        text: Number(sysCardCol.diskObj.totalGb || 0) > 0
-                          ? (Math.round(Number(sysCardCol.diskObj.usedGb || 0)) + "/" + Math.round(Number(sysCardCol.diskObj.totalGb)) + "G")
-                          : "—"
-                        color: sysCardCol.diskHot ? themeTokens.urgent : themeTokens.fg
-                        font.family: themeTokens.fontFamily
-                        font.pixelSize: Style.font.caption - 1
-                        font.weight: Font.DemiBold
-                      }
-                    }
-
-                    Rectangle {
-                      width: parent.width
-                      height: Style.space(4)
-                      radius: Math.min(themeTokens.radius, 2)
-                      color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.12)
-                      clip: true
-
-                      Rectangle {
-                        height: parent.height
-                        width: Math.max(0, Math.min(parent.width, parent.width * (Number(sysCardCol.diskObj.percent || 0) / 100.0)))
-                        color: sysCardCol.diskHot ? themeTokens.urgent : themeTokens.secondaryAccent
-                        Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-
-          // --- ROW 3: Display Card (Full-width clickable header!) ---
-          BentoCard {
-            id: displayBentoCard
-            visible: root.isSectionEnabled("display")
-            y: mainColumn.sectionY("display")
-            theme: themeTokens
-            width: parent.width
-            implicitHeight: displayCardCol.implicitHeight + Style.space(16)
-            padding: Style.space(8)
-            Behavior on y { enabled: mainColumn.layoutAnimReady; NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
-
-            Column {
-              id: displayCardCol
-              width: parent.width
-              spacing: Style.space(6)
-
-              CardHeader {
-                theme: themeTokens
-                title: I18n.t("hob.display.header")
-                summary: root.displayCardSummary
-                onClicked: root.navigateTo("display")
-              }
-
-              Row {
-                width: parent.width - Style.space(4)
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Style.space(10)
-
-                IconBadge {
-                  id: sunBadge
-                  theme: themeTokens
-                  anchors.verticalCenter: parent.verticalCenter
-                  size: Style.space(28)
-                  iconText: "󰃟"
-                  active: root.brightnessPercent >= 50
-                  onClicked: root.setBrightness(root.brightnessPercent >= 75 ? 35 : 100)
-                }
-
-                ControlSlider {
-                  id: brightnessSlider
-                  bar: root.bar
-                  width: parent.width - sunBadge.width - parent.spacing
-                  anchors.verticalCenter: parent.verticalCenter
-                  minimum: 1
-                  maximum: 100
-                  step: 5
-                  integer: true
-                  value: root.brightnessPercent
-                  onMoved: function(v) { root.setBrightness(v) }
-                }
-              }
-            }
-          }
-
-          // --- ROW 4: Sound Card (Full-width clickable header!) ---
-          BentoCard {
-            id: soundBentoCard
-            visible: root.isSectionEnabled("sound")
-            y: mainColumn.sectionY("sound")
-            theme: themeTokens
-            width: parent.width
-            implicitHeight: soundCardCol.implicitHeight + Style.space(16)
-            padding: Style.space(8)
-            Behavior on y { enabled: mainColumn.layoutAnimReady; NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
-
-            Column {
-              id: soundCardCol
-              width: parent.width
-              spacing: Style.space(6)
-
-              CardHeader {
-                theme: themeTokens
-                title: I18n.t("hob.sound.header")
-                summary: root.activeSinkLabel + " · "
-                  + (root.outputMuted ? I18n.t("hob.common.off") : Math.round((volumeSlider.dragging ? volumeSlider.liveValue : root.outputVolume) * 100) + "%")
-                onClicked: root.navigateTo("audio")
-              }
-
-              Row {
-                width: parent.width - Style.space(4)
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Style.space(10)
-                readonly property bool showMicBtn: !!root.source
-
-                IconBadge {
-                  id: volBadge
-                  theme: themeTokens
-                  anchors.verticalCenter: parent.verticalCenter
-                  size: Style.space(28)
-                  iconText: root.outputIcon(volumeSlider.dragging ? volumeSlider.liveValue : root.outputVolume)
-                  active: !root.outputMuted && root.outputVolume > 0
-                  onClicked: root.toggleOutputMute()
-                }
-
-                ControlSlider {
-                  id: volumeSlider
-                  bar: root.bar
-                  width: parent.width - volBadge.width - parent.spacing - (parent.showMicBtn ? (micMuteBadge.width + parent.spacing) : 0)
-                  anchors.verticalCenter: parent.verticalCenter
-                  minimum: 0
-                  maximum: 1
-                  step: 0.05
-                  value: root.outputVolume
-                  onMoved: function(v) { root.setOutputVolume(v) }
-                  onRightClicked: root.toggleOutputMute()
-                }
-
-                IconBadge {
-                  id: micMuteBadge
-                  visible: parent.showMicBtn
-                  theme: themeTokens
-                  anchors.verticalCenter: parent.verticalCenter
-                  size: Style.space(28)
-                  iconText: root.inputMuted ? "󰍭" : "󰍬"
-                  active: !root.inputMuted
-                  urgent: root.inputMuted
-                  onClicked: root.toggleInputMute()
-                }
-              }
-            }
-          }
-
-          // --- ROW 5: Now Playing (Auto-collapses when idle, live seek bar when playing) ---
-          BentoCard {
-            id: mediaBentoCard
-            visible: root.isSectionEnabled("media") && root.hasMedia
-            y: mainColumn.sectionY("media")
-            theme: themeTokens
-            width: parent.width
-            implicitHeight: Style.space(root.mediaLength > 0 ? 72 : 66)
-            height: implicitHeight
-            padding: Style.space(10)
-            Behavior on y { enabled: mainColumn.layoutAnimReady; NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
-
-            Item {
-              anchors.fill: parent
-              clip: true
-
-              Row {
-                anchors.top: parent.top
-                anchors.left: parent.left
-                anchors.right: parent.right
-                height: parent.height - (root.mediaLength > 0 ? Style.space(8) : 0)
-                spacing: Style.space(10)
-
-                Rectangle {
-                  id: artBox
-                  width: Math.min(Style.space(42), parent.height)
-                  height: width
-                  anchors.verticalCenter: parent.verticalCenter
+                  visible: root.mediaLength > 0
+                  anchors.left: parent.left
+                  anchors.right: parent.right
+                  anchors.bottom: parent.bottom
+                  height: mediaSeekMouse.containsMouse && root.mediaSeekable ? Style.space(5) : Style.space(3)
                   radius: Math.min(themeTokens.radius, height / 2)
-                  color: root.mediaPlaying ? themeTokens.cardActiveFill : themeTokens.badgeOffFill
-                  border.width: 1
-                  border.color: themeTokens.cardBorder
+                  color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.14)
                   clip: true
 
-                  Image {
-                    id: albumArtImg
-                    anchors.fill: parent
-                    visible: root.mediaArtUrl !== "" && status === Image.Ready
-                    source: root.mediaArtUrl
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    smooth: true
-                  }
+                  Behavior on height { NumberAnimation { duration: Style.duration(100) } }
 
-                  Text {
-                    anchors.centerIn: parent
-                    visible: !albumArtImg.visible
-                    textFormat: Text.PlainText
-                    text: root.mediaPlaying ? "󰎈" : "󰎆"
-                    color: root.mediaPlaying ? themeTokens.accent : themeTokens.dimFg
-                    font.family: themeTokens.fontFamily
-                    font.pixelSize: Style.font.heading
+                  Rectangle {
+                    height: parent.height
+                    width: parent.width * root.mediaProgress
+                    color: themeTokens.accent
+                    Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
                   }
 
                   MouseArea {
+                    id: mediaSeekMouse
                     anchors.fill: parent
-                    cursorShape: root.mprisPlayers.length > 1 ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: root.cycleMediaPlayer()
-                  }
-                }
-
-                Column {
-                  anchors.verticalCenter: parent.verticalCenter
-                  width: Math.max(0, parent.width - artBox.width - mediaControlsRow.width - parent.spacing * 2)
-                  spacing: Style.space(2)
-                  clip: true
-
-                  Text {
-                    width: parent.width
-                    text: root.mediaTitle
-                    textFormat: Text.PlainText
-                    color: themeTokens.fg
-                    font.family: themeTokens.uiFontFamily
-                    font.pixelSize: Style.font.bodySmall
-                    font.weight: Font.DemiBold
-                    maximumLineCount: 1
-                    elide: Text.ElideRight
-                  }
-
-                  Text {
-                    width: parent.width
-                    text: root.mediaArtist + (root.mprisPlayers.length > 1 ? " (" + (root.selectedPlayerIndex + 1) + "/" + root.mprisPlayers.length + ")" : "")
-                    textFormat: Text.PlainText
-                    color: themeTokens.dimFg
-                    font.family: themeTokens.uiFontFamily
-                    font.pixelSize: Style.font.caption
-                    maximumLineCount: 1
-                    elide: Text.ElideRight
-                  }
-                }
-
-                Row {
-                  id: mediaControlsRow
-                  anchors.verticalCenter: parent.verticalCenter
-                  spacing: Style.space(4)
-
-                  IconBadge {
-                    theme: themeTokens
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: Style.space(30)
-                    iconText: "󰒮"
-                    active: false
-                    opacity: root.activePlayer && root.activePlayer.canGoPrevious ? 1.0 : 0.35
-                    interactive: !!(root.activePlayer && root.activePlayer.canGoPrevious)
-                    onClicked: if (root.activePlayer) root.activePlayer.previous()
-                  }
-
-                  IconBadge {
-                    theme: themeTokens
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: Style.space(30)
-                    iconText: root.mediaPlaying ? "󰏤" : "󰐊"
-                    active: root.hasMedia
-                    opacity: root.activePlayer && (root.activePlayer.canTogglePlaying || root.activePlayer.canPlay || root.activePlayer.canPause) ? 1.0 : 0.35
-                    interactive: !!(root.activePlayer && (root.activePlayer.canTogglePlaying || root.activePlayer.canPlay || root.activePlayer.canPause))
-                    onClicked: if (root.activePlayer) root.activePlayer.togglePlaying()
-                  }
-
-                  IconBadge {
-                    theme: themeTokens
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: Style.space(30)
-                    iconText: "󰒭"
-                    active: false
-                    opacity: root.activePlayer && root.activePlayer.canGoNext ? 1.0 : 0.35
-                    interactive: !!(root.activePlayer && root.activePlayer.canGoNext)
-                    onClicked: if (root.activePlayer) root.activePlayer.next()
+                    anchors.topMargin: -Style.space(4)
+                    anchors.bottomMargin: -Style.space(4)
+                    enabled: root.mediaSeekable
+                    hoverEnabled: enabled
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: function(mouse) {
+                      root.seekMediaToRatio(mouse.x / Math.max(1, width))
+                    }
                   }
                 }
               }
+            }
 
-              // Live seekable progress hairline along the bottom edge
+            // --- ROW 6: Quick Actions Footer Strip ---
+            Row {
+              id: footerActionsRow
+              visible: root.isSectionEnabled("actions") && root.visibleQuickActions.length > 0
+              y: mainColumn.sectionY("actions")
+              width: parent.width
+              height: Style.space(48)
+              spacing: Style.space(8)
+              readonly property int actionCount: Math.max(1, root.visibleQuickActions.length)
+              readonly property real actionW: Math.floor((width - spacing * (actionCount - 1)) / actionCount)
+              Behavior on y { enabled: mainColumn.layoutAnimReady; NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
+
+              Repeater {
+                model: root.visibleQuickActions
+                delegate: BentoCard {
+                  id: quickTile
+                  required property var modelData
+                  theme: themeTokens
+                  width: footerActionsRow.actionW
+                  height: Style.space(48)
+                  clickable: true
+                  onClicked: {
+                    root.close()
+                    Quickshell.execDetached(modelData.cmd)
+                  }
+
+                  Column {
+                    anchors.centerIn: parent
+                    width: parent.width - Style.space(8)
+                    spacing: Style.space(3)
+
+                    Text {
+                      anchors.horizontalCenter: parent.horizontalCenter
+                      textFormat: Text.PlainText
+                      text: quickTile.modelData.icon
+                      color: themeTokens.fg
+                      font.family: themeTokens.fontFamily
+                      font.pixelSize: Style.font.title
+                    }
+
+                    Text {
+                      width: parent.width
+                      horizontalAlignment: Text.AlignHCenter
+                      textFormat: Text.PlainText
+                      text: quickTile.modelData.label
+                      color: themeTokens.dimFg
+                      font.family: themeTokens.uiFontFamily
+                      font.pixelSize: Style.font.caption
+                      elide: Text.ElideRight
+                    }
+                  }
+                }
+              }
+            }
+
+            // --- Subtle macOS-style "Edit Controls" Footer Trigger ---
+            Item {
+              id: editControlsStrip
+              y: mainColumn.sectionsTotalHeight + (mainColumn.sectionsTotalHeight > 0 ? Style.space(6) : 0)
+              width: parent.width
+              implicitHeight: Style.space(22)
+              height: implicitHeight
+
               Rectangle {
-                visible: root.mediaLength > 0
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                height: mediaSeekMouse.containsMouse && root.mediaSeekable ? Style.space(5) : Style.space(3)
+                anchors.centerIn: parent
+                width: editRow.implicitWidth + Style.space(16)
+                height: parent.height
                 radius: Math.min(themeTokens.radius, height / 2)
-                color: Qt.rgba(themeTokens.fg.r, themeTokens.fg.g, themeTokens.fg.b, 0.14)
-                clip: true
+                color: editCtrlMouse.containsMouse ? themeTokens.cardHoverFill : "transparent"
+                border.width: editCtrlMouse.containsMouse ? 1 : 0
+                border.color: themeTokens.cardBorder
+                Behavior on color { ColorAnimation { duration: Style.duration(110) } }
 
-                Behavior on height { NumberAnimation { duration: Style.duration(100) } }
+                Row {
+                  id: editRow
+                  anchors.centerIn: parent
+                  spacing: Style.space(5)
 
-                Rectangle {
-                  height: parent.height
-                  width: parent.width * root.mediaProgress
-                  color: themeTokens.accent
-                  Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
+                  Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
+                    text: "󰒓"
+                    color: editCtrlMouse.containsMouse ? themeTokens.fg : themeTokens.subtleFg
+                    font.family: themeTokens.fontFamily
+                    font.pixelSize: Style.font.caption
+                  }
+
+                  Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
+                    text: I18n.t("hob.custom.editControls")
+                    color: editCtrlMouse.containsMouse ? themeTokens.fg : themeTokens.subtleFg
+                    font.family: themeTokens.uiFontFamily
+                    font.pixelSize: Style.font.caption
+                    font.weight: Font.Medium
+                  }
                 }
 
                 MouseArea {
-                  id: mediaSeekMouse
+                  id: editCtrlMouse
                   anchors.fill: parent
-                  anchors.topMargin: -Style.space(4)
-                  anchors.bottomMargin: -Style.space(4)
-                  enabled: root.mediaSeekable
-                  hoverEnabled: enabled
-                  cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                  onClicked: function(mouse) {
-                    root.seekMediaToRatio(mouse.x / Math.max(1, width))
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: root.navigateTo("customize")
+                }
+              }
+            }
+          }
+
+          // =====================================================================
+          // SUB-PAGE DRILL-DOWN VIEWS
+          // =====================================================================
+          Column {
+            id: subPageColumn
+            readonly property var host: root
+            readonly property real headerHeight: subPageHeader.height + 1 + spacing * 2
+            visible: root.currentPage !== "main"
+            width: pageScroll.contentWidth
+            spacing: Style.space(10)
+
+            SubPageHeader {
+              id: subPageHeader
+              theme: themeTokens
+              backLabel: I18n.t("hob.common.back")
+              title: root.currentPage === "wifi" ? I18n.t("hob.net.wifiNetwork") :
+                     (root.currentPage === "wifi-detail" ? (root.wifiDetailSsid || I18n.t("hob.net.wifiNetwork")) :
+                     (root.currentPage === "bluetooth" ? I18n.t("hob.bt.title") :
+                     (root.currentPage === "audio" ? I18n.t("hob.sound.title") :
+                     (root.currentPage === "display-hdr" ? I18n.t("hob.display.hdrTitle") :
+                     (root.currentPage === "customize" ? I18n.t("hob.custom.title") :
+                     (root.currentPage === "system" ? I18n.t("hob.sys.title") : I18n.t("hob.display.title")))))))
+              toggleState: root.currentPage === "wifi"
+                ? ({ key: "wifi", checked: root.wifiEnabled })
+                : (root.currentPage === "bluetooth"
+                  ? ({ key: "bluetooth", checked: root.btEnabled })
+                  : null)
+              actionText: root.currentPage === "system" ? I18n.t("hob.sys.openBtop")
+                : (root.currentPage === "customize" ? (root.customizeResetArmed ? I18n.t("hob.custom.confirmReset") : I18n.t("hob.custom.reset")) : "")
+              actionActive: root.currentPage === "customize" && root.customizeResetArmed
+              onBackClicked: root.navigateBack()
+              onToggled: {
+                if (root.currentPage === "wifi") root.toggleWifi()
+                else if (root.currentPage === "bluetooth") root.toggleBluetooth()
+              }
+              onActionClicked: {
+                if (root.currentPage === "system") root.openBtop()
+                else if (root.currentPage === "customize") root.handleCustomizeResetClick()
+              }
+            }
+
+            PanelSeparator { foreground: themeTokens.fg }
+
+            // Lazy-loaded sub-pages keep main open instant and memory lean.
+            // Wrapping them in subPageBody preserves height during subpage switches
+            // and lets subpage-to-subpage transitions slide smoothly below the header.
+            Item {
+              id: subPageBody
+              width: parent.width
+              property real lastMeasuredHeight: Style.space(320)
+              readonly property real activeLoaderHeight: {
+                if (wifiPageLoader.active && wifiPageLoader.item) return (wifiPageLoader.item as Item).implicitHeight
+                if (wifiDetailPageLoader.active && wifiDetailPageLoader.item) return (wifiDetailPageLoader.item as Item).implicitHeight
+                if (bluetoothPageLoader.active && bluetoothPageLoader.item) return (bluetoothPageLoader.item as Item).implicitHeight
+                if (audioPageLoader.active && audioPageLoader.item) return (audioPageLoader.item as Item).implicitHeight
+                if (displayPageLoader.active && displayPageLoader.item) return (displayPageLoader.item as Item).implicitHeight
+                if (displayHdrPageLoader.active && displayHdrPageLoader.item) return (displayHdrPageLoader.item as Item).implicitHeight
+                if (systemPageLoader.active && systemPageLoader.item) return (systemPageLoader.item as Item).implicitHeight
+                if (customizePageLoader.active && customizePageLoader.item) return (customizePageLoader.item as Item).implicitHeight
+                return 0
+              }
+              onActiveLoaderHeightChanged: {
+                if (activeLoaderHeight > 0) lastMeasuredHeight = activeLoaderHeight
+              }
+              implicitHeight: activeLoaderHeight > 0 ? activeLoaderHeight : lastMeasuredHeight
+              height: implicitHeight
+
+              Loader {
+                id: wifiPageLoader
+                active: root.currentPage === "wifi"
+                visible: active
+                width: parent.width
+                sourceComponent: Component {
+                  NetworkPage {
+                    root: subPageColumn.host
+                    theme: themeTokens
                   }
                 }
               }
-            }
-          }
 
-          // --- ROW 6: Quick Actions Footer Strip ---
-          Row {
-            id: footerActionsRow
-            visible: root.isSectionEnabled("actions") && root.visibleQuickActions.length > 0
-            y: mainColumn.sectionY("actions")
-            width: parent.width
-            height: Style.space(48)
-            spacing: Style.space(8)
-            readonly property int actionCount: Math.max(1, root.visibleQuickActions.length)
-            readonly property real actionW: Math.floor((width - spacing * (actionCount - 1)) / actionCount)
-            Behavior on y { enabled: mainColumn.layoutAnimReady; NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
-
-            Repeater {
-              model: root.visibleQuickActions
-              delegate: BentoCard {
-                id: quickTile
-                required property var modelData
-                theme: themeTokens
-                width: footerActionsRow.actionW
-                height: Style.space(48)
-                clickable: true
-                onClicked: {
-                  root.close()
-                  Quickshell.execDetached(modelData.cmd)
-                }
-
-                Column {
-                  anchors.centerIn: parent
-                  width: parent.width - Style.space(8)
-                  spacing: Style.space(3)
-
-                  Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    textFormat: Text.PlainText
-                    text: quickTile.modelData.icon
-                    color: themeTokens.fg
-                    font.family: themeTokens.fontFamily
-                    font.pixelSize: Style.font.title
-                  }
-
-                  Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    textFormat: Text.PlainText
-                    text: quickTile.modelData.label
-                    color: themeTokens.dimFg
-                    font.family: themeTokens.uiFontFamily
-                    font.pixelSize: Style.font.caption
-                    elide: Text.ElideRight
+              Loader {
+                id: wifiDetailPageLoader
+                active: root.currentPage === "wifi-detail"
+                visible: active
+                width: parent.width
+                sourceComponent: Component {
+                  WifiDetailPage {
+                    root: subPageColumn.host
+                    theme: themeTokens
                   }
                 }
               }
-            }
-          }
 
-          // --- Subtle macOS-style "Edit Controls" Footer Trigger ---
-          Item {
-            id: editControlsStrip
-            y: mainColumn.sectionsTotalHeight + (mainColumn.sectionsTotalHeight > 0 ? Style.space(6) : 0)
-            width: parent.width
-            implicitHeight: Style.space(22)
-            height: implicitHeight
-
-            Rectangle {
-              anchors.centerIn: parent
-              width: editRow.implicitWidth + Style.space(16)
-              height: parent.height
-              radius: Math.min(themeTokens.radius, height / 2)
-              color: editCtrlMouse.containsMouse ? themeTokens.cardHoverFill : "transparent"
-              border.width: editCtrlMouse.containsMouse ? 1 : 0
-              border.color: themeTokens.cardBorder
-              Behavior on color { ColorAnimation { duration: Style.duration(110) } }
-
-              Row {
-                id: editRow
-                anchors.centerIn: parent
-                spacing: Style.space(5)
-
-                Text {
-                  anchors.verticalCenter: parent.verticalCenter
-                  textFormat: Text.PlainText
-                  text: "󰒓"
-                  color: editCtrlMouse.containsMouse ? themeTokens.fg : themeTokens.subtleFg
-                  font.family: themeTokens.fontFamily
-                  font.pixelSize: Style.font.caption
-                }
-
-                Text {
-                  anchors.verticalCenter: parent.verticalCenter
-                  textFormat: Text.PlainText
-                  text: I18n.t("hob.custom.editControls")
-                  color: editCtrlMouse.containsMouse ? themeTokens.fg : themeTokens.subtleFg
-                  font.family: themeTokens.uiFontFamily
-                  font.pixelSize: Style.font.caption
-                  font.weight: Font.Medium
+              Loader {
+                id: bluetoothPageLoader
+                active: root.currentPage === "bluetooth"
+                visible: active
+                width: parent.width
+                sourceComponent: Component {
+                  BluetoothPage {
+                    root: subPageColumn.host
+                    theme: themeTokens
+                  }
                 }
               }
 
-              MouseArea {
-                id: editCtrlMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.navigateTo("customize")
-              }
-            }
-          }
-        }
-
-        // =====================================================================
-        // SUB-PAGE DRILL-DOWN VIEWS
-        // =====================================================================
-        Column {
-          id: subPageColumn
-          readonly property var host: root
-          visible: root.currentPage !== "main"
-          width: parent.width
-          spacing: Style.space(10)
-
-          SubPageHeader {
-            theme: themeTokens
-            backLabel: I18n.t("hob.common.back")
-            title: root.currentPage === "wifi" ? I18n.t("hob.net.wifiNetwork") :
-                   (root.currentPage === "wifi-detail" ? (root.wifiDetailSsid || I18n.t("hob.net.wifiNetwork")) :
-                   (root.currentPage === "bluetooth" ? I18n.t("hob.bt.title") :
-                   (root.currentPage === "audio" ? I18n.t("hob.sound.title") :
-                   (root.currentPage === "display-hdr" ? I18n.t("hob.display.hdrTitle") :
-                   (root.currentPage === "customize" ? I18n.t("hob.custom.title") :
-                   (root.currentPage === "system" ? I18n.t("hob.sys.title") : I18n.t("hob.display.title")))))))
-            toggleState: root.currentPage === "wifi"
-              ? ({ key: "wifi", checked: root.wifiEnabled })
-              : (root.currentPage === "bluetooth"
-                ? ({ key: "bluetooth", checked: root.btEnabled })
-                : null)
-            actionText: root.currentPage === "system" ? I18n.t("hob.sys.openBtop")
-              : (root.currentPage === "customize" ? (root.customizeResetArmed ? I18n.t("hob.custom.confirmReset") : I18n.t("hob.custom.reset")) : "")
-            actionActive: root.currentPage === "customize" && root.customizeResetArmed
-            onBackClicked: root.navigateBack()
-            onToggled: {
-              if (root.currentPage === "wifi") root.toggleWifi()
-              else if (root.currentPage === "bluetooth") root.toggleBluetooth()
-            }
-            onActionClicked: {
-              if (root.currentPage === "system") root.openBtop()
-              else if (root.currentPage === "customize") root.handleCustomizeResetClick()
-            }
-          }
-
-          PanelSeparator { foreground: themeTokens.fg }
-
-          // Lazy-loaded sub-pages keep main open instant and memory lean.
-          // Wrapping them in subPageBody preserves height during subpage switches
-          // and lets subpage-to-subpage transitions slide smoothly below the header.
-          Item {
-            id: subPageBody
-            width: parent.width
-            property real lastMeasuredHeight: Style.space(320)
-            readonly property real activeLoaderHeight: {
-              if (wifiPageLoader.active && wifiPageLoader.item) return (wifiPageLoader.item as Item).implicitHeight
-              if (wifiDetailPageLoader.active && wifiDetailPageLoader.item) return (wifiDetailPageLoader.item as Item).implicitHeight
-              if (bluetoothPageLoader.active && bluetoothPageLoader.item) return (bluetoothPageLoader.item as Item).implicitHeight
-              if (audioPageLoader.active && audioPageLoader.item) return (audioPageLoader.item as Item).implicitHeight
-              if (displayPageLoader.active && displayPageLoader.item) return (displayPageLoader.item as Item).implicitHeight
-              if (displayHdrPageLoader.active && displayHdrPageLoader.item) return (displayHdrPageLoader.item as Item).implicitHeight
-              if (systemPageLoader.active && systemPageLoader.item) return (systemPageLoader.item as Item).implicitHeight
-              if (customizePageLoader.active && customizePageLoader.item) return (customizePageLoader.item as Item).implicitHeight
-              return 0
-            }
-            onActiveLoaderHeightChanged: {
-              if (activeLoaderHeight > 0) lastMeasuredHeight = activeLoaderHeight
-            }
-            implicitHeight: activeLoaderHeight > 0 ? activeLoaderHeight : lastMeasuredHeight
-            height: implicitHeight
-
-            Loader {
-              id: wifiPageLoader
-              active: root.currentPage === "wifi"
-              visible: active
-              width: parent.width
-              sourceComponent: Component {
-                NetworkPage {
-                  root: subPageColumn.host
-                  theme: themeTokens
+              Loader {
+                id: audioPageLoader
+                active: root.currentPage === "audio"
+                visible: active
+                width: parent.width
+                sourceComponent: Component {
+                  AudioPage {
+                    root: subPageColumn.host
+                    theme: themeTokens
+                  }
                 }
               }
-            }
 
-            Loader {
-              id: wifiDetailPageLoader
-              active: root.currentPage === "wifi-detail"
-              visible: active
-              width: parent.width
-              sourceComponent: Component {
-                WifiDetailPage {
-                  root: subPageColumn.host
-                  theme: themeTokens
+              Loader {
+                id: displayPageLoader
+                active: root.currentPage === "display"
+                visible: active
+                width: parent.width
+                sourceComponent: Component {
+                  DisplayPage {
+                    root: subPageColumn.host
+                    theme: themeTokens
+                  }
                 }
               }
-            }
 
-            Loader {
-              id: bluetoothPageLoader
-              active: root.currentPage === "bluetooth"
-              visible: active
-              width: parent.width
-              sourceComponent: Component {
-                BluetoothPage {
-                  root: subPageColumn.host
-                  theme: themeTokens
+              Loader {
+                id: displayHdrPageLoader
+                active: root.currentPage === "display-hdr"
+                visible: active
+                width: parent.width
+                sourceComponent: Component {
+                  DisplayHdrPage {
+                    root: subPageColumn.host
+                    theme: themeTokens
+                  }
                 }
               }
-            }
 
-            Loader {
-              id: audioPageLoader
-              active: root.currentPage === "audio"
-              visible: active
-              width: parent.width
-              sourceComponent: Component {
-                AudioPage {
-                  root: subPageColumn.host
-                  theme: themeTokens
+              Loader {
+                id: systemPageLoader
+                active: root.currentPage === "system"
+                visible: active
+                width: parent.width
+                sourceComponent: Component {
+                  SystemPage {
+                    root: subPageColumn.host
+                    theme: themeTokens
+                  }
                 }
               }
-            }
 
-            Loader {
-              id: displayPageLoader
-              active: root.currentPage === "display"
-              visible: active
-              width: parent.width
-              sourceComponent: Component {
-                DisplayPage {
-                  root: subPageColumn.host
-                  theme: themeTokens
-                }
-              }
-            }
-
-            Loader {
-              id: displayHdrPageLoader
-              active: root.currentPage === "display-hdr"
-              visible: active
-              width: parent.width
-              sourceComponent: Component {
-                DisplayHdrPage {
-                  root: subPageColumn.host
-                  theme: themeTokens
-                }
-              }
-            }
-
-            Loader {
-              id: systemPageLoader
-              active: root.currentPage === "system"
-              visible: active
-              width: parent.width
-              sourceComponent: Component {
-                SystemPage {
-                  root: subPageColumn.host
-                  theme: themeTokens
-                }
-              }
-            }
-
-            Loader {
-              id: customizePageLoader
-              active: root.currentPage === "customize"
-              visible: active
-              width: parent.width
-              sourceComponent: Component {
-                CustomizePage {
-                  root: subPageColumn.host
-                  theme: themeTokens
+              Loader {
+                id: customizePageLoader
+                active: root.currentPage === "customize"
+                visible: active
+                width: parent.width
+                sourceComponent: Component {
+                  CustomizePage {
+                    root: subPageColumn.host
+                    theme: themeTokens
+                  }
                 }
               }
             }

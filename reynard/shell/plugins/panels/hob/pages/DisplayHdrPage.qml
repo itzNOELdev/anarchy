@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Commons
+import qs.Ui
 import "../components"
 
 Flickable {
@@ -25,13 +26,13 @@ Flickable {
   readonly property string liveBlackKey: liveMinLum <= 0.015 ? "0.005" : (liveMinLum <= 0.1 ? "0.05" : "0.2")
 
   width: parent ? parent.width : Style.space(356)
-  implicitHeight: Math.min(col.implicitHeight, Style.space(560))
+  implicitHeight: Math.min(col.implicitHeight, root.pageRoom)
   contentWidth: width
   contentHeight: col.implicitHeight
   clip: true
   interactive: !whiteSlider.dragging && !brightSlider.dragging && !satSlider.dragging
   boundsBehavior: Flickable.StopAtBounds
-  ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+  ScrollBar.vertical: PanelScrollBar { parent: page.parent; x: page.width + Style.space(2); height: page.height }
   TouchpadScroll { flickable: page }
 
   Column {
