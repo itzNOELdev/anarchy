@@ -120,8 +120,8 @@ EOF
 # A keyboard made by software types for whoever is at the screen, and for the system.
 check "a program somebody left running can't type into the next person's desktop" <<'EOF'
 python3 -I - <<'PYTHON'
-from importlib.machinery import SourceFileLoader
-may_type = SourceFileLoader("virtual_input", "/usr/libexec/reynard/virtual-input").load_module().may_type
+import runpy
+may_type = runpy.run_path("/usr/libexec/reynard/virtual-input")["may_type"]
 both = {1000, 1001}
 for holders, at_screen, signed_in, expected in (
     ({1000}, 1000, both, True), ({1001}, 1000, both, False), (both, 1000, both, False),
