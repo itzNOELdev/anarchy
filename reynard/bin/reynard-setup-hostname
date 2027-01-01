@@ -6,6 +6,8 @@
 
 set -euo pipefail
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+
 if [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
   echo "Usage: reynard-setup-hostname [<name>]"
   echo
@@ -27,10 +29,10 @@ while true; do
 done
 
 old=$(uname -n)
-if [[ -t 0 ]]; then
+if [[ -t 0 ]] && is_admin; then
   sudo hostnamectl set-hostname "$name"
 else
-  # Without a terminal, hostnamectl puts polkit's password prompt on screen.
+  # hostnamectl has polkit ask for an administrator's password by itself.
   hostnamectl set-hostname "$name"
 fi
 new=$(uname -n)

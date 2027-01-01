@@ -5,13 +5,7 @@
 
 set -e
 
-run_as_root() {
-  if (( EUID == 0 )); then
-    "$@"
-  else
-    sudo "$@"
-  fi
-}
+source "$REYNARD_PATH/default/helpers/as-root.sh"
 
 if ! reynard-cmd-present bootc; then
   echo "bootc is not available; skipping image update."
@@ -20,4 +14,4 @@ fi
 
 echo -e "\e[32m\n$(reynard-i18n update.image)\e[0m"
 
-run_as_root bootc upgrade
+as_root bootc upgrade

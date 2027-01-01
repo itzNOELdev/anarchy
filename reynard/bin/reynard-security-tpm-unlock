@@ -206,8 +206,8 @@ disable() {
 
 (( $# <= 1 )) || usage
 case ${1:-} in
-  "") setup ;;
-  --disable) disable ;;
+  "") admins_only; setup ;;
+  --disable) admins_only; disable ;;
   --status) status ;;
   --active) [[ $(status) == @(on|pin) ]] ;;
   --record) record ;;

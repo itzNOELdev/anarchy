@@ -7,6 +7,8 @@
 
 set -euo pipefail
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+
 # Most keyboards keep Fn-lock in their own firmware, where Fn+Esc already
 # survives a reboot. Three drivers keep it on the host instead and set it again
 # at every boot from a module option: hid_asus (ASUS I2C keyboards such as the
@@ -91,19 +93,38 @@ fi
 
 # hid_apple takes the change right away; the others read it only when they load.
 # Applied even when the file already matches, since the live mode can drift.
-live_deferred=0
+live_deferred=0 live=""
 if [[ -e $sys_module/hid_apple/parameters/fnmode && $(param hid_apple fnmode) != "$fnmode" ]]; then
   # The install chroot mounts sysfs read-only; persist the boot mode below.
   if findmnt -rn -O ro -T "$sys_module/hid_apple/parameters/fnmode" >/dev/null; then
     live_deferred=1
   else
-    echo "$fnmode" | sudo tee "$sys_module/hid_apple/parameters/fnmode" >/dev/null
+    live="$sys_module/hid_apple/parameters/fnmode"
   fi
 fi
 
 # Only the options count: a file whose comment was written by an earlier
 # version needs no rewrite.
+write_conf=1
 if [[ -f $conf && $(grep -v '^#' "$conf") == "$options" ]] && (( ${#legacy[@]} == 0 )); then
+  write_conf=0
+fi
+
+# In one go, for one password.
+if [[ -n $live ]] || (( write_conf )); then
+  # shellcheck disable=SC2016 # expands in the shell that runs as root
+  as_root bash -c '
+    set -e
+    live=$1 fnmode=$2 conf=$3 content=$4
+    shift 4
+    if [[ -n $live ]]; then echo "$fnmode" >"$live"; fi
+    if [[ -n $content ]]; then
+      if (( $# > 0 )); then rm -f "$@"; fi
+      install -Dm644 /dev/stdin "$conf" <<<"$content"
+    fi' _ "$live" "$fnmode" "$conf" "$( (( write_conf == 0 )) || printf '%s' "$content")" "${legacy[@]}"
+fi
+
+if (( ! write_conf )); then
   if (( live_deferred )); then
     echo "The top row sends $first by default from the next boot."
   else
@@ -111,9 +132,6 @@ if [[ -f $conf && $(grep -v '^#' "$conf") == "$options" ]] && (( ${#legacy[@]} =
   fi
   exit 0
 fi
-
-(( ${#legacy[@]} == 0 )) || sudo rm -f "${legacy[@]}"
-printf '%s\n' "$content" | sudo install -Dm644 /dev/stdin "$conf"
 
 if [[ ! -d $sys_module/hid_asus && ! -d $sys_module/hid_apple && ! -d $sys_module/asus_wmi ]]; then
   echo "The top row now sends $first by default on keyboards that leave Fn-lock to Linux."

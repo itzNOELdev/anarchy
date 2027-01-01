@@ -67,6 +67,7 @@ if (( EUID == 0 )); then
   passwd_entry=$(getent passwd nobody) || fail "an unprivileged test account is available"
   IFS=: read -r test_username _ test_uid test_gid _ _ _ <<<"$passwd_entry"
   [[ $test_uid =~ ^[0-9]+$ && $test_gid =~ ^[0-9]+$ ]] || fail "unprivileged test account has numeric IDs"
+  REYNARD_ADMIN_GROUP=$(id -gn "$test_username")
   touch "$log" "$output"
   chown -R "$test_uid:$test_gid" "$test_tmp"
 else
@@ -80,6 +81,7 @@ run_remove() {
   [[ -v SUDO_UID ]] && sudo_env=("SUDO_UID=$SUDO_UID")
   local fixture_env=(
     "REYNARD_PATH=$ROOT"
+    "REYNARD_ADMIN_GROUP=$REYNARD_ADMIN_GROUP"
     "TEST_LOG=$log" "TEST_FPRINT=$test_tmp/fprint" "TEST_EXPECTED_USER=$expected"
     "TEST_DIRECT_USER=$direct_user" "TEST_SUDO_USER=$sudo_user" "TEST_SUDO_UID=${SUDO_UID:-}"
     "TEST_ID_FAIL=${id_fail:-0}" "TEST_DELETE_FAIL=${delete_fail:-0}"

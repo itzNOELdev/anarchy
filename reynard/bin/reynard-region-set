@@ -7,6 +7,8 @@
 
 set -euo pipefail
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+
 # Exit on a signal even while a child survives it, so the switch never runs on.
 trap 'exit 129' HUP
 trap 'exit 130' INT
@@ -38,14 +40,17 @@ fi
 # pick it back up rather than dying silently under set -e.
 trap 'echo -e "\nThe edition switch did not complete. Review the error above, then rerun: reynard-region-set '"$region"'" >&2' ERR
 
-printf '%s\n' "$region" | sudo install -D -m 644 /dev/stdin /etc/reynard/region
-
-# The region's developer-tool mirrors, from the next restart.
-if [[ -f $environment ]]; then
-  sudo install -D -m 644 "$environment" /etc/environment.d/60-reynard-region.conf
-else
-  sudo rm -f /etc/environment.d/60-reynard-region.conf
-fi
+# In one go, for one password. The second file is the region's developer-tool
+# mirrors, from the next restart.
+# shellcheck disable=SC2016 # expands in the shell that runs as root
+as_root bash -c '
+  set -e
+  install -D -m 644 /dev/stdin /etc/reynard/region <<<"$1"
+  if [[ -f $2 ]]; then
+    install -D -m 644 "$2" /etc/environment.d/60-reynard-region.conf
+  else
+    rm -f /etc/environment.d/60-reynard-region.conf
+  fi' _ "$region" "$environment"
 
 # The registries only a config file points elsewhere: another edition's copies
 # go while they match what it shipped, then this edition's fill in what is

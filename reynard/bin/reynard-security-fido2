@@ -196,8 +196,8 @@ remove_fido2() {
 
 case "${1:-}" in
 --active) signin_has pam_u2f.so ;;
---disable) remove_fido2 ;;
-"") setup_fido2 ;;
+--disable) admins_only; remove_fido2 ;;
+"") admins_only; setup_fido2 ;;
 *)
   echo "Usage: reynard-security-fido2 [--active|--disable]" >&2
   exit 2

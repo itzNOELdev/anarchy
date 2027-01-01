@@ -6,6 +6,8 @@
 
 set -e
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+
 enable_sudoless_docker() {
   # Ask about the configured groups, not this session's: once enabled it stays
   # enabled for the account even before the reboot that lets this session use it.
@@ -79,8 +81,8 @@ disable_sudoless_docker() {
 
 case "${1:-}" in
 --active) ! reynard-sudo-docker --configured ;;
---disable) disable_sudoless_docker ;;
-"") enable_sudoless_docker ;;
+--disable) admins_only; disable_sudoless_docker ;;
+"") admins_only; enable_sudoless_docker ;;
 *)
   echo "Usage: reynard-security-sudoless-docker [--active|--disable]" >&2
   exit 2

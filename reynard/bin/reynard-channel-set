@@ -6,6 +6,8 @@
 
 set -euo pipefail
 
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../default/helpers/as-root.sh"
+
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -54,6 +56,8 @@ case "$channel" in
     exit 1
     ;;
 esac
+
+admins_only
 
 if [[ $channel == "dev" ]]; then
   confirm_dev || { echo "Cancelled."; exit 0; }

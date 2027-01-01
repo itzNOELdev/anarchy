@@ -93,6 +93,14 @@ grep -qx 'bootc switch ghcr.io/reynard-linux/reynard-dx:latest' "$log" ||
 pass "image-switch picks the plain build without NVIDIA hardware"
 
 : >"$log"
+printf '#!/bin/bash\nprintf "pkexec " >>"$LOG"\nexec "$@"\n' >"$bin/pkexec"
+chmod +x "$bin/pkexec"
+REYNARD_ADMIN_GROUP=nobody-here "$ROOT/bin/reynard-update-image-switch" dx >/dev/null
+grep -qx 'pkexec bootc switch ghcr.io/reynard-linux/reynard-dx:latest' "$log" ||
+  fail "someone sudo refuses can have an administrator type their password" "$(cat "$log")"
+pass "image-switch lets an administrator approve it for somebody else"
+
+: >"$log"
 if "$ROOT/bin/reynard-update-image-switch" mx >"$test_tmp/out" 2>&1; then
   fail "image-switch refuses an unknown edition"
 fi

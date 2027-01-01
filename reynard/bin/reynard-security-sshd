@@ -7,6 +7,8 @@
 
 set -e
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+
 AUTHORIZED_KEYS="$HOME/.ssh/authorized_keys"
 KEY=""
 GITHUB_USER=""
@@ -83,6 +85,10 @@ fi
 if [[ $ACTION != "setup" && ( -n $KEY || -n $GITHUB_USER ) ]]; then
   echo "reynard-security-sshd: key options are only available during setup." >&2
   exit 2
+fi
+
+if [[ $ACTION != "active" ]]; then
+  admins_only
 fi
 
 install_openssh() {

@@ -13,13 +13,7 @@ trap 'exit 143' TERM
 usage() { echo "Usage: reynard-update-image-switch <sx|gx|dx>"; }
 fail() { echo "Error: $*" >&2; exit 1; }
 
-run_as_root() {
-  if (( EUID == 0 )); then
-    "$@"
-  else
-    sudo "$@"
-  fi
-}
+source "$REYNARD_PATH/default/helpers/as-root.sh"
 
 (( $# == 1 )) || { usage; exit 1; }
 
@@ -43,6 +37,6 @@ ref="ghcr.io/reynard-linux/reynard${suffix}:latest"
 echo "Switching to $ref. Your files stay where they are, but a reboot is required."
 gum confirm --default=false "Switch image?" || { echo "Cancelled."; exit 0; }
 
-run_as_root bootc switch "$ref"
+as_root bootc switch "$ref"
 reynard-state set reboot-required
 reynard-update-restart --reboot-only

@@ -206,3 +206,13 @@ grep -qxF -- "$(cut -d' ' -f1,2 <<<"$public_key") github:octocat:1" "$test_dir/m
 grep -q "Password logins are off" "$test_dir/mixed-gh.output" ||
   fail "SSH setup finishes hardening after authorizing valid GitHub keys"
 pass "SSH setup saves valid keys and completes when a GitHub key list contains an invalid entry"
+
+mkdir -p "$test_dir/standard/home"
+: >"$test_dir/standard.calls"
+if REYNARD_ADMIN_GROUP=nobody-here HOME="$test_dir/standard/home" TEST_ROOT="$test_dir/standard" CALL_LOG="$test_dir/standard.calls" \
+  PATH="$stub_bin:$ROOT/bin:$PATH" bash "$ROOT/bin/reynard-security-sshd" --key="$public_key" >/dev/null 2>&1; then
+  fail "only an administrator sets up the SSH server"
+fi
+[[ ! -s $test_dir/standard.calls && ! -e $test_dir/standard/home/.ssh ]] ||
+  fail "SSH setup refuses somebody else before changing anything" "$(cat "$test_dir/standard.calls")"
+pass "SSH setup refuses somebody who isn't an administrator before changing anything"

@@ -5,6 +5,8 @@
 
 set -euo pipefail
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+
 MSDM=${REYNARD_MSDM_PATH:-/sys/firmware/acpi/tables/MSDM}
 
 if [[ ! -e $MSDM ]]; then
@@ -16,7 +18,7 @@ read_msdm() {
   if [[ -r $MSDM ]]; then
     "$@" "$MSDM"
   else
-    sudo "$@" "$MSDM"
+    as_root "$@" "$MSDM"
   fi
 }
 

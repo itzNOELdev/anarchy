@@ -254,8 +254,8 @@ remove_fingerprint() {
 
 case "${1:-}" in
 --active) signin_has pam_fprintd.so ;;
---disable) remove_fingerprint ;;
-"" | --terminal) setup_fingerprint ;;
+--disable) admins_only; remove_fingerprint ;;
+"" | --terminal) admins_only; setup_fingerprint ;;
 *)
   echo "Usage: reynard-security-fingerprint [--terminal|--active|--disable]" >&2
   exit 2
