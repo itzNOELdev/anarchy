@@ -68,9 +68,6 @@ SettingsPage {
         }
         return out
     }
-    readonly property var scales: [1, 1.25, 1.333333, 1.5, 1.6, 1.666667, 1.75, 2, 2.5, 3].map(s => ({
-        value: s, text: qsTr("%1%").arg(Math.round(s * 100).toLocaleString(Qt.locale(), 'f', 0)) }))
-
     // A display's whole entry as it is now: what Settings saved for it
     // (so choices like adaptive sync carry over), with the mode, place,
     // scale, and rotation it has.
@@ -108,13 +105,6 @@ SettingsPage {
         pending = { previous: previousOf([m]) }
         backend.act("monitors.apply", [map], ["monitors"])
     }
-    function nearest(list, value) {
-        let best = null
-        for (const o of list)
-            if (best === null || Math.abs(o.value - value) < Math.abs(best.value - value)) best = o
-        return best ? best.value : value
-    }
-
     // Moving displays can't leave one dark, so it applies at once, with a
     // way back for a little while.
     property var arrangementUndo: null
@@ -304,19 +294,6 @@ SettingsPage {
             }
         }
         SettingRow {
-            label: qsTr("Scale")
-            sublabel: qsTr("Larger makes text and windows bigger")
-            ChoiceBox {
-                maxWidth: ui.s(220)
-                model: page.scales
-                textRole: "text"; valueRole: "value"
-                enabled: !page.applying
-                currentIndex: page.selected ? page.scales.findIndex(s => s.value === page.nearest(page.scales, page.selected.scale)) : -1
-                onActivated: page.apply({ scale: currentValue })
-                Accessible.name: qsTr("Scale")
-            }
-        }
-        SettingRow {
             label: qsTr("Rotation")
             ChoiceBox {
                 maxWidth: ui.s(220)
@@ -372,6 +349,14 @@ SettingsPage {
             text: qsTr("Reset")
             onClicked: backend.act("monitor.reset", [page.selected.key], ["monitors"])
         }
+    }
+
+    SettingsGroup {
+        visible: !!page.selected && !page.selected.disabled && !page.selected.mirrorOf && !!page.selected.scales
+        title: qsTr("Scale")
+        footer: qsTr("Larger makes text and windows bigger.")
+        keywords: qsTr("zoom size bigger smaller dpi custom")
+        ScalePicker { display: page.selected }
     }
 
     SettingsGroup {

@@ -1531,6 +1531,8 @@ QVariant Store::list(const QString &name) {
         const QJsonObject workspaces = state.value("workspaces").toObject();
         const QJsonArray live = QJsonDocument::fromJson(run("hyprctl", {"-j", "monitors", "all"}).out).array();
         const QHash<QString, QString> keys = monitorKeys(live);
+        const QJsonObject scales = QJsonDocument::fromJson(run("reynard-hyprland-monitor-scales",
+            {QString::fromUtf8(QJsonDocument(live).toJson(QJsonDocument::Compact))}).out).object();
         for (const QJsonValue &v : live) {
             const QJsonObject o = v.toObject();
             const QString connector = o.value("name").toString(), key = keys.value(connector, connector);
@@ -1563,7 +1565,8 @@ QVariant Store::list(const QString &name) {
                           {"serial", o.value("serial").toString()},
                           {"width", o.value("width").toInt()}, {"height", o.value("height").toInt()},
                           {"refreshRate", o.value("refreshRate").toDouble()}, {"mode", current},
-                          {"scale", o.value("scale").toDouble()}, {"x", o.value("x").toInt()}, {"y", o.value("y").toInt()},
+                          {"scale", o.value("scale").toDouble()},
+                          {"scales", scales.value(connector).toVariant()}, {"x", o.value("x").toInt()}, {"y", o.value("y").toInt()},
                           {"transform", o.value("transform").toInt()}, {"disabled", o.value("disabled").toBool()},
                           {"focused", o.value("focused").toBool()}, {"modes", modes},
                           {"managed", managed.contains(key) || managed.contains(connector)},
@@ -1806,6 +1809,24 @@ QHash<QString, QString> Store::monitorKeys(const QJsonArray &live) {
     return keys;
 }
 
+double Store::scaleAt(const QJsonObject &display, int width, int height, double scale) const {
+    QJsonObject sized = display;
+    sized.insert("width", width);
+    sized.insert("height", height);
+    const QString name = display.value("name").toString();
+    const QJsonObject scales = QJsonDocument::fromJson(run("reynard-hyprland-monitor-scales",
+        {QString::fromUtf8(QJsonDocument(QJsonArray{sized}).toJson(QJsonDocument::Compact))}).out).object().value(name).toObject();
+    const QJsonArray comfortable = scales.value("comfortable").toArray();
+    double best = 0;
+    for (const QJsonValue &v : scales.value("all").toArray()) {
+        const double one = v.toDouble();
+        if (one >= comfortable.at(0).toDouble() - 0.001 && one <= comfortable.at(1).toDouble() + 0.001 &&
+            (best == 0 || qAbs(one - scale) < qAbs(best - scale)))
+            best = one;
+    }
+    return best > 0 ? best : scale;
+}
+
 QString Store::monitorAction(const QString &action, const QVariantList &args) {
     if (action == "monitors.identify") {
         // Wayland leaves where a window opens to the compositor, so each
@@ -1827,9 +1848,19 @@ QString Store::monitorAction(const QString &action, const QVariantList &args) {
         if (!Hypr::validMonitorKey(name))
             return tr("Unknown display %1").arg(name);
         const QVariant config = action == "monitor.reset" ? QVariant() : args.value(1);
-        return monitorAction(action == "monitor.apply" ? "monitors.apply" : "monitors.restore", {QVariantMap{{name, config}}});
+        return monitorAction(action == "monitor.apply" ? "monitors.apply" : action == "monitor.reset" ? "monitors.reset" : "monitors.restore",
+                             {QVariantMap{{name, config}}});
     }
-    if (action != "monitors.apply" && action != "monitors.restore" && action != "monitors.workspaces" && action != "monitors.primary")
+    // The command the display panel uses too, which knows what each display can
+    // take and puts back a scale that is hard to use unless it is kept.
+    if (action == "monitor.scale" || action == "monitor.scale.keep" || action == "monitor.scale.undo") {
+        QStringList call{action.section('.', 2)};
+        if (action == "monitor.scale")
+            call = {"--monitor", args.value(0).toString(), args.value(1).toString()};
+        const ProcResult r = run("reynard-hyprland-monitor-scaling", call, 8000);
+        return r.ok() ? QString() : r.failure("reynard-hyprland-monitor-scaling");
+    }
+    if (action != "monitors.apply" && action != "monitors.restore" && action != "monitors.reset" && action != "monitors.workspaces" && action != "monitors.primary")
         return tr("Unknown action %1").arg(action);
 
     QMutexLocker lock(&m_stateLock);
@@ -1858,7 +1889,7 @@ QString Store::monitorAction(const QString &action, const QVariantList &args) {
             state.insert("primary", to);
     };
 
-    if (action == "monitors.apply" || action == "monitors.restore") {
+    if (action == "monitors.apply" || action == "monitors.restore" || action == "monitors.reset") {
         const QVariantMap changes = args.value(0).toMap();
         if (changes.isEmpty())
             return tr("Choose a display");
@@ -1874,7 +1905,17 @@ QString Store::monitorAction(const QString &action, const QVariantList &args) {
                 monitors.remove(key);
                 continue;
             }
-            const QJsonObject m = QJsonObject::fromVariantMap(it.value().toMap());
+            QJsonObject m = QJsonObject::fromVariantMap(it.value().toMap());
+            for (const QJsonValue &v : live) {
+                const QJsonObject o = v.toObject();
+                const QString connector = o.value("name").toString();
+                const QStringList size = m.value("mode").toString().section('@', 0, 0).split('x');
+                if ((connector != key && keys.value(connector) != key) || size.size() != 2)
+                    continue;
+                const int width = size[0].toInt(), height = size[1].toInt();
+                if (width != o.value("width").toInt() || height != o.value("height").toInt())
+                    m.insert("scale", scaleAt(o, width, height, m.value("scale").toDouble(1)));
+            }
             if (!m.value("disabled").toBool() &&
                 (!Hypr::validMode(m.value("mode").toString("preferred")) || !Hypr::validPosition(m.value("position").toString("auto"))))
                 return tr("That display mode is not valid");
@@ -1950,8 +1991,41 @@ QString Store::monitorAction(const QString &action, const QVariantList &args) {
         state.remove("workspaces");
     else
         state.insert("workspaces", workspaces);
-    if (QString error = applyState(state); !error.isEmpty())
+
+    // The shared file first, as the reload that applies this reads it.
+    const QString shared = sharedMonitorsPath();
+    const QString sharedNow = readFile(shared);
+    if (action == "monitors.restore" && m_sharedMonitorsBefore) {
+        if (*m_sharedMonitorsBefore != sharedNow)
+            writeAtomically(shared, m_sharedMonitorsBefore->toUtf8());
+        m_sharedMonitorsBefore.reset();
+    } else if (action == "monitors.apply" || action == "monitors.reset") {
+        m_sharedMonitorsBefore = sharedNow;
+        const QVariantMap changes = args.value(0).toMap();
+        for (const QJsonValue &v : live) {
+            const QString connector = v.toObject().value("name").toString();
+            const QString key = changes.contains(connector) ? connector : keys.value(connector);
+            if (!changes.contains(key))
+                continue;
+            if (action == "monitors.reset") {
+                run("reynard-hyprland-monitor-persist", {"--forget", connector});
+                continue;
+            }
+            const QJsonObject m = monitors.value(key).toObject();
+            static const QRegularExpression size("^[0-9]+x[0-9]+"), place("^-?[0-9]+x-?[0-9]+$");
+            const QString mode = m.value("mode").toString(), position = m.value("position").toString();
+            if (m.isEmpty() || m.value("disabled").toBool() || !m.value("mirror").toString().isEmpty() || !m.contains("scale"))
+                continue;
+            run("reynard-hyprland-monitor-persist",
+                {connector, QString::number(m.value("scale").toDouble(), 'g', 7), size.match(mode).hasMatch() ? mode : QString(),
+                 place.match(position).hasMatch() ? position : QString(), QString::number(m.value("transform").toInt())});
+        }
+    }
+    if (QString error = applyState(state); !error.isEmpty()) {
+        if (action == "monitors.apply" && m_sharedMonitorsBefore && readFile(shared) != sharedNow)
+            writeAtomically(shared, sharedNow.toUtf8());
         return error;
+    }
 
     // Rules only place workspaces as they are made, so move the ones that
     // are open now, then go back to the workspace that was showing.

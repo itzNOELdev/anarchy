@@ -78,6 +78,8 @@
         <file alias="qml/PaneWifi.qml">qml/PaneWifi.qml</file>
         <file alias="qml/SettingRow.qml">qml/SettingRow.qml</file>
         <file alias="qml/SettingsGroup.qml">qml/SettingsGroup.qml</file>
+        <file alias="qml/ScaleModel.js">qml/ScaleModel.js</file>
+        <file alias="qml/ScalePicker.qml">qml/ScalePicker.qml</file>
         <file alias="qml/SecurityFace.qml">qml/SecurityFace.qml</file>
         <file alias="qml/SettingsPage.qml">qml/SettingsPage.qml</file>
         <file alias="qml/SliderRow.qml">qml/SliderRow.qml</file>

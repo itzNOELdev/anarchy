@@ -151,6 +151,10 @@
     "one": "Going back to the previous settings in %n second.",
     "other": "Going back to the previous settings in %n seconds."
   },
+  "It goes back in %n seconds.": {
+    "one": "It goes back in %n second.",
+    "other": "It goes back in %n seconds."
+  },
   "It's a submenu: the %n items inside it go too. A copy of your menu file is kept.": {
     "one": "It's a submenu: the item inside it goes too. A copy of your menu file is kept.",
     "other": "It's a submenu: the %n items inside it go too. A copy of your menu file is kept."

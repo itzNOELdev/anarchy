@@ -629,6 +629,27 @@ private slots:
         QVERIFY(!readText(store.managedLuaPath()).contains("DP-1"));
     }
 
+    // The display panel and Settings keep a display's mode, place, scale and
+    // rotation in one file, so neither loses what the other set.
+    void displaysShareWhatTheDisplayPanelSaves() {
+        QTemporaryDir dir;
+        FakeSystem sys;
+        const Paths paths = pathsIn(dir);
+        sys.answer("hyprctl -j monitors all", R"([{"name":"DP-1","description":"Dell 1","width":3840,"height":2160,"scale":1.5}])");
+        Store store(paths, sys.exec());
+        const QString shared = paths.state + "/reynard/monitors/settings";
+        writeText(shared, "\t\t2\tDell\n");
+        QCOMPARE(store.act("monitor.apply", {"desc:Dell 1", QVariantMap{{"mode", "3840x2160@60.00"}, {"position", "0x0"}, {"scale", 1.5}, {"transform", 1}}}), QString());
+        QVERIFY(sys.calls.join('\n').contains("reynard-hyprland-monitor-persist DP-1 1.5 3840x2160@60.00 0x0 1"));
+        QVERIFY(readText(store.managedLuaPath()).contains("o.monitor_settings.apply(true)"));
+        // Undone, the panel's own choice is back rather than gone.
+        writeText(shared, "changed");
+        QCOMPARE(store.act("monitor.restore", {"desc:Dell 1", QVariant()}), QString());
+        QCOMPARE(readText(shared), QString("\t\t2\tDell\n"));
+        QCOMPARE(store.act("monitor.reset", {"desc:Dell 1"}), QString());
+        QVERIFY(sys.calls.join('\n').contains("reynard-hyprland-monitor-persist --forget DP-1"));
+    }
+
     void luaWritesMonitorKeysMirrorsAndColor() {
         QJsonObject state{{"monitors", QJsonObject{
             {"desc:Dell Inc. U2723QE 1234", QJsonObject{{"mode", "3840x2160@60"}, {"position", "0x0"}, {"scale", 1.5},

@@ -224,3 +224,9 @@ scope.onProcExited(1)
 scope.onProcRunningChanged(false)
 assertEqual(scope.textSizePreviewIndex, -1, 'failed text size update clears preview')
 JS
+
+# Settings shows the same scales with its own copy of the lookups.
+if [[ -d $ROOT/../den ]]; then
+  cmp -s "$ROOT/shell/Ui/ScaleModel.js" "$ROOT/../den/src/qml/ScaleModel.js" || fail "Settings reads scales as the shell does"
+  pass "Settings reads scales as the shell does"
+fi

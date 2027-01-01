@@ -187,7 +187,7 @@ QString renderLua(const QJsonObject &state) {
             // of its own in the layout.
             const QString position = mirrored ? QStringLiteral("auto") : m.value("position").toString("auto");
             double scale = m.value("scale").toDouble(1);
-            if (!validMode(mode) || !validPosition(position) || scale < 0.25 || scale > 4)
+            if (!validMode(mode) || !validPosition(position) || scale < 0.25 || scale > 15)
                 continue;
             fields << "mode = " + luaString(mode) << "position = " + luaString(position)
                    << "scale = " + luaNumber(scale);
@@ -219,8 +219,12 @@ QString renderLua(const QJsonObject &state) {
         }
         monitorLines << "hl.monitor({ " + fields.join(", ") + " })\n";
     }
-    if (!monitorLines.isEmpty())
+    if (!monitorLines.isEmpty()) {
         out += "\n" + monitorLines.join("");
+        // Mode, place, scale and rotation are shared with the display panel,
+        // in the file both save to, and this one loads after it was applied.
+        out += "if o and o.monitor_settings then o.monitor_settings.apply(true) end\n";
+    }
 
     // Which display each workspace opens on. The lowest workspace a display
     // has is the one it shows when it connects; the main display starts on
