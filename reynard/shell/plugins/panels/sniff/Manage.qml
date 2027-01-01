@@ -191,7 +191,7 @@ FocusScope {
       clip: true
       reuseItems: true
       boundsBehavior: Flickable.StopAtBounds
-      Controls.ScrollBar.vertical: Controls.ScrollBar {}
+      Controls.ScrollBar.vertical: PanelScrollBar { }
       model: manager.filtered
       delegate: Item {
         id: line

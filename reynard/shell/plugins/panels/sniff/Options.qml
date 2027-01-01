@@ -15,11 +15,7 @@ Flickable {
   contentWidth: width
   contentHeight: body.implicitHeight
   boundsBehavior: Flickable.StopAtBounds
-  Controls.ScrollBar.vertical: Controls.ScrollBar {
-    width: Style.space(6)
-    policy: Controls.ScrollBar.AsNeeded
-    active: true
-  }
+  Controls.ScrollBar.vertical: PanelScrollBar { }
   Keys.onDownPressed: contentY = Math.min(Math.max(0,contentHeight-height), contentY + Style.space(36))
   Keys.onUpPressed: contentY = Math.max(0,contentY - Style.space(36))
   Keys.onEscapePressed: done()

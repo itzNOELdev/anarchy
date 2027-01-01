@@ -35,7 +35,7 @@ Flickable {
   contentHeight: body.implicitHeight
   clip: true
   boundsBehavior: Flickable.StopAtBounds
-  Controls.ScrollBar.vertical: Controls.ScrollBar { width: Style.space(7) }
+  Controls.ScrollBar.vertical: PanelScrollBar { }
   onSectionChanged: { contentY = 0; showVolumes = false }
   onShowVolumesChanged: contentY = 0
   Keys.onDownPressed: contentY = Math.min(Math.max(0, contentHeight - height), contentY + Style.space(48))

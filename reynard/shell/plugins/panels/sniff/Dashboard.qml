@@ -16,7 +16,9 @@ FocusScope {
   readonly property string section: feed.page
   readonly property bool compact: width < Style.space(790) || height < Style.space(465)
   readonly property bool dense: height < Style.space(540)
-  readonly property int gap: Style.space(dense ? 10 : 14)
+  // Too short to spend two rows on tabs: they stand in one, as icons.
+  readonly property bool shallow: compact && height < Style.space(400)
+  readonly property int gap: Style.space(shallow ? 6 : dense ? 10 : 14)
   readonly property bool hasBattery: !!dataNow?.batteries?.length
   readonly property bool managing: section === "startup" || section === "services"
   readonly property bool confirming: !!processes?.pending || !!manager?.pending
@@ -88,7 +90,7 @@ FocusScope {
     readonly property string title: strings.t(sectionKey)
     readonly property bool utility: page.utilities.some(item => item[0] === sectionKey)
     readonly property color tone: page.tint(sectionKey)
-    readonly property bool iconOnly: page.compact && width < Style.space(78)
+    readonly property bool iconOnly: page.shallow || page.compact && width < Style.space(78)
     objectName: "tab-" + sectionKey
     implicitHeight: page.compact ? Style.space(28) : utility ? Style.space(page.dense ? 31 : 35) : rail.tabHeight
     implicitWidth: Style.space(page.compact ? 102 : 192)
@@ -239,7 +241,7 @@ FocusScope {
           boundsBehavior: Flickable.StopAtBounds
           Grid {
             id: tabs
-            columns: page.compact ? (page.hasBattery ? 5 : 4) : 1
+            columns: page.shallow ? page.navigation.length : page.compact ? (page.hasBattery ? 5 : 4) : 1
             spacing: Style.space(4)
             Repeater {
               model: page.navigation

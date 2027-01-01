@@ -416,7 +416,7 @@ FocusScope {
         model: table.rows.length
         currentIndex: -1
         reuseItems: true
-        Controls.ScrollBar.vertical: Controls.ScrollBar { width: table.gap }
+        Controls.ScrollBar.vertical: PanelScrollBar { }
         delegate: Rectangle {
           id: line
           required property int index
@@ -477,13 +477,12 @@ FocusScope {
         }
       }
     }
-    Controls.ScrollBar {
+    PanelScrollBar {
       id: scroll
       Layout.fillWidth: true
       Layout.leftMargin: table.nameWidth
       Layout.rightMargin: table.gap
       orientation: Qt.Horizontal
-      active: true
       visible: size < 1
       size: Math.min(1,table.viewport / Math.max(1,table.dataWidth))
       onSizeChanged: if (position > 1 - size) position = 1 - size
@@ -507,6 +506,7 @@ FocusScope {
         }
         Label {
           Layout.fillWidth: true
+          visible: !!table.selected || table.height > Style.space(300)
           font.pixelSize: Style.font.bodySmall
           opacity: 0.74
           text: table.sourceFeed.frame?.limited ? I18n.t("sniff.limited")
@@ -575,7 +575,7 @@ FocusScope {
         clip: true
         contentHeight: choices.implicitHeight
         boundsBehavior: Flickable.StopAtBounds
-        Controls.ScrollBar.vertical: Controls.ScrollBar { width: Style.space(4) }
+        Controls.ScrollBar.vertical: PanelScrollBar { }
         GridLayout {
           id: choices
           width: parent.width
@@ -630,7 +630,7 @@ FocusScope {
         contentHeight: actions.implicitHeight
         boundsBehavior: Flickable.StopAtBounds
         onVisibleChanged: if (visible) contentY = 0
-        Controls.ScrollBar.vertical: Controls.ScrollBar { width: Style.space(4) }
+        Controls.ScrollBar.vertical: PanelScrollBar { }
         clip: true
         ColumnLayout {
           id: actions
