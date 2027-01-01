@@ -112,8 +112,11 @@ cp -a "$SRC/etc/xkb/." /etc/xkb/
 install -Dm644 "$SRC/etc/fastfetch/config.jsonc" /etc/fastfetch/config.jsonc
 install -m644 "$SRC/etc/uresourced.conf" /etc/uresourced.conf
 install -Dm644 "$SRC/etc/gnupg/dirmngr.conf" /etc/gnupg/dirmngr.conf
-# cupsd reads cups-files.conf as lp, which owns it in Fedora's package.
-install -m640 -g lp "$SRC/etc/cups/cups-files.conf" /etc/cups/cups-files.conf
+# Fedora lets administrators manage printers without a password, and so any program
+# they run. Leaving wheel out has Settings and the printer app ask for it. Fails
+# when Fedora's line moves, as it then needs a look.
+grep -qx 'SystemGroup sys root wheel' /etc/cups/cups-files.conf
+sed -i 's/^SystemGroup .*/SystemGroup cups-browsed sys root/' /etc/cups/cups-files.conf
 install -m644 "$SRC/etc/cups/cups-browsed.conf" /etc/cups/cups-browsed.conf
 for rule in "$SRC"/etc/sudoers.d/*; do
   visudo -c -q -f "/etc/sudoers.d/${rule##*/}"
