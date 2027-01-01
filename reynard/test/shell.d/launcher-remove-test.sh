@@ -125,6 +125,20 @@ pass "launcher remove deletes user-owned desktop files"
 (( ${#lines[@]} == 3 )) || fail "launcher remove does not notify for user-owned desktop files" "$(printf '%s\n' "${lines[@]}")"
 pass "launcher remove does not notify for user-owned desktop files"
 
+# An XDG path can contain literal glob characters.
+mkdir -p "$tmp_dir/data[1]/applications" "$tmp_dir/data1/applications"
+cp "$tmp_dir/system/applications/native.desktop" "$tmp_dir/data1/applications/"
+export XDG_DATA_HOME="$tmp_dir/data[1]" XDG_DATA_DIRS="$tmp_dir/data1"
+if "$ROOT/bin/reynard-remove-launcher-entry" native.desktop Native >/dev/null 2>&1; then
+  fail "a glob in the user path must not match a system directory"
+fi
+[[ -f $XDG_DATA_DIRS/applications/native.desktop ]] || fail "system entry was deleted"
+touch "$XDG_DATA_HOME/applications/local.desktop"
+"$ROOT/bin/reynard-remove-launcher-entry" local.desktop Local
+[[ ! -e $XDG_DATA_HOME/applications/local.desktop ]] || fail "literal user path was not recognized"
+pass "launcher remove compares application directories literally"
+export XDG_DATA_HOME="$tmp_dir/data" XDG_DATA_DIRS="$tmp_dir/system"
+
 # Traversal or option-shaped desktop IDs must be rejected before resolving paths.
 cat >"$tmp_dir/data/escaped.desktop" <<'DESKTOP'
 [Desktop Entry]
