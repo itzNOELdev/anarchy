@@ -92,7 +92,9 @@ class Nearby(asyncio.DatagramProtocol):
         self.destination = Path(destination)
         self.notify = notify
         self.context, fingerprint = identity()
-        self.info = dict(alias=socket.gethostname()[:64], version="2.0", deviceType="desktop",
+        raw_alias = os.environ.get("STASH_LOCALSEND_ALIAS", "").strip()
+        chosen_alias = raw_alias[:64] if raw_alias and raw_alias.isprintable() else socket.gethostname()[:64]
+        self.info = dict(alias=chosen_alias, version="2.0", deviceType="desktop",
                          deviceModel="Stash", fingerprint=fingerprint, protocol="https")
         self.peers = {}
         self.udp = None

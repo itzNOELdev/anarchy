@@ -15,6 +15,7 @@
 #include <QMimeDatabase>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTimer>
@@ -204,6 +205,7 @@ Plugins::Plugins(const QStringList &folders, const QString &settingsFile, QObjec
     // cores, a hanging poll would otherwise hold up every other plugin.
     m_actions.setMaxThreadCount(32);
     m_pool.setMaxThreadCount(32);
+    loadPluginState();
     migrate();
     reload();
 }
@@ -245,6 +247,15 @@ std::optional<Plugins::Manifest> Plugins::parseManifest(const QByteArray &json, 
                     + " of the plugin interface, and Stash reads version 1");
 
     Manifest m;
+    m.interfaceVersion = root.value("capabilitiesVersion").toInt(1);
+    m.version = root.value("version").toString(QStringLiteral("1.0"));
+    m.description = root.value("description").toString();
+    m.origin = root.value("origin").toString();
+    m.sandbox = QStringLiteral("unrestricted-local-script"); // Honest trust label (16.3).
+    if (const auto caps = stringList(root.value("capabilities")))
+        m.capabilities = *caps;
+    if (const auto perms = stringList(root.value("permissions")))
+        m.permissions = *perms;
     const auto required = stringList(root.value("requires"));
     if (!required)
         return fail("\"requires\" isn't a list of programs");
@@ -345,6 +356,21 @@ std::optional<Plugins::Manifest> Plugins::parseManifest(const QByteArray &json, 
         m.details = *command;
         m.detailsUnder = *under;
         m.detailsTypes = *types;
+    }
+    // Auto-derive capabilities from declared sections when not explicitly listed (16.1).
+    if (m.capabilities.isEmpty()) {
+        if (m.section || m.view) m.capabilities << QStringLiteral("sidebar");
+        if (!m.details.isEmpty()) m.capabilities << QStringLiteral("metadata");
+        if (!m.actions.isEmpty()) {
+            bool hasShare = false, hasMain = false;
+            for (const Action &a : m.actions) {
+                if (a.share) hasShare = true;
+                else hasMain = true;
+            }
+            if (hasMain) m.capabilities << QStringLiteral("commands");
+            if (hasShare) m.capabilities << QStringLiteral("share");
+        }
+        if (!m.poll.isEmpty()) m.capabilities << QStringLiteral("badges");
     }
     return m;
 }
@@ -590,7 +616,7 @@ void Plugins::apply(const QList<Manifest> &manifests) {
     m_timers.clear();
     QSet<QString> polled;
     for (const Manifest &m : std::as_const(m_manifests)) {
-        if (m.poll.isEmpty())
+        if (!active(m) || m.poll.isEmpty())
             continue;
         polled.insert(m.id);
         auto *timer = new QTimer(this);
@@ -599,11 +625,12 @@ void Plugins::apply(const QList<Manifest> &manifests) {
         timer->start();
         m_timers.insert(m.id, timer);
     }
-    // What plugins that went away printed goes with them.
+    // What plugins that went away or were disabled printed goes with them.
     m_outputs.removeIf([&](const auto &it) { return !polled.contains(it.key()); });
     for (const QString &id : polled)
         poll(id);
     rebuild();
+    emit catalogChanged();
     // Read anew, the plugins' details commands may be others.
     emit detailsChanged();
 }
@@ -624,7 +651,7 @@ QProcessEnvironment Plugins::environment(const Manifest &plugin) const {
 void Plugins::poll(const QString &plugin) {
     const Manifest *m = manifest(plugin);
     // One at a time: a poll that's due while the last still runs is skipped.
-    if (!m || m->poll.isEmpty() || m_polling.contains(plugin))
+    if (!m || !active(*m) || m->poll.isEmpty() || m_polling.contains(plugin))
         return;
     m_polling.insert(plugin);
     // Read in the pool too: a megabyte of JSON takes long enough to parse
@@ -649,12 +676,18 @@ void Plugins::poll(const QString &plugin) {
         // time the plugin goes from working to failing.
         if (output) {
             m_failing.remove(plugin);
+            m_lastErrors.remove(plugin);
             m_outputs.insert(plugin, *output);
+            emit catalogChanged();
         } else {
+            const QString err = redactSecrets(whyNot(run));
+            m_lastErrors.insert(plugin, err);
+            m_failureCounts[plugin] += 1;
             if (!m_failing.contains(plugin))
-                complain(plugin, "its poll " + whyNot(run));
+                complain(plugin, "its poll " + err);
             m_failing.insert(plugin);
             m_outputs.remove(plugin);
+            emit catalogChanged();
         }
         // What a plugin says about a file can change with its state while
         // the file doesn't (Dropbox finishing a sync), so a poll saying
@@ -701,6 +734,8 @@ void Plugins::rebuild() {
     QVariantList sections;
     QVariantMap marks, views;
     for (const Manifest &m : std::as_const(m_manifests)) {
+        if (!active(m))
+            continue;
         const Output output = m_outputs.value(m.id);
         QVariantList items;
         for (const Item &item : output.items)
@@ -764,6 +799,8 @@ QString Plugins::nameForMount(const QString &folder) const {
 }
 
 bool Plugins::available(const Manifest &plugin, const QString &action) const {
+    if (!active(plugin))
+        return false;
     // A plugin with a poll offers its actions only while the poll works,
     // and then only those it names, if it names any.
     if (plugin.poll.isEmpty())
@@ -1118,6 +1155,258 @@ void Plugins::migrate() {
     settings.sync();
     if (opened("tailscale").isEmpty())
         writeOpened("tailscale", hosts);
+}
+
+QString Plugins::redactSecrets(const QString &line) {
+    QString out = line;
+    static const QRegularExpression authBearerRe(QStringLiteral("(?i)(authorization\\s*[:=]\\s*bearer\\s+)[A-Za-z0-9._~+/=-]+"));
+    static const QRegularExpression bearerRe(QStringLiteral("(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]+"));
+    static const QRegularExpression kvRe(QStringLiteral("(?i)((?:token|password|passwd|secret|api[_-]?key|authorization)\\s*[:=]\\s*)(?!\\[REDACTED\\])[^\\s,;&]+"));
+    out.replace(authBearerRe, QStringLiteral("Authorization: [REDACTED]"));
+    out.replace(bearerRe, QStringLiteral("\\1[REDACTED]"));
+    out.replace(kvRe, QStringLiteral("\\1[REDACTED]"));
+    return out;
+}
+
+QString Plugins::userPluginsFolder() {
+    const QString dataHome = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    return dataHome + QStringLiteral("/stash/plugins");
+}
+
+QString Plugins::stateFilePath() const {
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/stash/plugins-state.json");
+}
+
+void Plugins::loadPluginState() {
+    m_disabled.clear();
+    m_unapproved.clear();
+    QFile f(stateFilePath());
+    if (!f.open(QIODevice::ReadOnly))
+        return;
+    const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+    for (const QJsonValue &v : obj.value(QStringLiteral("disabled")).toArray())
+        m_disabled.insert(v.toString());
+    for (const QJsonValue &v : obj.value(QStringLiteral("unapproved")).toArray())
+        m_unapproved.insert(v.toString());
+}
+
+void Plugins::savePluginState() const {
+    const QString path = stateFilePath();
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QJsonArray dis, unap;
+    for (const QString &id : m_disabled) dis.append(id);
+    for (const QString &id : m_unapproved) unap.append(id);
+    QSaveFile f(path);
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        const QJsonObject obj{{QStringLiteral("disabled"), dis}, {QStringLiteral("unapproved"), unap}};
+        f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
+        f.commit();
+    }
+}
+
+bool Plugins::isBundledPlugin(const Manifest &plugin) const {
+    return plugin.dir.startsWith(QStringLiteral(STASH_PACKAGED_PLUGINS));
+}
+
+bool Plugins::active(const Manifest &plugin) const {
+    return !m_disabled.contains(plugin.id) && !m_unapproved.contains(plugin.id);
+}
+
+bool Plugins::isPluginEnabled(const QString &id) const {
+    return !m_disabled.contains(id);
+}
+
+bool Plugins::isPluginApproved(const QString &id) const {
+    return !m_unapproved.contains(id);
+}
+
+void Plugins::setPluginEnabled(const QString &id, bool enabled) {
+    if (enabled)
+        m_disabled.remove(id);
+    else
+        m_disabled.insert(id);
+    savePluginState();
+    if (!enabled) {
+        if (QTimer *t = m_timers.take(id)) {
+            t->stop();
+            t->deleteLater();
+        }
+        m_outputs.remove(id);
+        forgetDetails(id);
+    } else if (const Manifest *m = manifest(id)) {
+        if (active(*m) && !m->poll.isEmpty() && !m_timers.contains(id)) {
+            auto *timer = new QTimer(this);
+            timer->setInterval(m->every * 1000);
+            connect(timer, &QTimer::timeout, this, [this, id] { poll(id); });
+            timer->start();
+            m_timers.insert(id, timer);
+            poll(id);
+        }
+    }
+    rebuild();
+    emit detailsChanged();
+    emit catalogChanged();
+}
+
+void Plugins::setPluginApproved(const QString &id, bool approved) {
+    if (approved)
+        m_unapproved.remove(id);
+    else
+        m_unapproved.insert(id);
+    savePluginState();
+    setPluginEnabled(id, approved && isPluginEnabled(id));
+}
+
+void Plugins::retryPlugin(const QString &id) {
+    m_failing.remove(id);
+    m_lastErrors.remove(id);
+    m_failureCounts.remove(id);
+    forgetDetails(id);
+    poll(id);
+    emit detailsChanged();
+    emit catalogChanged();
+}
+
+static bool copyDirRecursive(const QString &src, const QString &dst) {
+    QDir srcDir(src);
+    if (!srcDir.exists())
+        return false;
+    if (!QDir().mkpath(dst))
+        return false;
+    const QFileInfoList entries = srcDir.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden);
+    for (const QFileInfo &fi : entries) {
+        if (fi.isSymLink())
+            return false; // Refuse symlinks inside imported plugin packages.
+        const QString target = dst + QLatin1Char('/') + fi.fileName();
+        if (fi.isDir()) {
+            if (!copyDirRecursive(fi.absoluteFilePath(), target))
+                return false;
+        } else {
+            if (!QFile::copy(fi.absoluteFilePath(), target))
+                return false;
+            QFile::setPermissions(target, fi.permissions());
+        }
+    }
+    return true;
+}
+
+QVariantMap Plugins::installLocalPlugin(const QString &sourceDir) {
+    const QFileInfo srcInfo(sourceDir);
+    if (!srcInfo.isDir())
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Selected path is not a folder.")}};
+    const QString id = srcInfo.fileName().toLower();
+    static const QRegularExpression validId(QStringLiteral("^[a-z0-9][a-z0-9-]*$"));
+    if (!validId.match(id).hasMatch())
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Plugin folder name must contain only lowercase letters, digits and hyphens.")}};
+    QFile mf(srcInfo.filePath() + QStringLiteral("/manifest.json"));
+    if (!mf.open(QIODevice::ReadOnly))
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Plugin folder is missing manifest.json.")}};
+    QString err;
+    const auto parsed = parseManifest(mf.readAll(), &err);
+    if (!parsed)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Invalid manifest.json: %1 (existing version preserved)").arg(err)}};
+
+    const QString userRoot = userPluginsFolder();
+    QDir().mkpath(userRoot);
+    const QString finalDir = userRoot + QLatin1Char('/') + id;
+    const QString stageDir = userRoot + QLatin1Char('/') + id + QStringLiteral(".staging");
+    const QString backupDir = userRoot + QLatin1Char('/') + id + QStringLiteral(".backup");
+    QDir(stageDir).removeRecursively();
+    if (!copyDirRecursive(srcInfo.absoluteFilePath(), stageDir)) {
+        QDir(stageDir).removeRecursively();
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Could not stage plugin files (existing version preserved).")}};
+    }
+    // Atomic swap leaving prior working version intact on failure (16.2).
+    const bool hadExisting = QFileInfo::exists(finalDir);
+    if (hadExisting) {
+        QDir(backupDir).removeRecursively();
+        if (!QDir().rename(finalDir, backupDir)) {
+            QDir(stageDir).removeRecursively();
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Could not back up existing plugin.")}};
+        }
+    }
+    if (!QDir().rename(stageDir, finalDir)) {
+        if (hadExisting)
+            QDir().rename(backupDir, finalDir);
+        QDir(stageDir).removeRecursively();
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Could not activate updated plugin; restored previous version.")}};
+    }
+    if (hadExisting)
+        QDir(backupDir).removeRecursively();
+
+    // Newly installed local plugins require explicit review & approval before running (16.3).
+    if (!hadExisting) {
+        m_unapproved.insert(id);
+        savePluginState();
+    }
+    reload();
+    return {{QStringLiteral("ok"), true}, {QStringLiteral("id"), id}, {QStringLiteral("needsApproval"), !hadExisting}};
+}
+
+QVariantMap Plugins::removePlugin(const QString &id) {
+    const Manifest *m = manifest(id);
+    if (!m)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Plugin not found.")}};
+    if (isBundledPlugin(*m))
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Bundled plugins cannot be removed; disable it instead.")}};
+    const QString dir = m->dir;
+    setPluginEnabled(id, false);
+    m_unapproved.remove(id);
+    savePluginState();
+    if (!QDir(dir).removeRecursively())
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Could not delete plugin folder.")}};
+    reload();
+    return {{QStringLiteral("ok"), true}};
+}
+
+QVariantList Plugins::catalog() const {
+    QVariantList out;
+    for (const Manifest &m : m_manifests) {
+        QStringList missing;
+        for (const QString &req : m.required)
+            if (!requiredMet(req))
+                missing << req;
+        const bool bundled = isBundledPlugin(m);
+        out.append(QVariantMap{
+            {QStringLiteral("id"), m.id},
+            {QStringLiteral("dir"), m.dir},
+            {QStringLiteral("version"), m.version},
+            {QStringLiteral("description"), m.description},
+            {QStringLiteral("origin"), m.origin.isEmpty() ? (bundled ? QStringLiteral("bundled") : QStringLiteral("local")) : m.origin},
+            {QStringLiteral("bundled"), bundled},
+            {QStringLiteral("required"), m.required},
+            {QStringLiteral("missingRequirements"), missing},
+            {QStringLiteral("capabilities"), m.capabilities},
+            {QStringLiteral("permissions"), m.permissions},
+            {QStringLiteral("sandbox"), m.sandbox},
+            {QStringLiteral("enabled"), isPluginEnabled(m.id)},
+            {QStringLiteral("approved"), isPluginApproved(m.id)},
+            {QStringLiteral("active"), active(m)},
+            {QStringLiteral("lastError"), m_lastErrors.value(m.id)},
+            {QStringLiteral("failureCount"), m_failureCounts.value(m.id)},
+        });
+    }
+    return out;
+}
+
+QVariantList Plugins::externalRoadmap() const {
+    auto row = [](const char *name, const char *scope, const char *install, const char *auth, const char *offline) {
+        return QVariantMap{
+            {QStringLiteral("name"), QString::fromLatin1(name)},
+            {QStringLiteral("scope"), QString::fromLatin1(scope)},
+            {QStringLiteral("install"), QString::fromLatin1(install)},
+            {QStringLiteral("auth"), QString::fromLatin1(auth)},
+            {QStringLiteral("offline"), QString::fromLatin1(offline)},
+        };
+    };
+    return {
+        row("KDE Connect", "Send files, clipboard & device status via existing kdeconnectd.", "System package / Flatpak", "LAN device pairing", "Shows paired/offline state"),
+        row("Syncthing", "Sync folder badges & open Web UI via local Syncthing REST API.", "System package / user service", "Local API key in credential store", "Read-only offline indicator"),
+        row("Nextcloud", "WebDAV mount & sync status through existing desktop client.", "Nextcloud desktop / GVfs WebDAV", "OAuth2 / app password", "Local cache when offline"),
+        row("Google Drive", "Browse via existing GVfs GOA or rclone mount.", "GNOME Online Accounts / rclone", "OAuth2 in system keyring", "Explicitly unavailable offline"),
+        row("OneDrive", "Browse via existing rclone / system mount.", "rclone / optional provider", "OAuth2 in system keyring", "Explicitly unavailable offline"),
+        row("rclone", "Mount configured remotes on demand without background daemon.", "rclone package", "User's rclone config", "Unmount/cancel cleanly"),
+    };
 }
 
 QImage PluginIconProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize) {

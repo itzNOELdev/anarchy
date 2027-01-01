@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import "Format.js" as Format
 
@@ -129,8 +130,36 @@ StashDialog {
     Note {
         visible: !dialog.offer && !dialog.busy && !dialog.needsPin && !!dialog.aliasName
         text: !dialog.paths.length
-            ? qsTr("Ready to receive. To send files, select them and choose Share → LocalSend.")
-            : qsTr("Choose a device on the same network. Keep LocalSend open with encryption enabled on the other device.")
+            ? qsTr("Ready to receive into %1. Use trusted local networks only. To send files, select them and choose Share → LocalSend.").arg(dialog.service.downloads())
+            : qsTr("Choose a device on a trusted local network. Keep LocalSend open with encryption enabled on the other device.")
+    }
+    RowLayout {
+        visible: !dialog.offer && !dialog.busy && !dialog.needsPin
+        Layout.fillWidth: true
+        spacing: 6
+        PlainField {
+            id: aliasField
+            Layout.fillWidth: true
+            placeholderText: qsTr("Device alias (default: hostname)")
+            text: dialog.service.customAlias
+            onEditingFinished: dialog.service.customAlias = text
+        }
+        PlainButton {
+            text: qsTr("Receive Folder…")
+            onClicked: recvPicker.open()
+        }
+        PlainButton {
+            text: qsTr("External App")
+            onClicked: dialog.service.openExternalApp()
+        }
+    }
+    FolderDialog {
+        id: recvPicker
+        title: qsTr("Choose LocalSend Receive Folder")
+        onAccepted: {
+            const p = decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, ""))
+            if (p) dialog.service.receiveDir = p
+        }
     }
     actions: [
         PlainButton {

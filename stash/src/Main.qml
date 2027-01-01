@@ -199,6 +199,7 @@ ApplicationWindow {
                                          || (!!opsPanelLoader.item && opsPanelLoader.item.up) || (!!duplicatesLoader.item && duplicatesLoader.item.up)
                                          || (!!propertiesLoader.item && propertiesLoader.item.up) || (!!storageLoader.item && storageLoader.item.up)
                                          || (!!burnLoader.item && burnLoader.item.up) || (!!gitDialogLoader.item && gitDialogLoader.item.up)
+                                         || (!!pluginManagerLoader.item && pluginManagerLoader.item.up)
 
     function openOperations() {
         if (chooser) return
@@ -231,6 +232,11 @@ ApplicationWindow {
         if (chooser) return
         gitDialogLoader.active = true
         gitDialogLoader.item.openFor(folderPath || (activePane ? activePane.paneBackend.path : places.home), targetPath || "")
+    }
+    function openPluginManager() {
+        if (chooser) return
+        pluginManagerLoader.active = true
+        pluginManagerLoader.item.openDialog()
     }
     function toggleTerminalDrawer() {
         if (chooser || typeof terminalSession === "undefined" || !terminalSession) return
@@ -371,6 +377,7 @@ ApplicationWindow {
         case "storage.usage": win.openStorage(b ? b.path : places.home, 1); break
         case "dev.git": win.openGit(b ? b.path : places.home, cur.path || ""); break
         case "dev.terminal": win.toggleTerminalDrawer(); break
+        case "plugins.manager": win.openPluginManager(); break
         case "window.preferences": win.openPreferences("general"); break
         case "window.help": win.helpVisible = !win.helpVisible; break
         }
@@ -921,6 +928,14 @@ ApplicationWindow {
             z: 59
             active: false
             source: "GitDialog.qml"
+        }
+
+        Loader {
+            id: pluginManagerLoader
+            anchors.fill: parent
+            z: 60
+            active: false
+            source: "PluginManagerDialog.qml"
         }
 
         // Compact process-wide Operations pill when jobs run or need attention (Phase 13.1).

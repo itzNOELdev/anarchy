@@ -43,6 +43,10 @@ class Plugins : public QObject {
     // Each plugin's view, by its path: {title, empty, items}. An item is
     // {path, name, icon, subtitle, details: [[label, value]...]}.
     Q_PROPERTY(QVariantMap views READ views NOTIFY changed)
+    // Plugin Manager catalog (Phase 16.1-16.5): origin, version, requirements,
+    // capabilities, permissions, trust/sandbox model, enabled/approved state, last error.
+    Q_PROPERTY(QVariantList catalog READ catalog NOTIFY catalogChanged)
+    Q_PROPERTY(QVariantList externalRoadmap READ externalRoadmap CONSTANT)
 
 public:
     // An entry in the right-click menu: at its top level, or under Share.
@@ -68,6 +72,10 @@ public:
         // The command giving rows for the details column, and the files and
         // folders it's run for.
         QStringList details, detailsUnder, detailsTypes;
+        // Phase 16.1 versioned metadata & trust declarations.
+        int interfaceVersion = 1;
+        QString version, description, origin, sandbox;
+        QStringList capabilities, permissions;
     };
     // Text a person reads is kept as the plugin printed it (a string, or a
     // template and its values) and translated when it's shown.
@@ -115,6 +123,18 @@ public:
     QVariantList sections() const { return m_sections; }
     QVariantMap marks() const { return m_marks; }
     QVariantMap views() const { return m_views; }
+    QVariantList catalog() const;
+    QVariantList externalRoadmap() const;
+
+    // Plugin Manager controls (Phase 16.2-16.4).
+    Q_INVOKABLE bool isPluginEnabled(const QString &id) const;
+    Q_INVOKABLE bool isPluginApproved(const QString &id) const;
+    Q_INVOKABLE void setPluginEnabled(const QString &id, bool enabled);
+    Q_INVOKABLE void setPluginApproved(const QString &id, bool approved);
+    Q_INVOKABLE void retryPlugin(const QString &id);
+    Q_INVOKABLE QVariantMap installLocalPlugin(const QString &sourceDir);
+    Q_INVOKABLE QVariantMap removePlugin(const QString &id);
+    static QString redactSecrets(const QString &line);
 
     // Reads the plugins again and polls every one, as F5 does.
     Q_INVOKABLE void refresh();
@@ -190,6 +210,7 @@ public:
 
 signals:
     void changed();
+    void catalogChanged();
     // What plugins say about files may have changed (F5, or a plugin's poll
     // saying something new), so the details column asks again.
     void detailsChanged();
@@ -219,6 +240,12 @@ private:
     static Result interpret(const Manifest &plugin, const QString &label, const Run &run);
     void writeOpened(const QString &plugin, const QStringList &ids);
     void migrate();
+    QString stateFilePath() const;
+    void loadPluginState();
+    void savePluginState() const;
+    bool active(const Manifest &plugin) const;
+    bool isBundledPlugin(const Manifest &plugin) const;
+    static QString userPluginsFolder();
 
     QStringList m_folders;
     QString m_settingsFile;
@@ -227,6 +254,10 @@ private:
     QHash<QString, Output> m_outputs;
     QSet<QString> m_polling;
     QSet<QString> m_failing, m_failingDetails;
+    QSet<QString> m_disabled;
+    QSet<QString> m_unapproved;
+    QHash<QString, QString> m_lastErrors;
+    QHash<QString, int> m_failureCounts;
     // What details commands printed, by plugin, path and modification time;
     // who waits for those still running, the first deciding whether its
     // command runs; and how often each plugin's have been forgotten, so

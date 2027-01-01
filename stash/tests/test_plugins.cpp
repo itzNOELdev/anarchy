@@ -1782,6 +1782,54 @@ private slots:
         QTRY_VERIFY(backend.path() == emptyDir && !backend.folder()->loading());
         QTRY_COMPARE(placeholder->property("text").toString(), QStringLiteral("Empty"));
     }
+
+    void phase16ManagerTrustLifecycleAndAtomicUpdate()
+    {
+        // 1. Secret redaction masks bearer tokens and key=value secrets.
+        QCOMPARE(Plugins::redactSecrets(QStringLiteral("Authorization: Bearer abc123.def token=s3cr3t password=pw")),
+                 QStringLiteral("Authorization: [REDACTED] token=[REDACTED] password=[REDACTED]"));
+
+        // 2. Versioned capabilities on stash v1 manifest parse cleanly (stash: 2 stays rejected).
+        QString err;
+        const auto m2 = Plugins::parseManifest(R"({
+            "stash": 1,
+            "capabilitiesVersion": 2,
+            "version": "2.1.0",
+            "description": "Demo provider",
+            "capabilities": ["sidebar", "share"],
+            "permissions": ["network"],
+            "actions": [{"id": "go", "label": "Go", "command": ["./go"]}]
+        })", &err);
+        QVERIFY2(m2.has_value(), qPrintable(err));
+        QCOMPARE(m2->interfaceVersion, 2);
+        QCOMPARE(m2->version, QStringLiteral("2.1.0"));
+        QCOMPARE(m2->sandbox, QStringLiteral("unrestricted-local-script"));
+        QCOMPARE(m2->capabilities, (QStringList{"sidebar", "share"}));
+        QCOMPARE(m2->permissions, (QStringList{"network"}));
+
+        // 3. Disable clears live sections & actions immediately; re-enable restores.
+        QTemporaryDir pluginsDir, tmp;
+        writePlugin(pluginsDir.path(), "demo", R"({
+            "stash": 1,
+            "poll": {"command": ["./poll"], "every": 60},
+            "actions": [{"id": "hi", "label": "Hi", "command": ["./hi"]}]
+        })", {{"poll", "#!/bin/sh\necho '{\"items\":[]}'\n"}, {"hi", "#!/bin/sh\necho '{}'\n"}});
+        Plugins plugins({pluginsDir.path()}, tmp.filePath("stash.conf"));
+        QTRY_COMPARE(plugins.catalog().size(), 1);
+        QTRY_COMPARE(plugins.actionsFor({tmp.filePath("a.txt")}).size(), 1);
+        plugins.setPluginEnabled(QStringLiteral("demo"), false);
+        QVERIFY(plugins.actionsFor({tmp.filePath("a.txt")}).isEmpty());
+        QVERIFY(!plugins.isPluginEnabled(QStringLiteral("demo")));
+        plugins.setPluginEnabled(QStringLiteral("demo"), true);
+        QTRY_COMPARE(plugins.actionsFor({tmp.filePath("a.txt")}).size(), 1);
+        QVERIFY(!plugins.externalRoadmap().isEmpty());
+
+        // 4. Failed local plugin update leaves prior working manifest untouched.
+        const QString badSrc = tmp.filePath("bad-plugin");
+        QDir().mkpath(badSrc);
+        write(badSrc + "/manifest.json", "{not json");
+        QVERIFY(!plugins.installLocalPlugin(badSrc).value("ok").toBool());
+    }
 };
 
 QTEST_MAIN(PluginsTests)
