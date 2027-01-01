@@ -198,7 +198,7 @@ ApplicationWindow {
                                          || (!!tagDialogLoader.item && tagDialogLoader.item.up) || (!!smartFolderDialogLoader.item && smartFolderDialogLoader.item.up)
                                          || (!!opsPanelLoader.item && opsPanelLoader.item.up) || (!!duplicatesLoader.item && duplicatesLoader.item.up)
                                          || (!!propertiesLoader.item && propertiesLoader.item.up) || (!!storageLoader.item && storageLoader.item.up)
-                                         || (!!burnLoader.item && burnLoader.item.up)
+                                         || (!!burnLoader.item && burnLoader.item.up) || (!!gitDialogLoader.item && gitDialogLoader.item.up)
 
     function openOperations() {
         if (chooser) return
@@ -226,6 +226,22 @@ ApplicationWindow {
         if (chooser) return
         burnLoader.active = true
         burnLoader.item.openFor(imagePath, target)
+    }
+    function openGit(folderPath, targetPath) {
+        if (chooser) return
+        gitDialogLoader.active = true
+        gitDialogLoader.item.openFor(folderPath || (activePane ? activePane.paneBackend.path : places.home), targetPath || "")
+    }
+    function toggleTerminalDrawer() {
+        if (chooser || typeof terminalSession === "undefined" || !terminalSession) return
+        if (!terminalSession.enabled)
+            terminalSession.enabled = true
+        terminalSession.open = !terminalSession.open
+        if (terminalSession.open && activePane) {
+            const t = windows.tabsFor(win, win.activeIsRight)
+            if (t)
+                terminalSession.activateForPage(t.activePageId, activePane.paneBackend.path)
+        }
     }
 
     function openCommandPalette() {
@@ -353,6 +369,8 @@ ApplicationWindow {
         case "file.properties": win.openProperties(paths.length > 0 ? paths : (b ? [b.path] : [])); break
         case "storage.manager": win.openStorage(b ? b.path : places.home, 0); break
         case "storage.usage": win.openStorage(b ? b.path : places.home, 1); break
+        case "dev.git": win.openGit(b ? b.path : places.home, cur.path || ""); break
+        case "dev.terminal": win.toggleTerminalDrawer(); break
         case "window.preferences": win.openPreferences("general"); break
         case "window.help": win.helpVisible = !win.helpVisible; break
         }
@@ -809,6 +827,15 @@ ApplicationWindow {
             anchors.bottom: parent.bottom
         }
 
+        TerminalDrawer {
+            id: terminalDrawer
+            host: win
+            z: 33
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: shelfDrawer.visible ? shelfDrawer.top : parent.bottom
+        }
+
         Loader {
             id: compareLoader
             anchors.fill: parent
@@ -886,6 +913,14 @@ ApplicationWindow {
             z: 58
             active: false
             source: "BurnDialog.qml"
+        }
+
+        Loader {
+            id: gitDialogLoader
+            anchors.fill: parent
+            z: 59
+            active: false
+            source: "GitDialog.qml"
         }
 
         // Compact process-wide Operations pill when jobs run or need attention (Phase 13.1).

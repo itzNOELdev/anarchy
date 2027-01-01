@@ -105,6 +105,8 @@ void ActionRegistry::registerDefaults() {
     add("file.properties", tr("Properties…"), "Files", {"info", "metadata", "permissions", "size"}, "list", "selection", {}, "none", false, false, "");
     add("storage.manager", tr("Storage & Devices…"), "System", {"drives", "disks", "mount", "unlock", "luks"}, "drive", "window", {}, "none", false, false, "");
     add("storage.usage", tr("Disk Usage Breakdown…"), "System", {"space", "folder size", "du"}, "grid", "pane", {}, "none", false, false, "");
+    add("dev.git", tr("Git Status & Diff…"), "Developer", {"git", "diff", "branch", "repo", "init"}, "compare", "pane", {}, "none", false, false, "");
+    add("dev.terminal", tr("Toggle Terminal Drawer"), "Developer", {"shell", "pty", "console"}, "list", "window", {}, "none", false, false, "");
     add("window.preferences", tr("Preferences…"), "Window", {"settings", "options", "keymap"}, "sort-kind", "window", {"Ctrl+,"}, "none", false, false, "");
     add("window.help", tr("Keyboard Shortcuts"), "Window", {"help", "cheatsheet"}, "list", "window", {"?"}, "none", false, false, "");
 

@@ -52,6 +52,32 @@ Item {
     }
     readonly property int baseRowHeight: density === "compact" ? 26 : density === "comfortable" ? 40 : 32
     readonly property int picture: Math.round(20 * zoom * theme.textScale)
+    readonly property string gitState: {
+        if (typeof gitProvider === "undefined" || !gitProvider || !gitProvider.enabled || !row.path)
+            return ""
+        void gitProvider.revision
+        return gitProvider.statusFor(row.path)
+    }
+    function gitBadge(st) {
+        switch (st) {
+        case "modified": return "M"
+        case "added": return "A"
+        case "deleted": return "D"
+        case "untracked": return "?"
+        case "ignored": return "!"
+        case "conflict": return "U"
+        default: return ""
+        }
+    }
+    function gitColor(st) {
+        switch (st) {
+        case "added": return theme.green
+        case "deleted": case "conflict": return theme.red
+        case "modified": return theme.yellow
+        case "ignored": return theme.secondaryForeground
+        default: return theme.accent
+        }
+    }
     readonly property var itemTags: {
         if (typeof tagStore === "undefined" || !tagStore || !row.path)
             return []
@@ -272,6 +298,17 @@ Item {
             elide: Text.ElideRight
             textFormat: Text.StyledText
             text: "L" + row.matchLine + ": " + row.snippet
+        }
+        // Optional Git status badge (Phase 15.1 — zero overhead when disabled).
+        StashText {
+            visible: row.gitState.length > 0
+            Layout.preferredWidth: 16
+            horizontalAlignment: Text.AlignHCenter
+            size: 11
+            font.family: theme.fontFamily
+            font.weight: Font.Bold
+            color: row.gitColor(row.gitState)
+            text: row.gitBadge(row.gitState)
         }
         // Subtle tag dots on tagged items (Phase 10.6).
         Row {

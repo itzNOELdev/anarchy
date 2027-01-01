@@ -25,6 +25,7 @@
 #include "fileproperties.h"
 #include "foldermodel.h"
 #include "foreignparent.h"
+#include "gitprovider.h"
 #include "mounter.h"
 #include "operationscenter.h"
 #include "shelfmodel.h"
@@ -33,6 +34,7 @@
 #include "storagemanager.h"
 #include "tabmodel.h"
 #include "tagstore.h"
+#include "terminalsession.h"
 
 static void initQmlCache() {
     Q_INIT_RESOURCE(qmlcache_stash_core);
@@ -81,6 +83,8 @@ Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *
       m_opsCenter(new OperationsCenter(this)),
       m_fileProps(new FileProperties(this)),
       m_storage(new StorageManager(this)),
+      m_git(new GitProvider(this)),
+      m_terminal(new TerminalSession(this)),
       m_component((initQmlCache(), engine), QUrl("qrc:/StashUI/Main.qml")),
       m_pane(engine, QUrl("qrc:/StashUI/FolderPane.qml")) {
     m_shelf->loadPins();
@@ -96,6 +100,21 @@ Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *
     engine->rootContext()->setContextProperty("opsCenter", m_opsCenter);
     engine->rootContext()->setContextProperty("fileProps", m_fileProps);
     engine->rootContext()->setContextProperty("storage", m_storage);
+    engine->rootContext()->setContextProperty("gitProvider", m_git);
+    engine->rootContext()->setContextProperty("terminalSession", m_terminal);
+    // Opt-in bidirectional terminal->folder sync with tab validation (15.4).
+    connect(m_terminal, &TerminalSession::shellDirectoryChanged, this, [this](quint64 pageId, const QString &path) {
+        if (!QFileInfo(path).isDir())
+            return;
+        for (const Window &w : m_windows) {
+            for (const Pane *pane : {&w.left, &w.right}) {
+                if (pane->tabs && pane->tabs->activePageId() == pageId && pane->tabs->activeBackend()) {
+                    pane->tabs->activeBackend()->navigate(path);
+                    return;
+                }
+            }
+        }
+    });
     // Only a file chooser's windows have one.
     engine->rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
 }

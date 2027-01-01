@@ -565,6 +565,35 @@ Rectangle {
         Row {
             visible: bar.showNav
             spacing: 0
+            // Optional Git repo/branch pill (Phase 15.1 — hidden when disabled or not in a repo).
+            Rectangle {
+                visible: typeof gitProvider !== "undefined" && !!gitProvider && gitProvider.enabled
+                         && gitProvider.currentRepoRoot.length > 0 && bar.width >= Math.round(320 * theme.textScale)
+                anchors.verticalCenter: parent.verticalCenter
+                height: Math.round(24 * theme.textScale)
+                width: Math.min(Math.round(140 * theme.textScale), gitPillText.implicitWidth + 14)
+                radius: Math.min(theme.radius, 6)
+                color: Qt.alpha(theme.accent, 0.14)
+                border.width: 1
+                border.color: Qt.alpha(theme.accent, 0.4)
+                StashText {
+                    id: gitPillText
+                    anchors.centerIn: parent
+                    width: parent.width - 10
+                    horizontalAlignment: Text.AlignHCenter
+                    size: 11
+                    elide: Text.ElideRight
+                    color: theme.accent
+                    text: (typeof gitProvider !== "undefined" && gitProvider && gitProvider.currentBranch ? gitProvider.currentBranch : "git")
+                        + (typeof gitProvider !== "undefined" && gitProvider && gitProvider.currentWorktree ? " *" : "")
+                }
+                TapHandler {
+                    onTapped: {
+                        const w = bar.Window.window
+                        if (w && w.openGit) w.openGit(backend.path, "")
+                    }
+                }
+            }
             IconButton {
                 visible: bar.width >= Math.round((bar.closable ? 220 : 160) * theme.textScale)
                 glyph: "search"

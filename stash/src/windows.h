@@ -10,6 +10,7 @@ class ActionRegistry;
 class Backend;
 class FileOps;
 class FileProperties;
+class GitProvider;
 class OperationsCenter;
 class Places;
 class Plugins;
@@ -19,6 +20,7 @@ class SmartFolderStore;
 class StorageManager;
 class TabModel;
 class TagStore;
+class TerminalSession;
 class QQmlContext;
 class QQmlEngine;
 class QQuickWindow;
@@ -67,6 +69,8 @@ public:
     OperationsCenter *opsCenter() const { return m_opsCenter; }
     FileProperties *fileProps() const { return m_fileProps; }
     StorageManager *storage() const { return m_storage; }
+    GitProvider *gitProvider() const { return m_git; }
+    TerminalSession *terminalSession() const { return m_terminal; }
     // Broadcasts a preference change live to all open normal windows (9.2).
     Q_INVOKABLE void broadcastPreference(const QString &key, const QVariant &value);
 
@@ -198,6 +202,8 @@ private:
     OperationsCenter *m_opsCenter = nullptr;
     FileProperties *m_fileProps = nullptr;
     StorageManager *m_storage = nullptr;
+    GitProvider *m_git = nullptr;
+    TerminalSession *m_terminal = nullptr;
     QQmlComponent m_component;
     QQmlComponent m_pane;
     // Most recently used first.

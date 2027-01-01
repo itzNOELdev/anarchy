@@ -218,7 +218,7 @@ StashDialog {
 
             StashText { size: 12; color: theme.secondaryForeground; text: qsTr("Mode Bits") }
             StashText {
-                Layout.fillWidth: true; size: 12; font.family: theme.monoFamily; color: theme.foreground
+                Layout.fillWidth: true; size: 12; font.family: theme.fontFamily; color: theme.foreground
                 text: (dlg.info.mixed && dlg.info.mixed.mode)
                     ? qsTr("Mixed")
                     : ((dlg.info.modeOctal || "----") + "  " + (dlg.info.modeString || ""))
@@ -248,7 +248,7 @@ StashDialog {
             PlainField {
                 id: modeField
                 implicitWidth: 96
-                font.family: theme.monoFamily
+                font.family: theme.fontFamily
                 placeholderText: "0644"
             }
             PlainButton {
@@ -334,7 +334,7 @@ StashDialog {
         }
         StashText {
             visible: !dlg.info.multi && (dlg.info.acl || "").length > 0
-            Layout.fillWidth: true; size: 11; font.family: theme.monoFamily; wrapMode: Text.Wrap
+            Layout.fillWidth: true; size: 11; font.family: theme.fontFamily; wrapMode: Text.Wrap
             color: theme.foreground; text: dlg.info.acl || ""
         }
 
@@ -347,7 +347,7 @@ StashDialog {
             RowLayout {
                 required property var modelData
                 Layout.fillWidth: true
-                StashText { size: 11; font.family: theme.monoFamily; color: theme.accent; text: modelData.name }
+                StashText { size: 11; font.family: theme.fontFamily; color: theme.accent; text: modelData.name }
                 StashText { Layout.fillWidth: true; size: 11; elide: Text.ElideRight; color: theme.foreground; text: modelData.value }
             }
         }
@@ -398,7 +398,7 @@ StashDialog {
         }
         StashText {
             visible: dlg.checksumText.length > 0
-            Layout.fillWidth: true; size: 11; font.family: theme.monoFamily; wrapMode: Text.WrapAnywhere
+            Layout.fillWidth: true; size: 11; font.family: theme.fontFamily; wrapMode: Text.WrapAnywhere
             color: theme.brightForeground; text: dlg.checksumText
         }
 

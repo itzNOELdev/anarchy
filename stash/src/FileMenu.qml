@@ -483,6 +483,11 @@ StashMenu {
         onTriggered: fileMenu.hostWindow.openProperties(fileMenu.paths.length > 0 ? fileMenu.paths : [fileMenu.target.path])
     }
     StashMenuItem {
+        shown: fileMenu.forFiles && !fileMenu.trashView && typeof gitProvider !== "undefined" && !!gitProvider && !!fileMenu.hostWindow && !!fileMenu.hostWindow.openGit
+        text: qsTr("Git Status & Diff…")
+        onTriggered: fileMenu.hostWindow.openGit(fileMenu.folder, fileMenu.forItem ? fileMenu.target.path : "")
+    }
+    StashMenuItem {
         property string actionId: "file.duplicate"
         shown: !fileMenu.trashView && fileMenu.forItem && fileMenu.forFiles && fileMenu.menuShown("file.duplicate")
         text: qsTr("Duplicate")

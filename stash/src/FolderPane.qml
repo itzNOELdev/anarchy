@@ -606,6 +606,15 @@ FocusScope {
                 pane.viewMode = resolved.viewMode
                 pane.zoom = resolved.zoom
             }
+            if (typeof gitProvider !== "undefined" && gitProvider && gitProvider.enabled)
+                gitProvider.watchFolder(backend.path)
+            if (typeof terminalSession !== "undefined" && terminalSession && terminalSession.enabled && terminalSession.open) {
+                const t = windows.tabsFor(pane.host, windows.isRightPane(pane.host, pane))
+                if (t) {
+                    terminalSession.activateForPage(t.activePageId, backend.path)
+                    terminalSession.followDirectory(t.activePageId, backend.path)
+                }
+            }
         }
     }
     // Live-refresh smart-folder / tag searches when tag assignments change (Phase 10.8).

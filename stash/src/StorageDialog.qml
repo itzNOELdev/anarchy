@@ -77,9 +77,9 @@ StashDialog {
                     required property var modelData
                     Layout.fillWidth: true
                     implicitHeight: drvInner.implicitHeight + 16
-                    color: Qt.alpha(theme.surface, 0.45)
+                    color: Qt.alpha(theme.lighterBackground, 0.7)
                     border.width: 1
-                    border.color: theme.border
+                    border.color: Qt.alpha(theme.foreground, 0.16)
                     radius: Math.min(theme.radius, 8)
 
                     ColumnLayout {
@@ -264,7 +264,7 @@ StashDialog {
                 model: dlg.blockers
                 StashText {
                     required property var modelData
-                    size: 11; font.family: theme.monoFamily; color: theme.foreground
+                    size: 11; font.family: theme.fontFamily; color: theme.foreground
                     text: "PID " + modelData.pid + " · " + modelData.name + " · " + modelData.reason
                 }
             }
@@ -321,7 +321,7 @@ StashDialog {
                         spacing: 8
                         StashText { Layout.preferredWidth: 220; size: 12; elide: Text.ElideMiddle; color: theme.foreground; text: modelData.name }
                         Rectangle {
-                            Layout.fillWidth: true; implicitHeight: 8; radius: 4; color: Qt.alpha(theme.border, 0.5)
+                            Layout.fillWidth: true; implicitHeight: 8; radius: 4; color: Qt.alpha(theme.foreground, 0.14)
                             Rectangle {
                                 width: parent.width * Math.max(0.01, modelData.share || 0)
                                 height: parent.height; radius: 4; color: theme.accent

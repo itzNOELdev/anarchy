@@ -1,6 +1,8 @@
 #include "test_helpers.h"
+#include "gitprovider.h"
 #include "operationscenter.h"
 #include "searchquery.h"
+#include "terminalsession.h"
 
 #include <QDragLeaveEvent>
 #include <QWindow>
@@ -6429,6 +6431,72 @@ private slots:
         QVERIFY(dupQ.matchEntry(d1, "orig.bin", "orig.bin", false, 24, QDateTime::currentDateTime(), {}, "application/octet-stream", "other") > 0);
         QCOMPARE(dupQ.matchEntry(helloFile, "hello.txt", "hello.txt", false, 5, QDateTime::currentDateTime(), {}, "text/plain", "text"), 0);
         OperationsCenter::setConfirmedDuplicates({});
+    }
+
+    void phase15GitAndTerminalHelpers()
+    {
+        // 1. Remote URL sanitization strips credentials, converts SCP SSH, rejects unsafe schemes.
+        QCOMPARE(GitProvider::sanitizeRemoteUrl(QStringLiteral("git@github.com:org/repo.git")),
+                 QStringLiteral("https://github.com/org/repo"));
+        QCOMPARE(GitProvider::sanitizeRemoteUrl(QStringLiteral("https://alice:secret@example.com/team/app.git")),
+                 QStringLiteral("https://example.com/team/app"));
+        QCOMPARE(GitProvider::sanitizeRemoteUrl(QStringLiteral("ssh://git@gitlab.com:22/a/b.git")),
+                 QStringLiteral("https://gitlab.com/a/b"));
+        QVERIFY(GitProvider::sanitizeRemoteUrl(QStringLiteral("javascript:alert(1)")).isEmpty());
+        QVERIFY(GitProvider::sanitizeRemoteUrl(QStringLiteral("file:///etc/passwd")).isEmpty());
+
+        // 2. Remote filesystem guard skips gvfs paths.
+        QVERIFY(GitProvider::isRemoteFsPath(QStringLiteral("/run/user/1000/gvfs/smb-share:server=nas/docs")));
+        QVERIFY(!GitProvider::isRemoteFsPath(QStringLiteral("/tmp/local-repo")));
+
+        // 3. Lossless NUL-delimited porcelain parsing (spaces, unicode, unborn, detached, conflicts).
+        QByteArray raw;
+        raw.append("## No commits yet on main").append('\0');
+        raw.append("M  src/with space & é.txt").append('\0');
+        raw.append("?? new file.md").append('\0');
+        raw.append("!! build/").append('\0');
+        raw.append("UU conflict.cpp").append('\0');
+        const GitProvider::ParsedStatus ps = GitProvider::parsePorcelainZ(raw);
+        QVERIFY(ps.unborn);
+        QCOMPARE(ps.branch, QStringLiteral("main"));
+        QCOMPARE(ps.states.value(QStringLiteral("src/with space & é.txt")), QStringLiteral("modified"));
+        QCOMPARE(ps.states.value(QStringLiteral("new file.md")), QStringLiteral("untracked"));
+        QCOMPARE(ps.states.value(QStringLiteral("build")), QStringLiteral("ignored"));
+        QCOMPARE(ps.states.value(QStringLiteral("conflict.cpp")), QStringLiteral("conflict"));
+
+        const GitProvider::ParsedStatus det = GitProvider::parsePorcelainZ(QByteArray("## HEAD (no branch)\0", 20));
+        QVERIFY(det.detached);
+
+        // 4. Worktree (.git file) detection.
+        QTemporaryDir wtDir;
+        write(wtDir.filePath(".git"), "gitdir: /tmp/fake-gitdir\n");
+        bool isWt = false;
+        QCOMPARE(GitProvider::findRepoRoot(wtDir.path(), &isWt), QDir::cleanPath(wtDir.path()));
+        QVERIFY(isWt);
+
+        // 5. Terminal POSIX quoting, ANSI stripping, and untrusted OSC-7 validation.
+        QCOMPARE(TerminalSession::quotePath(QStringLiteral("/tmp/it's $(rm -rf /)")),
+                 QStringLiteral("'/tmp/it'\\''s $(rm -rf /)'"));
+        QCOMPARE(TerminalSession::stripAnsi(QStringLiteral("\x1b[32mhello\x1b[0m\r\n")),
+                 QStringLiteral("hello\n"));
+        const QByteArray validOsc = QByteArray("\x1b]7;file://localhost") + wtDir.path().toUtf8() + QByteArray("\x07");
+        QCOMPARE(TerminalSession::parseOsc7Directory(validOsc), QDir::cleanPath(wtDir.path()));
+        QVERIFY(TerminalSession::parseOsc7Directory("\x1b]7;file://localhost/does/not/exist/anywhere\x07").isEmpty());
+        QVERIFY(TerminalSession::parseOsc7Directory("\x1b]7;https://example.com/tmp\x07").isEmpty());
+
+        // 6. Live temp git repo query when enabled (optional, no network).
+        GitProvider git;
+        if (git.available()) {
+            QTemporaryDir repoDir;
+            git.initRepo(repoDir.path());
+            write(repoDir.filePath("hello.txt"), "world\n");
+            git.setEnabled(true);
+            git.refreshNow(repoDir.path());
+            QTRY_COMPARE(git.currentRepoRoot(), QDir::cleanPath(repoDir.path()));
+            QCOMPARE(git.statusFor(repoDir.filePath("hello.txt")), QStringLiteral("untracked"));
+            QVERIFY(git.currentUnborn());
+            git.setEnabled(false);
+        }
     }
 };
 

@@ -48,7 +48,7 @@ StashDialog {
             text: Format.size(dlg.target.size || 0) + (dlg.target.removable ? qsTr(" · Removable") : qsTr(" · Non-removable"))
         }
         StashText { size: 12; color: theme.secondaryForeground; text: qsTr("Identity") }
-        StashText { Layout.fillWidth: true; size: 11; font.family: theme.monoFamily; elide: Text.ElideMiddle; color: theme.secondaryForeground; text: dlg.target.id || qsTr("Missing") }
+        StashText { Layout.fillWidth: true; size: 11; font.family: theme.fontFamily; elide: Text.ElideMiddle; color: theme.secondaryForeground; text: dlg.target.id || qsTr("Missing") }
     }
 
     StashText {
