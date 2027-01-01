@@ -1,6 +1,6 @@
 # The next round: upstream, atomic fixes and Rust
 
-Final plan, 2027-01-01. Not started: nothing here is built until the user says to begin. The upstream commits it draws on are listed in [`docs/porting/upstream-review.md`](../../porting/upstream-review.md).
+Final plan, 2027-01-01. Begun: atomic bugs 1, 2, 5, 6 and 7, the small extras and dictation are in. What is left is the numbered list under [To do](#to-do), paused while the Quickshell lint warnings are cleared. Each item starts only when the user says to begin it. The upstream commits it draws on are listed in [`docs/porting/upstream-review.md`](../../porting/upstream-review.md).
 
 ## The whole of it
 
@@ -128,24 +128,31 @@ A bar panel listing libvirt's machines: state, start, pause, stop, open the scre
 - Every new hotkey is a default the user can change. Every new string is in the catalog.
 - Manual text goes in with each area; `docs/boot-splash.md` and `docs/theming.md` too. Pictures, with wallpapers 1 and 2 only, and the website come last.
 
-## Order
+## To do
 
-| # | Stage | Why here |
-| --- | --- | --- |
-| 1 | Atomic bugs 1, 2, 5, 6, 7 and the update test | they affect installed computers now |
-| 2 | Upstream fixes, desktop first, with minimized windows | |
-| 3 | Rouse in Rust, the same as today; then the layouts everywhere (bugs 3 and 4) | the layout bug can keep people out |
-| 4 | Headphones, dictation, small extras | |
-| 5 | `brush`, then `look.toml`, the theme browser and the skill | themes build on it |
-| 6 | The boot screen's choices, which themes can set too | needs 3 and 5 |
-| 7 | Desktop icons | needs 5 |
-| 8 | `tally` | |
-| 9 | Jill | |
-| 10 | Virtual machine panel | |
-| 11 | `latch` | |
-| 12 | Manual pictures, then the website | |
+In this order; the number is what the user names to start one.
 
-If stage 3 takes long, the layouts are added to the C version first.
+| # | What | Size | Section |
+| --- | --- | --- | --- |
+| 1 | The 37 most important upstream fixes | medium | 2 |
+| 2 | The keyboard layout at boot and login, in the C version of Rouse (bugs 3 and 4) | medium | 1 |
+| 3 | The test that updates an installed computer | medium | 1 |
+| 4 | The 36 upstream commits for the other apps | medium | 2 |
+| 5 | AirPods and headphones: listening modes, battery | medium | 3 |
+| 6 | Virtual machine panel, in DX | medium | 8 |
+| 7 | Minimized windows | heavy | 3 |
+| 8 | The other 97 upstream fixes | heavy | 2 |
+| 9 | Desktop icons | heavy | 3 |
+| 10 | Jill's upgrades | heavy | 7 |
+| 11 | `brush`: theme switching in Rust | major | 6 |
+| 12 | `look.toml` and the theme skill; needs 11 | major | 4 |
+| 13 | Theme browser; needs 11 | heavy | 4 |
+| 14 | Rouse in Rust, the same as today | major | 5 |
+| 15 | The boot screen's choices, with the user's own art; needs 14 | heavy | 5 |
+| 16 | `tally`: AI usage in Rust | major | 6 |
+| 17 | `latch`: drive password and TPM in Rust, tried only in a VM | major | 6 |
+| 18 | Manual pictures, once everything visible is in | heavy | 9 |
+| 19 | Website | major | 9 |
 
 ## Rules while building
 
