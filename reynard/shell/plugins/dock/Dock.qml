@@ -639,7 +639,7 @@ Item {
     }
   }
 
-  ShellIpc {
+  Commons.ShellIpc {
     target: "reynard.dock"
 
     // The layout commands call this after changing a workspace's mode.

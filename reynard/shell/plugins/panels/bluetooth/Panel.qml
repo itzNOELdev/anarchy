@@ -627,7 +627,7 @@ Panel {
     Quickshell.execDetached(["reynard-bluetooth", adapter.enabled ? "off" : "on"])
   }
 
-  ShellIpc {
+  Commons.ShellIpc {
     target: "reynard.bluetooth"
 
     function open() { root.open() }

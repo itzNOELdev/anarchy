@@ -352,7 +352,7 @@ Panel {
     if (root.bar && root.bar.shell) root.bar.shell.updateEntryInline(root.moduleName, root.settings)
   }
 
-  ShellIpc {
+  Commons.ShellIpc {
     target: "reynard.power"
 
     function open() { root.open() }

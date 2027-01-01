@@ -250,7 +250,7 @@ Panel {
     Quickshell.execDetached(["reynard-network-wifi", Networking.wifiEnabled ? "off" : "on"])
   }
 
-  ShellIpc {
+  Commons.ShellIpc {
     target: "reynard.network"
 
     function open() { root.open() }

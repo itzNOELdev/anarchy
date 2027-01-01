@@ -1844,7 +1844,7 @@ Panel {
   }
 
   // --- IPC Handler ---
-  ShellIpc {
+  Commons.ShellIpc {
     target: "reynard.hob"
 
     function open() { root.open() }

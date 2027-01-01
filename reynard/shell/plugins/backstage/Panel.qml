@@ -137,7 +137,7 @@ Panel {
   }
   Component.onDestruction: if (opened && helper) helper.panelOpened(false)
 
-  ShellIpc {
+  Commons.ShellIpc {
     target: root.moduleName
     function open(): void { root.open() }
     function close(): void { root.close() }

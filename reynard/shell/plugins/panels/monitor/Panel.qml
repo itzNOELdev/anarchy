@@ -364,7 +364,7 @@ Panel {
     })
   }
 
-  ShellIpc {
+  Commons.ShellIpc {
     target: "reynard.monitor"
 
     function brightness(percent: string): string { return root.brightnessIpc(percent) }
