@@ -46,7 +46,7 @@ reynard/config/{alacritty,foot,tmux,lazygit,
 reynard/config/git/config                      ─► git system include.path -> /usr/share/reynard/config/git/config
 
 reynard/default/polkit/*.policy                ─► /usr/share/polkit-1/actions/
-reynard/default/polkit/*.rules                 ─► /usr/share/polkit-1/rules.d/ (what needs no password)
+reynard/default/polkit/*.rules                 ─► /usr/share/polkit-1/rules.d/ (what needs no password, and what each permission covers; `reynard user` writes the choices to /etc/reynard/permissions.json and, for polkit, /etc/polkit-1/rules.d/10-reynard-permissions.rules)
 reynard/default/environment.d/*.conf           ─► /usr/lib/environment.d/
 reynard/default/fontconfig/conf.avail/         ─► /usr/share/fontconfig/conf.avail/ (+ /etc/fonts/conf.d/50-reynard.conf)
 reynard/default/xdg-terminal-exec/*.list       ─► /usr/share/xdg-terminal-exec/

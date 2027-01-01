@@ -1,6 +1,6 @@
 # What each user may do
 
-Decided 2027-01-01, not begun. It starts only when the user says to begin, and comes before [local builds](2027-01-01-local-builds-design.md), which use it.
+Decided and built 2027-01-01. It comes before [local builds](2027-01-01-local-builds-design.md), which use it.
 
 An administrator chooses what the others on this computer may do: one set of defaults for every standard account, and exceptions for one person. Administrators may do everything and have no list.
 
@@ -14,7 +14,7 @@ An administrator chooses what the others on this computer may do: one set of def
 | Install apps for everyone | `apps` | Ask an administrator | all three |
 | Change the hostname, time zone, region and DNS | `system` | Ask an administrator | all three |
 | Printers, firewall, and Wi-Fi for everyone | `devices` | Ask an administrator | all three |
-| Switch the edition or channel | `edition` | Ask an administrator | all three |
+| Switch the edition (and the channel, with local builds) | `edition` | Ask an administrator | all three |
 | Use the TPM for an SSH key | `tpm` | Not allowed | Allowed, Not allowed |
 
 - **Allowed**: it just happens, when the person is at the screen. Over SSH it asks.
@@ -38,10 +38,10 @@ Everybody can read the list. Every change asks for an administrator's password, 
 ## How it works
 
 - `/etc/reynard/permissions.json` holds only what differs from our defaults: `{"default": {"update": "allow"}, "users": {"bob": {"power": "deny"}}}`. Root owns it.
-- The root half of `reynard-user` checks the names and values, saves the file atomically, and writes `/etc/polkit-1/rules.d/48-reynard-permissions.rules` from it. polkit reloads its rules by itself. Nothing runs in the background. The rules are written again at boot if they are missing or older than the image's version of the list.
-- The rule answers `YES`, `AUTH_ADMIN` or `NO` for the polkit actions behind each permission. It never answers for administrators, so `49-reynard.rules` and Fedora's own rules stay as they are for them. The fixed rules for firmware and shutting down move into it.
-- What runs through a bare `pkexec` today (the image update, edition switch and region) gets a small root helper and a polkit action of its own, with fixed arguments checked by the helper. Allowing "a command as root" would allow every command.
-- `tpm` adds the person to a `reynard-tpm` group, which the udev rule gives the chip to beside `wheel`.
+- The root half of `reynard-user` checks the names and values, saves the file, and writes the same list to `/etc/polkit-1/rules.d/10-reynard-permissions.rules`, as only polkit can read that folder. polkit reloads by itself. Nothing runs in the background.
+- What each permission covers stays in the image's `49-reynard.rules`, so an update can correct it. It answers `YES`, `AUTH_ADMIN` or `NO`, never for administrators, and takes the list afresh at each load, as polkit would otherwise keep the old one after the file is gone or broken.
+- The image update, the edition switch, DNS and the firewall are allowed by their exact commands, arguments included. The region's two files got a root helper of their own, `reynard-region-root`. What amounts to root, such as unsigned firmware or a custom DNS server, can be refused but never given away.
+- The TPM: udev and `reynard-user` put whoever is allowed on the chip's access list, which takes effect at once, where a group would need a new login.
 - Deleting an account deletes its exceptions, so the next person with that name doesn't inherit them. Making somebody an administrator keeps them for if that is undone.
 - Commands read the same answer first, so a refusal comes before any other question.
 - With `update` allowed, `reynard update` updates the image for that person too, and the bar tells them about updates.
