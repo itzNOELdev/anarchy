@@ -8,21 +8,6 @@ usage() {
   echo "Usage: reynard-hyprland-monitor-resolution [--monitor NAME] [WIDTHxHEIGHT[@RATE]]"
 }
 
-# Hyprland only accepts scales where the mode divides into whole logical
-# pixels (in 1/120 steps), so clean scales are divisors of gcd(w*120, h*120).
-# Round the scale up to the nearest clean value for the new mode.
-clean_scale() {
-  awk -v scale="$1" -v width="$2" -v height="$3" '
-    function gcd(a, b, t) { while (b) { t = a % b; a = b; b = t } return a }
-    BEGIN {
-      g = gcd(width * 120, height * 120)
-      k = int(scale * 120 + 0.5)
-      if (k > g) k = g
-      while (g % k != 0) k++
-      printf "%g\n", k / 120
-    }'
-}
-
 if [[ ${1:-} == "--monitor" ]]; then
   if [[ -z ${2:-} ]]; then
     usage >&2
@@ -86,7 +71,11 @@ fi
 
 old_scale=$(jq -r '.scale' <<<"$monitor_info")
 old_size=$(jq -r '"\(.width)x\(.height)"' <<<"$monitor_info")
-scale=$(clean_scale "$old_scale" "${size%x*}" "${size#*x}")
+# The scale nearest the old one that the new mode can take and work at.
+scale=$(reynard-hyprland-monitor-scales "$(jq -c --argjson w "${size%x*}" --argjson h "${size#*x}" \
+  '[.width = $w | .height = $h]' <<<"$monitor_info")" | jq -r --argjson old "$old_scale" '
+  .[] | .comfortable as [$least, $most]
+  | [.all[] | select(. >= $least - 0.001 and . <= $most + 0.001)] | min_by((. - $old) | fabs)')
 
 reynard-hyprland-monitor-persist "$active_monitor" "$scale" "$mode"
 

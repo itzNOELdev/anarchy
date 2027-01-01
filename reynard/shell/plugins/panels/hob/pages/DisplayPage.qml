@@ -12,9 +12,6 @@ Flickable {
   required property var root
   required property var theme
 
-  property bool editingScale: false
-  property string scaleDraft: ""
-
   readonly property var activeMon: root.selectedMonitorSegment
   readonly property var activeHdr: activeMon && root.monitorHdrMap && root.monitorHdrMap[activeMon.name]
     ? root.monitorHdrMap[activeMon.name]
@@ -61,27 +58,6 @@ Flickable {
     }
     return bestDiff <= 2 ? best : -1
   }
-  readonly property var scaleTiles: {
-    var m = activeMon
-    var list = m && m.scales && m.scales.length > 0 ? m.scales : ["1", "1.25", "1.5", "1.6", "2"]
-    var w = m ? m.width : 3840
-    var h = m ? m.height : 2160
-    var t = m ? m.transform : 0
-    var rec = m ? String(m.recommendedScale || "") : ""
-    var out = []
-    for (let i = 0; i < list.length; i++) {
-      const sv = String(list[i])
-      const lr = Model.logicalResolution(w, h, sv, t)
-      out.push({
-        value: sv,
-        label: sv + "×",
-        logicalShort: lr.h + "p",
-        logicalFull: lr.label,
-        recommended: rec !== "" && sv === rec
-      })
-    }
-    return out
-  }
   readonly property var textQuickStops: {
     var rec = activeMon ? Number(activeMon.recommendedTextPx || 12) : 12
     var base = [10, 12, 13, 14, 16]
@@ -108,34 +84,22 @@ Flickable {
     return out
   }
 
-  function submitCustomScale(raw) {
-    page.editingScale = false
-    var s = parseFloat(String(raw || "").replace(/[^0-9.]/g, ""))
-    if (!isFinite(s)) return
-    // Allow users typing either "150" (percent) or "1.5" (multiplier)
-    if (s >= 100 && s <= 400) s = s / 100.0
-    s = Math.max(1.0, Math.min(4.0, s))
-    var m = page.activeMon
-    var clean = m ? (Model.cleanScale(s, m.width, m.height) || String(s)) : String(s)
-    root.setDisplayScale(clean, m ? m.name : "")
-  }
-
-  function stepScale(delta) {
-    var m = page.activeMon
-    var cur = m ? m.scale : root.monitorScale
-    var next = Model.stepCleanScale(m ? m.cleanScales : [], cur, delta)
-    if (next && next !== cur) root.setDisplayScale(next, m ? m.name : "")
-  }
-
   function applyRecommended() {
     var m = page.activeMon
     if (!m) return
     if (m.recommendedScale && m.scale !== m.recommendedScale) {
-      root.setDisplayScale(m.recommendedScale, m.name)
+      root.setDisplayScale(m.recommendedScaleExact, m.name)
     }
     if (m.recommendedTextPx && page.curTextPx !== m.recommendedTextPx) {
       root.setTextSizePx(m.recommendedTextPx)
     }
+  }
+
+  // Brings a part of the page that just came up into view.
+  function show(item) {
+    if (!item) return
+    var top = item.mapToItem(col, 0, 0).y
+    contentY = Math.max(0, Math.min(Math.max(top + item.height - height, Math.min(contentY, top)), contentHeight - height))
   }
 
   width: parent ? parent.width : Style.space(356)
@@ -349,7 +313,7 @@ Flickable {
       }
     }
 
-    // --- 3. Smart Display Scale Card (macOS "Looks like" + Custom Clean-Grid Stepper) ---
+    // --- 3. Display Scale Card ---
     BentoCard {
       theme: page.theme
       width: parent.width
@@ -386,193 +350,21 @@ Flickable {
           }
         }
 
-        // 2-Line "Looks like" Scale Preset Tiles
-        Row {
-          id: scaleTilesRow
+        ScaleChooser {
+          id: scaleChooser
           width: parent.width
-          spacing: Style.space(5)
-          readonly property int count: Math.max(1, page.scaleTiles.length)
-          readonly property real tileW: Math.floor((width - spacing * (count - 1)) / count)
-
-          Repeater {
-            model: page.scaleTiles
-            delegate: Rectangle {
-              id: scaleChoice
-              required property var modelData
-              readonly property bool isCurrent: page.activeMon
-                ? (page.activeMon.scale === modelData.value)
-                : (page.root.monitorScale === modelData.value)
-
-              width: scaleTilesRow.tileW
-              height: Style.space(40)
-              radius: Math.min(page.theme.radius, Style.space(4))
-              color: isCurrent
-                ? page.theme.badgeOnFill
-                : (stMouse.containsMouse ? page.theme.cardHoverFill : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.06))
-              border.width: isCurrent ? 0 : 1
-              border.color: stMouse.containsMouse && !isCurrent
-                ? page.theme.cardHoverBorder
-                : (modelData.recommended && !isCurrent ? Qt.rgba(page.theme.accent.r, page.theme.accent.g, page.theme.accent.b, 0.45) : page.theme.cardBorder)
-
-              Behavior on color { ColorAnimation { duration: Style.duration(110) } }
-
-              // Subtle recommended indicator dot in top-right corner
-              Rectangle {
-                visible: scaleChoice.modelData.recommended
-                anchors.top: parent.top
-                anchors.right: parent.right
-                anchors.margins: Style.space(4)
-                width: Style.space(4)
-                height: Style.space(4)
-                radius: 2
-                color: scaleChoice.isCurrent ? page.theme.badgeOnText : page.theme.accent
-              }
-
-              Column {
-                anchors.centerIn: parent
-                spacing: 1
-
-                Text {
-                  anchors.horizontalCenter: parent.horizontalCenter
-                  textFormat: Text.PlainText
-                  text: scaleChoice.modelData.label
-                  color: scaleChoice.isCurrent ? page.theme.badgeOnText : page.theme.fg
-                  font.family: page.theme.fontFamily
-                  font.pixelSize: Style.font.caption
-                  font.weight: scaleChoice.isCurrent ? Font.Bold : Font.DemiBold
-                }
-
-                Text {
-                  anchors.horizontalCenter: parent.horizontalCenter
-                  textFormat: Text.PlainText
-                  text: scaleChoice.modelData.logicalShort
-                  color: scaleChoice.isCurrent ? Qt.rgba(page.theme.badgeOnText.r, page.theme.badgeOnText.g, page.theme.badgeOnText.b, 0.78) : page.theme.subtleFg
-                  font.family: page.theme.fontFamily
-                  font.pixelSize: Style.font.caption - 2
-                }
-              }
-
-              MouseArea {
-                id: stMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: page.root.setDisplayScale(scaleChoice.modelData.value, page.activeMon ? page.activeMon.name : "")
-              }
-            }
-          }
-        }
-
-        // Fine Custom Scale Stepper + Editable Input (every Hyprland clean 120-grid step)
-        RowLayout {
-          width: parent.width
-          spacing: Style.space(6)
-
-          Rectangle {
-            Layout.preferredWidth: Style.space(28)
-            Layout.preferredHeight: Style.space(26)
-            radius: Math.min(page.theme.radius, Style.space(4))
-            color: scaleDecMouse.containsMouse ? page.theme.cardHoverFill : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.06)
-            border.width: 1
-            border.color: scaleDecMouse.containsMouse ? page.theme.cardHoverBorder : page.theme.cardBorder
-
-            Text {
-              anchors.centerIn: parent
-              textFormat: Text.PlainText
-              text: "−"
-              color: page.theme.fg
-              font.family: page.theme.fontFamily
-              font.pixelSize: Style.font.body
-              font.weight: Font.Bold
-            }
-            MouseArea {
-              id: scaleDecMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: page.stepScale(-1)
-            }
-          }
-
-          Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: Style.space(26)
-            radius: Math.min(page.theme.radius, Style.space(4))
-            color: page.editingScale ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.04)
-            border.width: 1
-            border.color: page.editingScale ? page.theme.accent : (scaleEditMouse.containsMouse ? page.theme.cardHoverBorder : page.theme.cardBorder)
-
-            Text {
-              visible: !page.editingScale
-              anchors.centerIn: parent
-              textFormat: Text.PlainText
-              text: {
-                var s = Number(page.activeMon ? page.activeMon.scale : page.root.monitorScale) || 1
-                return I18n.t("hob.display.customScale").arg(s + "×").arg(Math.round(s * 100))
-              }
-              color: page.theme.dimFg
-              font.family: page.theme.fontFamily
-              font.pixelSize: Style.font.caption - 1
-            }
-
-            MouseArea {
-              id: scaleEditMouse
-              visible: !page.editingScale
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.IBeamCursor
-              onClicked: {
-                page.scaleDraft = String(page.activeMon ? page.activeMon.scale : page.root.monitorScale)
-                page.editingScale = true
-                customScaleInput.forceActiveFocus()
-                customScaleInput.selectAll()
-              }
-            }
-
-            TextInput {
-              id: customScaleInput
-              visible: page.editingScale
-              anchors.fill: parent
-              anchors.leftMargin: Style.space(8)
-              anchors.rightMargin: Style.space(8)
-              horizontalAlignment: Text.AlignHCenter
-              verticalAlignment: Text.AlignVCenter
-              text: page.scaleDraft
-              color: page.theme.fg
-              font.family: page.theme.fontFamily
-              font.pixelSize: Style.font.caption
-              selectByMouse: true
-              onAccepted: page.submitCustomScale(text)
-              Keys.onEscapePressed: page.editingScale = false
-              onActiveFocusChanged: if (!activeFocus && page.editingScale) page.editingScale = false
-            }
-          }
-
-          Rectangle {
-            Layout.preferredWidth: Style.space(28)
-            Layout.preferredHeight: Style.space(26)
-            radius: Math.min(page.theme.radius, Style.space(4))
-            color: scaleIncMouse.containsMouse ? page.theme.cardHoverFill : Qt.rgba(page.theme.fg.r, page.theme.fg.g, page.theme.fg.b, 0.06)
-            border.width: 1
-            border.color: scaleIncMouse.containsMouse ? page.theme.cardHoverBorder : page.theme.cardBorder
-
-            Text {
-              anchors.centerIn: parent
-              textFormat: Text.PlainText
-              text: "+"
-              color: page.theme.fg
-              font.family: page.theme.fontFamily
-              font.pixelSize: Style.font.body
-              font.weight: Font.Bold
-            }
-            MouseArea {
-              id: scaleIncMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: page.stepScale(1)
-            }
-          }
+          display: page.activeMon ? page.activeMon.display : null
+          foreground: page.theme.fg
+          accent: page.theme.accent
+          fontFamily: page.theme.fontFamily
+          onChosen: function(scale) { page.root.setDisplayScale(scale, page.activeMon ? page.activeMon.name : "") }
+          onKept: page.root.settleDisplayScale("keep")
+          onUndone: page.root.settleDisplayScale("undo")
+          onExpired: page.root.refreshMonitor()
+          onReveal: function(item) { Qt.callLater(page.show, item) }
+          onEditingChanged: if (!editing) page.root.takeKeys()
+          Component.onCompleted: page.root.scaleChooser = scaleChooser
+          Component.onDestruction: if (page.root.scaleChooser === scaleChooser) page.root.scaleChooser = null
         }
       }
     }

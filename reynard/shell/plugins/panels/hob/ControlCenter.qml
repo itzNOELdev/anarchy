@@ -540,12 +540,15 @@ Panel {
   property bool brightnessSetQueued: false
   property string focusedMonitor: ""
   property string selectedMonitorName: ""
+  // The one on the display page, while that is open.
+  property ScaleChooser scaleChooser: null
+  // The panel gets the keyboard back from a field on one of its pages.
+  signal takeKeys()
   property string monitorScale: "1.6"
   property var displays: []
-  readonly property var scalePresets: ["1", "1.25", "1.6", "2", "3"]
   readonly property var textSizeStops: [9, 10, 11, 12, 14, 16, 20]
 
-  readonly property var monitorSegments: Model.buildMonitorSegments(displays, scalePresets, I18n.t("hob.display.builtIn"))
+  readonly property var monitorSegments: Model.buildMonitorSegments(displays, I18n.t("hob.display.builtIn"))
   readonly property var selectedMonitorSegment: {
     var segs = monitorSegments
     if (!segs || segs.length === 0) return null
@@ -614,6 +617,11 @@ Panel {
     }
     cmd.push(String(scale))
     runMonitorAction(cmd)
+  }
+
+  // Keep the scale being tried, or put the old one back.
+  function settleDisplayScale(answer) {
+    runMonitorAction(["reynard-hyprland-monitor-scaling", answer])
   }
 
   function setMonitorRotation(monitorName, degrees) {
@@ -1945,8 +1953,18 @@ Panel {
     PanelKeyCatcher {
       id: keyCatcher
       anchors.fill: parent
+      // The display page's scales take the keyboard while one is typed or asked
+      // about.
+      blocked: root.scaleChooser !== null && root.scaleChooser.editing
+      Connections {
+        target: root
+        function onTakeKeys() { keyCatcher.forceActiveFocus() }
+      }
+      onMoveRequested: function(dx, dy) { if (root.scaleChooser && root.scaleChooser.asking) root.scaleChooser.movePrompt(dx || dy) }
+      onActivateRequested: if (root.scaleChooser && root.scaleChooser.asking) root.scaleChooser.answer()
       onCloseRequested: {
-        if (root.currentPage !== "main") root.navigateBack()
+        if (root.scaleChooser && root.scaleChooser.asking) root.scaleChooser.dismiss()
+        else if (root.currentPage !== "main") root.navigateBack()
         else root.close()
       }
       onTabRequested: function(direction) { root.switchPanel(direction) }

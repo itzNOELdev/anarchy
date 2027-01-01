@@ -30,58 +30,6 @@ function normalizeScale(scale) {
   return String(Math.round(n * 100) / 100)
 }
 
-function gcd(a, b) {
-  while (b) {
-    var r = a % b
-    a = b
-    b = r
-  }
-  return a
-}
-
-function cleanScale(scale, width, height) {
-  var requested = Number(scale)
-  var w = Number(width)
-  var h = Number(height)
-  if (!isFinite(requested) || !isFinite(w) || !isFinite(h) || requested <= 0 || w <= 0 || h <= 0) return ""
-  var divisor = gcd(Math.round(w * 120), Math.round(h * 120))
-  var units = Math.round(requested * 120)
-  if (units > divisor) units = divisor
-  while (divisor % units !== 0) units++
-  return normalizeScale(units / 120)
-}
-
-// Enumerate every exact Hyprland clean scale (k/120 where k divides gcd(w*120, h*120))
-// in [1.0, 3.0] so stepping or picking presets always lands on exact whole logical pixels.
-function enumerateCleanScales(width, height, minScale, maxScale) {
-  var w = Number(width)
-  var h = Number(height)
-  var lo = Number(minScale || 1.0)
-  var hi = Number(maxScale || 3.0)
-  if (!(w > 0 && h > 0)) return ["1", "1.25", "1.5", "1.6", "2"]
-  var divisor = gcd(Math.round(w * 120), Math.round(h * 120))
-  var minK = Math.max(120, Math.ceil(lo * 120))
-  var maxK = Math.min(divisor, Math.floor(hi * 120))
-  var out = []
-  var seen = {}
-  for (var k = minK; k <= maxK; k++) {
-    if (divisor % k !== 0) continue
-    var s = k / 120.0
-    // Skip bizarre ultra-fine fractions (e.g. 1.0417) unless clean decimal or 1/8, 1/6, 1/5, 1/4, 1/3
-    var r2 = Math.round(s * 1000) / 1000
-    var norm = normalizeScale(s)
-    var err = Math.abs(s - Number(norm))
-    if (err > 0.006 && Math.abs(s - 1.875) > 0.001) continue
-    var label = Math.abs(s - 1.875) < 0.001 ? "1.875" : norm
-    if (!seen[label]) {
-      seen[label] = true
-      out.push(label)
-    }
-  }
-  if (out.indexOf("1") < 0) out.unshift("1")
-  return out
-}
-
 function pixelDensity(width, height, physicalWidth, physicalHeight) {
   var w = Number(width)
   var h = Number(height)
@@ -114,113 +62,22 @@ function logicalResolution(width, height, scale, transform) {
   return { w: w, h: h, label: w + "×" + h }
 }
 
-function recommendDisplaySettings(width, height, physicalWidth, physicalHeight, builtIn, cleanList) {
-  var ppi = pixelDensity(width, height, physicalWidth, physicalHeight)
-  var diag = diagonalInches(physicalWidth, physicalHeight)
-  var candidates = (cleanList && cleanList.length > 0) ? cleanList : enumerateCleanScales(width, height, 1.0, 3.0)
-
-  // Ergonomic target effective PPI: ~108 PPI for desktop monitors (~60-70cm),
-  // ~128 PPI for built-in laptop panels (~45-55cm).
-  var targetEffPpi = builtIn ? 128 : 108
-  var recScale = "1"
-  var hasEdid = ppi > 0
-
-  if (hasEdid) {
-    var bestScore = Infinity
-    var niceScales = { "1": 1, "1.25": 1, "1.5": 1, "1.6": 1, "2": 1, "2.5": 1, "3": 1 }
-    for (var i = 0; i < candidates.length; i++) {
-      var s = Number(candidates[i])
-      if (!(s >= 1)) continue
-      var eff = ppi / s
-      var dist = Math.abs(eff - targetEffPpi)
-      // Gentle tie-breaker favoring clean ergonomic UI ratios (1, 1.25, 1.5, 2)
-      var bonus = niceScales[candidates[i]] ? -4.0 : 0
-      if (candidates[i] === "1.5" || candidates[i] === "2" || candidates[i] === "1") bonus -= 2.5
-      var score = dist + bonus
-      if (score < bestScore) {
-        bestScore = score
-        recScale = candidates[i]
-      }
-    }
-  } else {
-    // Fallback without EDID physical dimensions: infer from native resolution
-    var h = Number(height)
-    if (h >= 2880) recScale = cleanScale(2.0, width, height) || "2"
-    else if (h >= 2160) recScale = cleanScale(1.5, width, height) || "1.5"
-    else if (h >= 1600 && builtIn) recScale = cleanScale(1.5, width, height) || "1.5"
-    else recScale = "1"
-  }
-
-  var recEffPpi = hasEdid ? Math.round(ppi / (Number(recScale) || 1)) : (builtIn ? 120 : 108)
-  // Recommended base text size (9-20px; 12px=9pt term/1.0x GTK, 13px=10pt/1.09x GTK, 14px=11pt/1.18x GTK)
-  var recTextPx = 12
-  if (recEffPpi >= 126) recTextPx = 14
-  else if (recEffPpi >= 104) recTextPx = 13
-  else recTextPx = 12
-
-  var recLogical = logicalResolution(width, height, recScale, 0)
+// What suits a display: the scale reynard-hyprland-monitor-scales worked out for
+// it, and the text size that goes with how small that leaves things.
+function recommendDisplaySettings(display, builtIn) {
+  var ppi = pixelDensity(display.width, display.height, display.physicalWidth, display.physicalHeight)
+  var scale = display.scales ? Number(display.scales.recommended) : Number(display.scale) || 1
+  var effective = ppi > 0 ? ppi / scale : (builtIn ? 120 : 108)
   return {
-    hasEdid: hasEdid,
+    hasEdid: ppi > 0,
     nativePpi: ppi,
-    diagonal: diag,
-    recommendedScale: recScale,
-    recommendedEffPpi: recEffPpi,
-    recommendedTextPx: recTextPx,
-    recommendedLogical: recLogical.label
+    diagonal: diagonalInches(display.physicalWidth, display.physicalHeight),
+    recommendedScale: normalizeScale(scale),
+    recommendedScaleExact: String(scale),
+    // 9-20px; 12px is 9pt in a terminal and 1.0x in GTK, 13px 10pt and 1.09x, 14px 11pt and 1.18x.
+    recommendedTextPx: effective >= 126 ? 14 : (effective >= 104 ? 13 : 12),
+    recommendedLogical: logicalResolution(display.width, display.height, scale, display.transform).label
   }
-}
-
-// Choose up to 5 crisp, monitor-appropriate scale presets (always including 1x,
-// the recommended scale, and clean ergonomic steps like 1.25x, 1.5x, 1.6x, 2x).
-function smartScalePresets(width, height, recScale, currentScale) {
-  var preferred = ["1", "1.25", "1.5", "1.6", "2", "2.5", "3"]
-  var byEff = {}
-  for (var i = 0; i < preferred.length; i++) {
-    var req = Number(preferred[i])
-    var eff = cleanScale(req, width, height)
-    if (!eff) continue
-    var dist = Math.abs(req - Number(eff))
-    if (!byEff[eff] || dist < byEff[eff].dist) {
-      byEff[eff] = { value: eff, dist: dist, num: Number(eff) }
-    }
-  }
-  if (recScale) {
-    var re = cleanScale(recScale, width, height) || String(recScale)
-    if (!byEff[re]) byEff[re] = { value: re, dist: 0, num: Number(re) }
-  }
-  var all = Object.keys(byEff).map(function(k) { return byEff[k] })
-    .sort(function(a, b) { return a.num - b.num })
-
-  // Keep the 5 most useful presets around the monitor's sweet spot (avoid 3x clutter on 4K/1440p)
-  var maxShow = Number(height) >= 2880 ? 3.0 : (Number(height) >= 2160 ? 2.0 : (Number(height) >= 1440 ? 2.0 : 1.6))
-  var filtered = all.filter(function(item) {
-    return item.num <= maxShow + 0.01 || item.value === recScale || item.value === normalizeScale(currentScale)
-  })
-  if (filtered.length > 5) {
-    // Prefer keeping 1, 1.25, 1.5, 1.6, 2 and recScale
-    var keep = []
-    var must = {}
-    must["1"] = true
-    if (recScale) must[recScale] = true
-    for (var j = 0; j < filtered.length; j++) {
-      if (keep.length < 5) keep.push(filtered[j])
-    }
-    filtered = keep
-  }
-  return filtered.map(function(item) { return item.value })
-}
-
-function stepCleanScale(cleanList, currentScale, delta) {
-  var list = (cleanList && cleanList.length > 0) ? cleanList : ["1", "1.25", "1.5", "1.6", "2"]
-  var cur = Number(currentScale) || 1
-  var bestIdx = 0
-  var bestDiff = Infinity
-  for (var i = 0; i < list.length; i++) {
-    var d = Math.abs(Number(list[i]) - cur)
-    if (d < bestDiff) { bestDiff = d; bestIdx = i }
-  }
-  var nextIdx = Math.max(0, Math.min(list.length - 1, bestIdx + delta))
-  return String(list[nextIdx])
 }
 
 function textSizeLockstepInfo(px) {
@@ -233,42 +90,6 @@ function textSizeLockstepInfo(px) {
     termPt: termPt,
     gtkFactor: gtkFactor.toFixed(2)
   }
-}
-
-function availableScales(presets, width, height) {
-  if (!Array.isArray(presets) || Number(width) <= 0 || Number(height) <= 0) return presets || []
-  var byEffective = {}
-  for (var i = 0; i < presets.length; i++) {
-    var req = Number(presets[i])
-    var eff = Number(cleanScale(req, width, height))
-    if (!isFinite(req) || !isFinite(eff)) continue
-    var key = normalizeScale(eff)
-    var existing = byEffective[key]
-    if (!existing || Math.abs(req - eff) < existing.distance) {
-      byEffective[key] = { value: String(presets[i]), index: i, distance: Math.abs(req - eff) }
-    }
-  }
-  return Object.keys(byEffective)
-    .map(function(k) { return byEffective[k] })
-    .sort(function(a, b) { return a.index - b.index })
-    .map(function(c) { return c.value })
-}
-
-function matchingScaleIndex(scales, currentScale, width, height) {
-  var current = Number(currentScale)
-  if (!Array.isArray(scales) || !isFinite(current)) return -1
-  var bestIdx = -1
-  var bestDist = Infinity
-  var normCur = normalizeScale(current)
-  for (var i = 0; i < scales.length; i++) {
-    if (cleanScale(scales[i], width, height) !== normCur) continue
-    var d = Math.abs(Number(scales[i]) - current)
-    if (d < bestDist) {
-      bestIdx = i
-      bestDist = d
-    }
-  }
-  return bestIdx
 }
 
 function resolutionOptions(availableModes, width, height) {
@@ -353,7 +174,7 @@ function displayTitle(display, builtInFallback) {
   return String(display.name || builtInFallback || "Display")
 }
 
-function buildMonitorSegments(displays, scalePresets, builtInFallback) {
+function buildMonitorSegments(displays, builtInFallback) {
   var list = []
   var arr = displays || []
   for (var i = 0; i < arr.length; i++) {
@@ -362,10 +183,8 @@ function buildMonitorSegments(displays, scalePresets, builtInFallback) {
     var w = Number(d.width)
     var h = Number(d.height)
     var builtIn = /^(eDP|LVDS|DSI)-/.test(String(d.name))
-    var cleanScales = enumerateCleanScales(w, h, 1.0, 3.0)
-    var rec = recommendDisplaySettings(w, h, d.physicalWidth, d.physicalHeight, builtIn, cleanScales)
+    var rec = recommendDisplaySettings(d, builtIn)
     var curScale = normalizeScale(d.scale)
-    var scales = smartScalePresets(w, h, rec.recommendedScale, curScale)
     var resolutions = resolutionOptions(d.availableModes, w, h)
     var refreshes = refreshOptions(d.availableModes, w, h)
     var rate = Math.round(Number(d.refreshRate) || 0)
@@ -395,12 +214,10 @@ function buildMonitorSegments(displays, scalePresets, builtInFallback) {
       refreshRate: Number(d.refreshRate) || 0,
       refreshWhole: rate,
       scale: curScale,
-      scales: scales,
-      cleanScales: cleanScales,
-      scaleIndex: matchingScaleIndex(scales, d.scale, w, h),
+      display: d,
       recommendedScale: rec.recommendedScale,
       recommendedLogical: rec.recommendedLogical,
-      recommendedEffPpi: rec.recommendedEffPpi,
+      recommendedScaleExact: rec.recommendedScaleExact,
       recommendedTextPx: rec.recommendedTextPx,
       resolutions: resolutions,
       refreshes: refreshes,

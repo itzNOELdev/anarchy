@@ -2,16 +2,29 @@
 
 Almost everything about your screens is set in one place: the display panel in the top bar, which you open by clicking the display icon or pressing `Super + Ctrl + D`. It sets each monitor's scale, brightness, resolution, refresh rate, rotation, and position, plus the text size for the whole desktop. This chapter covers the panel, the hotkeys that go with it, and the config file for the few things the panel doesn't reach.
 
-![The display panel with a text size slider, scale buttons from 1x to 4x, and a layout of two monitors](images/monitors-display-panel.webp)
+![The display panel with a text size slider, scale buttons, and a layout of two monitors](images/monitors-display-panel.webp)
 
 ### Scaling
 
-Scale is how big everything is drawn. Reynard lets Hyprland pick a scale for each monitor, so a lower-density display isn't forced to 2x. If the pick isn't to your taste, say on a 27" or 32" 4K, change it:
+Scale is how big everything is drawn. A monitor starts at the scale that suits its resolution, its size and how far away you sit from that kind of screen, so a laptop, a desk monitor and a TV each get their own. If you'd like it bigger or smaller:
 
-- Pick a scale in the display panel (`Super + Ctrl + D`), or
-- Step through the major ones (1x, 1.25x, 1.5x, 2x, 3x, 4x) with `Super + /` to go higher and `Super + Alt + /` to go lower.
+- Pick a scale in the display panel (`Super + Ctrl + D`), in Hob or in Settings, which all offer the same ones, or
+- Step through them with `Super + /` to go higher and `Super + Alt + /` to go lower.
 
-Either way, the change applies only to the monitor you're focused on, so a laptop screen and an external display can each have their own scale.
+The change applies only to the monitor you're focused on, so a laptop screen and an external display can each have their own scale.
+
+The buttons run from 1x to 4x, and the one marked _Recommended_ is where the monitor started. Not every screen can show every scale sharply: its resolution has to divide evenly, which is why one screen offers 1.5x and another 1.33x, and a 1366x768 laptop only 1x and 2x.
+
+_Custom_ takes anything from 0.25x to 15x that your screen can show. Type it as `1.4`, `1.4x` or `140%`, or step with `-` and `+`, and press _Apply_. If your screen can't show that one, it says why and offers the nearest two.
+
+Some scales leave too little room to work in, or make everything tiny. Those ask first, and then go back by themselves after 15 seconds unless you choose _Keep it_, so you can't get stuck on a screen you can't read.
+
+From a terminal:
+
+```
+reynard hyprland monitor scaling 1.5
+reynard hyprland monitor scaling --monitor DP-1 125%
+```
 
 Your choices in the panel are saved per physical monitor in `~/.local/state/reynard/monitors/settings`, so they persist past a reboot and follow the monitor to whichever port or dock it's plugged into next.
 

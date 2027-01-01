@@ -1,0 +1,36 @@
+#!/bin/bash
+
+# reynard:summary=Print what scales each monitor can take, which are offered, and which suits it best
+# reynard:args=[<monitors json>]
+# reynard:hidden=true
+
+# A JSON object by connector, each with every scale its mode can take ("all"),
+# the ones to offer as buttons ("buttons"), the best one ("recommended") and the
+# range that needs no warning ("comfortable"). default/hypr/monitor-scale.lua
+# works them out; given the output of `hyprctl monitors -j`, it isn't asked again.
+set -o pipefail
+
+monitors_json="${1:-$(hyprctl monitors all -j)}"
+
+jq -r '.[] | select((.width // 0) > 0 and (.height // 0) > 0)
+  | [.name, .width, .height, .physicalWidth // 0, .physicalHeight // 0] | @tsv' <<<"$monitors_json" |
+  LUA_PATH="$REYNARD_PATH/?.lua" lua -e '
+    local scales = require("default.hypr.monitor-scale")
+    local function number(n) return (("%.6f"):format(n):gsub("0+$", ""):gsub("%.$", "")) end
+    local function list(values)
+      local out = {}
+      for i, value in ipairs(values) do out[i] = number(value) end
+      return "[" .. table.concat(out, ",") .. "]"
+    end
+    local out = {}
+    for line in io.lines() do
+      local name, w, h, mw, mh = line:match("^([%w._-]+)\t(%d+)\t(%d+)\t(%d+)\t(%d+)$")
+      if name then
+        w, h, mw, mh = tonumber(w), tonumber(h), tonumber(mw), tonumber(mh)
+        local built_in = scales.built_in(name)
+        out[#out + 1] = ("\"%s\":{\"all\":%s,\"buttons\":%s,\"recommended\":%s,\"comfortable\":%s}"):format(
+          name, list(scales.all(w, h)), list(scales.buttons(w, h)),
+          number(scales.recommended(w, h, mw, mh, built_in)), list({ scales.comfortable(w, h, mw, mh, built_in) }))
+      end
+    end
+    print("{" .. table.concat(out, ",") .. "}")'

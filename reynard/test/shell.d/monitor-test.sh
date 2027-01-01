@@ -14,45 +14,24 @@ assertEqual(monitor.clampBrightness('nope'), 1, 'monitor rejects invalid brightn
 
 assertEqual(monitor.normalizeScale('1.250'), '1.25', 'monitor normalizes fractional scale')
 assertEqual(monitor.normalizeScale('nope'), '', 'monitor rejects invalid scale')
-assertEqual(monitor.cleanScale(3, 1280, 800), '3.2', 'monitor matches clean VM scale')
-assertEqual(monitor.cleanScale(1.25, 1280, 800), '1.25', 'monitor preserves an already clean scale')
-assertEqual(monitor.cleanScale(1.25, 6016, 3384), '1.33', 'monitor matches clean physical display scale')
-assertEqual(monitor.cleanScale(1.6, 0, 800), '', 'monitor rejects a missing display mode')
-assertEqual(
-  monitor.matchingScaleIndex(['1', '1.25', '1.5', '2', '3', '4'], 3.2, 1280, 800),
-  4,
-  'monitor selects an approximated VM scale'
-)
-assertEqual(
-  monitor.matchingScaleIndex(['1', '1.25', '1.5', '2', '3', '4'], 4, 4, 4),
-  5,
-  'monitor selects an exact preset'
-)
-assertDeepEqual(
-  monitor.availableScales(['1', '1.25', '1.5', '2', '3', '4'], 1280, 800),
-  ['1', '1.25', '1.5', '2', '3', '4'],
-  'monitor keeps distinct approximated VM scales'
-)
-assertDeepEqual(
-  monitor.availableScales(['1', '1.25', '1.5', '2', '3', '4'], 6016, 3384),
-  ['1', '1.25', '1.5', '2', '3', '4'],
-  'monitor keeps distinct approximated physical display scales'
-)
-assertDeepEqual(
-  monitor.availableScales(['1', '1.25', '1.5', '2', '3', '4'], 1280, 804),
-  ['1', '1.25', '2', '4'],
-  'monitor collapses presets with duplicate effective scales'
-)
-assertDeepEqual(
-  monitor.availableScales(['1', '1.25', '1.5', '2', '3', '4'], 5968, 3230),
-  ['1', '2'],
-  'monitor hides presets the current mode cannot reach'
-)
-assertDeepEqual(
-  monitor.availableScales(['1', '1.25', '1.5', '2', '3', '4'], 0, 0),
-  ['1', '1.25', '1.5', '2', '3', '4'],
-  'monitor keeps presets until display dimensions are known'
-)
+
+// What the scale buttons and the Custom field do with a screen's scales: this
+// one is 1280x800, which can't do 1.5 or 3.
+const scale = requireFromRoot('shell/Ui/ScaleModel.js')
+const all = [0.25, 0.5, 0.8, 1, 1.25, 1.333333, 1.6, 2, 2.5, 2.666667, 3.2, 4, 13.333333]
+for (const typed of ['1.33', '1.33x', ' 133% ', '1,33', '1.33×'])
+  assertEqual(scale.read(all, typed).scale, 1.333333, `a typed ${typed} is the scale it means`)
+assertDeepEqual(scale.read(all, '1.5'), { problem: 'fit', wanted: 1.5, below: 1.333333, above: 1.6 },
+  'one the screen cannot show names the nearest either side')
+assertEqual(scale.read(all, '0.1').problem, 'small', 'one under the smallest says so')
+assertEqual(scale.read(all, '20').problem, 'large', 'one over the largest says so')
+for (const typed of ['', 'big', '1.5.2', '-2', '1e3'])
+  assertEqual(scale.read(all, typed).problem, 'number', `"${typed}" is not a scale`)
+assertDeepEqual(scale.around(all, 1.3333334), { below: 1.25, above: 1.6 }, 'stepping leaves the scale it starts from')
+assertDeepEqual([0, 3, 6, 7].map(i => scale.cell(i, 8, 300, 38, 0)).map(c => [c.x, c.y, c.w]),
+  [[0, 0, 100], [0, 38, 100], [0, 76, 150], [150, 76, 150]], 'a last row of two shares its width out')
+assertDeepEqual([scale.vertical(2, 1, 8), scale.vertical(5, 1, 8), scale.vertical(6, 1, 8), scale.vertical(1, -1, 8)],
+  [5, 7, -1, -1], 'up and down cross the rows and leave at the ends')
 
 // A 6K panel also advertises a tiled half-width mode and legacy sizes.
 const sixK = ['6016x3384@60.00Hz', '3840x2160@60.00Hz', '6016x3384@59.94Hz', '5120x2880@60.00Hz',

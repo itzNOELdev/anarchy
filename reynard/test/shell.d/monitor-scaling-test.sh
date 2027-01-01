@@ -13,6 +13,8 @@ home_dir="$test_tmp/home"
 state_dir="$home_dir/.local/state/reynard"
 monitor_lua="$home_dir/.config/hypr/monitors.lua"
 settings_file="$state_dir/monitors/settings"
+timer_out="$test_tmp/timer"
+try_file="$test_tmp/run/reynard/monitor-scale-try.json"
 scale_log="$state_dir/monitors/scaling"
 
 mkdir -p "$stub_bin" "$home_dir/.config/hypr"
@@ -36,13 +38,20 @@ else
   exit 1
 fi
 SH
-chmod +x "$stub_bin/hyprctl"
+# The timer that puts a scale back: only what it was asked to run is kept.
+cat >"$stub_bin/systemd-run" <<'SH'
+#!/bin/bash
+[[ -z $REYNARD_TEST_NO_TIMER ]] || exit 1
+printf '%s\n' "$*" >>"$REYNARD_TEST_TIMER_OUT"
+SH
+printf '#!/bin/bash\n' >"$stub_bin/systemctl"
+chmod +x "$stub_bin"/*
 
 # Each block starts with nothing saved and no evals; a change can eval more
 # than once (a resize, then the layout closing up around it). monitors.lua is
 # the user's, and only there to show it is never written.
 fresh() {
-  rm -f "$eval_out" "$settings_file" "$state_dir/monitors/workspaces"
+  rm -f "$eval_out" "$timer_out" "$try_file" "$settings_file" "$state_dir/monitors/workspaces"
   printf '%s\n' 'hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 2 })' >"$monitor_lua"
 }
 
@@ -59,13 +68,14 @@ run_scaling() {
   HOME="$home_dir" \
     XDG_STATE_HOME="$home_dir/.local/state" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
+    REYNARD_PATH="$ROOT" XDG_RUNTIME_DIR="$test_tmp/run" REYNARD_TEST_TIMER_OUT="$timer_out" \
     REYNARD_TEST_HYPRCTL_EVAL_OUT="$eval_out" \
     REYNARD_TEST_MONITOR_SCALE="${REYNARD_TEST_MONITOR_SCALE:-2}" \
     "$ROOT/bin/reynard-hyprland-monitor-scaling" "$@"
 }
 
 run_resolution() {
-  HOME="$home_dir" \
+  HOME="$home_dir" REYNARD_PATH="$ROOT" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
     REYNARD_TEST_HYPRCTL_EVAL_OUT="$eval_out" \
     "$ROOT/bin/reynard-hyprland-monitor-resolution" "$@"
@@ -80,22 +90,26 @@ run_layout() {
 
 fresh
 REYNARD_TEST_MONITOR_SCALE=2 run_scaling up
-grep -F 'scale = 3' "$eval_out" >/dev/null || fail "monitor scaling up reaches 3x"
-[[ $(setting eDP-1) == "||3" ]] || fail "monitor scaling up saves 3x" "actual: $(setting eDP-1)"
-grep -F $'requested=up\tcurrent=2\tnew=3\tmonitor=eDP-1' "$scale_log" >/dev/null || fail "monitor scaling up writes audit log"
-pass "monitor scaling up reaches 3x"
+grep -F 'scale = 2.5' "$eval_out" >/dev/null || fail "monitor scaling up reaches the next button" "$(<"$eval_out")"
+[[ $(setting eDP-1) == "||2.5" ]] || fail "monitor scaling up saves it" "actual: $(setting eDP-1)"
+grep -F $'requested=up\tcurrent=2\tnew=2.5\tmonitor=eDP-1' "$scale_log" >/dev/null || fail "monitor scaling up writes audit log"
+pass "monitor scaling up reaches the next button"
 
-fresh
-REYNARD_TEST_MONITOR_SCALE=3 run_scaling down
-grep -F 'scale = 2' "$eval_out" >/dev/null || fail "monitor scaling down recovers 3x to 2x"
-[[ $(setting eDP-1) == "||2" ]] || fail "monitor scaling down saves 2x from 3x"
-pass "monitor scaling down recovers 3x to 2x"
+# Hyprland reports floating point values, and a scale can lie between buttons.
+for from_to in "3.0000000000000004 2.5" "2.6666667 2.5" "2.25 2"; do
+  fresh
+  REYNARD_TEST_MONITOR_SCALE=${from_to% *} run_scaling down
+  [[ $(setting eDP-1) == "||${from_to#* }" ]] || fail "monitor scaling down from ${from_to% *}" "actual: $(setting eDP-1)"
+done
+pass "monitor scaling down moves to the button below wherever it starts"
 
+# 1366x768 offers 1x and 2x alone, and 1920x1080 stops before 4x, which needs
+# the warning only the panel gives.
 fresh
-REYNARD_TEST_MONITOR_SCALE=3.0000000000000004 run_scaling down
-grep -F 'scale = 2' "$eval_out" >/dev/null || fail "monitor scaling down snaps floating point 3x to 2x"
-[[ $(setting eDP-1) == "||2" ]] || fail "monitor scaling down saves 2x from floating point 3x"
-pass "monitor scaling down snaps floating point 3x to 2x"
+REYNARD_TEST_MONITOR_SCALE=2 REYNARD_TEST_MONITOR_WIDTH=1366 REYNARD_TEST_MONITOR_HEIGHT=768 run_scaling up
+REYNARD_TEST_MONITOR_SCALE=3 REYNARD_TEST_MONITOR_WIDTH=1920 REYNARD_TEST_MONITOR_HEIGHT=1080 run_scaling up
+[[ ! -e $eval_out ]] || fail "monitor scaling stops at the last comfortable button" "$(<"$eval_out")"
+pass "monitor scaling stops at the last comfortable button"
 
 fresh
 REYNARD_TEST_MONITOR_SCALE=2 run_scaling 3
@@ -117,39 +131,53 @@ scale=$(REYNARD_TEST_MONITOR_SCALE=3.2 run_scaling)
 [[ $scale == "3.2" ]] || fail "monitor scaling reports the actual non-preset scale" "actual: $scale"
 pass "monitor scaling reports the actual non-preset scale"
 
-# 1280x800 approximates the 3x preset as 3.2x.
+# One the mode can't take is refused with the nearest ones, never swapped.
 fresh
-REYNARD_TEST_MONITOR_SCALE=2 REYNARD_TEST_MONITOR_WIDTH=1280 REYNARD_TEST_MONITOR_HEIGHT=800 run_scaling 3
-grep -F 'scale = 3.2' "$eval_out" >/dev/null || fail "monitor scaling approximates explicit 3x as 3.2x"
-[[ $(setting eDP-1) == "||3.2" ]] || fail "monitor scaling saves approximated 3.2x"
-pass "monitor scaling approximates explicit 3x as 3.2x"
+refused() {
+  local said
+  said=$(REYNARD_TEST_MONITOR_WIDTH=$2 REYNARD_TEST_MONITOR_HEIGHT=$3 run_scaling "$1" 2>&1) && fail "monitor scaling refuses $1 at $2x$3"
+  [[ $said == *"$4"* ]] || fail "monitor scaling says why it refuses $1 at $2x$3" "said: $said"
+  [[ ! -e $eval_out && ! -e $settings_file ]] || fail "monitor scaling changes nothing it refuses"
+}
+refused 3 1280 800 "2.67x and 3.2x"
+refused 1.5 1366 768 "1x and 2x"
+refused 0.1 1920 1080 "smallest scale is 0.25x"
+refused 20 1920 1080 "largest scale here is 15x"
+refused "1.5;ls" 1920 1080 "Usage"
+pass "monitor scaling refuses a scale the mode can't take and names the nearest"
+
+for typed in "1.33" "1.33x" "133%"; do
+  fresh
+  REYNARD_TEST_MONITOR_WIDTH=1280 REYNARD_TEST_MONITOR_HEIGHT=800 run_scaling "$typed"
+  [[ $(setting eDP-1) == "||1.333333" ]] || fail "monitor scaling takes $typed" "actual: $(setting eDP-1)"
+done
+pass "monitor scaling takes a scale as people write it"
+
+# A scale hard to use is only tried: not saved, with a timer to undo it that is
+# there before the change. Undone, every monitor is back where it was.
+fresh
+REYNARD_TEST_MONITOR_SCALE=2 REYNARD_TEST_OTHER_MONITOR_SCALE=1 run_scaling 12 >/dev/null
+[[ ! -e $settings_file ]] || fail "monitor scaling saves nothing it is only trying" "$(<"$settings_file")"
+grep -F 'on-active=15' "$timer_out" | grep -F 'monitor-scaling undo' >/dev/null || fail "monitor scaling sets a timer to undo it"
+grep -F 'scale = 12' "$eval_out" >/dev/null || fail "monitor scaling applies the one it tries"
+rm "$eval_out"
+run_scaling undo
+[[ $(<"$eval_out") == 'hl.monitor({ output = "eDP-1", mode = "2880x1800@120.0", position = "0x0", scale = 2 }) hl.monitor({ output = "DP-1", mode = "3840x2160@60.0", position = "1440x0", scale = 1 })' ||
+  $(<"$eval_out") == 'hl.monitor({ output = "DP-1", mode = "3840x2160@60.0", position = "1440x0", scale = 1 }) hl.monitor({ output = "eDP-1", mode = "2880x1800@120.0", position = "0x0", scale = 2 })' ]] ||
+  fail "monitor scaling undoes the whole change" "$(<"$eval_out")"
+if run_scaling keep 2>/dev/null; then fail "monitor scaling keeps nothing after undoing"; fi
+[[ ! -e $settings_file ]] || fail "monitor scaling saves nothing it undid"
+pass "monitor scaling tries a scale that is hard to use and puts it back"
 
 fresh
-REYNARD_TEST_MONITOR_SCALE=2 REYNARD_TEST_MONITOR_WIDTH=1280 REYNARD_TEST_MONITOR_HEIGHT=800 run_scaling up
-grep -F 'scale = 3.2' "$eval_out" >/dev/null || fail "monitor scaling up reaches approximated 3.2x"
-pass "monitor scaling up reaches approximated 3.2x"
-
+REYNARD_TEST_MONITOR_SCALE=2 run_scaling 12 >/dev/null
+REYNARD_TEST_MONITOR_SCALE=12 run_scaling keep
+[[ $(setting eDP-1) == "||12" ]] || fail "monitor scaling saves one that is kept" "actual: $(setting eDP-1)"
+if run_scaling undo 2>/dev/null; then fail "monitor scaling undoes nothing that was kept"; fi
 fresh
-REYNARD_TEST_MONITOR_SCALE=4 REYNARD_TEST_MONITOR_WIDTH=1280 REYNARD_TEST_MONITOR_HEIGHT=800 run_scaling down
-grep -F 'scale = 3.2' "$eval_out" >/dev/null || fail "monitor scaling down reaches approximated 3.2x"
-pass "monitor scaling down reaches approximated 3.2x"
-
-fresh
-REYNARD_TEST_MONITOR_SCALE=2 REYNARD_TEST_MONITOR_WIDTH=6016 REYNARD_TEST_MONITOR_HEIGHT=3384 run_scaling 1.25
-grep -F 'scale = 1.33333' "$eval_out" >/dev/null || fail "monitor scaling approximates explicit 1.25x"
-pass "monitor scaling approximates explicit 1.25x"
-
-fresh
-REYNARD_TEST_MONITOR_SCALE=2 REYNARD_TEST_MONITOR_WIDTH=1280 REYNARD_TEST_MONITOR_HEIGHT=800 run_scaling 3.2
-grep -F 'scale = 3.2' "$eval_out" >/dev/null || fail "monitor scaling accepts displayed approximate values"
-pass "monitor scaling accepts displayed approximate values"
-
-# On a mode where both 3x and 4x resolve to 4x, the duplicate is one step.
-fresh
-REYNARD_TEST_MONITOR_SCALE=4 REYNARD_TEST_MONITOR_WIDTH=1280 REYNARD_TEST_MONITOR_HEIGHT=804 run_scaling down
-grep -F 'scale = 2' "$eval_out" >/dev/null || fail "monitor scaling down skips duplicate 4x approximation"
-[[ $(setting eDP-1) == "||2" ]] || fail "monitor scaling down saves 2x after skipping duplicate approximation"
-pass "monitor scaling down skips duplicate approximation"
+if REYNARD_TEST_NO_TIMER=1 run_scaling 12 2>/dev/null; then fail "monitor scaling tries nothing without a way back"; fi
+[[ ! -e $eval_out && ! -e $try_file ]] || fail "monitor scaling changes nothing without a way back"
+pass "monitor scaling keeps one on request, and tries none without a way back"
 
 # A second change updates the monitor's line rather than adding another, and
 # the user's monitors.lua is never written.

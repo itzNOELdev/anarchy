@@ -1,18 +1,25 @@
 #!/bin/bash
 
 # reynard:summary=Arrange monitors by placing each at a position in the layout
-# reynard:args=NAME=XxY [NAME=XxY...] | --resized NAME OLD_MODE OLD_SCALE NEW_MODE NEW_SCALE
+# reynard:args=[--unsaved] NAME=XxY [NAME=XxY...] | [--unsaved] --resized NAME OLD_MODE OLD_SCALE NEW_MODE NEW_SCALE
 # reynard:examples=reynard hyprland monitor layout eDP-1=0x0 DP-1=1280x0 | reynard hyprland monitor layout --resized DP-1 6016x3384 2 5120x2880 2
 # reynard:hidden=true
 
 # Positions are in Hyprland's layout space: logical pixels, after each
 # monitor's scale. Every position is applied in one eval, so the monitors never
-# pass through a half-moved arrangement, and then saved for each monitor.
+# pass through a half-moved arrangement, and then saved for each monitor, unless
+# --unsaved says the change is only being tried.
 
 usage() {
   echo "Usage: reynard-hyprland-monitor-layout NAME=XxY [NAME=XxY...]"
   echo "       reynard-hyprland-monitor-layout --resized NAME OLD_SIZE OLD_SCALE NEW_SIZE NEW_SCALE [MODE [TRANSFORM]]"
 }
+
+unsaved=false
+if [[ ${1:-} == "--unsaved" ]]; then
+  unsaved=true
+  shift
+fi
 
 monitors_json=$(hyprctl monitors -j)
 resized_name=""
@@ -122,6 +129,10 @@ for arg in "$@"; do
 done
 
 hyprctl eval "$expr" >/dev/null
+
+if [[ $unsaved == "true" ]]; then
+  exit 0
+fi
 
 for i in "${!names[@]}"; do
   # The resized monitor saves the scale it was given, not one read back from

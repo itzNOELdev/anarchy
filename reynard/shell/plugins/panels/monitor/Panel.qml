@@ -7,6 +7,7 @@ import qs.Ui
 import qs.Commons
 import qs.Commons as Commons
 import "Model.js" as Model
+import "../../../Ui/ScaleModel.js" as ScaleModel
 
 Panel {
   id: root
@@ -52,7 +53,7 @@ Panel {
   //                  its brightness can be controlled.
   //   "textsize"   - single slider row, the same -1 sentinel; one size for
   //                  every display.
-  //   "scale"      - the shown display's scale presets.
+  //   "scale"      - the shown display's scales, three to a row, and Custom.
   //   "resolution" - the resolutions it advertises, when it has more than one
   //                  to offer.
   //   "refresh"    - the refresh rates its resolution offers, when one is
@@ -61,12 +62,11 @@ Panel {
   //                  external one to mirror it on.
   //   "layout"     - the arrangement of the displays; ctrl+h/j/k/l places
   //                  the shown one left of, below, above or right of the rest.
-  // Every section is one row: j/k steps between them, h/l moves a slider or
+  // Every section but the scales is one row: j/k steps between them, h/l moves a slider or
   // walks a row of pills, identical to bluetooth's header. r opens the shown
   // display's rotate menu from anywhere, which j/k and Enter then walk.
   // Mouse hover on a target updates root state via the components' `hovered`
   // signal so keyboard cursor and pointer share one highlight.
-  readonly property var scalePresets: ["1", "1.25", "1.5", "2", "3", "4"]
   // One entry per display that's on, in Hyprland's order, with the scales its
   // mode can reach and the resolutions it offers. Brightness stays out of it,
   // in brightnessLevels, so a slider moving doesn't rebuild the picker.
@@ -75,9 +75,6 @@ Panel {
     for (let i = 0; i < displays.length; i++) {
       const display = displays[i]
       if (!display || !display.name || !display.enabled || !(display.width > 0)) continue
-      // Matched here, on the plain arrays: once they're handed through a QML
-      // property they're no longer ones Array.isArray accepts.
-      const scales = Model.availableScales(scalePresets, display.width, display.height)
       const resolutions = Model.resolutionOptions(display.availableModes, display.width, display.height)
       list.push({
         name: display.name,
@@ -87,8 +84,7 @@ Panel {
         width: display.width,
         height: display.height,
         current: display.width + "x" + display.height,
-        scales: scales,
-        scaleIndex: Model.matchingScaleIndex(scales, display.scale, display.width, display.height),
+        display: display,
         resolutions: resolutions.length > 1 ? resolutions : [],
         refreshes: Model.refreshOptions(display.availableModes, display.width, display.height),
         refreshRate: Number(display.refreshRate) || 0,
@@ -240,7 +236,7 @@ Panel {
     if (segments.length > 1) list.push("displays")
     if (currentBrightness >= 0) list.push("brightness")
     list.push("textsize")
-    if (current && current.scales.length > 0) list.push("scale")
+    if (current && current.display.scales) list.push("scale")
     if (current && current.resolutions.length > 0) list.push("resolution")
     if (current && current.refreshes.length > 0) list.push("refresh")
     if (mirrorAvailable) list.push("mirror")
@@ -250,7 +246,7 @@ Panel {
 
   function sectionCount(section) {
     if (section === "displays") return segments.length
-    if (section === "scale") return current ? current.scales.length : 0
+    if (section === "scale") return current && current.display.scales ? current.display.scales.buttons.length + 1 : 0
     if (section === "resolution") return current ? current.resolutions.length : 0
     if (section === "refresh") return current ? current.refreshes.length : 0
     if (section === "mirror") return mirrorModes.length
@@ -279,11 +275,21 @@ Panel {
   function moveCursor(delta) {
     var sections = visibleSections
     if (!sections || sections.length === 0) return
+    // The scales are several rows, so the cursor crosses those first.
+    if (focusSection === "scale") {
+      const within = ScaleModel.vertical(selectedIndex, delta, sectionCount("scale"))
+      if (within >= 0) {
+        selectedIndex = within
+        return
+      }
+    }
     var sIdx = sections.indexOf(focusSection)
     var next = sIdx < 0 ? 0 : Math.max(0, Math.min(sections.length - 1, sIdx + delta))
     if (next === sIdx) return
     focusSection = sections[next]
     selectedIndex = sectionFirstIndex(focusSection)
+    if (focusSection === "scale" && delta < 0)
+      selectedIndex = (ScaleModel.rows(sectionCount("scale")) - 1) * 3
   }
 
   // h/l: a slider moves, the picker shows the next display and a row of pills
@@ -308,8 +314,8 @@ Panel {
       return
     }
     if (!current) return
-    if (focusSection === "scale" && selectedIndex >= 0 && selectedIndex < current.scales.length)
-      setScale(current.name, current.scales[selectedIndex])
+    if (focusSection === "scale" && selectedIndex >= 0)
+      panelContent.scaleChooser.activate(selectedIndex)
     else if (focusSection === "resolution" && selectedIndex >= 0 && selectedIndex < current.resolutions.length)
       setResolution(current.name, current.resolutions[selectedIndex])
     else if (focusSection === "refresh" && selectedIndex >= 0 && selectedIndex < current.refreshes.length)
@@ -864,6 +870,9 @@ Panel {
       id: keyCatcher
       property alias scrollArea: scrollArea
       property alias layoutMap: layoutMap
+      property alias scaleChooser: chooser
+      // Typing a scale takes every key.
+      blocked: chooser.editing
       reorderable: root.rotateMenuName === "" && root.cursorActive && root.focusSection === "layout"
       reorderableSideways: reorderable
       onReorderRequested: function(dy) { root.placeShown(dy < 0 ? "above" : "below") }
@@ -879,17 +888,21 @@ Panel {
           if (dy !== 0) root.rotateMenuIndex = Math.max(0, Math.min(3, root.rotateMenuIndex + dy))
           return
         }
+        if (chooser.asking) { chooser.movePrompt(dx || dy); return }
         if (!root.cursorActive) { root.cursorActive = true; return }
         if (dy !== 0) root.moveCursor(dy)
         else if (dx !== 0) root.moveCursorH(dx)
       }
       onActivateRequested: {
         if (root.rotateMenuName !== "") root.applyRotateMenu()
+        else if (chooser.asking) chooser.answer()
         else if (root.cursorActive) root.activateCursor()
       }
-      // Esc closes the rotate menu first, then the panel.
+      // Esc closes the rotate menu first, or says no to what the scales ask,
+      // then closes the panel.
       onCloseRequested: {
         if (root.rotateMenuName !== "") root.closeRotateMenu()
+        else if (chooser.asking) chooser.dismiss()
         else root.close()
       }
       onTabRequested: function(direction) { root.switchPanel(direction) }
@@ -1159,12 +1172,12 @@ Panel {
 
           // ---------- Scale ----------
           PanelSeparator {
-            visible: root.current !== null && root.current.scales.length > 0
+            visible: root.current !== null && !!root.current.display.scales
             foreground: root.bar.foreground
           }
 
           Column {
-            visible: root.current !== null && root.current.scales.length > 0
+            visible: root.current !== null && !!root.current.display.scales
             width: parent.width
             spacing: Style.space(6) + panelColumn.sliderInset
             bottomPadding: panelColumn.sliderInset
@@ -1175,26 +1188,20 @@ Panel {
               fontFamily: root.bar.fontFamily
             }
 
-            Grid {
-              id: scaleGrid
+            ScaleChooser {
+              id: chooser
               width: parent.width
-              columns: Math.max(1, root.current ? root.current.scales.length : 1)
-              spacing: Style.spacing.xs
-
-              readonly property real cellWidth: (width - spacing * (columns - 1)) / columns
-
-              Repeater {
-                model: root.current ? root.current.scales : []
-
-                ScalePill {
-                  required property string modelData
-                  required property int index
-
-                  scaleValue: modelData
-                  scaleIndex: index
-                  width: scaleGrid.cellWidth
-                }
-              }
+              display: root.current ? root.current.display : null
+              foreground: root.bar.foreground
+              fontFamily: root.bar.fontFamily
+              cursor: root.cursorActive && root.focusSection === "scale" && !asking ? root.selectedIndex : -1
+              onChosen: function(scale) { root.setScale(root.current.name, scale) }
+              onKept: root.runAction(["reynard-hyprland-monitor-scaling", "keep"])
+              onUndone: root.runAction(["reynard-hyprland-monitor-scaling", "undo"])
+              onExpired: root.refresh()
+              onPointed: function(index) { root.pointAt("scale", index) }
+              onReveal: function(item) { Qt.callLater(root.ensureCursorVisible, item) }
+              onEditingChanged: if (!editing) keyCatcher.forceActiveFocus()
             }
           }
 
@@ -1466,27 +1473,6 @@ Panel {
         }
       }
     }
-  }
-
-  component ScalePill: Button {
-    id: pill
-    required property string scaleValue
-    required property int scaleIndex
-
-    text: root.current ? Commons.I18n.formatNumber(Model.cleanScale(scaleValue, root.current.width, root.current.height)) + "x" : ""
-    fontSize: Style.font.caption
-    foreground: root.bar.foreground
-    fontFamily: root.bar.fontFamily
-    horizontalPadding: Style.spacing.sm
-    verticalPadding: Style.spacing.controlPaddingY
-    bordered: true
-
-    active: root.current !== null && root.current.scaleIndex === scaleIndex
-    hasCursor: root.cursorActive && root.focusSection === "scale" && root.selectedIndex === scaleIndex
-    onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(pill)
-
-    onClicked: if (root.current) root.setScale(root.current.name, scaleValue)
-    onHovered: function(isHovered) { if (isHovered) root.pointAt("scale", pill.scaleIndex) }
   }
 
   component ResolutionPill: Button {

@@ -42,8 +42,15 @@ brightness_json=$(for file in "$brightness_dir"/*; do
   [[ -f $file ]] && printf '%s\t%s\n' "${file##*/}" "$(<"$file")"
 done | jq -R -n '[inputs | split("\t") | select(.[1] | test("^[0-9]+$")) | {(.[0]): (.[1] | tonumber)}] | add // {}')
 
+# What each display can be scaled to, and the scale being tried on one until its
+# time is up (see reynard-hyprland-monitor-scaling).
+scales_json=$(reynard-hyprland-monitor-scales "$monitors_json" 2>/dev/null)
+try_json=$(jq -c 'select(.until > now * 1000) | {(.name): .until}' \
+  "${XDG_RUNTIME_DIR:-/run/user/$UID}/reynard/monitor-scale-try.json" 2>/dev/null)
+
 printf '%s\n' "$monitors_json" | jq -c --argjson brightness "$brightness_json" \
-  '[.[] | {name, make, model, enabled:(.disabled != true), focused:(.focused == true), width, height, physicalWidth, physicalHeight, refreshRate, scale, x, y, transform, mirrorOf, availableModes:(.availableModes // []), brightness:($brightness[.name] // null)}]'
+  --argjson scales "${scales_json:-{\}}" --argjson try "${try_json:-{\}}" \
+  '[.[] | {name, make, model, enabled:(.disabled != true), focused:(.focused == true), width, height, physicalWidth, physicalHeight, refreshRate, scale, x, y, transform, mirrorOf, availableModes:(.availableModes // []), brightness:($brightness[.name] // null), scales:($scales[.name] // null), tryingUntil:($try[.name] // null)}]'
 
 # Whether the mirror is Reynard's own, which the panel can turn back off.
 if reynard-hyprland-toggle-enabled internal-monitor-mirror; then
