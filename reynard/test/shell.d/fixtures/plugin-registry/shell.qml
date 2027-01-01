@@ -141,11 +141,6 @@ ShellRoot {
     registry.firstPartyDir = ""
 
     root.assertDeepEqual(pluginIds(), [
-      "reynard.bar",
-      "reynard.first-widget",
-      "reynard.future-auth",
-      "reynard.grouped-panel",
-      "reynard.hybrid",
       "local.bar",
       "local.first-widget",
       "local.future-auth",
@@ -153,6 +148,11 @@ ShellRoot {
       "local.hybrid",
       "local.tray",
       "local.weather",
+      "reynard.bar",
+      "reynard.first-widget",
+      "reynard.future-auth",
+      "reynard.grouped-panel",
+      "reynard.hybrid",
       "third.bar",
       "third.begin-widget",
       "third.center-widget",
