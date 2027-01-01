@@ -38,7 +38,7 @@ APPS=(
 # What the desktop's commands call.
 TOOLS=(
   grim slurp wtype pamixer ffmpegthumbnailer ImageMagick qrencode zbar tesseract yt-dlp
-  fastfetch inxi plocate tldr tree-sitter-cli whois tmux luarocks ruby cmake fakeroot
+  fastfetch inxi plocate tldr tree-sitter-cli whois tmux lua luarocks ruby cmake fakeroot
   bluez-tools gvfs-mtp gvfs-nfs gvfs-smb bsdtar libheif-tools libxkbcommon-utils
   util-linux-script perl-JSON-PP vips vips-tools xrandr mariadb-connector-c libpq
   compat-lua herdr usage playwright-cli disktree try ssh-tpm-agent pi-coding-agent

@@ -15,7 +15,8 @@
 -- hl.monitor({ output = "desc:Dell Inc. DELL U2723QE", mode = "preferred", position = "auto", scale = 1.5 })
 -- reynard_monitor_panel_settings = false
 
--- Scale every monitor without a choice of its own (Reynard picks "auto").
+-- Scale every monitor without a choice of its own (Reynard
+-- starts each at the one that suits its size and resolution).
 -- hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1.6 })
 
 -- GTK and XWayland scale, a whole number (Reynard sets 2 until a scale is
@@ -26,8 +27,7 @@
 -- hl.monitor({ output = "DP-3", disabled = true })
 
 -- Run a mode the panel doesn't offer: a resolution below 1080p or of another
--- shape, a fast rate at a resolution other than the current one, or a scale
--- outside its presets.
+-- shape, or a fast rate at a resolution other than the current one.
 -- hl.monitor({ output = "DP-2", mode = "2560x1440@144", position = "auto", scale = 1.5 })
 
 -- 10-bit color.

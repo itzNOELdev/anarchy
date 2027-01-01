@@ -23,10 +23,11 @@ applied, env, handlers, monitors, identities = {}, {}, {}, {}, {}
 
 hl = {
   get_monitors = function() return monitors end,
-  monitor = function(spec) applied[#applied + 1] = spec end,
   env = function(name, value) env[name] = value end,
   on = function(name, handler) handlers[name] = handler end,
 }
+
+function record(spec) applied[#applied + 1] = spec end
 
 o = { workspaces = { identities = function() return identities end } }
 
@@ -39,6 +40,11 @@ end
 function load_module()
   applied, env = {}, {}
   package.loaded["default.hypr.monitor-settings"] = nil
+  package.loaded["default.hypr.monitor-start"] = nil
+  hl.monitor = record
+  require("default.hypr.monitor-start").watch()
+  for _, spec in ipairs(rules or {}) do hl.monitor(spec) end
+  applied = {}
   return require("default.hypr.monitor-settings")
 end
 
@@ -138,12 +144,40 @@ check(#applied == 0 and env.GDK_SCALE == nil, "applies nothing with the panel'"'
 ' || fail "monitor settings stay out of the way when switched off in monitors.lua"
 pass "monitor settings stay out of the way when switched off in monitors.lua"
 
-# Until something is saved, monitors.lua alone decides, GDK_SCALE included.
+# Until something is saved, a scale in monitors.lua decides, GDK_SCALE included.
 rm -f "$settings"
 run_lua '
 plug("eDP-1", "LG Display 0x0804", { width = 2880, height = 1800, refresh_rate = 120, scale = 2, x = 0, y = 0 })
+rules = { { output = "", scale = 2 } }
 load_module()
 check(#applied == 0 and env.GDK_SCALE == nil, "applies nothing without saved settings")
 ' || fail "monitor settings leave monitors.lua alone until something is saved"
 pass "monitor settings leave monitors.lua alone until something is saved"
 
+# A monitor nobody chose a scale for starts at the one that suits it, and one a
+# rule names a scale for keeps that, whether by connector, by description or for
+# every monitor.
+rm -f "$settings"
+run_lua '
+plug("eDP-1", "LG", { description = "LG Display", width = 1920, height = 1080, physical_width = 309, physical_height = 174, scale = 1, x = 0, y = 0 })
+plug("DP-1", "Dell", { description = "Dell Inc. U2723QE 1", width = 3840, height = 2160, physical_width = 597, physical_height = 336, scale = 2, x = 1920, y = 0 })
+rules = { { output = "", mode = "highrr", scale = "auto" } }
+load_module()
+check(#applied == 2 and applied[1].output == "eDP-1" and applied[1].scale == 1.25, "starts a 14 inch 1080p screen at 1.25")
+check(applied[1].mode == "highrr", "keeps what the rule for every monitor says")
+check(applied[2].output == "DP-1" and applied[2].scale == 1.5, "starts a 27 inch 4K monitor at 1.5")
+applied = {}
+monitors[2].scale = 1.5
+handlers["monitor.added"]({ name = "DP-1" })
+check(#applied == 0, "leaves a monitor already at its starting scale alone")
+check(env.GDK_SCALE == nil, "leaves GDK_SCALE alone until a scale is chosen")
+
+rules = { { output = "eDP-1", scale = 1 }, { output = "desc:Dell Inc. U2723QE", bitdepth = 10 } }
+load_module()
+check(#applied == 1 and applied[1].output == "desc:Dell Inc. U2723QE" and applied[1].scale == 1.5,
+  "leaves a chosen scale alone, and adds to the rule a monitor has")
+rules = { { output = "", scale = 1.6 } }
+load_module()
+check(#applied == 0, "a scale for every monitor is a choice for each")
+' || fail "monitors start at the scale that suits them unless one was chosen"
+pass "monitors start at the scale that suits them unless one was chosen"

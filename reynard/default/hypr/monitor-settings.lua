@@ -14,9 +14,10 @@
 -- saved, so plugging it back in doesn't reconfigure it for nothing.
 --
 -- Setting reynard_monitor_panel_settings = false in hypr/monitors.lua leaves
--- that file alone in charge, GDK_SCALE included.
+-- that file alone in charge, GDK_SCALE and the starting scale included.
 
 local paths = require("default.hypr.paths")
+local start = require("default.hypr.monitor-start")
 
 local STATE_FILE = paths.state_home .. "/reynard/monitors/settings"
 
@@ -114,22 +115,26 @@ local function set_gdk_scale(settings, identities)
   end
 end
 
--- Apply the saved settings of the connected monitors, or just of `only`. While
--- the config loads every one is applied, since the rules just read from
--- hypr/monitors.lua would otherwise win; afterwards one already running as
--- saved is left alone.
+-- Apply the saved settings of the connected monitors, or just of `only`, and
+-- start the rest at the scale that suits them. While the config loads every one
+-- is applied, since the rules just read from hypr/monitors.lua would otherwise
+-- win; afterwards one already running as it should is left alone.
 function M.apply(loading, only)
   local settings = load()
-  if next(settings) == nil then
-    return
-  end
-
   local identities = o.workspaces.identities()
+
   for _, monitor in ipairs(hl.get_monitors()) do
-    local saved = settings[identities[monitor.name]]
-    if not monitor.is_mirror and saved and (not only or monitor.name == only)
-        and (loading or not matches(monitor, saved)) then
-      hl.monitor(rule(monitor.name, saved))
+    if not monitor.is_mirror and (not only or monitor.name == only) then
+      local saved = settings[identities[monitor.name]]
+      if saved and (loading or not matches(monitor, saved)) then
+        hl.monitor(rule(monitor.name, saved))
+      end
+      if not (saved and saved.scale) and _G.reynard_monitor_panel_settings ~= false then
+        local first = start.rule(monitor)
+        if first and (loading or not matches(monitor, { scale = first.scale })) then
+          start.apply(first)
+        end
+      end
     end
   end
 

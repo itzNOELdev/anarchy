@@ -1,8 +1,11 @@
 -- Reynard's monitor defaults: every monitor at its preferred mode, placed
--- automatically, at the scale Hyprland picks for it. The display panel's
--- choices for a monitor (default/hypr/monitor-settings.lua) and anything in
--- hypr/monitors.lua load after these and win.
+-- automatically. The display panel's choices for a monitor
+-- (default/hypr/monitor-settings.lua) and anything in hypr/monitors.lua load
+-- after these and win; a monitor nobody chose a scale for starts at the one
+-- that suits it best (default/hypr/monitor-start.lua), which takes over from
+-- "auto" as soon as the monitor is there to measure.
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+require("default.hypr.monitor-start").watch()
 
 -- GDK_SCALE is the factor GTK draws its own UI at, which sizes X11/XWayland
 -- windows: Reynard leaves those unscaled by the compositor so they stay crisp.
