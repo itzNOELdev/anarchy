@@ -213,7 +213,7 @@ printf "%%s" "$*" >"$REYNARD_TEST_SHELL_LOG"
 chmod +x "$mock_bin/reynard-shell"
 REYNARD_TEST_SHELL_LOG="$test_tmp/shell" reynard-agent --pick
 [[ $(<"$test_tmp/shell") == "reynard.agents open" ]] ||
-  fail "--pick opens the agents panel when none is set" "$(<"$shell_log")"
+  fail "--pick opens the agents panel when none is set" "$(<"$test_tmp/shell")"
 [[ ! -s $launch_log ]] || fail "--pick starts nothing when no agent is set"
 pass "--pick opens the agents panel when none is set"
 
@@ -295,7 +295,7 @@ for selection in "${!expected_agents[@]}"; do
   : >"$stub_log"
   : >"$install_log"
   REYNARD_TEST_AGENT_INSTALLED=true reynard-default-agent "$selection"
-  [[ $(reynard-default-agent) == $expected ]] || fail "default agent canonicalizes $selection"
+  [[ $(reynard-default-agent) == "$expected" ]] || fail "default agent canonicalizes $selection"
 
   # The extension comes with signing in to a Claude subscription, not with
   # choosing a default.
