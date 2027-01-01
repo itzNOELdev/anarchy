@@ -511,6 +511,26 @@ Rectangle {
                 // A long app name ends in … rather than running past the button.
                 StashText { Layout.leftMargin: 14; Layout.fillWidth: true; text: openButton.text; elide: Text.ElideRight; color: theme.accentForeground; font.weight: Font.DemiBold }
                 StashText { Layout.rightMargin: 14; text: "⏎"; color: theme.accentForeground }
+                AbstractButton {
+                    visible: openButton.archiveCandidate && !pane.folderPane.inTrash
+                    Layout.fillHeight: true
+                    implicitWidth: Math.round(42 * theme.textScale)
+                    Accessible.name: qsTr("Open With")
+                    hoverEnabled: true
+                    StashToolTip { visible: parent.hovered; text: qsTr("Open With") }
+                    background: Rectangle {
+                        color: parent.hovered ? Qt.alpha(theme.accentForeground, 0.12) : "transparent"
+                        Rectangle { width: 1; height: parent.height; color: Qt.alpha(theme.accentForeground, 0.3) }
+                    }
+                    contentItem: StashText {
+                        text: "▾"
+                        size: 17
+                        color: theme.accentForeground
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    onClicked: pane.folderPane.openOpenWith(pane.item.path, pane.type)
+                }
             }
         }
     }
