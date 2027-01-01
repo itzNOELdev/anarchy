@@ -24,7 +24,11 @@ staged_image_present() {
 
   local status_json
   status_json=$(bootc status --format json 2>/dev/null) || {
-    (( EUID != 0 )) && status_json=$(sudo -n bootc status --format json 2>/dev/null) || return 1
+    # Somebody who isn't an administrator can't ask bootc, but can see this.
+    (( EUID != 0 )) && status_json=$(sudo -n bootc status --format json 2>/dev/null) || {
+      [[ -e /run/ostree/staged-deployment ]]
+      return
+    }
   }
 
   jq -e '.status.staged != null' <<<"$status_json" >/dev/null 2>&1

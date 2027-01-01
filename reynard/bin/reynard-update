@@ -76,10 +76,13 @@ if [[ ${1:-} == "-y" ]] || reynard-update-confirm; then
   # Each step prints its own outcome on the terminal; nothing here re-reports
   # it. A failed step never stops the later ones.
   image_rc=0
-  if is_admin; then
+  if may update; then
     reynard-update-image || image_rc=$?
   else
     echo -e "\n$(reynard-i18n update.imageAdmins)"
+    if [[ $(permission_of "$(id -un)" update) == "ask" ]]; then
+      reynard-i18n update.imageAsk
+    fi
   fi
 
   if (( image_rc == 0 )); then

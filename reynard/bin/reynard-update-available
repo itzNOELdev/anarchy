@@ -6,8 +6,8 @@ set -euo pipefail
 
 source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../default/helpers/as-root.sh"
 
-# What this finds only an administrator can install.
-if ! is_admin; then
+# What this finds only an administrator can install, or who they let.
+if ! may update; then
   echo "An administrator updates this computer"
   exit 1
 fi

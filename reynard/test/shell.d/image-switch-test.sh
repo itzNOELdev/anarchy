@@ -101,6 +101,14 @@ grep -qx 'pkexec bootc switch ghcr.io/reynard-linux/reynard-dx:latest' "$log" ||
 pass "image-switch lets an administrator approve it for somebody else"
 
 : >"$log"
+echo '{"default":{"edition":"deny"}}' >"$test_tmp/permissions.json"
+if REYNARD_ADMIN_GROUP=nobody-here REYNARD_PERMISSIONS_FILE="$test_tmp/permissions.json" "$ROOT/bin/reynard-update-image-switch" dx >/dev/null 2>&1; then
+  fail "image-switch refuses somebody administrators don't let"
+fi
+[[ ! -s $log ]] || fail "a refused switch never asks for a password" "$(cat "$log")"
+pass "image-switch refuses somebody administrators don't let"
+
+: >"$log"
 if "$ROOT/bin/reynard-update-image-switch" mx >"$test_tmp/out" 2>&1; then
   fail "image-switch refuses an unknown edition"
 fi

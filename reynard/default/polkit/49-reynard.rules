@@ -43,12 +43,87 @@
     });
   }
 
+  // What administrators let the others do, which reynard-user writes to
+  // /etc/polkit-1/rules.d/10-reynard-permissions.rules. Taken here each time the
+  // rules load, as polkit would keep the old list once that file is gone or broken.
+  var permissions = typeof reynardPermissions == "object" && reynardPermissions || {};
+  reynardPermissions = null;
+
+  function own(object, key) {
+    return object && Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined;
+  }
+
+  function choice(user, key) {
+    return own(own(permissions.users, user), key) || own(permissions["default"], key) || "ask";
+  }
+
+  // What each permission covers: the first that matches counts. The ones marked
+  // false can be refused but never given away, as they amount to root.
+  var printer = "[A-Za-z0-9_.@][A-Za-z0-9_.@-]{0,126}";
+  var port = " --(add|remove)-port=[0-9]{1,5}(-[0-9]{1,5})?/(tcp|udp)";
+  var commands = [
+    ["update", "/usr/bin/bootc upgrade", true],
+    ["edition", "/usr/bin/bootc switch ghcr\\.io/reynard-linux/reynard-(sx|gx|dx)(-nvidia)?:latest", true],
+    ["system", bin + "dns (Cloudflare|Google|AliDNS|DHCP)", true],
+    ["system", bin + "dns .*", false],
+    ["system", bin + "region-root (cn|global)", true],
+    ["devices", "/usr/s?bin/lpadmin -x " + printer, true],
+    ["devices", "/usr/bin/systemctl (enable|disable) --now firewalld", true],
+    ["devices", "/usr/s?bin/firewall-offline-cmd(" + port + "){1,2}", true]
+  ];
+  var actions = [
+    ["firmware", "org\\.freedesktop\\.fwupd\\.(update|downgrade)-(internal|hotplug)-trusted", true],
+    ["firmware", "org\\.freedesktop\\.fwupd\\.(update|downgrade)-.*", false],
+    ["power", "org\\.freedesktop\\.login1\\.(power-off|reboot|halt)-multiple-sessions", true],
+    ["apps", "org\\.freedesktop\\.Flatpak\\.(app|runtime)-(install|uninstall)", true],
+    ["apps", "org\\.freedesktop\\.Flatpak\\.install-bundle", false],
+    ["system", "org\\.freedesktop\\.hostname1\\.set-(static-)?hostname", true],
+    ["system", "org\\.freedesktop\\.timedate1\\.set-timezone", true],
+    ["system", "org\\.freedesktop\\.NetworkManager\\.settings\\.modify\\.(hostname|global-dns)", true],
+    ["devices", "org\\.freedesktop\\.NetworkManager\\.settings\\.modify\\.system", true],
+    ["devices", "org\\.opensuse\\.cupspkhelper\\.mechanism\\.(printer-.*|printeraddremove|class-edit|devices-get|job-not-owned-edit)", true],
+    ["devices", "org\\.opensuse\\.cupspkhelper\\.mechanism\\.(all-edit|server-settings)", false],
+    ["devices", "org\\.fedoraproject\\.FirewallD1\\.(all|config|policies)(\\.info)?", true],
+    ["devices", "org\\.fedoraproject\\.FirewallD1\\.direct", false]
+  ];
+
+  function covered(list, text) {
+    for (var i = 0; i < list.length; i++) {
+      if (new RegExp("^(" + list[i][1] + ")$").test(text)) {
+        return list[i];
+      }
+    }
+    return null;
+  }
+
+  // For everyone but administrators. Nothing is what it would be without a list.
+  function permitted(found, action, subject, here) {
+    var key = found[0];
+    // The system's apps can need a new runtime in an update.
+    if (action.id == "org.freedesktop.Flatpak.runtime-install" && choice(subject.user, "update") == "allow") {
+      key = "update";
+    }
+    var chosen = choice(subject.user, key);
+    if (chosen == "deny") {
+      return polkit.Result.NO;
+    }
+    if (chosen == "allow" && found[2] && here) {
+      return polkit.Result.YES;
+    }
+    // Fedora lets anyone at the screen do these. New firmware is there for
+    // everybody, and shutting down ends what the others who are signed in left open.
+    return key == "firmware" || key == "power" ? polkit.Result.AUTH_ADMIN : null;
+  }
+
   polkit.addRule(function (action, subject) {
     var administrator = subject.isInGroup("wheel");
     var here = subject.active && subject.local;
 
+    var found = covered(actions, action.id);
+
     if (action.id == "org.freedesktop.policykit.exec" && action.lookup("user") == "root") {
       var line = String(action.lookup("command_line"));
+      found = covered(commands, line);
       if (matches(anyone, line)) {
         return administrator || here ? polkit.Result.YES : polkit.Result.NO;
       }
@@ -76,11 +151,8 @@
       return polkit.Result.YES;
     }
 
-    // Fedora lets anyone at the screen do these. New firmware is there for
-    // everybody, and shutting down ends what the others who are signed in left open.
-    if (!administrator && (/^org\.freedesktop\.fwupd\.(update|downgrade)-/.test(action.id) ||
-        /^org\.freedesktop\.login1\.(power-off|reboot|halt)-multiple-sessions$/.test(action.id))) {
-      return polkit.Result.AUTH_ADMIN;
+    if (found && !administrator) {
+      return permitted(found, action, subject, here);
     }
   });
 })();

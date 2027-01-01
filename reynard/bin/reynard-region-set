@@ -19,7 +19,8 @@ if (( $# != 1 )) || [[ $1 != "cn" && $1 != "global" ]]; then
   exit 1
 fi
 region=$1
-environment="$REYNARD_PATH/default/regions/$region/environment.conf"
+
+needs_permission system
 
 # sudo remembers a password per terminal and script(1) opens a new one, so
 # start the update's log here, as reynard-channel-set does: the update this
@@ -40,17 +41,9 @@ fi
 # pick it back up rather than dying silently under set -e.
 trap 'echo -e "\nThe edition switch did not complete. Review the error above, then rerun: reynard-region-set '"$region"'" >&2' ERR
 
-# In one go, for one password. The second file is the region's developer-tool
-# mirrors, from the next restart.
-# shellcheck disable=SC2016 # expands in the shell that runs as root
-as_root bash -c '
-  set -e
-  install -D -m 644 /dev/stdin /etc/reynard/region <<<"$1"
-  if [[ -f $2 ]]; then
-    install -D -m 644 "$2" /etc/environment.d/60-reynard-region.conf
-  else
-    rm -f /etc/environment.d/60-reynard-region.conf
-  fi' _ "$region" "$environment"
+# One command for one password, and always the packaged copy, as the polkit
+# rules name it.
+as_root /usr/share/reynard/bin/reynard-region-root "$region"
 
 # The registries only a config file points elsewhere: another edition's copies
 # go while they match what it shipped, then this edition's fill in what is

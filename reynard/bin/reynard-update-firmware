@@ -4,6 +4,10 @@
 
 set -e
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+
+needs_permission firmware
+
 echo -e "\e[32mUpdate Firmware\e[0m"
 
 if reynard-cmd-missing fwupdmgr; then

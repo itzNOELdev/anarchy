@@ -320,3 +320,12 @@ for action in reboot shutdown firmware; do
   done
   pass "$action takes an administrator while somebody else is signed in"
 done
+
+for action in reboot shutdown; do
+  CAN_END=no run_power_command "$action" || fail "$action is scheduled for somebody who isn't allowed"
+  : >"$call_log"
+  ! CAN_END=no bash "$CALL_LOG.worker" || fail "$action fails for somebody who isn't allowed"
+  ! grep -qE '^(pkexec|timeout|systemctl|reynard-state) ' "$call_log" || fail "$action leaves everything open for somebody who isn't allowed" "$(<"$call_log")"
+  grep -q "^reynard-notification-send .*aren't allowed" "$call_log" || fail "$action says it isn't allowed" "$(<"$call_log")"
+done
+pass "a refused shutdown closes nothing and says why"

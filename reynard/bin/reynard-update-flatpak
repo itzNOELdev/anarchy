@@ -4,6 +4,8 @@
 
 set -e
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+
 if ! reynard-cmd-present flatpak; then
   echo "flatpak is not installed; skipping Flatpak update."
   exit 0
@@ -18,6 +20,6 @@ flock 9
 
 flatpak update --user -y 9>&-
 
-if [[ -n $(flatpak list --system --columns=application 2>/dev/null || true) ]]; then
+if may update && [[ -n $(flatpak list --system --columns=application 2>/dev/null || true) ]]; then
   flatpak update --system -y 9>&-
 fi

@@ -70,8 +70,8 @@ fi
 
 if [[ ! -f $TPM_KEY.tpm ]]; then
   if [[ ! -r $TPM_DEVICE || ! -w $TPM_DEVICE ]]; then
-    if ! is_admin; then
-      echo "Only administrators can use this computer's TPM. Run ssh-keygen for a key of your own." >&2
+    if ! may tpm; then
+      echo "You aren't allowed to use this computer's TPM. Run ssh-keygen for a key of your own." >&2
       exit 1
     fi
     echo "reynard-security-ssh-key: this computer has a TPM, but this session can't use it." >&2

@@ -52,6 +52,11 @@ PACKAGED_PATH=/usr/share/reynard/bin/reynard-dns
 require_root() {
   if (( EUID == 0 )); then
     return
+  fi
+  source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../default/helpers/as-root.sh"
+  needs_permission system
+  if ! is_admin; then
+    exec pkexec "$PACKAGED_PATH" "$@"
   elif [[ -t 0 && $1 == "Custom" ]]; then
     exec sudo "$PACKAGED_PATH" "$@"
   else

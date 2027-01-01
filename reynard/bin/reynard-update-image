@@ -12,6 +12,8 @@ if ! reynard-cmd-present bootc; then
   exit 0
 fi
 
+needs_permission update
+
 echo -e "\e[32m\n$(reynard-i18n update.image)\e[0m"
 
 as_root bootc upgrade

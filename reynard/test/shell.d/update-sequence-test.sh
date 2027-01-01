@@ -91,6 +91,11 @@ case "$1" in
 esac
 SH
 
+cat >"$stub_bin/pkexec" <<'SH'
+#!/bin/bash
+exec "$@"
+SH
+
 cat >"$stub_bin/flatpak" <<'SH'
 #!/bin/bash
 printf 'flatpak %s\n' "$*" >>"$CALL_LOG"
@@ -153,7 +158,7 @@ cat >"$stub_bin/id" <<'SH'
 exec /usr/bin/id "$@"
 SH
 
-chmod +x "$stub_bin"/{bootc,flatpak,brew,mise,id}
+chmod +x "$stub_bin"/{bootc,flatpak,brew,mise,id,pkexec}
 
 run_update() {
   rm -rf "$state_flag_dir" && mkdir -p "$state_flag_dir"
@@ -203,6 +208,9 @@ pass "image failure skips clearing indicator, still runs remaining steps, and ex
 # 4. test_brew_left_alone
 TEST_GROUPS="bo" REYNARD_ADMIN_GROUP=nobody-here run_update -y || fail "an update by somebody who is no administrator should exit 0"
 ! grep -q '^bootc upgrade' "$test_tmp/calls" || fail "only an administrator updates the system image" "$(cat "$test_tmp/calls")"
+echo '{"default":{"update":"allow"}}' >"$test_tmp/permissions.json"
+TEST_GROUPS="bo" REYNARD_ADMIN_GROUP=nobody-here REYNARD_PERMISSIONS_FILE="$test_tmp/permissions.json" run_update -y || fail "an update by somebody who may should exit 0"
+grep -q 'bootc upgrade' "$test_tmp/calls" || fail "somebody administrators let updates the system image" "$(cat "$test_tmp/calls")"
 grep -Fx 'mise up' "$test_tmp/calls" >/dev/null || fail "somebody who is no administrator updates their own tools" "$(cat "$test_tmp/calls")"
 ! grep -q '^brew' "$test_tmp/calls" || fail "only an administrator updates everyone's Homebrew" "$(cat "$test_tmp/calls")"
 TEST_BREW_LIST="" run_update -y || fail "an update with nothing from Homebrew should exit 0"

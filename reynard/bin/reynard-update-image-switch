@@ -27,6 +27,8 @@ case "$edition" in
     ;;
 esac
 
+needs_permission edition
+
 suffix="-$edition"
 if reynard-hw-nvidia; then
   suffix+="-nvidia"

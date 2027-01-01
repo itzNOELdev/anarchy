@@ -7,7 +7,12 @@
 # reynard:subcommand=admin <username> <on|off> — Make somebody an administrator, or stop them being one
 # reynard:subcommand=password <username> — Give somebody who forgot theirs a new password
 # reynard:subcommand=name <username> <full name> — Change the name the login screen shows
-# reynard:examples=reynard user list | reynard user add ann --name "Ann Lee" | reynard user admin ann on
+# reynard:subcommand=permissions [<username>] [--json] — What the people who aren't administrators may do
+# reynard:subcommand=allow <username|--default> <permission> — Let somebody do something, or everybody who isn't an administrator
+# reynard:subcommand=ask <username|--default> <permission> — Have an administrator type their password for it
+# reynard:subcommand=deny <username|--default> <permission> — Don't let them, password or not
+# reynard:subcommand=reset <username|--default> [<permission>] — Go back to the defaults
+# reynard:examples=reynard user list | reynard user add ann --name "Ann Lee" | reynard user admin ann on | reynard user allow bob update
 
 set -euo pipefail
 shopt -s inherit_errexit
@@ -15,6 +20,8 @@ shopt -s inherit_errexit
 if (( EUID == 0 )); then
   export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
 fi
+
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../default/helpers/as-root.sh"
 
 # The path org.reynard.user.policy names.
 PACKAGED_PATH=/usr/share/reynard/bin/reynard-user
@@ -27,17 +34,13 @@ die() {
 }
 
 usage() {
-  echo "Usage: reynard-user <list [--json]|add <username> [--name <full name>] [--admin]|remove <username> [--keep-files]|admin <username> <on|off>|password <username>|name <username> <full name>>" >&2
+  echo "Usage: reynard-user <list [--json]|add <username> [--name <full name>] [--admin]|remove <username> [--keep-files]|admin <username> <on|off>|password <username>|name <username> <full name>|permissions [<username>] [--json]|allow|ask|deny <username|--default> <permission>|reset <username|--default> [<permission>]>" >&2
   exit 1
 }
 
 # username:uid:home of everyone who can sign in.
 people() {
   getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /\/(nologin|false)$/ { print $1 ":" $3 ":" $6 }'
-}
-
-is_admin() {
-  [[ " $(id -nG -- "$1" 2>/dev/null) " == *" wheel "* ]]
 }
 
 signed_in() {
@@ -123,6 +126,7 @@ add() {
     account /org/freedesktop/Accounts "$accounts" DeleteUser xb "$(id -u "$name")" true || true
     die "The password was not accepted, so the account was not added."
   fi
+  open_tpm
 }
 
 remove() {
@@ -154,6 +158,7 @@ remove() {
   if [[ -n ${aside:-} ]]; then
     echo "Their files are in $aside, for administrators."
   fi
+  set_permission "$name" "" ""
 }
 
 set_admin() {
@@ -163,6 +168,90 @@ set_admin() {
   fi
   account "/org/freedesktop/Accounts/User$uid" "$accounts.User" SetAccountType i "$([[ $on == "on" ]] && echo 1 || echo 0)" ||
     die "The account could not be changed."
+  open_tpm
+}
+
+describe_permission() {
+  case $1 in
+    update) echo "Update the system" ;;
+    firmware) echo "Update firmware" ;;
+    power) echo "Shut down or restart while others are signed in" ;;
+    apps) echo "Install apps for everyone" ;;
+    system) echo "Change the hostname, time zone, region and DNS" ;;
+    devices) echo "Printers, firewall, and Wi-Fi for everyone" ;;
+    edition) echo "Switch the edition" ;;
+    tpm) echo "Use the TPM for an SSH key" ;;
+  esac
+}
+
+# What is set, for Settings as JSON, with what this person gets in the end.
+show_permissions() {
+  local person=$1 json=$2 key set mine
+  set=$(read_permissions)
+  if [[ $json == "true" ]]; then
+    mine=$(for key in "${PERMISSIONS[@]}"; do
+      echo "$key $(permission_of "$(id -un)" "$key")"
+    done | jq -Rnc '[inputs | split(" ") | {(.[0]): .[1]}] | add')
+    jq -c --argjson mine "$mine" --argjson tpm "$([[ -e /dev/tpmrm0 ]] && echo true || echo false)" \
+      '. + {mine: $mine, hasTpm: $tpm}' <<<"$set"
+    return
+  fi
+  if [[ -n $person ]] && is_admin "$person"; then
+    echo "$person is an administrator, who may do everything."
+    return
+  fi
+  for key in "${PERMISSIONS[@]}"; do
+    printf '%s\t%s\t%s\n' "$key" "$(permission_of "${person:-}" "$key")$(
+      if [[ -n $person && $(jq -r --arg user "$person" --arg key "$key" '.users[$user][$key] // ""' <<<"$set") == "" ]]; then
+        echo " (default)"
+      fi)" "$(describe_permission "$key")"
+  done | column -t -s $'\t'
+}
+
+# Root's file, whole or not at all, from standard input.
+write_file() {
+  local staged
+  staged=$(mktemp "$1.XXXXXX")
+  if ! { cat >"$staged" && chmod 0644 "$staged" && mv -T -- "$staged" "$1"; }; then
+    rm -f -- "$staged"
+    die "$1 could not be written."
+  fi
+}
+
+# person is a username, or empty for everyone's default. Without a key, all go.
+set_permission() {
+  local person=$1 key=$2 value=$3 updated
+  mkdir -p /etc/reynard
+  # Two at once would lose one of them.
+  exec {permissions_lock}</etc/reynard
+  flock "$permissions_lock"
+  updated=$(read_permissions | jq -c --arg user "$person" --arg key "$key" --arg value "$value" '
+    (if $user == "" then ["default"] else ["users", $user] end) as $at |
+    (if $key == "" then delpaths([$at]) elif $value == "" then delpaths([$at + [$key]]) else setpath($at + [$key]; $value) end) |
+    {default: (.default // {}), users: ((.users // {}) | with_entries(select(.value != {})))}')
+  # polkit's copy first: it is the one that counts, and it reloads by itself.
+  mkdir -p /etc/polkit-1/rules.d
+  printf '// Written by reynard user, from /etc/reynard/permissions.json. 49-reynard.rules reads it.\nvar reynardPermissions = %s;\n' \
+    "$updated" | write_file /etc/polkit-1/rules.d/10-reynard-permissions.rules
+  jq . <<<"$updated" | write_file "$PERMISSIONS_FILE"
+  open_tpm
+}
+
+# The chip can't ask, so whoever may use it is on its access list, beside the
+# administrators udev puts there.
+open_tpm() {
+  local device who name uid
+  for device in /dev/tpmrm[0-9]*; do
+    [[ -c $device ]] || continue
+    while read -r who; do
+      setfacl -x "u:$who" "$device"
+    done < <(getfacl -cn "$device" 2>/dev/null | sed -n 's/^user:\([0-9]\+\):.*/\1/p')
+    while IFS=: read -r name uid _; do
+      if ! is_admin "$name" && [[ $(permission_of "$name" tpm) == "allow" ]]; then
+        setfacl -m "u:$uid:rw" "$device"
+      fi
+    done < <(people)
+  done
 }
 
 asked=("$@")
@@ -170,13 +259,19 @@ action=${1:-}
 [[ -n $action ]] || usage
 shift
 name=${1:-}
-if [[ $action != "list" ]]; then
+if [[ $action == "permissions" ]]; then
+  # The name is optional.
+  if [[ -n $name && $name != "--json" ]]; then shift; else name=""; fi
+elif [[ $action =~ ^(allow|ask|deny|reset)$ && $name == "--default" ]]; then
+  name=""
+  shift
+elif [[ $action != "list" && $action != "open-tpm" ]]; then
   [[ $name =~ $username_pattern ]] ||
     die "A username is up to 32 lowercase letters, numbers, - and _, and starts with a letter."
   shift
 fi
 
-full="" admin=false keep=false json=false on=""
+full="" permission="" admin=false keep=false json=false on=""
 case $action in
   list)
     if [[ ${1:-} == "--json" ]]; then json=true; shift; fi
@@ -203,7 +298,21 @@ case $action in
     [[ -n $full ]] || usage
     shift
     ;;
-  password) ;;
+  permissions)
+    if [[ ${1:-} == "--json" ]]; then json=true; shift; fi
+    ;;
+  allow | ask | deny | reset)
+    permission=${1:-}
+    if [[ -n $permission || $action != "reset" ]]; then
+      [[ " ${PERMISSIONS[*]} " == *" $permission "* && -n $permission ]] ||
+        die "The permissions are: ${PERMISSIONS[*]}."
+      shift
+    fi
+    if [[ $action == "ask" && $permission == "tpm" ]]; then
+      die "A program opens the TPM directly, so nobody can be asked. Allow it or deny it."
+    fi
+    ;;
+  password | open-tpm) ;;
   *) usage ;;
 esac
 (( $# == 0 )) || usage
@@ -215,8 +324,24 @@ if [[ $action == "list" ]]; then
   exit
 fi
 
-if [[ $action != "add" ]]; then
+if [[ $action == "open-tpm" ]]; then
+  (( EUID == 0 )) || usage
+  open_tpm
+  exit
+fi
+
+# Resetting also clears up after an account that is gone.
+if [[ $action != "add" && $action != "reset" && -n $name ]]; then
   find_person "$name"
+fi
+
+if [[ $action == "permissions" ]]; then
+  show_permissions "$name" "$json"
+  exit
+fi
+
+if [[ $action =~ ^(allow|ask|deny)$ && -n $name ]] && is_admin "$name"; then
+  die "$name is an administrator, who may do everything."
 fi
 
 # Everyone may change their own name. The rest is an administrator's.
@@ -233,6 +358,8 @@ if [[ $action == "name" && $uid == "$UID" ]] || (( EUID == 0 )); then
       account "/org/freedesktop/Accounts/User$uid" "$accounts.User" SetRealName s "$full" ||
         die "The name could not be changed."
       ;;
+    allow | ask | deny) set_permission "$name" "$permission" "$action" ;;
+    reset) set_permission "$name" "$permission" "" ;;
   esac
 elif [[ -t 0 ]] && is_admin "$(id -un)"; then
   exec sudo "$PACKAGED_PATH" "${asked[@]}"

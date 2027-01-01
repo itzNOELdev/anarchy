@@ -42,8 +42,8 @@ enable_tpm_agent() (
 
   # Socket activation alone doesn't establish that this session can use the TPM.
   if [[ ! -r $TPM_DEVICE || ! -w $TPM_DEVICE ]]; then
-    if ! is_admin; then
-      echo "Only administrators can use this computer's TPM, so SSH stays as it is." >&2
+    if ! may tpm; then
+      echo "You aren't allowed to use this computer's TPM, so SSH stays as it is. An administrator can change that in Settings, under Users." >&2
       exit 1
     fi
     echo "This computer has a TPM, but this session can't use it, so SSH stays as it is." >&2
@@ -124,9 +124,9 @@ auto_setup() {
     fi
   done
 
-  # Only administrators can open the TPM. One who can't yet became one after this
-  # session began, so the setup is queued for the next.
-  if ! is_admin; then
+  # An administrator who can't open the TPM yet became one after this session
+  # began, so the setup is queued for the next.
+  if ! may tpm; then
     return 0
   fi
   if [[ ! -r $TPM_DEVICE || ! -w $TPM_DEVICE ]]; then

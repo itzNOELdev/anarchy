@@ -1,6 +1,6 @@
 #!/bin/bash
 # Deletes what the system still keeps about people whose account is gone: their
-# face, fingerprints and login screen looks, and signing them in at startup. The
+# face, fingerprints, login screen looks and permissions, and signing them in at startup. The
 # next account can get the same number or name, and would otherwise be opened by
 # the face or finger of the one before.
 set -euo pipefail
@@ -34,6 +34,17 @@ for kept in "$root"/var/lib/fprint/*/; do
     echo "Deleted $kept"
   fi
 done
+
+# What administrators let them do.
+permissions=$root/etc/reynard/permissions.json
+if [[ -f $permissions ]]; then
+  while read -r user; do
+    if gone "$user"; then
+      "${REYNARD_USER_COMMAND:-/usr/share/reynard/bin/reynard-user}" reset "$user"
+      echo "Forgot what $user was allowed to do"
+    fi
+  done < <(jq -r '.users // {} | keys[]' "$permissions")
+fi
 
 # The login screen's user, who is also the one signed in at startup.
 config=$root/etc/greetd/config.toml

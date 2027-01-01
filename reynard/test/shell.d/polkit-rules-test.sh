@@ -17,7 +17,13 @@ const source = fs.readFileSync(root + '/default/polkit/49-reynard.rules', 'utf8'
 assert(!/\b(let|const|class)\b\s+\w+\s*[={]|=>|`/.test(source.replace(/\/\/.*$/gm, '')), 'the rules are written in ES5')
 
 let rule
-vm.runInNewContext(source, { polkit: { addRule: f => { rule = f }, Result: { YES: 'yes', NO: 'no', AUTH_ADMIN: 'an administrator' } } })
+const sandbox = vm.createContext({ polkit: { addRule: f => { rule = f }, Result: { YES: 'yes', NO: 'no', AUTH_ADMIN: 'an administrator' } } })
+// As polkit loads them: the list reynard-user writes, then the rules.
+const load = list => {
+  if (list !== undefined) vm.runInContext(`var reynardPermissions = ${list};`, sandbox)
+  vm.runInContext(source, sandbox)
+}
+load()
 
 const people = {
   admin: { groups: ['wheel'], active: true, local: true },
@@ -28,7 +34,7 @@ const people = {
 }
 const ask = (who, id, details) => {
   const { groups, active, local } = people[who]
-  const answer = rule({ id, lookup: key => details[key] }, { active, local, isInGroup: group => groups.includes(group) })
+  const answer = rule({ id, lookup: key => details[key] }, { user: who, active, local, isInGroup: group => groups.includes(group) })
   return answer || 'ask'
 }
 const all = answers => Object.fromEntries(Object.keys(people).map((who, at) => [who, answers[at]]))
@@ -84,8 +90,66 @@ for (const id of ['fwupd.update-internal-trusted', 'fwupd.downgrade-hotplug', 'l
 for (const id of ['fwupd.refresh-remote', 'login1.power-off', 'login1.reboot'])
   check(`org.freedesktop.${id}`, {}, nobody, `${id} is left as Fedora has it`)
 check('org.freedesktop.systemd1.manage-unit-files', unit('bluetooth.service', 'start'), nobody, 'enabling units asks')
+
+// What administrators let the others do. The last two people are never at the screen.
+const exec = line => ['org.freedesktop.policykit.exec', { command_line: line, user: 'root' }]
+const held = new Set(['firmware', 'power'])
+const covered = {
+  update: [exec('/usr/bin/bootc upgrade')],
+  firmware: [['org.freedesktop.fwupd.update-internal-trusted', {}]],
+  power: [['org.freedesktop.login1.power-off-multiple-sessions', {}]],
+  apps: [['org.freedesktop.Flatpak.app-install', {}], ['org.freedesktop.Flatpak.runtime-uninstall', {}]],
+  system: [['org.freedesktop.hostname1.set-static-hostname', {}], ['org.freedesktop.timedate1.set-timezone', {}],
+    exec(bin + 'region-root cn'), exec(bin + 'dns Google')],
+  devices: [['org.opensuse.cupspkhelper.mechanism.printeraddremove', {}], ['org.fedoraproject.FirewallD1.all', {}],
+    ['org.freedesktop.NetworkManager.settings.modify.system', {}], exec('/usr/bin/lpadmin -x Office_2'),
+    exec('/usr/bin/systemctl disable --now firewalld'),
+    exec('/usr/bin/firewall-offline-cmd --add-port=22/tcp --add-port=6000-6010/udp')],
+  edition: [exec('/usr/bin/bootc switch ghcr.io/reynard-linux/reynard-gx-nvidia:latest')]
+}
+for (const key of Object.keys(covered)) {
+  for (const [id, details] of covered[key]) {
+    const answer = () => ['person', 'away', 'remote', 'admin'].map(who => ask(who, id, details))
+    const what = `${key}: ${id} ${details.command_line || ''}`
+    const asks = held.has(key) ? 'an administrator' : 'ask'
+    load('{}')
+    const administrator = ask('admin', id, details)
+    assertDeepEqual(answer(), [asks, asks, asks, administrator], `${what} asks by default`)
+    load(JSON.stringify({ default: { [key]: 'allow' } }))
+    assertDeepEqual(answer(), ['yes', asks, asks, administrator], `${what} is allowed at the screen`)
+    load(JSON.stringify({ default: { [key]: 'allow' }, users: { person: { [key]: 'deny' }, admin: { [key]: 'deny' } } }))
+    assertDeepEqual(answer(), ['no', asks, asks, administrator], `${what} follows the person's own setting, and never holds back an administrator`)
+    load(JSON.stringify({ default: { [key]: 'deny' }, users: { person: { [key]: 'ask' } } }))
+    assertDeepEqual(answer(), [asks, 'no', 'no', administrator], `${what} can be refused to the others`)
+  }
+}
+
+// What amounts to root is never given away with the rest, but can be refused.
+load(JSON.stringify({ default: Object.fromEntries(Object.keys(covered).map(key => [key, 'allow'])) }))
+for (const [id, details] of [['org.freedesktop.fwupd.update-internal', {}], ['org.freedesktop.Flatpak.install-bundle', {}],
+  ['org.opensuse.cupspkhelper.mechanism.all-edit', {}], ['org.fedoraproject.FirewallD1.direct', {}], exec(bin + 'dns Custom 1.1.1.1'),
+  exec('/usr/bin/bootc switch ghcr.io/evil/reynard-gx:latest'), exec('/usr/bin/bootc switch ghcr.io/reynard-linux/reynard-gx:latest --apply'),
+  exec('/usr/bin/bootc upgrade --apply'), exec('/tmp/usr/bin/bootc upgrade'), exec(bin + 'region-root us'), exec(bin + 'user allow person update'),
+  exec('/usr/bin/lpadmin -x a -h evil'), exec('/usr/bin/systemctl disable --now sshd'), exec('/usr/bin/firewall-offline-cmd --add-port=22/tcp --panic-on'),
+  ['org.freedesktop.Flatpak.configure-remote', {}], ['org.freedesktop.systemd1.manage-units', unit('sshd.service', 'start')]])
+  assert(ask('person', id, details) !== 'yes', `${id} ${details.command_line || ''} is never given away`)
+load(JSON.stringify({ default: { system: 'deny', apps: 'deny', firmware: 'deny' } }))
+for (const [id, details] of [['org.freedesktop.fwupd.update-internal', {}], ['org.freedesktop.Flatpak.install-bundle', {}], exec(bin + 'dns Custom 1.1.1.1')])
+  assertEqual(ask('person', id, details), 'no', `${id} ${details.command_line || ''} is refused with the rest`)
+
+const runtime = 'org.freedesktop.Flatpak.runtime-install'
+load(JSON.stringify({ default: { update: 'allow', apps: 'deny' } }))
+assertEqual(ask('person', runtime, {}), 'yes', 'an update brings the runtime its apps need')
+
+// The list is gone or broken at the next load, and polkit still has the old one.
+load()
+assertEqual(ask('person', ...covered.update[0]), 'ask', 'without a list everything is as it was')
+for (const list of ['null', '[]', '"x"', '{"users":{"person":null},"default":7}', '{"default":{"update":"yes"},"users":{"__proto__":{"person":{"update":"allow"}}}}']) {
+  load(list)
+  assertEqual(ask('person', ...covered.update[0]), 'ask', `a list like ${list} gives nothing away`)
+}
 JS
-pass "the polkit rules allow exactly what the desktop runs by itself"
+pass "the polkit rules allow exactly what the desktop runs by itself, and what administrators let others do"
 
 # --- Root halves resolve helpers from a trusted PATH ---
 

@@ -13,7 +13,7 @@ source "$REYNARD_PATH/default/helpers/as-root.sh"
 
 TPM_DEVICE=${REYNARD_TPM_DEVICE:-/dev/tpmrm0}
 
-if is_admin && [[ -e $TPM_DEVICE && ( ! -r $TPM_DEVICE || ! -w $TPM_DEVICE ) ]]; then
+if may tpm && [[ -e $TPM_DEVICE && ( ! -r $TPM_DEVICE || ! -w $TPM_DEVICE ) ]]; then
   echo "This session still can't open the TPM; the SSH agent setup waits for the next login." >&2
   exit 1
 fi

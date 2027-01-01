@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# reynard:summary=Write the files of a region change that need root
+# reynard:args=<cn|global>
+# reynard:hidden=true
+# reynard:requires-sudo=true
+
+set -euo pipefail
+
+# The caller only names a region: root reads its files from beside this script.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
+
+if (( $# != 1 )) || [[ $1 != "cn" && $1 != "global" ]]; then
+  echo "Usage: reynard-region-root <cn|global>" >&2
+  exit 1
+fi
+if (( EUID != 0 )); then
+  echo "reynard-region-root runs as root; use reynard-region-set." >&2
+  exit 1
+fi
+
+environment="$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../default/regions/$1/environment.conf"
+
+install -D -m 644 /dev/stdin /etc/reynard/region <<<"$1"
+# The region's developer-tool mirrors, from the next restart.
+if [[ -f $environment ]]; then
+  install -D -m 644 "$environment" /etc/environment.d/60-reynard-region.conf
+else
+  rm -f /etc/environment.d/60-reynard-region.conf
+fi

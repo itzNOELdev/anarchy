@@ -3,6 +3,7 @@
     "one": "%1 day",
     "other": "%1 days"
   },
+  "admin.denied": "You aren't allowed to do this. An administrator can change that in Settings, under Users.",
   "admin.only": "Only an administrator can change this. One of them can sign in and do it, or make you one in Settings, under Users.",
   "agents.addFailed": "Couldn't add the %1 account",
   "agents.added": "Added %1.",
@@ -431,6 +432,7 @@
   "system.loggingOut": "Logging out",
   "system.logoutFailed": "Logout failed",
   "system.logoutRetry": "Could not complete logout. Please try again.",
+  "system.notAllowed": "Somebody else is signed in, and you aren't allowed to end what they have open.",
   "system.rebootFailed": "Reboot failed",
   "system.rebootRetry": "Could not complete reboot. Please try again.",
   "system.rebooting": "Rebooting",
@@ -517,6 +519,7 @@
   "update.hooksNeedPassword": "Your post-update hooks use sudo, so they need your password.",
   "update.image": "Update system image",
   "update.imageAdmins": "An administrator updates the system. This updates your own apps and tools.",
+  "update.imageAsk": "With an administrator here to type their password, update it with: reynard update image",
   "update.mise": "Update mise tools",
   "update.pluginsReloaded": "All plugins have been reloaded",
   "update.ready": "Ready to update?",

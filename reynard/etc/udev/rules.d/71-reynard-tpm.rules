@@ -1,5 +1,6 @@
 # Let administrators use the TPM through the kernel's resource manager, so
 # ssh-tpm-agent can sign with a TPM-bound SSH key (reynard-security-ssh-key)
 # without them joining the tss group. The raw /dev/tpm0 stays with tss. Nobody
-# else: the chip also holds the drive's key, and whoever can talk to it can clear it.
-SUBSYSTEM=="tpmrm", KERNEL=="tpmrm[0-9]*", RUN+="/usr/bin/setfacl -m g:wheel:rw /dev/%k"
+# else, but for who an administrator lets (reynard user allow <person> tpm): the
+# chip also holds the drive's key, and whoever can talk to it can clear it.
+SUBSYSTEM=="tpmrm", KERNEL=="tpmrm[0-9]*", RUN+="/usr/bin/setfacl -m g:wheel:rw /dev/%k", RUN+="/usr/share/reynard/bin/reynard-user open-tpm"

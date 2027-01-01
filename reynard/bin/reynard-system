@@ -57,6 +57,15 @@ needs_approval() {
   esac
 }
 
+# An administrator doesn't let this person, not even with a password.
+refused() {
+  case $action in
+    reboot | firmware) [[ $(logind_says CanReboot) == "no" ]] ;;
+    shutdown) [[ $(logind_says CanPowerOff) == "no" ]] ;;
+    *) return 1 ;;
+  esac
+}
+
 asks_password() {
   [[ $(logind_says "$1") == "challenge" ]]
 }
@@ -99,6 +108,9 @@ notify_failure() {
       body=$(reynard-i18n system.shutdownRetry)
       ;;
   esac
+  if refused; then
+    body=$(reynard-i18n system.notAllowed)
+  fi
   reynard-notification-send -u critical "$title" "$body"
 }
 
@@ -117,6 +129,10 @@ exit_session() {
     if [[ $(logind_says CanRebootToFirmwareSetup) != @(yes|challenge) ]]; then
       return 1
     fi
+  fi
+
+  if refused; then
+    return 1
   fi
 
   # Asked for before anything closes: polkit forgets an approval between programs.
