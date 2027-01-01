@@ -22,6 +22,8 @@ class FileOps;
 // plugins' actions).
 class Backend : public QObject {
     Q_OBJECT
+    Q_PROPERTY(quint64 pageId READ pageId CONSTANT)
+    Q_PROPERTY(bool activePage READ activePage NOTIFY activePageChanged)
     Q_PROPERTY(FolderModel *folder READ folder CONSTANT)
     Q_PROPERTY(Nearby *nearby READ nearby CONSTANT)
     Q_PROPERTY(Mounter *mounter READ mounter CONSTANT)
@@ -62,6 +64,14 @@ public:
     void setPlaces(Places *places);
     // Opening an archive extracts it beside itself, as this window's work.
     void setFileOps(FileOps *fileOps) { m_fileOps = fileOps; }
+
+    // Whether this page is the currently active tab in its pane. Inactive
+    // pages record completions without stealing focus, reopening previews,
+    // or moving the process working directory.
+    quint64 pageId() const { return m_pageId; }
+    bool activePage() const { return m_activePage; }
+    void setActivePage(bool active);
+    quint64 navGeneration() const { return m_navGeneration; }
 
     FolderModel *folder() { return &m_folder; }
     // The order each folder was last put in, kept in Stash's settings: a
@@ -182,6 +192,7 @@ public:
     static QString serverAddress(const QString &text, QString *problem = nullptr);
 
 signals:
+    void activePageChanged();
     // A program to run, which the window asks about first if it's new.
     void runRequested(const QString &path);
     void sortsChanged();
@@ -237,6 +248,12 @@ private:
     QString mountName(const QString &mount) const;
     QString driveName(const QString &root) const;
 
+    quint64 m_pageId = 0;
+    bool m_activePage = true;
+    quint64 m_navGeneration = 0;
+    quint64 m_mountGeneration = 0;
+    quint64 m_mountNavGen = 0;
+    static inline std::atomic<quint64> s_nextPageId{1};
     QString m_home;
     FolderModel m_folder;
     QStringList m_history;

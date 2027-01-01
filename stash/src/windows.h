@@ -9,14 +9,16 @@ class Backend;
 class FileOps;
 class Places;
 class Plugins;
+class TabModel;
 class QQmlContext;
 class QQmlEngine;
+class QQuickWindow;
 
-// Stash's windows, all in one process. Each has its own folder, history,
-// preview and file work (a Backend and a FileOps); they share the theme,
-// the sidebar, the thumbnail cache and the compiled interface, so Ctrl+N
-// opens a window in the time it takes to draw one rather than to start an
-// app.
+// Stash's windows, all in one process. Each window owns one or two panes
+// (left, and an optional right split). Each pane owns an ordered TabModel of
+// browser pages (Backends) and a single FileOps shared by its tabs, so
+// closing a tab never abandons a running file operation or conflict prompt.
+// All windows share the theme, sidebar, thumbnail cache and compiled QML.
 class Windows : public QObject {
     Q_OBJECT
 
@@ -36,31 +38,50 @@ public:
     Backend *open(const QString &folder, const QString &select = {}, QObject *chooser = nullptr,
                   const QString &parentWindow = {});
 
-    // The most recently opened window.
+    // The most recently opened window's active backend.
     Backend *latest() const;
 
-    // Splits a window: a second folder pane, with its own folder, history
-    // and selection, starting at `folder`. Returns the pane, for Main.qml to
-    // put on the right.
+    // Splits a window: a second folder pane, with its own TabModel, history,
+    // selection and file work, starting at `folder`. Returns its active
+    // FolderPane item, for Main.qml to put on the right.
     Q_INVOKABLE QObject *openSplit(QObject *window, const QString &folder);
     Q_INVOKABLE void closeSplit(QObject *window);
 
+    // Tab model accessors for QML and tests.
+    Q_INVOKABLE QObject *tabsFor(QObject *window, bool right) const;
+    Q_INVOKABLE QObject *paneView(QObject *window, bool right) const;
+    Q_INVOKABLE bool activateTab(QObject *window, bool right, quint64 pageId);
+    Q_INVOKABLE int pageCount(QObject *window, bool right) const;
+
 private:
     struct Pane {
-        QPointer<QObject> item;
-        Backend *backend = nullptr;
+        TabModel *tabs = nullptr;
         FileOps *fileOps = nullptr;
-        QQmlContext *context = nullptr;
+        QQmlContext *context = nullptr;     // pane-scoped: fileOps, tabs
+        QQmlContext *pageContext = nullptr; // active page-scoped: backend
+        QPointer<QObject> item;             // active FolderPane QQuickItem
+        quint64 mountedPageId = 0;
+        bool isRight = false;
+        bool choosing = false;
     };
-    // The window's own pane is the window itself (its item is the
-    // QQuickWindow); the split is empty until Ctrl+Alt+N.
     struct Window {
-        Pane main;
-        Pane split;
+        QPointer<QQuickWindow> window;
+        QQmlContext *context = nullptr;     // window-scoped: chooser, fileOps
+        bool choosing = false;
+        Pane left;
+        Pane right;
     };
-    Pane makePane(QQmlComponent &component, QQmlContext *parent, QObject *chooser = nullptr);
+
+    Backend *makeBackend(bool choosing);
+    bool initPane(Pane &pane, QQmlContext *parentContext, bool isRight, bool choosing);
+    QObject *mountActivePage(Window &w, Pane &pane);
+    void unmountActivePage(Pane &pane);
+    void connectPane(Window &w, Pane &pane);
     Window *find(QObject *window);
-    void release(Pane &pane);
+    const Window *find(QObject *window) const;
+    Pane *findPane(Window &w, bool right);
+    void releasePage(QObject *item, QQmlContext *pageContext);
+    void releasePane(Pane &pane);
     void close(QObject *window);
 
     QQmlEngine *m_engine;

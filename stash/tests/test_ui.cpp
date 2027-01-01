@@ -8351,6 +8351,63 @@ private slots:
         QTest::keyClick(f.window, Qt::Key_Down);
         QTRY_VERIFY(!backBtn->property("pointerHovered").toBool());
     }
+
+    // Phase 7.1: single-page refactor keeps stable page identity, pane-owned
+    // FileOps, and prevents inactive pages from stealing focus or cwd.
+    void singlePageIdentityAndInactiveIsolation()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        const QString dirA = home.filePath("Alpha");
+        const QString dirB = home.filePath("Beta");
+        QVERIFY(QDir().mkpath(dirA) && QDir().mkpath(dirB));
+        write(dirA + "/one.txt", "1");
+        write(dirB + "/two.txt", "2");
+
+        StashWindowFixture f(home.path(), dirA, QStringLiteral("columns"), QSize(1280, 800), 1);
+        QVERIFY(f.ready);
+
+        QObject *tabsObj = f.windows->tabsFor(f.window, false);
+        QVERIFY(tabsObj);
+        QCOMPARE(f.windows->pageCount(f.window, false), 1);
+        const quint64 pageAId = f.backend->pageId();
+        QVERIFY(pageAId > 0);
+        QCOMPARE(tabsObj->property("activePageId").toULongLong(), pageAId);
+        QVERIFY(f.backend->activePage());
+        QVERIFY(!tabsObj->property("showStrip").toBool());
+
+        // Single pane owns its FileOps across page switches/lifecycle.
+        auto *opsA = f.pane->property("paneFileOps").value<FileOps *>();
+        QVERIFY(opsA);
+
+        // An inactive Backend must not claim the working directory or emit activateRequested.
+        Backend inactive(home.path());
+        inactive.setActivePage(false);
+        QVERIFY(inactive.pageId() != pageAId);
+        QSignalSpy activateSpy(&inactive, &Backend::activateRequested);
+        const QString beforeCwd = QDir::currentPath();
+        f.backend->keepWorkingDirectory();
+        QCOMPARE(QDir::currentPath(), dirA);
+        inactive.keepWorkingDirectory();
+        QCOMPARE(QDir::currentPath(), dirA);
+        inactive.showItem(dirB + "/two.txt");
+        QCOMPARE(inactive.path(), dirB);
+        QCOMPARE(QDir::currentPath(), dirA);
+        QCOMPARE(activateSpy.count(), 0);
+        QCOMPARE(f.backend->path(), dirA);
+        QDir::setCurrent(beforeCwd);
+
+        // Splitting creates a second independent TabModel and FileOps.
+        QMetaObject::invokeMethod(f.window, "openSplit");
+        QQuickItem *right = f.window->property("rightPane").value<QQuickItem *>();
+        QVERIFY(right);
+        QVERIFY(f.windows->tabsFor(f.window, true) != tabsObj);
+        QVERIFY(right->property("paneFileOps").value<FileOps *>() != opsA);
+        QCOMPARE(f.windows->pageCount(f.window, true), 1);
+        QMetaObject::invokeMethod(f.window, "closeSplit");
+        QTRY_VERIFY(!f.window->property("split").toBool());
+        QCOMPARE(f.windows->pageCount(f.window, false), 1);
+    }
 };
 
 QTEST_MAIN(UiTests)

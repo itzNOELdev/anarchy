@@ -46,7 +46,7 @@ ApplicationWindow {
     // so they first appear where they'll stay. Until then they take no
     // clicks or keys either, so nothing acts on files no one can see yet.
     property bool settled: false
-    onSettledChanged: activePane.focusView()
+    onSettledChanged: if (activePane) activePane.focusView()
     property bool drawn: false
     onFrameSwapped: if (!drawn) { drawn = true; settleTimer.start() }
     onWidthChanged: if (drawn) settled = true
@@ -60,7 +60,7 @@ ApplicationWindow {
         if (helpVisible) {
             if (help.item)
                 help.item.forceActiveFocus()
-        } else {
+        } else if (activePane) {
             activePane.focusView()
         }
     }
@@ -68,10 +68,12 @@ ApplicationWindow {
     property string viewMode: "columns"
     property real zoom: 1
 
-    // The pane keys, the sidebar and the details go to.
-    property var activePane: leftPane
-    // The right pane while the window is split.
+    // The active FolderPane of the left pane group (attached by Windows).
+    property var leftPane: null
+    // The active FolderPane of the right pane group while the window is split.
     property var rightPane: null
+    // The pane keys, the sidebar and the details go to.
+    property var activePane: null
     readonly property bool split: rightPane !== null
     // Exposed separately from `typing` so FolderPane can read chooser state
     // without a circular binding back through `activePane.typing`.
@@ -102,19 +104,41 @@ ApplicationWindow {
         property alias zoom: win.zoom
     }
 
+    function attachLeftPane(pane) {
+        if (leftPane === pane)
+            return
+        leftPane = pane
+        if (!pane)
+            return
+        pane.parent = leftHost
+        pane.anchors.fill = leftHost
+        pane.barLeft = Qt.binding(() => sidebar.width + 1)
+        pane.closable = false
+        if (!activePane)
+            activePane = pane
+    }
+    function attachRightPane(pane) {
+        if (rightPane === pane)
+            return
+        if (rightPane && rightPane.closeRequested)
+            rightPane.closeRequested.disconnect(closeSplit)
+        rightPane = pane
+        if (!pane)
+            return
+        pane.parent = splitHost
+        pane.anchors.fill = splitHost
+        pane.closable = true
+        pane.closeRequested.connect(closeSplit)
+    }
+
     // Ctrl+Alt+N: a second pane on the right, starting where the active
     // one is. Pressed again, it moves the keyboard there.
     function openSplit() {
         if (!rightPane) {
-            rightPane = windows.openSplit(win, activePane.paneBackend.path)
-            if (!rightPane)
+            const pane = windows.openSplit(win, activePane ? activePane.paneBackend.path : "")
+            if (!pane)
                 return
-            rightPane.parent = splitHost
-            rightPane.anchors.fill = splitHost
-            rightPane.closable = true
-            rightPane.viewMode = activePane.viewMode
-            rightPane.zoom = activePane.zoom
-            rightPane.closeRequested.connect(closeSplit)
+            attachRightPane(pane)
         }
         rightPane.focusView()
     }
@@ -124,7 +148,8 @@ ApplicationWindow {
         activePane = leftPane
         rightPane = null
         windows.closeSplit(win)
-        leftPane.focusView()
+        if (leftPane)
+            leftPane.focusView()
     }
 
     Shortcut { sequence: "?"; enabled: !win.typing || win.helpVisible; onActivated: win.helpVisible = !win.helpVisible }
@@ -205,12 +230,10 @@ ApplicationWindow {
                 onReset: win.sidebarSize = 190
             }
 
-            FolderPane {
-                id: leftPane
-                barLeft: sidebar.width + 1
+            Item {
+                id: leftHost
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                focus: true
             }
 
             // openSplit() puts the right pane of a split here. Between the
@@ -228,7 +251,7 @@ ApplicationWindow {
         Loader {
             id: chooserBar
             anchors.fill: parent
-            active: !!chooser
+            active: !!chooser && !!win.activePane
             sourceComponent: ChooserBar { pane: win.activePane }
         }
 

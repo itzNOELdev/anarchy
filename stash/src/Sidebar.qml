@@ -20,8 +20,8 @@ Rectangle {
     property int cursor: 0
     // The pane the sidebar acts on, the one used last, its backend and its file work.
     property var pane
-    property var target: pane ? pane.paneBackend : backend
-    readonly property var targetFileOps: pane && pane.paneFileOps ? pane.paneFileOps : fileOps
+    property var target: pane ? pane.paneBackend : (typeof backend !== "undefined" ? backend : null)
+    readonly property var targetFileOps: pane && pane.paneFileOps ? pane.paneFileOps : (typeof fileOps !== "undefined" ? fileOps : null)
     // Stand aside while the pane it acts on has a modal dialog open.
     enabled: !(pane && pane.asking)
     // A place picked here starts the columns at it, rather than at the folders above it.
@@ -99,7 +99,7 @@ Rectangle {
     }
     // A plugin's row is lit anywhere inside what it opens.
     function inside(root) {
-        const here = sidebar.target.path
+        const here = sidebar.target ? sidebar.target.path : ""
         return root.length > 0 && (here === root || here.startsWith(root + "/"))
     }
 
@@ -319,7 +319,7 @@ Rectangle {
     // The deepest place the current folder sits under.
     readonly property string activePath: {
         let best = ""
-        const here = sidebar.target.path
+        const here = sidebar.target ? sidebar.target.path : ""
         for (const list of [places.places, places.pinned, places.views, places.devices,
                             plugins.sections.filter(section => section.view).map(section => section.view)]) {
             for (const p of list) {
@@ -558,7 +558,7 @@ Rectangle {
             SectionLabel {
                 Layout.topMargin: 0
                 text: qsTr("Home")
-                color: sidebar.target.path === places.home ? theme.accent
+                color: sidebar.target && sidebar.target.path === places.home ? theme.accent
                      : homeHover.hovered && InputMode.pointer ? theme.foreground : theme.secondaryForeground
                 Accessible.role: Accessible.Button
                 HoverHandler { id: homeHover; cursorShape: Qt.PointingHandCursor }

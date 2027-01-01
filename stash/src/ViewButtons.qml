@@ -98,12 +98,13 @@ Row {
         quiet: true
         implicitWidth: buttons.buttonSize
         implicitHeight: buttons.buttonSize
-        glyph: buttons.pane.viewMode
+        glyph: buttons.pane ? buttons.pane.viewMode : "columns"
         // Names what a click does, like the buttons beside it.
-        text: buttons.pane.viewMode === "columns" ? qsTr("Show as list")
+        text: !buttons.pane ? ""
+            : buttons.pane.viewMode === "columns" ? qsTr("Show as list")
             : buttons.pane.viewMode === "list" ? qsTr("Show as grid")
             : qsTr("Show as columns")
-        onClicked: buttons.pane.cycleView()
+        onClicked: if (buttons.pane) buttons.pane.cycleView()
     }
     IconButton {
         id: sortButton
@@ -111,8 +112,8 @@ Row {
         implicitWidth: buttons.buttonSize
         implicitHeight: buttons.buttonSize
         // Shows the order in use, and says it on hover.
-        glyph: buttons.pane.currentSort.glyph
-        text: buttons.pane.sortTip || buttons.pane.currentSort.tip
+        glyph: buttons.pane ? buttons.pane.currentSort.glyph : "sort-name"
+        text: buttons.pane ? (buttons.pane.sortTip || buttons.pane.currentSort.tip) : ""
         active: !!sortMenuLoader.item && sortMenuLoader.item.visible
         // A second click closes it.
         onClicked: {

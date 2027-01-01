@@ -31,7 +31,8 @@ QList<Backend *> &liveBackends() {
 }
 
 Backend::Backend(const QString &home, QObject *parent)
-    : QObject(parent), m_home(home.isEmpty() ? QDir::homePath() : home) {
+    : QObject(parent), m_pageId(s_nextPageId.fetch_add(1, std::memory_order_relaxed)),
+      m_home(home.isEmpty() ? QDir::homePath() : home) {
     liveBackends().append(this);
     m_folder.setFoldersFirst(foldersFirstDefault());
     m_noticeTimer.setSingleShot(true);
@@ -45,7 +46,8 @@ Backend::Backend(const QString &home, QObject *parent)
         // The mount's folder is known now, so the plugin's row can light up.
         if (m_plugins)
             m_plugins->mountsChanged();
-        arrive(folder);
+        if (m_navGeneration == m_mountNavGen)
+            arrive(folder);
     });
     connect(&m_mounter, &Mounter::failed, this, [this](const QString &error) {
         setBusy({});
@@ -325,6 +327,22 @@ void Backend::setFoldersFirst(bool foldersFirst) {
     syncFoldersFirst(foldersFirst);
 }
 
+void Backend::setActivePage(bool active) {
+    if (m_activePage == active)
+        return;
+    m_activePage = active;
+    if (!active) {
+        if (s_working == this)
+            s_working = nullptr;
+        // Stop following previews when a page goes into the background.
+        if (previewing()) {
+            m_closingPreview = true;
+            m_preview.terminate();
+        }
+    }
+    emit activePageChanged();
+}
+
 void Backend::navigate(const QString &path, bool selectFirst) {
     go(path, true, selectFirst ? Arrival::First : Arrival::Unselected);
 }
@@ -371,11 +389,12 @@ bool Backend::go(const QString &path, bool record, Arrival arrival, const QStrin
     });
     const bool ff = foldersFirstDefault();
     const bool previewChanged = previewing() && m_folder.foldersFirst() != ff;
+    ++m_navGeneration;
     m_folder.setPath(clean, sortFor(clean), ff);
     if (previewChanged)
         m_preview.write(ff ? "folders-first 1\n" : "folders-first 0\n");
     syncFoldersFirst(ff, this);
-    if (s_working == this)
+    if (s_working == this && m_activePage)
         moveWorkingDirectory();
     emit pathChanged();
     emit placeChanged();
@@ -383,6 +402,8 @@ bool Backend::go(const QString &path, bool record, Arrival arrival, const QStrin
 }
 
 void Backend::keepWorkingDirectory() {
+    if (!m_activePage)
+        return;
     s_working = this;
     moveWorkingDirectory();
     // Pick up any foldersFirst change written by another Stash process (e.g. a file chooser).
@@ -515,6 +536,8 @@ void Backend::openItem(const QString &path) {
 }
 
 void Backend::mount(const QString &url, const QString &name, bool verified) {
+    ++m_mountGeneration;
+    m_mountNavGen = m_navGeneration;
     m_mountBare = QUrl(url).path().isEmpty() || QUrl(url).path() == "/";
     m_mountName = name;
     // Mounted already (by Stash or another app): straight there.
@@ -1044,7 +1067,7 @@ void Backend::togglePreview(const QString &path) {
         m_preview.terminate();
         return;
     }
-    if (path.isEmpty())
+    if (!m_activePage || path.isEmpty())
         return;
     QStringList args{"preview", "--follow", "--sort", m_folder.sortMode()};
     if (m_folder.foldersFirst())
@@ -1059,7 +1082,7 @@ void Backend::togglePreview(const QString &path) {
 }
 
 void Backend::followSelection(const QString &path) {
-    if (!previewing() || path.isEmpty() || path == m_previewed)
+    if (!m_activePage || !previewing() || path.isEmpty() || path == m_previewed)
         return;
     m_previewed = path;
     m_preview.write(path.toUtf8() + '\n');
@@ -1070,7 +1093,8 @@ void Backend::showFolder(const QString &path) {
         m_pendingSelection.clear();
         m_arrival = Arrival::First;
     }
-    emit activateRequested();
+    if (m_activePage)
+        emit activateRequested();
 }
 
 void Backend::showItem(const QString &path) {
@@ -1092,7 +1116,8 @@ void Backend::showItem(const QString &path) {
     } else {
         go(parent, true, Arrival::Picked, name);
     }
-    emit activateRequested();
+    if (m_activePage)
+        emit activateRequested();
 }
 
 void Backend::setMessage(const QString &message) {
