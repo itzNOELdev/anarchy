@@ -1487,7 +1487,7 @@ def on_an_empty_one(lines: list[tuple[str, dict[str, str]]]) -> list[tuple[str, 
     now, all_of_them = hyprland("activeworkspace") or {}, hyprland("workspaces") or []
     full = {workspace["id"] for workspace in all_of_them if workspace["windows"]}
     active = now.get("id", 1)
-    # Every monitor has ten of its own.
+    # Every monitor has ten of its own, unless there is one set for all.
     first = (active - 1) // 10 * 10 + 1 if active > 0 else 1
     there = next((number for number in [active, *range(first, first + 10)] if number > 0 and number not in full), 0)
     if not there:

@@ -1,18 +1,24 @@
 #!/bin/bash
 
-# reynard:summary=Set how many workspaces the bar shows, and the layout and wallpaper of each
+# reynard:summary=Set how many workspaces the bar shows, how they are numbered, and the layout and wallpaper of each
 # reynard:group=workspace
 # reynard:subcommand=count [1-10] — Set how many workspaces the bar always shows, or print it
 # reynard:subcommand=layout <1-10> [dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo|zones|default] — Give a workspace a layout of its own, or default to follow the rest; prints its own when given none
 # reynard:subcommand=wallpaper <1-10> [<image>|default] — Give a workspace a wallpaper of its own, or default for the usual one; prints its own when given none
-# reynard:examples=reynard workspace count 3 | reynard workspace layout 2 scrolling | reynard workspace wallpaper 4 ~/Pictures/forest.png | reynard workspace wallpaper 4 default
+# reynard:subcommand=go <number> — Go to a workspace by the number it is seen under, on whichever monitor
+# reynard:subcommand=displays [own|counted|shared] — Set how several monitors share the numbers, or print it
+# reynard:subcommand=tie [<1-10>] [<monitor>|none] — With one set for all monitors, have a workspace always open on one of them
+# reynard:examples=reynard workspace count 3 | reynard workspace displays shared | reynard workspace tie 6 DP-1 | reynard workspace layout 2 scrolling | reynard workspace wallpaper 4 ~/Pictures/forest.png | reynard workspace wallpaper 4 default
 
 set -euo pipefail
 
 source reynard-shell-config
 
 LAYOUTS_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/reynard/workspace-layouts"
-BLOCKS_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/reynard/monitors/workspaces"
+MONITORS_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/reynard/monitors"
+BLOCKS_FILE="$MONITORS_DIR/workspaces"
+STYLE_FILE="$MONITORS_DIR/numbering"
+TIED_FILE="$MONITORS_DIR/tied"
 
 usage() {
   cat <<USAGE
@@ -26,6 +32,15 @@ Usage: reynard workspace <command> [args...]
   wallpaper <1-10> [<image>|default]
                                The wallpaper a workspace has of its own, in
                                every theme; default shows the usual one
+
+  go <number>                  Go to a workspace by the number it is seen under
+  displays [own|counted|shared]
+                               With several monitors: each has its own 1-10,
+                               they count on from one to the next (1-10,
+                               11-20), or all share one set of 1-10
+  tie [<1-10>] [<monitor>|none]
+                               With one shared set, always open a workspace on
+                               one monitor, such as DP-1; alone it lists them
 
 With several monitors, a workspace's settings hold on each of them. Without a
 value, a command prints what is set, and default when nothing is.
@@ -108,6 +123,72 @@ cmd_wallpaper() {
   fi
 }
 
+# Hyprland reads both files again, and gives what is open its new number.
+choose() {
+  if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+    hyprctl eval 'o.workspaces.choose()' >/dev/null
+  fi
+}
+
+style() {
+  local style=""
+  read -r style 2>/dev/null <"$STYLE_FILE" || true
+  [[ $style =~ ^(counted|shared)$ ]] || style=own
+  echo "$style"
+}
+
+cmd_displays() {
+  (( $# <= 1 )) || fail "displays takes one of own, counted or shared"
+  if (( $# == 0 )); then
+    style
+    return
+  fi
+
+  [[ $1 =~ ^(own|counted|shared)$ ]] || fail "displays must be own, counted or shared"
+  mkdir -p "$MONITORS_DIR"
+  printf '%s\n' "$1" >"$STYLE_FILE"
+  choose
+}
+
+# Number and monitor of each that is tied, by its connector while that is plugged in.
+ties() {
+  awk -F'\t' '
+    FILENAME == ARGV[1] { if ($2 != "" && $2 !~ /^~/) on[$3] = $2; next }
+    $1 != "" { print $1 "\t" ($2 in on ? on[$2] : $2) }
+  ' "$BLOCKS_FILE" "$TIED_FILE" 2>/dev/null || true
+}
+
+cmd_tie() {
+  if (( $# == 0 )); then
+    ties
+    return
+  fi
+  workspace_number "${1:-}"
+  (( $# <= 2 )) || fail "tie takes a workspace and a monitor"
+  local number="$1" monitor="${2:-}" identity rest=""
+
+  if [[ -z $monitor ]]; then
+    monitor=$(ties | awk -F'\t' -v number="$number" '$1 == number { print $2 }')
+    echo "${monitor:-none}"
+    return
+  fi
+
+  [[ $(style) == "shared" ]] || fail "a workspace can only be tied to a monitor when they all share one set: reynard workspace displays shared"
+  rest=$(awk -F'\t' -v number="$number" '$1 != number' "$TIED_FILE" 2>/dev/null) || true
+  if [[ $monitor != "none" ]]; then
+    identity=$(awk -F'\t' -v name="$monitor" '$2 == name || $3 == name { print $3; exit }' "$BLOCKS_FILE" 2>/dev/null) || true
+    [[ -n $identity ]] || fail "no monitor is called $monitor"
+    rest+="${rest:+$'\n'}$number"$'\t'"$identity"
+  fi
+  printf '%s\n' "$rest" >"$TIED_FILE"
+  choose
+}
+
+cmd_go() {
+  (( $# == 1 )) && [[ $1 =~ ^[1-9][0-9]?$ ]] || fail "go takes the number of a workspace"
+  hyprctl eval "o.workspaces.go($1)" >/dev/null
+}
+
 command="${1:-}"
 (( $# > 0 )) && shift
 
@@ -115,6 +196,9 @@ case "$command" in
   count) cmd_count "$@" ;;
   layout) cmd_layout "$@" ;;
   wallpaper) cmd_wallpaper "$@" ;;
+  go) cmd_go "$@" ;;
+  displays) cmd_displays "$@" ;;
+  tie) cmd_tie "$@" ;;
   -h | --help | help) usage ;;
   *)
     usage >&2

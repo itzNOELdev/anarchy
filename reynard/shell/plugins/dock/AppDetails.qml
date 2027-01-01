@@ -131,7 +131,7 @@ Item {
           opacity: 0.5
           font.pixelSize: Style.font.caption
           text: preview.modelData.minimized ? Commons.I18n.t("launcher.minimized")
-            : preview.modelData.workspaceId > 0 ? Commons.I18n.t("launcher.workspace").arg((preview.modelData.workspaceId - 1) % 10 + 1) : ""
+            : preview.modelData.workspaceId > 0 ? Commons.I18n.t("launcher.workspace").arg(Commons.WorkspaceNumbers.label(preview.modelData.workspaceId)) : ""
         }
       }
     }

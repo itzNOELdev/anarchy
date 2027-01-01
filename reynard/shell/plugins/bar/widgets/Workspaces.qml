@@ -14,8 +14,10 @@ BarWidget {
   // Every monitor has workspaces 1-10 of its own, which Hyprland numbers in a
   // block of ten per monitor: 1-10, 11-20, and so on (see
   // default/hypr/monitor-workspaces.lua). Each bar shows its own monitor's block,
-  // numbered 1-10, and the one that monitor shows, whichever monitor has focus.
-  readonly property int slots: 10
+  // and the one that monitor shows, whichever monitor has focus. With one set for
+  // all monitors, it has those that are on its monitor or would open there.
+  readonly property int slots: WorkspaceNumbers.slots
+  readonly property bool shared: WorkspaceNumbers.style === "shared"
 
   readonly property var monitor: {
     var window = root.QsWindow.window as QsWindow
@@ -48,10 +50,6 @@ BarWidget {
 
   function blockOf(id) {
     return Math.floor((id - 1) / root.slots)
-  }
-
-  function slotOf(id) {
-    return (id - 1) % root.slots + 1
   }
 
   function activeWorkspaceId() {
@@ -87,6 +85,7 @@ BarWidget {
   // them come workspaces that are only visiting: those of a monitor that is
   // unplugged, which had no room to join this one's.
   function workspaceIds() {
+    if (root.shared) return root.sharedIds()
     var base = root.block * root.slots
     var ids = []
     for (let slot = 1; slot <= root.shown; slot++) ids.push(base + slot)
@@ -108,13 +107,33 @@ BarWidget {
     return ids.concat(guests)
   }
 
+  function sharedIds() {
+    var ids = []
+    var elsewhere = {}
+    var values = Hyprland.workspaces.values
+    for (let i = 0; i < values.length; i++) {
+      const id = values[i].id
+      if (id <= 0) continue
+      if (values[i].monitor && values[i].monitor.name === root.monitorName) ids.push(id)
+      else elsewhere[id] = true
+    }
+
+    for (let number = 1; number <= root.slots; number++) {
+      if (elsewhere[number] || ids.indexOf(number) !== -1) continue
+      const on = WorkspaceNumbers.tied[number]
+      if (on ? on === root.monitorName : number <= root.shown) ids.push(number)
+    }
+
+    return ids.sort(function(left, right) { return left - right })
+  }
+
   function dispatch(expression) {
     Hyprland.dispatch(expression)
   }
 
   function focusWorkspace(id) {
-    if (root.blockOf(id) === root.block) {
-      root.dispatch("o.workspaces.focus(" + root.slotOf(id) + ", \"" + root.monitorName + "\")")
+    if (root.shared ? id <= root.slots : root.blockOf(id) === root.block) {
+      root.dispatch("o.workspaces.focus(" + WorkspaceNumbers.slotOf(id) + ", \"" + root.monitorName + "\")")
     } else {
       root.dispatch("hl.dsp.focus({ workspace = \"" + id + "\" })")
     }
@@ -277,8 +296,10 @@ BarWidget {
         readonly property var workspace: root.workspaceById(modelData)
         readonly property bool occupied: workspace !== null && workspace.toplevels.values.length > 0
         readonly property bool shown: root.monitor !== null && root.monitor.activeWorkspace !== null && root.monitor.activeWorkspace.id === modelData
-        readonly property int slot: root.slotOf(modelData)
-        readonly property bool firstGuest: root.blockOf(modelData) !== root.block && index > 0 && root.blockOf(root.workspaceIds()[index - 1]) === root.block
+        // The tenth has the key 0, unless the numbers go on after it.
+        readonly property int number: WorkspaceNumbers.label(modelData)
+        readonly property string label: number === root.slots && WorkspaceNumbers.style !== "counted" ? "0" : String(number)
+        readonly property bool firstGuest: !root.shared && root.blockOf(modelData) !== root.block && index > 0 && root.blockOf(root.workspaceIds()[index - 1]) === root.block
         required property int index
 
         // A gap sets visiting workspaces apart from the monitor's own.
@@ -286,13 +307,13 @@ BarWidget {
         Layout.topMargin: firstGuest && root.vertical ? Style.space(6) : 0
 
         bar: root.bar
-        text: shown ? root.modeGlyph(root.activeMode) : (slot === root.slots ? "0" : String(slot))
+        text: shown ? root.modeGlyph(root.activeMode) : label
         fontFamily: shown ? "reynard" : (root.bar ? root.bar.fontFamily : Style.font.family)
         opacity: occupied || shown ? 1 : 0.5
         melts: true
         horizontalMargin: 6
         verticalPadding: 6
-        fixedWidth: root.vertical ? root.barSize : Style.space(20)
+        fixedWidth: root.vertical ? root.barSize : Style.space(label.length > 1 ? 24 : 20)
         fixedHeight: root.barSize
         onPressed: function() {
           if (shown) root.cycleLayout()

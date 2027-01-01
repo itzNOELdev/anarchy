@@ -15,4 +15,5 @@ singleton Util 1.0 Util.qml
 ShellIpc 1.0 ShellIpc.qml
 WatchedFile 1.0 WatchedFile.qml
 singleton WorkspaceLayouts 1.0 WorkspaceLayouts.qml
+singleton WorkspaceNumbers 1.0 WorkspaceNumbers.qml
 singleton ZoneSets 1.0 ZoneSets.qml

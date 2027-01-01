@@ -107,10 +107,15 @@ local function listed(monitor)
   for _, item in ipairs(own) do
     taken[item.slot] = true
   end
-  local free = last < SLOTS and last + 1 or nil
-  for slot = 1, free and 0 or SLOTS do
-    free = free or not taken[slot] and slot or nil
+  -- The first after the last, or else the first there is.
+  local free, first_free = nil, nil
+  for slot = 1, SLOTS do
+    if not taken[slot] and o.workspaces.may_open(first + slot - 1, monitor) then
+      first_free = first_free or slot
+      free = free or slot > last and slot or nil
+    end
   end
+  free = free or first_free
   if free and not (current and current.windows == 0) then
     table.insert(own, { id = first + free - 1, slot = free, mine = true, new = true })
   end
@@ -178,7 +183,7 @@ local function send()
   tell("begin", monitor.name, string.format("%d:%d:%d:%d", area.x, area.y, area.w, area.h),
     hl.get_config("general.border_size") or 0, border_color("active_border"), border_color("inactive_border"))
   for _, item in ipairs(session.list) do
-    tell("workspace", item.id, item.slot, item.new and "" or workspace_modes.mode_of(item.workspace), item.id == current and 1 or 0)
+    tell("workspace", item.id, item.slot, item.new and "" or workspace_modes.mode_of(item.workspace), item.id == current and 1 or 0, o.workspaces.label(item.id))
     if not item.new then
       send_windows(item, monitor)
     end

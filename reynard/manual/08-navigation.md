@@ -41,7 +41,7 @@ If you hold down `Super` and use the mouse to click on a window, you'll be able 
 
 ### More than one monitor
 
-With more than one monitor, every monitor has workspaces 1 through 10 of its own, and each monitor's top bar shows its own workspaces and the one it's showing.
+With more than one monitor, every monitor has workspaces 1 through 10 of its own, and each monitor's top bar shows its own workspaces and the one it's showing. If you'd rather have one set of numbers for all of them, [you can](34-monitors.md#workspaces-on-each-monitor).
 
 - `Super + 2` goes to the second workspace of the monitor you're on.
 - `Super + Tab` cycles through the workspaces on the monitor you're on.

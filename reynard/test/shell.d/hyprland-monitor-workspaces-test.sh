@@ -97,6 +97,7 @@ local function move_workspace(workspace, target)
     end
   end
   workspace.monitor = target.name
+  if world.handlers["workspace.move_to_monitor"] then world.handlers["workspace.move_to_monitor"]() end
 end
 
 function workspace_object(workspace)
@@ -137,7 +138,10 @@ local function resolve(id)
 end
 
 hl = {
-  on = function(name, handler) world.handlers[name] = handler end,
+  on = function(name, handler)
+    local before = world.handlers[name]
+    world.handlers[name] = before and function(...) before(...) handler(...) end or handler
+  end,
   dispatch = function(dispatcher)
     world.calls = world.calls + 1
     return dispatcher()
@@ -254,6 +258,7 @@ end
 -- A fresh config load, as a reload or the next session gives.
 function load_module()
   package.loaded["default.hypr.monitor-workspaces"] = nil
+  world.handlers = {}
   return require("default.hypr.monitor-workspaces")
 end
 
@@ -809,6 +814,60 @@ check(on(world.windows["0x2"].workspace) == "DP-8" and (world.windows["0x2"].wor
 ' || fail "a saved session finds its monitors, and waits for those that are away"
 pass "a saved session finds its monitors, and waits for those that are away"
 
+# --- One set for all, and numbers that count on --------------------------------
+
+run_lua styles '
+local function write(name, text)
+  local file = io.open(os.getenv("XDG_STATE_HOME") .. "/reynard/monitors/" .. name, "w")
+  file:write(text)
+  file:close()
+end
+os.execute("mkdir -p " .. os.getenv("XDG_STATE_HOME") .. "/reynard/monitors")
+-- The laptop is on the right, and still comes first.
+plug("eDP-1", 0, "Panel", 1)
+plug("DP-1", 1, "LG", 11)
+monitor_named("eDP-1").x, monitor_named("DP-1").x = 2000, 0
+world.focused = "eDP-1"
+local m = load_module()
+world.handlers["hyprland.start"]()
+window("0xa", 2)
+world.focused = "DP-1"
+window("0xb", 12)
+check(m.label(12) == 2, "each has its own numbers: " .. m.label(12))
+
+write("numbering", "counted\n")
+m.choose()
+check(m.label(2) == 2 and m.label(12) == 12, "they count on from the laptop: " .. m.label(2) .. " " .. m.label(12))
+world.focused = "eDP-1"
+m.go(12)
+check(world.focused == "DP-1" and shows("DP-1") == 12, "the twelfth is the second of the second")
+m.go(25)
+check(shows("DP-1") == 12 and shows("eDP-1") == 1, "a number nobody has goes nowhere")
+
+write("numbering", "shared\n")
+m.choose()
+check(world.windows["0xa"].workspace == 2 and on(2) == "eDP-1", "the one that had the number keeps it")
+check(world.windows["0xb"].workspace <= 10 and world.windows["0xb"].workspace ~= 2 and on(world.windows["0xb"].workspace) == "DP-1", "the other one gets a free one: " .. world.windows["0xb"].workspace)
+world.focused = "DP-1"
+hl.dispatch(m.focus(2))
+check(world.focused == "eDP-1" and world.swaps == 0, "a number goes to wherever it is")
+
+write("tied", "6\tLG\n")
+m.choose()
+hl.dispatch(m.focus(6))
+check(on(6) == "DP-1" and world.focused == "DP-1", "a tied one opens on its monitor")
+check(not m.may_open(6, hl.get_monitor("eDP-1")) and m.may_open(9, hl.get_monitor("eDP-1")), "and isn'"'"'t offered on another")
+window("0xc", 6)
+unplug("DP-1")
+world.handlers["monitor.removed"]({ name = "DP-1" })
+fire_timers()
+check(world.windows["0xc"].workspace == 6 and on(6) == "eDP-1", "it keeps its number on the laptop")
+plug("DP-4", 2, "LG", 4)
+world.handlers["monitor.added"]({ name = "DP-4" })
+check(on(6) == "DP-4" and world.windows["0xa"].workspace == 2 and on(2) == "eDP-1", "and goes back to its monitor")
+' || fail "monitors can count on from one to the next, or share one set of numbers"
+pass "monitors can count on from one to the next, or share one set of numbers"
+
 # --- Whatever happens --------------------------------------------------------
 
 # Monitors that come and go in any order, some together as they sleep, with sessions
@@ -819,6 +878,15 @@ local SEED = tonumber(os.getenv("SEED"))
 math.randomseed(SEED)
 local KINDS = { { "eDP-1", "Panel" }, { nil, "LG" }, { nil, "XENEON" }, { nil, "LG" }, { nil, "EPSON" } }
 local m, count, homes, log = nil, 0, {}, {}
+local STYLES = { "own", "counted", "shared" }
+local style = STYLES[SEED % 3 + 1]
+
+local function choose(to)
+  style = to
+  local file = io.open(os.getenv("XDG_STATE_HOME") .. "/reynard/monitors/numbering", "w")
+  file:write(to, "\n")
+  file:close()
+end
 
 local function bad(what)
   error("seed " .. SEED .. ": " .. what .. "\n  " .. table.concat(log, "\n  "), 0)
@@ -906,6 +974,7 @@ end
 
 local function look(before)
   local held, taken = blocks(), {}
+  if style == "shared" then held, before = {}, nil end
   for name, block in pairs(held) do
     if taken[block] then bad(name .. " shares a block") end
     taken[block] = true
@@ -919,7 +988,9 @@ local function look(before)
   for address, at in pairs(world.windows) do
     local name = on(at.workspace)
     if not name then bad(address .. " is on no monitor") end
-    if #real() > 0 and not held[name] then bad(address .. " is on " .. name) end
+    if name == "FALLBACK" and #real() > 0 then bad(address .. " is on no real monitor") end
+    if style == "shared" and at.workspace > 10 and not full(0) then bad(address .. " is out of reach on " .. at.workspace) end
+    if style ~= "shared" and #real() > 0 and not held[name] then bad(address .. " is on " .. name) end
     if held[name] and (at.workspace - 1) // 10 ~= held[name] and not full(held[name]) then bad(address .. " is out of reach on " .. at.workspace .. " of " .. name) end
     -- With its monitor there, it is on it.
     local own = homes[address]
@@ -927,7 +998,8 @@ local function look(before)
     if there and there.name ~= name then bad(address .. " of " .. own .. " is on " .. name) end
   end
   for _, monitor in ipairs(real()) do
-    if (monitor.active - 1) // 10 ~= held[monitor.name] and not full(held[monitor.name]) then bad(monitor.name .. " shows " .. monitor.active) end
+    if style == "shared" and monitor.active > 10 and not full(0) then bad(monitor.name .. " shows " .. monitor.active) end
+    if style ~= "shared" and (monitor.active - 1) // 10 ~= held[monitor.name] and not full(held[monitor.name]) then bad(monitor.name .. " shows " .. monitor.active) end
   end
   if #real() > 0 then
     local state = {}
@@ -945,7 +1017,7 @@ local function open()
   world.focused = monitor.name
   count = count + 1
   -- Two of a pair aren't told apart here, so nothing is asked of theirs.
-  local id = m.workspace_id(hl.get_monitor(monitor.name), math.random(6))
+  local id = m.workspace_id(hl.get_monitor(monitor.name), math.random(style == "shared" and 10 or 6))
   local visiting = false
   for _, visitor in ipairs(m.visitors()) do visiting = visiting or visitor.workspace == id end
   if visiting or on(id) and on(id) ~= monitor.name then return end
@@ -984,7 +1056,7 @@ local function again()
   local held = blocks()
   local most = 0
   for _, block in pairs(held) do most = math.max(most, block + 1) end
-  if most ~= #real() then bad("the first blocks aren't the ones in use") end
+  if style ~= "shared" and most ~= #real() then bad("the first blocks aren't the ones in use") end
   m.translate(lines)
   for _, line in ipairs(lines.window) do
     local id = tonumber(line.workspace)
@@ -996,6 +1068,8 @@ local function again()
       end
     else
       window(line.address, id)
+      -- As the session puts it where it belongs (reopen.lua).
+      if on(id) ~= line.monitor then hl.dispatch(hl.dsp.workspace.move({ workspace = tostring(id), monitor = line.monitor })) end
     end
   end
   m.arrived()
@@ -1006,11 +1080,14 @@ local function run()
   add("eDP-1", "Panel")
   add("DP-1", "LG")
   add("DP-2", "XENEON")
+  os.execute("mkdir -p " .. os.getenv("XDG_STATE_HOME") .. "/reynard/monitors")
+  choose(style)
+  note("style " .. style)
   m = load_module()
   world.handlers["hyprland.start"]()
   for _ = 1, 40 do
     local before = #real() > 0 and blocks() or nil
-    local what = math.random(10)
+    local what = math.random(11)
     local list = real()
     if what <= 4 and #list > 0 then
       open()
@@ -1045,8 +1122,13 @@ local function run()
       note("reload")
       m = load_module()
       world.handlers["config.reloaded"]()
-    elseif #list > 0 then
+    elseif what == 10 and #list > 0 then
       again()
+      before = nil
+    elseif what == 11 and #list > 0 and math.random(3) == 1 then
+      choose(STYLES[math.random(3)])
+      note("style " .. style)
+      m.choose()
       before = nil
     end
     while #world.timers > 0 do fire_timers() end

@@ -88,9 +88,19 @@ The arrow keys work across monitors that share an edge in your layout. Screens t
 
 ### Workspaces on each monitor
 
-Every monitor has workspaces 1 through 10 of its own, so `Super + 1` always means the first workspace of the monitor you're on.
+Every monitor has workspaces 1 through 10 of its own, so `Super + 1` always means the first workspace of the monitor you're on. With two or more monitors, you can change that in Settings, under Displays and then Workspaces, or with a command:
 
-You only need the rest of this if you write Hyprland [workspace rules](https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/) or window rules for a specific monitor. Behind the scenes, Hyprland still numbers workspaces across all monitors. As you log in, your laptop screen (or first monitor) gets 1–10, the next monitor 11–20, and so on, so with one monitor they're always 1–10. Use those numbers in your rules: workspace 12 is the second workspace of your second monitor. A monitor you plug in later gets the next ten that are free, and one that stays plugged in never changes. `~/.local/state/reynard/monitors/workspaces` lists which ten each monitor has.
+| Choice | What you get | Command |
+| --- | --- | --- |
+| _1 to 10 on each_ | Every monitor has its own 1 through 10. This is how it starts out | `reynard workspace displays own` |
+| _Counted across displays_ | The same, but the numbers you see go on from one monitor to the next: 1 to 10 on your main one, 11 to 20 on the next. `Super + 2` still means the second workspace of the monitor you're on, and `reynard workspace go 12` goes to any of them | `reynard workspace displays counted` |
+| _One set for all_ | There is a single 1 through 10. `Super + 3` takes you to workspace 3 wherever it is, and a new one opens on the monitor you're on | `reynard workspace displays shared` |
+
+With one set for all, you can also tie a number to a monitor, so that it always opens there: pick the numbers in the same place in Settings, or run `reynard workspace tie 6 DP-1`. `reynard workspace tie 6 none` lets go of it again.
+
+Your windows stay open when you switch. If two monitors both have a workspace 3 and you go to one set for all, one of them moves to the next free number.
+
+You only need the rest of this section if you write Hyprland [workspace rules](https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/) or window rules for a specific monitor. Behind the scenes, Hyprland still numbers workspaces across all monitors. As you log in, your laptop screen (or first monitor) gets 1–10, the next monitor 11–20, and so on, so with one monitor they're always 1–10. Use those numbers in your rules: workspace 12 is the second workspace of your second monitor. A monitor you plug in later gets the next ten that are free, and one that stays plugged in never changes. `~/.local/state/reynard/monitors/workspaces` lists which ten each monitor has.
 
 ### Apple displays
 

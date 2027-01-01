@@ -24,7 +24,7 @@ Item {
   readonly property var background: shell ? shell.firstPartyServiceFor("reynard.background") : null
 
   property bool shown: false
-  // Each { id, slot, mode, windows }, in order.
+  // Each { id, slot, label, mode, windows }, in order.
   property var spaces: []
   // What is being told, until all of it is.
   property var coming: []
@@ -248,7 +248,7 @@ Item {
         // The window takes a while to come, so it is asked for before the rest.
         if (!root.shown) root.shown = true
       } else if (fields[1] === "workspace") {
-        root.coming.push({ id: Number(fields[2]), slot: Number(fields[3]), mode: fields[4], windows: [] })
+        root.coming.push({ id: Number(fields[2]), slot: Number(fields[3]), label: Number(fields[6]), mode: fields[4], windows: [] })
         if (fields[5] === "1") root.currentId = Number(fields[2])
       } else if (fields[1] === "windows") {
         const list = OverviewModel.windows(fields[3], root.area)
@@ -305,7 +305,7 @@ Item {
     var next = root.spaces.map(function(space) {
       if (space.id !== id) return space
       var known = root.placed === id ? space.windows : []
-      return { id: space.id, slot: space.slot, mode: space.mode, windows: known.concat(list) }
+      return { id: space.id, slot: space.slot, label: space.label, mode: space.mode, windows: known.concat(list) }
     })
     root.placed = id
     root.spaces = next
@@ -683,7 +683,7 @@ Item {
               Text {
                 id: digits
                 anchors.centerIn: parent
-                text: card.modelData.slot
+                text: card.modelData.label
                 textFormat: Text.PlainText
                 color: number.current ? Commons.Color.background : Commons.Color.foreground
                 font.family: Style.font.family
