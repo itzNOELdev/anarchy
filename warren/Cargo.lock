@@ -824,7 +824,6 @@ name = "hypr-capture"
 version = "0.5.2"
 dependencies = [
  "calloop",
- "calloop-wayland-source",
  "drm-fourcc",
  "gbm",
  "hypr-wl",
@@ -840,7 +839,6 @@ name = "hypr-input"
 version = "0.5.2"
 dependencies = [
  "calloop",
- "calloop-wayland-source",
  "hypr-wl",
  "nix",
  "thiserror",
@@ -873,7 +871,6 @@ dependencies = [
  "hypr-ipc",
  "thiserror",
  "tracing",
- "wayland-backend",
  "wayland-client",
 ]
 
@@ -1850,7 +1847,6 @@ dependencies = [
  "anyhow",
  "bytes",
  "clap",
- "drm-fourcc",
  "gtk4",
  "hypr-capture",
  "hypr-input",
@@ -1878,11 +1874,9 @@ dependencies = [
  "drm-fourcc",
  "hypr-capture",
  "hypr-input",
- "hypr-ipc",
  "hypr-wl",
  "png",
  "tokio",
- "tracing",
  "tracing-subscriber",
  "warren-proto",
  "warren-sw",
@@ -1967,7 +1961,6 @@ dependencies = [
  "drm-fourcc",
  "thiserror",
  "tracing",
- "warren-proto",
  "warren-va",
 ]
 

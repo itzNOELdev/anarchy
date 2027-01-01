@@ -14,7 +14,6 @@ tracing.workspace = true
 wayland-client.workspace = true
 wayland-protocols.workspace = true
 calloop.workspace = true
-calloop-wayland-source.workspace = true
 gbm.workspace = true
 drm-fourcc.workspace = true
 nix.workspace = true
