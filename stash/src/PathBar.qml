@@ -169,8 +169,25 @@ Rectangle {
                 elide: Text.ElideRight
                 // Narrowing, like a plugin's view, looks no deeper than here.
                 text: bar.narrowing || backend.path.startsWith("plugin:") ? qsTr("Search %1").arg(here) : qsTr("Search %1 and below").arg(here)
-                color: theme.secondaryForeground
+                color: scopeHover.hovered ? theme.accent : theme.secondaryForeground
                 size: 12
+                readonly property bool switchable: backend.path !== "recent:" && !backend.path.startsWith("plugin:")
+                HoverHandler { id: scopeHover; enabled: scope.switchable; cursorShape: Qt.PointingHandCursor }
+                TapHandler {
+                    enabled: scope.switchable
+                    onTapped: {
+                        if (bar.narrowing) {
+                            bar.search()
+                        } else {
+                            searchDelay.stop()
+                            const query = searchField.text
+                            searchField.forceActiveFocus()
+                            backend.folder.query = ""
+                            bar.narrowing = true
+                            backend.folder.narrow = query
+                        }
+                    }
+                }
             }
             // Narrowing needs nothing read, so it follows every key at once.
             onTextEdited: {
