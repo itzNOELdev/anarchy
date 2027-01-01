@@ -8,9 +8,14 @@
 -- mode to whatever turns up on that port next. reynard-hyprland-monitor-persist
 -- writes the file; nothing here writes it.
 --
+-- The rest of what can be chosen for a monitor, such as its color and whether it
+-- is off, comes from monitor-options and goes into the same rule, as Hyprland
+-- follows only the latest one that matches.
+--
 -- Applied while the config loads, after hypr/monitors.lua, so a choice made in
--- the panel wins over a rule written there and a reload settles on it in one
--- go. Applied again when a monitor arrives, skipping one that already runs as
+-- the panel wins over a rule there for every monitor, and a reload settles on it
+-- in one go. What a rule there sets for this monitor by name wins over the panel,
+-- and monitors/from-files tells the panel and Settings so. Applied again when a monitor arrives, skipping one that already runs as
 -- saved, so plugging it back in doesn't reconfigure it for nothing.
 --
 -- Setting reynard_monitor_panel_settings = false in hypr/monitors.lua leaves
@@ -18,8 +23,10 @@
 
 local paths = require("default.hypr.paths")
 local start = require("default.hypr.monitor-start")
+local options = require("default.hypr.monitor-options")
 
 local STATE_FILE = paths.state_home .. "/reynard/monitors/settings"
+local FROM_FILES = paths.state_home .. "/reynard/monitors/from-files"
 
 local M = {}
 
@@ -85,10 +92,140 @@ local function matches(monitor, saved)
   return true
 end
 
+-- The options each connector was last given, to take back one no longer chosen,
+-- or one chosen for the monitor that was there before.
+local given = {}
+
+-- Monitors that are off but shown anyway, as no other is on.
+local lit = {}
+
 -- Only what was chosen: hl.monitor updates the connector's existing rule, so
--- anything never set in the panel keeps what hypr/monitors.lua gives it.
-local function rule(name, saved)
-  return { output = name, mode = saved.mode, position = saved.position, scale = saved.scale, transform = saved.transform }
+-- anything never set in the panel keeps what hypr/monitors.lua gives it. Nil
+-- when it already runs that way.
+local function rule(monitor, saved, chosen, identities, loading)
+  local theirs = start.theirs(monitor)
+  local placed = {}
+  for field, value in pairs(saved or {}) do
+    if theirs[field] == nil then
+      placed[field] = value
+    end
+  end
+
+  local now, before = {}, given[monitor.name] or {}
+  for field, value in pairs(chosen or {}) do
+    if field ~= "off" and theirs[field] == nil then
+      now[field] = value
+    end
+  end
+  if (now.cm or ""):match("^hdr") then
+    for field, value in pairs(options.in_hdr) do
+      if theirs[field] == nil and now[field] == nil then
+        now[field] = value
+      end
+    end
+  end
+  -- Shown by its connector, which only a connected one has.
+  if now.mirror then
+    local target = nil
+    for name, identity in pairs(identities) do
+      target = identity == now.mirror and name ~= monitor.name and name or target
+    end
+    now.mirror = target
+    if target then
+      placed.position = "auto"
+    end
+  end
+  given[monitor.name] = now
+
+  local changed = not now.mirror and not matches(monitor, placed)
+  for field, value in pairs(now) do
+    changed = changed or before[field] ~= value
+    placed[field] = value
+  end
+  for field in pairs(before) do
+    if now[field] == nil then
+      changed = true
+      placed[field] = theirs[field] ~= nil and theirs[field] or options.defaults[field]
+    end
+  end
+
+  placed.output = monitor.name
+  return (changed or (loading and next(placed, next(placed)) ~= nil)) and placed or nil
+end
+
+local function showing(except)
+  for _, monitor in ipairs(hl.get_monitors()) do
+    if not monitor.is_mirror and monitor.name ~= "FALLBACK" and not (except and except[monitor.name]) then
+      return true
+    end
+  end
+  return false
+end
+
+-- Turned off by make, model and serial, so one is off before it ever shows
+-- something. Left on when nothing else is, such as with the other monitor
+-- unplugged, until something else is again.
+local function keep_off(chosen)
+  local off, connectors, any = {}, {}, false
+  for identity, fields in pairs(chosen) do
+    if fields.off and start.theirs({ name = fields.off, description = identity }).disabled == nil then
+      off[identity] = options.selector(identity, fields.off)
+      any = true
+    end
+  end
+  if not any then
+    return
+  end
+
+  local plugged = hl.get_monitors({ all = true })
+  for _, monitor in ipairs(plugged) do
+    for identity in pairs(off) do
+      if monitor.description == identity or (monitor.name == off[identity]) then
+        connectors[monitor.name] = true
+      end
+    end
+  end
+  local alone = #plugged > 0 and not showing(connectors)
+  for identity, output in pairs(off) do
+    if lit[identity] ~= alone then
+      lit[identity] = alone
+      start.set({ output = output, disabled = not alone })
+    end
+  end
+end
+
+-- What the user's own files decide for each connected monitor, for the panel and
+-- Settings to say so instead of offering a choice that wouldn't stay.
+local function report()
+  local lines = {}
+  for _, monitor in ipairs(hl.get_monitors({ all = true })) do
+    local fields = {}
+    for field in pairs(start.theirs(monitor)) do
+      fields[#fields + 1] = field
+    end
+    if _G.reynard_monitor_panel_settings == false then
+      fields = { "all" }
+    end
+    if #fields > 0 then
+      table.sort(fields)
+      lines[#lines + 1] = monitor.name .. "\t" .. table.concat(fields, ",") .. "\n"
+    end
+  end
+  table.sort(lines)
+  local text = table.concat(lines)
+
+  local file = io.open(FROM_FILES, "r")
+  local before = file and file:read("a") or ""
+  if file then
+    file:close()
+  end
+  if text ~= before then
+    file = io.open(FROM_FILES, "w")
+    if file then
+      file:write(text)
+      file:close()
+    end
+  end
 end
 
 -- GDK_SCALE is one value for the whole session, so it follows the lowest
@@ -121,15 +258,22 @@ end
 -- win; afterwards one already running as it should is left alone.
 function M.apply(loading, only)
   local settings = load()
+  local chosen = options.load()
   local identities = o.workspaces.identities()
 
+  keep_off(chosen)
+
   for _, monitor in ipairs(hl.get_monitors()) do
-    if not monitor.is_mirror and (not only or monitor.name == only) then
-      local saved = settings[identities[monitor.name]]
-      if saved and (loading or not matches(monitor, saved)) then
-        hl.monitor(rule(monitor.name, saved))
+    -- A mirror has no workspaces, and so no identity there.
+    local identity = identities[monitor.name] or monitor.description
+    local off = chosen[identity] and chosen[identity].off and not lit[identity]
+    if monitor.name ~= "FALLBACK" and not off and (not only or monitor.name == only) then
+      local saved = settings[identity]
+      local wanted = rule(monitor, saved, chosen[identity], identities, loading)
+      if wanted then
+        start.set(wanted)
       end
-      if not (saved and saved.scale) and _G.reynard_monitor_panel_settings ~= false then
+      if not monitor.is_mirror and not (saved and saved.scale) and _G.reynard_monitor_panel_settings ~= false then
         local first = start.rule(monitor)
         if first and (loading or not matches(monitor, { scale = first.scale })) then
           start.apply(first)
@@ -152,12 +296,29 @@ end
 
 M.apply(true)
 
-hl.on("hyprland.start", function()
+-- What follows is the end of the user's hyprland.lua.
+start.reading_theirs(true)
+
+local function loaded()
+  start.reading_theirs(false)
   M.apply(false)
-end)
+  report()
+end
+
+hl.on("hyprland.start", loaded)
+hl.on("config.reloaded", loaded)
 
 hl.on("monitor.added", function(monitor)
+  start.reading_theirs(false)
   M.apply(false, monitor and monitor.name)
+  report()
+end)
+
+-- Once Hyprland is done taking it down, as in monitor-workspaces.
+hl.on("monitor.removed", function()
+  hl.timer(function()
+    keep_off(options.load())
+  end, { type = "oneshot", timeout = 1 })
 end)
 
 o.monitor_settings = M

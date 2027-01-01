@@ -1,6 +1,9 @@
 local paths = require("default.hypr.paths")
 local require_all = require("default.hypr.require_all")
 
+-- The user's own files have been read.
+require("default.hypr.monitor-start").reading_theirs(false)
+
 local toggles_dir = paths.state_home .. "/reynard/toggles/hypr"
 package.path = toggles_dir .. "/?.lua;" .. package.path
 
@@ -27,5 +30,6 @@ disabled_input_device("touchscreen")
 require("default.hypr.workspace-layouts")
 
 -- After hypr/monitors.lua, so each monitor's mode, position and scale as
--- chosen in the display panel win over a rule written there.
+-- chosen in the display panel win over a rule there for every monitor, and
+-- leave alone what a rule there naming the monitor sets.
 require("default.hypr.monitor-settings")

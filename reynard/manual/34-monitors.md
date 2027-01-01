@@ -64,13 +64,40 @@ What closing the lid does depends on power and screens:
 | Plugged in, no external screen | The laptop locks, but doesn't sleep |
 | On battery | The laptop suspends as usual |
 
+### Turning a screen off, or showing another's picture on it
+
+Both are in Settings, under Displays, and apply to that monitor wherever you plug it in:
+
+```bash
+reynard display off DP-1
+reynard display on DP-1
+reynard display mirror HDMI-A-1 DP-1
+reynard display mirror HDMI-A-1 none
+```
+
+The last screen showing something can't be turned off. If you turned one off and then unplug the other, it comes back on by itself, and goes off again when the other returns.
+
+### HDR, color and adaptive sync
+
+Hob has a page for HDR, under Display, on monitors that can do it. Settings has the same under Displays and then Advanced, along with 10-bit color, the color mode and adaptive sync. What you choose is saved for that monitor. From the command line:
+
+```bash
+reynard display                                # every monitor and what was chosen for it
+reynard display set DP-1 hdr=on
+reynard display set DP-1 hdr=auto              # only for full-screen HDR games and video
+reynard display set DP-1 white=200 curve=srgb  # how regular content looks while in HDR
+reynard display set DP-1 sync=fullscreen depth=10
+reynard display set DP-1 sync=default          # take a choice back
+reynard display forget DP-1                    # start afresh
+```
+
 ### Arranging multiple screens
 
 The display panel draws your screens where they sit: drag one against the side of another to move it there, and the arrangement is saved with each monitor's other settings.
 
-For anything the panel doesn't cover, add `hl.monitor` entries to `~/.config/hypr/monitors.lua`. The file ships with commented examples for keeping a monitor off, modes the panel doesn't offer, 10-bit color, and variable refresh rate, and [the Hyprland monitor documentation](https://wiki.hypr.land/Configuring/Basics/Monitors/) has the rest. You can also check out [Hyprmon](https://github.com/erans/hyprmon/), if you'd like a TUI to help you with the positioning of multiple screens.
+For anything the panel and Settings don't cover, such as a mode they don't offer, add `hl.monitor` entries to `~/.config/hypr/monitors.lua`. The file ships with commented examples, and [the Hyprland monitor documentation](https://wiki.hypr.land/Configuring/Basics/Monitors/) has the rest. You can also check out [Hyprmon](https://github.com/erans/hyprmon/), if you'd like a TUI to help you with the positioning of multiple screens.
 
-Reynard never edits `monitors.lua`, and choices made in the panel take precedence over any rule for the same monitor in it. If you'd rather set your monitors entirely in that file, add `reynard_monitor_panel_settings = false` to it, and the panel's changes will last only until Hyprland reloads.
+Reynard never edits `monitors.lua`. What a rule there sets for a monitor it names wins over the panel and Settings, and Settings tells you which choices that is, with a button to open the file. A rule for every monitor only decides where nothing was chosen. If you'd rather set your monitors entirely in that file, add `reynard_monitor_panel_settings = false` to it, and changes made in the panel will last only until Hyprland reloads.
 
 ### Moving between screens
 
@@ -108,7 +135,7 @@ If you're using an Apple display, the regular keyboard brightness keys also work
 
 On Intel machines, connect to Apple displays using a regular Thunderbolt cable. On other machines without Thunderbolt, you'll typically have to use a [DP + USB-A -> USB-C cable](https://www.amazon.com/dp/B0BNX7MS6N) to make it work. That cable is also what gets the speakers and webcam of a Studio Display working reliably.
 
-If you're using an Apple 6K XDR display, you may see a phantom screen in your `hyprctl monitors` listing. You can turn this off with something like `hl.monitor({ output = "DP-2", disabled = true })` in `~/.config/hypr/monitors.lua`.
+If you're using an Apple 6K XDR display, you may see a phantom screen in your `hyprctl monitors` listing. You can turn this off with something like `reynard display off DP-2`.
 
 ### Which monitor to buy
 

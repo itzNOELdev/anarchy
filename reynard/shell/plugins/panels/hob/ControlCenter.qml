@@ -642,124 +642,39 @@ Panel {
   property var monitorHdrMap: ({})
   property int hdrAutoMode: 0
   property double hdrUserEditUntil: 0
-  property var hdrPrefs: ({
-    cm: "hdredid",
-    sdrMaxLuminance: 220,
-    sdrMinLuminance: 0.005,
-    sdrBrightness: 1.0,
-    sdrSaturation: 1.0,
-    sdrEotf: "gamma22"
-  })
+  property var hdrPendingCall: null
 
   function refreshHdr() {
     if (!hdrProbeProc.running) hdrProbeProc.running = true
-    if (!hdrAutoProbeProc.running) hdrAutoProbeProc.running = true
   }
 
-  function applyMonitorHdr(mon, opts) {
+  // reynard-display keeps the choice for the display, as Settings does through
+  // it. `shown` is what the page shows until Hyprland has followed.
+  function setMonitorHdr(mon: var, choices: var, shown: var): void {
     if (!mon || !mon.name) return
-    var monName = String(mon.name).trim()
-    if (!/^[A-Za-z0-9._-]+$/.test(monName)) return
-    var info = monitorHdrMap[monName] || ({})
-    var prefs = Object.assign({}, hdrPrefs, opts || ({}))
-    var wantOn = opts && opts.enabled !== undefined ? !!opts.enabled : true
-    var mode = String(mon.currentRes || "") + "@" + String(mon.refreshWhole || "")
-    if (!/^\d+x\d+@\d+(?:\.\d+)?$/.test(mode)) return
-    var scaleNum = Number(mon.scale || 1)
-    if (!isFinite(scaleNum) || scaleNum <= 0 || scaleNum > 8) scaleNum = 1
-    var scale = String(scaleNum)
-    var pos = (info.x !== undefined && info.y !== undefined) ? (String(Math.round(Number(info.x))) + "x" + String(Math.round(Number(info.y)))) : "auto"
-    if (!/^(?:auto|-?\d+x-?\d+)$/.test(pos)) pos = "auto"
-    var lua = ""
+    const name = String(mon.name)
     hdrUserEditUntil = Date.now() + 1400
-    var mapCopy = Object.assign({}, monitorHdrMap)
-    if (wantOn) {
-      const useEdid = (prefs.cm === "hdredid") && (info.chroma !== false)
-      const cm = useEdid ? "hdredid" : "hdr"
-      const maxLum = Math.max(80, Math.min(400, Math.round(Number(prefs.sdrMaxLuminance || 220))))
-      const minLum = Math.max(0.0, Math.min(0.2, Number(prefs.sdrMinLuminance !== undefined ? prefs.sdrMinLuminance : 0.005)))
-      const bright = Math.max(0.6, Math.min(2.0, Math.round(Number(prefs.sdrBrightness || 1.0) * 100) / 100))
-      const sat = Math.max(0.7, Math.min(1.4, Math.round(Number(prefs.sdrSaturation || 1.0) * 100) / 100))
-      const eotf = (prefs.sdrEotf === "srgb") ? "srgb" : "gamma22"
-      hdrPrefs = {
-        cm: cm,
-        sdrMaxLuminance: maxLum,
-        sdrMinLuminance: minLum,
-        sdrBrightness: bright,
-        sdrSaturation: sat,
-        sdrEotf: eotf
-      }
-      mapCopy[monName] = Object.assign({}, info, {
-        capable: true,
-        cm: cm,
-        enabled: true,
-        sdrMaxLuminance: maxLum,
-        sdrMinLuminance: minLum,
-        sdrBrightness: bright,
-        sdrSaturation: sat
-      })
-      monitorHdrMap = mapCopy
-      if (hdrAutoMode !== 0) {
-        hdrAutoMode = 0
-        Quickshell.execDetached(["hyprctl", "eval", "hl.config({ render = { cm_auto_hdr = 0 } })"])
-      }
-      lua = "hl.monitor({ output = \"" + monName + "\", mode = \"" + mode + "\", position = \"" + pos + "\", scale = " + scale
-        + ", cm = \"" + cm + "\", bitdepth = 10"
-        + ", sdr_max_luminance = " + maxLum
-        + ", sdr_min_luminance = " + minLum
-        + ", sdrbrightness = " + bright
-        + ", sdrsaturation = " + sat
-        + ", sdr_eotf = \"" + eotf + "\" })"
-    } else {
-      mapCopy[monName] = Object.assign({}, info, {
-        cm: "srgb",
-        enabled: false,
-        sdrMaxLuminance: 80,
-        sdrMinLuminance: 0.2,
-        sdrBrightness: 1.0,
-        sdrSaturation: 1.0
-      })
-      monitorHdrMap = mapCopy
-      lua = "hl.monitor({ output = \"" + monName + "\", mode = \"" + mode + "\", position = \"" + pos + "\", scale = " + scale
-        + ", cm = \"srgb\", bitdepth = 8, sdr_max_luminance = 80, sdr_min_luminance = 0.2, sdrbrightness = 1, sdrsaturation = 1, sdr_eotf = \"default\" })"
+    const map = Object.assign({}, monitorHdrMap)
+    map[name] = Object.assign({}, map[name] || ({}), shown)
+    monitorHdrMap = map
+    const call = ["reynard-display", "set", name].concat(choices)
+    if (hdrApplyProc.running) {
+      // The latest of each choice counts.
+      hdrPendingCall = hdrPendingCall && hdrPendingCall[2] === name ? hdrPendingCall.concat(choices) : call
+      return
     }
-    runMonitorAction(["hyprctl", "eval", lua])
-    hdrSettleTimer.restart()
+    hdrApplyProc.command = call
+    hdrApplyProc.running = true
   }
 
-  function setHdrAutoMode(mon, modeVal) {
-    var v = Math.max(0, Math.min(2, Math.round(Number(modeVal) || 0)))
-    hdrAutoMode = v
-    Quickshell.execDetached(["hyprctl", "eval", "hl.config({ render = { cm_auto_hdr = " + String(v) + " } })"])
-    if (mon && mon.name) {
-      const info = monitorHdrMap[mon.name] || ({})
-      if (info.enabled) applyMonitorHdr(mon, { enabled: false })
-      else hdrSettleTimer.restart()
-    } else {
-      hdrSettleTimer.restart()
-    }
+  function setHdrMode(mon: var, mode: string): void {
+    hdrAutoMode = mode === "auto" ? 2 : (mode === "off" ? 0 : hdrAutoMode)
+    setMonitorHdr(mon, ["hdr=" + mode], { enabled: mode === "on" })
   }
 
-  function toggleMonitorHdr(mon, enable) {
-    if (!mon || !mon.name) return
-    if (!enable && hdrAutoMode !== 0) {
-      hdrAutoMode = 0
-      Quickshell.execDetached(["hyprctl", "eval", "hl.config({ render = { cm_auto_hdr = 0 } })"])
-    }
-    applyMonitorHdr(mon, { enabled: !!enable })
-  }
-
-  function resetMonitorHdrPrefs(mon) {
-    var defaults = {
-      cm: "hdredid",
-      sdrMaxLuminance: 220,
-      sdrMinLuminance: 0.005,
-      sdrBrightness: 1.0,
-      sdrSaturation: 1.0,
-      sdrEotf: "gamma22"
-    }
-    hdrPrefs = defaults
-    if (mon && mon.name) applyMonitorHdr(mon, Object.assign({ enabled: true }, defaults))
+  function resetMonitorHdr(mon: var): void {
+    setMonitorHdr(mon, ["hdr=on", "white=default", "black=default", "brightness=default", "saturation=default", "curve=default"],
+      { enabled: true, white: 220, black: 0.005, brightness: 1, saturation: 1, curve: "gamma22" })
   }
 
   // =========================================================================
@@ -1661,52 +1576,33 @@ Panel {
 
   Process {
     id: hdrProbeProc
-    command: ["hyprctl", "monitors", "-j"]
+    command: ["reynard-display", "list", "--json"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
         if (Date.now() < root.hdrUserEditUntil) return
         try {
-          const arr = JSON.parse(String(text || "[]"))
+          const found = JSON.parse(String(text || "{}"))
           const map = ({})
-          if (Array.isArray(arr)) {
-            for (let i = 0; i < arr.length; i++) {
-              const m = arr[i]
-              if (!m || !m.name) continue
-              const hw = m.hardwareDetails || ({})
-              const cm = String(m.colorManagementPreset || "srgb").toLowerCase()
-              const isHdr = (cm === "hdr" || cm === "hdredid")
-              map[String(m.name)] = {
-                capable: !!hw.hdr,
-                bt2020: !!hw.bt2020,
-                chroma: !!hw.chroma,
-                cm: cm,
-                enabled: isHdr,
-                sdrBrightness: Number(m.sdrBrightness || 1.0),
-                sdrSaturation: Number(m.sdrSaturation || 1.0),
-                sdrMinLuminance: Number(m.sdrMinLuminance !== undefined ? m.sdrMinLuminance : 0.2),
-                sdrMaxLuminance: Number(m.sdrMaxLuminance || 80),
-                x: Number(m.x || 0),
-                y: Number(m.y || 0)
-              }
-            }
-          }
+          for (const display of found.displays || [])
+            map[String(display.name)] = Object.assign({ enabled: display.hdr.on, fromFiles: display.fromFiles }, display.hdr)
           root.monitorHdrMap = map
+          root.hdrAutoMode = Number(found.autoHdr) || 0
         } catch (e) {}
       }
     }
   }
 
   Process {
-    id: hdrAutoProbeProc
-    command: ["hyprctl", "getoption", "render:cm_auto_hdr", "-j"]
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: {
-        try {
-          const obj = JSON.parse(String(text || "{}"))
-          if (obj && obj.int !== undefined) root.hdrAutoMode = Number(obj.int) || 0
-        } catch (e) {}
+    id: hdrApplyProc
+    onExited: {
+      const next = root.hdrPendingCall
+      root.hdrPendingCall = null
+      if (next) {
+        command = next
+        running = true
+      } else {
+        hdrSettleTimer.restart()
       }
     }
   }

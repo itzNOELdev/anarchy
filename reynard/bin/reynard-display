@@ -1,0 +1,419 @@
+#!/bin/bash
+
+# reynard:summary=Choose how each display is used: on or off, mirrored, main, adaptive sync, color and HDR
+# reynard:args=[list [--json]|on <display>|off <display>|mirror <display> <other>|none|main [<display>|none]|set <display> <choice>=<value>...|auto-hdr [off|on|edid]|forget <display>|all]
+# reynard:subcommand=list [--json] — Every display and what was chosen for it
+# reynard:subcommand=on <display> — Turn a display back on
+# reynard:subcommand=off <display> — Turn a display off until you turn it on again
+# reynard:subcommand=mirror <display> <other>|none — Show another display's picture on a display
+# reynard:subcommand=main [<display>|none] — The display the pointer starts on
+# reynard:subcommand=set <display> <choice>=<value>... — Adaptive sync, color depth, color mode and HDR
+# reynard:subcommand=auto-hdr [off|on|edid] — Switch to HDR for full-screen HDR content
+# reynard:subcommand=forget <display>|all — Go back to how a display starts out
+# reynard:examples=reynard display | reynard display off DP-1 | reynard display set DP-1 hdr=on | reynard display set DP-1 sync=fullscreen depth=10 | reynard display mirror HDMI-A-1 eDP-1
+
+# Settings, Hob and the command line all go through here. What is chosen is kept
+# by the physical display rather than its connector, since a dock renames those,
+# in ~/.local/state/reynard/monitors/options: one line per choice, with the field
+# of hl.monitor, its value, and the display's identity. Hyprland reads it in
+# default/hypr/monitor-settings.lua, where hypr/monitors.lua wins for a display
+# it names. Size, scale, place and rotation have commands of their own
+# (reynard-hyprland-monitor-*), which save beside it.
+
+set -euo pipefail
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/reynard/monitors"
+options="$state_dir/options"
+main_file="$state_dir/main"
+auto_hdr_file="$state_dir/auto-hdr"
+from_files="$state_dir/from-files"
+undo_dir="$state_dir/undo"
+
+usage() {
+  cat <<'USAGE'
+Usage: reynard-display [list [--json]]
+       reynard-display on|off <display>
+       reynard-display mirror <display> <other>|none
+       reynard-display main [<display>|none]
+       reynard-display set <display> <choice>=<value>...
+       reynard-display auto-hdr [off|on|edid]
+       reynard-display forget <display>|all
+
+Choices for set; "default" takes one back:
+  sync=off|on|fullscreen|games          Adaptive sync
+  depth=8|10                            Bits per color
+  color=auto|srgb|wide|hdr|edid         Color mode; edid is HDR as the display describes itself
+  hdr=on|off|auto                       Short for the color mode and depth HDR needs;
+                                        auto is for full-screen HDR content only, on
+                                        every display, and off turns that off too
+  brightness=0.5-2  saturation=0.5-1.5  Regular content while in HDR
+  white=80-400  black=0-0.2             The same, in nits
+  curve=srgb|gamma22                    The same, its tone curve
+USAGE
+}
+
+refuse() {
+  echo "$1" >&2
+  exit 1
+}
+
+monitors() {
+  [[ -n ${monitors_json:-} ]] || monitors_json=$(hyprctl monitors all -j)
+  printf '%s' "$monitors_json"
+}
+
+known() {
+  if [[ ! ${1:-} =~ ^[A-Za-z0-9._-]+$ ]] || ! monitors | jq -e --arg name "$1" 'any(.[]; .name == $name)' >/dev/null; then
+    refuse "No display called ${1:-that}. Connected: $(monitors | jq -r 'map(.name) | join(", ")')"
+  fi
+}
+
+identity_of() {
+  reynard-hyprland-monitor-identity "$1"
+}
+
+# Replaces a file in one go, so Hyprland never reads half of it.
+write() {
+  mkdir -p "$state_dir"
+  local tmp
+  tmp=$(mktemp "$1.XXXXXX")
+  cat >"$tmp"
+  mv "$tmp" "$1"
+}
+
+# save IDENTITY FIELD=VALUE... : an empty value takes the choice back.
+save() {
+  local identity="$1" change
+  shift
+  {
+    awk -F'\t' -v identity="$identity" -v changes="$(printf '%s\n' "$@")" '
+      BEGIN { n = split(changes, list, "\n"); for (i = 1; i <= n; i++) { sub(/=.*/, "", list[i]); changed[list[i]] = 1 } }
+      !($3 == identity && $1 in changed)
+    ' "$options" 2>/dev/null || true
+    for change in "$@"; do
+      [[ -z ${change#*=} ]] || printf '%s\t%s\t%s\n' "${change%%=*}" "${change#*=}" "$identity"
+    done
+  } | write "$options"
+}
+
+chosen() {
+  awk -F'\t' -v identity="$1" -v field="$2" '$3 == identity && $1 == field { print $2; exit }' "$options" 2>/dev/null || true
+}
+
+# The choices for displays that are on reach Hyprland as they are; a display
+# coming or going takes reading the whole configuration again.
+apply() {
+  hyprctl eval 'if o.monitor_settings then o.monitor_settings.apply(false) end' >/dev/null
+}
+
+reload() {
+  hyprctl reload >/dev/null
+}
+
+# Connectors that would show a picture of their own besides the one named.
+others_showing() {
+  monitors | jq -e --arg name "$1" 'any(.[]; .name != $name and (.disabled | not) and ((.mirrorOf // "none") == "none"))' >/dev/null
+}
+
+laptop() {
+  [[ $1 =~ ^(eDP|LVDS|DSI)- ]]
+}
+
+cmd_list() {
+  local saved
+  saved=$(
+    monitors | jq -r '.[].name' | while IFS= read -r name; do
+      printf '%s\t%s\n' "$name" "$(identity_of "$name")"
+    done | jq -R -s --rawfile options <(cat "$options" 2>/dev/null || true) --rawfile files <(cat "$from_files" 2>/dev/null || true) '
+      def lines: split("\n") | map(select(. != "") | split("\t"));
+      ($options | lines) as $options | ($files | lines) as $files
+      | lines | map(. as [$name, $identity] | {key: $name, value: {
+          identity: $identity,
+          chosen: ($options | map(select(.[2] == $identity) | {key: .[0], value: (.[1] | tonumber? // .)}) | from_entries),
+          fromFiles: ($files | map(select(.[0] == $name) | .[1] | split(",")) | add // [])}}) | from_entries'
+  )
+  local main auto
+  main=$(head -n 1 "$main_file" 2>/dev/null || true)
+  auto=$(head -n 1 "$auto_hdr_file" 2>/dev/null || true)
+  if [[ ${1:-} == "--json" ]]; then
+    monitors | jq -c --argjson saved "$saved" --arg main "$main" --argjson auto "${auto:-0}" '. as $all | {
+      autoHdr: $auto,
+      displays: map(. as $m | $saved[.name] as $s | {
+        name, identity: $s.identity, on: (.disabled | not), main: ($main != "" and $s.identity == $main),
+        mirrors: ((.mirrorOf // "none") as $of | first($all[] | select($of != "none" and (.name == $of or (.id | tostring) == $of)) | .name) // null),
+        hdr: {
+          capable: (.hardwareDetails.hdr // false), wide: (.hardwareDetails.bt2020 // false),
+          on: ((.colorManagementPreset // "") | startswith("hdr")), color: (.colorManagementPreset // "srgb"),
+          brightness: (.sdrBrightness // 1), saturation: (.sdrSaturation // 1),
+          white: (.sdrMaxLuminance // 80), black: (.sdrMinLuminance // 0.2), curve: ($s.chosen.sdr_eotf // "gamma22")},
+        chosen: $s.chosen, fromFiles: $s.fromFiles})}'
+  elif [[ -z ${1:-} ]]; then
+    monitors | jq -r --argjson saved "$saved" --arg main "$main" '.[] | $saved[.name] as $s
+      | ([ (if .disabled then "off" else "\(.width)x\(.height)" end),
+           (if $main != "" and $s.identity == $main then "main" else empty end),
+           ($s.chosen | del(.off) | to_entries[] | "\(.key)=\(.value)"),
+           (if ($s.fromFiles | length) > 0 then "set in your Hyprland files: \($s.fromFiles | join(", "))" else empty end) ] | join("  ")) as $about
+      | "\(.name)\t\(.description)\t\($about)"'
+  else
+    usage >&2
+    exit 1
+  fi
+}
+
+cmd_on() {
+  known "${1:-}"
+  save "$(identity_of "$1")" off=
+  if laptop "$1"; then
+    reynard-hyprland-monitor-internal on
+  fi
+  reload
+}
+
+cmd_off() {
+  known "${1:-}"
+  others_showing "$1" || refuse "$1 is the only display showing anything, so it stays on."
+  # The lid and the docking rules have a say in a laptop's own screen.
+  if laptop "$1"; then
+    reynard-hyprland-monitor-internal off
+  else
+    save "$(identity_of "$1")" "off=$1"
+    reload
+  fi
+}
+
+cmd_mirror() {
+  known "${1:-}"
+  local target="${2:-}"
+  if [[ $target == "none" ]]; then
+    save "$(identity_of "$1")" mirror=
+  else
+    known "$target"
+    [[ $target != "$1" ]] || refuse "A display can't mirror itself."
+    monitors | jq -e --arg name "$target" 'any(.[]; .name == $name and (.disabled | not) and ((.mirrorOf // "none") == "none"))' >/dev/null ||
+      refuse "$target has to be on and show its own picture."
+    ! monitors | jq -e --arg name "$1" '(map(select(.name == $name))[0].id | tostring) as $id | any(.[]; .mirrorOf == $name or .mirrorOf == $id)' >/dev/null ||
+      refuse "Another display is showing $1, so it has to keep its own picture."
+    save "$(identity_of "$1")" "mirror=$(identity_of "$target")"
+  fi
+  reload
+}
+
+cmd_main() {
+  if (( $# == 0 )); then
+    local main
+    main=$(head -n 1 "$main_file" 2>/dev/null || true)
+    [[ -n $main ]] || { echo none; return; }
+    local name
+    while IFS= read -r name; do
+      [[ $(identity_of "$name") != "$main" ]] || { echo "$name"; return; }
+    done < <(monitors | jq -r '.[].name')
+    echo "$main"
+  elif [[ $1 == "none" ]]; then
+    rm -f "$main_file"
+    reload
+  else
+    known "$1"
+    identity_of "$1" | write "$main_file"
+    reload
+  fi
+}
+
+between() {
+  [[ $1 =~ ^[0-9]+([.][0-9]+)?$ ]] && awk -v value="$1" -v low="$2" -v high="$3" 'BEGIN { exit !(value >= low && value <= high) }'
+}
+
+cmd_set() {
+  known "${1:-}"
+  local name="$1" choice key value auto_hdr=""
+  local -a changes=()
+  shift
+  (( $# > 0 )) || { usage >&2; exit 1; }
+
+  for choice in "$@"; do
+    key="${choice%%=*}" value="${choice#*=}"
+    [[ $choice == *=* && -n $value ]] || refuse "$choice should be a choice and its value, such as depth=10."
+    if [[ $value == "default" ]]; then
+      value=""
+    fi
+    case $key in
+      sync)
+        case $value in
+          "") changes+=(vrr=) ;;
+          off) changes+=(vrr=0) ;;
+          on) changes+=(vrr=1) ;;
+          fullscreen) changes+=(vrr=2) ;;
+          games) changes+=(vrr=3) ;;
+          *) refuse "sync is off, on, fullscreen or games." ;;
+        esac
+        ;;
+      depth)
+        [[ -z $value || $value == 8 || $value == 10 ]] || refuse "depth is 8 or 10."
+        changes+=("bitdepth=$value")
+        ;;
+      color)
+        [[ $value == "edid" ]] && value=hdredid
+        [[ $value =~ ^(|auto|srgb|wide|hdr|hdredid)$ ]] || refuse "color is auto, srgb, wide, hdr or edid."
+        changes+=("cm=$value")
+        # HDR has more steps than 8 bits hold.
+        [[ $value != hdr* ]] || changes+=(bitdepth=10)
+        ;;
+      hdr)
+        case $value in
+          on)
+            # By the display's own description where it has one.
+            if monitors | jq -e --arg name "$name" 'any(.[]; .name == $name and (.hardwareDetails.chroma // false))' >/dev/null; then
+              changes+=(cm=hdredid)
+            else
+              changes+=(cm=hdr)
+            fi
+            changes+=(bitdepth=10)
+            ;;
+          off | auto | "")
+            changes+=(cm= bitdepth=)
+            auto_hdr="$value"
+            ;;
+          *) refuse "hdr is on, off or auto." ;;
+        esac
+        ;;
+      brightness)
+        [[ -z $value ]] || between "$value" 0.5 2 || refuse "brightness is between 0.5 and 2."
+        changes+=("sdrbrightness=$value")
+        ;;
+      saturation)
+        [[ -z $value ]] || between "$value" 0.5 1.5 || refuse "saturation is between 0.5 and 1.5."
+        changes+=("sdrsaturation=$value")
+        ;;
+      white)
+        [[ -z $value ]] || { [[ $value =~ ^[0-9]+$ ]] && between "$value" 80 400; } || refuse "white is a whole number between 80 and 400."
+        changes+=("sdr_max_luminance=$value")
+        ;;
+      black)
+        [[ -z $value ]] || between "$value" 0 0.2 || refuse "black is between 0 and 0.2."
+        changes+=("sdr_min_luminance=$value")
+        ;;
+      curve)
+        [[ $value =~ ^(|srgb|gamma22)$ ]] || refuse "curve is srgb or gamma22."
+        changes+=("sdr_eotf=$value")
+        ;;
+      *) refuse "No such choice: $key. There are sync, depth, color, hdr, brightness, saturation, white, black and curve." ;;
+    esac
+  done
+
+  # The last of each, where two choices set the same.
+  local -A last=()
+  for choice in "${changes[@]}"; do
+    last[${choice%%=*}]="$choice"
+  done
+  save "$(identity_of "$name")" "${last[@]}"
+  case $auto_hdr in
+    off) cmd_auto_hdr off ;;
+    auto) cmd_auto_hdr edid ;;
+  esac
+  apply
+}
+
+cmd_auto_hdr() {
+  local value
+  case ${1:-} in
+    "")
+      case $(head -n 1 "$auto_hdr_file" 2>/dev/null || true) in
+        1) echo on ;;
+        2) echo edid ;;
+        *) echo off ;;
+      esac
+      return
+      ;;
+    off) value=0 ;;
+    on) value=1 ;;
+    edid) value=2 ;;
+    *) refuse "auto-hdr is off, on or edid." ;;
+  esac
+  if (( value == 0 )); then
+    rm -f "$auto_hdr_file"
+  else
+    echo "$value" | write "$auto_hdr_file"
+  fi
+  hyprctl eval "hl.config({ render = { cm_auto_hdr = $value } })" >/dev/null
+}
+
+cmd_forget() {
+  if [[ ${1:-} == "all" ]]; then
+    rm -f "$options" "$main_file" "$auto_hdr_file" "$state_dir/settings"
+    reynard-hyprland-monitor-internal on
+    reload
+    return
+  fi
+  known "${1:-}"
+  local identity
+  identity=$(identity_of "$1")
+  awk -F'\t' -v identity="$identity" '$3 != identity' "$options" 2>/dev/null | write "$options" || true
+  [[ $(head -n 1 "$main_file" 2>/dev/null || true) != "$identity" ]] || rm -f "$main_file"
+  reynard-hyprland-monitor-persist --forget "$1"
+  if laptop "$1"; then
+    reynard-hyprland-monitor-internal on
+  fi
+  reload
+}
+
+# Settings changes a display on trial: everything saved for displays is kept
+# first, and put back unless the change is confirmed.
+cmd_remember() {
+  rm -rf "$undo_dir"
+  mkdir -p "$undo_dir"
+  local file
+  for file in options settings main auto-hdr; do
+    if [[ -f $state_dir/$file ]]; then
+      cp "$state_dir/$file" "$undo_dir/$file"
+    fi
+  done
+}
+
+# Choices Settings kept in a file of its own before they were shared, for a
+# display that may not be connected.
+cmd_adopt() {
+  local identity="${1:-}" choice
+  shift || true
+  [[ -n $identity && ! $identity =~ [[:cntrl:]] ]] || refuse "Which display?"
+  for choice in "$@"; do
+    if [[ $choice == "main" ]]; then
+      echo "$identity" | write "$main_file"
+    elif [[ $choice =~ ^(vrr|bitdepth|cm|sdrbrightness|sdrsaturation|mirror|off)=[^[:cntrl:]]+$ && -z $(chosen "$identity" "${choice%%=*}") ]]; then
+      save "$identity" "$choice"
+    fi
+  done
+}
+
+cmd_undo() {
+  [[ -d $undo_dir ]] || refuse "Nothing to undo."
+  local file
+  for file in options settings main auto-hdr; do
+    if [[ -f $undo_dir/$file ]]; then
+      write "$state_dir/$file" <"$undo_dir/$file"
+    else
+      rm -f "${state_dir:?}/$file"
+    fi
+  done
+  rm -rf "$undo_dir"
+  reload
+}
+
+command="${1:-list}"
+(( $# == 0 )) || shift
+case $command in
+  list) cmd_list "$@" ;;
+  on) cmd_on "$@" ;;
+  off) cmd_off "$@" ;;
+  mirror) cmd_mirror "$@" ;;
+  main) cmd_main "$@" ;;
+  set) cmd_set "$@" ;;
+  auto-hdr) cmd_auto_hdr "$@" ;;
+  forget) cmd_forget "$@" ;;
+  remember) cmd_remember ;;
+  undo) cmd_undo ;;
+  adopt) cmd_adopt "$@" ;;
+  -h | --help) usage ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac

@@ -664,7 +664,7 @@ Flickable {
               Text {
                 textFormat: Text.PlainText
                 text: page.activeHdr.enabled
-                  ? I18n.t("hob.display.hdrOn").arg(page.activeHdr.cm === "hdr" ? "HDR" : "EDID").arg(Math.round(Number(page.activeHdr.sdrMaxLuminance || 220)))
+                  ? I18n.t("hob.display.hdrOn").arg(page.activeHdr.color === "hdr" ? "HDR" : "EDID").arg(Math.round(Number(page.activeHdr.white || 220)))
                   : (page.root.hdrAutoMode > 0 ? I18n.t("hob.display.hdrAuto") : I18n.t("hob.display.hdrOff"))
                 color: (page.activeHdr.enabled || page.root.hdrAutoMode > 0) ? page.theme.accent : page.theme.dimFg
                 font.family: page.theme.fontFamily

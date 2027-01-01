@@ -12,17 +12,16 @@ Flickable {
   required property var theme
 
   readonly property var activeMon: root.selectedMonitorSegment
-  readonly property var activeHdr: {
-    if (!activeMon || !activeMon.name) return ({ capable: false, enabled: false, cm: "srgb", sdrMaxLuminance: 80, sdrMinLuminance: 0.2, sdrBrightness: 1.0, sdrSaturation: 1.0 })
-    return root.monitorHdrMap[activeMon.name] || ({ capable: false, enabled: false, cm: "srgb", sdrMaxLuminance: 80, sdrMinLuminance: 0.2, sdrBrightness: 1.0, sdrSaturation: 1.0 })
-  }
+  readonly property var activeHdr: (activeMon && root.monitorHdrMap[activeMon.name])
+    || ({ capable: false, enabled: false, color: "srgb", white: 80, black: 0.2, brightness: 1, saturation: 1, curve: "gamma22" })
   readonly property string currentMode: activeHdr.enabled ? "on" : (root.hdrAutoMode > 0 ? "auto" : "off")
-  readonly property int liveWhiteNits: activeHdr.enabled ? Math.round(Number(activeHdr.sdrMaxLuminance || root.hdrPrefs.sdrMaxLuminance || 220)) : Math.round(Number(root.hdrPrefs.sdrMaxLuminance || 220))
-  readonly property real liveBright: activeHdr.enabled ? Number(activeHdr.sdrBrightness || root.hdrPrefs.sdrBrightness || 1.0) : Number(root.hdrPrefs.sdrBrightness || 1.0)
-  readonly property real liveSat: activeHdr.enabled ? Number(activeHdr.sdrSaturation || root.hdrPrefs.sdrSaturation || 1.0) : Number(root.hdrPrefs.sdrSaturation || 1.0)
-  readonly property real liveMinLum: activeHdr.enabled ? Number(activeHdr.sdrMinLuminance !== undefined ? activeHdr.sdrMinLuminance : 0.005) : Number(root.hdrPrefs.sdrMinLuminance !== undefined ? root.hdrPrefs.sdrMinLuminance : 0.005)
-  readonly property string liveCm: activeHdr.enabled ? (activeHdr.cm === "hdr" ? "hdr" : "hdredid") : String(root.hdrPrefs.cm || "hdredid")
-  readonly property string liveEotf: String(root.hdrPrefs.sdrEotf || "gamma22")
+  // Until the display has switched, what it will start at.
+  readonly property int liveWhiteNits: activeHdr.enabled && activeHdr.white > 80 ? Math.round(activeHdr.white) : 220
+  readonly property real liveBright: Number(activeHdr.brightness || 1)
+  readonly property real liveSat: Number(activeHdr.saturation || 1)
+  readonly property real liveMinLum: Number(activeHdr.black !== undefined ? activeHdr.black : 0.005)
+  readonly property string liveCm: activeHdr.color === "hdr" ? "hdr" : "edid"
+  readonly property string liveEotf: String(activeHdr.curve || "gamma22")
   readonly property string liveBlackKey: liveMinLum <= 0.015 ? "0.005" : (liveMinLum <= 0.1 ? "0.05" : "0.2")
 
   width: parent ? parent.width : Style.space(356)
@@ -82,10 +81,10 @@ Flickable {
             width: parent.width
             textFormat: Text.PlainText
             text: page.currentMode === "on"
-              ? ((page.liveCm === "hdredid" ? "EDID HDR" : "HDR") + " · 10-bit · " + page.liveWhiteNits + " nits SDR")
+              ? ((page.liveCm === "edid" ? "EDID HDR" : "HDR") + " · 10-bit · " + page.liveWhiteNits + " nits SDR")
               : (page.currentMode === "auto"
                 ? "SDR desktop · Auto 10-bit HDR in fullscreen"
-                : "Standard sRGB · 8-bit" + (page.activeHdr.bt2020 ? " · BT.2020 ready" : ""))
+                : "Standard sRGB · 8-bit" + (page.activeHdr.wide ? " · BT.2020 ready" : ""))
             color: page.currentMode !== "off" ? page.theme.accent : page.theme.dimFg
             font.family: page.theme.fontFamily
             font.pixelSize: Style.font.caption - 1
@@ -129,13 +128,7 @@ Flickable {
           currentValue: page.currentMode
           onSelected: function(idx, val) {
             if (!page.activeMon) return
-            if (val === "off") {
-              page.root.setHdrAutoMode(page.activeMon, 0)
-            } else if (val === "auto") {
-              page.root.setHdrAutoMode(page.activeMon, 2)
-            } else if (val === "on") {
-              page.root.applyMonitorHdr(page.activeMon, { enabled: true })
-            }
+            page.root.setHdrMode(page.activeMon, val)
           }
         }
 
@@ -188,7 +181,7 @@ Flickable {
           PillButton {
             theme: page.theme
             text: I18n.t("hob.display.hdrReset")
-            onClicked: if (page.activeMon) page.root.resetMonitorHdrPrefs(page.activeMon)
+            onClicked: if (page.activeMon) page.root.resetMonitorHdr(page.activeMon)
           }
         }
 
@@ -226,7 +219,8 @@ Flickable {
             integer: true
             value: Math.max(80, Math.min(350, page.liveWhiteNits))
             onReleased: function(v) {
-              if (page.activeMon) page.root.applyMonitorHdr(page.activeMon, { enabled: true, sdrMaxLuminance: Math.round(v / 10) * 10 })
+              const white = Math.round(v / 10) * 10
+              page.root.setMonitorHdr(page.activeMon, ["white=" + white], { white: white })
             }
           }
         }
@@ -265,7 +259,8 @@ Flickable {
             integer: false
             value: Math.max(0.8, Math.min(1.8, page.liveBright))
             onReleased: function(v) {
-              if (page.activeMon) page.root.applyMonitorHdr(page.activeMon, { enabled: true, sdrBrightness: Math.round(v * 20) / 20 })
+              const brightness = Math.round(v * 20) / 20
+              page.root.setMonitorHdr(page.activeMon, ["brightness=" + brightness], { brightness: brightness })
             }
           }
         }
@@ -304,7 +299,8 @@ Flickable {
             integer: false
             value: Math.max(0.8, Math.min(1.3, page.liveSat))
             onReleased: function(v) {
-              if (page.activeMon) page.root.applyMonitorHdr(page.activeMon, { enabled: true, sdrSaturation: Math.round(v * 20) / 20 })
+              const saturation = Math.round(v * 20) / 20
+              page.root.setMonitorHdr(page.activeMon, ["saturation=" + saturation], { saturation: saturation })
             }
           }
         }
@@ -331,12 +327,12 @@ Flickable {
             width: parent.width
             itemHeight: Style.space(26)
             items: [
-              { label: I18n.t("hob.display.hdrEdid"), value: "hdredid" },
+              { label: I18n.t("hob.display.hdrEdid"), value: "edid" },
               { label: I18n.t("hob.display.hdrStandard"), value: "hdr" }
             ]
             currentValue: page.liveCm
             onSelected: function(idx, val) {
-              if (page.activeMon) page.root.applyMonitorHdr(page.activeMon, { enabled: true, cm: String(val) })
+              page.root.setMonitorHdr(page.activeMon, ["color=" + val], { color: val === "hdr" ? "hdr" : "hdredid" })
             }
           }
         }
@@ -366,7 +362,7 @@ Flickable {
             ]
             currentValue: page.liveEotf
             onSelected: function(idx, val) {
-              if (page.activeMon) page.root.applyMonitorHdr(page.activeMon, { enabled: true, sdrEotf: String(val) })
+              page.root.setMonitorHdr(page.activeMon, ["curve=" + val], { curve: val })
             }
           }
         }
@@ -397,7 +393,7 @@ Flickable {
             ]
             currentValue: page.liveBlackKey
             onSelected: function(idx, val) {
-              if (page.activeMon) page.root.applyMonitorHdr(page.activeMon, { enabled: true, sdrMinLuminance: Number(val) })
+              page.root.setMonitorHdr(page.activeMon, ["black=" + val], { black: Number(val) })
             }
           }
         }

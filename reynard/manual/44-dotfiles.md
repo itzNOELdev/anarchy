@@ -13,7 +13,7 @@ The easiest way in is the Reynard menu (`Super + Space`): _Setup > Config > Keyb
 | --- | --- |
 | `~/.config/hypr/hyprland.lua` | Optional full override entry point; normally Hyprland starts directly from `/usr/share/reynard/default/hypr/reynard.lua`. [Learn more about Hyprland configs](https://wiki.hypr.land/Configuring/). |
 | `~/.config/hypr/bindings.lua` | Your own hotkeys and overrides of the defaults. |
-| `~/.config/hypr/monitors.lua` | Monitor settings the monitor panel doesn't cover, like rotation, extra modes, or keeping a monitor off. |
+| `~/.config/hypr/monitors.lua` | Monitor settings the monitor panel and Settings don't cover, like extra modes. What it sets for a monitor by name wins over them. |
 | `~/.config/hypr/input.lua` | Controls your keyboard layout, mouse, and trackpad settings. |
 | `~/.config/hypr/looknfeel.lua` | Controls gaps, borders, animations, and the rest of the look. |
 | `~/.config/hypr/autostart.lua` | Controls extra processes started with the session. |

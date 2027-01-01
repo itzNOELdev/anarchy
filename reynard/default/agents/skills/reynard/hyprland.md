@@ -116,12 +116,15 @@ reynard hyprland monitor rotate --monitor DP-1 90
 reynard-hyprland-monitor-layout eDP-1=0x0 DP-1=1280x0   # logical pixels, after scale
 reynard hyprland monitor internal [on|off|toggle]      # The laptop's own display
 reynard hyprland monitor internal mirror [on|off|toggle]  # Mirror it to every external monitor
+reynard display                                        # Every display and what was chosen for it
+reynard display off DP-1                               # on, off, mirror <display> <other>|none, main <display>
+reynard display set DP-1 hdr=on                        # sync, depth, color, hdr and more: reynard display --help
 reynard display text size [9-20|reset]                 # Scale text in the shell, GTK apps and terminals together
 ```
 
 A monitor only takes scales its mode divides evenly by; `scaling` refuses any other and names the nearest two. One that leaves under 640x360 to work in, or is half the recommended one or less, is undone after 15 seconds unless `reynard hyprland monitor scaling keep` is run.
 
-Edit `~/.config/hypr/monitors.lua` only for what those don't cover: a mode the monitor panel doesn't offer (it already sets resolution, refresh rate and rotation), keeping a monitor off (`disabled = true`), 10-bit color, variable refresh rate, the default scale for monitors without a choice, or `GDK_SCALE`. The file ships with commented examples. If the user wants that file alone to set their monitors, overriding the monitor panel, add `reynard_monitor_panel_settings = false` to it. Format:
+Edit `~/.config/hypr/monitors.lua` only for what those don't cover: a mode the monitor panel doesn't offer (it already sets resolution, refresh rate and rotation), the default scale for monitors without a choice, or `GDK_SCALE`. What a rule there sets for a monitor it names wins over the commands above, which then don't last past a reload. The file ships with commented examples. If the user wants that file alone to set their monitors, overriding the monitor panel, add `reynard_monitor_panel_settings = false` to it. Format:
 ```lua
 hl.monitor({ output = "DP-2", mode = "2560x1440@144", position = "auto", scale = 1.5 })
 ```

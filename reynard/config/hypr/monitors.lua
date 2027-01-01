@@ -1,9 +1,10 @@
--- Scale, resolution and arrangement are set from the monitor panel in the top
--- bar, as are refresh rate and rotation, and saved for each monitor in
--- ~/.local/state/reynard/monitors/settings. This file is for what the panel
--- doesn't cover, and it loads after Reynard's defaults. A choice made in the
--- panel still wins for that monitor, unless the panel's choices are switched
--- off below.
+-- Scale, resolution, refresh rate, rotation and arrangement are set from the
+-- monitor panel in the top bar, and color, HDR, adaptive sync, mirroring and
+-- turning a monitor off in Settings or with reynard display. They are saved for
+-- each monitor in ~/.local/state/reynard/monitors. This file is for what those
+-- don't cover, and it loads after Reynard's defaults. What a rule here sets for
+-- a monitor it names wins over them; one for every monitor only decides where
+-- nothing was chosen.
 --
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 -- List current monitors and supported resolutions with: hyprctl monitors all
@@ -23,15 +24,9 @@
 -- chosen in the panel, then follows the lowest monitor scale).
 -- hl.env("GDK_SCALE", "1")
 
--- Keep a monitor off, such as the phantom output an Apple 6K XDR can show.
--- hl.monitor({ output = "DP-3", disabled = true })
-
 -- Run a mode the panel doesn't offer: a resolution below 1080p or of another
 -- shape, or a fast rate at a resolution other than the current one.
 -- hl.monitor({ output = "DP-2", mode = "2560x1440@144", position = "auto", scale = 1.5 })
 
--- 10-bit color.
--- hl.monitor({ output = "DP-2", mode = "preferred", position = "auto", scale = 1, bitdepth = 10 })
-
--- Variable refresh rate (0 = off, 1 = always, 2 = fullscreen only, 3 = fullscreen games/video).
+-- Variable refresh rate for every monitor without a choice of its own (0 = off, 1 = always, 2 = fullscreen only, 3 = fullscreen games/video).
 -- hl.config({ misc = { vrr = 2 } })

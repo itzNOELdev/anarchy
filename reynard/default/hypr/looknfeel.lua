@@ -159,8 +159,9 @@ hl.config({
 
   render = {
     -- Keep HDR displays in SDR when a window goes fullscreen. Auto-switching
-    -- left SDR content looking washed out on the Pro Display XDR.
-    cm_auto_hdr = 0,
+    -- left SDR content looking washed out on the Pro Display XDR, so it is a
+    -- choice, made in Hob or Settings.
+    cm_auto_hdr = require("default.hypr.monitor-options").auto_hdr(),
   },
 
   binds = {
