@@ -266,6 +266,11 @@ StashMenu {
         onTriggered: fileOps.duplicate(fileMenu.target.path)
     }
     StashMenuItem {
+        shown: fileMenu.forItem && fileMenu.forFiles && !fileMenu.trashView && (typeof chooser === "undefined" || !chooser) && typeof shelf !== "undefined" && !!shelf
+        text: qsTr("Add to Shelf")
+        onTriggered: shelf.add(fileMenu.paths)
+    }
+    StashMenuItem {
         shown: fileMenu.forItem && fileMenu.forFiles
         text: qsTr("Copy")
         keys: "Ctrl+C"

@@ -258,6 +258,7 @@ ApplicationWindow {
 
     Shortcut { sequence: "?"; enabled: !win.typing || win.helpVisible; onActivated: win.helpVisible = !win.helpVisible }
     Shortcut { sequence: "Escape"; enabled: win.helpVisible; onActivated: win.helpVisible = false }
+    Shortcut { sequence: "Escape"; enabled: !chooser && typeof shelf !== "undefined" && !!shelf && shelf.open && !win.anyModalOpen; onActivated: shelfDrawer.closeDrawer() }
     Shortcut { sequence: "Ctrl+Alt+N"; enabled: !win.typing; onActivated: win.openSplit() }
     Shortcut { sequence: "Ctrl+T"; enabled: !chooser && !win.anyModalOpen; onActivated: windows.newTab(win, win.activeIsRight, "", true) }
     Shortcut { sequence: "Ctrl+Shift+T"; enabled: !chooser && !win.anyModalOpen && windows.closedTabCount(win) > 0; onActivated: windows.reopenTab(win, win.activeIsRight) }
@@ -323,7 +324,8 @@ ApplicationWindow {
 
         RowLayout {
             anchors.fill: parent
-            anchors.bottomMargin: chooserBar.item ? chooserBar.item.barHeight : 0
+            anchors.bottomMargin: chooserBar.item ? chooserBar.item.barHeight
+                                : (!shelfDrawer.shortWindow && shelfDrawer.visible ? shelfDrawer.height : 0)
             spacing: 0
 
             Sidebar {
@@ -527,6 +529,69 @@ ApplicationWindow {
         ConfirmDialog {
             id: windowConfirm
             anchors.fill: parent
+        }
+
+        // Compact Shelf count pill (8.1): visible only when populated, open, or
+        // receiving a drag; hidden in portal file choosers.
+        Rectangle {
+            id: shelfPill
+            objectName: "shelfPill"
+            readonly property bool shown: !chooser && typeof shelf !== "undefined" && !!shelf
+                                          && (shelf.count > 0 || shelf.open || shelfPillDrop.containsDrag)
+            visible: shown
+            z: 35
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.rightMargin: 16
+            anchors.bottomMargin: shelfDrawer.visible ? shelfDrawer.height + 12 : 12
+            width: shelfPillRow.implicitWidth + 20
+            height: Math.round(30 * theme.textScale)
+            radius: theme.radius > 0 ? height / 2 : 0
+            color: shelfPillDrop.containsDrag || (typeof shelf !== "undefined" && !!shelf && shelf.open)
+                   ? Qt.alpha(theme.accent, 0.22) : theme.tooltipBackground
+            border.width: 1
+            border.color: shelfPillDrop.containsDrag || (typeof shelf !== "undefined" && !!shelf && shelf.open)
+                          ? theme.accent : Qt.alpha(theme.foreground, 0.18)
+            Accessible.role: Accessible.Button
+            Accessible.name: typeof shelf !== "undefined" && !!shelf ? qsTr("Shelf, %1 items").arg(shelf.count) : qsTr("Shelf")
+            Row {
+                id: shelfPillRow
+                anchors.centerIn: parent
+                spacing: 6
+                Glyph { name: "folder"; size: 13; color: theme.accent; anchors.verticalCenter: parent.verticalCenter }
+                StashText {
+                    size: 12
+                    color: theme.tooltipForeground
+                    text: typeof shelf !== "undefined" && !!shelf ? qsTr("Shelf · %1").arg(shelf.count) : qsTr("Shelf")
+                }
+            }
+            DropArea {
+                id: shelfPillDrop
+                anchors.fill: parent
+                keys: ["text/uri-list"]
+                onDropped: (drop) => {
+                    if (drop.hasUrls && typeof shelf !== "undefined" && shelf) {
+                        shelf.addUrls(drop.urls)
+                        drop.accept(Qt.LinkAction)
+                    }
+                }
+            }
+            TapHandler {
+                onTapped: {
+                    if (typeof shelf !== "undefined" && shelf)
+                        shelf.open = !shelf.open
+                }
+            }
+        }
+
+        // Nonmodal Shelf drawer below browser (overlay in short windows, 8.1).
+        ShelfDrawer {
+            id: shelfDrawer
+            objectName: "shelfDrawer"
+            z: 34
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
         }
 
         Loader {

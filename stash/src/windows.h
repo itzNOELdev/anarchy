@@ -10,6 +10,7 @@ class Backend;
 class FileOps;
 class Places;
 class Plugins;
+class ShelfModel;
 class TabModel;
 class QQmlContext;
 class QQmlEngine;
@@ -49,6 +50,9 @@ public:
     // FolderPane item, for Main.qml to put on the right.
     Q_INVOKABLE QObject *openSplit(QObject *window, const QString &folder);
     Q_INVOKABLE void closeSplit(QObject *window);
+
+    // Shared Shelf across normal windows (Phase 8).
+    ShelfModel *shelf() const { return m_shelf; }
 
     // Tab model accessors for QML and tests.
     Q_INVOKABLE QObject *tabsFor(QObject *window, bool right) const;
@@ -170,6 +174,7 @@ private:
     QQmlEngine *m_engine;
     Plugins *m_plugins;
     Places *m_places;
+    ShelfModel *m_shelf = nullptr;
     QQmlComponent m_component;
     QQmlComponent m_pane;
     // Most recently used first.

@@ -1,4 +1,5 @@
 #include "test_helpers.h"
+#include "shelfmodel.h"
 #include "tabmodel.h"
 
 #include <QClipboard>
@@ -8875,6 +8876,69 @@ private slots:
             QTRY_VERIFY(!f.backend->folder()->loading());
             QTRY_VERIFY(!f.backend->folder()->error().isEmpty());
         }
+    }
+
+    // Phase 8.1-8.4: shared Shelf is idempotent, treats symlinks as their own
+    // entry, subsumes descendants under parents, detects replaced/missing/trashed
+    // entries, leaves clipboard untouched, and persists only explicitly pinned
+    // safe local references.
+    void shelfModelIdentityOverlapValidationAndPins()
+    {
+        QTemporaryDir home, stateDir;
+        QVERIFY(home.isValid() && stateDir.isValid());
+        const QString folder = home.filePath("Project");
+        const QString nested = folder + "/sub/file.txt";
+        const QString single = home.filePath("single.txt");
+        const QString sym = home.filePath("link.txt");
+        const QString gone = home.filePath("gone.txt");
+        QVERIFY(QDir().mkpath(folder + "/sub"));
+        write(nested, "nested");
+        write(single, "one");
+        write(gone, "bye");
+        QVERIFY(QFile::link(single, sym));
+
+        const QString pinsFile = stateDir.filePath("shelf.json");
+        ShelfModel::setPinsFile(pinsFile);
+        const auto resetPins = qScopeGuard([] { ShelfModel::setPinsFile({}); });
+
+        QGuiApplication::clipboard()->setText(QStringLiteral("clipboard-untouched"));
+        ShelfModel shelf;
+        QCOMPARE(shelf.add({folder, nested, single, sym, gone}), 5);
+        // Adding duplicates is idempotent and leaves clipboard intact.
+        QCOMPARE(shelf.add({folder, single}), 0);
+        QCOMPARE(shelf.count(), 5);
+        QCOMPARE(QGuiApplication::clipboard()->text(), QStringLiteral("clipboard-untouched"));
+
+        // Overlap detection subsumes nested file under its parent folder.
+        QCOMPARE(shelf.overlappingCount(), 1);
+        const QStringList eff = shelf.effectivePaths();
+        QVERIFY(eff.contains(folder));
+        QVERIFY(!eff.contains(nested));
+        QVERIFY(eff.contains(sym));
+
+        // Symlink is treated as its own entry.
+        QCOMPARE(shelf.data(shelf.index(3), ShelfModel::KindRole).toString(), QStringLiteral("symlink"));
+
+        // Remove gone and replace single (new inode -> "replaced").
+        QVERIFY(QFile::remove(gone));
+        QVERIFY(QFile::remove(single));
+        write(single, "replacement");
+        const QVariantMap resolved = shelf.resolveForAction();
+        QVERIFY(!resolved.value("valid").toStringList().contains(gone));
+        QVERIFY(!resolved.value("valid").toStringList().contains(single));
+        QCOMPARE(resolved.value("skipped").toList().size(), 2);
+
+        // Pin only `folder`, expire unpinned -> only `folder` survives and persists.
+        QVERIFY(shelf.setPinned(folder, true));
+        shelf.expireUnpinned();
+        QCOMPARE(shelf.count(), 1);
+        QCOMPARE(shelf.allPaths(), QStringList{folder});
+        QVERIFY(QFileInfo::exists(pinsFile));
+
+        ShelfModel reloaded;
+        QVERIFY(reloaded.loadPins());
+        QCOMPARE(reloaded.allPaths(), QStringList{folder});
+        QCOMPARE(reloaded.pinnedCount(), 1);
     }
 };
 

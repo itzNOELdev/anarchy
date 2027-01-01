@@ -24,6 +24,7 @@
 #include "foldermodel.h"
 #include "foreignparent.h"
 #include "mounter.h"
+#include "shelfmodel.h"
 #include "tabmodel.h"
 
 static void initQmlCache() {
@@ -65,9 +66,12 @@ QString Windows::startPath(const QString &arg, QString *select) {
 
 Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *parent)
     : QObject(parent), m_engine(engine), m_plugins(plugins), m_places(places),
+      m_shelf(new ShelfModel(this)),
       m_component((initQmlCache(), engine), QUrl("qrc:/StashUI/Main.qml")),
       m_pane(engine, QUrl("qrc:/StashUI/FolderPane.qml")) {
+    m_shelf->loadPins();
     engine->rootContext()->setContextProperty("windows", this);
+    engine->rootContext()->setContextProperty("shelf", m_shelf);
     // Only a file chooser's windows have one.
     engine->rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
 }
@@ -299,6 +303,17 @@ void Windows::close(QObject *window) {
                 saveSession(window);
         }
         Window w = m_windows.takeAt(i);
+        // Ordinary Shelf references expire once the last normal window closes (8.4).
+        if (!w.choosing && m_shelf) {
+            bool anyNormalLeft = false;
+            for (const Window &other : m_windows)
+                if (!other.choosing) {
+                    anyNormalLeft = true;
+                    break;
+                }
+            if (!anyNormalLeft)
+                m_shelf->expireUnpinned();
+        }
         // Closed tab history is cleared on window close (7.2.5).
         w.closedTabs.clear();
         if (w.window) {
