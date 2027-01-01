@@ -31,6 +31,7 @@ class Theme : public QObject {
     Q_PROPERTY(QColor orange READ orange NOTIFY changed)
     Q_PROPERTY(bool light READ light NOTIFY changed)
     Q_PROPERTY(QString iconPreference READ iconPreference WRITE setIconPreference NOTIFY iconsChanged)
+    Q_PROPERTY(int iconRevision READ iconRevision NOTIFY iconsChanged)
     Q_PROPERTY(QString iconStyle READ iconStyle NOTIFY iconsChanged)
     Q_PROPERTY(int radius READ radius NOTIFY changed)
     // Off with Hyprland's own animations, as Appearance turns them off.
@@ -80,6 +81,8 @@ public:
     QColor orange() const { return color("orange"); }
     bool light() const { return m_light; }
     QString iconPreference() const { return m_iconPreference; }
+    int iconRevision() const { return m_iconRevision; }
+    Q_INVOKABLE QStringList installedIcons() const;
     QString iconStyle() const { return m_iconStyle; }
     void setIconPreference(const QString &style);
     Q_INVOKABLE QString folderGlyph(const QString &path) const;
@@ -137,7 +140,9 @@ private:
     QString m_directory;
     // The user's own shell settings, whose motion wins over the theme's.
     QString m_shellConfig;
-    QString m_iconSettings, m_iconPreference, m_iconStyle, m_systemIcons;
+    QString m_iconSettings, m_iconPreference, m_iconStyle, m_iconOverride, m_iconSource;
+    QStringList m_iconConfigs;
+    int m_iconRevision = 0;
     QHash<QString, QString> m_folders;
     mutable QHash<QString, QString> m_nativeIcons;
     QHash<QString, QColor> m_colors;

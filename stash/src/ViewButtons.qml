@@ -132,17 +132,24 @@ Row {
         glyph: "palette"
         text: qsTr("Icon style")
         active: iconMenu.visible
-        onClicked: iconMenu.visible ? iconMenu.close() : buttons.openMenu(iconMenu, iconButton)
+        onClicked: {
+            if (iconMenu.visible)
+                iconMenu.close()
+            else {
+                iconMenu.packs = theme.installedIcons()
+                buttons.openMenu(iconMenu, iconButton)
+            }
+        }
         StashMenu {
             id: iconMenu
+            property var packs: []
             closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
             Repeater {
                 model: [
                     { value: "desktop", label: qsTr("Follow desktop") },
                     { value: "papercraft", label: qsTr("Papercraft") },
-                    { value: "adwaita", label: qsTr("Adwaita") },
                     { value: "symbolic", label: qsTr("Symbolic") }
-                ]
+                ].concat(iconMenu.packs.map(name => ({ value: "theme:" + name, label: name })))
                 StashMenuItem {
                     required property var modelData
                     text: modelData.label

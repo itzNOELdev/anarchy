@@ -4,6 +4,7 @@
 #include <QEventLoopLocker>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QQuickImageProvider>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlEngine>
@@ -151,6 +152,20 @@ static PreQtArgs parsePreQtArgs(int argc, char *argv[]) {
     return result;
 }
 
+// The revision in each URL invalidates Qt Quick's image cache even when
+// two packs use identical names. Render at the requested device pixel size.
+class NativeIconProvider final : public QQuickImageProvider {
+public:
+    NativeIconProvider() : QQuickImageProvider(Pixmap) {}
+    QPixmap requestPixmap(const QString &id, QSize *size, const QSize &requested) override {
+        const auto icon = QIcon::fromTheme(id.section('/', 1));
+        const auto pixmap = icon.pixmap(requested.isValid() ? requested : QSize(24, 24));
+        if (size)
+            *size = pixmap.size();
+        return pixmap;
+    }
+};
+
 static void setUp(QGuiApplication &app) {
     app.setApplicationName("stash");
     // Settings (the chosen view) go to ~/.config/stash/stash.conf.
@@ -256,6 +271,7 @@ static int preview(QGuiApplication &app) {
         previewer.connectToStash();
 
     QQmlApplicationEngine engine;
+    engine.addImageProvider("native-icon", new NativeIconProvider);
     engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
     engine.rootContext()->setContextProperty("translator", &translator);
     engine.rootContext()->setContextProperty("theme", &theme);
@@ -281,6 +297,7 @@ struct Session {
         // Installed before anything is translated, for the English plural forms.
         QCoreApplication::installTranslator(&translator);
         theme.followSystemFont();
+        engine.addImageProvider("native-icon", new NativeIconProvider);
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         engine.addImageProvider("plugin-icon", new PluginIconProvider);
         engine.rootContext()->setContextProperty("translator", &translator);
@@ -300,11 +317,12 @@ int main(int argc, char *argv[]) {
     if (preQt.helpExit >= 0)
         return preQt.helpExit;
 
-    // Stash sets its own style, fonts and colors; the session's platform theme
-    // (qtengine on Reynard) would only add KF6 libraries and a portal read.
+    // The chooser must not re-enter the portal. qtengine's KDE icon engine
+    // ignores QIcon theme overrides, so Theme follows its config directly.
     const bool sessionThemeSet = qEnvironmentVariableIsSet("QT_QPA_PLATFORMTHEME");
     const QByteArray sessionTheme = qgetenv("QT_QPA_PLATFORMTHEME");
-    qputenv("QT_QPA_PLATFORMTHEME", "generic");
+    if (preQt.chooser || sessionTheme == "qtengine")
+        qputenv("QT_QPA_PLATFORMTHEME", "generic");
 
     int appArgc = argc;
     char **appArgv = argv;

@@ -173,7 +173,9 @@ private slots:
     {
         QTemporaryDir dir;
         Theme theme(dir.path());
-        QCOMPARE(theme.iconStyle(), "papercraft");
+        QVERIFY(QDir(dir.path()).mkpath("icons"));
+        write(dir.filePath("icons/folder.svg"), "<svg/>");
+        QVERIFY(theme.nativeIcon("folder", {}, true).startsWith("file:"));
         write(dir.filePath("icons.name"), "symbolic\n");
         QTRY_COMPARE(theme.iconStyle(), "symbolic");
         theme.setIconPreference("papercraft");

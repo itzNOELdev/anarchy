@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Shapes
-import QtQuick.Controls.impl as Controls
 import QtQuick.Window
 
 // Toolbar and symbolic icons share a 24-unit grid. Files and places can
@@ -15,10 +14,12 @@ Item {
     property string mime
     property string kind
     readonly property bool document: !folder && mime.length > 0 && kind !== "item"
-    readonly property bool paper: theme.iconStyle === "papercraft" && (folder || document) && !picture
-    readonly property bool nativeStyle: theme.iconStyle === "adwaita" || theme.iconStyle === "original"
-    readonly property string nativeName: nativeStyle && !picture && (folder || document || ["drive", "trash", "recent", "peer", "tailnet"].includes(name))
-        ? theme.nativeIcon(name, mime, folder) : ""
+    readonly property string nativeName: {
+        if (!theme.iconRevision || picture || theme.iconStyle === "symbolic" || kind === "item")
+            return ""
+        return theme.nativeIcon(name, mime, folder)
+    }
+    readonly property bool paper: !nativeName && theme.iconStyle === "papercraft" && (folder || document) && !picture
     readonly property color tint: folder ? theme.accent
         : kind === "pdf" ? theme.red
         : kind === "code" || kind === "image" || kind === "database" ? theme.cyan
@@ -160,22 +161,20 @@ Item {
     Loader {
         anchors.fill: parent
         active: glyph.paper || glyph.nativeName !== ""
-        sourceComponent: glyph.paper ? paperArt : nativeArt
+        sourceComponent: glyph.paper ? paperArt : renderedArt
+    }
+    Component {
+        id: renderedArt
+        Image {
+            source: glyph.nativeName
+            sourceSize: Qt.size(glyph.effectiveSize * Screen.devicePixelRatio, glyph.effectiveSize * Screen.devicePixelRatio)
+            fillMode: Image.PreserveAspectFit
+        }
     }
     Component {
         id: paperArt
         PaperIcon { folder: glyph.folder; mark: glyph.mark; tint: glyph.tint }
     }
-    Component {
-        id: nativeArt
-        Controls.IconImage {
-            name: glyph.nativeName
-            color: "transparent"
-            sourceSize: Qt.size(glyph.effectiveSize, glyph.effectiveSize)
-            fillMode: Image.PreserveAspectFit
-        }
-    }
-
     // Solid toolbar silhouettes in Papercraft. The thin variant remains
     // available for Symbolic and for unrecognized actions.
     readonly property string solid: {

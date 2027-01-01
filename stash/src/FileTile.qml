@@ -279,7 +279,7 @@ Item {
             Loader {
                 anchors.fill: parent
                 active: thumb.status !== Image.Ready
-                sourceComponent: theme.iconStyle === "adwaita" || theme.iconStyle === "original" ? nativeArt
+                sourceComponent: theme.iconStyle === "native" ? nativeArt
                                : tile.kind === "audio" ? waveArt
                                : tile.kind === "video" ? reelArt
                                : tile.kind === "disc" ? discArt
@@ -294,7 +294,7 @@ Item {
                 const w = width, h = height
                 if (thumb.status === Image.Ready)
                     return Qt.rect(thumb.x, thumb.y, thumb.width, thumb.height)
-                if (theme.iconStyle === "adwaita" || theme.iconStyle === "original")
+                if (theme.iconStyle === "native")
                     return Qt.rect((w - h) / 2, 0, h, h)
                 if (tile.kind === "audio" || tile.kind === "video")
                     return Qt.rect(0, 0, w, h)
