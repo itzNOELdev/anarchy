@@ -1194,7 +1194,8 @@ QVector<FolderModel::Entry> FolderModel::narrowed(const QVector<Entry> &entries,
 static bool hasStructuredClauses(const SearchQuery &sq, const QString &raw) {
     if (!sq.types.isEmpty() || !sq.tags.isEmpty() || !sq.paths.isEmpty()
         || !sq.contents.isEmpty() || !sq.sizes.isEmpty() || !sq.dates.isEmpty()
-        || sq.requireEmpty || sq.excludeEmpty || sq.requireUntagged || sq.excludeUntagged)
+        || sq.requireEmpty || sq.excludeEmpty || sq.requireUntagged || sq.excludeUntagged
+        || sq.requireDuplicate || sq.excludeDuplicate)
         return true;
     for (const auto &r : sq.extensions)
         if (r.negated)
@@ -2623,9 +2624,19 @@ void FolderModel::searchHere(quint64 generation) {
 void FolderModel::insertFound(const QVector<Entry> &found) {
     if (found.isEmpty())
         return;
+    const auto tieBreak = before(m_sort, QLocale(), m_foldersFirst);
+    const auto rankBefore = [&](const Entry &a, const Entry &b) {
+        if (a.searchScore != b.searchScore)
+            return a.searchScore > b.searchScore;
+        const int da = a.name.count(QLatin1Char('/'));
+        const int db = b.name.count(QLatin1Char('/'));
+        if (da != db)
+            return da < db;
+        return tieBreak(a, b);
+    };
     if (m_entries.isEmpty()) {
         QVector<Entry> sorted = found;
-        sortEntries(sorted, m_sort, QLocale(), m_foldersFirst);
+        std::stable_sort(sorted.begin(), sorted.end(), rankBefore);
         beginInsertRows({}, 0, int(sorted.size()) - 1);
         m_entries = std::move(sorted);
         m_pathIndexDirty = true;
@@ -2633,9 +2644,8 @@ void FolderModel::insertFound(const QVector<Entry> &found) {
         emit countChanged();
         return;
     }
-    const auto order = before(m_sort, QLocale(), m_foldersFirst);
     for (const Entry &e : found) {
-        const int row = int(std::upper_bound(m_entries.begin(), m_entries.end(), e, order) - m_entries.begin());
+        const int row = int(std::upper_bound(m_entries.begin(), m_entries.end(), e, rankBefore) - m_entries.begin());
         beginInsertRows({}, row, row);
         m_entries.insert(row, e);
         m_pathIndexDirty = true;

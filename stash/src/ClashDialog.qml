@@ -44,6 +44,45 @@ StashDialog {
         wrapMode: Text.Wrap
     }
 
+    // Side-by-side source vs destination summary (Phase 13.4).
+    RowLayout {
+        visible: !!dialog.clash.sourcePath && !!dialog.clash.destPath
+        Layout.fillWidth: true
+        spacing: 10
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: srcCol.implicitHeight + 16
+            radius: Math.min(6, theme.radius)
+            color: Qt.alpha(theme.accent, 0.08)
+            border.width: 1
+            border.color: Qt.alpha(theme.accent, 0.25)
+            Column {
+                id: srcCol
+                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
+                spacing: 2
+                StashText { size: 11; font.weight: Font.DemiBold; color: theme.accent; text: qsTr("Incoming (Source)") }
+                StashText { width: parent.width; size: 11; elide: Text.ElideMiddle; color: theme.foreground; text: dialog.clash.sourcePath || "" }
+                StashText { size: 11; color: theme.secondaryForeground; text: dialog.clash.sourceIsDir ? qsTr("Folder") : (dialog.clash.sourceSize >= 0 ? (dialog.clash.sourceSize + " B") : qsTr("Unknown size")) }
+            }
+        }
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: dstCol.implicitHeight + 16
+            radius: Math.min(6, theme.radius)
+            color: Qt.alpha(theme.foreground, 0.04)
+            border.width: 1
+            border.color: Qt.alpha(theme.foreground, 0.14)
+            Column {
+                id: dstCol
+                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
+                spacing: 2
+                StashText { size: 11; font.weight: Font.DemiBold; color: theme.brightForeground; text: qsTr("Existing (Destination)") }
+                StashText { width: parent.width; size: 11; elide: Text.ElideMiddle; color: theme.foreground; text: dialog.clash.destPath || "" }
+                StashText { size: 11; color: theme.secondaryForeground; text: dialog.clash.destIsDir ? qsTr("Folder") : (dialog.clash.destSize >= 0 ? (dialog.clash.destSize + " B") : qsTr("Unknown size")) }
+            }
+        }
+    }
+
     StashCheckBox {
         id: forAll
         visible: dialog.others > 0

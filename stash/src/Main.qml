@@ -196,6 +196,18 @@ ApplicationWindow {
     readonly property bool anyModalOpen: (!!activePane && activePane.modalOpen) || (!!rightPane && rightPane.modalOpen) || helpVisible || chooserAsking || windowConfirm.up
                                          || (!!paletteLoader.item && paletteLoader.item.up) || (!!prefsLoader.item && prefsLoader.item.up)
                                          || (!!tagDialogLoader.item && tagDialogLoader.item.up) || (!!smartFolderDialogLoader.item && smartFolderDialogLoader.item.up)
+                                         || (!!opsPanelLoader.item && opsPanelLoader.item.up) || (!!duplicatesLoader.item && duplicatesLoader.item.up)
+
+    function openOperations() {
+        if (chooser) return
+        opsPanelLoader.active = true
+        opsPanelLoader.item.openOps()
+    }
+    function openDuplicates(folder) {
+        if (chooser) return
+        duplicatesLoader.active = true
+        duplicatesLoader.item.openFor(folder || (activePane ? activePane.paneBackend.path : places.home))
+    }
 
     function openCommandPalette() {
         if (chooser) return
@@ -317,6 +329,8 @@ ApplicationWindow {
         case "nearby.localsend": if (p) p.openNearby(); break
         case "window.new": if (b) b.newWindow(); break
         case "window.commandPalette": win.openCommandPalette(); break
+        case "window.operations": win.openOperations(); break
+        case "file.findDuplicates": win.openDuplicates(b ? b.path : places.home); break
         case "window.preferences": win.openPreferences("general"); break
         case "window.help": win.helpVisible = !win.helpVisible; break
         }
@@ -426,6 +440,7 @@ ApplicationWindow {
     }
     Shortcut { sequence: "?"; enabled: (!win.typing || win.helpVisible) && win.actionBound("window.help", "?"); onActivated: win.helpVisible = !win.helpVisible }
     Shortcut { sequence: "Ctrl+Shift+P"; enabled: !chooser && !win.anyModalOpen && win.actionBound("window.commandPalette", "Ctrl+Shift+P"); onActivated: win.openCommandPalette() }
+    Shortcut { sequence: "Ctrl+Shift+O"; enabled: !chooser && !win.anyModalOpen && win.actionBound("window.operations", "Ctrl+Shift+O"); onActivated: win.openOperations() }
     Shortcut { sequence: "Ctrl+Shift+F"; enabled: !chooser && !win.anyModalOpen; onActivated: win.distractionFree = !win.distractionFree }
     Shortcut { sequence: "Ctrl+,"; enabled: !chooser && !win.anyModalOpen && win.actionBound("window.preferences", "Ctrl+,"); onActivated: win.openPreferences("general") }
     Shortcut { sequence: "Escape"; enabled: win.helpVisible; onActivated: win.helpVisible = false }
@@ -809,6 +824,52 @@ ApplicationWindow {
             z: 53
             active: false
             source: "SmartFolderDialog.qml"
+        }
+
+        Loader {
+            id: opsPanelLoader
+            anchors.fill: parent
+            z: 54
+            active: false
+            source: "OperationsPanel.qml"
+        }
+
+        Loader {
+            id: duplicatesLoader
+            anchors.fill: parent
+            z: 55
+            active: false
+            source: "DuplicatesDialog.qml"
+        }
+
+        // Compact process-wide Operations pill when jobs run or need attention (Phase 13.1).
+        Rectangle {
+            objectName: "opsPill"
+            visible: !chooser && typeof opsCenter !== "undefined" && !!opsCenter
+                     && (opsCenter.activeCount > 0 || opsCenter.attentionCount > 0)
+            z: 36
+            anchors.left: parent.left
+            anchors.bottom: parent.bottom
+            anchors.leftMargin: 16
+            anchors.bottomMargin: shelfDrawer.visible ? shelfDrawer.height + 12 : 12
+            width: opsPillLabel.implicitWidth + 24
+            height: Math.round(30 * theme.textScale)
+            radius: theme.radius > 0 ? height / 2 : 0
+            color: opsCenter && opsCenter.attentionCount > 0 ? Qt.alpha(theme.yellow, 0.22) : theme.tooltipBackground
+            border.width: 1
+            border.color: opsCenter && opsCenter.attentionCount > 0 ? theme.yellow : theme.accent
+            StashText {
+                id: opsPillLabel
+                anchors.centerIn: parent
+                size: 12
+                color: theme.tooltipForeground
+                text: typeof opsCenter !== "undefined" && opsCenter
+                    ? (opsCenter.attentionCount > 0
+                        ? qsTr("Operations · %1 needs attention").arg(opsCenter.attentionCount)
+                        : qsTr("Operations · %1 active").arg(opsCenter.activeCount))
+                    : ""
+            }
+            TapHandler { onTapped: win.openOperations() }
         }
 
         // Obvious way out of distraction-free or hidden path-bar mode (Phase 11.4).

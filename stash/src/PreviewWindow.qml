@@ -131,6 +131,7 @@ ApplicationWindow {
 
                 RowLayout {
                     id: headerRow
+                    readonly property bool compactHeader: width < Math.round(420 * theme.textScale)
                     anchors.fill: parent
                     anchors.leftMargin: 24
                     anchors.rightMargin: 12
@@ -178,45 +179,47 @@ ApplicationWindow {
                     // Mirrored, Next sits left of Previous; each points away
                     // from the other, at the key that does the same.
                     PlainButton {
-                        visible: win.viewer === "image" || win.viewer === "animated"
+                        visible: !headerRow.compactHeader && (win.viewer === "image" || win.viewer === "animated")
                         primary: win.preserveZoom
                         text: qsTr("Keep Zoom")
                         onClicked: win.preserveZoom = !win.preserveZoom
                     }
                     IconButton {
-                        visible: win.viewer === "image" || win.viewer === "animated"
+                        visible: !headerRow.compactHeader && (win.viewer === "image" || win.viewer === "animated")
                         glyph: "swap"
                         text: qsTr("Rotate 90° (R)")
                         onClicked: win.imageRotation = (win.imageRotation + 90) % 360
                     }
                     PlainButton {
-                        visible: win.viewer === "animated"
+                        visible: !headerRow.compactHeader && win.viewer === "animated"
                         text: win.view && win.view.animPaused ? qsTr("Play") : qsTr("Pause")
                         onClicked: if (win.view && win.view.toggleAnim) win.view.toggleAnim()
                     }
                     IconButton {
-                        visible: !previewer.detached
+                        visible: !headerRow.compactHeader && !previewer.detached
                         glyph: "pin"
                         text: qsTr("Detach Preview")
                         onClicked: previewer.detach()
                     }
                     PlainButton {
-                        visible: win.viewer === "markdown"
+                        visible: !headerRow.compactHeader && win.viewer === "markdown"
                         text: win.showSource ? qsTr("Rendered") : qsTr("Source")
                         onClicked: win.showSource = !win.showSource
                     }
                     PlainButton {
-                        visible: win.viewer === "text" && (win.subKind === "csv" || win.subKind === "json")
+                        visible: !headerRow.compactHeader && win.viewer === "text" && (win.subKind === "csv" || win.subKind === "json")
                         text: win.rawDataMode ? (win.subKind === "csv" ? qsTr("Table") : qsTr("Tree")) : qsTr("Raw")
                         onClicked: win.rawDataMode = !win.rawDataMode
                     }
                     IconButton {
+                        visible: !headerRow.compactHeader
                         glyph: "list"
                         active: win.infoVisible
                         text: qsTr("Metadata (I)")
                         onClicked: win.infoVisible = !win.infoVisible
                     }
                     IconButton {
+                        visible: !headerRow.compactHeader
                         glyph: "columns"
                         active: win.isFullscreen
                         text: qsTr("Fullscreen (F11)")

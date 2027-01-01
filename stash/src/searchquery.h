@@ -49,6 +49,8 @@ struct SearchQuery {
     bool excludeEmpty = false;
     bool requireUntagged = false;
     bool excludeUntagged = false;
+    bool requireDuplicate = false;
+    bool excludeDuplicate = false;
     QStringList warnings;
 
     static SearchQuery parse(const QString &raw, const QDate &today = QDate::currentDate());

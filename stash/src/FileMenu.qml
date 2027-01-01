@@ -170,6 +170,8 @@ StashMenu {
                             : entry.subMenu === tagsMenu ? (forItem && forFiles && !trashView && typeof tagStore !== "undefined" && !!tagStore)
                             : entry.subMenu === folderColorMenu ? (forFolder && forFiles && !trashView && typeof sidebarConfig !== "undefined" && !!sidebarConfig)
                             : entry.subMenu === sidebarSectionMenu ? (forItem && forFiles && !trashView && typeof sidebarConfig !== "undefined" && !!sidebarConfig && sidebarConfig.customSections.length > 0)
+                            : entry.subMenu === linksMenu ? (forItem && forFiles && !trashView && typeof opsCenter !== "undefined" && !!opsCenter)
+                            : entry.subMenu === recentDestMenu ? (forItem && forFiles && !trashView && typeof opsCenter !== "undefined" && !!opsCenter && opsCenter.recentDestinations.length > 0)
                             : entry.subMenu === documentMenu ? !forItem && !trashView && folder.startsWith("/")
                             : entry.subMenu === openWithMenu ? canOpenWith : true
         }
@@ -375,6 +377,67 @@ StashMenu {
         text: qsTr("Rename…")
         keys: "F2"
         onTriggered: fileMenu.renameRequested(fileMenu.target)
+    }
+    StashMenuItem {
+        shown: fileMenu.forItem && fileMenu.forFiles && !fileMenu.trashView && fileMenu.folder.startsWith("/") && fileMenu.paths.length > 0
+        text: qsTr("New Folder with Selection")
+        onTriggered: {
+            const name = fileOps.suggestNewFolderName(fileMenu.folder)
+            if (!fileOps.createFolder(fileMenu.folder, name)) {
+                const dest = fileMenu.folder + "/" + name
+                fileOps.moveTo(fileMenu.paths, dest)
+            }
+        }
+    }
+    StashMenu {
+        id: recentDestMenu
+        title: qsTr("Copy To Recent")
+        Repeater {
+            model: typeof opsCenter !== "undefined" && opsCenter ? opsCenter.recentDestinations : []
+            StashMenuItem {
+                required property string modelData
+                text: modelData
+                onTriggered: fileOps.copyTo(fileMenu.paths, modelData)
+            }
+        }
+    }
+    StashMenu {
+        id: linksMenu
+        title: qsTr("Create Link Here")
+        StashMenuItem {
+            text: qsTr("Symbolic Link")
+            onTriggered: {
+                const err = opsCenter.createSymlink(fileMenu.target.path, fileMenu.folder)
+                if (err) backend.showMessage(err)
+            }
+        }
+        StashMenuItem {
+            enabled: !fileMenu.forFolder
+            text: qsTr("Hard Link")
+            onTriggered: {
+                const err = opsCenter.createHardLink(fileMenu.target.path, fileMenu.folder)
+                if (err) backend.showMessage(err)
+            }
+        }
+    }
+    StashMenuItem {
+        shown: fileMenu.forFolder && fileMenu.forFiles && !fileMenu.trashView && typeof opsCenter !== "undefined" && !!opsCenter
+        text: qsTr("Copy Folder Structure Only")
+        onTriggered: {
+            const res = opsCenter.copyDirectoryStructure(fileMenu.target.path, fileMenu.folder)
+            if (res.ok) backend.showNotice(qsTr("Created %1 empty folder(s).").arg(res.foldersCreated))
+            else backend.showMessage(res.error || qsTr("Could not copy folder structure."))
+        }
+    }
+    StashMenuItem {
+        shown: fileMenu.forItem && !fileMenu.forFolder && fileMenu.forFiles && !fileMenu.trashView && typeof opsCenter !== "undefined" && !!opsCenter
+        text: qsTr("Compute SHA-256 Checksum")
+        onTriggered: opsCenter.computeChecksumAsync(fileMenu.target.path, "sha256")
+    }
+    StashMenuItem {
+        shown: fileMenu.forFolder && fileMenu.forFiles && !fileMenu.trashView && !!fileMenu.hostWindow && !!fileMenu.hostWindow.openDuplicates
+        text: qsTr("Find Duplicates…")
+        onTriggered: fileMenu.hostWindow.openDuplicates(fileMenu.target.path)
     }
     StashMenuItem {
         property string actionId: "file.duplicate"

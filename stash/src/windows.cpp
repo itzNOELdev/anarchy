@@ -25,6 +25,7 @@
 #include "foldermodel.h"
 #include "foreignparent.h"
 #include "mounter.h"
+#include "operationscenter.h"
 #include "shelfmodel.h"
 #include "sidebarconfig.h"
 #include "smartfolders.h"
@@ -75,6 +76,7 @@ Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *
       m_tags(new TagStore(this)),
       m_smartFolders(new SmartFolderStore(this)),
       m_sidebarConfig(new SidebarConfig(this)),
+      m_opsCenter(new OperationsCenter(this)),
       m_component((initQmlCache(), engine), QUrl("qrc:/StashUI/Main.qml")),
       m_pane(engine, QUrl("qrc:/StashUI/FolderPane.qml")) {
     m_shelf->loadPins();
@@ -87,6 +89,7 @@ Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *
     engine->rootContext()->setContextProperty("tagStore", m_tags);
     engine->rootContext()->setContextProperty("smartFolders", m_smartFolders);
     engine->rootContext()->setContextProperty("sidebarConfig", m_sidebarConfig);
+    engine->rootContext()->setContextProperty("opsCenter", m_opsCenter);
     // Only a file chooser's windows have one.
     engine->rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
 }
@@ -125,6 +128,27 @@ bool Windows::initPane(Pane &pane, QQmlContext *parentContext, bool isRight, boo
     pane.choosing = choosing;
     pane.fileOps = new FileOps(this);
     connect(pane.fileOps, &FileOps::renamed, m_tags, &TagStore::relocate);
+    // Mirror active FileOps jobs into the process-wide Operations Center (13.1).
+    auto liveJobId = std::make_shared<QString>();
+    connect(pane.fileOps, &FileOps::busyChanged, this, [this, ops = pane.fileOps, liveJobId] {
+        const QString text = ops->busy();
+        if (!text.isEmpty() && liveJobId->isEmpty()) {
+            *liveJobId = m_opsCenter->recordJob(QStringLiteral("fileop"), text, {}, QStringLiteral("running"));
+        } else if (text.isEmpty() && !liveJobId->isEmpty()) {
+            m_opsCenter->finishJob(*liveJobId, QStringLiteral("completed"));
+            liveJobId->clear();
+        } else if (!text.isEmpty() && !liveJobId->isEmpty()) {
+            m_opsCenter->updateJob(*liveJobId, QStringLiteral("running"), ops->progress());
+        }
+    });
+    connect(pane.fileOps, &FileOps::progressChanged, this, [this, ops = pane.fileOps, liveJobId] {
+        if (!liveJobId->isEmpty())
+            m_opsCenter->updateJob(*liveJobId, QStringLiteral("running"), ops->progress());
+    });
+    connect(pane.fileOps, &FileOps::clashChanged, this, [this, ops = pane.fileOps, liveJobId] {
+        if (!liveJobId->isEmpty())
+            m_opsCenter->updateJob(*liveJobId, ops->clash().isEmpty() ? QStringLiteral("running") : QStringLiteral("attention"));
+    });
     pane.tabs = new TabModel(pane.fileOps, this);
     pane.context = new QQmlContext(parentContext, this);
     pane.context->setContextProperty("fileOps", pane.fileOps);

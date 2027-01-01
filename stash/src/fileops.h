@@ -192,8 +192,18 @@ public:
     // Empty string on success, or why not.
     Q_INVOKABLE static QVariantMap renamePlan(const QVariantList &items, const QString &pattern,
                                               const QString &find, const QString &replacement, int start);
+    Q_INVOKABLE static QVariantMap renamePlanAdvanced(const QVariantList &items, const QString &pattern,
+                                                      const QString &find, const QString &replacement,
+                                                      int start, int step, bool useRegex,
+                                                      const QString &caseMode,
+                                                      const QStringList &excludedPaths);
     Q_INVOKABLE QString renameMany(const QVariantList &items, const QString &pattern,
                                    const QString &find, const QString &replacement, int start);
+    Q_INVOKABLE QString renameManyAdvanced(const QVariantList &items, const QString &pattern,
+                                           const QString &find, const QString &replacement,
+                                           int start, int step, bool useRegex,
+                                           const QString &caseMode,
+                                           const QStringList &excludedPaths);
     Q_INVOKABLE QString rename(const QString &path, const QString &name);
     // Where a name's extension begins, for renaming and "(copy)" names:
     // ".pdf" in "Report v1.2.pdf", ".tar.gz" kept whole. -1 for folders and

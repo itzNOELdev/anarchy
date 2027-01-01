@@ -100,6 +100,8 @@ void ActionRegistry::registerDefaults() {
     add("nearby.localsend", tr("Open LocalSend…"), "Network", {"share nearby"}, "peer", "window", {"Ctrl+Shift+K"}, "none", false, false, "");
     add("window.new", tr("New Window"), "Window", {"open window"}, "add", "window", {"Ctrl+N"}, "none", false, false, "");
     add("window.commandPalette", tr("Command Palette…"), "Window", {"actions", "run command"}, "search", "window", {"Ctrl+Shift+P"}, "none", false, false, "");
+    add("window.operations", tr("Operations Center…"), "Window", {"jobs", "transfers", "queue", "progress"}, "list", "window", {"Ctrl+Shift+O"}, "none", false, false, "");
+    add("file.findDuplicates", tr("Find Duplicates…"), "Files", {"dedupe", "duplicate"}, "compare", "pane", {}, "none", false, false, "");
     add("window.preferences", tr("Preferences…"), "Window", {"settings", "options", "keymap"}, "sort-kind", "window", {"Ctrl+,"}, "none", false, false, "");
     add("window.help", tr("Keyboard Shortcuts"), "Window", {"help", "cheatsheet"}, "list", "window", {"?"}, "none", false, false, "");
 

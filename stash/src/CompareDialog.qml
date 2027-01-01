@@ -8,16 +8,24 @@ StashDialog {
 
     property string leftPath: ""
     property string rightPath: ""
+    property bool recursive: false
+    property bool verifyContent: false
     property var result: ({ rows: [], leftOnly: 0, rightOnly: 0, changed: 0, equal: 0, uncertain: 0, error: "" })
 
     title: qsTr("Compare Folders")
     cardWidth: 680
     onScrimClicked: close()
 
+    function refresh() {
+        if (recursive && typeof opsCenter !== "undefined" && opsCenter)
+            result = opsCenter.compareRecursive(leftPath, rightPath, verifyContent)
+        else
+            result = windows.compareFolders(leftPath, rightPath)
+    }
     function openFor(leftDir, rightDir) {
         leftPath = leftDir
         rightPath = rightDir
-        result = windows.compareFolders(leftDir, rightDir)
+        refresh()
         up = true
         closeButton.forceActiveFocus()
     }
@@ -77,6 +85,21 @@ StashDialog {
             .arg(dialog.result.changed || 0)
             .arg(dialog.result.equal || 0)
             .arg(dialog.result.uncertain || 0)
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 12
+        StashCheckBox {
+            text: qsTr("Recursive subfolders")
+            checked: dialog.recursive
+            onToggled: { dialog.recursive = checked; if (!checked) dialog.verifyContent = false; dialog.refresh() }
+        }
+        StashCheckBox {
+            text: qsTr("Verify content (SHA-256)")
+            enabled: dialog.recursive
+            checked: dialog.verifyContent
+            onToggled: { dialog.verifyContent = checked; dialog.refresh() }
+        }
     }
 
     Rectangle {

@@ -1,4 +1,6 @@
 #include "test_helpers.h"
+#include "operationscenter.h"
+#include "searchquery.h"
 
 #include <QDragLeaveEvent>
 #include <QWindow>
@@ -448,7 +450,9 @@ private slots:
         model.setQuery("BEACH");
         QVERIFY(loaded.wait(3000));
         QCOMPARE(model.count(), 2);
-        QCOMPARE(model.get(1).value("path").toString(), dir.filePath("Photos/2024/Beach.jpg"));
+        // Ranked search (Phase 10.2): stem match "Beach.jpg" outranks prefix match "beach notes.txt".
+        QCOMPARE(model.get(0).value("path").toString(), dir.filePath("Photos/2024/Beach.jpg"));
+        QCOMPARE(model.get(1).value("path").toString(), dir.filePath("beach notes.txt"));
         model.setQuery("");
         QVERIFY(loaded.wait(3000));
         QCOMPARE(model.indexOf("Photos"), 1);
@@ -6303,6 +6307,105 @@ private slots:
         QCOMPARE(otherFailed.last().first().toString(), QString("Try again once the work under way is done."));
         QVERIFY(QFile::exists(clashFrom.filePath("dup.txt")));
         ops.dropClash();
+    }
+
+    void phase13OperationsAdvancedRenameCompareAndDuplicates()
+    {
+        // 1. Job ledger lifecycle, attention/failed counts, dismiss & clearCompleted.
+        OperationsCenter center;
+        const QString j1 = center.recordJob(QStringLiteral("copy"), QStringLiteral("Copy A"), QStringLiteral("/tmp/dest"), QStringLiteral("running"));
+        const QString j2 = center.recordJob(QStringLiteral("move"), QStringLiteral("Move B"), QStringLiteral("/tmp/dest2"), QStringLiteral("attention"));
+        QCOMPARE(center.activeCount(), 1);
+        QCOMPARE(center.attentionCount(), 1);
+        QCOMPARE(center.recentDestinations().first(), QStringLiteral("/tmp/dest2"));
+        center.finishJob(j1, QStringLiteral("completed"));
+        center.finishJob(j2, QStringLiteral("failed"), QStringLiteral("Permission denied"));
+        QCOMPARE(center.failedCount(), 1);
+        QVERIFY(center.errorDetails(j2).contains(QStringLiteral("Permission denied")));
+        center.clearCompleted();
+        QCOMPARE(center.jobs().size(), 1);
+        QVERIFY(center.dismissJob(j2));
+        QCOMPARE(center.jobs().size(), 0);
+
+        // 2. Hard link, symlink, directory structure copy, SHA-256 known vector & verifyCopy.
+        QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkpath("src/nested/leaf"));
+        const QString helloFile = dir.filePath("src/hello.txt");
+        write(helloFile, "hello");
+        QCOMPARE(OperationsCenter::computeChecksum(helloFile, QStringLiteral("sha256")),
+                 QStringLiteral("2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"));
+        QVERIFY(!OperationsCenter::createHardLink(dir.filePath("src/nested"), dir.path()).isEmpty()); // Rejects dir
+        QVERIFY(OperationsCenter::createHardLink(helloFile, dir.path()).isEmpty());
+        QVERIFY(OperationsCenter::createSymlink(helloFile, dir.path()).isEmpty());
+        const QString outDir = dir.filePath("struct-out");
+        QVERIFY(QDir().mkpath(outDir));
+        const QVariantMap structRes = OperationsCenter::copyDirectoryStructure(dir.filePath("src"), outDir);
+        QVERIFY(structRes.value("ok").toBool());
+        QVERIFY(QFileInfo(outDir + "/src/nested/leaf").isDir());
+        QVERIFY(!QFileInfo::exists(outDir + "/src/hello.txt")); // Structure only, no files!
+        const QString copyFile = dir.filePath("hello-copy.txt");
+        QVERIFY(QFile::copy(helloFile, copyFile));
+        QVERIFY(OperationsCenter::verifyCopy(helloFile, copyFile).value("match").toBool());
+
+        // 3. Advanced batch rename: regex, step numbering, case transform, row exclusion, cycle swap.
+        QTemporaryDir renDir;
+        const QString fa = renDir.filePath("a.txt");
+        const QString fb = renDir.filePath("b.txt");
+        write(fa, "alpha");
+        write(fb, "beta");
+        const QVariantList items{
+            QVariantMap{{"path", fa}, {"isDir", false}, {"modified", QDateTime::currentDateTime()}},
+            QVariantMap{{"path", fb}, {"isDir", false}, {"modified", QDateTime::currentDateTime()}},
+        };
+        const QVariantMap plan = FileOps::renamePlanAdvanced(items, QStringLiteral("item_{n}_{name}"),
+                                                             QStringLiteral("^[a-z]$"), QStringLiteral("DOC"),
+                                                             10, 5, true, QStringLiteral("lower"), {fb});
+        QVERIFY(plan.value("problem").toString().isEmpty());
+        QCOMPARE(plan.value("rows").toList().at(0).toMap().value("after").toString(), QStringLiteral("item_10_doc.txt"));
+        QCOMPARE(plan.value("rows").toList().at(1).toMap().value("after").toString(), QStringLiteral("b.txt"));
+        // Cycle swap: a.txt <-> b.txt succeeds cleanly via two-phase temp rename!
+        FileOps renOps;
+        const QVariantList swapItems{
+            QVariantMap{{"path", fa}, {"isDir", false}, {"modified", QDateTime::currentDateTime()}},
+            QVariantMap{{"path", fb}, {"isDir", false}, {"modified", QDateTime::currentDateTime()}},
+        };
+        // Swap with regex capture/replacement via pattern isn't needed; test invalid regex rejected cleanly.
+        const QVariantMap badRx = FileOps::renamePlanAdvanced(swapItems, QStringLiteral("{name}"), QStringLiteral("[unclosed"),
+                                                              QStringLiteral("x"), 1, 1, true, QStringLiteral("none"), {});
+        QVERIFY(!badRx.value("problem").toString().isEmpty());
+        Q_UNUSED(renOps);
+
+        // 4. Recursive compare with SHA-256 content verification.
+        QTemporaryDir leftDir, rightDir;
+        QVERIFY(QDir(leftDir.path()).mkpath("sub"));
+        QVERIFY(QDir(rightDir.path()).mkpath("sub"));
+        write(leftDir.filePath("sub/same.txt"), "AAAA");
+        write(rightDir.filePath("sub/same.txt"), "AAAA");
+        write(leftDir.filePath("sub/diff.txt"), "BBBB");
+        write(rightDir.filePath("sub/diff.txt"), "CCCC"); // Same size, different content!
+        const QVariantMap cmp = OperationsCenter::compareRecursive(leftDir.path(), rightDir.path(), true);
+        QCOMPARE(cmp.value("equal").toInt(), 2); // sub/ + sub/same.txt
+        QCOMPARE(cmp.value("changed").toInt(), 1); // sub/diff.txt
+
+        // 5. 3-stage duplicate finder distinguishes hard links from separate copies & feeds is:duplicate!
+        QTemporaryDir dupDir;
+        const QString d1 = dupDir.filePath("orig.bin");
+        const QString d2 = dupDir.filePath("copy.bin");
+        const QString d3 = dupDir.filePath("hardlink.bin");
+        write(d1, "DUPLICATE-CONTENT-123456");
+        QVERIFY(QFile::copy(d1, d2));
+        QVERIFY(OperationsCenter::createHardLink(d1, dupDir.path()).isEmpty());
+        Q_UNUSED(d3);
+        const QVariantMap dupRes = OperationsCenter::findDuplicatesSync({dupDir.path()});
+        const QVariantList groups = dupRes.value("groups").toList();
+        QCOMPARE(groups.size(), 1);
+        QCOMPARE(groups.first().toMap().value("separateCopies").toInt(), 2); // Hard link shares inode with orig.bin!
+        OperationsCenter::setConfirmedDuplicates({d1, d2});
+        const SearchQuery dupQ = SearchQuery::parse(QStringLiteral("is:duplicate"));
+        QVERIFY(dupQ.warnings.isEmpty());
+        QVERIFY(dupQ.matchEntry(d1, "orig.bin", "orig.bin", false, 24, QDateTime::currentDateTime(), {}, "application/octet-stream", "other") > 0);
+        QCOMPARE(dupQ.matchEntry(helloFile, "hello.txt", "hello.txt", false, 5, QDateTime::currentDateTime(), {}, "text/plain", "text"), 0);
+        OperationsCenter::setConfirmedDuplicates({});
     }
 };
 

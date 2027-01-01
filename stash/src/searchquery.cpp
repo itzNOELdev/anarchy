@@ -1,4 +1,5 @@
 #include "searchquery.h"
+#include "operationscenter.h"
 #include "tagstore.h"
 
 #include <QDir>
@@ -249,8 +250,13 @@ SearchQuery SearchQuery::parse(const QString &raw, const QDate &today) {
                     q.excludeUntagged = true;
                 else
                     q.requireUntagged = true;
+            } else if (v == QStringLiteral("duplicate")) {
+                if (negated)
+                    q.excludeDuplicate = true;
+                else
+                    q.requireDuplicate = true;
             } else {
-                q.warnings.append(QStringLiteral("is: supports is:empty, is:untagged"));
+                q.warnings.append(QStringLiteral("is: supports is:empty, is:untagged, is:duplicate"));
             }
         } else {
             // Unknown prefix stays plain literal text (spec: filenames with colons!).
@@ -386,6 +392,14 @@ int SearchQuery::matchEntry(const QString &fullPath, const QString &name, const 
         if (requireUntagged && !untagged)
             return 0;
         if (excludeUntagged && untagged)
+            return 0;
+    }
+    // Confirmed duplicate rule (Phase 10 <-> Phase 13 cross-link).
+    if (requireDuplicate || excludeDuplicate) {
+        const bool dup = OperationsCenter::isConfirmedDuplicate(fullPath);
+        if (requireDuplicate && !dup)
+            return 0;
+        if (excludeDuplicate && dup)
             return 0;
     }
     // Plain name/path terms

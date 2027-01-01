@@ -1473,10 +1473,20 @@ QVariantMap FileOps::clash() const {
     const auto &[path, into] = m_pending->clashing.at(m_pending->choices.size());
     const QString there = QDir(into).filePath(QFileInfo(path).fileName());
     const QString folder = QFileInfo(into).fileName();
-    return {{"name", QFileInfo(path).fileName()},
+    const QFileInfo srcInfo(path);
+    const QFileInfo dstInfo(there);
+    return {{"name", srcInfo.fileName()},
             {"folder", folder.isEmpty() ? into : folder},
             {"merge", isFolder(path) && isFolder(there)},
-            {"others", m_pending->clashing.size() - m_pending->choices.size() - 1}};
+            {"others", m_pending->clashing.size() - m_pending->choices.size() - 1},
+            {"sourcePath", path},
+            {"destPath", there},
+            {"sourceIsDir", srcInfo.isDir()},
+            {"destIsDir", dstInfo.isDir()},
+            {"sourceSize", srcInfo.isDir() ? qint64(-1) : srcInfo.size()},
+            {"destSize", dstInfo.isDir() ? qint64(-1) : dstInfo.size()},
+            {"sourceModified", srcInfo.lastModified()},
+            {"destModified", dstInfo.lastModified()}};
 }
 
 void FileOps::answerClash(const QString &choice, bool forAll) {
@@ -2396,6 +2406,153 @@ void FileOps::emptyTrash() {
 
 // Compute a preview once per edit. Only the final commit touches the disk.
 // The model supplies the rows in display order, including their metadata.
+static QString applyCaseTransform(const QString &text, const QString &caseMode) {
+    if (caseMode == QLatin1String("lower"))
+        return text.toLower();
+    if (caseMode == QLatin1String("upper"))
+        return text.toUpper();
+    if (caseMode == QLatin1String("title")) {
+        QString out = text.toLower();
+        bool cap = true;
+        for (int i = 0; i < out.size(); ++i) {
+            const QChar c = out.at(i);
+            if (c.isLetter()) {
+                if (cap)
+                    out[i] = c.toUpper();
+                cap = false;
+            } else {
+                cap = !c.isDigit();
+            }
+        }
+        return out;
+    }
+    return text;
+}
+
+QVariantMap FileOps::renamePlanAdvanced(const QVariantList &items, const QString &pattern,
+                                        const QString &find, const QString &replacement,
+                                        int start, int step, bool useRegex,
+                                        const QString &caseMode, const QStringList &excludedPaths) {
+    QVariantList rows;
+    QSet<QString> destinations;
+    QString problem;
+    int changes = 0;
+    int seq = 0;
+    QRegularExpression rx;
+    if (useRegex && !find.isEmpty()) {
+        rx = QRegularExpression(find);
+        if (!rx.isValid())
+            problem = tr("Invalid regular expression: %1").arg(rx.errorString());
+    }
+    for (const auto &value : items) {
+        const QVariantMap item = value.toMap();
+        const QString fullPath = item.value("path").toString();
+        const QFileInfo source(fullPath);
+        const QString original = source.fileName();
+        const bool excluded = excludedPaths.contains(fullPath);
+        if (excluded) {
+            const QString target = source.dir().filePath(original);
+            destinations.insert(target);
+            rows << QVariantMap{{"path", fullPath}, {"before", original}, {"after", original}, {"excluded", true}};
+            continue;
+        }
+        const int dot = extensionStart(original, item.value("isDir").toBool());
+        QString base = original.left(dot);
+        if (!find.isEmpty() && problem.isEmpty()) {
+            if (useRegex)
+                base.replace(rx, replacement);
+            else
+                base.replace(find, replacement);
+        }
+        const int numVal = start + seq * qMax(1, step);
+        ++seq;
+        const QString number = QString::number(qint64(numVal)).rightJustified(2, '0');
+        const QString date = item.value("modified").toDateTime().toString("yyyy-MM-dd");
+        QString name = pattern;
+        name.replace("{n}", number).replace("{date}", date).replace("{name}", base);
+        name = applyCaseTransform(name, caseMode);
+        if (dot > 0)
+            name += original.mid(dot);
+        name = name.trimmed();
+        const QString target = source.dir().filePath(name);
+        if (name.isEmpty() || name == "." || name == ".." || name.contains('/') || name.contains(QChar::Null))
+            problem = tr("Enter a valid name for every item.");
+        else if (destinations.contains(target))
+            problem = tr("More than one item would be named %1.").arg(name);
+        destinations.insert(target);
+        changes += name != original;
+        rows << QVariantMap{{"path", fullPath}, {"before", original}, {"after", name}, {"excluded", false}};
+    }
+    return {{"rows", rows}, {"problem", problem}, {"changes", changes}};
+}
+
+QString FileOps::renameManyAdvanced(const QVariantList &items, const QString &pattern,
+                                    const QString &find, const QString &replacement,
+                                    int start, int step, bool useRegex,
+                                    const QString &caseMode, const QStringList &excludedPaths) {
+    if (!canStart(Lane::Files))
+        return tr("Try again once the work under way is done.");
+    const auto plan = renamePlanAdvanced(items, pattern, find, replacement, start, step, useRegex, caseMode, excludedPaths);
+    if (!plan.value("problem").toString().isEmpty())
+        return plan.value("problem").toString();
+    const auto rows = plan.value("rows").toList();
+    QSet<QString> sources;
+    for (int i = 0; i < items.size(); ++i)
+        if (!rows.at(i).toMap().value("excluded").toBool())
+            sources.insert(items.at(i).toMap().value("path").toString());
+
+    QList<Step> pending;
+    for (int i = 0; i < items.size(); ++i) {
+        if (rows.at(i).toMap().value("excluded").toBool())
+            continue;
+        const QString path = items.at(i).toMap().value("path").toString();
+        if (!QDir::isAbsolutePath(path) || inTrash(path) || !taken(path))
+            return tr("Can't rename %1.").arg(path);
+        const auto name = rows.at(i).toMap().value("after").toString();
+        const QString destination = QFileInfo(path).dir().filePath(name);
+        if (path == destination)
+            continue;
+        const bool isCycleOrCase = sources.contains(destination) || (path.toLower() == destination.toLower());
+        if (!isCycleOrCase && taken(destination))
+            return tr("%1 already exists here.").arg(name);
+        pending << identified({false, path, destination});
+    }
+    // Two-phase rename safely handles cycles (a->b, b->a) and case-only renames on any FS!
+    QList<Step> steps;
+    QString problem;
+    QList<QPair<QString, Step>> staged;
+    for (int i = 0; i < pending.size(); ++i) {
+        const Step &s = pending.at(i);
+        const QString tmp = QFileInfo(s.path).dir().filePath(QStringLiteral(".stash-ren-%1-%2").arg(QCoreApplication::applicationPid()).arg(i));
+        if (!sameAsLeft(s, s.path) || !renameNoReplace(s.path, tmp)) {
+            problem = tr("Couldn't rename %1.").arg(QFileInfo(s.path).fileName());
+            break;
+        }
+        staged.append({tmp, s});
+    }
+    if (!problem.isEmpty()) {
+        for (auto it = staged.rbegin(); it != staged.rend(); ++it)
+            renameNoReplace(it->first, it->second.path);
+        return problem;
+    }
+    for (const auto &[tmp, s] : staged) {
+        if (!renameNoReplace(tmp, s.other)) {
+            problem = tr("Couldn't finalize rename for %1.").arg(QFileInfo(s.other).fileName());
+            renameNoReplace(tmp, s.path);
+            break;
+        }
+        steps << identified({false, s.other, s.path});
+    }
+    if (!steps.isEmpty()) {
+        remember({Renaming, tr("%Ln items", "", steps.size()), int(steps.size()), steps});
+        for (const auto &step : steps)
+            emit renamed(step.other, step.path);
+        const QFileInfo first(steps.first().path);
+        emit done(first.absolutePath(), first.fileName());
+    }
+    return problem;
+}
+
 QVariantMap FileOps::renamePlan(const QVariantList &items, const QString &pattern,
                                 const QString &find, const QString &replacement, int start) {
     QVariantList rows;
