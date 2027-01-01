@@ -14,12 +14,12 @@ use wayland_client::globals::GlobalListContents;
 use wayland_client::protocol::wl_registry::WlRegistry;
 use wayland_client::{Connection, Dispatch, QueueHandle};
 
-use warren_proto::color::{bgra_to_yuv444, downscale_bgra, psnr, yuv444_to_bgra};
-use warren_sw::VideoMode;
-use warren_vk::{Decoder, DmabufPlane, EncodedFrame, Encoder, EncoderSettings, Gpu};
 use hypr_capture::{CaptureConfig, CaptureEvent, CaptureMode, Capturer};
 use hypr_input::{keys, Input, InputConfig, InputEvent};
 use hypr_wl::Target;
+use warren_proto::color::{bgra_to_yuv444, downscale_bgra, psnr, yuv444_to_bgra};
+use warren_sw::VideoMode;
+use warren_vk::{Decoder, DmabufPlane, EncodedFrame, Encoder, EncoderSettings, Gpu};
 
 #[derive(Parser)]
 #[command(
@@ -871,10 +871,10 @@ fn stream_bench(
     timeline: bool,
     video: VideoMode,
 ) -> Result<()> {
-    use warren_proto::{ChromaMode, ClientCaps, ClientMsg, Codec, ServerMsg};
-    use warren_transport::Framed;
     use std::io::Write;
     use std::time::Instant;
+    use warren_proto::{ChromaMode, ClientCaps, ClientMsg, Codec, ServerMsg};
+    use warren_transport::Framed;
     let rt = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()?;
@@ -1085,10 +1085,10 @@ fn stream_bench(
 }
 
 fn clipboard(target: &Target, set: Option<String>, secs: u64) -> Result<()> {
-    use warren_proto::clipboard::{is_text_mime, TEXT_MIMES};
     use hypr_input::{Clipboard, ClipboardEvent};
     use std::io::{Read, Write};
     use std::sync::mpsc;
+    use warren_proto::clipboard::{is_text_mime, TEXT_MIMES};
     let (tx, rx) = mpsc::channel();
     let clip = Clipboard::start(
         target.clone(),
@@ -1136,9 +1136,9 @@ fn clipboard(target: &Target, set: Option<String>, secs: u64) -> Result<()> {
 }
 
 fn bench(iters: usize) -> Result<()> {
+    use std::time::Instant;
     use warren_proto::chroma::{nv12_to_yuv444, recombine_yuv444, split_yuv444, yuv444_to_nv12};
     use warren_sw::convert;
-    use std::time::Instant;
     for (w, h) in [(1280usize, 720usize), (1920, 1080), (3840, 2160)] {
         // A representative BGRA frame.
         let mut bgra = vec![0u8; w * h * 4];
@@ -1434,7 +1434,9 @@ fn roundtrip(
             width,
             height,
         )?)),
-        VideoMode::Cpu => ProbeDecoder::Cpu(Box::new(warren_sw::Decoder::new(dual, width, height)?)),
+        VideoMode::Cpu => {
+            ProbeDecoder::Cpu(Box::new(warren_sw::Decoder::new(dual, width, height)?))
+        }
     };
     let (w, h) = (width as usize, height as usize);
     let mut min_psnr = f64::MAX;

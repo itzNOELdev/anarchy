@@ -7,11 +7,11 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use warren_proto::ServerMsg;
-use warren_transport::Framed;
 use tokio::io::AsyncWrite;
 use tokio::sync::{mpsc, Notify};
 use tokio::task::JoinHandle;
+use warren_proto::ServerMsg;
+use warren_transport::Framed;
 
 /// Messages waiting for the writer task. Bounded by coalescing: stale
 /// entries a newer one supersedes are dropped rather than queued behind it.
@@ -175,8 +175,8 @@ impl Drop for Writer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use warren_proto::{ChromaMode, Codec, VideoPipeline};
     use tokio::task::LocalSet;
+    use warren_proto::{ChromaMode, Codec, VideoPipeline};
 
     fn video(id: u64) -> (ServerMsg, Vec<Vec<u8>>) {
         (

@@ -34,9 +34,9 @@ pub mod pipeline;
 mod vkenc;
 
 pub use device::{Gpu, VkEncodeInfo};
-pub use warren_va::EncoderSettings;
 pub use image::{DmabufPlane, ExportedDmabuf};
 pub use pipeline::{
     decode_import_supported, split_into_surface, Decoder, DisplayFrame, EncodedFrame, Encoder,
     SurfacePath,
 };
+pub use warren_va::EncoderSettings;

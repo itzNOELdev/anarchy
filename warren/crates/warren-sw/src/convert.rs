@@ -4,8 +4,8 @@
 //! floating-point reference these kernels are tested against; the fixed-point
 //! result may differ from it by one code value where a sample rounds at .5.
 
-use warren_proto::chroma::Yuv444;
 use rayon::prelude::*;
+use warren_proto::chroma::Yuv444;
 
 /// A planar I420 frame, tightly packed: Y is `w*h`, U and V are `w/2*h/2`.
 #[derive(Debug, Clone, PartialEq, Eq)]

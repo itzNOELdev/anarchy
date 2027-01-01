@@ -23,9 +23,6 @@ use std::time::{Duration, Instant};
 
 use adw::prelude::*;
 use clap::Parser;
-use warren_proto::{Axis, ClientMsg};
-use warren_transport::SshTarget;
-use warren_vk::DisplayFrame;
 use gtk::gdk;
 use gtk::glib;
 use gtk4 as gtk;
@@ -34,6 +31,9 @@ use net::Frame;
 use net::{Endpoint, Picture, Status, Worker};
 use recent::Config;
 use tokio::sync::mpsc::{unbounded_channel, UnboundedSender};
+use warren_proto::{Axis, ClientMsg};
+use warren_transport::SshTarget;
+use warren_vk::DisplayFrame;
 
 /// A message plus optional trailing payload, sent from the UI to the worker.
 type OutSender = UnboundedSender<clipboard::ToWorker>;

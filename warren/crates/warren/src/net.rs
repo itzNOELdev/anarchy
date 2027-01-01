@@ -12,6 +12,8 @@ use std::sync::{Arc, Mutex};
 
 use anyhow::Context;
 use bytes::Bytes;
+use tokio::io::{AsyncRead, AsyncWrite};
+use tokio::sync::mpsc::{self, unbounded_channel, UnboundedReceiver};
 use warren_proto::clipboard::CHUNK;
 use warren_proto::{
     features, is_incompatible, version_mismatch, ChromaMode, ClientCaps, ClientMsg, ClipboardFile,
@@ -23,8 +25,6 @@ use warren_transport::clipboard::progress::Progress;
 use warren_transport::clipboard::{outbound_channel, Side, Transfers};
 use warren_transport::{spawn_ssh, Framed, SshTarget};
 use warren_vk::{Decoder, DisplayFrame, Gpu};
-use tokio::io::{AsyncRead, AsyncWrite};
-use tokio::sync::mpsc::{self, unbounded_channel, UnboundedReceiver};
 
 use crate::clipboard::{Bridge, ToWorker};
 use crate::keymap::{Keymap, FIRST_KEYMAP_WAIT};
@@ -1298,12 +1298,12 @@ mod stream_tests {
 #[cfg(test)]
 mod session_tests {
     use super::*;
-    use warren_proto::{SessionInfo, ERROR_SETUP, ERROR_VERSION};
     use std::future::Future;
     use std::sync::mpsc::Receiver;
     use std::time::Duration;
     use tokio::io::{DuplexStream, ReadHalf, WriteHalf};
     use tokio::sync::mpsc::UnboundedSender;
+    use warren_proto::{SessionInfo, ERROR_SETUP, ERROR_VERSION};
 
     const WAIT: Duration = Duration::from_secs(5);
 

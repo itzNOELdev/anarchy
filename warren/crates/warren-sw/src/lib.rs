@@ -6,7 +6,6 @@
 //! Mirrors the shape of `warren-vk`'s `Encoder`/`Decoder` so the server and
 //! client can hold either behind a small enum.
 
-use warren_proto::chroma::{recombine_yuv444, Nv12};
 use openh264::decoder::{DecodedYUV, Decoder as H264Decoder, DecoderConfig, Flush};
 use openh264::encoder::{
     BitRate, Encoder as H264Encoder, EncoderConfig, FrameRate, FrameType, Profile, QpRange,
@@ -16,6 +15,7 @@ use openh264::formats::YUVSource;
 use openh264::{OpenH264API, Timestamp};
 use openh264_sys2::{ENCODER_OPTION_TRACE_LEVEL, WELS_LOG_QUIET};
 use std::sync::{Arc, Mutex};
+use warren_proto::chroma::{recombine_yuv444, Nv12};
 
 pub mod convert;
 

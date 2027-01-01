@@ -19,11 +19,11 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use bytes::{Bytes, BytesMut};
-use warren_proto::clipboard::{Assembler, ChunkError, SendWindow, CHUNK, WINDOW};
-use warren_proto::{ClipboardFile, ClipboardItem, ClipboardMsg};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::sync::{mpsc, Notify};
 use tokio::task::AbortHandle;
+use warren_proto::clipboard::{Assembler, ChunkError, SendWindow, CHUNK, WINDOW};
+use warren_proto::{ClipboardFile, ClipboardItem, ClipboardMsg};
 
 /// A transfer that makes no progress for this long is abandoned, so a paste
 /// target or a source application that hangs cannot pin a transfer forever.

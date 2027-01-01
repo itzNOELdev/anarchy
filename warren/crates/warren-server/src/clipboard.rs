@@ -21,6 +21,7 @@ use tokio::io::AsyncReadExt;
 use tokio::net::unix::pipe;
 use tokio::sync::OnceCell;
 
+use hypr_input::{Clipboard, ClipboardEvent};
 use warren_proto::clipboard::{
     file_list_body, forwardable_mimes, is_file_mime, local_mimes_for_offer, parse_uri_list,
     resolve_mime, MAX_ITEM,
@@ -31,7 +32,6 @@ use warren_transport::clipboard::files::{
 };
 use warren_transport::clipboard::progress::{describe_files, describe_mime, Jobs};
 use warren_transport::clipboard::{Event, ReadSource, Transfers, WriteSink};
-use hypr_input::{Clipboard, ClipboardEvent};
 
 /// Longest `text/uri-list` we read to build an offer.
 const URI_LIST_MAX: usize = 1024 * 1024;

@@ -2264,7 +2264,13 @@ mod tests {
 
     #[test]
     fn main_monitor_skips_disabled_fallback_and_warren_headless_outputs() {
-        for name in ["warren-", "warren-a", "warren-1x", "xwarren-1", "HEADLESS-2"] {
+        for name in [
+            "warren-",
+            "warren-a",
+            "warren-1x",
+            "xwarren-1",
+            "HEADLESS-2",
+        ] {
             assert!(!is_warren_headless(name), "{name} should not match");
         }
         assert!(main_monitor(&[]).is_none());

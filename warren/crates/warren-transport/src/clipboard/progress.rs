@@ -12,9 +12,9 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use bytes::Bytes;
+use tokio::task::AbortHandle;
 use warren_proto::clipboard::{is_text_mime, top_level};
 use warren_proto::ClipboardFile;
-use tokio::task::AbortHandle;
 
 use super::{ChunkSink, TransferError};
 
