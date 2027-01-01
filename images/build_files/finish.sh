@@ -31,6 +31,25 @@ shopt -u nullglob dotglob
 rm -rf /opt
 ln -s /var/opt /opt
 
+# The image carries nothing in /var, and an update adds nothing to it, so a
+# folder a package brings there is made at boot. What a service makes for itself
+# is made the same way either way.
+mapfile -t made < <(awk '$1 ~ /^[dDvqQCL]/ { print $2 }' /usr/lib/tmpfiles.d/*.conf)
+rpm -qa --qf '[%{FILEMODES:perms}|%{FILEMODES:octal}|%{FILEUSERNAME}|%{FILEGROUPNAME}|%{FILENAMES}\n]' |
+  sort -t'|' -k5 -u |
+  while IFS='|' read -r kind mode user group path; do
+    # Left out: what only changing packages needs, what systemd makes with the
+    # owner it wants, /run by its old name, and those without a mode of their own.
+    if [[ $kind != d* || $mode == *0000 || $path != /var/?*/* || $path == *[[:space:]%]* ||
+      $path == /var/run/* || $path == /var/lib/@(selinux|rpm-state|rpm|private|systemd)?(/*) ]]; then
+      continue
+    fi
+    if printf '%s\n' "${made[@]%/}" | grep -Fxq -- "$path"; then
+      continue
+    fi
+    echo "d $path ${mode: -4} $user $group -"
+  done >/usr/lib/tmpfiles.d/reynard-packages-var.conf
+
 # Every package stays at the version the image was tested with.
 mapfile -t packages < <(rpm -qa --qf '%{NAME}\n' | sort -u)
 # From what is installed: a slow mirror has kept this waiting forever.
