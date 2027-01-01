@@ -39,10 +39,19 @@ fi
 # A private runtime directory and a UTF-8 locale, as a login gives them, and
 # an init as PID 1, so the tests' processes have the parents they have in a
 # session (some walk up their parents and stop at PID 1).
-runtime=/run/user/$(id -u)
+#
+# Through sudo, as CI runs it on an image in root's storage, the calling user is
+# the one who ran sudo: as root, the tests of what everyone else may do fail.
+uid=$(id -u)
+as_caller=(--userns=keep-id)
+if (( uid == 0 && ${SUDO_UID:-0} != 0 )); then
+  uid=$SUDO_UID
+  as_caller=(--user "$SUDO_UID:$SUDO_GID")
+fi
+runtime=/run/user/$uid
 
 exec podman run --rm "${tty[@]}" --pull=missing --init \
-  --userns=keep-id --security-opt label=disable \
+  "${as_caller[@]}" --security-opt label=disable \
   --tmpfs /tmp --tmpfs "$runtime:mode=0700,U" \
   --env HOME=/tmp --env XDG_RUNTIME_DIR="$runtime" --env TERM="${TERM:-dumb}" \
   --env LANG=C.UTF-8 \
