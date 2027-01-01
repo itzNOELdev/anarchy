@@ -90,8 +90,8 @@ public:
     void setViewState(quint64 pageId, const QString &viewMode, qreal zoom);
     QString viewMode(quint64 pageId) const;
     qreal zoom(quint64 pageId) const;
-    void setLockedAncestor(quint64 pageId, const QString &path);
-    QString lockedAncestor(quint64 pageId) const;
+    Q_INVOKABLE void setLockedAncestor(quint64 pageId, const QString &path);
+    Q_INVOKABLE QString lockedAncestor(quint64 pageId) const;
     void setPendingPath(quint64 pageId, const QString &path);
     QString pendingPath(quint64 pageId) const;
     void setMissing(quint64 pageId, bool missing, const QString &missingPath = {});

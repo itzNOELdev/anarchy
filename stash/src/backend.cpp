@@ -327,6 +327,17 @@ void Backend::setFoldersFirst(bool foldersFirst) {
     syncFoldersFirst(foldersFirst);
 }
 
+void Backend::saveDirectoryState(const QString &path, const QVariantMap &state) {
+    if (path.isEmpty() || state.isEmpty())
+        return;
+    m_dirMemory.insert(path, new QVariantMap(state));
+}
+
+QVariantMap Backend::directoryState(const QString &path) const {
+    const QVariantMap *stored = m_dirMemory.object(path);
+    return stored ? *stored : QVariantMap();
+}
+
 void Backend::setActivePage(bool active) {
     if (m_activePage == active)
         return;
@@ -365,6 +376,9 @@ bool Backend::go(const QString &path, bool record, Arrival arrival, const QStrin
         return false;
     }
     // Moving on clears any stale problem banner from the folder left behind.
+    const QString leavingPath = this->path();
+    if (!leavingPath.isEmpty() && leavingPath != clean)
+        emit aboutToLeavePath(leavingPath);
     setMessage({});
     if (record) {
         if (m_index >= 0 && m_history.value(m_index) == clean)
@@ -472,7 +486,11 @@ void Backend::back() {
     if (!canBack())
         return;
     --m_index;
-    if (!go(m_history.at(m_index), false, Arrival::LeftBehind, QFileInfo(path()).fileName()))
+    const QString target = m_history.at(m_index);
+    const bool hasMem = m_dirMemory.contains(target);
+    const bool ok = hasMem ? go(target, false, Arrival::First, {})
+                           : go(target, false, Arrival::LeftBehind, QFileInfo(path()).fileName());
+    if (!ok)
         ++m_index;
     else
         emit historyChanged();

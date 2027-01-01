@@ -75,6 +75,15 @@ FocusScope {
     property string lastPath: ""
     property string loadedPath: ""
     property int loadedCount: 0
+    function saveDirState(path) {
+        const targetPath = path || loadedPath
+        if (!targetPath || !view.item || !view.item.dirState)
+            return
+        if (backend.folder.query.length > 0 || backend.folder.narrow.length > 0)
+            return
+        backend.saveDirectoryState(targetPath, view.item.dirState())
+    }
+    Component.onDestruction: saveDirState(loadedPath)
     Melt { id: listing }
 
     // The search the loaded listing answered.
@@ -364,6 +373,7 @@ FocusScope {
     Connections {
         target: backend
         function onRunRequested(path) { pane.openRun(path) }
+        function onAboutToLeavePath(oldPath) { pane.saveDirState(oldPath) }
         function onPathChanged() {
             documentEditor.visible = false
             if (dialogLoader.item && dialogLoader.item.creating)
@@ -506,7 +516,11 @@ FocusScope {
                 view.item.letGo()
             } else if (pending)
                 view.item.select(backend.folder.indexOf(pending), false)
-            else if (!same || newSearch)
+            else if (!same && !newSearch && !backend.folder.query && !backend.folder.narrow
+                     && view.item.applyDirState
+                     && Object.keys(backend.directoryState(backend.folder.path)).length > 0) {
+                view.item.applyDirState(backend.directoryState(backend.folder.path))
+            } else if (!same || newSearch)
                 view.item.select(-1, false)
             else if (answersHere && pane.lastPath.length > 0 && row < 0 && backend.folder.selectedCount === 0) {
                 backend.folder.selectOnly(-1)

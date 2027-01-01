@@ -7,6 +7,40 @@ GridView {
     id: grid
 
     function select(row, keep) { selecting.select(row, keep) }
+    function dirState() {
+        return {
+            selectedPaths: backend.folder.selectedPaths(),
+            anchorPath: selecting.anchorPath,
+            cursorPath: selecting.cursorPath,
+            cursorRow: grid.currentIndex,
+            contentY: grid.contentY
+        }
+    }
+    function applyDirState(mem) {
+        if (!mem)
+            return false
+        const paths = mem.selectedPaths || []
+        const rows = paths.map(p => backend.folder.indexOfPath(p)).filter(r => r >= 0)
+        let cursor = mem.cursorPath ? backend.folder.indexOfPath(mem.cursorPath) : -1
+        if (cursor < 0 && typeof mem.cursorRow === "number" && backend.folder.count > 0)
+            cursor = Math.max(0, Math.min(backend.folder.count - 1, mem.cursorRow))
+        if (cursor < 0 && rows.length > 0)
+            cursor = rows[0]
+        selecting.select(cursor, false)
+        if (rows.length > 0)
+            backend.folder.selectRows(rows)
+        if (mem.anchorPath) {
+            const anchorRow = backend.folder.indexOfPath(mem.anchorPath)
+            if (anchorRow >= 0)
+                selecting.setAnchor(anchorRow)
+        }
+        if (typeof mem.contentY === "number" && mem.contentY >= 0) {
+            grid.forceLayout()
+            const maxY = Math.max(0, grid.contentHeight - grid.height)
+            grid.contentY = Math.min(maxY, mem.contentY)
+        }
+        return true
+    }
     // A click on empty space lets go of the cursor; the pane then keeps it
     // let go of through a re-read or a switch of view.
     signal cursorLetGo()

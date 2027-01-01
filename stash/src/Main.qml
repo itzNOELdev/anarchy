@@ -90,11 +90,13 @@ ApplicationWindow {
 
     // Remembers the view between launches (~/.config/stash/stash.conf).
     property real sidebarSize: 190
+    property bool hoverPeek: false
     property var columnRatios: ({})
     onColumnRatiosChanged: preferences.widths = JSON.stringify(columnRatios)
     Settings {
         id: preferences
         property alias sidebarSize: win.sidebarSize
+        property alias hoverPeek: win.hoverPeek
         property string widths: ""
         Component.onCompleted: {
             try { win.columnRatios = JSON.parse(widths || "{}") || {} }

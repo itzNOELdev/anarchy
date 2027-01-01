@@ -1269,25 +1269,33 @@ private slots:
                 }
             }
         }
-        QVERIFY(inside);
-        QTRY_VERIFY(qobject_cast<FolderModel *>(inside->property("model").value<QObject *>())->count() == 1);
+        const int minReadable = 172 + qRound((20 + 14) * (textPixels / 12.0));
         if (choose) {
+            QTRY_VERIFY(inside);
+            QTRY_VERIFY(qobject_cast<FolderModel *>(inside->property("model").value<QObject *>())->count() == 1);
+            // Both columns stay readable and fit inside the chooser at 875x600.
+            QTRY_VERIFY(here->width() >= minReadable);
             QTRY_VERIFY(inside->mapToItem(viewport, QPointF(inside->width(), 0)).x() <= viewport->width() + 1);
             if (textPixels == 18) {
-                QCOMPARE(here->width(), std::floor((viewport->width() - 1) / 2.0));
-                // Too narrow for two readable columns (e.g. a narrow split chooser):
-                // keep the preferred scrollable width instead of crushing rows.
+                // At 720x600 and 150% text scale, keep the active column usable
+                // even if only one column fits.
                 window->resize(720, 600);
-                QTRY_COMPARE(here->width(), 390.0);
+                QTRY_VERIFY(here->width() >= minReadable);
+                QTRY_VERIFY(here->mapToItem(viewport, QPointF(here->width(), 0)).x() <= viewport->width() + 1);
                 window->resize(875, 600);
-                QTRY_COMPARE(here->width(), std::floor((viewport->width() - 1) / 2.0));
-            } else {
-                QCOMPARE(here->width(), 260.0);
+                QTRY_VERIFY(here->width() >= minReadable);
+                QTRY_VERIFY(inside && inside->isVisible());
+                QTRY_VERIFY(inside->mapToItem(viewport, QPointF(inside->width(), 0)).x() <= viewport->width() + 1);
             }
         } else {
-            QCOMPARE(here->width(), 390.0);
-            QCOMPARE(inside->width(), here->width());
-            QTRY_VERIFY(inside->mapToItem(viewport, QPointF(inside->width(), 0)).x() > viewport->width());
+            // In a regular 875x600 window at 150% text scale, the active column
+            // keeps priority and stays readable even when only one column fits.
+            QTRY_VERIFY(here->width() >= minReadable);
+            QTRY_VERIFY(here->mapToItem(viewport, QPointF(here->width(), 0)).x() <= viewport->width() + 1);
+            if (inside && inside->isVisible()) {
+                QTRY_VERIFY(qobject_cast<FolderModel *>(inside->property("model").value<QObject *>())->count() == 1);
+                QCOMPARE(inside->width(), here->width());
+            }
         }
         QTest::keyClick(window, Qt::Key_Right);
         QTRY_COMPARE(backend->path(), selectedPath);

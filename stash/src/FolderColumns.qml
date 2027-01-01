@@ -96,6 +96,80 @@ FocusScope {
         }
         host.columnRatios = updated
     }
+    FontMetrics {
+        id: rowFontMetrics
+        font.family: theme.fontFamily
+        font.pixelSize: Math.round(14 * theme.textScale)
+    }
+    // Fit divider `i` to a bounded sample of the loaded column to its left,
+    // keeping enough room for the active column (7.3.4).
+    function fitEdge(i) {
+        if (i <= 0 || i >= edges.length - 1)
+            return
+        let model = null
+        if (i === countShown) {
+            model = backend.folder
+        } else {
+            const ancestorIdx = first + i - 1
+            const colItem = ancestors.itemAt(ancestorIdx)
+            model = colItem && colItem.columnModel ? colItem.columnModel : null
+        }
+        if (!model || model.count === 0) {
+            resizeEdge(i)
+            return
+        }
+        const limit = Math.min(model.count, 80)
+        let widest = 0
+        for (let r = 0; r < limit; ++r) {
+            const name = model.get(r).name || ""
+            const w = rowFontMetrics.advanceWidth(name)
+            if (w > widest) widest = w
+        }
+        const chrome = 14 + Math.round(20 * zoom * theme.textScale) + 12 + 16 + 14 + 8
+        const desired = edges[i - 1] + Math.ceil(widest) + chrome
+        resizeEdge(i, desired)
+    }
+    // One locked reference ancestor per tab (7.3.6). Auto-unlocks when leaving its branch.
+    readonly property string lockedAncestor: typeof tabs !== "undefined" && !!tabs ? tabs.lockedAncestor(backend.pageId) : ""
+    function toggleLockAncestor(path) {
+        if (typeof tabs === "undefined" || !tabs || !path)
+            return
+        tabs.setLockedAncestor(backend.pageId, lockedAncestor === path ? "" : path)
+    }
+    function dirState() {
+        return {
+            selectedPaths: backend.folder.selectedPaths(),
+            anchorPath: selecting.anchorPath,
+            cursorPath: selecting.cursorPath,
+            cursorRow: here.currentIndex,
+            contentY: here.contentY
+        }
+    }
+    function applyDirState(mem) {
+        if (!mem)
+            return false
+        const paths = mem.selectedPaths || []
+        const rows = paths.map(p => backend.folder.indexOfPath(p)).filter(r => r >= 0)
+        let cursor = mem.cursorPath ? backend.folder.indexOfPath(mem.cursorPath) : -1
+        if (cursor < 0 && typeof mem.cursorRow === "number" && backend.folder.count > 0)
+            cursor = Math.max(0, Math.min(backend.folder.count - 1, mem.cursorRow))
+        if (cursor < 0 && rows.length > 0)
+            cursor = rows[0]
+        selecting.select(cursor, false)
+        if (rows.length > 0)
+            backend.folder.selectRows(rows)
+        if (mem.anchorPath) {
+            const anchorRow = backend.folder.indexOfPath(mem.anchorPath)
+            if (anchorRow >= 0)
+                selecting.setAnchor(anchorRow)
+        }
+        if (typeof mem.contentY === "number" && mem.contentY >= 0) {
+            here.forceLayout()
+            const maxY = Math.max(0, here.contentHeight - here.height)
+            here.contentY = Math.min(maxY, mem.contentY)
+        }
+        return true
+    }
     readonly property int detailsWidth: slot ? Math.max(0, flick.width - edges[countShown]) : 0
     onEdgesChanged: revealEnd()
     Melt { id: columnsMotion }
@@ -369,8 +443,10 @@ FocusScope {
         z: 3
         position: view.edges[boundary] || 0
         enabled: boundary > 0
+        canFit: boundary > 0
         onMoved: value => view.resizeEdge(boundary, value)
         onReset: view.resizeEdge(boundary)
+        onFitRequested: view.fitEdge(boundary)
     }
     // Files dropped in a column land in the folder it shows. It lies over
     // the whole column, under its items, rather than in the list's content,
@@ -424,13 +500,27 @@ FocusScope {
             Rectangle {
                 required property int index
                 readonly property var crumb: view.crumbs[view.first - view.strips + index]
+                readonly property bool isLocked: !!crumb && crumb.path === view.lockedAncestor
                 width: view.stripWidth
                 height: view.height
-                color: hover.hovered ? Qt.alpha(theme.accent, 0.14) : Qt.alpha(theme.foreground, 0.035)
-                Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Qt.alpha(theme.foreground, 0.12) }
+                color: hover.hovered ? Qt.alpha(theme.accent, 0.14)
+                     : isLocked ? Qt.alpha(theme.accent, 0.08)
+                     : Qt.alpha(theme.foreground, 0.035)
+                Accessible.role: Accessible.Button
+                Accessible.name: crumb ? (isLocked ? qsTr("Locked ancestor folder %1").arg(crumb.name) : qsTr("Ancestor folder %1").arg(crumb.name)) : ""
+                Rectangle { anchors.right: parent.right; width: isLocked ? 2 : 1; height: parent.height; color: isLocked ? theme.accent : Qt.alpha(theme.foreground, 0.12) }
+                Glyph {
+                    visible: parent.isLocked
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
+                    anchors.topMargin: 8
+                    name: "lock"
+                    size: 12
+                    color: theme.accent
+                }
                 StashText {
                     anchors.centerIn: parent
-                    color: hover.hovered ? theme.accent : theme.foreground
+                    color: hover.hovered || parent.isLocked ? theme.accent : theme.foreground
                     rotation: LayoutMirroring.enabled ? 90 : -90
                     width: Math.max(0, parent.height - 24)
                     horizontalAlignment: Text.AlignHCenter
@@ -438,9 +528,36 @@ FocusScope {
                     text: parent.crumb?.name ?? ""
                     size: 12
                 }
+                StashToolTip {
+                    visible: hover.hovered && !!parent.crumb
+                    text: parent.crumb ? (parent.isLocked ? qsTr("%1 (locked reference)").arg(parent.crumb.path) : parent.crumb.path) : ""
+                }
                 HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: if (parent.crumb) view.focusFolder(parent.crumb.path, Qt.NoModifier, null) }
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: (point) => {
+                        if (parent.crumb)
+                            stripMenu.showFor(parent.crumb.path, point.scenePosition)
+                    }
+                }
             }
+        }
+    }
+    StashMenu {
+        id: stripMenu
+        property string targetPath: ""
+        function showFor(path, at) {
+            targetPath = path
+            openAt(null, at)
+        }
+        StashMenuItem {
+            text: stripMenu.targetPath === view.lockedAncestor ? qsTr("Unlock Reference Folder") : qsTr("Lock as Reference Folder")
+            onTriggered: view.toggleLockAncestor(stripMenu.targetPath)
+        }
+        StashMenuItem {
+            text: qsTr("Open Folder")
+            onTriggered: if (stripMenu.targetPath) view.focusFolder(stripMenu.targetPath, Qt.NoModifier, null)
         }
     }
     Flickable {
@@ -496,6 +613,7 @@ FocusScope {
                     required property string path
                     required property string next
                     property bool shown: false
+                    readonly property var columnModel: folderLoader.item
                     height: row.height
 
                     FileListView {

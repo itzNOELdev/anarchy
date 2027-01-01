@@ -152,6 +152,10 @@ void TabModel::connectBackend(Backend *backend) {
                 m_pages[idx].missing = false;
                 m_pages[idx].missingPath.clear();
             }
+            const QString locked = m_pages[idx].lockedAncestor;
+            const QString cur = backend->path();
+            if (!locked.isEmpty() && cur != locked && !cur.startsWith(locked + '/'))
+                m_pages[idx].lockedAncestor.clear();
             notifyAllTitles();
             emit changed();
         }
@@ -348,8 +352,10 @@ qreal TabModel::zoom(quint64 pageId) const {
 
 void TabModel::setLockedAncestor(quint64 pageId, const QString &path) {
     const int idx = indexOfPage(pageId);
-    if (idx >= 0)
-        m_pages[idx].lockedAncestor = path;
+    if (idx < 0 || m_pages[idx].lockedAncestor == path)
+        return;
+    m_pages[idx].lockedAncestor = path;
+    emit changed();
 }
 
 QString TabModel::lockedAncestor(quint64 pageId) const {

@@ -112,7 +112,16 @@ Item {
                 rotation: row.expanded ? (row.LayoutMirroring.enabled ? -90 : 90) : 0
                 color: arrowHover.hovered && InputMode.pointer ? theme.foreground : theme.secondaryForeground
             }
-            HoverHandler { id: arrowHover; enabled: row.isDir }
+            Accessible.role: Accessible.ListItem
+    Accessible.name: row.name
+
+    StashToolTip {
+        visible: nameText.truncated && hover.hovered && InputMode.pointer
+        delay: 450
+        text: row.name
+    }
+
+    HoverHandler { id: arrowHover; enabled: row.isDir }
             TapHandler {
                 enabled: row.isDir
                 // Before the row's own tap, which would select it instead.
@@ -175,6 +184,7 @@ Item {
         // mirrored: left as they are, they'd follow their own script, and a
         // Latin name would sit at the far end of a right-to-left row.
         StashText {
+            id: nameText
             Layout.fillWidth: true
             Layout.minimumWidth: 120
             horizontalAlignment: Text.AlignLeft
@@ -220,6 +230,15 @@ Item {
     DragPicture {
         id: dragPicture
         onReady: row.dragImage = url
+    }
+
+    Accessible.role: Accessible.ListItem
+    Accessible.name: row.name
+
+    StashToolTip {
+        visible: nameText.truncated && hover.hovered && InputMode.pointer
+        delay: 450
+        text: row.name
     }
 
     HoverHandler {

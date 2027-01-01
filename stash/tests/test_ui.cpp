@@ -8549,6 +8549,49 @@ private slots:
         QCOMPARE(f.windows->handleCloseShortcut(f.window, true), QStringLiteral("closed-tab"));
         QCOMPARE(f.windows->pageCount(f.window, true), 1);
     }
+
+    // Phase 7.3: directory memory restores selection/scroll on back/forward and
+    // per-tab switch, and ancestor locking clears when leaving its branch.
+    void directoryMemoryAndAncestorLock()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        const QString root = home.filePath("Root");
+        const QString branch = root + "/Sub";
+        const QString other = home.filePath("Other");
+        QVERIFY(QDir().mkpath(branch) && QDir().mkpath(other));
+        for (int i = 0; i < 6; ++i)
+            write(root + QString("/file-%1.txt").arg(i), "x");
+        write(branch + "/leaf.txt", "y");
+        write(other + "/other.txt", "z");
+
+        StashWindowFixture f(home.path(), root, QStringLiteral("columns"), QSize(1280, 800), 7);
+        QVERIFY(f.ready);
+
+        // Select two items in Root, then navigate to Other and back.
+        f.backend->folder()->selectRows({1, 3});
+        QTRY_COMPARE(f.backend->folder()->selectedCount(), 2);
+        const QStringList expected = f.backend->folder()->selectedPaths();
+        f.backend->navigate(other);
+        QTRY_COMPARE(f.backend->path(), other);
+        QTRY_COMPARE(f.backend->folder()->count(), 1);
+        f.backend->back();
+        QTRY_COMPARE(f.backend->path(), root);
+        QTRY_COMPARE(f.backend->folder()->count(), 7);
+        QTRY_COMPARE(f.backend->folder()->selectedPaths(), expected);
+
+        // Locked ancestor clears when navigating off its branch.
+        auto *tabs = qobject_cast<TabModel *>(f.windows->tabsFor(f.window, false));
+        QVERIFY(tabs);
+        const quint64 pageId = tabs->activePageId();
+        f.backend->navigate(branch);
+        QTRY_COMPARE(f.backend->path(), branch);
+        tabs->setLockedAncestor(pageId, root);
+        QCOMPARE(tabs->lockedAncestor(pageId), root);
+        f.backend->navigate(other);
+        QTRY_COMPARE(f.backend->path(), other);
+        QTRY_COMPARE(tabs->lockedAncestor(pageId), QString());
+    }
 };
 
 QTEST_MAIN(UiTests)

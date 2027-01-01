@@ -191,7 +191,13 @@ public:
     Q_INVOKABLE QString saveServer(const QString &text, bool save);
     static QString serverAddress(const QString &text, QString *problem = nullptr);
 
+    // Per-directory per-tab memory (7.3.1): selection, anchor, cursor and
+    // scroll offset keyed by folder path, bounded to keep memory steady.
+    Q_INVOKABLE void saveDirectoryState(const QString &path, const QVariantMap &state);
+    Q_INVOKABLE QVariantMap directoryState(const QString &path) const;
+
 signals:
+    void aboutToLeavePath(const QString &oldPath);
     void activePageChanged();
     // A program to run, which the window asks about first if it's new.
     void runRequested(const QString &path);
@@ -258,6 +264,7 @@ private:
     FolderModel m_folder;
     QStringList m_history;
     int m_index = -1;
+    QCache<QString, QVariantMap> m_dirMemory{64};
     QString m_message;
     QString m_notice;
     QTimer m_noticeTimer;
