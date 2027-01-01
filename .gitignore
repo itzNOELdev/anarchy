@@ -9,3 +9,6 @@ __pycache__/
 
 # Shaders, compiled for the image and by a checkout's own shell
 *.qsb
+
+# Tool caches created when tests run with HOME set to the repo root
+/.cache/
