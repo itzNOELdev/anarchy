@@ -1065,7 +1065,7 @@ Item {
                 Image {
                   id: lightImage
                   anchors.fill: parent
-                  source: item.lightThumbnailPath && image.source != "" ? Util.fileUrl(item.lightThumbnailPath) : ""
+                  source: item.lightThumbnailPath && image.source.toString() !== "" ? Util.fileUrl(item.lightThumbnailPath) : ""
                   sourceSize: image.sourceSize
                   fillMode: image.fillMode
                   asynchronous: true
