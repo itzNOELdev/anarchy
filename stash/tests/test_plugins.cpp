@@ -1767,13 +1767,15 @@ private slots:
 
         backend.navigate(pluginPath);
         QTRY_VERIFY(backend.path() == pluginPath && !backend.folder()->loading());
+        // Narrow viewport so adaptive column forces the long empty message to wrap.
+        window->resize(340, 480);
         QTRY_VERIFY(placeholder->isVisible());
         QCOMPARE(placeholder->property("text").toString(), emptyText);
         QCOMPARE(placeholder->property("textFormat").toInt(), int(Qt::PlainText));
-        QVERIFY(placeholder->x() >= 0);
-        QVERIFY(placeholder->x() + placeholder->width() <= here->width());
-        QVERIFY(placeholder->property("paintedWidth").toReal() <= placeholder->width() + 1.0);
-        QVERIFY(placeholder->property("lineCount").toInt() >= 2);
+        QTRY_VERIFY(placeholder->x() >= 0);
+        QTRY_VERIFY(placeholder->x() + placeholder->width() <= here->width());
+        QTRY_VERIFY(placeholder->property("paintedWidth").toReal() <= placeholder->width() + 1.0);
+        QTRY_VERIFY(placeholder->property("lineCount").toInt() >= 2);
 
         // Regular empty folders keep showing "Empty".
         backend.navigate(emptyDir);

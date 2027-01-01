@@ -8801,6 +8801,81 @@ private slots:
             QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
         }
     }
+
+    // Phase 7 exit test T7-04: pointer resting on an ancestor column must not
+    // redirect keyboard paste or terminal working directory away from active focus.
+    void keyboardDestinationIgnoresStaleColumnHover()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        const QString parent = home.filePath("Parent");
+        const QString child = parent + "/Child";
+        const QString src = home.filePath("Source");
+        QVERIFY(QDir().mkpath(child) && QDir().mkpath(src));
+        write(parent + "/p.txt", "p");
+        write(child + "/c.txt", "c");
+        write(src + "/payload.txt", "hello");
+
+        const QString savedCwd = QDir::currentPath();
+        const auto restoreCwd = qScopeGuard([&] { QDir::setCurrent(savedCwd); });
+
+        StashWindowFixture f(home.path(), child, QStringLiteral("columns"), QSize(1280, 800), 1);
+        QVERIFY(f.ready);
+        f.backend->keepWorkingDirectory();
+        QCOMPARE(QDir::currentPath(), child);
+
+        // Move pointer over the ancestor column (left of active column).
+        const QPoint hoverAncestor(260, 200);
+        QTest::mouseMove(f.window, hoverAncestor);
+        QCoreApplication::processEvents();
+
+        // Keyboard paste still targets active folder (Child), not Parent.
+        auto *ops = f.pane->property("paneFileOps").value<FileOps *>();
+        QVERIFY(ops);
+        ops->copy({src + "/payload.txt"});
+        QTest::keyClick(f.window, Qt::Key_V, Qt::ControlModifier);
+        QTRY_VERIFY(QFileInfo::exists(child + "/payload.txt"));
+        QVERIFY(!QFileInfo::exists(parent + "/payload.txt"));
+        QCOMPARE(QDir::currentPath(), child);
+    }
+
+    // Phase 7 exit test T7-05: unreadable folders surface clear errors without
+    // crashing, and externally removing a selected item during range selection
+    // keeps focus and selection valid.
+    void unreadableFolderAndExternalRemovalDuringSelection()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        const QString dir = home.filePath("Items");
+        const QString locked = home.filePath("Locked");
+        QVERIFY(QDir().mkpath(dir) && QDir().mkpath(locked));
+        write(dir + "/a.txt", "a");
+        write(dir + "/b.txt", "b");
+        write(dir + "/c.txt", "c");
+
+        StashWindowFixture f(home.path(), dir, QStringLiteral("columns"), QSize(1280, 800), 3);
+        QVERIFY(f.ready);
+
+        // Select a range, externally delete the middle item, and reload.
+        f.backend->folder()->selectRange(0, 2, false);
+        QCOMPARE(f.backend->folder()->selectedCount(), 3);
+        QVERIFY(QFile::remove(dir + "/b.txt"));
+        f.backend->folder()->reload();
+        QTRY_COMPARE(f.backend->folder()->count(), 2);
+        QVERIFY(!f.backend->folder()->selectedPaths().contains(dir + "/b.txt"));
+        QVERIFY(f.backend->folder()->selectedCount() <= 2);
+
+        // Unreadable folder surfaces an error cleanly (skip if running as root).
+        if (::geteuid() != 0) {
+            QCOMPARE(::chmod(QFile::encodeName(locked).constData(), 0000), 0);
+            const auto restorePerm = qScopeGuard([&] {
+                ::chmod(QFile::encodeName(locked).constData(), 0700);
+            });
+            f.backend->navigate(locked);
+            QTRY_VERIFY(!f.backend->folder()->loading());
+            QTRY_VERIFY(!f.backend->folder()->error().isEmpty());
+        }
+    }
 };
 
 QTEST_MAIN(UiTests)

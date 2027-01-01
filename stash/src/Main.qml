@@ -352,7 +352,8 @@ ApplicationWindow {
                     id: leftHost
                     readonly property bool shown: !win.compactSplit || !win.activeIsRight
                     visible: shown
-                    x: 0
+                    x: win.split && !win.compactSplit && win.splitOrientation === "horizontal" && LayoutMirroring.enabled
+                       ? splitArea.width - width : 0
                     y: 0
                     width: !win.split || win.compactSplit || win.splitOrientation === "vertical"
                            ? splitArea.width
@@ -378,7 +379,8 @@ ApplicationWindow {
                     objectName: "splitDivider"
                     visible: win.split && !win.compactSplit
                     z: 25
-                    x: win.splitOrientation === "horizontal" ? leftHost.width : 0
+                    x: win.splitOrientation === "horizontal"
+                       ? (LayoutMirroring.enabled ? splitArea.width - leftHost.width - 1 : leftHost.width) : 0
                     y: win.splitOrientation === "horizontal" ? 0 : leftHost.height
                     width: win.splitOrientation === "horizontal" ? 1 : splitArea.width
                     height: win.splitOrientation === "horizontal" ? splitArea.height : 1
@@ -448,7 +450,7 @@ ApplicationWindow {
                     id: splitHost
                     readonly property bool shown: win.split && (!win.compactSplit || win.activeIsRight)
                     visible: shown
-                    x: win.compactSplit || win.splitOrientation === "vertical" ? 0 : leftHost.width + 1
+                    x: win.compactSplit || win.splitOrientation === "vertical" || LayoutMirroring.enabled ? 0 : leftHost.width + 1
                     y: win.compactSplit || win.splitOrientation === "horizontal" ? 0 : leftHost.height + 1
                     width: win.compactSplit || win.splitOrientation === "vertical"
                            ? splitArea.width

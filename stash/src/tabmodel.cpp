@@ -537,13 +537,16 @@ QString TabModel::displayTitleFor(int index) const {
     if (base.isEmpty() || FolderModel::isView(path) || path == "/")
         return base.isEmpty() ? tr("Files") : base;
 
-    // Count how many tabs share the exact same basename; only disambiguate duplicates.
+    // Only disambiguate tabs that share the same basename across *different* paths.
     int dupes = 0;
     QStringList otherPaths;
+    const QString cleanPath = QDir::cleanPath(path);
     for (int i = 0; i < m_pages.size(); ++i) {
         if (i == index || !m_pages.at(i).backend)
             continue;
         const QString otherPath = fullPathFor(i);
+        if (QDir::cleanPath(otherPath) == cleanPath)
+            continue;
         const QString otherBase = m_pages.at(i).missing && !m_pages.at(i).missingPath.isEmpty()
                                       ? QFileInfo(m_pages.at(i).missingPath).fileName()
                                   : !m_pages.at(i).pendingPath.isEmpty() ? QFileInfo(m_pages.at(i).pendingPath).fileName()

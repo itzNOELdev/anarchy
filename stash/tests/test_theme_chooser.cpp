@@ -1370,8 +1370,9 @@ private slots:
         QVERIFY(columns);
 
         const int expectedCol = qRound(260 * theme.textScale());
-        const int expectedStep = expectedCol + 1;
+        const int expectedMinCol = columns->property("minimum").toInt();
         const int expectedMinDetails = qRound(300 * theme.textScale());
+        const int detailsThreshold = expectedMinCol + 1 + expectedMinDetails;
         QCOMPARE(columns->property("columnWidth").toInt(), expectedCol);
         QCOMPARE(columns->property("minDetailsWidth").toInt(), expectedMinDetails);
 
@@ -1379,16 +1380,17 @@ private slots:
             return columns->property("details").value<QQuickItem *>();
         };
 
-        // At 700 px (< columnStep + minDetailsWidth = 748 at 16 px text size),
+        // Just below the adaptive threshold (minimum + 1 + minDetailsWidth),
         // details stay hidden so the active column isn't crowded out.
+        window->resize(detailsThreshold - 1, 600);
         root->setProperty("cursor", 0);
         QCoreApplication::processEvents();
-        QVERIFY(!detailsItem());
+        QTRY_VERIFY(!detailsItem());
 
-        // At exact threshold (columnStep + minDetailsWidth) and a realistic pane
-        // height (600 px window minus surrounding chrome), details appear at
-        // the scaled minimum width and its controls fit without truncation or clipping.
-        window->resize(expectedStep + expectedMinDetails, 540);
+        // At exact threshold and a realistic pane height (600 px window minus
+        // surrounding chrome), details appear at the scaled minimum width and
+        // its controls fit without truncation or clipping.
+        window->resize(detailsThreshold, 540);
         QTRY_VERIFY(detailsItem() && detailsItem()->isVisible());
         QTRY_COMPARE(detailsItem()->width(), qreal(expectedMinDetails));
 
@@ -1436,7 +1438,7 @@ private slots:
         const int neededDetails = qMax(expectedMinDetails,
                                        qMax(qCeil(opensWithBtn->implicitWidth() * 2.5),
                                             qCeil(openBtnLabel->implicitWidth()) + 120));
-        const int wideEnough = expectedStep + neededDetails;
+        const int wideEnough = expectedMinCol + 1 + neededDetails;
         if (window->width() < wideEnough)
             window->resize(wideEnough, 540);
         QTRY_VERIFY2(!opensWithLabel->property("truncated").toBool(),
