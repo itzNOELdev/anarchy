@@ -112,6 +112,7 @@ dconf update
 install -Dm644 -t /etc/xdg/autostart "$SRC/config/autostart/"{org.fcitx.Fcitx5,print-applet}.desktop
 cp -a "$SRC/etc/xkb/." /etc/xkb/
 install -Dm644 "$SRC/etc/fastfetch/config.jsonc" /etc/fastfetch/config.jsonc
+install -m644 "$SRC/etc/uresourced.conf" /etc/uresourced.conf
 install -Dm644 "$SRC/etc/gnupg/dirmngr.conf" /etc/gnupg/dirmngr.conf
 # cupsd reads cups-files.conf as lp, which owns it in Fedora's package.
 install -m640 -g lp "$SRC/etc/cups/cups-files.conf" /etc/cups/cups-files.conf
