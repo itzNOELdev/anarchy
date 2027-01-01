@@ -524,6 +524,7 @@ PY'); then
 
 test_os_release_names_reynard
 test_desktop_installed
+test_memory_guard_spares_the_session
 test_reynard_icon_font_registered
 test_router_runs
 test_localsend_can_receive
