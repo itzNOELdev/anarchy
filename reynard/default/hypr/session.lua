@@ -121,15 +121,23 @@ local made = false
 
 local function save(windows)
   local lines = { line_of("session", { id = session, reopening = reopening and 1 or nil, tries = tries > 0 and tries or nil }) }
+  -- A connector can have another name next time, and a monitor another ten numbers.
+  local spaces = o and o.workspaces
+  local displays = spaces and spaces.identities() or {}
   for _, monitor in ipairs(hl and hl.get_monitors and hl.get_monitors() or {}) do
     local shown = monitor.active_workspace
     if shown then
       local turned = (monitor.transform or 0) % 2 == 1
       table.insert(lines, line_of("monitor", {
-        name = monitor.name, workspace = id_of(shown), focused = monitor.focused and 1 or nil,
+        name = monitor.name, display = displays[monitor.name], workspace = id_of(shown), focused = monitor.focused and 1 or nil,
         w = (turned and monitor.height or monitor.width) / monitor.scale, h = (turned and monitor.width or monitor.height) / monitor.scale,
       }))
     end
+  end
+  for _, visitor in ipairs(spaces and spaces.visitors() or {}) do
+    table.insert(lines, line_of("visit", {
+      workspace = visitor.workspace, display = visitor.display, slot = visitor.slot, lent = visitor.lent and 1 or nil,
+    }))
   end
   local ids = {}
   for id in pairs(desks) do

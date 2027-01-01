@@ -47,14 +47,16 @@ cmd_count() {
 }
 
 # Every monitor has workspaces 1-10 of its own, numbered by Hyprland in a block
-# of ten for each monitor it has seen (default/hypr/monitor-workspaces.lua).
+# of ten for each monitor it has seen (default/hypr/monitor-workspaces.lua), and
+# the next new one gets the block after those.
 workspace_ids() {
   local block
-  {
-    echo 0
-    [[ -f $BLOCKS_FILE ]] && cut -f1 "$BLOCKS_FILE"
-  } | sort -nu | while read -r block; do
-    [[ $block =~ ^[0-9]+$ ]] && echo $(( block * 10 + $1 ))
+  local -i last=0
+  if [[ -f $BLOCKS_FILE ]]; then
+    last=$(cut -f1 "$BLOCKS_FILE" | sort -n | tail -n 1)
+  fi
+  for (( block = 0; block <= last + 1; block++ )); do
+    echo $(( block * 10 + $1 ))
   done
 }
 

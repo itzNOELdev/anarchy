@@ -71,7 +71,9 @@ local function cleanup()
       kept[#kept + 1] = workspace
     end
   end
+  local gone = #kept < #world.workspaces
   world.workspaces = kept
+  if gone and world.handlers["workspace.removed"] then world.handlers["workspace.removed"]() end
 end
 
 local function lowest_free()
@@ -326,11 +328,40 @@ plug("DP-7", 0, "XENEON EDGE 222", 1)
 world.focused = "DP-7"
 local m = load_module()
 world.handlers["hyprland.start"]()
-check(m.workspace_id(hl.get_monitor("DP-7"), 1) == 21, "a monitor alone on a renamed connector got " .. m.workspace_id(hl.get_monitor("DP-7"), 1))
-check(shows("DP-7") == 21, "a monitor starts on its own first workspace, not on " .. shows("DP-7"))
-check(state_file():find("0\t\tSamsung Panel\n", 1, true), "an unplugged monitor keeps its block: " .. state_file())
-' || fail "a monitor keeps its block across sessions and connectors"
-pass "a monitor keeps its block across sessions and connectors"
+check(m.workspace_id(hl.get_monitor("DP-7"), 1) == 1, "a lone monitor got " .. m.workspace_id(hl.get_monitor("DP-7"), 1))
+check(shows("DP-7") == 1, "a monitor starts on its own first workspace, not on " .. shows("DP-7"))
+check(state_file():find("2\t~eDP-1\tSamsung Panel\n", 1, true), "one that is away keeps a block of its own: " .. state_file())
+' || fail "a lone monitor has 1-10 as a session starts, whatever was there before it"
+pass "a lone monitor has 1-10 as a session starts, whatever was there before it"
+
+run_lua ranks '
+plug("DP-1", 0, "LG", 1)
+plug("DP-2", 1, "XENEON", 2)
+world.focused = "DP-1"
+load_module()
+world.handlers["hyprland.start"]()
+-- The next time only the second is there, and the first comes late.
+unplug("DP-1")
+local traded = {}
+o.workspace_sets_trade = function(left, right) table.insert(traded, left .. ">" .. right) end
+local m = load_module()
+world.handlers["hyprland.start"]()
+check(m.workspace_id(hl.get_monitor("DP-2"), 3) == 3, "the one that is there has 1-10")
+check(table.concat(traded, " ") == "0>10", "its layouts went along: " .. table.concat(traded, " "))
+plug("DP-5", 2, "LG", 4)
+world.handlers["monitor.added"]({ name = "DP-5" })
+check(m.workspace_id(hl.get_monitor("DP-2"), 3) == 3, "one that stays plugged in kept its block")
+check(m.workspace_id(hl.get_monitor("DP-5"), 3) == 13, "the late one got the next")
+-- And none at all, until the second wakes up.
+world.monitors, world.workspaces = {}, {}
+m = load_module()
+world.handlers["hyprland.start"]()
+plug("DP-5", 0, "LG", 1)
+world.focused = "DP-5"
+world.handlers["monitor.added"]({ name = "DP-5" })
+check(m.workspace_id(hl.get_monitor("DP-5"), 3) == 3, "the first to wake up has 1-10")
+' || fail "the monitors that are there as a session starts get the first blocks, with their layouts"
+pass "the monitors that are there as a session starts get the first blocks, with their layouts"
 
 # --- The keys ------------------------------------------------------------------
 
@@ -449,6 +480,7 @@ world.active_window = "0xb"
 unplug("DP-1")
 world.calls = 0
 world.handlers["monitor.removed"]({ name = "DP-1" })
+world.handlers["workspace.removed"] = nil
 check(world.calls == 0, "the handler changed workspaces or focus during the teardown")
 check(#world.timers == 1, "the handler left the reconcile for later")
 
@@ -620,6 +652,7 @@ check(on(12) == "DP-3", "and goes home all the same")
 unplug("DP-3")
 world.handlers["monitor.removed"]({ name = "DP-3" })
 fire_timers()
+world.windows = {}
 load_module()
 world.handlers["hyprland.start"]()
 local file = io.open(os.getenv("XDG_STATE_HOME") .. "/reynard/monitors/workspaces-merged")
@@ -691,3 +724,347 @@ hl.dispatch(m.move_to_monitor("u"))
 check(world.windows["0xa"].workspace == 11 and world.focused == "DP-1", "a move toward no monitor did something")
 ' || fail "a window moves to the monitor in a direction, and nowhere when there is none"
 pass "a window moves to the monitor in a direction, and nowhere when there is none"
+
+# --- One monitor in place of another --------------------------------------------
+
+run_lua lent '
+plug("eDP-1", 0, "Panel", 1)
+plug("DP-1", 1, "LG", 11)
+world.focused = "eDP-1"
+load_module()
+world.handlers["hyprland.start"]()
+window("0xa", 1)
+world.focused = "DP-1"
+window("0xb", 11)
+window("0xc", 13)
+world.focused = "eDP-1"
+unplug("DP-1")
+world.handlers["monitor.removed"]({ name = "DP-1" })
+fire_timers()
+check(world.windows["0xb"].workspace == 2 and world.windows["0xc"].workspace == 3, "they wait on the laptop")
+
+-- A projector, with the first of them being looked at.
+hl.dispatch(hl.dsp.focus({ workspace = "2" }))
+plug("DP-2", 1, "EPSON", 4)
+world.handlers["monitor.added"]({ name = "DP-2" })
+check(world.windows["0xb"].workspace == 2 and shows("eDP-1") == 2, "what is being looked at stays")
+check(world.windows["0xc"].workspace == 13 and on(13) == "DP-2", "the other one is lent under its old number, not " .. world.windows["0xc"].workspace)
+check(shows("DP-2") == 11, "and nobody at the projector sees it: " .. shows("DP-2"))
+
+-- The monitor itself is back, beside the projector and then without it.
+plug("DP-1", 2, "LG", 4)
+world.handlers["monitor.added"]({ name = "DP-1" })
+check(on(world.windows["0xb"].workspace) == "DP-1" and on(world.windows["0xc"].workspace) == "DP-1", "both go back to their own monitor")
+check((world.windows["0xb"].workspace - 1) % 10 == 0 and (world.windows["0xc"].workspace - 1) % 10 == 2, "under their old numbers")
+' || fail "a monitor in place of another is lent its workspaces, out of sight, until it returns"
+pass "a monitor in place of another is lent its workspaces, out of sight, until it returns"
+
+run_lua stray '
+plug("eDP-1", 0, "Panel", 1)
+world.focused = "eDP-1"
+load_module()
+world.handlers["hyprland.start"]()
+-- A window rule that names a number no monitor has.
+window("0xa", 23)
+world.handlers["window.open"]({ workspace = hl.get_workspace(23) })
+fire_timers()
+check(world.windows["0xa"].workspace == 3 and on(3) == "eDP-1", "it is out of reach on " .. world.windows["0xa"].workspace)
+' || fail "a window sent to a number no monitor has joins the monitor it is on"
+pass "a window sent to a number no monitor has joins the monitor it is on"
+
+run_lua translate '
+plug("DP-4", 0, "XENEON", 1)
+world.focused = "DP-4"
+local m = load_module()
+world.handlers["hyprland.start"]()
+-- Saved with three monitors, one of which was away and had a workspace on the laptop.
+local lines = {
+  monitor = {
+    { name = "eDP-1", display = "Panel", workspace = "1" },
+    { name = "DP-4", display = "LG", workspace = "12", focused = "1" },
+    { name = "DP-5", display = "XENEON", workspace = "23" },
+  },
+  visit = { { workspace = "4", display = "SONY", slot = "7" } },
+  window = {
+    { workspace = "4", monitor = "eDP-1" },
+    { workspace = "12", monitor = "DP-4" },
+    { workspace = "23", monitor = "DP-5" },
+  },
+}
+m.translate(lines)
+check(lines.window[3].workspace == "3" and lines.window[3].monitor == "DP-4", "the monitor that is there has its own, whatever its connector and numbers were")
+check(lines.window[1].workspace == "4" and lines.window[2].workspace == "5", "the others follow: " .. lines.window[1].workspace .. " " .. lines.window[2].workspace)
+check(lines.monitor[3].name == "DP-4" and lines.monitor[3].workspace == "3", "it shows what it showed")
+check(not lines.monitor[2].name and lines.monitor[2].workspace == "5", "one that is away shows nothing")
+for index, line in ipairs(lines.window) do
+  window("0x" .. index, tonumber(line.workspace))
+  world.handlers["workspace.created"]({ id = tonumber(line.workspace) })
+end
+plug("DP-9", 1, "SONY", 9)
+world.handlers["monitor.added"]({ name = "DP-9" })
+check(on(world.windows["0x1"].workspace) == "DP-9" and (world.windows["0x1"].workspace - 1) % 10 == 6, "what was visiting goes home as its monitor returns")
+plug("DP-8", 2, "LG", 9)
+world.handlers["monitor.added"]({ name = "DP-8" })
+check(on(world.windows["0x2"].workspace) == "DP-8" and (world.windows["0x2"].workspace - 1) % 10 == 1, "and so does what was on one that was away")
+' || fail "a saved session finds its monitors, and waits for those that are away"
+pass "a saved session finds its monitors, and waits for those that are away"
+
+# --- Whatever happens --------------------------------------------------------
+
+# Monitors that come and go in any order, some together as they sleep, with sessions
+# saved and opened again in between: no window is lost or out of reach, no monitor that
+# stays changes, and all of them have their own back once they are there.
+cat >"$tmpdir/any.lua" <<'LUA'
+local SEED = tonumber(os.getenv("SEED"))
+math.randomseed(SEED)
+local KINDS = { { "eDP-1", "Panel" }, { nil, "LG" }, { nil, "XENEON" }, { nil, "LG" }, { nil, "EPSON" } }
+local m, count, homes, log = nil, 0, {}, {}
+
+local function bad(what)
+  error("seed " .. SEED .. ": " .. what .. "\n  " .. table.concat(log, "\n  "), 0)
+end
+
+local function note(what)
+  log[#log + 1] = what
+end
+
+local function plugged(description)
+  for _, monitor in ipairs(world.monitors) do
+    if monitor.description == description then return monitor end
+  end
+end
+
+local function real()
+  local list = {}
+  for _, monitor in ipairs(world.monitors) do
+    if monitor.name ~= "FALLBACK" then list[#list + 1] = monitor end
+  end
+  return list
+end
+
+local function free_number()
+  local id = 1
+  while on(id) or hl.get_workspace(id) do id = id + 1 end
+  return id
+end
+
+local function add(name, description)
+  note("plug " .. name .. " " .. description)
+  plug(name, #world.monitors, description, free_number())
+  -- Hyprland gives a connector what was on it by itself, and shows one of them.
+  for _, workspace in ipairs(world.workspaces) do
+    if workspace.last == name then
+      workspace.last = nil
+      local from = monitor_named(workspace.monitor)
+      if not from or from.active ~= workspace.id then
+        workspace.monitor = name
+        monitor_named(name).active = workspace.id
+      end
+    end
+  end
+  world.focused = world.focused or name
+end
+
+local function remove(name)
+  note("unplug " .. name)
+  if #world.monitors == 1 then
+    plug("FALLBACK", 9, "", free_number())
+    if math.random(2) == 1 then world.handlers["monitor.added"]({ name = "FALLBACK" }) end
+  end
+  for _, workspace in ipairs(world.workspaces) do
+    if workspace.monitor == name then workspace.last = name end
+  end
+  unplug(name)
+  -- Each goes to one that is there, whichever that is.
+  for _, workspace in ipairs(world.workspaces) do
+    if not workspace.monitor then workspace.monitor = world.monitors[1].name end
+  end
+end
+
+local function connector()
+  while true do
+    local name = "DP-" .. math.random(9)
+    if not monitor_named(name) then return name end
+  end
+end
+
+local function blocks()
+  local held = {}
+  for _, monitor in ipairs(real()) do
+    held[monitor.name] = (m.workspace_id(hl.get_monitor(monitor.name), 1) - 1) // 10
+  end
+  return held
+end
+
+-- With all ten there, the rest wait beside them.
+local function full(block)
+  for id = block * 10 + 1, block * 10 + 10 do
+    if not on(id) then return false end
+  end
+  return true
+end
+
+local function look(before)
+  local held, taken = blocks(), {}
+  for name, block in pairs(held) do
+    if taken[block] then bad(name .. " shares a block") end
+    taken[block] = true
+    if before and before[name] and before[name] ~= block then bad(name .. " changed block") end
+  end
+  local seen = {}
+  for _, workspace in ipairs(world.workspaces) do
+    if seen[workspace.id] then bad("two workspaces are " .. workspace.id) end
+    seen[workspace.id] = true
+  end
+  for address, at in pairs(world.windows) do
+    local name = on(at.workspace)
+    if not name then bad(address .. " is on no monitor") end
+    if #real() > 0 and not held[name] then bad(address .. " is on " .. name) end
+    if held[name] and (at.workspace - 1) // 10 ~= held[name] and not full(held[name]) then bad(address .. " is out of reach on " .. at.workspace .. " of " .. name) end
+    -- With its monitor there, it is on it.
+    local own = homes[address]
+    local there = own and plugged(own)
+    if there and there.name ~= name then bad(address .. " of " .. own .. " is on " .. name) end
+  end
+  for _, monitor in ipairs(real()) do
+    if (monitor.active - 1) // 10 ~= held[monitor.name] and not full(held[monitor.name]) then bad(monitor.name .. " shows " .. monitor.active) end
+  end
+  if #real() > 0 then
+    local state = {}
+    for address, at in pairs(world.windows) do state[address] = at.workspace end
+    m.reconcile()
+    for address, at in pairs(world.windows) do
+      if state[address] ~= at.workspace then bad(address .. " moved for nothing") end
+    end
+  end
+end
+
+local function open()
+  local list = real()
+  local monitor = list[math.random(#list)]
+  world.focused = monitor.name
+  count = count + 1
+  -- Two of a pair aren't told apart here, so nothing is asked of theirs.
+  local id = m.workspace_id(hl.get_monitor(monitor.name), math.random(6))
+  local visiting = false
+  for _, visitor in ipairs(m.visitors()) do visiting = visiting or visitor.workspace == id end
+  if visiting or on(id) and on(id) ~= monitor.name then return end
+  local address = "0x" .. count
+  window(address, id)
+  note("open " .. address .. " on " .. id .. " of " .. monitor.name)
+  homes[address] = monitor.description ~= "LG" and monitor.description or nil
+  if math.random(3) == 1 then hl.dispatch(hl.dsp.focus({ workspace = tostring(id) })) end
+end
+
+local function again()
+  note("new session")
+  local lines = { monitor = {}, visit = {}, window = {} }
+  local names = m.identities()
+  for _, monitor in ipairs(real()) do
+    table.insert(lines.monitor, { name = monitor.name, display = names[monitor.name], workspace = tostring(monitor.active), focused = monitor.name == world.focused and "1" or nil })
+  end
+  for _, visitor in ipairs(m.visitors()) do
+    table.insert(lines.visit, { workspace = tostring(visitor.workspace), display = visitor.display, slot = tostring(visitor.slot), lent = visitor.lent and "1" or nil })
+  end
+  for address, at in pairs(world.windows) do
+    table.insert(lines.window, { address = address, workspace = tostring(at.workspace), monitor = on(at.workspace) })
+  end
+  table.sort(lines.window, function(a, b) return a.address < b.address end)
+  world.monitors, world.workspaces, world.windows, world.focused = {}, {}, {}, nil
+  local any = false
+  for _, kind in ipairs(KINDS) do
+    if math.random(2) == 1 then
+      any = true
+      add(kind[1] or connector(), kind[2])
+    end
+  end
+  if not any then add("DP-1", "EPSON") end
+  m = load_module()
+  world.handlers["hyprland.start"]()
+  local held = blocks()
+  local most = 0
+  for _, block in pairs(held) do most = math.max(most, block + 1) end
+  if most ~= #real() then bad("the first blocks aren't the ones in use") end
+  m.translate(lines)
+  for _, line in ipairs(lines.window) do
+    local id = tonumber(line.workspace)
+    if not hl.get_workspace(id) then
+      window(line.address, id)
+      world.handlers["workspace.created"]({ id = id })
+      for _, workspace in ipairs(world.workspaces) do
+        if workspace.id == id then workspace.monitor = line.monitor end
+      end
+    else
+      window(line.address, id)
+    end
+  end
+  m.arrived()
+  m.reconcile()
+end
+
+local function run()
+  add("eDP-1", "Panel")
+  add("DP-1", "LG")
+  add("DP-2", "XENEON")
+  m = load_module()
+  world.handlers["hyprland.start"]()
+  for _ = 1, 40 do
+    local before = #real() > 0 and blocks() or nil
+    local what = math.random(10)
+    local list = real()
+    if what <= 4 and #list > 0 then
+      open()
+    elseif what <= 6 and #list > 0 then
+      local monitor = list[math.random(#list)]
+      if before then before[monitor.name] = nil end
+      remove(monitor.name)
+      world.handlers["monitor.removed"]({ name = monitor.name })
+      fire_timers()
+    elseif what <= 8 then
+      local twins = 0
+      for _, monitor in ipairs(list) do twins = twins + (monitor.description == "LG" and 1 or 0) end
+      local kind = KINDS[math.random(#KINDS)]
+      if not plugged(kind[2]) or kind[2] == "LG" and twins < 2 then
+        local name = kind[1] or connector()
+        -- What is used where it was lent to stays there.
+        for _, visitor in ipairs(m.visitors()) do
+          local at = visitor.lent and visitor.display == kind[2] and on(visitor.workspace)
+          for address, window in pairs(at and shows(at) == visitor.workspace and world.windows or {}) do
+            homes[address] = window.workspace ~= visitor.workspace and homes[address] or nil
+          end
+        end
+        add(name, kind[2])
+        world.handlers["monitor.added"]({ name = name })
+        if monitor_named("FALLBACK") then
+          unplug("FALLBACK")
+          world.handlers["monitor.removed"]({ name = "FALLBACK" })
+          fire_timers()
+        end
+      end
+    elseif what == 9 and #list > 0 then
+      note("reload")
+      m = load_module()
+      world.handlers["config.reloaded"]()
+    elseif #list > 0 then
+      again()
+      before = nil
+    end
+    while #world.timers > 0 do fire_timers() end
+    if #real() > 0 then look(before) end
+  end
+end
+
+local done, problem = pcall(run)
+if not done then bad(tostring(problem)) end
+LUA
+
+any() {
+  local seed state="$tmpdir/any"
+  for (( seed = 1; seed <= ${SEEDS:-150}; seed++ )); do
+    rm -rf "$state"
+    mkdir -p "$state/reynard"
+    SEED=$seed ROOT="$ROOT" XDG_STATE_HOME="$state" lua -e "dofile('$tmpdir/fake.lua')" "$tmpdir/any.lua" || return 1
+  done
+}
+any || fail "no window is lost or out of reach, whatever monitors come and go"
+pass "no window is lost or out of reach, whatever monitors come and go"

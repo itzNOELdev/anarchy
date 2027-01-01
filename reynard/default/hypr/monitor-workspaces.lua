@@ -6,12 +6,15 @@
 -- the third workspace in the focused monitor's block, and the bar labels each
 -- monitor's workspaces 1-10.
 --
--- A block belongs to the physical monitor, named by its make, model and serial.
--- The connector and Hyprland's monitor id would both be wrong: a dock renames
--- its connectors between plugs, and Hyprland hands a free id to whichever
--- display turns up next. The assignment lives in a state file, so a monitor
--- gets the same block every time it comes back, and the bar reads the same
--- file to know which block is its own.
+-- A monitor borrows its block, and is known by its make, model and serial: a
+-- dock renames its connectors between plugs, and Hyprland hands a free id to
+-- whichever display turns up next. One that stays plugged in never changes
+-- block, and one that returns finds its own if nobody took it over meanwhile. A
+-- new one takes the first that no plugged-in monitor has. As a session starts,
+-- with nothing open yet, the plugged-in ones get the first blocks, so a lone
+-- monitor always has 1-10, however many came before it. What is kept under the
+-- numbers, as the layouts, moves along with a monitor whose block changes. The
+-- state file has the blocks, and the bar reads it to know which is its own.
 --
 -- Hyprland already moves an unplugged monitor's workspaces onto another one and
 -- returns them when it comes back, as Niri does, but it recognizes the monitor
@@ -20,8 +23,9 @@
 -- monitor on its own block. Workspaces whose monitor is unplugged join the
 -- block of the one they landed on, after its own, as Niri appends them to
 -- another output, and a second state file remembers where each came from so it
--- goes back, under its old number, when that monitor returns. With no room in
--- the block they stay guests, and the bar lists them after the monitor's own.
+-- goes back, under its old number, when that monitor returns. A different
+-- monitor that is plugged in instead is lent them, out of sight. With no room in the block they stay guests, and the bar
+-- lists them after the monitor's own.
 
 local paths = require("default.hypr.paths")
 
@@ -39,6 +43,15 @@ local written = nil
 -- Connector -> identity for the monitors plugged in now.
 local current = {}
 
+-- Identity -> connector of each built-in screen. It can't be swapped for another,
+-- so its block waits for it while the lid is closed. In the file, the connector of
+-- one that is off has a ~ before it.
+local panels = {}
+
+local function internal(monitor)
+  return monitor.name:match("^eDP") or monitor.name:match("^LVDS") or monitor.name:match("^DSI")
+end
+
 local function load_blocks()
   local file = io.open(STATE_FILE, "r")
   if not file then
@@ -49,8 +62,13 @@ local function load_blocks()
     local block, connector, identity = line:match("^(%d+)\t([^\t]*)\t(.+)$")
     if block then
       blocks[identity] = tonumber(block)
-      if connector ~= "" then
+      if connector:sub(1, 1) == "~" then
+        panels[identity] = connector:sub(2)
+      elseif connector ~= "" then
         current[connector] = identity
+        if internal({ name = connector }) then
+          panels[identity] = connector
+        end
       end
     end
   end
@@ -60,9 +78,9 @@ end
 
 load_blocks()
 
--- Workspace id -> where it came from, { id, identity }, for each workspace that
--- joined another monitor's block while its own monitor was unplugged. Kept in a
--- file to outlive config reloads, and cleared when Hyprland starts.
+-- Workspace id -> where it came from, { id, identity, lent }, for each workspace
+-- that joined another monitor's block while its own monitor was unplugged. One
+-- that is lent is on a monitor that took the place of its own. Kept in a file to outlive config reloads, and cleared when Hyprland starts.
 local merged = {}
 
 local function load_merged()
@@ -72,9 +90,9 @@ local function load_merged()
   end
 
   for line in file:lines() do
-    local id, original, identity = line:match("^(%d+)\t(%d+)\t(.+)$")
+    local id, original, lent, identity = line:match("^(%d+)\t(%d+)\t(%d)\t(.+)$")
     if id then
-      merged[tonumber(id)] = { id = tonumber(original), identity = identity }
+      merged[tonumber(id)] = { id = tonumber(original), identity = identity, lent = lent == "1" }
     end
   end
 
@@ -92,7 +110,7 @@ local function save_merged()
 
   local lines = {}
   for _, id in ipairs(ids) do
-    lines[#lines + 1] = id .. "\t" .. merged[id].id .. "\t" .. merged[id].identity .. "\n"
+    lines[#lines + 1] = id .. "\t" .. merged[id].id .. "\t" .. (merged[id].lent and 1 or 0) .. "\t" .. merged[id].identity .. "\n"
   end
 
   local file = io.open(MERGED_FILE, "w")
@@ -117,7 +135,8 @@ local function save(monitors, identities)
 
   local rows = {}
   for identity, block in pairs(blocks) do
-    rows[#rows + 1] = { block = block, line = block .. "\t" .. (connector[identity] or "") .. "\t" .. identity }
+    local on = connector[identity] or panels[identity] and "~" .. panels[identity] or ""
+    rows[#rows + 1] = { block = block, line = block .. "\t" .. on .. "\t" .. identity }
   end
   table.sort(rows, function(left, right) return left.block < right.block end)
 
@@ -144,17 +163,14 @@ local function save(monitors, identities)
   end
 end
 
-local function internal(monitor)
-  return monitor.name:match("^eDP") or monitor.name:match("^LVDS") or monitor.name:match("^DSI")
-end
-
 -- The monitors that show workspaces of their own. `gone` names one Hyprland
--- still lists while it reports the monitor's removal.
+-- still lists while it reports the monitor's removal. FALLBACK is what it stands
+-- in with while there is none, as when the only one sleeps.
 local function connected(gone)
   local monitors = {}
 
   for _, monitor in ipairs(hl.get_monitors()) do
-    if not monitor.is_mirror and monitor.name ~= gone then
+    if not monitor.is_mirror and monitor.name ~= gone and monitor.name ~= "FALLBACK" then
       monitors[#monitors + 1] = monitor
     end
   end
@@ -222,41 +238,12 @@ function M.identities()
   return identities_of(connected())
 end
 
-local function free_block()
-  local taken = {}
-  for _, block in pairs(blocks) do
-    taken[block] = true
-  end
-
-  local block = 0
-  while taken[block] do
-    block = block + 1
-  end
-
-  return block
-end
-
--- Each connected monitor's block, assigning one to a monitor seen for the first
--- time. Keyed by connector.
-local function assign(monitors)
-  local identities = identities_of(monitors)
-  local by_connector = {}
-
-  for _, monitor in ipairs(monitors) do
-    local identity = identities[monitor.name]
-    if not blocks[identity] then
-      blocks[identity] = free_block()
-    end
-    by_connector[monitor.name] = blocks[identity]
-  end
-
-  save(monitors, identities)
-
-  return by_connector, identities
-end
-
 local function block_of_id(id)
   return (id - 1) // SLOTS
+end
+
+local function slot_of_id(id)
+  return (id - 1) % SLOTS + 1
 end
 
 local function identity_of_block(block)
@@ -267,6 +254,118 @@ local function identity_of_block(block)
   end
 
   return nil
+end
+
+local function regular(workspace)
+  return workspace and not workspace.special and workspace.id > 0
+end
+
+local function unclaimed_block()
+  local block = 0
+  while identity_of_block(block) do
+    block = block + 1
+  end
+
+  return block
+end
+
+-- What is kept under the numbers of two blocks changes places.
+local function trade_blocks(left, right)
+  if o.workspace_sets_trade then
+    o.workspace_sets_trade(left * SLOTS, right * SLOTS, SLOTS)
+  end
+end
+
+-- The first block that no plugged-in monitor has. One that is away and had it
+-- gets another, with its layouts.
+local function take_block(here)
+  local block = 0
+  while true do
+    local owned_by = identity_of_block(block)
+    if not owned_by then
+      return block
+    end
+
+    if not here[owned_by] and not panels[owned_by] then
+      local spare = unclaimed_block()
+      blocks[owned_by] = spare
+      trade_blocks(block, spare)
+      -- Its workspaces are still there when no monitor was left to take them in.
+      for _, workspace in ipairs(hl.get_workspaces()) do
+        local id = workspace.id
+        if regular(workspace) and block_of_id(id) == block and (workspace.windows or 0) > 0 and not merged[id] then
+          merged[id] = { id = id, identity = owned_by, lent = true }
+          if o.workspace_trades then
+            o.workspace_trades(spare * SLOTS + slot_of_id(id), id)()
+          end
+        end
+      end
+      save_merged()
+      return block
+    end
+
+    block = block + 1
+  end
+end
+
+-- Each connected monitor's block, giving one to a monitor that has none. Keyed by
+-- connector.
+local function assign(monitors)
+  local identities = identities_of(monitors)
+  local by_connector = {}
+  local here = {}
+
+  for _, monitor in ipairs(monitors) do
+    local identity = identities[monitor.name]
+    here[identity] = true
+    if internal(monitor) then
+      panels[identity] = monitor.name
+    end
+  end
+
+  for _, monitor in ipairs(monitors) do
+    local identity = identities[monitor.name]
+    if not blocks[identity] then
+      blocks[identity] = take_block(here)
+    end
+    by_connector[monitor.name] = blocks[identity]
+  end
+
+  save(monitors, identities)
+
+  return by_connector, identities
+end
+
+-- With nothing open yet, the monitors that are there get the first blocks: the
+-- built-in screen, and then the others in the order they had.
+local function close_ranks()
+  local monitors = connected()
+  local _, identities = assign(monitors)
+
+  local order = {}
+  for _, monitor in ipairs(monitors) do
+    order[#order + 1] = { identity = identities[monitor.name], internal = internal(monitor) ~= nil }
+  end
+  table.sort(order, function(left, right)
+    if left.internal ~= right.internal then
+      return left.internal
+    end
+    return blocks[left.identity] < blocks[right.identity]
+  end)
+
+  for index, entry in ipairs(order) do
+    local wanted, had = index - 1, blocks[entry.identity]
+    if had ~= wanted then
+      local other = identity_of_block(wanted)
+      blocks[entry.identity] = wanted
+      if other then
+        blocks[other] = had
+      end
+      trade_blocks(wanted, had)
+    end
+  end
+
+  return #monitors > 0
 end
 
 -- Give a workspace another id, carrying where it came from with it.
@@ -299,10 +398,6 @@ local function owner(id, monitors, by_connector)
   end
 
   return nil
-end
-
-local function regular(workspace)
-  return workspace and not workspace.special and workspace.id > 0
 end
 
 -- The workspace id of a slot on a monitor.
@@ -379,7 +474,7 @@ end
 -- Renumber a workspace into a block, keeping its slot when that one is free and
 -- taking the first free one otherwise. False when all ten are taken.
 local function adopt(workspace, block)
-  local wanted = block * SLOTS + (workspace.id - 1) % SLOTS + 1
+  local wanted = block * SLOTS + slot_of_id(workspace.id)
   local candidates = { wanted }
   for slot = 1, SLOTS do
     candidates[#candidates + 1] = block * SLOTS + slot
@@ -397,9 +492,16 @@ end
 
 -- The first free id after the highest of a block in use, as Niri appends an
 -- unplugged output's workspaces after another's, or any free one in the block
--- when the last is taken. Nil when all ten are.
-local function append_slot(block)
+-- when the last is taken. `promised` has numbers that are about to be. Nil when all
+-- ten are.
+local function append_slot(block, promised)
+  promised = promised or {}
   local highest = block * SLOTS
+  for id in pairs(promised) do
+    if block_of_id(id) == block and id > highest then
+      highest = id
+    end
+  end
   for _, workspace in ipairs(hl.get_workspaces()) do
     if regular(workspace) and block_of_id(workspace.id) == block and workspace.id > highest then
       highest = workspace.id
@@ -411,7 +513,7 @@ local function append_slot(block)
   end
 
   for id = block * SLOTS + 1, block * SLOTS + SLOTS do
-    if not hl.get_workspace(id) then
+    if not hl.get_workspace(id) and not promised[id] then
       return id
     end
   end
@@ -548,10 +650,32 @@ function M.reconcile(added, gone)
   local focused_monitor = hl.get_active_monitor()
   local focused_name = focused_monitor and focused_monitor.name
   local changed = false
+  -- Whether the monitor that just arrived is lent workspaces of another.
+  local borrows = false
+
+  -- The first of a monitor's own with nothing on it.
+  local function bare(block)
+    for id = block * SLOTS + 1, block * SLOTS + SLOTS do
+      local workspace = hl.get_workspace(id)
+      if not workspace or (workspace.windows or 0) == 0 then
+        return id
+      end
+    end
+    return nil
+  end
 
   local function own_views()
     for _, monitor in ipairs(monitors) do
       local block = by_connector[monitor.name]
+
+      -- What it is lent may not be for whoever looks at it, as on a projector.
+      local empty = borrows and monitor.name == added and bare(block)
+      if empty then
+        borrows = false
+        show(monitor, empty)
+        changed = true
+      end
+
       local active = monitor.active_workspace
       local own = regular(active) and block_of_id(active.id) == block
 
@@ -590,53 +714,118 @@ function M.reconcile(added, gone)
     end
   end
 
-  -- Workspaces that joined another monitor's block while theirs was unplugged
-  -- go back to it, under their old numbers when those are free.
-  local function restore()
+  local function at_hand(identity)
+    for _, monitor in ipairs(monitors) do
+      if identities[monitor.name] == identity then
+        return monitor
+      end
+    end
+
+    return nil
+  end
+
+  local function remembered()
     local ids = {}
     for id in pairs(merged) do
       ids[#ids + 1] = id
     end
     table.sort(ids)
+    return ids
+  end
 
-    for _, id in ipairs(ids) do
+  local function in_view(workspace)
+    local on = regular(workspace) and workspace.monitor
+    return on and by_connector[on.name] and on.active_workspace and on.active_workspace.id == workspace.id
+  end
+
+  -- Onto a monitor, under the number it had where it came from when that is free.
+  -- Answers the number it has then.
+  local function bring(workspace, origin, monitor)
+    local block = by_connector[monitor.name]
+    local wanted = block * SLOTS + slot_of_id(origin.id)
+    if not workspace.monitor or workspace.monitor.name ~= monitor.name then
+      hl.dispatch(hl.dsp.workspace.move({ workspace = tostring(workspace.id), monitor = monitor.name }))
+    end
+
+    if workspace.id ~= wanted and not hl.get_workspace(wanted) then
+      renumber(workspace, wanted)
+      changed = true
+      return wanted
+    end
+
+    if block_of_id(workspace.id) ~= block then
+      adopt(workspace, block)
+    end
+    changed = true
+    return workspace.id
+  end
+
+  -- Workspaces that joined another monitor's block while theirs was unplugged
+  -- go back to it, under their old numbers when those are free.
+  -- One that was lent and is being looked at stays, as if it had been moved there.
+  local function restore()
+    for _, id in ipairs(remembered()) do
       local origin = merged[id]
-      local monitor = nil
-      for _, candidate in ipairs(monitors) do
-        if identities[candidate.name] == origin.identity then
-          monitor = candidate
-        end
-      end
-
+      local workspace = hl.get_workspace(id)
+      local monitor = at_hand(origin.identity)
       if monitor then
         merged[id] = nil
         save_merged()
 
-        local workspace = hl.get_workspace(id)
-        if regular(workspace) then
-          if not workspace.monitor or workspace.monitor.name ~= monitor.name then
-            hl.dispatch(hl.dsp.workspace.move({ workspace = tostring(id), monitor = monitor.name }))
-          end
-
-          if block_of_id(origin.id) == by_connector[monitor.name] and not hl.get_workspace(origin.id) then
-            renumber(workspace, origin.id)
-          elseif block_of_id(id) ~= by_connector[monitor.name] then
-            adopt(workspace, by_connector[monitor.name])
-          end
-          changed = true
+        -- Hyprland may have put it on the monitor that returns already.
+        local there = regular(workspace) and workspace.monitor and workspace.monitor.name == monitor.name
+        if regular(workspace) and (there or not (origin.lent and in_view(workspace))) then
+          bring(workspace, origin, monitor)
         end
       end
     end
   end
 
+  -- A monitor that arrives with nothing of its own to come back is there in place
+  -- of one that is away, and is lent what waits for that one. What someone is
+  -- looking at stays where it is.
+  local function lend()
+    local monitor = added and by_connector[added] and hl.get_monitor(added)
+    if not monitor or internal(monitor) then
+      return
+    end
+
+    for _, workspace in ipairs(hl.get_workspaces()) do
+      if regular(workspace) and (workspace.windows or 0) > 0 and not merged[workspace.id] and block_of_id(workspace.id) == by_connector[added] then
+        return
+      end
+    end
+
+    local of = nil
+    for _, id in ipairs(remembered()) do
+      local origin = merged[id]
+      if not origin.lent and not panels[origin.identity] and not at_hand(origin.identity) and regular(hl.get_workspace(id)) and (not of or origin.id < of.id) then
+        of = origin
+      end
+    end
+
+    for _, id in ipairs(of and remembered() or {}) do
+      local origin = merged[id]
+      local workspace = hl.get_workspace(id)
+      if not origin.lent and origin.identity == of.identity and regular(workspace) and not in_view(workspace) then
+        local now = bring(workspace, origin, monitor)
+        merged[id] = nil
+        merged[now] = { id = origin.id, identity = origin.identity, lent = true }
+        save_merged()
+        borrows = #monitors > 1
+      end
+    end
+  end
+
   -- A workspace whose monitor is unplugged joins the block of the monitor it
-  -- waits on, after that monitor's own, and remembers where it came from. An
-  -- empty one is left to go away, and one with no room stays a guest.
+  -- waits on, after that monitor's own, and remembers where it came from. One
+  -- that no monitor ever had, as from a window rule, just joins. An empty one is
+  -- left to go away, and one with no room stays a guest.
   local function merge()
     local guests = {}
     for _, workspace in ipairs(hl.get_workspaces()) do
-      if regular(workspace) and workspace.monitor and (workspace.windows or 0) > 0
-        and not owner(workspace.id, monitors, by_connector) and by_connector[workspace.monitor.name] then
+      local on = regular(workspace) and workspace.monitor
+      if regular(workspace) and (workspace.windows or 0) > 0 and not (on and on.name == gone) and not owner(workspace.id, monitors, by_connector) then
         guests[#guests + 1] = workspace
       end
     end
@@ -644,22 +833,33 @@ function M.reconcile(added, gone)
 
     for _, workspace in ipairs(guests) do
       local old = workspace.id
-      local id = append_slot(by_connector[workspace.monitor.name])
-      if id then
-        -- One merged before keeps the monitor it first came from.
-        local origin = merged[old]
-        local identity = identity_of_block(block_of_id(old))
-        if not origin and identity then
-          merged[old] = { id = old, identity = identity }
-        end
-        renumber(workspace, id)
-        save_merged()
+      local on = workspace.monitor and by_connector[workspace.monitor.name] and workspace.monitor.name
+      if not on then
+        -- Left on none, as when every monitor was gone for a while.
+        on = added and by_connector[added] and added or by_connector[focused_name] and focused_name or monitors[1].name
+        hl.dispatch(hl.dsp.workspace.move({ workspace = tostring(old), monitor = on }))
         changed = true
+      end
+
+      local identity = identity_of_block(block_of_id(old))
+      if not merged[old] and not identity then
+        changed = adopt(workspace, by_connector[on]) or changed
+      else
+        -- One merged before keeps the monitor it first came from.
+        merged[old] = merged[old] or { id = old, identity = identity }
+        merged[old].lent = false
+        local id = append_slot(by_connector[on])
+        if id then
+          renumber(workspace, id)
+          changed = true
+        end
+        save_merged()
       end
     end
   end
 
   restore()
+  lend()
 
   -- Views first for a new monitor, so the number Hyprland gave it is left empty
   -- and goes away instead of being carried to the monitor that owns it.
@@ -681,6 +881,157 @@ function M.reconcile(added, gone)
   end
 end
 
+-- Each workspace that is where another monitor's are, for the session to keep.
+function M.visitors()
+  local visitors = {}
+  for id, origin in pairs(merged) do
+    visitors[#visitors + 1] = { workspace = id, display = origin.identity, slot = slot_of_id(origin.id), lent = origin.lent }
+  end
+  table.sort(visitors, function(left, right) return left.workspace < right.workspace end)
+  return visitors
+end
+
+-- Numbers that windows of a saved session are on their way to, which start out as
+-- visitors rather than as new workspaces.
+local awaited = {}
+
+-- A saved session has the numbers and connectors of its time. Gives its lines
+-- (session.lua) those the same monitors have now. What was on one that is away
+-- comes as if that had been unplugged, and goes back to it as it returns.
+function M.translate(lines)
+  local monitors = connected()
+  if #monitors == 0 then
+    return
+  end
+
+  local by_connector, identities = assign(monitors)
+  local here, names, visits = {}, {}, {}
+  for _, monitor in ipairs(monitors) do
+    here[identities[monitor.name]] = monitor.name
+  end
+  local host = monitors[1].name
+  for _, line in ipairs(lines.monitor or {}) do
+    if line.display then
+      names[line.name] = line.display
+      if line.focused and here[line.display] then
+        host = here[line.display]
+      end
+    end
+  end
+  for _, visit in ipairs(lines.visit or {}) do
+    visits[visit.workspace] = visit
+  end
+
+  local places, promised = {}, {}
+
+  local function settle_on(old, connector, id, origin)
+    places[old] = { id = id, monitor = connector }
+    promised[id] = true
+    if origin then
+      merged[id] = origin
+      awaited[id] = true
+      save_merged()
+      if o.workspace_trades and origin.id ~= id then
+        o.workspace_trades(origin.id, id)()
+      end
+    end
+  end
+
+  local function own(old, connector, slot)
+    local id = by_connector[connector] * SLOTS + slot
+    if promised[id] then
+      id = append_slot(by_connector[connector], promised) or id
+    end
+    settle_on(old, connector, id)
+  end
+
+  -- Under the number it has among its own monitor's.
+  local function visiting(old, connector, display, slot, lent)
+    if not blocks[display] then
+      blocks[display] = unclaimed_block()
+      save(monitors, identities)
+    end
+    local origin = { id = blocks[display] * SLOTS + slot, identity = display, lent = lent }
+    settle_on(old, connector, append_slot(by_connector[connector], promised) or origin.id, origin)
+  end
+
+  -- In the order of their numbers, those with a monitor to be on first.
+  local waiting, met = {}, {}
+  for _, window in ipairs(lines.window or {}) do
+    local old = window.workspace or ""
+    local display = names[window.monitor or ""]
+    if old:match("^%d+$") and display and not met[old] then
+      met[old] = true
+      waiting[#waiting + 1] = { old = old, id = tonumber(old), display = display, visit = visits[old] }
+    end
+  end
+  table.sort(waiting, function(left, right) return left.id < right.id end)
+
+  local late = {}
+  for _, entry in ipairs(waiting) do
+    local visit = entry.visit
+    local goes_home = visit and here[visit.display]
+    if goes_home then
+      own(entry.old, here[visit.display], tonumber(visit.slot) or 1)
+    elseif here[entry.display] and not visit then
+      own(entry.old, here[entry.display], slot_of_id(entry.id))
+    else
+      late[#late + 1] = entry
+    end
+  end
+  for _, entry in ipairs(late) do
+    local visit = entry.visit or { display = entry.display, slot = slot_of_id(entry.id) }
+    local at = here[entry.display]
+    visiting(entry.old, at or host, visit.display, tonumber(visit.slot) or 1, at ~= nil and visit.lent ~= nil)
+  end
+
+  for _, window in ipairs(lines.window or {}) do
+    local place = places[window.workspace or ""]
+    local display = names[window.monitor or ""]
+    -- How large its monitor was goes by the name that had.
+    window.measured = window.monitor
+    if place then
+      window.workspace, window.monitor = tostring(place.id), place.monitor
+    elseif display then
+      window.monitor = here[display]
+    end
+  end
+  for _, desk in ipairs(lines.desk or {}) do
+    local place = places[desk.workspace or ""]
+    desk.workspace = place and tostring(place.id) or desk.workspace
+  end
+  for _, line in ipairs(lines.monitor or {}) do
+    local display = names[line.name]
+    local place = places[line.workspace or ""]
+    line.measured = line.name
+    if display then
+      line.name = here[display]
+      if not place and line.workspace and line.workspace:match("^%d+$") then
+        -- It showed one with nothing on it.
+        line.workspace = line.name and tostring(by_connector[line.name] * SLOTS + slot_of_id(tonumber(line.workspace))) or nil
+      end
+    end
+    if place then
+      line.workspace = tostring(place.id)
+      -- Another monitor shows it now.
+      line.name = line.name == place.monitor and line.name or nil
+    end
+  end
+end
+
+-- What was still awaited isn't coming any more.
+function M.arrived()
+  for id in pairs(awaited) do
+    merged[id] = nil
+  end
+  awaited = {}
+  save_merged()
+end
+
+-- Whether the monitors there as the session started have the first blocks. They
+-- may all be slower than Hyprland.
+local ranked = true
+
 hl.on("hyprland.start", function()
   -- Windows don't outlive a session, so neither do the workspaces that held them,
   -- and what is kept under their numbers goes back.
@@ -691,15 +1042,56 @@ hl.on("hyprland.start", function()
   end
   merged = {}
   save_merged()
+  ranked = close_ranks()
   M.reconcile()
 end)
 
 -- A workspace created under a remembered number is a new one; the one that
 -- came from elsewhere has gone.
 hl.on("workspace.created", function(workspace)
-  if workspace and merged[workspace.id] then
+  if workspace and awaited[workspace.id] then
+    awaited[workspace.id] = nil
+  elseif workspace and merged[workspace.id] then
     merged[workspace.id] = nil
     save_merged()
+  end
+end)
+
+-- Whether no monitor that is plugged in has this number.
+local function astray(id)
+  for _, monitor in ipairs(connected()) do
+    if blocks[current[monitor.name]] == block_of_id(id) then
+      return false
+    end
+  end
+  return true
+end
+
+local function reconcile_soon()
+  hl.timer(function()
+    M.reconcile()
+  end, { type = "oneshot", timeout = 1 })
+end
+
+-- A window rule can name a number that is no monitor's. Its workspace joins those
+-- of the monitor it is on, or no key would reach it.
+local function opened(window)
+  local workspace = window and window.workspace
+  if regular(workspace) and not merged[workspace.id] and astray(workspace.id) then
+    reconcile_soon()
+  end
+end
+
+hl.on("window.open", opened)
+hl.on("window.move_to_workspace", opened)
+
+-- One that goes away leaves room for a guest that found none.
+hl.on("workspace.removed", function()
+  for id in pairs(merged) do
+    if astray(id) then
+      reconcile_soon()
+      return
+    end
   end
 end)
 
@@ -708,6 +1100,7 @@ hl.on("config.reloaded", function()
 end)
 
 hl.on("monitor.added", function(monitor)
+  ranked = ranked or close_ranks()
   M.reconcile(monitor and monitor.name)
 end)
 

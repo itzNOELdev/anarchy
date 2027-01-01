@@ -1505,6 +1505,9 @@ def on_an_empty_one(lines: list[tuple[str, dict[str, str]]]) -> list[tuple[str, 
             fields["monitor" if kind == "window" else "name"] = now.get("monitor", "")
         if kind == "monitor":
             fields["focused"] = "1"
+            fields.pop("display", None)
+        if kind == "visit":
+            continue
         out.append((kind, fields))
     return out
 
@@ -1640,7 +1643,7 @@ def open_session(path: str, only: list[str] | None = None, commands: list[str] |
         starts = [app if app and app.window.get("address") in only else None for app in starts]
     wanted = {str(number) for number, app in enumerate(starts, 1) if app}
     beside = [("window", {**fields, "here": fields.get("address", "")}) for kind, fields in lines if kind == "beside"] if path == REOPENED else []
-    lines = [(kind, fields) for kind, fields in lines if kind in ("monitor", "desk") or kind == "window" and fields.get("launch") in wanted]
+    lines = [(kind, fields) for kind, fields in lines if kind in ("monitor", "visit", "desk") or kind == "window" and fields.get("launch") in wanted]
     if not wanted:
         if commands is None and only is None:
             subprocess.run(["reynard-notification-send", say("reynard-i18n session.allOpen")])

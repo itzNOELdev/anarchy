@@ -90,7 +90,7 @@ The arrow keys work across monitors that share an edge in your layout. Screens t
 
 Every monitor has workspaces 1 through 10 of its own, so `Super + 1` always means the first workspace of the monitor you're on.
 
-You only need the rest of this if you write Hyprland [workspace rules](https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/) or window rules for a specific monitor. Behind the scenes, Hyprland still numbers workspaces across all monitors: your laptop screen (or first monitor) gets 1–10, the next monitor 11–20, and so on, and each monitor keeps its block every time you plug it in. Use those numbers in your rules, so workspace 12 is the second workspace of your second monitor. `~/.local/state/reynard/monitors/workspaces` lists which block each monitor has.
+You only need the rest of this if you write Hyprland [workspace rules](https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/) or window rules for a specific monitor. Behind the scenes, Hyprland still numbers workspaces across all monitors. As you log in, your laptop screen (or first monitor) gets 1–10, the next monitor 11–20, and so on, so with one monitor they're always 1–10. Use those numbers in your rules: workspace 12 is the second workspace of your second monitor. A monitor you plug in later gets the next ten that are free, and one that stays plugged in never changes. `~/.local/state/reynard/monitors/workspaces` lists which ten each monitor has.
 
 ### Apple displays
 

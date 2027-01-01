@@ -623,7 +623,7 @@ end
 -- it joins those of another (monitor-workspaces.lua). What is kept under the two
 -- numbers changes places, so it takes its layout along and finds it again as it
 -- goes back. Answers what is to be done once it has its new number.
-function o.workspace_trades(old, new)
+local function trade(old, new)
   old, new = tostring(old), tostring(new)
   modes[old], modes[new] = modes[new], modes[old]
   told[old], told[new] = true, true
@@ -641,15 +641,34 @@ function o.workspace_trades(old, new)
       hl.workspace_rule({ workspace = id, layout = layouts.hyprland_name(mode) })
     end
   end
+end
+
+local function traded()
+  session.write()
+  hl.dispatch(hl.dsp.exec_cmd("reynard-shell -q reynard.workspaces refresh; reynard-shell -q reynard.dock refresh"))
+end
+
+function o.workspace_trades(old, new)
+  trade(old, new)
   sync_canvas()
   sync_open_rules()
   return function()
     if watching then
-      arrange(hl.get_workspace_windows(new))
+      arrange(hl.get_workspace_windows(tostring(new)))
     end
-    session.write()
-    hl.dispatch(hl.dsp.exec_cmd("reynard-shell -q reynard.workspaces refresh; reynard-shell -q reynard.dock refresh"))
+    traded()
   end
+end
+
+-- The same for `count` workspaces after each of two numbers, as when two monitors
+-- trade all of theirs.
+function o.workspace_sets_trade(left, right, count)
+  for slot = 1, count do
+    trade(left + slot, right + slot)
+  end
+  sync_canvas()
+  sync_open_rules()
+  traded()
 end
 
 local function theme_colors()

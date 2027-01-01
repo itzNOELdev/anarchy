@@ -275,7 +275,7 @@ end
 local function grown(entry, monitor)
   for _, was in ipairs(monitors) do
     local w, h = tonumber(was.w), tonumber(was.h)
-    if was.name == entry.monitor and w and h and w > 0 and h > 0 then
+    if (was.measured or was.name) == (entry.measured or entry.monitor) and w and h and w > 0 and h > 0 then
       local turned = (monitor.transform or 0) % 2 == 1
       return (turned and monitor.height or monitor.width) / monitor.scale / w, (turned and monitor.width or monitor.height) / monitor.scale / h
     end
@@ -489,7 +489,7 @@ local function put_right()
   hl.config({ cursor = { no_warps = false } })
   local focused, away
   for _, monitor in ipairs(monitors) do
-    if hl.get_monitor(monitor.name) and monitor.workspace then
+    if monitor.name and hl.get_monitor(monitor.name) and monitor.workspace then
       hl.dispatch(hl.dsp.focus({ monitor = monitor.name }))
       hl.dispatch(hl.dsp.focus({ workspace = to_workspace(monitor) }))
       focused = monitor.focused and monitor or focused
@@ -562,6 +562,9 @@ local function give_up_late()
         entry.state = "missing"
         follow(entry.class)
       end
+    end
+    if o.workspaces then
+      o.workspaces.arrived()
     end
     settle()
   end, { type = "oneshot", timeout = LATE_MS })
@@ -766,8 +769,11 @@ function M.busy()
   return runs:find("reynard-session", 1, true) ~= nil
 end
 
-local function read_plan(path)
+local function read_plan(path, placed)
   local lines = session.read(path)
+  if placed and o.workspaces then
+    o.workspaces.translate(lines)
+  end
   plan = lines.plan and lines.plan[1] or {}
   -- One that only waits for something late has nothing to wait for any more.
   if helper and helper ~= tonumber(plan.helper) then
@@ -782,7 +788,7 @@ local function read_plan(path)
 end
 
 local function take_plan()
-  local lines = read_plan(PLAN)
+  local lines = read_plan(PLAN, true)
   local awaited = {}
   for _, entry in ipairs(coming) do
     if not entry.here then

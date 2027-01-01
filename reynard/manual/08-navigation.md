@@ -48,7 +48,9 @@ With more than one monitor, every monitor has workspaces 1 through 10 of its own
 - `Super + Shift + Ctrl + Arrows` moves the window you're on to the monitor in that direction, onto the workspace it's showing.
 - `Super + Shift + Alt + Arrows` moves the workspace you're on over to the monitor in that direction, where it takes the same number if it's free.
 
-A monitor keeps its workspaces when you unplug it: they join another screen's, numbered after the ones it already has, and go back under their old numbers when the monitor returns.
+A monitor keeps its workspaces when you unplug it: they join another screen's, numbered after the ones it already has, and go back under their old numbers when the monitor returns. That holds after you've logged out and in again, too, if your windows open again.
+
+Plug in a different monitor instead and it takes them over until the first one is back. It starts on an empty workspace, so nothing of yours shows up on a projector by itself, and the workspace you're looking at stays where it is.
 
 ### Workspace layouts
 
