@@ -1733,7 +1733,7 @@ Item {
       required property var modelData
       screen: modelData
       readonly property bool showingNotifications: service.showsOn(String(modelData.name))
-      readonly property var margins: service.marginsFor(String(modelData.name))
+      readonly property var insets: service.marginsFor(String(modelData.name))
       readonly property int maxCardWidth: Math.min(service.maxNotificationWidth,
           Math.max(service.notificationWidth, Math.round(screen.width * 0.6)))
       readonly property bool stepAside: service.fullscreenOn(String(modelData.name))
@@ -1769,17 +1769,17 @@ Item {
         visible: surface.showingNotifications
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.topMargin: surface.margins.top
+        anchors.topMargin: surface.insets.top
         // Room for the arrival's scale animation, and the gap from the edge.
         readonly property int motionInset: Style.spacing.sm
-        width: surface.maxCardWidth + motionInset + surface.margins.right
+        width: surface.maxCardWidth + motionInset + surface.insets.right
         height: deck.y + deck.height + motionInset
         clip: true
 
         Item {
           id: deck
           anchors.right: parent.right
-          anchors.rightMargin: surface.margins.right
+          anchors.rightMargin: surface.insets.right
           width: service.layout.width
           height: service.deckHeight
 

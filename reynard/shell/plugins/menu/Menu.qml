@@ -1792,7 +1792,7 @@ Item {
             section.delegate: Item {
               required property string section
 
-              width: ListView.view.width
+              width: resultList.width
               height: section === "drilldown" ? root.dividerHeight : 0
               visible: section === "drilldown"
 
@@ -1832,7 +1832,7 @@ Item {
               readonly property bool showsAreas: row.iconFont === "areas"
               readonly property bool hasIcon: row.icon.length > 0 || row.isApp
 
-              width: ListView.view.width
+              width: resultList.width
               height: root.rowHeightForDetail(row.itemId, row.detail)
               // Faded: the row is here to say the software is already
               // installed, not to be picked.

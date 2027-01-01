@@ -398,8 +398,8 @@ Item {
       property bool closing: false
       property point start: Qt.point(-1, -1)
       property bool moved: false
-      onEnabledChanged: { start = Qt.point(-1, -1); moved = false; wheel = 0; closing = false }
-      property real wheel: 0
+      onEnabledChanged: { start = Qt.point(-1, -1); moved = false; turned = 0; closing = false }
+      property real turned: 0
 
       function at(x, y) {
         for (let i = 0; i < overlay.slots.length; i++) {
@@ -431,10 +431,10 @@ Item {
         else Hyprland.dispatch("function() o.scatter.cancel() end")
       }
       onWheel: function(event) {
-        wheel += event.angleDelta.y
-        if (Math.abs(wheel) < 120) return
-        Hyprland.dispatch("function() o.scatter.step(" + (wheel < 0 ? 1 : -1) + ")() end")
-        wheel = 0
+        turned += event.angleDelta.y
+        if (Math.abs(turned) < 120) return
+        Hyprland.dispatch("function() o.scatter.step(" + (turned < 0 ? 1 : -1) + ")() end")
+        turned = 0
       }
     }
   }

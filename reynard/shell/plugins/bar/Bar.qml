@@ -3695,7 +3695,7 @@ BarHost {
       return value === undefined || value === null ? fallback : value
     }
 
-    function update(raw) {
+    function read(raw) {
       var data = Util.parseModuleJson(raw)
       var klass = data.class || data.alt || ""
 
@@ -3730,7 +3730,7 @@ BarHost {
       command: ["bash", "-lc", String(customRoot.setting("exec", ""))]
       stdout: StdioCollector {
         waitForEnd: true
-        onStreamFinished: customRoot.update(text)
+        onStreamFinished: customRoot.read(text)
       }
     }
 

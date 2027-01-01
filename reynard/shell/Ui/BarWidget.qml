@@ -37,15 +37,15 @@ Item {
   readonly property bool vertical: bar ? bar.vertical : false
   readonly property int barSize: bar ? bar.barSize : Style.bar.sizeHorizontal
 
-  property alias present: arrival.present
-  property alias arrival: arrival
-  readonly property bool settled: arrival.settled
+  property alias present: comesAndGoes.present
+  property alias arrival: comesAndGoes
+  readonly property bool settled: comesAndGoes.settled
 
-  visible: arrival.shown
-  onBarChanged: arrival.settled = false
+  visible: comesAndGoes.shown
+  onBarChanged: comesAndGoes.settled = false
 
   Arrival {
-    id: arrival
+    id: comesAndGoes
     vertical: root.vertical
     edge: root.fixedEdge
   }
@@ -53,8 +53,8 @@ Item {
   // Long enough for what is asked about at login to have answered.
   Timer {
     interval: 2000
-    running: root.bar !== null && !arrival.settled
-    onTriggered: arrival.settled = true
+    running: root.bar !== null && !comesAndGoes.settled
+    onTriggered: comesAndGoes.settled = true
   }
 
   // Run `method` on every live instance of this widget. An IPC target only

@@ -418,7 +418,7 @@ for (const completion of ['onLoaded', 'onSaved']) { // A failure stays pending t
 { // A cached themed miss must not hide an installed icon, or invent a generic one.
   const toast = fs.readFileSync(load.dir + '/Toast.qml', 'utf8')
   const library = { iconIndex: {}, themeRevision: 0, userIconsPath: '/user/icons/' }
-  const scope = { card: { scene: { shell: { appLibrary: library } } }, root: library, iconMatcher: { active: false },
+  const scope = { card: { scene: { shell: { appLibrary: library } } }, root: library, matcher: { active: false },
     Quickshell: { iconPath: name => ['existing', 'slack', 'application-x-executable'].includes(name) ? 'image://icon/' + name : '' },
     Util: { fileUrl: name => 'file://' + name } }
   vm.createContext(scope)

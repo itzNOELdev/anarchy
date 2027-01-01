@@ -173,7 +173,7 @@ Panel {
     }
   }
 
-  function open() {
+  function open() { // qmllint disable shadow
     if (root.tuningInstalled || root.previewMode) controller.show()
   }
 

@@ -20,22 +20,22 @@ Item {
 
   // For a panel that is a bar widget, as BarWidget has them.
   property string fixedEdge: "center"
-  property alias present: arrival.present
-  property alias arrival: arrival
+  property alias present: comesAndGoes.present
+  property alias arrival: comesAndGoes
 
-  visible: arrival.shown
-  onBarChanged: arrival.settled = false
+  visible: comesAndGoes.shown
+  onBarChanged: comesAndGoes.settled = false
 
   Arrival {
-    id: arrival
+    id: comesAndGoes
     vertical: root.bar ? root.bar.vertical === true : false
     edge: root.fixedEdge
   }
 
   Timer {
     interval: 2000
-    running: root.bar !== null && !arrival.settled
-    onTriggered: arrival.settled = true
+    running: root.bar !== null && !comesAndGoes.settled
+    onTriggered: comesAndGoes.settled = true
   }
 
   readonly property bool opened: panelController.open

@@ -1534,9 +1534,9 @@ Panel {
     component PanelContent: PanelKeyCatcher {
       id: keyCatcher
       HoverHandler { onPointChanged: if (hovered) root.pointerMoved(point.scenePosition) }
-      property alias panelFlick: panelFlick
+      property alias panelFlick: sections
       property alias hero: hero
-      property alias column: column
+      property alias column: sectionColumn
       property alias providerSections: providerSections
       ConfirmDialog {
         id: deleteConfirm
@@ -1564,7 +1564,7 @@ Panel {
         onCanceled: root.deleteTarget = null
         onConfirmed: root.confirmDelete()
       }
-      implicitHeight: column.implicitHeight
+      implicitHeight: sectionColumn.implicitHeight
       anchors.fill: parent
       reorderable: root.indexShown && !root.renaming
       onReorderRequested: function(dy) { root.reorderProvider(dy) }
@@ -1574,8 +1574,8 @@ Panel {
         // its links, and a code field takes its own keys once it's open.
         if (root.addStage === "" || root.addStage === "running" || root.addStage === "more" || root.picking) root.moveKey(dx, dy)
         else if (dy !== 0)
-          panelFlick.contentY = root.clamp(panelFlick.contentY + dy * Style.space(56), 0,
-                                           Math.max(0, panelFlick.contentHeight - panelFlick.height))
+          sections.contentY = root.clamp(sections.contentY + dy * Style.space(56), 0,
+                                           Math.max(0, sections.contentHeight - sections.height))
       }
       onDeleteRequested: root.deleteSelected()
       // A text field keeps its own keys: Qt passes Return on after accepting
@@ -1595,7 +1595,7 @@ Panel {
       }
 
       Flickable {
-        id: panelFlick
+        id: sections
         // Reaches a little into the panel's padding on the left, with the
         // content shifted back, so the box around a lit agent mark isn't
         // clipped where it overhangs the content's edge.
@@ -1608,7 +1608,7 @@ Panel {
         anchors.leftMargin: -overhang
         anchors.rightMargin: -reach
         contentWidth: width
-        contentHeight: column.implicitHeight
+        contentHeight: sectionColumn.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         flickableDirection: Flickable.VerticalFlick
@@ -1619,9 +1619,9 @@ Panel {
         }
 
         Column {
-          id: column
-          x: panelFlick.overhang
-          width: panelFlick.width - panelFlick.overhang - panelFlick.reach
+          id: sectionColumn
+          x: sections.overhang
+          width: sections.width - sections.overhang - sections.reach
           spacing: Style.space(16)
 
           // ---------- Hero: agents · rotating summary · add ----------
@@ -1696,7 +1696,7 @@ Panel {
             id: addViewLoader
             active: !root.indexShown
             visible: active
-            width: column.width
+            width: sectionColumn.width
             sourceComponent: Component {
               AddView {
                 visible: !root.indexShown
@@ -1711,7 +1711,7 @@ Panel {
             ProviderSection {
               required property var modelData
               required property int index
-              width: column.width
+              width: sectionColumn.width
               provider: modelData
               providerIndex: index
             }
@@ -1779,8 +1779,8 @@ Panel {
   component AddChoice: Item {
     id: choice
     property var entry: ({})
-    readonly property string state: root.addChecks[entry.signsInAs || entry.providerId] || ""
-    readonly property bool available: !!entry.more || !!entry.terminalLogin || state === "first" || state === "additional"
+    readonly property string signedIn: root.addChecks[entry.signsInAs || entry.providerId] || ""
+    readonly property bool available: !!entry.more || !!entry.terminalLogin || signedIn === "first" || signedIn === "additional"
     readonly property bool hasCursor: root.hasKey("choice", entry.providerId)
     implicitHeight: choiceBody.implicitHeight + Style.space(16)
     onHasCursorChanged: if (hasCursor) root.revealItem(choice)

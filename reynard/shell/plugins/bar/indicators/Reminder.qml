@@ -25,7 +25,7 @@ BarIndicator {
     Util.execArgv(["reynard-reminder", "-i"])
   }
 
-  function update(raw) {
+  function read(raw) {
     var data = extractData(raw)
     reminderCount = Number(data.count || 0)
     tooltip = String(data.tooltip || "")
@@ -44,7 +44,7 @@ BarIndicator {
     command: ["reynard-reminder", "show", "--json"]
     stdout: StdioCollector {
       waitForEnd: true
-      onStreamFinished: root.update(text)
+      onStreamFinished: root.read(text)
     }
     onExited: function(exitCode) {
       if (exitCode !== 0) {

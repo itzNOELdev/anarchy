@@ -838,13 +838,13 @@ PanelWindow {
 
     // Only the dragged icon is lifted while a drag is on; none of the others
     // pop as it passes over them.
-    property bool hovered: (mouse.containsMouse && !window.hoverStale && !window.dragging) || fileArea.containsDrag
-    property bool pressed: mouse.pressed
+    property bool hovered: (pointer.containsMouse && !window.hoverStale && !window.dragging) || fileArea.containsDrag
+    property bool pressed: pointer.pressed
     onHoveredChanged: hovered ? window.enterSlot(slot) : window.leaveSlot(slot)
     onPressedChanged: if (pressed) window.endHover()
     property string label: ""
     property var windows: []
-    property alias mouse: mouse
+    property alias mouse: pointer
     // Which slot along the dock it is.
     property int place: 0
     readonly property real along: window.wave.starts[place] || 0
@@ -874,7 +874,7 @@ PanelWindow {
     }
 
     MouseArea {
-      id: mouse
+      id: pointer
       anchors.fill: parent
       // Up to the top of a magnified icon.
       readonly property real rise: Math.max(0, slot.grown - window.acrossInset)

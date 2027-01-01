@@ -75,14 +75,12 @@ Item {
   readonly property string fontFamily: "monospace"
 
   // Fake `bar` for components that take a whole bar object (e.g. Slider).
-  readonly property var fakeBar: QtObject {
-    readonly property color foreground: root.foreground
-    readonly property color background: root.background
-    readonly property color urgent: root.urgent
-    readonly property string fontFamily: root.fontFamily
-    readonly property string position: "top"
-    readonly property bool vertical: false
-    readonly property int barSize: 26
+  readonly property BarHost fakeBar: BarHost {
+    foreground: root.foreground
+    background: root.background
+    urgent: root.urgent
+    fontFamily: root.fontFamily
+    barSize: 26
   }
 
   // ---- cursor model -------------------------------------------------------

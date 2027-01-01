@@ -8,7 +8,7 @@ BarIndicator {
 
   readonly property var nightlightService: bar?.shell?.firstPartyServiceFor("reynard.nightlight")
 
-  active: nightlightService ? nightlightService.enabled : false
+  active: nightlightService ? nightlightService.warm : false
   turn: 120
   activeText: "󰔎"
   inactiveText: "󰔎"

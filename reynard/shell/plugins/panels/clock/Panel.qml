@@ -94,24 +94,19 @@ Panel {
   readonly property int weekColumnWidth: Style.space(32)
   readonly property int gutterWidth: Style.space(14)
 
-  function open() {
+  function open() { // qmllint disable shadow
     refresh()
     root.controller.show()
   }
 
-  function close() {
+  function close() { // qmllint disable shadow
     // Dismissing the panel mid-edit would otherwise leave the inputs up,
     // waiting behind a closed popup for the next time it opens.
     if (root.editingLife) root.cancelEditingLife()
     root.controller.hide()
   }
 
-  function toggle() {
-    if (root.opened) root.close()
-    else root.open()
-  }
-
-  function switchPanel(direction) {
+  function switchPanel(direction) { // qmllint disable shadow
     if (root.bar && typeof root.bar.switchPanelFrom === "function")
       return root.bar.switchPanelFrom(root.barIdentity, direction)
     return false

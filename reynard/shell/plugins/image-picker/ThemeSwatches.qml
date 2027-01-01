@@ -16,8 +16,8 @@ Item {
   property string theme: ""
   property var index: ({})
 
-  readonly property var palette: (index.themes || {})[theme] || []
-  readonly property var icons: palette.length > 0 ? index.icons || [] : []
+  readonly property var colors: (index.themes || {})[theme] || []
+  readonly property var icons: colors.length > 0 ? index.icons || [] : []
   // The order reynard-theme-swatches writes them in.
   readonly property color background: colorAt(0, Commons.Color.background)
   readonly property color outline: colorAt(3, Commons.Color.muted)
@@ -27,7 +27,7 @@ Item {
   implicitHeight: 68
 
   function colorAt(position, fallback) {
-    var value = String(palette[position] || "")
+    var value = String(colors[position] || "")
     return /^#[0-9A-Fa-f]{6}$/.test(value) ? value : fallback
   }
 
@@ -85,7 +85,7 @@ Item {
   }
 
   Block {
-    visible: root.palette.length > 0
+    visible: root.colors.length > 0
     anchors.right: parent.right
     width: swatches.width + 24
 
@@ -96,7 +96,7 @@ Item {
       spacing: 4
 
       Repeater {
-        model: root.palette.length
+        model: root.colors.length
 
         Rectangle {
           required property int index

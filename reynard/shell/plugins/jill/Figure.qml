@@ -35,7 +35,7 @@ Item {
   onStillChanged: settle()
   onLiveChanged: {
     if (!live) return
-    palette.running = true
+    iconColors.running = true
     // Curled up if she is off, and otherwise on her way up.
     now = Object.assign({}, Drawing.rest, pose === "resting" ? {} : { lift: 0.6, eye: 1 })
     speed = Drawing.atRest()
@@ -45,13 +45,13 @@ Item {
 
   Connections {
     target: Commons.Color
-    function onAccentChanged() { if (root.live) palette.running = true }
-    function onBackgroundChanged() { if (root.live) palette.running = true }
+    function onAccentChanged() { if (root.live) iconColors.running = true }
+    function onBackgroundChanged() { if (root.live) iconColors.running = true }
   }
 
   // The app icons' colors, worked out where the icons' are.
   Process {
-    id: palette
+    id: iconColors
     command: ["bash", "-c", "file=$1; { reynard-theme-color --file \"$file\" --all; reynard-theme-color --file \"$file\" --raw | sed 's/^/raw_/'; } | reynard-theme-icon-palette", "bash", Commons.Color.currentThemePath + "/colors.toml"]
     stdout: StdioCollector {
       onStreamFinished: {

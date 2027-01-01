@@ -23,7 +23,7 @@ Item {
   // The change in progress, named by its cover's token.
   property string token: ""
   property string still: ""
-  property string clip: ""
+  property string introClip: ""
   // Whether Pelt already holds the clip decoded, as a theme switch prepares it
   // while its templates render.
   property bool prepared: false
@@ -96,7 +96,7 @@ Item {
     serial += 1
     token = "background-" + serial
     still = path
-    clip = clipPath
+    introClip = clipPath
     prepared = false
     linked = false
     started = false
@@ -124,7 +124,7 @@ Item {
     if (!intro || tok !== intro.themeToken) return "superseded"
     token = tok
     still = stillPath
-    clip = clipPath
+    introClip = clipPath
     prepared = preparedFlag === "true"
     linked = true
     started = false
@@ -159,14 +159,14 @@ Item {
     // old one cannot flash between the clip and the still. With the
     // background plugin disabled the cover still has to come down.
     if (backgroundService) backgroundService.setBackground(still, true)
-    if (clip && coverStatus !== "error") {
+    if (introClip && coverStatus !== "error") {
       playProc.forToken = token
       playProc.command = prepared
-        ? ["pelt", "intro", "--start", "first-frame", "--refresh", clip]
-        : ["bash", "-c", 'pelt refresh >/dev/null && exec pelt intro --start first-frame "$1"', "_", clip]
+        ? ["pelt", "intro", "--start", "first-frame", "--refresh", introClip]
+        : ["bash", "-c", 'pelt refresh >/dev/null && exec pelt intro --start first-frame "$1"', "_", introClip]
       playProc.running = true
     } else {
-      intro.finishTheme(token, !clip)
+      intro.finishTheme(token, !introClip)
     }
   }
 

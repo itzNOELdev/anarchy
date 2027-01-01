@@ -118,7 +118,7 @@ ShellRoot {
     var lists = []
     if (node.children) lists.push(node.children)
     if (node.data) lists.push(node.data)
-    if (node.contentItem && node.contentItem.length !== undefined) lists.push(node.contentItem)
+    if (node.cardContent) lists.push(node.cardContent)
     else if (node.contentItem) lists.push([node.contentItem])
     for (var i = 0; i < lists.length; i++) {
       for (var j = 0; j < lists[i].length; j++) {

@@ -33,7 +33,7 @@ Panel {
   // Identify the caller the way the API asks and the same query answers 200.
   readonly property string openMeteoUserAgent: "reynard-shell (+https://github.com/reynard-linux/reynard)"
 
-  function open() {
+  function open() { // qmllint disable shadow
     openedFromHotkey = false
     root.controller.show()
     locationFile.reload()
@@ -47,17 +47,17 @@ Panel {
     root.refresh()
   }
 
-  function close() {
+  function close() { // qmllint disable shadow
     if (root.editingLocation) root.cancelEditingLocation()
     root.controller.hide()
   }
 
-  function toggle() {
+  function toggle() { // qmllint disable shadow
     if (root.opened) root.close()
     else root.openFromHotkey()
   }
 
-  function switchPanel(direction) {
+  function switchPanel(direction) { // qmllint disable shadow
     if (root.bar && typeof root.bar.switchPanelFrom === "function")
       return root.bar.switchPanelFrom(root.barIdentity, direction)
     return false

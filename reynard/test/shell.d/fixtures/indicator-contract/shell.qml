@@ -47,9 +47,9 @@ ShellRoot {
 
   QtObject {
     id: nightlightService
-    property bool enabled: false
+    property bool warm: false
     function setNightlight(value) {
-      enabled = !!value
+      warm = !!value
     }
   }
 
@@ -490,7 +490,7 @@ ShellRoot {
         nightLight.moduleName = "NightLight"
         root.injectBar(nightLight)
         nightLight.triggerPress(Qt.LeftButton)
-        root.assertTrue(nightlightService.enabled === true, "Night Light left click toggles the nightlight service")
+        root.assertTrue(nightlightService.warm === true, "Night Light left click toggles the nightlight service")
       }
 
       var screenRecording = root.createIndicator("ScreenRecording")

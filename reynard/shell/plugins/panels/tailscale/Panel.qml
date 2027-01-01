@@ -582,7 +582,7 @@ Panel {
       property alias exitNodeList: exitNodeList
       property alias mullvadSearch: mullvadSearch
       property alias mullvadRegionList: mullvadRegionList
-      property alias peerSearch: peerSearch
+      property alias peerSearch: searchField
       property alias peerList: peerList
       property alias sharedCopyPopup: sharedCopyPopup
       implicitHeight: column.implicitHeight
@@ -603,7 +603,7 @@ Panel {
         else if (t === "d" || t === "D") tailscale.copyPeerDnsName(root.selectedPeer())
         else if (t === "s" || t === "S") root.sendPeerFile(root.selectedPeer())
         else if (t === "o" || t === "O") root.sshPeer(root.selectedPeer())
-        else if (t === "/" && peerSearch.visible) peerSearch.forceActiveFocus()
+        else if (t === "/" && searchField.visible) searchField.forceActiveFocus()
         else if ((t === "r" || t === "R") && root.focusSection === "accounts") root.beginAccountRenameAt(root.accountIndex)
       }
 
@@ -927,7 +927,7 @@ Panel {
           }
 
           TextField {
-            id: peerSearch
+            id: searchField
             visible: tailscale.peers.length > 8
             Layout.fillWidth: true
             foreground: root.foreground
@@ -961,7 +961,7 @@ Panel {
                 return
               }
               if (event.key === Qt.Key_Escape) {
-                if (peerSearch.text !== "") peerSearch.text = ""
+                if (searchField.text !== "") searchField.text = ""
                 else keyCatcher.forceActiveFocus()
                 event.accepted = true
               }

@@ -716,7 +716,7 @@ Item {
 
                   readonly property bool hasCursor: root.cursorActive && index === root.selectedIndex
 
-                  width: ListView.view.width
+                  width: resultList.width
                   height: root.rowHeight
                   radius: root.cornerRadius
                   color: hasCursor ? root.selectedBackground : "transparent"

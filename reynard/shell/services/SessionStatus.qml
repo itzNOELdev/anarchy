@@ -117,7 +117,7 @@ Item {
   }
 
   Column {
-    id: status
+    id: report
     anchors.horizontalCenter: parent.horizontalCenter
     y: root.logoBottom + Style.space(52)
     width: Math.min(Style.space(420), root.width - Style.space(80))

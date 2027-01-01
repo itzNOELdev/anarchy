@@ -46,7 +46,7 @@ Item {
   property bool iconsRevisionInitialized: false
 
   // Draws the apps the icon set has no icon for in the theme's colors.
-  readonly property alias iconMatcher: iconMatcher
+  readonly property alias iconMatcher: matcher
   // The launcher's icons still to be studied. The dock does that ahead of time,
   // so the launcher never opens on icons that are not ready.
   property var unstudiedIcons: []
@@ -98,7 +98,7 @@ Item {
     var revision = root.themeRevision
     // Only the set's own drawings change with the theme.
     function redrawn(path) {
-      return path.indexOf(root.userIconsPath) === 0 && (!iconMatcher.active || root.iconDrawn(path))
+      return path.indexOf(root.userIconsPath) === 0 && (!matcher.active || root.iconDrawn(path))
     }
     function indexedUrl(name) {
       var path = root.iconIndex && Object.prototype.hasOwnProperty.call(root.iconIndex, name) ? root.iconIndex[name] : ""
@@ -126,18 +126,18 @@ Item {
   // Whether the icon set in use drew this icon, which is linked in by name.
   function iconDrawn(path) {
     var links = root.userIconsPath + "hicolor/scalable/apps/"
-    return path.indexOf(links) === 0 && iconMatcher.drawn[path.slice(links.length).replace(/\.svg$/, "")] === true
+    return path.indexOf(links) === 0 && matcher.drawn[path.slice(links.length).replace(/\.svg$/, "")] === true
   }
 
   // Whether an icon, as iconSource() answers it, can be matched to the set.
   function iconMatchable(source) {
-    if (!iconMatcher.active || !source) return false
+    if (!matcher.active || !source) return false
     return source.indexOf("file://") !== 0 || !root.iconDrawn(decodeURIComponent(source.slice(7).split("?")[0]))
   }
 
   // Whether an app's icon is to be, which it is unless the user left it alone.
   function iconMatched(source, desktopId) {
-    return root.iconMatchable(source) && iconMatcher.skips[root.normalizeDesktopId(desktopId)] !== true
+    return root.iconMatchable(source) && matcher.skips[root.normalizeDesktopId(desktopId)] !== true
   }
 
   function setIconMatched(desktopId, matched) {
@@ -145,7 +145,7 @@ Item {
   }
 
   function findUnstudiedIcons() {
-    if (!iconMatcher.active) {
+    if (!matcher.active) {
       root.unstudiedIcons = []
       return
     }
@@ -154,7 +154,7 @@ Item {
       var source = root.iconSource(row.entry.icon)
       return root.iconMatched(source, row.entry.id) ? source : ""
     }).filter(function(source) {
-      if (source === "" || seen[source] || iconMatcher.known(source)) return false
+      if (source === "" || seen[source] || matcher.known(source)) return false
       seen[source] = true
       return true
     })
@@ -275,7 +275,7 @@ Item {
   }
 
   IconMatch {
-    id: iconMatcher
+    id: matcher
     onActiveChanged: unstudiedDebounce.restart()
     onSkipsChanged: unstudiedDebounce.restart()
   }
@@ -285,8 +285,8 @@ Item {
     interval: 1500
     onTriggered: root.findUnstudiedIcons()
   }
-  onAppsChanged: if (iconMatcher.active) unstudiedDebounce.restart()
-  onIconIndexChanged: if (iconMatcher.active) unstudiedDebounce.restart()
+  onAppsChanged: if (matcher.active) unstudiedDebounce.restart()
+  onIconIndexChanged: if (matcher.active) unstudiedDebounce.restart()
 
   Component {
     id: removal

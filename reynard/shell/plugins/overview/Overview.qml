@@ -981,8 +981,8 @@ Item {
         acceptedButtons: Qt.LeftButton
         property point start: Qt.point(-1, -1)
         property bool moved: false
-        property real wheel: 0
-        onEnabledChanged: { start = Qt.point(-1, -1); moved = false; wheel = 0 }
+        property real turned: 0
+        onEnabledChanged: { start = Qt.point(-1, -1); moved = false; turned = 0 }
 
         function at(x, y) {
           var edge = overlay.edge
@@ -1048,10 +1048,10 @@ Item {
           root.dispatch("pick(" + root.spaces[index].id + ", true" + (address ? ", \"0x" + address + "\"" : "") + ")")
         }
         onWheel: function(event) {
-          wheel += Math.abs(event.angleDelta.x) > Math.abs(event.angleDelta.y) ? event.angleDelta.x : event.angleDelta.y
-          if (Math.abs(wheel) < 120) return
-          root.dispatch("turn_page(" + (wheel < 0 ? 1 : -1) + ")")
-          wheel = 0
+          turned += Math.abs(event.angleDelta.x) > Math.abs(event.angleDelta.y) ? event.angleDelta.x : event.angleDelta.y
+          if (Math.abs(turned) < 120) return
+          root.dispatch("turn_page(" + (turned < 0 ? 1 : -1) + ")")
+          turned = 0
         }
       }
     }

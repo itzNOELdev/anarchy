@@ -22,7 +22,7 @@ Panel {
   readonly property PanelContent panelContent: panel.loadedContent as PanelContent
 
   // Centralized close so callers can't forget to drop the passphrase prompt.
-  function close() {
+  function close() { // qmllint disable shadow
     root.controller.hide()
     cancelPasswordPrompt()
   }
@@ -2039,7 +2039,7 @@ Panel {
           required property var modelData
           required property int index
           readonly property string sectionTitle: root.wifiSectionTitle(index)
-          width: ListView.view.width
+          width: networkList.width
           height: delegateColumn.implicitHeight
 
           // Opening the passphrase prompt grows the row, which can push the

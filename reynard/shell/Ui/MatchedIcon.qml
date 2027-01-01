@@ -35,7 +35,7 @@ Item {
   property bool holding: false
   onMatchingChanged: holding = matching && plain.status === Image.Ready
 
-  function update() {
+  function lookAgain() {
     var known = !!matcher && source !== "" && matcher.known(source)
     // In this order, so a studied icon is never taken for one with no match.
     var next = known && matched ? matcher.look(source) : null
@@ -50,16 +50,16 @@ Item {
 
   onSourceChanged: {
     holding = false
-    update()
+    lookAgain()
   }
-  onMatchedChanged: update()
-  onMatcherChanged: update()
-  Component.onCompleted: update()
+  onMatchedChanged: lookAgain()
+  onMatcherChanged: lookAgain()
+  Component.onCompleted: lookAgain()
 
   Connections {
     target: root.matched ? root.matcher : null
-    function onThemeChanged() { root.update() }
-    function onStudied(source) { if (source === root.source) root.update() }
+    function onThemeChanged() { root.lookAgain() }
+    function onStudied(source) { if (source === root.source) root.lookAgain() }
   }
 
   Image {

@@ -855,7 +855,7 @@ Panel {
             readonly property var rowData: root.scrollRowsByKey.get(deviceKey)
             readonly property string sectionTitle: root.scrollSectionTitle(index)
 
-            width: ListView.view.width
+            width: deviceListView.width
             height: delegateColumn.implicitHeight
 
             Column {

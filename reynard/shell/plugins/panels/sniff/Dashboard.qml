@@ -37,7 +37,7 @@ FocusScope {
   Preferences { id: prefs }
   readonly property alias preferences: prefs
   property string previous: "processes"
-  Feed { id: feed; full: true; preferences: prefs; columns: page.processes?.fields || [] }
+  Feed { id: feed; full: true; preferences: prefs; columns: (list.item as Processes)?.fields || [] }
 
   function openSearch(text) {
     const term = text.trim().slice(0,128)
