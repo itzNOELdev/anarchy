@@ -20,6 +20,7 @@ StashMenu {
     property string folder
 
     signal renameRequested(var target)
+    signal newDocumentRequested(string folder, string source)
     signal newFolderRequested(string folder)
     signal deleteRequested(var paths)
     signal emptyTrashRequested()
@@ -108,6 +109,7 @@ StashMenu {
             if (entry && entry.subMenu)
                 entry.shown = entry.subMenu === shareMenu ? canShare
                             : entry.subMenu === burnMenu ? canBurn
+                            : entry.subMenu === documentMenu ? !forItem && !trashView && folder.startsWith("/")
                             : entry.subMenu === openWithMenu ? canOpenWith : true
         }
         openAt(near, at)
@@ -240,6 +242,26 @@ StashMenu {
         text: qsTr("New Folder")
         keys: "Ctrl+Shift+N"
         onTriggered: fileMenu.newFolderRequested(fileMenu.folder)
+    }
+    StashMenu {
+        id: documentMenu
+        title: qsTr("New Document")
+        onAboutToShow: templates.model = fileOps.templates()
+        StashMenuItem {
+            text: qsTr("Empty File")
+            onTriggered: fileMenu.newDocumentRequested(fileMenu.folder, "")
+        }
+        Instantiator {
+            id: templates
+            model: []
+            delegate: StashMenuItem {
+                required property string modelData
+                text: modelData
+                onTriggered: fileMenu.newDocumentRequested(fileMenu.folder, modelData)
+            }
+            onObjectAdded: (index, object) => documentMenu.insertItem(index + 1, object)
+            onObjectRemoved: (index, object) => documentMenu.removeItem(object)
+        }
     }
     // In the trash nothing an item gets below shows, so no line opens it.
     MenuLine { shown: fileMenu.forFiles && !(fileMenu.forItem && fileMenu.trashView) }

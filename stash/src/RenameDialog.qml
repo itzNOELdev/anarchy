@@ -11,13 +11,16 @@ StashDialog {
 
     property var item: null
     property string folder: ""
+    property bool document: false
+    property string templateName: ""
     property string problem: ""
     readonly property bool creating: folder.length > 0
 
-    title: creating ? qsTr("New Folder") : qsTr("Rename")
+    title: document ? qsTr("New Document") : creating ? qsTr("New Folder") : qsTr("Rename")
     onScrimClicked: close()
 
     function open(target) {
+        document = false
         problem = ""
         folder = ""
         item = target
@@ -31,6 +34,7 @@ StashDialog {
         field.select(0, dot > 0 ? dot : name.length)
     }
     function openNewFolder(where) {
+        document = false
         problem = ""
         item = null
         folder = where
@@ -39,9 +43,22 @@ StashDialog {
         field.forceActiveFocus()
         field.selectAll()
     }
+    function openDocument(where, source) {
+        problem = ""
+        document = true
+        item = null
+        folder = where
+        templateName = source
+        field.text = source ? source.slice(source.lastIndexOf("/") + 1) : qsTr("Untitled")
+        up = true
+        field.forceActiveFocus()
+        const dot = fileOps.extensionStart(field.text, false)
+        field.select(0, dot > 0 ? dot : field.length)
+    }
     function close() { up = false }
     function submit() {
-        problem = creating ? fileOps.createFolder(folder, field.text)
+        problem = document ? fileOps.createDocument(folder, field.text, templateName)
+                : creating ? fileOps.createFolder(folder, field.text)
                            : fileOps.rename(item.path, field.text)
         if (problem.length > 0)
             return
@@ -75,7 +92,7 @@ StashDialog {
         },
         PlainButton {
             width: Math.min(implicitWidth, dialog.actionsWidth)
-            text: dialog.creating ? qsTr("New Folder") : qsTr("Rename")
+            text: dialog.document ? qsTr("Create") : dialog.creating ? qsTr("New Folder") : qsTr("Rename")
             primary: true
             onClicked: dialog.submit()
         }

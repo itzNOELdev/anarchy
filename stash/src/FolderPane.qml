@@ -509,6 +509,9 @@ FocusScope {
     Connections {
         target: fileMenuLoader.item
         function onRenameRequested(target) { pane.openRename(target, fileMenuLoader.item.forSelection) }
+        function onNewDocumentRequested(folder, source) {
+            pane.openDialog("RenameDialog.qml", d => d.openDocument(folder, source))
+        }
         function onNewFolderRequested(folder) { pane.openNewFolder(folder) }
         function onDeleteRequested(paths) { pane.confirmDelete(paths) }
         function onEmptyTrashRequested() { pane.emptyTrash() }

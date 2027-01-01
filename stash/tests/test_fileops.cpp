@@ -1922,6 +1922,21 @@ private slots:
         QTRY_VERIFY(ops.busy().isEmpty());
     }
 
+    void newDocumentNeverOverwrites()
+    {
+        QTemporaryDir dir;
+        FileOps ops;
+        const QString name = "Notes.txt";
+        QCOMPARE(ops.createDocument(dir.path(), name, {}), QString());
+        QCOMPARE(QFileInfo(dir.filePath(name)).size(), 0);
+        write(dir.filePath(name), "existing");
+        QVERIFY(!ops.createDocument(dir.path(), name, {}).isEmpty());
+        QCOMPARE(QFileInfo(dir.filePath(name)).size(), 8);
+        QVERIFY(!ops.createDocument(dir.path(), "../outside", {}).isEmpty());
+        QVERIFY(!ops.createDocument(dir.path(), "copy", "/etc/hosts").isEmpty());
+        QVERIFY(!QFile::exists(dir.filePath("copy")));
+    }
+
     void fileOpsRenameNeverOverwrites()
     {
         // The rename itself refuses to overwrite. Nothing checks for the new

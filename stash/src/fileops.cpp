@@ -6,6 +6,7 @@
 
 #include <QClipboard>
 #include <QDir>
+#include <QDirIterator>
 #include <QElapsedTimer>
 #include <QEventLoopLocker>
 #include <QFileInfo>
@@ -2312,6 +2313,53 @@ QString FileOps::suggestNewFolderName(const QString &folder) const {
     return name;
 }
 
+// XDG permits a localized Templates directory, or HOME to disable it.
+static QString templatesRoot() {
+    const char *configured = g_get_user_special_dir(G_USER_DIRECTORY_TEMPLATES);
+    const QString path = configured ? QFile::decodeName(configured) : QDir::home().filePath("Templates");
+    const QString root = QFileInfo(path).canonicalFilePath();
+    return root == QDir::home().canonicalPath() || root == "/" ? QString() : root;
+}
+
+QStringList FileOps::templates() const {
+    const QString root = templatesRoot();
+    QStringList names;
+    if (root.isEmpty())
+        return names;
+    QDirIterator it(root, QDir::Files | QDir::Readable | QDir::NoSymLinks, QDirIterator::Subdirectories);
+    while (it.hasNext())
+        names << QDir(root).relativeFilePath(it.next());
+    names.sort(Qt::CaseInsensitive);
+    return names;
+}
+
+QString FileOps::createDocument(const QString &folder, const QString &name, const QString &source) {
+    const QString clean = name.trimmed();
+    if (clean.isEmpty() || clean == "." || clean == ".." || clean.contains('/') || clean.contains(QChar::Null))
+        return tr("Enter a valid file name.");
+    if (!canStart(Lane::Files))
+        return tr("Try again once the work under way is done.");
+    if (!QDir::isAbsolutePath(folder) || !QFileInfo(folder).isDir() || inTrash(folder))
+        return tr("Files can't be made here.");
+    const QString destination = QDir(folder).filePath(clean);
+    bool made;
+    if (source.isEmpty()) {
+        QFile file(destination);
+        made = file.open(QIODevice::WriteOnly | QIODevice::NewOnly);
+    } else {
+        const QString root = templatesRoot();
+        const QFileInfo file(QDir(root).filePath(source));
+        if (root.isEmpty() || !file.isFile() || file.isSymLink() || !file.canonicalFilePath().startsWith(root + '/'))
+            return tr("This template is no longer available.");
+        made = QFile::copy(file.absoluteFilePath(), destination);
+    }
+    if (!made)
+        return taken(destination) ? tr("%1 already exists here.").arg(clean) : tr("Couldn't create a file here.");
+    remember({MakingDocument, clean, 1, {identified({true, destination, {}})}});
+    emit done(folder, clean);
+    return {};
+}
+
 QString FileOps::createFolder(const QString &folder, const QString &name) {
     const QString clean = name.trimmed();
     if (clean.isEmpty())
@@ -2385,6 +2433,7 @@ QString FileOps::undoName() const {
     case Moving: return tr("Undo Move");
     case Copying: return tr("Undo Copy");
     case Duplicating: return tr("Undo Duplicate");
+    case MakingDocument: return tr("Undo New Document");
     case MakingFolder: return tr("Undo New Folder");
     case Compressing: return tr("Undo Compress");
     case Extracting: return tr("Undo Extract");
@@ -2406,6 +2455,7 @@ static QString didMessage(const FileOps::Change &change, bool undoing) {
         return undoing ? FileOps::tr("Undid copying %Ln items.", "", n) : FileOps::tr("Redid copying %Ln items.", "", n);
     case FileOps::Duplicating:
         return undoing ? FileOps::tr("Undid duplicating %1.").arg(name) : FileOps::tr("Redid duplicating %1.").arg(name);
+    case FileOps::MakingDocument:
     case FileOps::MakingFolder:
         return undoing ? FileOps::tr("Undid making %1.").arg(name) : FileOps::tr("Redid making %1.").arg(name);
     case FileOps::Compressing:
