@@ -40,6 +40,10 @@ It always starts from a finished Reynard image, never from Fedora's:
 ARG REYNARD_IMAGE
 FROM ${REYNARD_IMAGE}
 
+# The repositories Reynard is built with, for this build only. Without the #, dnf
+# finds their packages too; conflicts between them are yours to sort out.
+# RUN cp /usr/share/reynard/image/repos/*.repo /etc/yum.repos.d/
+
 # Your changes go here.
 RUN dnf -y install htop
 
@@ -53,6 +57,10 @@ RUN bootc container lint
 - The tested image's signature is checked before anything is built on it (see 1 [below](#found-before-building-it)).
 - Before the result is used, it is checked to still be Reynard: the desktop's packages, its kernel and its boot files are there, and `bootc container lint` passes. A Containerfile that starts from something else, or removes part of the desktop, stops there with the reason, and the running system stays as it is.
 - When a new image makes the Containerfile fail, the update says so and keeps the current system. `reynard image custom --off` goes back to the list as it was, and keeps the file for later.
+
+### The repositories we build with
+
+Our build deletes its extra repositories when it is done, and the installed system never has them. Their files, with the order our build gives them, are kept in `/usr/share/reynard/image/repos/`, where `dnf` doesn't look. The one line in the Containerfile copies them in, for somebody who wants everything our build can reach. They are deleted again after the last layer, as in our own build. No command turns them on, and the package list never uses them.
 
 ## Files
 
@@ -107,7 +115,7 @@ Looked for in our image and code on 2027-01-01.
 | 5 | A package isn't in the repositories, when it is added or at a later update | `dnf` stops at a name it can't find, and the whole build with it | `add` looks it up at once. If it isn't there, it offers to leave it out, or points to an own Containerfile. An update asks the same; with nobody to ask, it keeps the current system and notifies |
 | 6 | The update check, and the edition Settings shows, read the name of the image the system came from, which is a local one after a build | `reynard-update-available`, `reynard-update-image-current` | A build records the edition and the image it started from, and both read that |
 | 7 | Old builds fill the drive | Every build leaves layers behind | Our builds have a storage of their own, apart from the user's Podman images, which are never touched. Only the last build is kept, with the layers the next one reuses. To be tried: `bootc` taking an image from there |
-| 8 | Steam, HandBrake and others aren't found | The image keeps Fedora's repositories only. Negativo17's has HandBrake, and its Steam one Steam; both install on our image without a conflict | The repositories we build with are shipped turned off, for image builds only. `reynard image repo` lists them and turns one on or off, and `add` offers it when a package is only there. Not the kernel modules' or NVIDIA's, which the image takes care of. Any other repository takes a Containerfile |
+| 8 | Steam, HandBrake and others aren't found | The repositories we build with are deleted at the end of our build, which leaves Fedora's. Negativo17's have both | That stays so: `search` and `add` know only the repositories the image has, and point to `reynard software`, Flathub or an own Containerfile. Ours are offered only in an own Containerfile ([above](#the-repositories-we-build-with)), as mixing them takes care with conflicts and with which one comes first |
 | 9 | Another kernel would be left without our signed modules | Modules are built for one exact kernel | The list refuses kernels; the check after a build refuses a kernel without them |
 | 10 | A package changes what starts the computer, and the boot files don't have it | `initramfs.sh` runs before the added packages | The boot files are made again when something they are made from has changed |
 | 11 | Two builds, or a build and an update, at once; a laptop that sleeps in the middle | The update has a lock, a build would not | The build takes the update's lock, and the computer is kept awake. After a power cut, the next build goes on from the last finished step |
