@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.Ui as Ui
 
 // A bar panel opening ends launch feedback, as when Agent answers with the
 // agents panel before an agent is set up.
@@ -19,9 +20,9 @@ ShellRoot {
     result.setText(JSON.stringify({ ok: failures.length === 0, failures: failures }))
   }
 
-  QtObject {
+  Ui.BarHost {
     id: fakeBar
-    property var activePopout: null
+    activePopout: null
   }
 
   QtObject {

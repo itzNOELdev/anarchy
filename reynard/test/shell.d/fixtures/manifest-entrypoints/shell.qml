@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import qs.Ui as Ui
 
 ShellRoot {
   id: root
@@ -151,16 +152,16 @@ ShellRoot {
     function updateEntryInline(moduleName, settings) { return true }
   }
 
-  QtObject {
+  Ui.BarHost {
     id: fakeBar
-    property bool vertical: false
-    property int barSize: 26
+    vertical: false
+    barSize: 26
     property string reynardPath: root.rootPath
-    property string fontFamily: "monospace"
-    property color foreground: "white"
-    property color background: "black"
-    property color urgent: "red"
-    property var shell: mockShell
+    fontFamily: "monospace"
+    foreground: "white"
+    background: "black"
+    urgent: "red"
+    shell: mockShell
     function run(command) {}
     function showTooltip(target, text) {}
     function hideTooltip(target) {}

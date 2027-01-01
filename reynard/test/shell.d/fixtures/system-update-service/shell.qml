@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Ui as Ui
 
 ShellRoot {
   id: root
@@ -99,18 +100,18 @@ ShellRoot {
     }
   }
 
-  QtObject {
+  Ui.BarHost {
     id: mockBar
-    property bool vertical: false
-    property int barSize: 26
+    vertical: false
+    barSize: 26
     property string reynardPath: root.rootPath
-    property string fontFamily: "monospace"
-    property color foreground: "white"
-    property color barForeground: "white"
-    property color background: "black"
-    property color urgent: "red"
-    property bool foregroundAnimationEnabled: false
-    property var shell: mockShell
+    fontFamily: "monospace"
+    foreground: "white"
+    barForeground: "white"
+    background: "black"
+    urgent: "red"
+    foregroundAnimationEnabled: false
+    shell: mockShell
     function run(command) {}
     function showTooltip(target, text) {}
     function hideTooltip(target) {}

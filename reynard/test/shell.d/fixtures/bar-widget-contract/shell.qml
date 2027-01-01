@@ -359,20 +359,20 @@ ShellRoot {
     function updateEntryInline(moduleName, settings) { return true }
   }
 
-  QtObject {
+  BarHost {
     id: fakeBar
-    property bool vertical: false
-    property bool barHidden: false
-    property bool sessionLocked: false
-    property int barSize: 26
+    vertical: false
+    barHidden: false
+    sessionLocked: false
+    barSize: 26
     property string reynardPath: root.rootPath
-    property string fontFamily: "monospace"
-    property color foreground: "white"
-    property color barForeground: "white"
-    property bool foregroundAnimationEnabled: true
-    property color background: "black"
-    property color urgent: "red"
-    property var shell: mockShell
+    fontFamily: "monospace"
+    foreground: "white"
+    barForeground: "white"
+    foregroundAnimationEnabled: true
+    background: "black"
+    urgent: "red"
+    shell: mockShell
     function run(command) {}
     function showTooltip(target, text) {}
     function hideTooltip(target) {}

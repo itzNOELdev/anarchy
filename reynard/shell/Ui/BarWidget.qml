@@ -24,7 +24,7 @@ import qs.Commons
 Item {
   id: root
 
-  property QtObject bar: null
+  property BarHost bar: null
   property string moduleName: ""
   property var settings: ({})
   property string fixedEdge: "center"

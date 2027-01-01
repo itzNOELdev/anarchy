@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Commons
 import qs.Commons as Commons
+import qs.Ui as Ui
 import "mocks"
 import "network" as Network
 import "network/Model.js" as Model
@@ -25,16 +26,16 @@ ShellRoot {
   Item {
     Network.Panel {
       id: panel
-      bar: QtObject {
-        property color foreground: Commons.Color.foreground
-        property color barForeground: Commons.Color.foreground
-        property color urgent: Commons.Color.urgent
-        property string fontFamily: Style.font.family
-        property string position: "top"
-        property int barSize: 24
-        property bool vertical: false
-        property bool foregroundAnimationEnabled: false
-        property var activePopout: null
+      bar: Ui.BarHost {
+        foreground: Commons.Color.foreground
+        barForeground: Commons.Color.foreground
+        urgent: Commons.Color.urgent
+        fontFamily: Style.font.family
+        position: "top"
+        barSize: 24
+        vertical: false
+        foregroundAnimationEnabled: false
+        activePopout: null
         function requestPopout(owner) { activePopout = owner }
         function releasePopout(owner) { activePopout = null }
         function registerClickTarget(target) {}

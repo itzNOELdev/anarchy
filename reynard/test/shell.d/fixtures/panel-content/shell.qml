@@ -25,12 +25,12 @@ ShellRoot {
     Item { id: icon; width: 30; height: 30 }
   }
 
-  QtObject {
+  BarHost {
     id: barApi
-    property string position: "top"
-    property int barSize: 30
-    property var activePopout: null
-    property var layoutConfig: null
+    position: "top"
+    barSize: 30
+    activePopout: null
+    layoutConfig: null
     function requestPopout(key) { activePopout = key }
     function releasePopout(key) { activePopout = null }
   }

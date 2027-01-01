@@ -9,7 +9,7 @@ PopupWindow {
   id: root
 
   required property Item anchorItem
-  required property QtObject bar
+  required property BarHost bar
   property var owner: null
   property int margin: Style.gapsOut
   property int padding: Style.spacing.popupPadding
@@ -33,7 +33,7 @@ PopupWindow {
   // included. The bar window's size trails the strip while it settles into
   // a new edge or thickness, so the window can lag the bar.
   readonly property real barThickness: !bar ? 0
-    : (typeof bar.barSizeFor === "function" && popupScreen ? bar.barSizeFor(popupScreen.name) : bar.barSize)
+    : (popupScreen ? bar.barSizeFor(popupScreen.name) : bar.barSize)
   readonly property real availableCardWidth: screenW > 0
     ? Math.max(120, screenW - ((bar && (bar.position === "left" || bar.position === "right")) ? barThickness : 0) - root.margin * 2)
     : 0

@@ -1,6 +1,7 @@
 module qs.Ui
 
 Arrival 1.0 Arrival.qml
+BarHost 1.0 BarHost.qml
 BarIndicator 1.0 BarIndicator.qml
 BarIconButton 1.0 BarIconButton.qml
 BarIconContent 1.0 BarIconContent.qml

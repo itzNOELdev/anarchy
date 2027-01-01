@@ -12,7 +12,7 @@ import qs.Commons as Commons
 import qs.Ui
 import "BarModel.js" as BarModel
 
-Item {
+BarHost {
   id: root
 
   // The reynard-shell host injects reynardPath from REYNARD_PATH.
@@ -29,7 +29,6 @@ Item {
   property var barConfig: ({})
   // Injected by the host shell. Used for shell-wide actions such as opening
   // settings and persisting inline widget state.
-  property var shell: null
   // Manifest for the active bar option. Present for custom bars and useful for
   // diagnostics; the built-in bar does not otherwise need it.
   property var manifest: null
@@ -42,8 +41,7 @@ Item {
   // Mirrors the on-disk `bar-off` flag so the user can hide the bar without
   // killing the entire shell. Hidden panels stay mapped but park off-screen
   // without an exclusion zone; updated by the FileView watcher further down.
-  property bool barHidden: false
-  readonly property bool sessionLocked: !!(root.shell && root.shell.sessionLocked)
+  sessionLocked: !!(root.shell && root.shell.sessionLocked)
   property string home: Quickshell.env("HOME")
   property string stateHome: home + "/.local/state"
   property string reynardConfigDir: home + "/.config/reynard"
@@ -52,10 +50,9 @@ Item {
     background: "none",
     layout: { left: [], centerBegin: [], center: [], centerEnd: [], right: [] }
   })
-  property var layoutConfig: fallbackBarConfig.layout
+  layoutConfig: fallbackBarConfig.layout
   property bool requestedTransparent: false
   property bool useTransparentForeground: false
-  property bool transparent: false
   // A soft edge gradient behind a clear bar when the wallpaper strip cannot
   // hold readable contrast on its own, matching the dock's mist.
   property bool barMist: false
@@ -72,17 +69,16 @@ Item {
   // editing shell.json skips the CLI, so the bar syncs Hyprland's blur itself.
   property string glassSyncedLook: ""
   property int barConfigSerial: 0
-  property string position: "top"
   // Resolves through fontconfig at paint time (Style.font.family defaults
   // to "monospace"), so changing the system font (via `reynard-font-set`)
   // updates the bar without a reload.
-  property string fontFamily: Style.font.family
+  fontFamily: Style.font.family
   // Bound to the central Color singleton so the bar tracks shell.toml's
   // [bar] section. Property names kept for the rest of this file's bindings.
   property color themeForeground: Commons.Color.bar.text
   property color themeContrastForeground: Commons.Color.background
   property color transparentForeground: Commons.Color.bar.text
-  property color foreground: themeForeground
+  foreground: themeForeground
   // While the Quake console is down, a clear or glassy bar fills in with the
   // theme background so it reads as the top of the console panel rather than a
   // strip of dimmed wallpaper, and its text goes back to the theme color. Every
@@ -120,12 +116,12 @@ Item {
   readonly property bool consoleFading: consoleBlendAnimation.running || consoleBlend !== (consoleShown ? 1 : 0)
 
   // Alpha is mixed too, so translucent theme text stays translucent.
-  property color barForeground: useTransparentForeground ? Util.mix(transparentForeground, themeForeground, consoleBlend) : themeForeground
+  barForeground: useTransparentForeground ? Util.mix(transparentForeground, themeForeground, consoleBlend) : themeForeground
   property bool foregroundAnimationWanted: true
-  readonly property bool foregroundAnimationEnabled: foregroundAnimationWanted && !consoleFading
-  property color background: Commons.Color.bar.background
+  foregroundAnimationEnabled: foregroundAnimationWanted && !consoleFading
+  background: Commons.Color.bar.background
   readonly property color glassBackground: Qt.rgba(background.r, background.g, background.b, Math.min(background.a, 0.35))
-  property color urgent: Commons.Color.bar.active
+  urgent: Commons.Color.bar.active
 
   // A theme change cross-fades the bar's colors. Cycling the background
   // between opaque, glassy and clear jumps, text color included.
@@ -145,7 +141,6 @@ Item {
   property string pendingTooltipText: ""
   property bool tooltipShown: false
   property int tooltipRequest: 0
-  property var activePopout: null
   // Where the open panel's card stands, and in which section of the bar, so
   // a panel taking over in the same section can start its card from there.
   property var popoutCard: null
@@ -160,7 +155,7 @@ Item {
     return ""
   }
 
-  function popoutAlignOf(owner) {
+  function popoutAlignOf(owner) { // qmllint disable shadow
     for (var i = 0; i < moduleSlots.length; i++) {
       var slot = moduleSlots[i]
       if (slot && slot.activeItem === owner) return BarModel.popoutAlign(slot.region, slot.trayHostRegion)
@@ -170,7 +165,7 @@ Item {
 
   // Reported by the open panel. Only a screen name and four numbers are kept,
   // whoever reports them; the section comes from the bar's own layout.
-  function notePopoutCard(card) {
+  function notePopoutCard(card) { // qmllint disable shadow
     popoutCard = card ? { screen: String(card.screen || ""), section: popoutSectionOf(activePopout),
                           x: Number(card.x) || 0, y: Number(card.y) || 0,
                           width: Number(card.width) || 0, height: Number(card.height) || 0 } : null
@@ -178,17 +173,17 @@ Item {
 
   // The last card, copied, for a panel taking over in the same section: one
   // switching across the bar opens fresh instead of flying the card over it.
-  function popoutCardFor(owner) {
+  function popoutCardFor(owner) { // qmllint disable shadow
     var card = popoutCard
     if (!card || !card.section || card.section !== popoutSectionOf(owner)) return null
     return { screen: card.screen, x: card.x, y: card.y, width: card.width, height: card.height }
   }
   // A widget is being dragged that could go into the tray section, so the
   // tray's drawer opens to show where.
-  readonly property bool traySectionDragActive: !!barDragSource && !barDragSource.hostsTraySection
+  traySectionDragActive: !!barDragSource && !barDragSource.hostsTraySection
   // An open panel from a widget in the tray section keeps the tray's drawer
   // open, so the panel's widget stays on screen under it.
-  readonly property bool traySectionPopoutOpen: {
+  traySectionPopoutOpen: {
     var owner = activePopout
     if (!owner) return false
     for (var i = 0; i < moduleSlots.length; i++) {
@@ -259,7 +254,6 @@ Item {
   property string barMoveCandidate: ""
   property var barMoveWindow: null
   property var barMoveScreen: null
-  property var clickTargets: []
   // Every widget's place on every bar surface (ModuleSlot), and every widget
   // itself (WidgetHost), which its slot borrows from its surface's pool.
   property var moduleSlots: []
@@ -504,14 +498,14 @@ Item {
     pluginBarApis = ({})
   }
 
-  function registerClickTarget(target) {
+  function registerClickTarget(target) { // qmllint disable shadow
     if (!target || clickTargets.indexOf(target) !== -1) return
     var next = clickTargets.slice()
     next.push(target)
     clickTargets = next
   }
 
-  function unregisterClickTarget(target) {
+  function unregisterClickTarget(target) { // qmllint disable shadow
     var next = clickTargets.filter(function(item) { return item !== target })
     clickTargets = next
   }
@@ -615,7 +609,7 @@ Item {
     return target && target.QsWindow ? target.QsWindow.window : null
   }
 
-  function targetBelongsToWindow(target, window) {
+  function targetBelongsToWindow(target, window) { // qmllint disable shadow
     return !!target && !!window && targetWindow(target) === window
   }
 
@@ -764,7 +758,7 @@ Item {
     }, Qt.size(grabWidth, grabHeight))
   }
 
-  function requestPopout(owner) {
+  function requestPopout(owner) { // qmllint disable shadow
     if (activePopout === owner) return
     if (activePopout) {
       if ("closeForPopoutSwitch" in activePopout) activePopout.closeForPopoutSwitch()
@@ -773,7 +767,7 @@ Item {
     activePopout = owner
   }
 
-  function releasePopout(owner) {
+  function releasePopout(owner) { // qmllint disable shadow
     if (activePopout === owner) activePopout = null
   }
 
@@ -794,8 +788,8 @@ Item {
     }
   }
 
-  readonly property bool vertical: position === "left" || position === "right"
-  readonly property int barSize: vertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal
+  vertical: position === "left" || position === "right"
+  barSize: vertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal
 
   // Display cutouts (a camera notch) the platform's own package describes in
   // the fixed platform root, which no environment variable moves. Most machines
@@ -858,7 +852,7 @@ Item {
     return sizes
   }
 
-  function barSizeFor(screenName) {
+  function barSizeFor(screenName) { // qmllint disable shadow
     return BarModel.barSizeFor(root.screenBarSizes, screenName, root.barSize)
   }
 
@@ -979,7 +973,7 @@ Item {
     return slot ? String(slot.moduleName || "") : ""
   }
 
-  function switchPanelFrom(owner, direction) {
+  function switchPanelFrom(owner, direction) { // qmllint disable shadow
     if (!owner) return false
 
     var currentSlot = null
@@ -1014,7 +1008,7 @@ Item {
 
   // Every live instance of a widget id. A bar surface is built per monitor, so
   // a widget that appears once in the layout is still live once per screen.
-  function moduleWidgets(pluginId) {
+  function moduleWidgets(pluginId) { // qmllint disable shadow
     var id = String(pluginId || "")
     var items = []
     if (!id) return items
@@ -1123,7 +1117,7 @@ Item {
 
   Component.onCompleted: applyBarConfig()
 
-  function run(command) {
+  function run(command) { // qmllint disable shadow
     if (!command) return
 
     Util.execDetached(command)
@@ -1810,7 +1804,7 @@ Item {
       process.running = true
   }
 
-  function showTooltip(target, text) {
+  function showTooltip(target, text) { // qmllint disable shadow
     // The delay only guards the first tooltip against a passing pointer. Once
     // one is up, or was a moment ago, the next icon's shows at once, so
     // sliding along the bar reads each label without waiting on every one.
@@ -1842,7 +1836,7 @@ Item {
     })
   }
 
-  function hideTooltip(target) {
+  function hideTooltip(target) { // qmllint disable shadow
     if (tooltipTarget !== target && pendingTooltipTarget !== target) return
 
     tooltipRequest += 1

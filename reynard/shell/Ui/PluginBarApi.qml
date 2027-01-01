@@ -5,30 +5,11 @@ import QtQuick
 // state is mirrored by Bar.qml and operations are delegated through scoped
 // callbacks. The facade avoids direct host-Bar injection; it cannot isolate a
 // visual child from the parent hierarchy of the QML scene that renders it.
-QtObject {
+BarHost {
   id: api
 
   required property string pluginId
   required property string moduleName
-  property var shell: null
-
-  property color foreground: "transparent"
-  property color barForeground: "transparent"
-  property color background: "transparent"
-  property color urgent: "transparent"
-  property string fontFamily: ""
-  property string position: "top"
-  property bool vertical: false
-  property bool barHidden: false
-  property bool sessionLocked: false
-  property int barSize: 0
-  property bool transparent: false
-  property bool foregroundAnimationEnabled: true
-  property bool traySectionDragActive: false
-  property bool traySectionPopoutOpen: false
-  property var activePopout: null
-  property var clickTargets: []
-  property var layoutConfig: ({})
   readonly property var foreignPopoutMarker: ({ foreign: true })
 
   property var _showTooltip: null
@@ -45,6 +26,7 @@ QtObject {
   property var _moduleWidgets: null
   property var _run: null
 
+  // qmllint disable shadow
   function showTooltip(target, text) {
     if (_showTooltip) _showTooltip(target, String(text || ""))
   }
@@ -73,7 +55,6 @@ QtObject {
     if (_notePopoutCard) _notePopoutCard(card)
   }
 
-  // Where the last panel's card stood, if it was in this owner's section.
   function popoutCardFor(owner) {
     return _popoutCardFor ? _popoutCardFor(owner) : null
   }
@@ -97,4 +78,5 @@ QtObject {
   function run(command) {
     if (_run) _run(String(command || ""))
   }
+  // qmllint enable shadow
 }

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Commons as Commons
+import qs.Ui as Ui
 
 ShellRoot {
   id: root
@@ -73,15 +74,15 @@ ShellRoot {
     }
   }
 
-  QtObject {
+  Ui.BarHost {
     id: mockBar
-    property bool vertical: false
-    property int barSize: 26
-    property string fontFamily: "monospace"
-    property color barForeground: "white"
-    property color urgent: "red"
-    property bool foregroundAnimationEnabled: false
-    property var shell: mockShell
+    vertical: false
+    barSize: 26
+    fontFamily: "monospace"
+    barForeground: "white"
+    urgent: "red"
+    foregroundAnimationEnabled: false
+    shell: mockShell
     function run(command) {
       root.commands.push(String(command))
     }

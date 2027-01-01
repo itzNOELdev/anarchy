@@ -40,7 +40,7 @@ PanelWindow {
   id: root
 
   required property Item anchorItem
-  required property QtObject bar
+  required property BarHost bar
   property var owner: null
   property int margin: Style.gapsOut
   property int padding: Style.spacing.popupPadding
@@ -272,7 +272,7 @@ PanelWindow {
   // still consistent with the bar content origin, so it's accurate for
   // centering the card under the icon.
   readonly property real barThickness: !bar ? 0
-    : (typeof bar.barSizeFor === "function" && screen ? bar.barSizeFor(screen.name) : bar.barSize)
+    : (screen ? bar.barSizeFor(screen.name) : bar.barSize)
   // Bar window dimensions, only for mapping overlay coordinates into
   // bar-window content coordinates in barPoint() below.
   readonly property real barW: anchorWindow ? anchorWindow.width : screenW
