@@ -1374,6 +1374,7 @@ QVariant Store::list(const QString &name) {
         const QString product = readFile("/sys/class/dmi/id/product_name").trimmed();
         const double uptime = readFile("/proc/uptime").section(' ', 0, 0).toDouble();
         return entry({{"reynard", output("reynard-version", {})}, {"channel", output("reynard-channel-current", {})},
+                      {"admin", (" " + output("id", {"-nG"}).trimmed() + " ").contains(" wheel ")},
                       {"hasWindowsKey", QFileInfo::exists("/sys/firmware/acpi/tables/MSDM")},
                       {"hostname", QSysInfo::machineHostName()}, {"kernel", QSysInfo::kernelVersion()},
                       {"os", QSysInfo::prettyProductName()}, {"model", (vendor + " " + product).simplified()},

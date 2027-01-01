@@ -4,6 +4,14 @@
 
 set -euo pipefail
 
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../default/helpers/as-root.sh"
+
+# What this finds only an administrator can install.
+if ! is_admin; then
+  echo "An administrator updates this computer"
+  exit 1
+fi
+
 updates=()
 # A check that could not run is not "up to date": it exits 2, so the bar keeps
 # what it last knew.

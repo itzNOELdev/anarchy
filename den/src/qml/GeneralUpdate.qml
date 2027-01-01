@@ -8,18 +8,21 @@ SettingsPage {
     lists: ["about", "system"]
 
     readonly property var about: backend.lists.about || ({})
+    readonly property bool admin: page.about.admin !== false
     readonly property var updates: backend.lists.updates || ({})
     readonly property bool checking: backend.busy.indexOf("list:updates") >= 0
 
     SettingsGroup {
         separated: false
-        footer: qsTr("Updates run in a terminal so you can follow along and answer any questions. Reynard updates the system, its apps, and itself together.")
+        footer: page.admin ? qsTr("Updates run in a terminal so you can follow along and answer any questions. Reynard updates the system, its apps, and itself together.")
+                           : qsTr("An administrator updates the system. Here you update your own apps and tools, in a terminal where you can follow along.")
         InfoRow {
             label: qsTr("Reynard")
             value: page.about.reynard || ""
             sublabel: page.about.channel ? qsTr("%1 channel").arg(page.about.channel) : ""
         }
         ButtonRow {
+            visible: page.admin
             label: page.checking ? qsTr("Checking…")
                  : !page.updates.checked ? qsTr("Check whether an update is waiting")
                  : page.updates.available ? qsTr("An update is available")
@@ -30,7 +33,7 @@ SettingsPage {
             onClicked: backend.load("updates")
         }
         ButtonRow {
-            label: qsTr("Update the system")
+            label: page.admin ? qsTr("Update the system") : qsTr("Update your apps")
             text: qsTr("Update Now")
             highlighted: page.updates.available === true
             onClicked: backend.act("launch", ["update"])

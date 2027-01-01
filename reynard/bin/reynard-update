@@ -7,6 +7,8 @@
 
 set -e
 
+source "$REYNARD_PATH/default/helpers/as-root.sh"
+
 update_stay_awake_stopped=0
 sudo_keepalive_pid=""
 
@@ -74,7 +76,11 @@ if [[ ${1:-} == "-y" ]] || reynard-update-confirm; then
   # Each step prints its own outcome on the terminal; nothing here re-reports
   # it. A failed step never stops the later ones.
   image_rc=0
-  reynard-update-image || image_rc=$?
+  if is_admin; then
+    reynard-update-image || image_rc=$?
+  else
+    echo -e "\n$(reynard-i18n update.imageAdmins)"
+  fi
 
   if (( image_rc == 0 )); then
     reynard-done mark first-update

@@ -34,6 +34,7 @@ PY
 }
 
 copy_boundary_file bin/reynard-security-functions
+copy_boundary_file default/helpers/as-root.sh
 
 # The update prints its messages through reynard-i18n, in English here.
 copy_boundary_file bin/reynard-i18n

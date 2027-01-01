@@ -201,7 +201,9 @@ grep -Fx 'mise bun@latest installed' "$test_tmp/out" >/dev/null || fail "later s
 pass "image failure skips clearing indicator, still runs remaining steps, and exits non-zero"
 
 # 4. test_brew_left_alone
-TEST_GROUPS="bo" run_update -y || fail "an update by somebody who is no administrator should exit 0"
+TEST_GROUPS="bo" REYNARD_ADMIN_GROUP=nobody-here run_update -y || fail "an update by somebody who is no administrator should exit 0"
+! grep -q '^bootc upgrade' "$test_tmp/calls" || fail "only an administrator updates the system image" "$(cat "$test_tmp/calls")"
+grep -Fx 'mise up' "$test_tmp/calls" >/dev/null || fail "somebody who is no administrator updates their own tools" "$(cat "$test_tmp/calls")"
 ! grep -q '^brew' "$test_tmp/calls" || fail "only an administrator updates everyone's Homebrew" "$(cat "$test_tmp/calls")"
 TEST_BREW_LIST="" run_update -y || fail "an update with nothing from Homebrew should exit 0"
 ! grep -q '^brew up' "$test_tmp/calls" || fail "Homebrew is left alone with nothing installed" "$(cat "$test_tmp/calls")"
