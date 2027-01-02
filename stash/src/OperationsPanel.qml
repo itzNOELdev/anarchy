@@ -135,6 +135,14 @@ StashDialog {
                             }
                         }
                         PlainButton {
+                            visible: modelData.state === "failed" || modelData.state === "partial"
+                            text: qsTr("Retry")
+                            onClicked: {
+                                if (opsCenter.retryJob(modelData.id))
+                                    dlg.notice = qsTr("Re-queued job. Review destination and conflicts before re-running.")
+                            }
+                        }
+                        PlainButton {
                             visible: !!modelData.error
                             text: qsTr("Copy Error")
                             onClicked: {
@@ -213,13 +221,19 @@ StashDialog {
                     glyph: "back"; rotation: 90; glyphSize: 11; implicitWidth: 22; implicitHeight: 22
                     enabled: qRow.index > 0
                     text: qsTr("Move up")
-                    onClicked: dlg.host.activePane.paneFileOps.moveQueued(qRow.index, -1)
+                    onClicked: {
+                        if (!dlg.host.activePane.paneFileOps.moveQueued(qRow.index, -1))
+                            dlg.notice = qsTr("Can't reorder past a queued transfer sharing the same path.")
+                    }
                 }
                 IconButton {
                     glyph: "forward"; rotation: 90; glyphSize: 11; implicitWidth: 22; implicitHeight: 22
                     enabled: qRow.index < dlg.host.activePane.paneFileOps.queued - 1
                     text: qsTr("Move down")
-                    onClicked: dlg.host.activePane.paneFileOps.moveQueued(qRow.index, 1)
+                    onClicked: {
+                        if (!dlg.host.activePane.paneFileOps.moveQueued(qRow.index, 1))
+                            dlg.notice = qsTr("Can't reorder past a queued transfer sharing the same path.")
+                    }
                 }
                 IconButton {
                     glyph: "close"; glyphSize: 11; implicitWidth: 22; implicitHeight: 22

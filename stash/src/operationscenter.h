@@ -56,6 +56,7 @@ public:
                                qint64 bytes = -1, qint64 totalBytes = -1, const QString &error = {});
     Q_INVOKABLE void finishJob(const QString &id, const QString &state, const QString &error = {});
     Q_INVOKABLE bool dismissJob(const QString &id);
+    Q_INVOKABLE bool retryJob(const QString &id);
     Q_INVOKABLE void clearCompleted();
     Q_INVOKABLE QString errorDetails(const QString &id) const;
     Q_INVOKABLE void rememberDestination(const QString &folder);
@@ -96,6 +97,8 @@ signals:
     void checksumChanged(const QString &path, const QString &algorithm, const QString &digest);
     void jobFailed(const QString &jobId, const QString &label, const QString &error);
     void jobRetired(const QString &jobId);
+    void jobProgressNotice(const QString &jobId, const QString &label, qreal progress);
+    void retryRequested(const QString &jobId, const QString &kind, const QString &destination);
 
 private:
     struct JobRecord {

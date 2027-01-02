@@ -1,11 +1,13 @@
 #pragma once
 
+#include <QFileSystemWatcher>
 #include <QHash>
 #include <QObject>
 #include <QPointer>
 #include <QProcess>
 #include <QStringList>
 #include <QTimer>
+#include <QVariantList>
 #include <QVariantMap>
 
 // Optional, asynchronous, read-only Git repository integration (Phase 15.1-15.2).
@@ -55,6 +57,8 @@ public:
 
     // Returns state string: "", "modified", "added", "deleted", "untracked", "ignored", "conflict".
     Q_INVOKABLE QString statusFor(const QString &path) const;
+    // Sorted changed-files list ({path, relPath, state}) for sortable Git status view (15.1).
+    Q_INVOKABLE QVariantList statusEntries(bool includeIgnored = false) const;
     Q_INVOKABLE QString repoRelativePath(const QString &path) const;
     Q_INVOKABLE void loadDiff(const QString &path);
     Q_INVOKABLE void initRepo(const QString &folder);
@@ -96,6 +100,7 @@ private:
     void saveConfig() const;
     void runQuery(const QString &folder);
     void queryRemote(const QString &repoRoot, quint64 gen);
+    void updateRepoWatcher(const QString &repoRoot);
 
     QString m_gitExe;
     bool m_enabled = false;
@@ -103,6 +108,8 @@ private:
     bool m_loading = false;
     QString m_pendingFolder;
     QTimer m_debounce;
+    QFileSystemWatcher m_repoWatcher;
+    QString m_watchedRepo;
     quint64 m_generation = 0;
     QPointer<QProcess> m_statusProc;
     QPointer<QProcess> m_diffProc;

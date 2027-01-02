@@ -1,6 +1,7 @@
 #include "fileproperties.h"
 
 #include "operationscenter.h"
+#include "previewer.h"
 
 #include <QDir>
 #include <QFile>
@@ -201,16 +202,7 @@ void walkTree(const QString &root, dev_t rootDev, bool includeStats, bool applyM
 }
 
 QVariantMap quickMediaInfo(const QString &path, const QString &mimeName) {
-    QVariantMap out;
-    if (mimeName.startsWith(QLatin1String("image/"))) {
-        QImageReader reader(path);
-        const QSize sz = reader.size();
-        if (sz.isValid()) {
-            out.insert(QStringLiteral("dimensions"), QStringLiteral("%1 × %2").arg(sz.width()).arg(sz.height()));
-            out.insert(QStringLiteral("format"), QString::fromLatin1(reader.format()).toUpper());
-        }
-    }
-    return out;
+    return Previewer::inspectMediaMetadata(path, mimeName);
 }
 
 } // namespace

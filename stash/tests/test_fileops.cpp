@@ -6534,14 +6534,18 @@ private slots:
         Plugins plugins({}, {});
         Windows windows(&engine, &plugins);
         QVERIFY(windows.latestWindow() == nullptr);
-        // OperationsCenter emits jobFailed/jobRetired for notification routing.
+        // OperationsCenter emits jobFailed/jobRetired/retryRequested for notification & retry routing.
         QSignalSpy failSpy(windows.opsCenter(), &OperationsCenter::jobFailed);
         QSignalSpy retireSpy(windows.opsCenter(), &OperationsCenter::jobRetired);
+        QSignalSpy retrySpy(windows.opsCenter(), &OperationsCenter::retryRequested);
         const QString jid = windows.opsCenter()->recordJob(QStringLiteral("copy"), QStringLiteral("Copy Test"), {}, QStringLiteral("running"));
         windows.opsCenter()->finishJob(jid, QStringLiteral("failed"), QStringLiteral("EACCES"));
         QCOMPARE(failSpy.count(), 1);
+        QVERIFY(windows.opsCenter()->retryJob(jid));
+        QCOMPARE(retrySpy.count(), 1);
+        QVERIFY(!windows.opsCenter()->retryJob(jid)); // Now queued, cannot retry again until failed/partial.
         QVERIFY(windows.opsCenter()->dismissJob(jid));
-        QCOMPARE(retireSpy.count(), 1);
+        QCOMPARE(retireSpy.count(), 2); // retry + dismiss both retire stale notification IDs!
 
         // {parent} token in advanced batch rename.
         QTemporaryDir renPar;

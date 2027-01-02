@@ -10,6 +10,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QUrl>
+#include <algorithm>
 
 namespace {
 
@@ -58,6 +59,11 @@ GitProvider::GitProvider(QObject *parent)
         if (!m_pendingFolder.isEmpty())
             runQuery(m_pendingFolder);
     });
+    // Event-driven watcher on .git/HEAD and .git/index (only attached when enabled, 15.2).
+    connect(&m_repoWatcher, &QFileSystemWatcher::fileChanged, this, [this](const QString &) {
+        if (m_enabled && !m_pendingFolder.isEmpty())
+            m_debounce.start();
+    });
 }
 
 GitProvider::~GitProvider() {
@@ -94,6 +100,7 @@ void GitProvider::setEnabled(bool on) {
     saveConfig();
     if (!on) {
         cancelPending();
+        updateRepoWatcher({});
         m_currentRepo = {};
         m_cache.clear();
         m_diffText.clear();
@@ -245,12 +252,14 @@ void GitProvider::runQuery(const QString &folder) {
     bool isWorktree = false;
     const QString root = findRepoRoot(folder, &isWorktree);
     if (root.isEmpty()) {
+        updateRepoWatcher({});
         m_currentRepo = {};
         m_lastError.clear();
         ++m_revision;
         emit statusChanged();
         return;
     }
+    updateRepoWatcher(root);
 
     const quint64 gen = ++m_generation;
     m_loading = true;
@@ -338,6 +347,57 @@ void GitProvider::queryRemote(const QString &repoRoot, quint64 gen) {
     QStringList args = safeGitBaseArgs(repoRoot);
     args << QStringLiteral("config") << QStringLiteral("--get") << QStringLiteral("remote.origin.url");
     proc->start(m_gitExe, args);
+}
+
+void GitProvider::updateRepoWatcher(const QString &repoRoot) {
+    if (m_watchedRepo == repoRoot)
+        return;
+    const QStringList existing = m_repoWatcher.files();
+    if (!existing.isEmpty())
+        m_repoWatcher.removePaths(existing);
+    m_watchedRepo = repoRoot;
+    if (!m_enabled || repoRoot.isEmpty() || isRemoteFsPath(repoRoot))
+        return;
+    QStringList watch;
+    for (const QString &rel : {QStringLiteral(".git/HEAD"), QStringLiteral(".git/index")}) {
+        const QString full = repoRoot + QLatin1Char('/') + rel;
+        if (QFileInfo(full).isFile())
+            watch << full;
+    }
+    if (!watch.isEmpty())
+        m_repoWatcher.addPaths(watch);
+}
+
+QVariantList GitProvider::statusEntries(bool includeIgnored) const {
+    QVariantList out;
+    if (!m_enabled || m_currentRepo.root.isEmpty())
+        return out;
+    auto rank = [](const QString &st) {
+        if (st == QLatin1String("conflict")) return 0;
+        if (st == QLatin1String("modified")) return 1;
+        if (st == QLatin1String("added")) return 2;
+        if (st == QLatin1String("deleted")) return 3;
+        if (st == QLatin1String("untracked")) return 4;
+        return 5;
+    };
+    for (auto it = m_currentRepo.states.cbegin(); it != m_currentRepo.states.cend(); ++it) {
+        if (!includeIgnored && it.value() == QLatin1String("ignored"))
+            continue;
+        out.append(QVariantMap{
+            {QStringLiteral("relPath"), it.key()},
+            {QStringLiteral("path"), m_currentRepo.root + QLatin1Char('/') + it.key()},
+            {QStringLiteral("state"), it.value()},
+            {QStringLiteral("rank"), rank(it.value())},
+        });
+    }
+    std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
+        const QVariantMap ma = a.toMap(), mb = b.toMap();
+        const int ra = ma.value(QStringLiteral("rank")).toInt();
+        const int rb = mb.value(QStringLiteral("rank")).toInt();
+        if (ra != rb) return ra < rb;
+        return ma.value(QStringLiteral("relPath")).toString() < mb.value(QStringLiteral("relPath")).toString();
+    });
+    return out;
 }
 
 QString GitProvider::statusFor(const QString &path) const {

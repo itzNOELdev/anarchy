@@ -817,6 +817,71 @@ static QVariantMap buildMetadata(const FolderModel::Entry &e, const QString &eff
     return meta;
 }
 
+QVariantMap Previewer::inspectMediaMetadata(const QString &path, const QString &mimeName) {
+    QVariantMap meta;
+    if (path.isEmpty() || QFileInfo(path).isDir())
+        return meta;
+    if (mimeName.startsWith(QLatin1String("image/"))) {
+        QImageReader reader(path);
+        const QSize sz = reader.size();
+        if (sz.isValid())
+            meta.insert(QStringLiteral("Dimensions"), QStringLiteral("%1 × %2").arg(sz.width()).arg(sz.height()));
+        const QByteArray fmt = reader.format();
+        if (!fmt.isEmpty())
+            meta.insert(QStringLiteral("Format"), QString::fromLatin1(fmt).toUpper());
+        if (mimeName == QLatin1String("image/jpeg")) {
+            const QVariantMap exif = parseJpegExif(path);
+            if (exif.contains(QStringLiteral("cameraMake")))
+                meta.insert(QStringLiteral("Camera Make"), exif.value(QStringLiteral("cameraMake")));
+            if (exif.contains(QStringLiteral("cameraModel")))
+                meta.insert(QStringLiteral("Camera Model"), exif.value(QStringLiteral("cameraModel")));
+            if (exif.contains(QStringLiteral("exifDate")))
+                meta.insert(QStringLiteral("Taken"), exif.value(QStringLiteral("exifDate")));
+            if (exif.value(QStringLiteral("hasGps")).toBool())
+                meta.insert(QStringLiteral("GPS"), QObject::tr("Present (hidden by default)"));
+        }
+    } else if (mimeName.contains(QLatin1String("executable")) || mimeName.contains(QLatin1String("sharedlib"))) {
+        const QVariantMap elf = parseElfHeader(path);
+        for (auto it = elf.cbegin(); it != elf.cend(); ++it)
+            meta.insert(it.key(), it.value());
+    } else if (mimeName.startsWith(QLatin1String("audio/")) || mimeName.startsWith(QLatin1String("video/"))) {
+        const QString ffprobe = QStandardPaths::findExecutable(QStringLiteral("ffprobe"));
+        if (!ffprobe.isEmpty()) {
+            QProcess p;
+            p.start(ffprobe, {QStringLiteral("-v"), QStringLiteral("error"),
+                              QStringLiteral("-show_entries"), QStringLiteral("format=duration:stream=codec_name,width,height"),
+                              QStringLiteral("-of"), QStringLiteral("default=noprint_wrappers=1"),
+                              path});
+            if (p.waitForFinished(1500) && p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0) {
+                const QStringList lines = QString::fromUtf8(p.readAllStandardOutput()).split('\n', Qt::SkipEmptyParts);
+                QStringList codecs;
+                QString w, h;
+                for (const QString &ln : lines) {
+                    const QString k = ln.section('=', 0, 0);
+                    const QString v = ln.section('=', 1);
+                    if (k == QLatin1String("duration") && !v.isEmpty()) {
+                        bool ok = false;
+                        const double secs = v.toDouble(&ok);
+                        if (ok && secs >= 0)
+                            meta.insert(QStringLiteral("Duration"), QStringLiteral("%1 s").arg(QString::number(secs, 'f', 1)));
+                    } else if (k == QLatin1String("codec_name") && !v.isEmpty() && !codecs.contains(v)) {
+                        codecs << v;
+                    } else if (k == QLatin1String("width") && !v.isEmpty()) {
+                        w = v;
+                    } else if (k == QLatin1String("height") && !v.isEmpty()) {
+                        h = v;
+                    }
+                }
+                if (!w.isEmpty() && !h.isEmpty())
+                    meta.insert(QStringLiteral("Resolution"), w + QStringLiteral(" × ") + h);
+                if (!codecs.isEmpty())
+                    meta.insert(QStringLiteral("Codecs"), codecs.join(QStringLiteral(", ")));
+            }
+        }
+    }
+    return meta;
+}
+
 void Previewer::setIndex(int index, bool report) {
     m_index = index;
     const FolderModel::Entry e = m_entries.at(index);

@@ -13,6 +13,7 @@ StashDialog {
     property int tab: 0 // 0=Drives, 1=Disk Usage
     property string unlockTarget: ""
     property string usageRoot: ""
+    property var usageHistory: []
     property var blockers: []
     property string blockerPath: ""
     property string labelEditKey: ""
@@ -24,6 +25,7 @@ StashDialog {
     function openDialog(startPath, initialTab) {
         tab = initialTab || 0
         usageRoot = startPath || places.home
+        usageHistory = []
         unlockTarget = ""
         blockers = []
         blockerPath = ""
@@ -279,6 +281,16 @@ StashDialog {
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
+            PlainButton {
+                visible: dlg.usageHistory.length > 0
+                text: qsTr("Back")
+                onClicked: {
+                    const prev = dlg.usageHistory[dlg.usageHistory.length - 1]
+                    dlg.usageHistory = dlg.usageHistory.slice(0, dlg.usageHistory.length - 1)
+                    dlg.usageRoot = prev
+                    storage.startDiskUsage(prev)
+                }
+            }
             PlainField {
                 Layout.fillWidth: true
                 text: dlg.usageRoot
@@ -319,7 +331,21 @@ StashDialog {
                         required property var modelData
                         Layout.fillWidth: true
                         spacing: 8
-                        StashText { Layout.preferredWidth: 220; size: 12; elide: Text.ElideMiddle; color: theme.foreground; text: modelData.name }
+                        StashText {
+                            Layout.preferredWidth: 220; size: 12; elide: Text.ElideMiddle
+                            color: modelData.isDir ? theme.accent : theme.foreground
+                            text: (modelData.isDir ? "▸ " : "") + modelData.name
+                            TapHandler {
+                                enabled: !!modelData.isDir
+                                onTapped: {
+                                    const nextHist = dlg.usageHistory.slice()
+                                    nextHist.push(dlg.usageRoot)
+                                    dlg.usageHistory = nextHist
+                                    dlg.usageRoot = modelData.path
+                                    storage.startDiskUsage(modelData.path)
+                                }
+                            }
+                        }
                         Rectangle {
                             Layout.fillWidth: true; implicitHeight: 8; radius: 4; color: Qt.alpha(theme.foreground, 0.14)
                             Rectangle {

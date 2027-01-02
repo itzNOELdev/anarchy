@@ -119,6 +119,20 @@ Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *
     connect(m_opsCenter, &OperationsCenter::jobRetired, this, [](const QString &jobId) {
         Notifications::instance()->retireJob(jobId);
     });
+    // Rate-limited, body-redacted aggregated progress notification for long-running jobs (17.3).
+    connect(m_opsCenter, &OperationsCenter::jobProgressNotice, this,
+            [this](const QString &jobId, const QString &label, qreal progress) {
+                const QString summary = progress >= 0.0
+                    ? tr("%1 (%2%)").arg(label.isEmpty() ? tr("File operation") : label).arg(qRound(progress * 100.0))
+                    : (label.isEmpty() ? tr("File operation in progress") : label);
+                Notifications::instance()->send(
+                    {summary, QString(), false, jobId, true},
+                    this,
+                    [this] {
+                        if (QObject *win = latestWindow())
+                            QMetaObject::invokeMethod(win, "openOperations");
+                    });
+            });
     // Opt-in bidirectional terminal->folder sync with tab validation (15.4).
     connect(m_terminal, &TerminalSession::shellDirectoryChanged, this, [this](quint64 pageId, const QString &path) {
         if (!QFileInfo(path).isDir())

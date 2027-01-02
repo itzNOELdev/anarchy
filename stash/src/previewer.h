@@ -113,6 +113,8 @@ public:
     // Whether `path` names an entry the preview window can open (including
     // dangling symlinks and symlink loops, which show their link status).
     static bool canPreview(const QString &path);
+    // Reusable metadata inspector for Properties dialog (images/EXIF, ELF, audio/video).
+    static QVariantMap inspectMediaMetadata(const QString &path, const QString &mimeName);
 
     Q_INVOKABLE void next();
     Q_INVOKABLE void previous();

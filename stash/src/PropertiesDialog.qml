@@ -24,7 +24,7 @@ StashDialog {
     property int extraWidth: 0
 
     title: info.multi ? qsTr("Properties · %1 items").arg(info.count || 0) : qsTr("Properties")
-    cardWidth: Math.min(760, Math.max(460, 540 + extraWidth))
+    cardWidth: Math.min(Math.max(460, (dlg.Window.window ? dlg.Window.window.width - 48 : 760)), Math.max(460, 540 + extraWidth))
     onScrimClicked: close()
 
     function openFor(pathList) {
@@ -54,8 +54,12 @@ StashDialog {
 
     readonly property var scanData: (typeof fileProps !== "undefined" && fileProps) ? fileProps.scanResult : ({})
     readonly property bool isScanning: (typeof fileProps !== "undefined" && fileProps) ? fileProps.scanning : false
-    readonly property var itemTags: (!info.multi && paths.length === 1 && typeof tagStore !== "undefined" && tagStore)
-        ? tagStore.tagsFor(paths[0]) : []
+    readonly property var itemTagIds: {
+        if (info.multi || paths.length !== 1 || typeof tagStore === "undefined" || !tagStore)
+            return []
+        void tagStore.revision
+        return tagStore.tagsFor(paths[0]).map(t => t.id)
+    }
 
     Keys.onEscapePressed: dlg.close()
 
@@ -76,6 +80,30 @@ StashDialog {
         PlainButton {
             text: dlg.extraWidth > 0 ? qsTr("Compact") : qsTr("Wider")
             onClicked: dlg.extraWidth = dlg.extraWidth > 0 ? 0 : 180
+        }
+        Rectangle {
+            Layout.preferredWidth: 10
+            Layout.preferredHeight: 24
+            color: resizeArea.containsMouse || resizeArea.pressed ? Qt.alpha(theme.accent, 0.35) : "transparent"
+            radius: 3
+            StashText { anchors.centerIn: parent; size: 11; color: theme.secondaryForeground; text: "⋮" }
+            MouseArea {
+                id: resizeArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.SizeHorCursor
+                property real startX: 0
+                property int startExtra: 0
+                onPressed: (mouse) => {
+                    startX = mapToGlobal(mouse.x, mouse.y).x
+                    startExtra = dlg.extraWidth
+                }
+                onPositionChanged: (mouse) => {
+                    if (!pressed) return
+                    const dx = mapToGlobal(mouse.x, mouse.y).x - startX
+                    dlg.extraWidth = Math.max(-80, Math.min(420, Math.round(startExtra + dx * 2)))
+                }
+            }
         }
     }
 
@@ -442,10 +470,27 @@ StashDialog {
             visible: !dlg.info.multi && typeof tagStore !== "undefined" && !!tagStore
             Layout.fillWidth: true
             spacing: 4
-            StashText { size: 11; font.weight: Font.DemiBold; color: theme.secondaryForeground; text: qsTr("Tags") }
-            StashText {
-                Layout.fillWidth: true; size: 12; color: theme.foreground
-                text: dlg.itemTags.length > 0 ? dlg.itemTags.join(", ") : qsTr("No tags")
+            StashText { size: 11; font.weight: Font.DemiBold; color: theme.secondaryForeground; text: qsTr("Tags (click to toggle)") }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+                Repeater {
+                    model: {
+                        if (typeof tagStore === "undefined" || !tagStore) return []
+                        void tagStore.revision
+                        return tagStore.tags
+                    }
+                    PlainButton {
+                        required property var modelData
+                        readonly property bool assigned: dlg.itemTagIds.indexOf(modelData.id) >= 0
+                        text: (assigned ? "● " : "○ ") + modelData.name
+                        primary: assigned
+                        onClicked: {
+                            if (dlg.paths.length === 1)
+                                tagStore.toggle([dlg.paths[0]], modelData.id)
+                        }
+                    }
+                }
             }
         }
 

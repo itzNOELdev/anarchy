@@ -1479,6 +1479,27 @@ bool FileOps::moveQueued(int index, int delta) {
     const int to = qBound(0, index + delta, int(m_queue.size()) - 1);
     if (to == index)
         return false;
+    // Refuse to reorder past a queued transfer sharing or nesting paths (Phase 13.3).
+    auto pathsOverlap = [](const QStringList &a, const QStringList &b) {
+        for (const QString &pa : a) {
+            const QString ca = QDir::cleanPath(pa);
+            const QString caSlash = ca.endsWith('/') ? ca : ca + QLatin1Char('/');
+            for (const QString &pb : b) {
+                const QString cb = QDir::cleanPath(pb);
+                const QString cbSlash = cb.endsWith('/') ? cb : cb + QLatin1Char('/');
+                if (ca == cb || ca.startsWith(cbSlash) || cb.startsWith(caSlash))
+                    return true;
+            }
+        }
+        return false;
+    };
+    const QStringList movingPaths = transferPaths(m_queue.at(index).paths, m_queue.at(index).folder);
+    const int step = (to > index) ? 1 : -1;
+    for (int i = index + step; i != to + step; i += step) {
+        const QStringList otherPaths = transferPaths(m_queue.at(i).paths, m_queue.at(i).folder);
+        if (pathsOverlap(movingPaths, otherPaths))
+            return false;
+    }
     m_queue.move(index, to);
     emit queuedChanged();
     return true;

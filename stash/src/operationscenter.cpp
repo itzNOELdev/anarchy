@@ -126,6 +126,8 @@ void OperationsCenter::updateJob(const QString &id, const QString &state,
             j.etaSeconds = -1;
     }
     emit jobsChanged();
+    if (elapsedMs > 2500 && j.state == QLatin1String("running"))
+        emit jobProgressNotice(j.id, j.label, j.progress);
 }
 
 void OperationsCenter::finishJob(const QString &id, const QString &state, const QString &error) {
@@ -154,6 +156,23 @@ bool OperationsCenter::dismissJob(const QString &id) {
     m_jobs.removeAt(idx);
     emit jobRetired(id);
     emit jobsChanged();
+    return true;
+}
+
+bool OperationsCenter::retryJob(const QString &id) {
+    const int idx = indexOfJob(id);
+    if (idx < 0)
+        return false;
+    JobRecord &j = m_jobs[idx];
+    if (j.state != QLatin1String("failed") && j.state != QLatin1String("partial"))
+        return false;
+    j.state = QStringLiteral("queued");
+    j.error.clear();
+    j.progress = -1.0;
+    j.finishedMs = 0;
+    emit jobRetired(j.id);
+    emit jobsChanged();
+    emit retryRequested(j.id, j.kind, j.destination);
     return true;
 }
 
