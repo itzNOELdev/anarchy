@@ -19,13 +19,20 @@ Rectangle {
     }
     readonly property bool shortWindow: !!host && host.height < Math.round(560 * theme.textScale)
     readonly property bool shown: !chooser && typeof shelf !== "undefined" && !!shelf && shelf.open
+    readonly property int animDuration: theme.reduceMotion || theme.openDuration <= 0
+        ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+    property real reveal: shown ? 1 : 0
+    Behavior on reveal { NumberAnimation { duration: drawer.animDuration; easing.type: Easing.OutCubic } }
+    readonly property real visualHeight: Math.round(height * reveal)
     property string notice: ""
     property int selectedIndex: -1
     property var pendingMovePaths: []
 
-    visible: shown
+    visible: shown || reveal > 0.01
+    enabled: shown
     color: theme.background
     implicitHeight: shortWindow ? Math.min(Math.round(240 * theme.textScale), host.height - 80) : Math.round(188 * theme.textScale)
+    transform: Translate { y: Math.round((1 - drawer.reveal) * drawer.height) }
 
     // Remove confirmed moved entries when the active pane's transfer finishes (8.4).
     Connections {

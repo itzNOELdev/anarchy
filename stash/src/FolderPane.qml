@@ -98,9 +98,11 @@ FocusScope {
     readonly property bool modalOpen: asking || (!!host && (!!host.helpVisible || !!host.chooserAsking))
     readonly property bool typing: modalOpen || pathBar.editing || pathBar.searchFocused || (!!host && !!host.chooserTyping)
     // Whether one of the pane's dialogs is up, waiting on an answer.
-    readonly property bool asking: documentEditor.visible || (!!dialogLoader.item && dialogLoader.item.up)
+    readonly property bool asking: documentEditor.open || (!!dialogLoader.item && dialogLoader.item.up)
                                 || !!fileOps.clash.name
                                 || backend.mounter.asking
+    readonly property int slideDuration: theme.reduceMotion || theme.openDuration <= 0
+        ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
     onAskingChanged: if (!asking) focusView()
     function showFileMenu(item, folder, anchor, at, openedWithShift) {
         fileMenuLoader.active = true
@@ -384,7 +386,7 @@ FocusScope {
         function onRunRequested(path) { pane.openRun(path) }
         function onAboutToLeavePath(oldPath) { pane.saveDirState(oldPath) }
         function onPathChanged() {
-            documentEditor.visible = false
+            documentEditor.open = false
             if (dialogLoader.item && dialogLoader.item.creating)
                 dialogLoader.item.close()
         }
@@ -640,13 +642,25 @@ FocusScope {
         Rectangle {
             id: missingBanner
             objectName: "missingTabBanner"
-            visible: pane.tabMissing
+            readonly property bool open: pane.tabMissing
+            property string heldText: ""
+            onOpenChanged: if (open) heldText = qsTr("Location unavailable: %1").arg(tabs.missingPath(backend.pageId))
+            Component.onCompleted: if (open) heldText = qsTr("Location unavailable: %1").arg(tabs.missingPath(backend.pageId))
+            property real reveal: open ? 1 : 0
+            Behavior on reveal { NumberAnimation { duration: pane.slideDuration; easing.type: Easing.OutCubic } }
+            readonly property int targetHeight: Math.max(Math.round(44 * theme.textScale), Math.ceil(missingRow.implicitHeight) + 12)
+            visible: open || reveal > 0.01
+            enabled: open
+            clip: true
             Layout.fillWidth: true
-            implicitHeight: Math.max(Math.round(44 * theme.textScale), Math.ceil(missingRow.implicitHeight) + 12)
+            implicitHeight: Math.round(targetHeight * reveal)
             color: Qt.alpha(theme.red, 0.12)
             RowLayout {
                 id: missingRow
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: missingBanner.targetHeight
                 anchors.leftMargin: 20
                 anchors.rightMargin: 12
                 spacing: 8
@@ -655,7 +669,7 @@ FocusScope {
                     Layout.fillWidth: true
                     elide: Text.ElideMiddle
                     color: theme.brightForeground
-                    text: pane.tabMissing ? qsTr("Location unavailable: %1").arg(tabs.missingPath(backend.pageId)) : ""
+                    text: missingBanner.open ? qsTr("Location unavailable: %1").arg(tabs.missingPath(backend.pageId)) : missingBanner.heldText
                 }
                 PlainButton {
                     text: qsTr("Retry")
@@ -673,45 +687,60 @@ FocusScope {
         }
         // A document in this folder can be named in place. Other columns
         // use the naming dialog so the field never appears in the wrong one.
-        ColumnLayout {
+        Item {
             id: documentEditor
-            visible: false
-            Layout.fillWidth: true
-            Layout.margins: 8
+            property bool open: false
             property string source
             property string problem
+            property real reveal: open ? 1 : 0
+            Behavior on reveal { NumberAnimation { duration: pane.slideDuration; easing.type: Easing.OutCubic } }
+            readonly property int targetHeight: Math.ceil(documentEditorCol.implicitHeight) + 16
+            visible: open || reveal > 0.01
+            enabled: open
+            clip: true
+            Layout.fillWidth: true
+            implicitHeight: Math.round(targetHeight * reveal)
             function begin(templateName) {
                 source = templateName
                 problem = ""
                 documentName.text = source ? source.slice(source.lastIndexOf("/") + 1) : qsTr("Untitled")
-                visible = true
+                open = true
                 documentName.forceActiveFocus()
                 const dot = fileOps.extensionStart(documentName.text, false)
                 documentName.select(0, dot > 0 ? dot : documentName.length)
             }
             function submit() {
                 problem = fileOps.createDocument(backend.path, documentName.text, source)
-                if (!problem) visible = false
+                if (!problem) open = false
             }
-            Keys.onEscapePressed: visible = false
-            RowLayout {
-                Layout.fillWidth: true
-                PlainField {
-                    id: documentName
+            Keys.onEscapePressed: open = false
+            ColumnLayout {
+                id: documentEditorCol
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
+                anchors.bottomMargin: 8
+                RowLayout {
                     Layout.fillWidth: true
-                    Layout.minimumWidth: 0
-                    placeholderText: qsTr("File name")
-                    onAccepted: documentEditor.submit()
+                    PlainField {
+                        id: documentName
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        placeholderText: qsTr("File name")
+                        onAccepted: documentEditor.submit()
+                    }
+                    PlainButton { text: qsTr("Create"); primary: true; onClicked: documentEditor.submit() }
+                    IconButton { glyph: "close"; text: qsTr("Cancel"); onClicked: documentEditor.open = false }
                 }
-                PlainButton { text: qsTr("Create"); primary: true; onClicked: documentEditor.submit() }
-                IconButton { glyph: "close"; text: qsTr("Cancel"); onClicked: documentEditor.visible = false }
-            }
-            StashText {
-                visible: !!documentEditor.problem
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                color: theme.red
-                text: documentEditor.problem
+                StashText {
+                    visible: !!documentEditor.problem
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    color: theme.red
+                    text: documentEditor.problem
+                }
             }
         }
         // Work that ends within a second, as most deletes and copies do,
@@ -803,8 +832,7 @@ FocusScope {
             readonly property bool activeIsError: open ? liveIsError : heldIsError
             readonly property bool activeHasMessage: open ? liveHasMessage : heldHasMessage
             readonly property real workProgress: showingFileWork && typeof fileOps.progress === "number" ? fileOps.progress : -1
-            readonly property int animDuration: theme.reduceMotion || theme.openDuration <= 0
-                ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+            readonly property int animDuration: pane.slideDuration
             property real reveal: open ? 1 : 0
             Behavior on reveal {
                 NumberAnimation {
@@ -935,9 +963,11 @@ FocusScope {
             property bool open: false
             readonly property int rowHeight: Math.round(36 * theme.textScale)
             onFoldsChanged: if (!folds) open = false
+            readonly property int targetHeight: Math.min(Math.min(count, 6) * rowHeight, Math.max(rowHeight, Math.round(pane.height * 0.35)))
             Layout.fillWidth: true
-            implicitHeight: Math.min(Math.min(count, 6) * rowHeight, Math.max(rowHeight, Math.round(pane.height * 0.35)))
-            visible: count > 0
+            implicitHeight: count > 0 ? targetHeight : 0
+            Behavior on implicitHeight { NumberAnimation { duration: pane.slideDuration; easing.type: Easing.OutCubic } }
+            visible: count > 0 || implicitHeight > 0
             clip: true
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
@@ -974,9 +1004,14 @@ FocusScope {
         }
         Rectangle {
             objectName: "queueFold"
+            readonly property int targetHeight: Math.max(queueList.rowHeight, Math.ceil(foldRow.implicitHeight) + 8)
+            property real reveal: queueList.folds ? 1 : 0
+            Behavior on reveal { NumberAnimation { duration: pane.slideDuration; easing.type: Easing.OutCubic } }
             Layout.fillWidth: true
-            implicitHeight: Math.max(queueList.rowHeight, Math.ceil(foldRow.implicitHeight) + 8)
-            visible: queueList.folds
+            implicitHeight: Math.round(targetHeight * reveal)
+            visible: queueList.folds || reveal > 0.01
+            enabled: queueList.folds
+            clip: true
             color: foldMouse.containsMouse ? Qt.alpha(theme.accent, 0.10) : Qt.alpha(theme.accent, 0.05)
             Accessible.role: Accessible.Button
             Accessible.name: queueList.open ? qsTr("Show fewer") : qsTr("Show the whole queue")
@@ -1017,20 +1052,22 @@ FocusScope {
 
         // The trash offers one thing: emptying it.
         Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: Math.max(Math.round(48 * theme.textScale), Math.ceil(emptyTrashButton.implicitHeight) + 12)
             id: trashBar
             readonly property bool available: pane.inTrash && backend.folder.count > 0
+            readonly property int targetHeight: Math.max(Math.round(48 * theme.textScale), Math.ceil(emptyTrashButton.implicitHeight) + 12)
+            property real reveal: available ? 1 : 0
+            Behavior on reveal { NumberAnimation { duration: pane.slideDuration; easing.type: Easing.OutCubic } }
+            Layout.fillWidth: true
+            implicitHeight: Math.round(targetHeight * reveal)
             enabled: available
-            visible: available || opacity > 0
-            opacity: available ? 1 : 0
-            Behavior on opacity {
-                NumberAnimation { duration: theme.reduceMotion ? 0 : trashBar.available ? theme.openDuration : theme.closeDuration; easing.type: Easing.OutCubic }
-            }
+            visible: available || reveal > 0.01
+            clip: true
             color: Qt.alpha(theme.foreground, 0.04)
             PlainButton {
                 id: emptyTrashButton
-                anchors.centerIn: parent
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: Math.round((trashBar.targetHeight - emptyTrashButton.height) / 2)
                 text: qsTr("Empty Trash")
                 onClicked: pane.emptyTrash()
             }
@@ -1204,21 +1241,34 @@ FocusScope {
             objectName: "clipboardBar"
             property bool inspectOpen: false
             readonly property bool shown: !chooser && fileOps.clipboardCount > 0
-            visible: shown
+            property string heldLabel: ""
+            readonly property string liveLabel: fileOps.clipboardMode === "cut"
+                ? qsTr("%Ln cut items ready", "", Number(fileOps.clipboardCount) || 0)
+                : qsTr("%Ln copied items ready", "", Number(fileOps.clipboardCount) || 0)
+            onLiveLabelChanged: if (shown) heldLabel = liveLabel
+            onShownChanged: if (shown) heldLabel = liveLabel
+            Component.onCompleted: if (shown) heldLabel = liveLabel
+            property real reveal: shown ? 1 : 0
+            Behavior on reveal { NumberAnimation { duration: pane.slideDuration; easing.type: Easing.OutCubic } }
+            readonly property int targetHeight: Math.round(32 * theme.textScale)
+            visible: shown || reveal > 0.01
+            enabled: shown
+            clip: true
             Layout.fillWidth: true
-            implicitHeight: Math.round(32 * theme.textScale)
+            implicitHeight: Math.round(targetHeight * reveal)
             color: Qt.alpha(theme.accent, 0.08)
             RowLayout {
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: clipboardBar.targetHeight
                 anchors.leftMargin: 12
                 anchors.rightMargin: 8
                 spacing: 8
                 StashText {
                     size: 12
                     color: theme.brightForeground
-                    text: fileOps.clipboardMode === "cut"
-                        ? qsTr("%Ln cut items ready", "", Number(fileOps.clipboardCount) || 0)
-                        : qsTr("%Ln copied items ready", "", Number(fileOps.clipboardCount) || 0)
+                    text: clipboardBar.shown ? clipboardBar.liveLabel : clipboardBar.heldLabel
                 }
                 StashText {
                     Layout.fillWidth: true
@@ -1245,19 +1295,28 @@ FocusScope {
             }
         }
         Rectangle {
-            visible: clipboardBar.shown && clipboardBar.inspectOpen
+            id: clipboardInspect
+            readonly property bool open: clipboardBar.shown && clipboardBar.inspectOpen
+            property string heldPaths: ""
+            onOpenChanged: if (open) heldPaths = fileOps.clipboardPaths().join("\n")
+            property real reveal: open ? 1 : 0
+            Behavior on reveal { NumberAnimation { duration: pane.slideDuration; easing.type: Easing.OutCubic } }
+            readonly property int targetHeight: Math.min(Math.round(120 * theme.textScale), clipInspectText.implicitHeight + 12)
+            visible: open || reveal > 0.01
             Layout.fillWidth: true
-            implicitHeight: Math.min(Math.round(120 * theme.textScale), clipInspectText.implicitHeight + 12)
+            implicitHeight: Math.round(targetHeight * reveal)
             color: Qt.alpha(theme.foreground, 0.04)
             clip: true
             StashText {
                 id: clipInspectText
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
                 anchors.margins: 6
                 size: 11
                 color: theme.secondaryForeground
                 wrapMode: Text.Wrap
-                text: clipboardBar.shown && clipboardBar.inspectOpen ? fileOps.clipboardPaths().join("\n") : ""
+                text: clipboardInspect.open ? fileOps.clipboardPaths().join("\n") : clipboardInspect.heldPaths
             }
         }
 

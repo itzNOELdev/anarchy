@@ -14,7 +14,14 @@ Rectangle {
     property var host: null
     readonly property bool vtermMode: typeof terminalSession !== "undefined" && !!terminalSession && terminalSession.usingVterm
     readonly property bool shown: typeof terminalSession !== "undefined" && !!terminalSession && terminalSession.enabled && terminalSession.open
-    visible: shown
+    readonly property int targetHeight: Math.round(250 * theme.textScale)
+    readonly property int animDuration: theme.reduceMotion || theme.openDuration <= 0
+        ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+    property real reveal: shown ? 1 : 0
+    Behavior on reveal { NumberAnimation { duration: drawer.animDuration; easing.type: Easing.OutCubic } }
+    visible: shown || reveal > 0.01
+    enabled: shown
+    clip: true
     onShownChanged: {
         if (shown) {
             Qt.callLater(() => {
@@ -25,7 +32,7 @@ Rectangle {
             })
         }
     }
-    height: shown ? Math.round(250 * theme.textScale) : 0
+    height: Math.round(targetHeight * reveal)
     color: theme.background
     border.width: 1
     border.color: Qt.alpha(theme.foreground, 0.16)
@@ -45,7 +52,10 @@ Rectangle {
     }
 
     ColumnLayout {
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: drawer.targetHeight
         anchors.margins: 8
         spacing: 6
 

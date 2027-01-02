@@ -1758,13 +1758,9 @@ private slots:
             QVERIFY(QMetaObject::invokeMethod(listView, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, i)));
             QVERIFY2(row, qPrintable(QString("null row at i=%1 count=%2 listH=%3").arg(i).arg(listView->property("count").toInt()).arg(listView->height())));
             QCOMPARE(row->height(), 68.0);
-            QQuickItem *label = nullptr;
-            for (QQuickItem *child : row->childItems()) {
-                if (child->inherits("QQuickText")) {
-                    label = child;
-                    break;
-                }
-            }
+            QQuickItem *label = findVisibleItem(row, [](QQuickItem *item) {
+                return item->inherits("QQuickText");
+            });
             QVERIFY(label);
             QVERIFY2(row->height() >= label->implicitHeight(),
                      qPrintable(QString("row %1 height %2 < text implicitHeight %3")

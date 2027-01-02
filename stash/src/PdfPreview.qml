@@ -92,13 +92,19 @@ Item {
     }
     Rectangle {
         id: searchBar
-        visible: pdf.searchOpen
+        readonly property int animDuration: theme.reduceMotion || theme.openDuration <= 0
+            ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+        property real reveal: pdf.searchOpen ? 1 : 0
+        Behavior on reveal { NumberAnimation { duration: searchBar.animDuration; easing.type: Easing.OutCubic } }
+        visible: pdf.searchOpen || reveal > 0.01
+        enabled: pdf.searchOpen
         z: 10
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.margins: 12
         width: Math.min(parent.width - 24, Math.round(340 * theme.textScale))
         height: Math.round(38 * theme.textScale)
+        transform: Translate { y: Math.round(-(1 - searchBar.reveal) * (searchBar.height + 16)) }
         radius: Math.min(6, theme.radius)
         color: theme.background
         border.width: 1

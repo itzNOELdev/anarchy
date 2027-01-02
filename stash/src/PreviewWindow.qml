@@ -265,13 +265,20 @@ ApplicationWindow {
 
                 // Metadata sidebar drawer (Phase 12.1 / 12.3), GPS hidden by default.
                 Rectangle {
+                    id: metadataDrawer
                     objectName: "metadataDrawer"
-                    visible: win.infoVisible
+                    readonly property int animDuration: theme.reduceMotion || theme.openDuration <= 0
+                        ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+                    property real reveal: win.infoVisible ? 1 : 0
+                    Behavior on reveal { NumberAnimation { duration: metadataDrawer.animDuration; easing.type: Easing.OutCubic } }
+                    visible: win.infoVisible || reveal > 0.01
+                    enabled: win.infoVisible
                     z: 25
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     anchors.right: parent.right
                     width: Math.min(parent.width * 0.45, Math.round(280 * theme.textScale))
+                    transform: Translate { x: Math.round((1 - metadataDrawer.reveal) * metadataDrawer.width) }
                     color: theme.background
                     border.width: 1
                     border.color: Qt.alpha(theme.foreground, 0.14)

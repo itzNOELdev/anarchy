@@ -81,6 +81,8 @@ Rectangle {
 
     // Collapsible section state persisted under [sidebar] in stash.conf.
     // Smart Folders and Tags start collapsed until the user expands them.
+    readonly property int slideDuration: theme.reduceMotion || theme.openDuration <= 0
+        ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
     property var collapsedSections: ({ smartFolders: true, tags: true })
     function sectionCollapsed(id) {
         return !!collapsedSections[id]
@@ -535,12 +537,37 @@ Rectangle {
                     color: heading.collapsed || chevronBtn.hovered ? theme.foreground : theme.secondaryForeground
                     Behavior on rotation {
                         NumberAnimation {
-                            duration: theme.reduceMotion ? 0 : 120
+                            duration: sidebar.slideDuration
                             easing.type: Easing.OutCubic
                         }
                     }
                 }
             }
+        }
+    }
+
+    component CollapsibleBody: Item {
+        id: body
+        property bool open: true
+        default property alias content: inner.data
+        property real reveal: open ? 1 : 0
+        Behavior on reveal {
+            NumberAnimation {
+                duration: sidebar.slideDuration
+                easing.type: Easing.OutCubic
+            }
+        }
+        Layout.fillWidth: true
+        implicitHeight: Math.round(inner.implicitHeight * reveal)
+        visible: open || reveal > 0.01
+        enabled: open
+        clip: true
+        ColumnLayout {
+            id: inner
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            spacing: 1
         }
     }
 
@@ -759,10 +786,13 @@ Rectangle {
                 textColor: sidebar.target && sidebar.target.path === places.home ? theme.accent : theme.secondaryForeground
                 onLabelClicked: sidebar.go(places.home)
             }
-            Repeater {
-                id: homeRows
-                model: sidebar.homeVisible
-                OrderedPlace { pinned: false }
+            CollapsibleBody {
+                open: sidebar.defaultVisible("home") && !sidebar.sectionHidden("home")
+                Repeater {
+                    id: homeRows
+                    model: sidebar.defaultVisible("home") ? places.places : []
+                    OrderedPlace { pinned: false }
+                }
             }
 
             // Pinned folders from anywhere, kept in Stash's bookmarks. While a
@@ -773,10 +803,13 @@ Rectangle {
                 text: qsTr("Pinned")
                 visible: !sidebar.compact && sidebar.defaultVisible("pinned") && (places.pinned.length > 0 || sidebar.dragging)
             }
-            Repeater {
-                id: pinRows
-                model: sidebar.pinnedVisible
-                OrderedPlace { pinned: true }
+            CollapsibleBody {
+                open: sidebar.defaultVisible("pinned") && !sidebar.sectionHidden("pinned")
+                Repeater {
+                    id: pinRows
+                    model: sidebar.defaultVisible("pinned") ? places.pinned : []
+                    OrderedPlace { pinned: true }
+                }
             }
             Rectangle {
                 Layout.fillWidth: true
@@ -814,25 +847,28 @@ Rectangle {
                 text: qsTr("Views")
                 visible: !sidebar.compact && sidebar.defaultVisible("views")
             }
-            Repeater {
-                id: viewRows
-                model: sidebar.viewsVisible
-                PlaceRow {
-                    id: viewRow
-                    required property var modelData
-                    required property int index
-                    rowIndex: sidebar.viewsAt + index
-                    dropTrashes: modelData.icon === "trash"
-                    text: modelData.action === "network" ? qsTr("Network")
-                        : modelData.action === "nearby" ? qsTr("LocalSend")
-                        : modelData.icon === "trash" ? qsTr("Trash") : qsTr("Recents")
-                    glyph: modelData.icon
-                    active: sidebar.activePath === modelData.path
-                    onClicked: modelData.action ? sidebar.activate(rowIndex) : sidebar.go(modelData.path)
-                    TapHandler {
-                        acceptedButtons: Qt.RightButton
-                        enabled: viewRow.modelData.icon === "recent"
-                        onTapped: (point) => sidebar.showRecentMenu(null, point.scenePosition)
+            CollapsibleBody {
+                open: sidebar.defaultVisible("views") && !sidebar.sectionHidden("views")
+                Repeater {
+                    id: viewRows
+                    model: sidebar.defaultVisible("views") ? sidebar.views : []
+                    PlaceRow {
+                        id: viewRow
+                        required property var modelData
+                        required property int index
+                        rowIndex: sidebar.sectionHidden("views") ? -1 : sidebar.viewsAt + index
+                        dropTrashes: modelData.icon === "trash"
+                        text: modelData.action === "network" ? qsTr("Network")
+                            : modelData.action === "nearby" ? qsTr("LocalSend")
+                            : modelData.icon === "trash" ? qsTr("Trash") : qsTr("Recents")
+                        glyph: modelData.icon
+                        active: sidebar.activePath === modelData.path
+                        onClicked: modelData.action ? sidebar.activate(rowIndex) : sidebar.go(modelData.path)
+                        TapHandler {
+                            acceptedButtons: Qt.RightButton
+                            enabled: viewRow.modelData.icon === "recent"
+                            onTapped: (point) => sidebar.showRecentMenu(null, point.scenePosition)
+                        }
                     }
                 }
             }
@@ -846,84 +882,87 @@ Rectangle {
                 text: qsTr("Devices")
                 visible: !sidebar.compact && sidebar.defaultVisible("devices") && places.devices.length > 0
             }
-            Repeater {
-                id: driveRows
-                model: sidebar.devicesVisible
-                PlaceRow {
-                    id: driveRow
-                    required property var modelData
-                    required property int index
-                    readonly property bool unmounted: !!modelData.volume
-                    readonly property bool mounting: unmounted
-                        && ((places.mounting !== undefined && places.mounting[modelData.volume] !== undefined
-                             && (!modelData.identity || places.mounting[modelData.volume].identity === modelData.identity)
-                             && (!modelData.volumeKey || places.mounting[modelData.volume].volumeKey === modelData.volumeKey))
-                            || sidebar.pendingMounts.some(m => m.volume === modelData.volume
-                                                               && (!m.identity || !modelData.identity || m.identity === modelData.identity)
-                                                               && (!m.volumeKey || !modelData.volumeKey || m.volumeKey === modelData.volumeKey)))
-                    rowIndex: sidebar.devicesAt + index
-                    dropPath: modelData.path
-                    text: modelData.name
-                    glyph: eject.visible || mounting ? "" : modelData.icon
-                    active: !!modelData.path && sidebar.activePath === modelData.path
-                    dimmed: unmounted && !eject.pointerHovered && !mounting
-                    onClicked: sidebar.openDrive(modelData)
-                    detail: {
-                        const freeText = modelData.free < 0 ? "" : Format.free(modelData.free)
-                        // Group partitions beneath their physical drive label when available (Phase 11.3).
-                        const diskName = modelData.disk ? String(modelData.disk).split("/").pop() : ""
-                        const sameDiskCount = diskName ? places.devices.filter(d => d.disk === modelData.disk).length : 0
-                        if (sameDiskCount > 1 && diskName)
-                            return freeText ? (diskName + " · " + freeText) : diskName
-                        return freeText
-                    }
-                    TapHandler {
-                        acceptedButtons: Qt.RightButton
-                        onTapped: (point) => sidebar.showDriveMenu(driveRow.modelData, null, point.scenePosition)
-                    }
-                    IconButton {
-                        id: eject
-                        // Where the drive's own icon is, centered on it.
-                        anchors.left: parent.left
-                        anchors.leftMargin: driveRow.leftPadding + Math.round(9 * theme.textScale) - width / 2
-                        anchors.verticalCenter: parent.verticalCenter
-                        implicitWidth: Math.round(28 * theme.textScale)
-                        implicitHeight: Math.round(28 * theme.textScale)
-                        visible: !driveRow.mounting && (driveRow.unmounted || driveRow.modelData.release !== "")
-                                 && (driveRow.pointerHovered || pointerHovered || driveRow.keyed)
-                        glyph: driveRow.unmounted ? "mount" : "eject"
-                        text: driveRow.unmounted ? qsTr("Mount")
-                            : (driveRow.modelData.release === "eject" ? qsTr("Eject") : qsTr("Unmount"))
-                        onClicked: driveRow.unmounted
-                            ? sidebar.openDrive(driveRow.modelData)
-                            : places.eject(driveRow.modelData.path, driveRow.modelData.identity)
-                    }
-                    Spinner {
-                        id: mountingSpinner
-                        objectName: "mountSpinner"
-                        anchors.centerIn: eject
-                        visible: driveRow.mounting
-                        color: theme.foreground
+            CollapsibleBody {
+                open: sidebar.defaultVisible("devices") && !sidebar.sectionHidden("devices")
+                Repeater {
+                    id: driveRows
+                    model: sidebar.defaultVisible("devices") ? places.devices : []
+                    PlaceRow {
+                        id: driveRow
+                        required property var modelData
+                        required property int index
+                        readonly property bool unmounted: !!modelData.volume
+                        readonly property bool mounting: unmounted
+                            && ((places.mounting !== undefined && places.mounting[modelData.volume] !== undefined
+                                 && (!modelData.identity || places.mounting[modelData.volume].identity === modelData.identity)
+                                 && (!modelData.volumeKey || places.mounting[modelData.volume].volumeKey === modelData.volumeKey))
+                                || sidebar.pendingMounts.some(m => m.volume === modelData.volume
+                                                                   && (!m.identity || !modelData.identity || m.identity === modelData.identity)
+                                                                   && (!m.volumeKey || !modelData.volumeKey || m.volumeKey === modelData.volumeKey)))
+                        rowIndex: sidebar.sectionHidden("devices") ? -1 : sidebar.devicesAt + index
+                        dropPath: modelData.path
+                        text: modelData.name
+                        glyph: eject.visible || mounting ? "" : modelData.icon
+                        active: !!modelData.path && sidebar.activePath === modelData.path
+                        dimmed: unmounted && !eject.pointerHovered && !mounting
+                        onClicked: sidebar.openDrive(modelData)
+                        detail: {
+                            const freeText = modelData.free < 0 ? "" : Format.free(modelData.free)
+                            // Group partitions beneath their physical drive label when available (Phase 11.3).
+                            const diskName = modelData.disk ? String(modelData.disk).split("/").pop() : ""
+                            const sameDiskCount = diskName ? places.devices.filter(d => d.disk === modelData.disk).length : 0
+                            if (sameDiskCount > 1 && diskName)
+                                return freeText ? (diskName + " · " + freeText) : diskName
+                            return freeText
+                        }
+                        TapHandler {
+                            acceptedButtons: Qt.RightButton
+                            onTapped: (point) => sidebar.showDriveMenu(driveRow.modelData, null, point.scenePosition)
+                        }
+                        IconButton {
+                            id: eject
+                            // Where the drive's own icon is, centered on it.
+                            anchors.left: parent.left
+                            anchors.leftMargin: driveRow.leftPadding + Math.round(9 * theme.textScale) - width / 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            implicitWidth: Math.round(28 * theme.textScale)
+                            implicitHeight: Math.round(28 * theme.textScale)
+                            visible: !driveRow.mounting && (driveRow.unmounted || driveRow.modelData.release !== "")
+                                     && (driveRow.pointerHovered || pointerHovered || driveRow.keyed)
+                            glyph: driveRow.unmounted ? "mount" : "eject"
+                            text: driveRow.unmounted ? qsTr("Mount")
+                                : (driveRow.modelData.release === "eject" ? qsTr("Eject") : qsTr("Unmount"))
+                            onClicked: driveRow.unmounted
+                                ? sidebar.openDrive(driveRow.modelData)
+                                : places.eject(driveRow.modelData.path, driveRow.modelData.identity)
+                        }
+                        Spinner {
+                            id: mountingSpinner
+                            objectName: "mountSpinner"
+                            anchors.centerIn: eject
+                            visible: driveRow.mounting
+                            color: theme.foreground
+                        }
                     }
                 }
-            }
 
-            // Saved disconnected network shares with explicit user-initiated reconnect (Phase 11.3).
-            Repeater {
-                model: {
-                    if (!sidebar.defaultVisible("devices") || sidebar.sectionHidden("devices") || !sidebar.target || !sidebar.target.savedServers)
-                        return []
-                    return sidebar.target.savedServers()
-                }
-                PlaceRow {
-                    id: savedServerRow
-                    required property string modelData
-                    text: modelData
-                    glyph: "network"
-                    dimmed: true
-                    status: qsTr("Reconnect")
-                    statusColor: theme.secondaryForeground
-                    onClicked: if (sidebar.target) { sidebar.target.goTyped(savedServerRow.modelData); sidebar.finish() }
+                // Saved disconnected network shares with explicit user-initiated reconnect (Phase 11.3).
+                Repeater {
+                    model: {
+                        if (!sidebar.defaultVisible("devices") || !sidebar.target || !sidebar.target.savedServers)
+                            return []
+                        return sidebar.target.savedServers()
+                    }
+                    PlaceRow {
+                        id: savedServerRow
+                        required property string modelData
+                        text: modelData
+                        glyph: "network"
+                        dimmed: true
+                        status: qsTr("Reconnect")
+                        statusColor: theme.secondaryForeground
+                        onClicked: if (sidebar.target) { sidebar.target.goTyped(savedServerRow.modelData); sidebar.finish() }
+                    }
                 }
             }
 
@@ -943,32 +982,35 @@ Rectangle {
                         sectionId: sidebar.pluginSectionId(section.modelData)
                         text: section.modelData.title
                     }
-                    Repeater {
-                        model: sidebar.sectionHidden(sidebar.pluginSectionId(section.modelData)) ? [] : section.modelData.rows
-                        PlaceRow {
-                            id: itemRow
-                            required property var modelData
-                            required property int index
-                            rowIndex: section.at + index
-                            dropPath: modelData.folder
-                            text: modelData.name
-                            glyph: modelData.icon
-                            active: sidebar.inside(modelData.root)
-                            onClicked: sidebar.target.open(modelData.path)
-                            dismissText: modelData.forgettable ? qsTr("Remove from the sidebar") : ""
-                            onDismissed: plugins.forget(itemRow.modelData.plugin, itemRow.modelData.id)
+                    CollapsibleBody {
+                        open: !sidebar.sectionHidden(sidebar.pluginSectionId(section.modelData))
+                        Repeater {
+                            model: section.modelData.rows
+                            PlaceRow {
+                                id: itemRow
+                                required property var modelData
+                                required property int index
+                                rowIndex: sidebar.sectionHidden(sidebar.pluginSectionId(section.modelData)) ? -1 : section.at + index
+                                dropPath: modelData.folder
+                                text: modelData.name
+                                glyph: modelData.icon
+                                active: sidebar.inside(modelData.root)
+                                onClicked: sidebar.target.open(modelData.path)
+                                dismissText: modelData.forgettable ? qsTr("Remove from the sidebar") : ""
+                                onDismissed: plugins.forget(itemRow.modelData.plugin, itemRow.modelData.id)
+                            }
                         }
-                    }
-                    PlaceRow {
-                        visible: !!section.modelData.view && !sidebar.sectionHidden(sidebar.pluginSectionId(section.modelData))
-                        rowIndex: section.at + section.modelData.rows.length
-                        text: section.modelData.view ? section.modelData.view.name : ""
-                        glyph: section.modelData.view ? section.modelData.view.icon : ""
-                        active: sidebar.activePath === (section.modelData.view ? section.modelData.view.path : "")
-                        // How many there are, quietly.
-                        status: section.modelData.view ? section.modelData.view.count.toLocaleString(Qt.locale(), "f", 0) : ""
-                        statusColor: theme.secondaryForeground
-                        onClicked: sidebar.go(section.modelData.view.path)
+                        PlaceRow {
+                            visible: !!section.modelData.view
+                            rowIndex: sidebar.sectionHidden(sidebar.pluginSectionId(section.modelData)) ? -1 : section.at + section.modelData.rows.length
+                            text: section.modelData.view ? section.modelData.view.name : ""
+                            glyph: section.modelData.view ? section.modelData.view.icon : ""
+                            active: sidebar.activePath === (section.modelData.view ? section.modelData.view.path : "")
+                            // How many there are, quietly.
+                            status: section.modelData.view ? section.modelData.view.count.toLocaleString(Qt.locale(), "f", 0) : ""
+                            statusColor: theme.secondaryForeground
+                            onClicked: sidebar.go(section.modelData.view.path)
+                        }
                     }
                 }
             }
@@ -991,19 +1033,22 @@ Rectangle {
                     }
                 }
             }
-            Repeater {
-                model: typeof smartFolders !== "undefined" && smartFolders && sidebar.defaultVisible("smartFolders") && !sidebar.sectionHidden("smartFolders") ? smartFolders : []
-                PlaceRow {
-                    id: sfRow
-                    required property var modelData
-                    text: modelData.name
-                    glyph: "search"
-                    onClicked: sidebar.openSmartFolder(modelData)
-                    TapHandler {
-                        acceptedButtons: Qt.RightButton
-                        onTapped: (point) => {
-                            smartFolderMenu.targetItem = sfRow.modelData
-                            smartFolderMenu.openAt(null, point.scenePosition)
+            CollapsibleBody {
+                open: typeof smartFolders !== "undefined" && !!smartFolders && sidebar.defaultVisible("smartFolders") && !sidebar.sectionHidden("smartFolders")
+                Repeater {
+                    model: typeof smartFolders !== "undefined" && smartFolders && sidebar.defaultVisible("smartFolders") ? smartFolders : []
+                    PlaceRow {
+                        id: sfRow
+                        required property var modelData
+                        text: modelData.name
+                        glyph: "search"
+                        onClicked: sidebar.openSmartFolder(modelData)
+                        TapHandler {
+                            acceptedButtons: Qt.RightButton
+                            onTapped: (point) => {
+                                smartFolderMenu.targetItem = sfRow.modelData
+                                smartFolderMenu.openAt(null, point.scenePosition)
+                            }
                         }
                     }
                 }
@@ -1059,25 +1104,28 @@ Rectangle {
                     }
                 }
             }
-            Repeater {
-                model: typeof tagStore !== "undefined" && tagStore && sidebar.defaultVisible("tags") && !sidebar.sectionHidden("tags") ? tagStore.tags : []
-                PlaceRow {
-                    id: tagSideRow
-                    required property var modelData
-                    text: modelData.name
-                    glyph: ""
-                    dotColor: sidebar.tagColor(tagSideRow.modelData.color)
-                    onClicked: sidebar.openTagFilter(modelData)
-                    // Drag-to-tag: dropping local files onto a tag assigns it without moving originals (Phase 10.6).
-                    DropArea {
-                        anchors.fill: parent
-                        keys: ["text/uri-list"]
-                        onDropped: (drop) => {
-                            if (typeof tagStore !== "undefined" && tagStore && drop.hasUrls) {
-                                const paths = sidebar.targetFileOps ? sidebar.targetFileOps.localPaths(drop.urls) : []
-                                if (paths.length > 0)
-                                    tagStore.assign(paths, tagSideRow.modelData.id)
-                                drop.accept(Qt.LinkAction)
+            CollapsibleBody {
+                open: typeof tagStore !== "undefined" && !!tagStore && sidebar.defaultVisible("tags") && !sidebar.sectionHidden("tags")
+                Repeater {
+                    model: typeof tagStore !== "undefined" && tagStore && sidebar.defaultVisible("tags") ? tagStore.tags : []
+                    PlaceRow {
+                        id: tagSideRow
+                        required property var modelData
+                        text: modelData.name
+                        glyph: ""
+                        dotColor: sidebar.tagColor(tagSideRow.modelData.color)
+                        onClicked: sidebar.openTagFilter(modelData)
+                        // Drag-to-tag: dropping local files onto a tag assigns it without moving originals (Phase 10.6).
+                        DropArea {
+                            anchors.fill: parent
+                            keys: ["text/uri-list"]
+                            onDropped: (drop) => {
+                                if (typeof tagStore !== "undefined" && tagStore && drop.hasUrls) {
+                                    const paths = sidebar.targetFileOps ? sidebar.targetFileOps.localPaths(drop.urls) : []
+                                    if (paths.length > 0)
+                                        tagStore.assign(paths, tagSideRow.modelData.id)
+                                    drop.accept(Qt.LinkAction)
+                                }
                             }
                         }
                     }
@@ -1099,27 +1147,30 @@ Rectangle {
                         onToggleRequested: if (typeof sidebarConfig !== "undefined" && sidebarConfig)
                             sidebarConfig.setSectionCollapsed(customSec.modelData.id, !customSec.modelData.collapsed)
                     }
-                    Repeater {
-                        model: customSec.modelData.collapsed ? [] : customSec.modelData.items
-                        PlaceRow {
-                            id: customItemRow
-                            required property var modelData
-                            text: modelData.label
-                            glyph: modelData.kind === "search" ? "search" : modelData.kind === "file" ? "file" : "folder"
-                            onClicked: {
-                                if (modelData.kind === "search" && sidebar.target) {
-                                    sidebar.target.folder.searchScope = "home"
-                                    sidebar.target.folder.query = modelData.target
-                                } else {
-                                    sidebar.go(modelData.target)
+                    CollapsibleBody {
+                        open: !customSec.modelData.collapsed
+                        Repeater {
+                            model: customSec.modelData.items
+                            PlaceRow {
+                                id: customItemRow
+                                required property var modelData
+                                text: modelData.label
+                                glyph: modelData.kind === "search" ? "search" : modelData.kind === "file" ? "file" : "folder"
+                                onClicked: {
+                                    if (modelData.kind === "search" && sidebar.target) {
+                                        sidebar.target.folder.searchScope = "home"
+                                        sidebar.target.folder.query = modelData.target
+                                    } else {
+                                        sidebar.go(modelData.target)
+                                    }
                                 }
-                            }
-                            TapHandler {
-                                acceptedButtons: Qt.RightButton
-                                onTapped: (point) => {
-                                    customBmMenu.sectionId = customSec.modelData.id
-                                    customBmMenu.bm = customItemRow.modelData
-                                    customBmMenu.openAt(null, point.scenePosition)
+                                TapHandler {
+                                    acceptedButtons: Qt.RightButton
+                                    onTapped: (point) => {
+                                        customBmMenu.sectionId = customSec.modelData.id
+                                        customBmMenu.bm = customItemRow.modelData
+                                        customBmMenu.openAt(null, point.scenePosition)
+                                    }
                                 }
                             }
                         }

@@ -589,18 +589,24 @@ ApplicationWindow {
         RowLayout {
             anchors.fill: parent
             anchors.bottomMargin: chooserBar.item ? chooserBar.item.barHeight
-                                : (!shelfDrawer.shortWindow && shelfDrawer.visible ? shelfDrawer.height : 0)
+                                : (!shelfDrawer.shortWindow && shelfDrawer.visualHeight > 0 ? shelfDrawer.visualHeight : 0)
             spacing: 0
 
             Sidebar {
                 id: sidebar
                 pane: win.activePane
                 compact: win.compactSidebar
-                visible: !win.distractionFree
-                Layout.topMargin: parent.parent.barHeight
-                Layout.preferredWidth: win.distractionFree ? 0
+                property bool draggingWidth: false
+                readonly property int animDuration: draggingWidth || theme.reduceMotion || theme.openDuration <= 0
+                    ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+                readonly property int targetWidth: win.distractionFree ? 0
                     : win.compactSidebar ? Math.round(56 * theme.textScale)
                     : Math.round(Math.min(win.width * 0.4, Math.max(154, win.sidebarSize) * theme.textScale))
+                visible: !win.distractionFree || width > 0
+                clip: true
+                Layout.topMargin: parent.parent.barHeight
+                Layout.preferredWidth: targetWidth
+                Behavior on Layout.preferredWidth { NumberAnimation { duration: sidebar.animDuration; easing.type: Easing.OutCubic } }
                 Layout.fillHeight: true
             }
             ResizeHandle {
@@ -610,7 +616,11 @@ ApplicationWindow {
                 implicitWidth: 1
                 z: 2
                 position: sidebar.width
-                onMoved: value => win.sidebarSize = Math.max(154, Math.min(win.width * 0.4, value) / theme.textScale)
+                onMoved: value => {
+                    sidebar.draggingWidth = true
+                    win.sidebarSize = Math.max(154, Math.min(win.width * 0.4, value) / theme.textScale)
+                    Qt.callLater(() => { sidebar.draggingWidth = false })
+                }
                 onReset: win.sidebarSize = 190
             }
 
@@ -618,20 +628,27 @@ ApplicationWindow {
                 id: splitArea
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                property bool draggingSplit: false
+                readonly property int splitAnimDuration: draggingSplit || theme.reduceMotion || theme.openDuration <= 0
+                    ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+                property real splitReveal: win.split && !win.compactSplit ? 1 : 0
+                Behavior on splitReveal { NumberAnimation { duration: splitArea.splitAnimDuration; easing.type: Easing.OutCubic } }
+                readonly property real effectiveSplitH: 1 - (1 - win.splitRatioHorizontal) * splitArea.splitReveal
+                readonly property real effectiveSplitV: 1 - (1 - win.splitRatioVertical) * splitArea.splitReveal
 
                 Item {
                     id: leftHost
                     readonly property bool shown: !win.compactSplit || !win.activeIsRight
                     visible: shown
-                    x: win.split && !win.compactSplit && win.splitOrientation === "horizontal" && LayoutMirroring.enabled
+                    x: (win.split || splitArea.splitReveal > 0.01) && !win.compactSplit && win.splitOrientation === "horizontal" && LayoutMirroring.enabled
                        ? splitArea.width - width : 0
                     y: 0
-                    width: !win.split || win.compactSplit || win.splitOrientation === "vertical"
+                    width: (!win.split && splitArea.splitReveal <= 0.01) || win.compactSplit || win.splitOrientation === "vertical"
                            ? splitArea.width
-                           : Math.round((splitArea.width - 1) * win.splitRatioHorizontal)
-                    height: !win.split || win.compactSplit || win.splitOrientation === "horizontal"
+                           : Math.round((splitArea.width - 1) * splitArea.effectiveSplitH)
+                    height: (!win.split && splitArea.splitReveal <= 0.01) || win.compactSplit || win.splitOrientation === "horizontal"
                             ? splitArea.height
-                            : Math.round((splitArea.height - 1) * win.splitRatioVertical)
+                            : Math.round((splitArea.height - 1) * splitArea.effectiveSplitV)
                     TabStrip {
                         id: leftTabStrip
                         objectName: "leftTabStrip"
@@ -680,10 +697,12 @@ ApplicationWindow {
                             if (!pressed || !(mouse.buttons & Qt.LeftButton))
                                 return
                             const pt = mapToItem(splitArea, mouse.x, mouse.y)
+                            splitArea.draggingSplit = true
                             if (win.splitOrientation === "horizontal" && splitArea.width > 1)
                                 win.setSplitRatio(pt.x / splitArea.width)
                             else if (win.splitOrientation === "vertical" && splitArea.height > 1)
                                 win.setSplitRatio(pt.y / splitArea.height)
+                            Qt.callLater(() => { splitArea.draggingSplit = false })
                         }
                         onDoubleClicked: (mouse) => {
                             if (mouse.button === Qt.LeftButton)
@@ -812,7 +831,7 @@ ApplicationWindow {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.rightMargin: 16
-            anchors.bottomMargin: shelfDrawer.visible ? shelfDrawer.height + 12
+            anchors.bottomMargin: shelfDrawer.visualHeight > 0 ? shelfDrawer.visualHeight + 12
                                 : (win.activePane && win.activePane.paneFileOps && win.activePane.paneFileOps.clipboardCount > 0
                                    ? Math.round(32 * theme.textScale) + 12 : 12)
             width: shelfPillRow.implicitWidth + 20
@@ -871,7 +890,7 @@ ApplicationWindow {
             z: 33
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.bottom: shelfDrawer.visible ? shelfDrawer.top : parent.bottom
+            anchors.bottom: shelfDrawer.visualHeight > 0 ? shelfDrawer.top : parent.bottom
         }
 
         Loader {
@@ -978,7 +997,7 @@ ApplicationWindow {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             anchors.leftMargin: 16
-            anchors.bottomMargin: shelfDrawer.visible ? shelfDrawer.height + 12 : 12
+            anchors.bottomMargin: shelfDrawer.visualHeight > 0 ? shelfDrawer.visualHeight + 12 : 12
             width: opsPillLabel.implicitWidth + 24
             height: Math.round(30 * theme.textScale)
             radius: theme.radius > 0 ? height / 2 : 0

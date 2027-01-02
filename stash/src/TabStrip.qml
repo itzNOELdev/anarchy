@@ -14,9 +14,14 @@ Rectangle {
     readonly property var host: ApplicationWindow.window
     readonly property bool shown: !chooser && !!tabModel && tabModel.showStrip
     readonly property int barHeight: Math.round(34 * theme.textScale)
+    readonly property int animDuration: theme.reduceMotion || theme.openDuration <= 0
+        ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+    property real reveal: shown ? 1 : 0
+    Behavior on reveal { NumberAnimation { duration: strip.animDuration; easing.type: Easing.OutCubic } }
 
-    visible: shown
-    implicitHeight: shown ? barHeight : 0
+    visible: shown || reveal > 0.01
+    enabled: shown
+    implicitHeight: Math.round(barHeight * reveal)
     height: implicitHeight
     color: theme.background
     clip: true
@@ -87,7 +92,10 @@ Rectangle {
     }
 
     RowLayout {
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: strip.barHeight
         anchors.leftMargin: 4
         anchors.rightMargin: 4
         spacing: 2
