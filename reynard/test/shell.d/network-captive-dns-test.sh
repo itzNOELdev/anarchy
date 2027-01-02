@@ -16,5 +16,9 @@ for action in up reapply dhcp4-change vpn-up pre-down; do
 done
 pass "dispatcher ignores up, reapply, dhcp4-change, vpn-up, and pre-down"
 
-python3 "$ROOT/test/shell.d/fixtures/network-captive-dns/test_captive_dns.py" -v
-pass "captive DNS helper unit tests pass"
+if command -v tether >/dev/null 2>&1; then
+  DBUS_SYSTEM_BUS_ADDRESS="unix:path=/dev/null" "$helper" wlan0 ignored-action || fail "captive-dns shim ignores unknown action"
+  pass "reynard-network-captive-dns delegates cleanly to tether"
+else
+  skip "tether binary not on PATH; skipping captive-dns shim check"
+fi

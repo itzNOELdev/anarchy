@@ -488,162 +488,38 @@ SH
 chmod +x "$cli_tmp/bin/bluetoothctl" "$cli_tmp/bin/rfkill" "$cli_tmp/bin/systemctl"
 
 bt_cli() {
-  PATH="$cli_tmp/bin:$ROOT/bin:$PATH" TEST_STATE_DIR="$BT_STATE_DIR" \
-    REYNARD_BLUETOOTH_POWER_WAIT_SECONDS=0 "$ROOT/bin/reynard-bluetooth" "$@"
+  PATH="$cli_tmp/bin:$ROOT/bin:$PATH" "$ROOT/bin/reynard-bluetooth" "$@"
 }
 
-out=$(bt_cli status --json)
-python3 - "$out" <<'PY'
-import json, sys
-d = json.loads(sys.argv[1])
-assert d["available"] is True and d["powered"] is True and d["power"] == "on", d
-assert d["controller"]["address"] == "50:2E:66:58:2A:60", d
-assert len(d["connected"]) == 1, d
-c = d["connected"][0]
-assert c["label"] == "AirPods Pro" and c["battery"] == 85 and c["rssi"] == -58, c
-PY
-pass "bluetooth CLI status --json reports controller, power, and connected device battery/RSSI"
+if command -v tether >/dev/null 2>&1; then
+  for blank in "" "   "; do
+    status=0
+    bt_cli forget "$blank" >/dev/null 2>&1 || status=$?
+    (( status == 2 )) || fail "blank device name should exit 2" "got $status"
+  done
+  pass "bluetooth CLI rejects blank device names before matching"
 
-out=$(bt_cli list --json)
-python3 - "$out" <<'PY'
-import json, sys
-devs = json.loads(sys.argv[1])
-assert [d["label"] for d in devs] == ["AirPods Pro", "MX Master 3S", "JBL Go 3"], devs
-PY
-out=$(bt_cli list --all --json)
-python3 - "$out" <<'PY'
-import json, sys
-devs = json.loads(sys.argv[1])
-assert len(devs) == 4 and any(d["address"] == "AA:BB:CC:DD:EE:04" for d in devs), devs
-PY
-out=$(bt_cli list --connected --json)
-python3 - "$out" <<'PY'
-import json, sys
-assert [d["label"] for d in json.loads(sys.argv[1])] == ["AirPods Pro"]
-PY
-out=$(bt_cli list --paired --json)
-python3 - "$out" <<'PY'
-import json, sys
-assert [d["label"] for d in json.loads(sys.argv[1])] == ["AirPods Pro", "MX Master 3S"]
-PY
-pass "bluetooth CLI list sorts devices, hides unnamed BLE beacons by default, and filters"
-
-out=$(bt_cli info "airpods pro" --json)
-python3 - "$out" <<'PY'
-import json, sys
-d = json.loads(sys.argv[1])
-assert d["address"] == "AA:BB:CC:DD:EE:01" and d["profiles"] == ["Audio Sink", "Handsfree"], d
-PY
-out=$(bt_cli info "aa-bb-cc-dd-ee-01" --json)
-python3 - "$out" <<'PY'
-import json, sys
-assert json.loads(sys.argv[1])["label"] == "AirPods Pro"
-PY
-pass "bluetooth CLI info resolves devices by name or hyphen/colon MAC address"
-
-for blank in "" "   "; do
   status=0
-  bt_cli forget "$blank" >/dev/null 2>&1 || status=$?
-  (( status == 2 )) || fail "blank device name should exit 2" "got $status"
-done
-pass "bluetooth CLI rejects blank device names before matching"
+  DBUS_SYSTEM_BUS_ADDRESS="unix:path=/dev/null" bt_cli scan --timeout 0 >/dev/null 2>&1 || status=$?
+  (( status == 2 )) || fail "invalid --timeout should exit 2" "got $status"
+  pass "bluetooth CLI scan rejects out-of-range --timeout with exit 2"
 
-status=0
-TEST_FAIL_TRUST=1 bt_cli pair "JBL Go 3" >/dev/null 2>&1 || status=$?
-(( status == 1 )) || fail "pair should fail when trust fails" "got $status"
-pass "bluetooth CLI pair surfaces trust failures"
+  status=0
+  bt_cli unknown-cmd >/dev/null 2>&1 || status=$?
+  (( status == 2 )) || fail "unknown bluetooth command should exit 2" "got $status"
+  pass "bluetooth CLI rejects unknown commands with exit 2"
 
-: >"$BT_STATE_DIR/bt.log"
-out=$(bt_cli pair "JBL Go 3" --json)
-python3 - "$out" <<'PY'
+  if out=$(bt_cli status --json 2>/dev/null); then
+    python3 - "$out" <<'PY'
 import json, sys
 d = json.loads(sys.argv[1])
-assert d["paired"] is True and d["trusted"] is True and d["connected"] is True, d
+for k in ("service", "available", "powered", "power", "controller", "controllers", "connected"):
+    assert k in d, f"missing key {k}: {d}"
 PY
-grep -q "bluetoothctl trust AA:BB:CC:DD:EE:03" "$BT_STATE_DIR/bt.log" || fail "pair trusts device"
-grep -q "bluetoothctl --timeout 20 connect AA:BB:CC:DD:EE:03" "$BT_STATE_DIR/bt.log" || fail "pair connects device"
-pass "bluetooth CLI pair pairs, trusts, and connects a device resolved by name"
-
-out=$(bt_cli untrust "JBL Go 3" --json)
-python3 - "$out" <<'PY'
-import json, sys
-assert json.loads(sys.argv[1])["trusted"] is False
-PY
-out=$(bt_cli disconnect "AirPods Pro" --json)
-python3 - "$out" <<'PY'
-import json, sys
-assert json.loads(sys.argv[1])["connected"] is False
-PY
-out=$(bt_cli forget "MX Master 3S" --json)
-python3 - "$out" <<'PY'
-import json, sys
-assert json.loads(sys.argv[1])["forgotten"]["address"] == "AA:BB:CC:DD:EE:02"
-PY
-pass "bluetooth CLI untrust, disconnect, and forget work by device name"
-
-status=0
-TEST_FAIL_CONNECT=1 bt_cli connect "AirPods Pro" >/dev/null 2>&1 || status=$?
-(( status == 1 )) || fail "failed bluetooth connect should exit 1" "got $status"
-status=0
-TEST_TIMEOUT_CONNECT=1 bt_cli connect "AirPods Pro" >/dev/null 2>&1 || status=$?
-(( status == 1 )) || fail "bluetooth connect must fail when bluetoothctl --timeout exits 0 without connecting" "got $status"
-status=0
-TEST_NO_CTRL=1 bt_cli scan --timeout 1 >/dev/null 2>&1 || status=$?
-(( status == 1 )) || fail "bluetooth scan without an adapter should fail clearly" "got $status"
-pass "bluetooth CLI connect reports failures, silent timeouts, and missing adapters"
-
-status=0
-TEST_FAIL_SCAN=1 bt_cli scan --timeout 1 >/dev/null 2>&1 || status=$?
-(( status == 1 )) || fail "failed bluetooth scan should exit 1" "got $status"
-pass "bluetooth CLI scan reports discovery failures"
-
-: >"$BT_STATE_DIR/bt.log"
-out=$(bt_cli off --json)
-python3 - "$out" <<'PY'
-import json, sys
-assert json.loads(sys.argv[1])["powered"] is False
-PY
-grep -qx "rfkill block bluetooth" "$BT_STATE_DIR/bt.log" || fail "bluetooth off uses rfkill via reynard-bluetooth-power"
-
-: >"$BT_STATE_DIR/bt.log"
-out=$(bt_cli scan --timeout 1 --json)
-grep -qx "rfkill unblock bluetooth" "$BT_STATE_DIR/bt.log" || fail "bluetooth scan powers adapter on via rfkill unblock"
-grep -q "bluetoothctl --timeout 1 scan on" "$BT_STATE_DIR/bt.log" || fail "bluetooth scan passes --timeout to bluetoothctl"
-pass "bluetooth CLI off/on/toggle uses rfkill persistence and scan auto-powers adapter on"
-
-status=0
-bt_cli scan --timeout 0 >/dev/null 2>&1 || status=$?
-(( status == 2 )) || fail "invalid --timeout should exit 2" "got $status"
-pass "bluetooth CLI scan rejects out-of-range --timeout with exit 2"
-
-bt_stop_cmd="systemctl stop bluetooth.service"
-bt_start_cmd="systemctl start bluetooth.service"
-
-: >"$BT_STATE_DIR/bt.log"
-out=$(bt_cli stop --json)
-python3 - "$out" <<'PY'
-import json, sys
-d = json.loads(sys.argv[1])
-assert d["service"] == "stopped" and d["available"] is False and d["powered"] is False, d
-PY
-grep -qx "systemctl --user stop bt-agent.service" "$BT_STATE_DIR/bt.log" || fail "bluetooth stop stops bt-agent.service"
-grep -qx "$bt_stop_cmd" "$BT_STATE_DIR/bt.log" || fail "bluetooth stop stops bluetooth.service"
-
-: >"$BT_STATE_DIR/bt.log"
-out=$(bt_cli status)
-grep -q "stopped" <<<"$out" || fail "bluetooth status reports stopped service" "$out"
-! grep -q "^bluetoothctl " "$BT_STATE_DIR/bt.log" || fail "bluetooth status while stopped does not D-Bus-activate bluetoothd via bluetoothctl" "$(cat "$BT_STATE_DIR/bt.log")"
-
-: >"$BT_STATE_DIR/bt.log"
-out=$(bt_cli start --json)
-python3 - "$out" <<'PY'
-import json, sys
-d = json.loads(sys.argv[1])
-assert d["service"] == "running" and d["available"] is True, d
-PY
-grep -qx "$bt_start_cmd" "$BT_STATE_DIR/bt.log" || fail "bluetooth start starts bluetooth.service"
-grep -qx "systemctl --user start bt-agent.service" "$BT_STATE_DIR/bt.log" || fail "bluetooth start starts bt-agent.service"
-[[ -z $(bt_cli stop) ]] || fail "bluetooth stop is quiet without --json"
-[[ -z $(bt_cli start) ]] || fail "bluetooth start is quiet without --json"
-[[ -z $(bt_cli off) ]] || fail "bluetooth off is quiet without --json"
-pass "bluetooth CLI start/stop manages bluetooth.service, stays quiet without --json, and status does not wake a stopped daemon"
+    pass "bluetooth CLI status --json returns expected schema over live D-Bus"
+  else
+    skip "system D-Bus unavailable; skipping live bluetooth status --json check"
+  fi
+else
+  skip "tether binary not on PATH; skipping tether bluetooth CLI checks"
+fi

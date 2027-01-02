@@ -25,7 +25,7 @@ LOGIN=(
 # Reynard's own programs (soft forks in this repository) and the editor.
 REYNARD=(
   snare pelt burrow kit-background kit-launcher kit-status warren stash albino den rouse
-  trail jill backstage kiln spoor mask reynard-nvim
+  trail jill backstage kiln spoor tether mask reynard-nvim
 )
 
 # Default apps from reynard-pkgs, vendor repos and Fedora: imv shows images,

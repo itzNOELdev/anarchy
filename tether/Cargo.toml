@@ -1,0 +1,23 @@
+[package]
+name = "tether"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+description = "Native D-Bus Wi-Fi, Ethernet, captive-portal DNS, and Bluetooth CLI for Linux"
+
+[dependencies]
+rpassword = "7"
+rustix = { version = "1", features = ["fs", "process"] }
+serde_json = "1"
+signal-hook = "0.3"
+socket2 = { version = "0.5", features = ["all"] }
+thiserror = "2"
+zbus = { version = "5", features = ["blocking-api"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true
