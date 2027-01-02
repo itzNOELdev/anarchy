@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "reynard.stashShelf",
+  "name": "Stash Shelf",
+  "version": "1.0.0",
+  "author": "Reynard",
+  "description": "Event-driven indicator and drop target for Stash's Shelf",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "StashShelf.qml"
+  },
+  "barWidget": {
+    "displayName": "Stash Shelf",
+    "description": "Shows Stash Shelf count when populated and accepts dropped files",
+    "category": "Files",
+    "allowMultiple": false
+  }
+}
