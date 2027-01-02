@@ -107,7 +107,7 @@ StashDialog {
                             size: 11
                             font.weight: Font.DemiBold
                             color: dlg.stateColor(modelData.state)
-                            text: String(modelData.state).toUpperCase()
+                            text: String(modelData.state).charAt(0).toUpperCase() + String(modelData.state).slice(1)
                         }
                         StashText {
                             Layout.fillWidth: true

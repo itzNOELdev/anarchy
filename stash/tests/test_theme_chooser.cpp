@@ -169,6 +169,42 @@ private slots:
     // live: reynard-font-set rewrites fontconfig's monospace in
     // ~/.config/fontconfig/fonts.conf, and the window takes it without a
     // restart. Its size scales Stash's text from Reynard's default, 11pt.
+    // With no set picked the desktop's is Papercraft, whatever icon theme Qt
+    // has. Picked for Stash alone, its folders come from the same templates.
+    void unpickedIconsArePapercraft()
+    {
+        QTemporaryDir dir;
+        write(dir.filePath("qtengine.json"), R"({"theme":{"iconTheme":"breeze"}})");
+        Theme theme(dir.path());
+        QCOMPARE(theme.iconStyle(), "papercraft");
+        write(dir.filePath("icons.name"), "original\n");
+        QTRY_COMPARE(theme.iconStyle(), "native");
+
+        QVERIFY(QDir(dir.path()).mkpath("papercraft"));
+        write(dir.filePath("papercraft/folder.svg.tpl"), "<svg fill=\"{{ icon_main }}\"/>");
+        write(dir.filePath("papercraft/folder-music.svg.tpl"), "<svg fill=\"{{ icon_unknown }}\"/>");
+        write(dir.filePath("icons.roles"), "color main #112233\ndrawn stash\n");
+        theme.setIconPreference("papercraft");
+        const QString folder = theme.nativeIcon("folder", {}, true);
+        QCOMPARE(QByteArray::fromBase64(folder.section(',', 1).toLatin1()), QByteArray("<svg fill=\"#112233\"/>"));
+        // One that needs a color nobody gave is passed over for the plain folder.
+        QCOMPARE(theme.nativeIcon("music", {}, true), folder);
+    }
+
+    void wellKnownFoldersAreKnownByNameNearHome()
+    {
+        QTemporaryDir dir;
+        Theme theme(dir.path());
+        const QString home = QDir::homePath();
+        QCOMPARE(theme.folderGlyph(home + "/Games"), "games");
+        QCOMPARE(theme.folderGlyph(home + "/GitHub"), "code");
+        const QString pictures = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+        QCOMPARE(theme.folderGlyph(pictures + "/Wallpapers"), "wallpapers");
+        QCOMPARE(theme.folderGlyph(home + "/Games/engine/fonts"), "folder");
+        QCOMPARE(theme.folderGlyph("/usr/src"), "folder");
+        QCOMPARE(theme.folderGlyph(home + "/Cats"), "folder");
+    }
+
     void iconPreferenceOverridesLiveDesktopChanges()
     {
         QTemporaryDir dir;

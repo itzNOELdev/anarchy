@@ -131,6 +131,7 @@ private:
     void recomputeColors();
     void reload();
     void reloadIcons();
+    QString drawnTemplate(const QString &name) const;
     void refreshRounding();
     void watchFontConfigs(const QString &rearmPrefix = {});
     qreal effectiveTextScale(qreal fixedPoints) const;
@@ -143,6 +144,7 @@ private:
     QString m_iconSettings, m_iconPreference, m_iconStyle, m_iconOverride, m_iconSource;
     QStringList m_iconConfigs;
     int m_iconRevision = 0;
+    QString m_iconTemplates;
     QHash<QString, QString> m_folders;
     mutable QHash<QString, QString> m_nativeIcons;
     QHash<QString, QColor> m_colors;

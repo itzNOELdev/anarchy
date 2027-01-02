@@ -121,7 +121,7 @@ StashDialog {
                         color: modelData.state === "conflict" || modelData.state === "deleted" ? theme.red
                              : modelData.state === "added" ? theme.green
                              : modelData.state === "modified" ? theme.yellow : theme.accent
-                        text: modelData.state.toUpperCase()
+                        text: modelData.state.charAt(0).toUpperCase() + modelData.state.slice(1)
                     }
                     StashText {
                         Layout.fillWidth: true; size: 11; elide: Text.ElideMiddle

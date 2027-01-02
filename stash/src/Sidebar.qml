@@ -428,9 +428,8 @@ Rectangle {
         Layout.leftMargin: 14
         Layout.bottomMargin: 6
         color: theme.secondaryForeground
-        size: 11
-        font.letterSpacing: 1.3
-        font.capitalization: Font.AllUppercase
+        size: 12
+        font.weight: Font.DemiBold
     }
 
     component PlaceRow: AbstractButton {
@@ -531,7 +530,7 @@ Rectangle {
                 Layout.alignment: Qt.AlignVCenter | (sidebar.compact ? Qt.AlignHCenter : Qt.AlignLeft)
                 Layout.fillWidth: sidebar.compact
                 name: row.mark && row.mark.icon ? row.mark.icon : row.glyph
-                folder: ["folder", "downloads", "documents", "pictures", "videos", "music"].includes(name)
+                symbolic: true
                 size: 20
                 opacity: !row.glyph ? 0 : row.dimmed && !row.pointerHovered && !row.keyed ? 0.65 : 1
                 color: row.active ? theme.brightForeground
@@ -859,9 +858,8 @@ Rectangle {
                 StashText {
                     Layout.fillWidth: true
                     color: theme.secondaryForeground
-                    size: 11
-                    font.letterSpacing: 1.3
-                    font.capitalization: Font.AllUppercase
+                    size: 12
+                    font.weight: Font.DemiBold
                     text: qsTr("Smart Folders")
                 }
                 IconButton {
@@ -938,9 +936,8 @@ Rectangle {
                 StashText {
                     Layout.fillWidth: true
                     color: theme.secondaryForeground
-                    size: 11
-                    font.letterSpacing: 1.3
-                    font.capitalization: Font.AllUppercase
+                    size: 12
+                    font.weight: Font.DemiBold
                     text: qsTr("Tags")
                 }
                 IconButton {
@@ -999,9 +996,8 @@ Rectangle {
                         StashText {
                             Layout.fillWidth: true
                             color: theme.secondaryForeground
-                            size: 11
-                            font.letterSpacing: 1.3
-                            font.capitalization: Font.AllUppercase
+                            size: 12
+                            font.weight: Font.DemiBold
                             text: customSec.modelData.title
                         }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }

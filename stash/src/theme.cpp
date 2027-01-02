@@ -157,6 +157,20 @@ Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl, 
     place(QStandardPaths::PicturesLocation, "pictures");
     place(QStandardPaths::MoviesLocation, "videos");
     place(QStandardPaths::MusicLocation, "music");
+    place(QStandardPaths::DesktopLocation, "desktop");
+    place(QStandardPaths::TemplatesLocation, "templates");
+    place(QStandardPaths::PublicShareLocation, "public");
+    // Qt doesn't know the newest of them yet.
+    QFile userDirs(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/user-dirs.dirs");
+    if (userDirs.open(QIODevice::ReadOnly)) {
+        static const QRegularExpression projects(R"(^\s*XDG_PROJECTS_DIR="(.+?)/*"\s*$)", QRegularExpression::MultilineOption);
+        const QString path = projects.match(QString::fromUtf8(userDirs.readAll())).captured(1).replace("$HOME", QDir::homePath());
+        if (path.startsWith('/') && path != QDir::homePath())
+            m_folders.insert(path, "projects");
+    }
+    m_iconTemplates = directory.isEmpty()
+        ? qEnvironmentVariable("REYNARD_PATH", "/usr/share/reynard") + "/icons/papercraft"
+        : directory + "/papercraft";
     m_motionDefaults = directory.isEmpty()
         ? qEnvironmentVariable("REYNARD_PATH", "/usr/share/reynard") + "/default/reynard/motion.toml"
         : directory + "/motion.toml";
@@ -344,10 +358,15 @@ void Theme::reloadIcons() {
         style = "native";
     } else if (style == "desktop") {
         QFile file(m_directory + "/icons.name");
-        style = file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readLine()).trimmed() : QString();
+        if (file.open(QIODevice::ReadOnly))
+            style = QString::fromUtf8(file.readLine()).trimmed();
+        // Reynard writes the name once a set is picked. Until then the set is
+        // Papercraft, as reynard-icons-current says.
+        if (style.isEmpty() || style == "desktop")
+            style = "papercraft";
         // Reynard sets may contain only launchers. Leave Qt in charge of
         // the platform theme unless the set also names an installed pack.
-        if (!style.isEmpty() && style != "original" && style != "symbolic" && style != "papercraft") {
+        if (style != "original" && style != "symbolic" && style != "papercraft") {
             for (const auto &name : installedIcons())
                 if (!name.compare(style, Qt::CaseInsensitive))
                     overrideName = name;
@@ -381,8 +400,6 @@ void Theme::reloadIcons() {
     QFile revision(m_directory + "/icons.revision");
     const QString source = platform + "/" + style + "/" +
         (revision.open(QIODevice::ReadOnly) ? QString::fromUtf8(revision.readLine()) : QString());
-    if (style.isEmpty() && (platform.isEmpty() || platform == "hicolor"))
-        style = "papercraft";
     if (style != "papercraft" && style != "symbolic")
         style = "native";
     if (source == m_iconSource && preference == m_iconPreference)
@@ -395,6 +412,25 @@ void Theme::reloadIcons() {
     emit iconsChanged();
 }
 
+// The desktop draws the set it uses. Papercraft picked for Stash alone is drawn
+// here, from the same templates in the same colors, which the desktop leaves
+// beside its icons whichever set it has.
+QString Theme::drawnTemplate(const QString &name) const {
+    QFile file(m_iconTemplates + "/" + name + ".svg.tpl");
+    QFile roles(m_directory + "/icons.roles");
+    if (!file.open(QIODevice::ReadOnly) || !roles.open(QIODevice::ReadOnly))
+        return {};
+    QString svg = QString::fromUtf8(file.readAll());
+    for (const QString &line : QString::fromUtf8(roles.readAll()).split('\n')) {
+        const QStringList words = line.simplified().split(' ');
+        if (words.size() == 3 && words.first() == "color")
+            svg.replace("{{ icon_" + words.at(1) + " }}", words.at(2));
+    }
+    if (svg.contains("{{"))
+        return {};
+    return "data:image/svg+xml;base64," + QString::fromLatin1(svg.toUtf8().toBase64());
+}
+
 void Theme::setIconPreference(const QString &style) {
     QSettings settings(m_iconSettings, QSettings::IniFormat);
     settings.setValue("style", style);
@@ -403,7 +439,40 @@ void Theme::setIconPreference(const QString &style) {
 }
 
 QString Theme::folderGlyph(const QString &path) const {
-    return m_folders.value(path, QStringLiteral("folder"));
+    if (const auto it = m_folders.constFind(path); it != m_folders.cend())
+        return *it;
+    // Others are known by name, in the home folder and in the folders above. A
+    // "fonts" or "code" further down is more likely part of something else.
+    static const QHash<QString, QString> known = [] {
+        const QList<std::pair<QString, QStringList>> kinds{
+            {"apps", {"apps", "applications", "appimages", "programs", "software"}},
+            {"archives", {"archive", "archives"}},
+            {"backups", {"backup", "backups"}},
+            {"books", {"book", "books", "ebooks", "library", "comics", "manga"}},
+            {"camera", {"camera", "dcim", "photos"}},
+            {"cloud", {"cloud", "dropbox", "google drive", "googledrive", "mega", "nextcloud", "onedrive", "owncloud", "proton drive", "sync", "syncthing"}},
+            {"code", {"code", "coding", "dev", "developer", "development", "git", "github", "gitlab", "programming", "repos", "repositories", "scripts", "source", "src"}},
+            {"fonts", {"fonts"}},
+            {"games", {"game", "games", "roms", "steam"}},
+            {"notes", {"journal", "notes", "obsidian", "vault"}},
+            {"projects", {"project", "projects"}},
+            {"recordings", {"audio", "podcasts", "recordings", "voice memos"}},
+            {"school", {"college", "courses", "homework", "school", "studies", "study", "uni", "university"}},
+            {"screenshots", {"screenshot", "screenshots"}},
+            {"themes", {"themes"}},
+            {"wallpapers", {"backgrounds", "wallpaper", "wallpapers"}},
+            {"work", {"business", "job", "office", "work"}}};
+        QHash<QString, QString> names;
+        for (const auto &[kind, folders] : kinds)
+            for (const QString &folder : folders)
+                names.insert(folder, kind);
+        return names;
+    }();
+    const auto kind = known.constFind(path.section('/', -1).toLower());
+    if (kind == known.cend())
+        return QStringLiteral("folder");
+    const QString parent = path.section('/', 0, -2);
+    return parent == QDir::homePath() || m_folders.contains(parent) ? *kind : QStringLiteral("folder");
 }
 
 QString Theme::nativeIcon(const QString &name, const QString &mime, bool folder) const {
@@ -412,8 +481,10 @@ QString Theme::nativeIcon(const QString &name, const QString &mime, bool folder)
         return *it;
     QStringList names;
     if (folder) {
-        if (name != "folder")
-            names << "folder-" + (name == "downloads" ? "download" : name);
+        if (name == "desktop")
+            names << "user-desktop";
+        else if (name != "folder")
+            names << "folder-" + (name == "downloads" ? "download" : name == "public" ? "publicshare" : name);
         names << "folder";
     } else if (!mime.isEmpty()) {
         const auto type = QMimeDatabase().mimeTypeForName(mime);
@@ -439,6 +510,11 @@ QString Theme::nativeIcon(const QString &name, const QString &mime, bool folder)
                 break;
             }
         }
+    }
+    for (const auto &candidate : names) {
+        if (!chosen.isEmpty() || m_iconStyle != "papercraft" || !folder)
+            break;
+        chosen = drawnTemplate(candidate);
     }
     for (const auto &candidate : names) {
         if (!chosen.isEmpty() || m_iconStyle != "native")

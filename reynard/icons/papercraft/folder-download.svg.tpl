@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Downloads</title>
+  <desc>A folder with a big paper arrow pointing down into it.</desc>
+  <defs>
+    <linearGradient id="front" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="{{ icon_main }}"/>
+      <stop offset="1" stop-color="{{ icon_main_end }}"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(256 256) scale(1.2) translate(-256 -260)">
+  <!-- Back of the folder with its tab; one hard shadow, as Hype's slides. -->
+  <path d="M84 118Q84 98 104 98H196Q206 98 212 106L226 126H408Q428 126 428 146V392Q428 412 408 412H104Q84 412 84 392Z" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+  <path d="M84 118Q84 98 104 98H196Q206 98 212 106L226 126H408Q428 126 428 146V392Q428 412 408 412H104Q84 412 84 392Z" fill="{{ icon_mark }}"/>
+  <!-- What is inside. -->
+  <path d="M222 72H290Q302 72 302 84V160H346Q366 160 352 175L269 266Q256 280 243 266L160 175Q146 160 166 160H210V84Q210 72 222 72Z" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+  <path d="M222 72H290Q302 72 302 84V160H346Q366 160 352 175L269 266Q256 280 243 266L160 175Q146 160 166 160H210V84Q210 72 222 72Z" fill="{{ icon_paper }}"/>
+  <!-- Front of the folder, lower than a plain one's to show what is inside. -->
+  <rect x="84" y="288" width="344" height="134" rx="20" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+  <rect x="84" y="288" width="344" height="134" rx="20" fill="url(#front)"/>
+  <rect x="112" y="374" width="96" height="14" rx="7" fill="{{ icon_shadow }}" opacity=".35"/>
+  </g>
+</svg>

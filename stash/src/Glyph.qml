@@ -13,31 +13,22 @@ Item {
     property bool folder: name === "folder"
     property string mime
     property string kind
+    // A line symbol whatever the icon set, as in the sidebar.
+    property bool symbolic: false
     readonly property bool document: !folder && mime.length > 0 && kind !== "item"
     readonly property string nativeName: {
-        if (!theme.iconRevision || picture || localImage || theme.iconStyle === "symbolic" || kind === "item")
+        if (symbolic || !theme.iconRevision || picture || localImage || theme.iconStyle === "symbolic" || kind === "item")
             return ""
         return theme.nativeIcon(name, mime, folder)
     }
-    readonly property bool paper: !nativeName && theme.iconStyle === "papercraft" && (folder || document) && !picture && !localImage
-    readonly property color tint: folder ? theme.accent
-        : kind === "pdf" ? theme.red
+    readonly property bool paper: !symbolic && !nativeName && theme.iconStyle === "papercraft" && document && !picture && !localImage
+    readonly property color tint: kind === "pdf" ? theme.red
         : kind === "code" || kind === "image" || kind === "database" ? theme.cyan
         : kind === "video" || kind === "presentation" ? theme.orange
         : kind === "font" || kind === "audio" ? theme.magenta
         : kind === "archive" || kind === "package" ? theme.yellow
         : kind === "spreadsheet" || kind === "executable" ? theme.green : theme.blue
     readonly property string mark: {
-        if (folder) {
-            switch (name) {
-            case "downloads": return "M12 13V18M9 15.5L12 18.5L15 15.5"
-            case "pictures": return "M7 18L11 14L14 17L16 15L18 18"
-            case "music": return "M10 18V14L15 13V17M8 18H10M13 17H15"
-            case "videos": return "M10 13L15 16L10 19Z"
-            case "documents": return "M8 14H16M8 17.5H14"
-            default: return "M4 18H9"
-            }
-        }
         switch (name) {
         case "code": return "M11 11L8.5 14L11 17M15 11L17.5 14L15 17"
         case "pictures": return "M9 17L12 12L15 16L17 14"
@@ -120,7 +111,7 @@ Item {
         case "drive": return box(3, 6, 18, 12, r) + "M7 14h2"
         case "eject": return "M12 5l7 8H5zM5 18h14"
         case "mount": return "M12 14l7-8H5zM5 18h14"
-        case "peer": return box(4, 4, 16, 11, r) + "M9 20h6M12 15v5"
+        case "desktop": case "peer": return box(4, 4, 16, 11, r) + "M9 20h6M12 15v5"
         // Machines joined to one another: a network of them.
         case "tailnet": return circle(12, 5, 2.5) + circle(5, 18, 2.5) + circle(19, 18, 2.5) + "M10.8 7.2L6.2 15.8M13.2 7.2l4.6 8.6M7.5 18h9"
         case "folder": return folderBox()
@@ -155,7 +146,7 @@ Item {
         case "lock": return box(6, 11, 12, 9, r) + "M8 11V8a4 4 0 0 1 8 0v3"
         case "rows": return box(3, 4, 18, 16, r) + "M3 12h18"
         case "compare": return box(3, 4, 8, 16, r) + box(13, 4, 8, 16, r)
-        default: return page()
+        default: return folder ? folderBox() : page()
         }
     }
 
@@ -192,12 +183,12 @@ Item {
     }
     Component {
         id: paperArt
-        PaperIcon { folder: glyph.folder; mark: glyph.mark; tint: glyph.tint }
+        PaperIcon { mark: glyph.mark; tint: glyph.tint }
     }
     // Solid toolbar silhouettes in Papercraft. The thin variant remains
     // available for Symbolic and for unrecognized actions.
     readonly property string solid: {
-        if (theme.iconStyle !== "papercraft" || paper || picture) return ""
+        if (symbolic || theme.iconStyle !== "papercraft" || paper || picture) return ""
         switch (name) {
         case "back": return "M15 2L5 12L15 22L18 19L11 12L18 5Z"
         case "forward": return "M9 2L19 12L9 22L6 19L13 12L6 5Z"

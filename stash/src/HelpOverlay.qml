@@ -221,9 +221,8 @@ Rectangle {
             horizontalAlignment: Text.AlignLeft
             text: group.modelData.title
             color: theme.secondaryForeground
-            size: 11
-            font.letterSpacing: 1.3
-            font.capitalization: Font.AllUppercase
+            size: 12
+            font.weight: Font.DemiBold
             elide: Text.ElideRight
         }
         Repeater {
