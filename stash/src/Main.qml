@@ -262,6 +262,10 @@ ApplicationWindow {
 
     function openCommandPalette() {
         if (chooser) return
+        if (paletteLoader.item && paletteLoader.item.up) {
+            paletteLoader.item.dismiss()
+            return
+        }
         paletteLoader.active = true
         paletteLoader.item.openPalette()
     }
@@ -504,13 +508,16 @@ ApplicationWindow {
         delegate: Shortcut {
             required property var modelData
             sequence: modelData.sequence
-            enabled: !chooser && !win.typing && !win.anyModalOpen
-                     && (modelData.sequence.length > 1 || (typeof actionRegistry !== "undefined" && !!actionRegistry && actionRegistry.profile === "vim"))
+            enabled: !chooser && (
+                (modelData.id === "window.commandPalette" && !!paletteLoader.item && paletteLoader.item.up)
+                || (!win.typing && !win.anyModalOpen
+                    && (modelData.sequence.length > 1 || (typeof actionRegistry !== "undefined" && !!actionRegistry && actionRegistry.profile === "vim")))
+            )
             onActivated: win.executeAction(modelData.id)
         }
     }
     Shortcut { sequence: "?"; enabled: (!win.typing || win.helpVisible) && win.actionBound("window.help", "?"); onActivated: win.helpVisible = !win.helpVisible }
-    Shortcut { sequence: "Ctrl+Shift+P"; enabled: !chooser && !win.anyModalOpen && win.actionBound("window.commandPalette", "Ctrl+Shift+P"); onActivated: win.openCommandPalette() }
+    Shortcut { sequence: "Ctrl+Shift+P"; enabled: !chooser && (!win.anyModalOpen || (!!paletteLoader.item && paletteLoader.item.up)) && win.actionBound("window.commandPalette", "Ctrl+Shift+P"); onActivated: win.openCommandPalette() }
     Shortcut { sequence: "Ctrl+Shift+O"; enabled: !chooser && !win.anyModalOpen && win.actionBound("window.operations", "Ctrl+Shift+O"); onActivated: win.openOperations() }
     Shortcut { sequence: "Ctrl+Shift+F"; enabled: !chooser && !win.anyModalOpen; onActivated: win.distractionFree = !win.distractionFree }
     Shortcut { sequence: "Ctrl+,"; enabled: !chooser && !win.anyModalOpen && win.actionBound("window.preferences", "Ctrl+,"); onActivated: win.openPreferences("general") }
