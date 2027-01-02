@@ -901,7 +901,7 @@ pass "missing Pi never opens an installation terminal"
 cli_fail_bin="$test_tmp/cli-fail-bin"
 mkdir -p "$cli_fail_bin"
 ln -s "$(type -P bash)" "$cli_fail_bin/bash"
-for command in jq grep; do
+for command in forage jq grep; do
   ln -s "$(type -P "$command")" "$cli_fail_bin/$command"
 done
 printf '#!/bin/bash\nexit 0\n' >"$cli_fail_bin/reynard-agent-cpu-supported"

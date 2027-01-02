@@ -11,6 +11,7 @@ The repository holds the desktop and, beside it, the projects Reynard carries as
 | `collar/` | The Hyprland plugin that draws floating windows' titlebars (C++), soft fork of `omacom/omarchy-hyprland-titlebars` |
 | `den/` | The Settings app (C++/Qt), soft fork of `ipkalid/omarchy-settings` |
 | `dook/` | Terminal text effects (Rust) that burrow draws with, soft fork of `omacom/ttfx` |
+| `forage/` | The optional software catalog and background installation progress runner (Rust), Reynard's own |
 | `jill/` | The helper behind Jill, the assistant (Rust), Reynard's own: it asks before she changes anything, runs it, undoes it and remembers; her card is `reynard/shell/plugins/jill/` |
 | `kiln/` | The local system image builder and per-account desktop checkout manager (Rust), Reynard's own |
 | `kit/` | Tiny mode's background, launcher and status bar (C), soft forks of `omacom/omarchy-tiny-*` |

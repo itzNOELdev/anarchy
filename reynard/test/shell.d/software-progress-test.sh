@@ -124,7 +124,16 @@ echo 'touch "$TEST_LOG.started"; sleep 20' >"$TEST_LOG.install"
 "$ROOT/bin/reynard-software-progress" --foreground install claude &
 runner=$!
 until [[ -e $TEST_LOG.started ]] && grep -Fq install.title "$TEST_LOG"; do sleep 0.05; done
-sleep 0.3
+"$ROOT/bin/reynard-software-progress" --foreground install two &
+queued=$!
+wait-for-log install.waiting || fail "second install waits"
+kill "$queued"
+status=0
+wait "$queued" || status=$?
+(( status == 130 )) || fail "a queued install cancels independently" "$status"
+kill -0 "$runner" || fail "the active install keeps running"
+[[ $(<"$TEST_LOG.dismissed") == "-q notifications dismissId 7" ]] || fail "queued card dismissed"
+: >"$TEST_LOG.dismissed"
 kill "$runner"
 status=0
 wait "$runner" || status=$?
@@ -151,6 +160,13 @@ chmod +x "$tmp/bin/uwsm-app" "$tmp/bin/setsid"
 "$ROOT/bin/reynard-software-progress" remove vpn
 [[ ! -e $TEST_LOG.terminal ]] || fail "only installing needs the terminal an entry asks for"
 pass "a removal runs without a terminal, whatever installing takes"
+
+: >"$TEST_LOG"
+"$ROOT/bin/reynard-software-progress" --quiet remove vpn
+grep -Fq 'remove.title VPN' "$TEST_LOG" || fail "a quiet job still shows progress"
+if grep -Fq 'remove.done VPN' "$TEST_LOG"; then
+  fail "a background job keeps --quiet when it finishes"
+fi
 
 : >"$TEST_LOG"
 : >"$TEST_LOG.dismissed"

@@ -15,7 +15,7 @@ catalog="$test_tmp/software.json"
 mkdir -p "$fake_bin" "$bare_bin" "$fake_home/.config/mise"
 
 # Minimal POSIX tools so missing-manager tests can drop flatpak/mise/brew from PATH cleanly.
-for cmd in bash sh cat grep sed awk jq head tail tr dirname basename mkdir rm mv cp printf env flock; do
+for cmd in forage bash sh cat grep sed awk jq head tail tr dirname basename mkdir rm mv cp printf env flock; do
   target=$(type -P "$cmd" || true)
   [[ -n $target ]] && ln -sf "$target" "$bare_bin/$cmd"
 done
@@ -326,6 +326,14 @@ test_delete_data() {
   grep -Fxq "flatpak:permission-reset app.zen_browser.zen" "$calls_log" || fail "test_delete_data: resets its permissions" "$(cat "$calls_log")"
   mkdir -p "$fake_home/.zen-extra"
   [[ $(run_software data zen) == "$fake_home/.zen-extra" ]] || fail "test_delete_data: finds the folders the catalog lists"
+  if PATH="$test_tmp/running:$fake_bin:$ROOT/bin:$bare_bin:/usr/bin" reynard-software delete-data zen >/dev/null 2>&1; then
+    fail "test_delete_data: a running app keeps its extra folders even without a Flatpak folder"
+  fi
+  printf '#!/bin/bash\nexit 1\n' >"$test_tmp/running-flatpak"
+  if PATH="$test_tmp/running:$fake_bin:$ROOT/bin:$bare_bin:/usr/bin" reynard-software delete-data zen >/dev/null 2>&1; then
+    fail "test_delete_data: a failed Flatpak process check stops deletion"
+  fi
+  [[ -d $fake_home/.zen-extra ]] || fail "test_delete_data: data survived both checks"
   [[ -z $(run_software data go) ]] || fail "test_delete_data: a mise tool has no data of its own"
   pass "test_delete_data"
 }

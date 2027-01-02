@@ -37,7 +37,7 @@ const cliKeys = collectKeys(path.join(root, 'bin'), [''], cliKeyPattern)
 for (const key of collectKeys(path.join(root, 'default'), ['.sh', '.hook', '.py'], cliKeyPattern)) cliKeys.add(key)
 for (const key of collectKeys(path.join(root, 'etc'), ['.jsonc'], cliKeyPattern)) cliKeys.add(key)
 for (const key of collectKeys(path.join(root, '..', 'spoor', 'src'), ['.rs'], cliKeyPattern)) cliKeys.add(key)
-for (const key of collectKeys(path.join(root, 'bin'), ['reynard-software-progress'], /"((?:install|remove)\.[a-zA-Z]+)"/g)) cliKeys.add(key)
+for (const key of collectKeys(path.join(root, '..', 'forage', 'src'), ['.rs'], /"((?:install|remove)\.[a-zA-Z]+)"/g)) cliKeys.add(key)
 assertDeepEqual(Object.keys(enCli).filter((key) => !cliKeys.has(key)), [], 'every cli catalog key is referenced')
 assertDeepEqual([...cliKeys].filter((key) => !Object.hasOwn(enCli, key)), [], 'every referenced cli key exists in the catalog')
 

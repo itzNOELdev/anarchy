@@ -1,0 +1,20 @@
+[package]
+name = "forage"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+description = "Optional software catalog, manager, and PTY progress runner for Reynard"
+
+[dependencies]
+glob = "0.3"
+regex = "1"
+rustix = { version = "1", features = ["event", "fs", "process", "pty", "termios", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+signal-hook = "0.3"
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true
