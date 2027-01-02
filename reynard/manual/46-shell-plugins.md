@@ -69,7 +69,7 @@ reynard plugin clone reynard.clock
 
 That copies the whole plugin into `~/.config/reynard/plugins/<username>.clock` (with your username, such as `alice.clock`), renames it to "My Clock", enables it, and switches the shell over from the built-in to your copy, keeping an existing bar widget's position and settings. Add `--edit` to open the new directory in your `$EDITOR` right away.
 
-The username prefix keeps your clone's id yours, so sharing it doesn't collide with anyone else's. Anything that referred to `reynard.clock` is routed to your clone, so nothing else needs updating. And if you make a mess of it, `reynard plugin remove alice.clock` puts the built-in back.
+The username prefix keeps your clone's id yours, so sharing it doesn't collide with anyone else's. Anything that referred to `reynard.clock` is routed to your clone, so nothing else needs updating. And if you make a mess of it, `reynard plugin remove alice.clock` puts the built-in back. A plugin you wrote or cloned is moved to a hidden folder beside the others, and the last copy removed is kept.
 
 Saving a file anywhere under `~/.config/reynard/plugins/` reloads the plugin automatically, so you can leave the editor open and watch your changes land.
 

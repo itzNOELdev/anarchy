@@ -115,6 +115,12 @@ else
     n=$((n + 1))
   done
   mv "$target" "$backup" || fail "failed to move $target to backup"
+  # Only the copy removed last is kept of each plugin.
+  for old in "$PLUGINS_DIR/.$id.bak."*; do
+    if [[ $old != "$backup" && ${old#"$PLUGINS_DIR/.$id.bak."} =~ ^[0-9]{14}(-[0-9]+)?$ ]]; then
+      rm -rf -- "$old"
+    fi
+  done
   echo "Removed $id. Backup at: $backup"
 fi
 

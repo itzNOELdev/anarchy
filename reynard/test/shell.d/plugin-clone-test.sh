@@ -118,6 +118,18 @@ grep -q 'Restored reynard.menu.' <<<"$remove_output" ||
   fail "removing a clone does not report its restored source"
 pass "removing an enabled clone goes through plugin disable and reports its source"
 
+plugins="$TMPDIR/home/.config/reynard/plugins"
+mkdir -p "$plugins/.tester.menu.bak.20260101000000" "$plugins/.tester.menu.bak.20260101000000-1" \
+  "$plugins/.tester.other.bak.20260101000000" "$plugins/.tester.menu.bak.mine"
+clone_plugin reynard.menu >/dev/null
+echo newest >"$plugins/tester.menu/mark"
+HOME="$TMPDIR/home" REYNARD_PATH="$ROOT" PATH="$TMPDIR/bin:$ROOT/bin:$PATH" FAKE_CALLS="$CALLS" REYNARD_TEST_ROOT="$ROOT" \
+  reynard-plugin-remove tester.menu --yes >/dev/null
+copies=("$plugins"/.tester.menu.bak.[0-9]*)
+[[ ${#copies[@]} == 1 && -f ${copies[0]}/mark && -d $plugins/.tester.menu.bak.mine && -d $plugins/.tester.other.bak.20260101000000 ]] ||
+  fail "removing a plugin keeps only its last copy" "$(ls -A "$plugins")"
+pass "removing a plugin keeps only its last copy"
+
 require_command script
 mkdir -p "$TMPDIR/empty-home/.config/reynard/plugins"
 status=0
