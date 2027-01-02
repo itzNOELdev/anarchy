@@ -44,10 +44,6 @@ If you'd rather have your file manager in the terminal, pick [Yazi](https://yazi
 
 imv shows images (`n` and `p` step through the folder, `+` and `-` zoom), mpv plays video and audio (`Space` pauses, arrows seek, `q` quits), and Papers reads PDFs. All three come installed and open from Stash or `xdg-open`; pick other apps with `xdg-mime default`.
 
-### Disktree
-
-When disk usage grows, run `disktree` (or launch _Disktree_ from the Reynard menu) to browse a treemap of your files. Run `disktree --disk` to inspect the whole filesystem.
-
 ## Settings
 
 Reynard Settings (`den`, available as _Settings_ in the menu) gives you a clean graphical panel for displays, Wi-Fi/VPN, bar/dock layout, themes, keyboard layouts, security toggles, sync/backup, installed software, and AppImages.

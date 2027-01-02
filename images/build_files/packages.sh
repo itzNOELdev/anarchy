@@ -41,7 +41,7 @@ TOOLS=(
   fastfetch inxi plocate tldr tree-sitter-cli whois tmux lua luarocks ruby cmake fakeroot
   bluez-tools gvfs-mtp gvfs-nfs gvfs-smb bsdtar libheif-tools libxkbcommon-utils
   util-linux-script perl-JSON-PP vips vips-tools xrandr mariadb-connector-c libpq
-  compat-lua herdr usage playwright-cli disktree try ssh-tpm-agent pi-coding-agent
+  compat-lua herdr usage playwright-cli try ssh-tpm-agent pi-coding-agent
   python3-cairo python3-gobject pipewire-utils librsvg2-tools rocm-smi host-spawn
   poppler-utils acl libsecret gnupg2 libvterm
 )

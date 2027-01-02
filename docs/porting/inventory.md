@@ -104,7 +104,6 @@ Software Omarchy doesn't own is packaged from its own releases, unforked.
 | `reynard-nvim` | LazyVim starter, as Omarchy's `omarchy-nvim` 2026.9.21 does it | Fetch the starter and plugins at build time (nodejs, tree-sitter-cli), install under `/usr/share/reynard-nvim` | see Task 5 Step 2 |
 | `usage` | `jdx/usage`, latest release | Cargo (`usage-cli`) | `/usr/bin/usage` |
 | `playwright-cli` | npm `@playwright/cli` 0.1.26 | The npm package installed under `/usr/lib/node_modules` at build time, with a `/usr/bin` link; requires `nodejs` | `/usr/bin/playwright-cli` |
-| `disktree` | `tobi/disktree` 0.11.0 | Repackage the x86_64 release binary, checked against its checksum | `/usr/bin/disktree` |
 | `try` | `tobi/try` 1.10.1 | One Ruby script; requires `ruby` | `/usr/bin/try` |
 | `ssh-tpm-agent` | `Foxboron/ssh-tpm-agent`, latest release | Go from source (Fedora's `golang`); not in Fedora 45 | upstream name |
 
