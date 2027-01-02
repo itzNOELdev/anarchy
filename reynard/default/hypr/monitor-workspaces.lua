@@ -1059,6 +1059,20 @@ function M.reconcile(added, gone)
       hl.dispatch(hl.dsp.workspace.move({ workspace = tostring(workspace.id), monitor = monitor.name }))
     end
 
+    -- Hyprland can park a returning monitor on the very number that is
+    -- coming home. Move that empty placeholder aside before restoring it.
+    local parked = hl.get_workspace(wanted)
+    if workspace.id ~= wanted and parked and parked.windows == 0 and not merged[wanted]
+      and parked.monitor and parked.monitor.name == monitor.name and monitor.name == added then
+      for slot = SLOTS, 1, -1 do
+        local spare = block * SLOTS + slot
+        if not hl.get_workspace(spare) and not merged[spare] then
+          hl.dispatch(hl.dsp.workspace.change_id({ workspace = tostring(wanted), id = spare }))
+          monitor:set_workspace(workspace)
+          break
+        end
+      end
+    end
     if workspace.id ~= wanted and not hl.get_workspace(wanted) then
       renumber(workspace, wanted)
       changed = true

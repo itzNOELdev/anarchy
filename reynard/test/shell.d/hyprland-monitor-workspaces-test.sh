@@ -805,7 +805,7 @@ for index, line in ipairs(lines.window) do
   window("0x" .. index, tonumber(line.workspace))
   world.handlers["workspace.created"]({ id = tonumber(line.workspace) })
 end
-plug("DP-9", 1, "SONY", 9)
+plug("DP-9", 1, "SONY", 17)
 world.handlers["monitor.added"]({ name = "DP-9" })
 check(on(world.windows["0x1"].workspace) == "DP-9" and (world.windows["0x1"].workspace - 1) % 10 == 6, "what was visiting goes home as its monitor returns")
 plug("DP-8", 2, "LG", 9)

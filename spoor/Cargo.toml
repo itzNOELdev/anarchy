@@ -1,0 +1,22 @@
+[package]
+name = "spoor"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+description = "Session save and restore engine for Hyprland and Reynard"
+
+[dependencies]
+glob = "0.3"
+regex = "1"
+rusqlite = { version = "0.35", features = ["bundled"] }
+rustix = { version = "1", features = ["fs", "process", "termios", "time"] }
+serde_json = "1"
+signal-hook = "0.3"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true

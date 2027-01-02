@@ -755,18 +755,24 @@ local function opened(window)
   end, { type = "oneshot", timeout = 2 })
 end
 
--- Whether a session is still opening, so that another isn't opened on top of it.
-function M.busy()
-  if state ~= "opening" or not helper then
+local function running(pid)
+  if not pid then
     return false
   end
   -- One that was killed starts nothing any more, and must not keep the next from it.
-  local file = io.open("/proc/" .. helper .. "/cmdline", "r")
+  local file = io.open("/proc/" .. pid .. "/cmdline", "r")
   local runs = file and file:read("a") or ""
   if file then
     file:close()
   end
-  return runs:find("reynard-session", 1, true) ~= nil
+  -- The command wrapper execs Spoor, so only its name remains in argv[0].
+  local command = (runs:match("^[^%z]+") or ""):match("[^/]+$")
+  return command == "spoor" or runs:find("reynard-session", 1, true) ~= nil
+end
+
+-- Whether a session is still opening, so that another isn't opened on top of it.
+function M.busy()
+  return state == "opening" and running(helper)
 end
 
 local function read_plan(path, placed)
@@ -1043,7 +1049,15 @@ local function resume()
     was = ""
   end
   local late = was:find('"state":"done"', 1, true) and was:find('"late":true', 1, true)
-  if session.is_reopening() or late then
+  -- A named restore can also span a config reload, without a login in progress.
+  local opening = was:find('"state":"opening"', 1, true)
+  local reopening = session.is_reopening()
+  if opening and not reopening then
+    -- A killed helper can leave its progress and plan behind.
+    local plans = session.read(PLAN).plan
+    opening = plans and plans[1] and running(tonumber(plans[1].helper))
+  end
+  if reopening or opening or late then
     state, at_login = late and "done" or "opening", was:find('"login":true', 1, true) ~= nil
     if at_login and not late then
       hold_keys()

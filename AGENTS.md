@@ -22,6 +22,7 @@ The repository holds the desktop and, beside it, the projects Reynard carries as
 | `roam/` | The Hyprland plugin that zooms and pans the endless layouts, Atlas and Canvas (C++), Reynard's own |
 | `rouse/` | The native boot splash and disk unlock (C), soft fork of `omacom/omarchy-splashd` |
 | `snare/` | Screenshots, annotation and text recognition (C++/Qt), soft fork of `omacom/omasnap` |
+| `spoor/` | The Hyprland session save and restore engine (Rust), Reynard's own |
 | `stash/` | The file manager (C++/Qt), soft fork of `omacom/folio` |
 | `trail/` | The manual's app (C++/Qt), Reynard's own: it shows `reynard/manual/`, whose `README.md` sets the chapters and their order |
 | `warren/` | Remote desktop for Hyprland (Rust), soft fork of `omacom/gliff` |

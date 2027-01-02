@@ -468,6 +468,8 @@ def changed_titles():
     subprocess.Popen(["pages"], env=ENV, start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     until(lambda: set(places()) == {"Inbox", "Weather", "Chess"}, 10, "the pages opening")
     for number, name in enumerate(("Inbox", "Weather", "Chess"), 1):
+        # After a hotplug the focused monitor may own a different block of ten.
+        lua(f'hl.dispatch(o.workspaces.focus({number}, "{home(number)}"))')
         address = next(client["address"] for client in ask("clients") if client["title"].startswith(name))
         lua(f'hl.dispatch(hl.dsp.window.move({{ workspace = "{number}", follow = false, window = "address:{address}" }}))')
     before = places()
@@ -768,6 +770,8 @@ def killed_on_the_way():
     write(slow, "#!/bin/bash\nexit 0\n", 0o755)
     opening = subprocess.Popen(["reynard-session", "open", "Three"], env=ENV, stderr=subprocess.DEVNULL)
     until(lambda: '"state":"opening"' in progress(), 10, "the opening being announced")
+    run("hyprctl", "reload", check=True)
+    lua("assert(o.session.busy())")
     opening.kill()
     opening.wait()
     if kept is None:
