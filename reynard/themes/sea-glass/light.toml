@@ -8,6 +8,9 @@ active_border = "#396355"
 active_border_end = "#2d5577"
 inactive_border = "#bad6c9"
 
+icon_main = "#4d8572"
+icon_mark = "#508bbd"
+
 background = "#dcede5"
 dark_background = "#cde3d9"
 darker_background = "#bed8cb"

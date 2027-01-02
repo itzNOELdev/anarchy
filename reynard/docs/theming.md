@@ -88,7 +88,7 @@ What this does not cover: a theme distributed as an archive rather than a git re
 ## Color files
 
 `dark.toml` and `light.toml` provide the palette keys used by templates. Keys are grouped
-semantic-first: accent/selection/muted/cursor, then the window borders, then the backgrounds, then the
+semantic-first: accent/selection/muted/cursor, then the window borders, then the app icons, then the backgrounds, then the
 foregrounds, then the named colors:
 
 ```toml
@@ -101,6 +101,9 @@ cursor = "#7aa2f7"
 active_border = "#7aa2f7"
 active_border_end = "#ad8ee6"
 inactive_border = "#292e42"
+
+icon_main = "#7aa2f7"
+icon_mark = "#bb9af7"
 
 background = "#1a1b26"
 dark_background = "#13141c"
@@ -116,7 +119,7 @@ red = "#f7768e"
 blue = "#7aa2f7"
 ```
 
-Every theme Reynard ships sets the same 30 colors. A key another theme leaves out is worked out from the rest by `reynard-theme-color`: the borders from `accent` and `selection`, `cursor` and `selection_foreground` from `bright_foreground`.
+Every theme Reynard ships sets the same 32 colors. A key another theme leaves out is worked out from the rest by `reynard-theme-color`: the borders from `accent` and `selection`, `cursor` and `selection_foreground` from `bright_foreground`.
 
 The focused window's border blends from `active_border` to `active_border_end` at 45 degrees, and `inactive_border` is every other window's. A theme that wants another angle, more colors or see-through borders ships its own `hyprland.lua`.
 
@@ -500,24 +503,24 @@ The icons don't use palette keys directly, because a key means different things 
 
 | Role | Drawn from |
 |------|------------|
-| `icon_main` | `accent`, or `blue` when the accent is grey or too close to the paper |
+| `icon_main` | `accent`, or `blue` when the accent is grey or too close to the paper; lighter in a light theme, whose accent is dark enough to read as text |
 | `icon_main_end` | `icon_main` mixed 30% toward the paper, for gradients |
 | `icon_folder`, `icon_folder_end`, `icon_folder_back` | a folder's front, `icon_main` and its far end moved 18% toward the background, and its back, `icon_main` moved 42% toward `icon_shadow`; a file manager shows dozens at once, so they stay quieter than an app icon |
 | `icon_mark` | handles, cursors and keys: the theme's violet, else its amber, else its most vivid other color, else a mid grey |
 | `icon_mark_on_main` | the highlight flush against `icon_main`: `icon_mark`, made lighter or darker until the two part |
-| `icon_paper` | sheets of paper: `bright_foreground`; in a light theme `background` tinted with `icon_main` until it stands out from the background |
-| `icon_body` | raised tiles, called cards: `background` moved toward `foreground` until it stands out from the background |
+| `icon_paper` | sheets of paper: `bright_foreground`; in a light theme `background` tinted with a pastel of `icon_main` until it stands out from the background |
+| `icon_body` | raised tiles, called cards: `background` moved toward `foreground`, or a pastel of `icon_main` in a light theme, until it stands out from the background |
 | `icon_edge` | `muted` |
 | `icon_ink` | `dark_foreground` |
 | `icon_shadow` | `darker_background`; `dark_background` mixed toward `foreground` in a light theme |
-| `icon_contrast` | what stands out most on the paper: `icon_shadow` in a dark theme, `foreground` in a light one |
+| `icon_contrast` | what stands out most on the paper: `icon_shadow` in a dark theme, `foreground` with 30% `icon_main` in a light one |
 | `icon_on_main` | shapes drawn on `icon_main`: the paper, untinted in a light theme, or `icon_contrast` in a dark theme whose accent is nearly as light as its paper |
 | `icon_on_paper` | main-colored shapes drawn on the paper: `icon_main`, darkened toward `icon_contrast` until it shows there |
 | `icon_red`, `icon_orange` | `red` and `orange`, whatever their hue; drawn from the accent's strength when the theme has none |
 
 Icons sit on the theme's background in the dock and launcher, so `icon_paper` and `icon_body` are never that color; `test/shell.d/theme-templates-test.sh` holds every theme to it.
 
-A theme picks any role itself by setting it in its color file (for example `icon_mark = "#bb9af7"`); that is all a theme says about icons. Any theme gets a best guess, a custom one that only sets its accent, background and foreground included: colors written as `rgb()`, `rgba()`, `0xAARRGGBB` or `#rrggbbaa` are read as `#rrggbb`; a neutral the palette leaves out, or sets to the same color as its neighbor, is mixed from the background and foreground; and a palette that names no hues of its own gets its accent turned 40 degrees for the highlight. Under a theme whose background, foreground or accent can't be read as a color, templates are not drawn and those apps show their packaged icons; a set's finished `.svg` icons still show.
+Every theme Reynard ships sets `icon_main` and `icon_mark`: its accent (a lighter shade of it in a light theme, 3.6:1 on the background at most), and the far end of its window border (`active_border_end`) or, where that is too close to the accent to tell apart, another color the theme is known for. The other roles follow from the two. A theme may set any other role the same way; that is all a theme says about icons. Any theme gets a best guess, a custom one that only sets its accent, background and foreground included: colors written as `rgb()`, `rgba()`, `0xAARRGGBB` or `#rrggbbaa` are read as `#rrggbb`; a neutral the palette leaves out, or sets to the same color as its neighbor, is mixed from the background and foreground; and a palette that names no hues of its own gets its accent turned 40 degrees for the highlight. Under a theme whose background, foreground or accent can't be read as a color, templates are not drawn and those apps show their packaged icons; a set's finished `.svg` icons still show.
 
 ## Adding or overriding theme files
 

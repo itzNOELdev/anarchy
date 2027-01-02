@@ -78,11 +78,18 @@ icon_role() {
   { "$ROOT/bin/reynard-theme-color" --file "$colors" --all; "$ROOT/bin/reynard-theme-color" --file "$colors" --raw | sed 's/^/raw_/'; } | "$ROOT/bin/reynard-theme-icon-palette" | awk -F '\t' -v role="$role" '$1 == role { print $2 }'
 }
 
+# The themes set their two icon colors; without them, as a user's theme may be,
+# they are worked out.
+derived() {
+  grep -v '^icon_' "$ROOT/themes/$1" >"$test_tmp/derived-${1//\//-}"
+  printf '%s' "$test_tmp/derived-${1//\//-}"
+}
+
 # Magenta is Tokyo Night's violet but Nord's pink, which the icons pass over for
 # its amber; an accent too close to the foreground gives way to the blue.
-[[ $(icon_role "$ROOT/themes/tokyo-night/dark.toml" icon_mark) == "#bb9af7" ]] || fail "app icons take a theme's violet for their highlight"
-[[ $(icon_role "$ROOT/themes/nord/dark.toml" icon_mark) == "#ebcb8b" ]] || fail "app icons skip a pink magenta for the theme's amber"
-sed 's/^accent = .*/accent = "#c0caf5"/' "$ROOT/themes/tokyo-night/dark.toml" >"$test_tmp/paper-accent.toml"
+[[ $(icon_role "$(derived tokyo-night/dark.toml)" icon_mark) == "#bb9af7" ]] || fail "app icons take a theme's violet for their highlight"
+[[ $(icon_role "$(derived nord/dark.toml)" icon_mark) == "#ebcb8b" ]] || fail "app icons skip a pink magenta for the theme's amber"
+sed 's/^accent = .*/accent = "#c0caf5"/' "$(derived tokyo-night/dark.toml)" >"$test_tmp/paper-accent.toml"
 [[ $(icon_role "$test_tmp/paper-accent.toml" icon_main) == "#7aa2f7" ]] || fail "app icons replace an accent that matches the paper with blue"
 # Solitude's accent is nearly as light as its paper, so shapes on it turn dark;
 # a light theme's accent carries the paper itself.

@@ -7,9 +7,9 @@ There are two ways to make one:
 - **By hand.** Copy one of the existing themes as a base (look in `/usr/share/reynard/themes`), then tweak to your delight.
 - **With Albino.** The included Albino application lets you create a new theme using a lovely GUI to play with colors and search for backgrounds. Start it from the app launcher on `Super + Alt + Space`.
 
-### The 30 colors
+### The 32 colors
 
-Every theme sets the same 30 colors, written as `name = "#rrggbb"`:
+Every theme sets the same 32 colors, written as `name = "#rrggbb"`:
 
 | Colors | What they're for |
 | --- | --- |
@@ -18,9 +18,10 @@ Every theme sets the same 30 colors, written as `name = "#rrggbb"`:
 | `cursor` | The text cursor |
 | `active_border`, `active_border_end` | The focused window's border, which blends from the first color to the second |
 | `inactive_border` | The border of every other window |
+| `icon_main`, `icon_mark` | The app and folder icons: their main color, and the highlight on it |
 | `background`, and its `dark_`, `darker_` and `lighter_` versions | What everything sits on |
 | `foreground`, and its `dark_`, `light_` and `bright_` versions | Text |
-| `red`, `yellow`, `orange`, `green`, `cyan`, `blue`, `magenta`, `brown` | Code, charts, warnings and icons |
+| `red`, `yellow`, `orange`, `green`, `cyan`, `blue`, `magenta`, `brown` | Code, charts and warnings |
 | `bright_red`, `bright_yellow`, `bright_green`, `bright_cyan`, `bright_blue`, `bright_magenta` | The terminal's brighter versions |
 
 Leave one out and Reynard works it out from the others.

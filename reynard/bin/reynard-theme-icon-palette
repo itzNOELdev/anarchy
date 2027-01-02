@@ -10,7 +10,8 @@
 # the lightest color of a dark theme but the darkest of a light one.
 #
 #   icon_main      the theme's accent, or blue when the accent is grey or
-#                  too close to the paper to stand out on it
+#                  too close to the paper to stand out on it; in a light
+#                  theme lighter, since its accent is dark enough to read
 #   icon_main_end  the far end of icon_main's gradient
 #   icon_folder, icon_folder_end, icon_folder_back
 #                  a folder: its front, icon_main and its far end moved toward
@@ -25,12 +26,13 @@
 #   icon_paper, icon_body
 #                  sheets of paper and raised tiles. Icons sit on the theme's
 #                  background, so neither is ever that color: a light theme's
-#                  paper is its background tinted by the accent, and a tile is
-#                  the background moved toward the foreground
+#                  paper and tiles are its background tinted with a pastel of
+#                  the icons' color, and a dark theme's tile is the background
+#                  moved toward the foreground
 #   icon_edge, icon_ink, icon_shadow
 #                  the other neutrals, read the right way round in light themes
 #   icon_contrast  what stands out most on the paper: the shadow in a dark
-#                  theme, the foreground in a light one
+#                  theme, the foreground with some icon_main in a light one
 #   icon_on_main   shapes drawn on icon_main: the paper (untinted in a light
 #                  theme), or icon_contrast in a dark theme whose accent is
 #                  nearly as light as its paper
@@ -132,6 +134,12 @@ awk -F '\t' '
     }
     return 1
   }
+  # A pastel of the hue, dark enough beside bg to tint it visibly.
+  function pastel(c, bg,    h, s, l, out) {
+    hls(c); h = H; s = S > 0.6 ? 0.6 : S
+    for (l = 0.66; l > 0.3; l -= 0.02) { out = from_hls(h, l, s); if (ratio(out, bg) >= 2.2) break }
+    return out
+  }
   function hue(c) { hls(c); return H }
   function sat(c) { hls(c); return S }
   function light(c) { hls(c); return L }
@@ -156,6 +164,13 @@ awk -F '\t' '
   function part(from, to, against, apart,    i, c) {
     c = from
     for (i = 1; i <= 24 && ratio(c, against) < apart; i++) c = mix(from, to, i * 0.025)
+    return c
+  }
+  # Lighter in its own hue, until it is no stronger on bg than most.
+  function lift(c, bg, most,    i, h, l, s) {
+    if (sat(c) < 0.05 || luminance(c) >= luminance(bg)) return c
+    h = H; l = L; s = S
+    for (i = 1; i <= 100 && ratio(c, bg) > most; i++) c = from_hls(h, l + i * 0.005, s)
     return c
   }
   function mix(a, b, p,    i, out) {
@@ -194,8 +209,11 @@ awk -F '\t' '
 
     if (color["mode"] == "light") {
       paper = bg
-      body = part(bg, mix(fg, color["accent"], 0.45), bg, 1.65)
-      shadow = mix(distinct(color["dark_background"], bg, 0.02, mix(bg, fg, 0.1)), fg, 0.35)
+      # Toward a pastel of the icons'"'"' color: toward the text or the accent
+      # itself, both dark, a light background only turns grey.
+      pale = pastel("icon_main" in color ? color["icon_main"] : color["accent"], bg)
+      body = part(bg, pale, bg, 1.4)
+      shadow = mix(distinct(color["dark_background"], bg, 0.02, mix(bg, fg, 0.1)), fg, 0.18)
       contrast = fg
     } else {
       paper = distinct(color["bright_foreground"], bg, 0.3, fg)
@@ -218,11 +236,15 @@ awk -F '\t' '
 
     main = color["accent"]
     if ((sat(main) < 0.2 || dist(main, paper) <= 0.25) && is_hex(color["blue"])) main = color["blue"]
+    if (color["mode"] == "light") {
+      main = lift(main, bg, 3.6)
+      contrast = mix(fg, "icon_main" in color ? color["icon_main"] : main, 0.3)
+    }
     if ("icon_main" in color) main = color["icon_main"]
     # Shapes on the main color keep the untinted paper, which shows best there.
     sheet = paper
     main_end = mix(main, sheet, 0.3)
-    if (color["mode"] == "light" && !("icon_paper" in color)) paper = part(bg, main, bg, 1.35)
+    if (color["mode"] == "light" && !("icon_paper" in color)) paper = part(bg, pastel(main, bg), bg, 1.32)
 
     mark = pick("bright_magenta magenta", 245, 290)
     if (mark == "") mark = pick("yellow bright_yellow green orange", 30, 55)
@@ -231,6 +253,7 @@ awk -F '\t' '
     # but its accent gets the accent turned 40 degrees.
     if (mark == "" && bare() && sat(main) >= 0.2) mark = from_hls(hue(main) + 40, light(main), sat(main))
     if (mark == "") mark = mix(fg, edge, 0.5)
+    if (color["mode"] == "light") mark = lift(mark, bg, 3)
     if ("icon_mark" in color) mark = color["icon_mark"]
 
     on_main = shows(sheet) >= 2.5 || shows(sheet) >= shows(contrast) ? sheet : contrast

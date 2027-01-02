@@ -20,8 +20,8 @@ if not args or args[0].startswith("-") or args[-1] == "--out":
 theme = args[0]
 chosen_out = args[args.index("--out") + 1] if "--out" in args else None
 REQUIRED = ["accent", "selection", "selection_foreground", "muted", "cursor", "active_border",
-            "active_border_end", "inactive_border", "background", "dark_background", "darker_background",
-            "lighter_background", "foreground", "dark_foreground", "light_foreground", "bright_foreground",
+            "active_border_end", "inactive_border", "icon_main", "icon_mark", "background", "dark_background",
+            "darker_background", "lighter_background", "foreground", "dark_foreground", "light_foreground", "bright_foreground",
             "red", "yellow", "orange", "green", "cyan", "blue", "magenta", "brown", "bright_red", "bright_yellow", "bright_green",
             "bright_cyan", "bright_blue", "bright_magenta"]
 
