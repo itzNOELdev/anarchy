@@ -60,9 +60,17 @@ FocusScope {
     readonly property int first: Math.max(hidden, trail.count + 1 - capacity,
         promoted === backend.path ? Math.min(priorFirst, trail.count) : 0)
     readonly property int countShown: Math.max(1, trail.count + 1 - first)
+    readonly property int collapsedCount: Math.max(0, first - hidden)
     readonly property int stripWidth: Math.round(28 * theme.textScale)
-    readonly property int strips: Math.max(0, Math.min(3, first - hidden,
-        Math.floor((width - slot - countShown * (minimum + 1)) / stripWidth)))
+    readonly property int strips: collapsedCount > 0 && (width - slot - countShown * (minimum + 1)) >= stripWidth ? 1 : 0
+    readonly property bool lockedInCollapsed: {
+        if (!lockedAncestor || collapsedCount <= 0)
+            return false
+        for (let i = hidden; i < first && i < crumbs.length; ++i)
+            if (crumbs[i].path === lockedAncestor)
+                return true
+        return false
+    }
     readonly property bool showInside: selected.isDir === true && slot > 0
     readonly property bool trailing: showInside || detailsColumn.active
     readonly property var host: ApplicationWindow.window
@@ -805,54 +813,191 @@ FocusScope {
         color: theme.secondaryForeground
     }
 
-    Row {
+    // Single compact ancestor-stack rail reclaiming horizontal column width:
+    // displays a count badge and opens a crisp horizontal menu listing every
+    // collapsed ancestor (newest at the bottom, Home at the top).
+    Rectangle {
+        id: ancestorRail
+        objectName: "ancestorRail"
+        readonly property bool shown: view.strips > 0
+        property real reveal: shown ? 1 : 0
+        Behavior on reveal { NumberAnimation { duration: view.columnAnimDuration; easing.type: Easing.OutCubic } }
+        visible: shown || reveal > 0.01
+        enabled: shown
+        opacity: reveal
         anchors.left: parent.left
-        height: parent.height
-        Repeater {
-            model: view.strips
-            Rectangle {
-                required property int index
-                readonly property var crumb: view.crumbs[view.first - view.strips + index]
-                readonly property string crumbLabel: crumb ? (crumb.name === "~" ? qsTr("Home") : crumb.name) : ""
-                readonly property bool isLocked: !!crumb && crumb.path === view.lockedAncestor
-                width: view.stripWidth
-                height: view.height
-                color: hover.hovered ? Qt.alpha(theme.accent, 0.14)
-                     : isLocked ? Qt.alpha(theme.accent, 0.08)
-                     : Qt.alpha(theme.foreground, 0.035)
-                Accessible.role: Accessible.Button
-                Accessible.name: crumb ? (isLocked ? qsTr("Locked ancestor folder %1").arg(crumbLabel) : qsTr("Ancestor folder %1").arg(crumbLabel)) : ""
-                Rectangle { anchors.right: parent.right; width: isLocked ? 2 : 1; height: parent.height; color: isLocked ? theme.accent : Qt.alpha(theme.foreground, 0.12) }
+        width: view.stripWidth
+        height: view.height
+        color: Qt.alpha(theme.foreground, 0.025)
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("%n collapsed ancestor folders", "", view.collapsedCount)
+
+        onShownChanged: if (!shown && ancestorMenu.opened) ancestorMenu.close()
+
+        Rectangle {
+            anchors.right: parent.right
+            width: view.lockedInCollapsed ? 2 : 1
+            height: parent.height
+            color: view.lockedInCollapsed ? theme.accent : Qt.alpha(theme.foreground, 0.12)
+        }
+
+        Rectangle {
+            id: railButton
+            anchors.top: parent.top
+            anchors.topMargin: 6
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.max(20, view.stripWidth - 6)
+            height: railCol.implicitHeight + 10
+            radius: Math.min(5, theme.radius)
+            color: railHover.hovered || ancestorMenu.opened
+                   ? Qt.alpha(theme.accent, 0.16)
+                   : Qt.alpha(theme.foreground, 0.05)
+            Behavior on color { ColorAnimation { duration: theme.reduceMotion ? 0 : 120 } }
+
+            Column {
+                id: railCol
+                anchors.centerIn: parent
+                spacing: 3
                 Glyph {
-                    visible: parent.isLocked
                     anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.top: parent.top
-                    anchors.topMargin: 8
-                    name: "lock"
-                    size: 12
-                    color: theme.accent
+                    name: "layers"
+                    size: 13
+                    color: railHover.hovered || ancestorMenu.opened || view.lockedInCollapsed
+                           ? theme.accent : theme.foreground
                 }
                 StashText {
-                    anchors.centerIn: parent
-                    color: hover.hovered || parent.isLocked ? theme.accent : theme.foreground
-                    rotation: LayoutMirroring.enabled ? 90 : -90
-                    width: Math.max(0, parent.height - 24)
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideMiddle
-                    text: parent.crumbLabel
-                    size: 12
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: String(view.collapsedCount)
+                    size: 10
+                    font.weight: Font.DemiBold
+                    color: railHover.hovered || ancestorMenu.opened || view.lockedInCollapsed
+                           ? theme.accent : theme.secondaryForeground
                 }
-                StashToolTip {
-                    visible: hover.hovered && !!parent.crumb
-                    text: parent.crumb ? (parent.isLocked ? qsTr("%1 (locked reference)").arg(parent.crumb.path) : parent.crumb.path) : ""
+                Glyph {
+                    visible: view.lockedInCollapsed
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    name: "lock"
+                    size: 9
+                    color: theme.accent
                 }
-                HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: if (parent.crumb) view.focusFolder(parent.crumb.path, Qt.NoModifier, null) }
-                TapHandler {
-                    acceptedButtons: Qt.RightButton
-                    onTapped: (point) => {
-                        if (parent.crumb)
-                            stripMenu.showFor(parent.crumb.path, point.scenePosition)
+            }
+        }
+
+        StashToolTip {
+            visible: railHover.hovered && !ancestorMenu.opened && view.collapsedCount > 0
+            text: qsTr("%n collapsed folder(s) — click to jump", "", view.collapsedCount)
+        }
+        HoverHandler { id: railHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler {
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onTapped: {
+                if (ancestorMenu.opened)
+                    ancestorMenu.close()
+                else
+                    ancestorMenu.open()
+            }
+        }
+    }
+
+    Popup {
+        id: ancestorMenu
+        objectName: "ancestorMenu"
+        parent: view
+        x: view.LayoutMirroring.enabled ? Math.max(6, view.width - view.stripWidth - width - 6) : view.stripWidth + 6
+        y: 6
+        padding: 6
+        width: Math.min(Math.max(188, Math.round(210 * theme.textScale)), Math.max(120, view.width - view.stripWidth - 16))
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent | Popup.CloseOnPressOutside
+        background: Rectangle {
+            radius: Math.min(8, theme.radius)
+            color: theme.tooltipBackground
+            border.width: 1
+            border.color: Qt.alpha(theme.foreground, 0.18)
+        }
+        enter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: view.columnAnimDuration; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: view.columnAnimDuration; easing.type: Easing.OutCubic }
+            }
+        }
+        exit: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 1; to: 0; duration: theme.reduceMotion ? 0 : Math.min(140, view.columnAnimDuration); easing.type: Easing.OutCubic }
+                NumberAnimation { property: "scale"; from: 1; to: 0.96; duration: theme.reduceMotion ? 0 : Math.min(140, view.columnAnimDuration); easing.type: Easing.OutCubic }
+            }
+        }
+        contentItem: Column {
+            spacing: 2
+            Repeater {
+                model: view.collapsedCount
+                Rectangle {
+                    id: ancestorRow
+                    required property int index
+                    readonly property var crumb: view.crumbs[view.hidden + index]
+                    readonly property string crumbLabel: crumb ? (crumb.name === "~" ? qsTr("Home") : crumb.name) : ""
+                    readonly property bool isLocked: !!crumb && crumb.path === view.lockedAncestor
+                    width: parent.width
+                    height: Math.round(30 * theme.textScale)
+                    radius: Math.min(5, theme.radius)
+                    color: rowHover.hovered ? Qt.alpha(theme.accent, 0.15)
+                         : isLocked ? Qt.alpha(theme.accent, 0.08)
+                         : "transparent"
+
+                    Row {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 6
+                        spacing: 8
+                        Glyph {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: ancestorRow.crumb && ancestorRow.crumb.name === "~" ? "home" : "folder"
+                            size: 13
+                            color: rowHover.hovered || ancestorRow.isLocked ? theme.accent : theme.secondaryForeground
+                        }
+                        StashText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.max(0, parent.width - 42)
+                            elide: Text.ElideMiddle
+                            size: 12
+                            color: rowHover.hovered || ancestorRow.isLocked ? theme.accent : theme.tooltipForeground
+                            text: ancestorRow.crumbLabel
+                        }
+                        Item {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 18
+                            height: 18
+                            visible: ancestorRow.isLocked || rowHover.hovered
+                            Glyph {
+                                anchors.centerIn: parent
+                                name: "lock"
+                                size: 11
+                                color: ancestorRow.isLocked ? theme.accent : theme.secondaryForeground
+                            }
+                            TapHandler {
+                                onTapped: {
+                                    if (ancestorRow.crumb)
+                                        view.toggleLockAncestor(ancestorRow.crumb.path)
+                                }
+                            }
+                        }
+                    }
+
+                    HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler {
+                        acceptedButtons: Qt.LeftButton
+                        onTapped: {
+                            if (ancestorRow.crumb) {
+                                ancestorMenu.close()
+                                view.focusFolder(ancestorRow.crumb.path, Qt.NoModifier, null)
+                            }
+                        }
+                    }
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton
+                        onTapped: (point) => {
+                            if (ancestorRow.crumb)
+                                stripMenu.showFor(ancestorRow.crumb.path, point.scenePosition)
+                        }
                     }
                 }
             }
