@@ -19,6 +19,7 @@ class TerminalSession : public QObject {
     Q_PROPERTY(bool syncFromShell READ syncFromShell WRITE setSyncFromShell NOTIFY syncChanged)
     Q_PROPERTY(quint64 activePageId READ activePageId NOTIFY activeChanged)
     Q_PROPERTY(QString outputText READ outputText NOTIFY outputChanged)
+    Q_PROPERTY(QString outputHtml READ outputHtml NOTIFY outputChanged)
     Q_PROPERTY(bool sessionRunning READ sessionRunning NOTIFY activeChanged)
     Q_PROPERTY(bool foregroundBusy READ foregroundBusy NOTIFY activeChanged)
 
@@ -36,6 +37,7 @@ public:
     void setSyncFromShell(bool on);
     quint64 activePageId() const { return m_activePageId; }
     QString outputText() const;
+    QString outputHtml() const;
     bool sessionRunning() const;
     bool foregroundBusy() const;
 
@@ -53,6 +55,7 @@ public:
     // Pure helpers exercised directly by tests.
     static QString quotePath(const QString &path);
     static QString stripAnsi(const QString &raw);
+    static QString ansiToHtml(const QString &raw);
     static QString parseOsc7Directory(const QByteArray &raw);
 
 signals:
@@ -69,6 +72,7 @@ private:
         pid_t shellPid = -1;
         QSocketNotifier *notifier = nullptr;
         QString output;
+        QString outputHtml;
         QString lastSentDir;
         QDateTime lastSentAt;
         QByteArray oscBuf;

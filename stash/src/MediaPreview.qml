@@ -86,6 +86,26 @@ Item {
                     visible: text.length > 0
                     color: theme.secondaryForeground
                 }
+                // Real audio waveform peaks extracted via ffmpeg when available (Phase 12.3).
+                Row {
+                    Layout.alignment: Qt.AlignHCenter
+                    visible: !media.isVideo && previewer.waveform && previewer.waveform.length > 0
+                    spacing: 2
+                    height: 44
+                    Repeater {
+                        model: previewer.waveform || []
+                        Rectangle {
+                            required property real modelData
+                            required property int index
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 3
+                            height: Math.max(4, Math.round(modelData * 40))
+                            radius: 1.5
+                            color: player.duration > 0 && (index / previewer.waveform.length) <= (player.position / player.duration)
+                                   ? theme.accent : Qt.alpha(theme.foreground, 0.35)
+                        }
+                    }
+                }
             }
 
             TapHandler { onTapped: media.toggle() }

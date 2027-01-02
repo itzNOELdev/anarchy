@@ -264,10 +264,25 @@ StashDialog {
             }
             Repeater {
                 model: dlg.blockers
-                StashText {
+                RowLayout {
                     required property var modelData
-                    size: 11; font.family: theme.fontFamily; color: theme.foreground
-                    text: "PID " + modelData.pid + " · " + modelData.name + " · " + modelData.reason
+                    Layout.fillWidth: true
+                    spacing: 8
+                    StashText {
+                        Layout.fillWidth: true; size: 11; font.family: theme.fontFamily; color: theme.foreground
+                        elide: Text.ElideRight
+                        text: "PID " + modelData.pid + " · " + modelData.name + " · " + modelData.reason
+                    }
+                    PlainButton {
+                        text: qsTr("Reveal")
+                        onClicked: {
+                            const w = dlg.Window.window
+                            if (w && w.activePane && dlg.blockerPath) {
+                                w.activePane.paneBackend.navigate(dlg.blockerPath)
+                                dlg.close()
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -316,9 +331,32 @@ StashDialog {
                   + (storage.usageResult.partial ? qsTr(" · Partial result") : "")
                 : ""
         }
+        // Proportional stacked treemap strip for top children (Phase 14.6).
+        Row {
+            visible: typeof storage !== "undefined" && !!storage && storage.usageResult && (storage.usageResult.items || []).length > 0
+            Layout.fillWidth: true
+            height: 16
+            spacing: 2
+            clip: true
+            Repeater {
+                model: (typeof storage !== "undefined" && storage && storage.usageResult && storage.usageResult.items)
+                    ? storage.usageResult.items.slice(0, 8) : []
+                Rectangle {
+                    required property var modelData
+                    required property int index
+                    readonly property var palette: [theme.accent, theme.green, theme.cyan, theme.yellow, theme.magenta, theme.blue, theme.red, theme.secondaryForeground]
+                    width: Math.max(4, Math.floor((parent.width - 14) * (modelData.share || 0)))
+                    height: 16
+                    radius: 2
+                    color: palette[index % palette.length]
+                    StashToolTip { visible: tmHover.hovered; text: modelData.name + " · " + Format.size(modelData.bytes || 0) }
+                    HoverHandler { id: tmHover }
+                }
+            }
+        }
         Flickable {
             Layout.fillWidth: true
-            Layout.preferredHeight: 260
+            Layout.preferredHeight: 240
             contentHeight: usageCol.implicitHeight
             clip: true
             ColumnLayout {

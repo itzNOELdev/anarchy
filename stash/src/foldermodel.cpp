@@ -1406,10 +1406,16 @@ QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QStri
     return entries;
 }
 
+static std::function<int(const QString &)> s_gitRankResolver;
+
+void FolderModel::setGitStatusResolver(std::function<int(const QString &)> resolver) {
+    s_gitRankResolver = std::move(resolver);
+}
+
 QStringList FolderModel::sortModes() {
     // "modified" is newest first; it keeps its name so saved settings
     // from before "oldest" existed still read right.
-    return {"name", "kind", "modified", "oldest", "size", "name-desc", "kind-desc", "size-asc"};
+    return {"name", "kind", "modified", "oldest", "size", "git", "name-desc", "kind-desc", "size-asc"};
 }
 
 static QCollator collatorFor(const QLocale &locale) {
@@ -1423,9 +1429,9 @@ static QCollator collatorFor(const QLocale &locale) {
 struct Order {
     explicit Order(const QString &sort, bool foldersFirst = false)
         : newest(sort == "modified"), oldest(sort == "oldest"), size(sort == "size" || sort == "size-asc"),
-          kind(sort == "kind" || sort == "kind-desc"), foldersFirst(foldersFirst),
+          kind(sort == "kind" || sort == "kind-desc"), git(sort == "git"), foldersFirst(foldersFirst),
           reverse(sort.endsWith("-desc") || sort == "size-asc") {}
-    bool newest, oldest, size, kind, foldersFirst, reverse;
+    bool newest, oldest, size, kind, git, foldersFirst, reverse;
 
     // Whether `a` comes before `b`, `collate` comparing their names (or,
     // given true, their extensions) as a collator does.
@@ -1433,6 +1439,12 @@ struct Order {
     bool operator()(const FolderModel::Entry &a, const FolderModel::Entry &b, const Collate &collate) const {
         if (foldersFirst && a.isDir != b.isDir)
             return a.isDir;
+        if (git && s_gitRankResolver) {
+            const int ra = s_gitRankResolver(a.path);
+            const int rb = s_gitRankResolver(b.path);
+            if (ra != rb)
+                return ra < rb;
+        }
         if (newest && a.modified != b.modified)
             return a.modified > b.modified;
         if (oldest && a.modified != b.modified)

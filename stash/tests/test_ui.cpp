@@ -8323,9 +8323,11 @@ private slots:
         const QString pinDir = home.filePath("Work/gamma");
         f.places.pin(pinDir);
         QQuickItem *pinRow = nullptr;
-        QTRY_VERIFY((pinRow = sidebarRowNamed("gamma")) != nullptr);
+        QTRY_VERIFY((pinRow = sidebarRowNamed("gamma")) != nullptr && pinRow->height() > 0);
         QQuickItem *dismissBtn = findChildProp(pinRow, "glyph", QStringLiteral("close"));
         QVERIFY(dismissBtn);
+        QTRY_VERIFY(dismissBtn->width() > 0 && dismissBtn->height() > 0);
+        QTest::qWait(20);
         const QPoint dismissPt = dismissBtn->mapToScene(QPointF(dismissBtn->width() / 2, dismissBtn->height() / 2)).toPoint();
         QTest::mouseMove(f.window, dismissPt);
         QTRY_VERIFY(dismissBtn->isVisible());

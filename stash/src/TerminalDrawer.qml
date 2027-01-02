@@ -12,12 +12,15 @@ Rectangle {
     property var host: null
     readonly property bool shown: typeof terminalSession !== "undefined" && !!terminalSession && terminalSession.enabled && terminalSession.open
     visible: shown
+    onShownChanged: if (shown) Qt.callLater(() => cmdField.forceActiveFocus())
     height: shown ? Math.round(220 * theme.textScale) : 0
     color: theme.background
     border.width: 1
     border.color: Qt.alpha(theme.foreground, 0.16)
 
     property bool confirmStop: false
+    property var cmdHistory: []
+    property int historyPos: -1
 
     ColumnLayout {
         anchors.fill: parent
@@ -113,8 +116,9 @@ Rectangle {
                     font.family: theme.fontFamily
                     size: 11
                     wrapMode: Text.WrapAnywhere
+                    textFormat: Text.RichText
                     color: theme.foreground
-                    text: typeof terminalSession !== "undefined" && terminalSession ? terminalSession.outputText : ""
+                    text: typeof terminalSession !== "undefined" && terminalSession ? terminalSession.outputHtml : ""
                 }
             }
 
@@ -151,10 +155,33 @@ Rectangle {
                     if (typeof terminalSession !== "undefined" && terminalSession) {
                         if (!terminalSession.sessionRunning && drawer.host && drawer.host.activePane)
                             terminalSession.startForPage(terminalSession.activePageId, drawer.host.activePane.paneBackend.path)
+                        if (text.length > 0) {
+                            const next = drawer.cmdHistory.slice()
+                            next.push(text)
+                            drawer.cmdHistory = next.slice(-50)
+                            drawer.historyPos = -1
+                        }
                         terminalSession.sendLine(text)
                         text = ""
                     }
                 }
+                Keys.onUpPressed: {
+                    if (drawer.cmdHistory.length === 0) return
+                    if (drawer.historyPos < 0) drawer.historyPos = drawer.cmdHistory.length - 1
+                    else if (drawer.historyPos > 0) drawer.historyPos -= 1
+                    text = drawer.cmdHistory[drawer.historyPos]
+                }
+                Keys.onDownPressed: {
+                    if (drawer.historyPos < 0) return
+                    drawer.historyPos += 1
+                    if (drawer.historyPos >= drawer.cmdHistory.length) { drawer.historyPos = -1; text = "" }
+                    else text = drawer.cmdHistory[drawer.historyPos]
+                }
+            }
+            PlainButton {
+                text: qsTr("Tab")
+                enabled: typeof terminalSession !== "undefined" && !!terminalSession && terminalSession.sessionRunning
+                onClicked: terminalSession.sendInput(cmdField.text + "\t")
             }
             PlainButton {
                 text: qsTr("Send")

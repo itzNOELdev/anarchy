@@ -52,6 +52,8 @@ QVariantList OperationsCenter::jobs() const {
             {QStringLiteral("rateBps"), j.rateBps},
             {QStringLiteral("etaSeconds"), j.etaSeconds},
             {QStringLiteral("error"), j.error},
+            {QStringLiteral("sourcePaths"), j.sourcePaths},
+            {QStringLiteral("verificationFailures"), j.verificationFailures},
             {QStringLiteral("startedMs"), j.startedMs},
             {QStringLiteral("finishedMs"), j.finishedMs},
         });
@@ -159,6 +161,25 @@ bool OperationsCenter::dismissJob(const QString &id) {
     return true;
 }
 
+void OperationsCenter::setJobSources(const QString &id, const QStringList &sourcePaths) {
+    const int idx = indexOfJob(id);
+    if (idx < 0)
+        return;
+    m_jobs[idx].sourcePaths = sourcePaths;
+    emit jobsChanged();
+}
+
+void OperationsCenter::addVerificationFailure(const QString &id, const QString &path, const QString &reason) {
+    const int idx = indexOfJob(id);
+    if (idx < 0)
+        return;
+    m_jobs[idx].verificationFailures.append(QVariantMap{
+        {QStringLiteral("path"), path},
+        {QStringLiteral("reason"), reason},
+    });
+    emit jobsChanged();
+}
+
 bool OperationsCenter::retryJob(const QString &id) {
     const int idx = indexOfJob(id);
     if (idx < 0)
@@ -166,13 +187,31 @@ bool OperationsCenter::retryJob(const QString &id) {
     JobRecord &j = m_jobs[idx];
     if (j.state != QLatin1String("failed") && j.state != QLatin1String("partial"))
         return false;
+    // Replay only source items whose destination is missing or failed verification (13.3).
+    QStringList remaining;
+    if (!j.verificationFailures.isEmpty()) {
+        for (const QVariant &v : j.verificationFailures)
+            remaining.append(v.toMap().value(QStringLiteral("path")).toString());
+    } else if (!j.sourcePaths.isEmpty()) {
+        for (const QString &src : j.sourcePaths) {
+            if (!j.destination.isEmpty()) {
+                const QString dst = QDir(j.destination).filePath(QFileInfo(src).fileName());
+                if (QFileInfo::exists(dst))
+                    continue; // Already committed; skip duplicate work.
+            }
+            remaining.append(src);
+        }
+    }
     j.state = QStringLiteral("queued");
     j.error.clear();
+    j.verificationFailures.clear();
     j.progress = -1.0;
     j.finishedMs = 0;
     emit jobRetired(j.id);
     emit jobsChanged();
     emit retryRequested(j.id, j.kind, j.destination);
+    if (!remaining.isEmpty())
+        emit retryReplay(j.id, j.kind, remaining, j.destination);
     return true;
 }
 

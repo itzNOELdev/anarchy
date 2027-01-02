@@ -386,6 +386,63 @@ StashDialog {
             }
         }
 
+        RowLayout {
+            visible: !dlg.info.multi && !!dlg.info.canEditPermissions
+            Layout.fillWidth: true
+            spacing: 6
+            PlainField { id: ownerField; Layout.fillWidth: true; placeholderText: qsTr("Owner") }
+            PlainField { id: groupField; Layout.fillWidth: true; placeholderText: qsTr("Group") }
+            PlainButton {
+                text: qsTr("Set Owner")
+                onClicked: {
+                    const res = fileProps.setOwnership(dlg.paths[0], ownerField.text, groupField.text)
+                    if (res.ok) {
+                        dlg.errorText = ""
+                        dlg.statusText = qsTr("Ownership updated.")
+                        dlg.info = fileProps.inspect(dlg.paths)
+                    } else {
+                        dlg.statusText = ""
+                        dlg.errorText = res.error || qsTr("Could not change ownership.")
+                    }
+                }
+            }
+        }
+        RowLayout {
+            visible: !dlg.info.multi && !!dlg.info.canEditPermissions
+            Layout.fillWidth: true
+            spacing: 6
+            PlainField { id: xattrNameField; Layout.fillWidth: true; placeholderText: "user.note" }
+            PlainField { id: xattrValField; Layout.fillWidth: true; placeholderText: qsTr("Value") }
+            PlainButton {
+                text: qsTr("Set xattr")
+                onClicked: {
+                    const res = fileProps.setUserXattr(dlg.paths[0], xattrNameField.text, xattrValField.text)
+                    if (res.ok) {
+                        dlg.errorText = ""
+                        dlg.statusText = qsTr("Attribute saved.")
+                        dlg.info = fileProps.inspect(dlg.paths)
+                    } else {
+                        dlg.statusText = ""
+                        dlg.errorText = res.error || qsTr("Could not set attribute.")
+                    }
+                }
+            }
+            PlainButton {
+                text: qsTr("Remove")
+                onClicked: {
+                    const res = fileProps.removeUserXattr(dlg.paths[0], xattrNameField.text)
+                    if (res.ok) {
+                        dlg.errorText = ""
+                        dlg.statusText = qsTr("Attribute removed.")
+                        dlg.info = fileProps.inspect(dlg.paths)
+                    } else {
+                        dlg.statusText = ""
+                        dlg.errorText = res.error || qsTr("Could not remove attribute.")
+                    }
+                }
+            }
+        }
+
         StashText {
             visible: !dlg.info.multi && !dlg.info.canEditPermissions
             Layout.fillWidth: true; size: 11; color: theme.secondaryForeground

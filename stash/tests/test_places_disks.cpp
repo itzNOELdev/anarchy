@@ -3963,6 +3963,18 @@ private slots:
         burnCancel = true;
         const Disks::WorkResult cancelRes = Disks::instance()->burnImage(d, fakeImg.fileName(), burnCancel, burnBytes, true);
         QCOMPARE(cancelRes.outcome, QStringLiteral("cancelled"));
+
+        // 6. Simulated unplug & reconnect reflected live in StorageManager (14.4).
+        StorageManager smHot;
+        smHot.refresh();
+        QCOMPARE(smHot.drives().size(), 1);
+        fake->disks.clear();
+        smHot.refresh();
+        QCOMPARE(smHot.drives().size(), 0);
+        fake->disks = {d};
+        smHot.refresh();
+        QCOMPARE(smHot.drives().size(), 1);
+
         Disks::replace(prev);
     }
 };

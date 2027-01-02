@@ -260,10 +260,11 @@ ApplicationWindow {
                     active: !win.external
                     sourceComponent: win.viewer === "image" || win.viewer === "animated" ? imageView
                                    : win.viewer === "font" ? fontView
+                                   : win.viewer === "mesh" ? meshView
                                    : win.viewer === "archive" ? archiveView
                                    : win.viewer === "text" && win.subKind === "csv" && !win.rawDataMode ? csvView
                                    : win.viewer === "text" && win.subKind === "json" && !win.rawDataMode ? jsonView
-                                   : win.viewer === "text" || win.viewer === "markdown" ? textView
+                                   : win.viewer === "text" || win.viewer === "markdown" || win.viewer === "office" ? textView
                                    : win.viewer === "folder" ? folderView
                                    : otherView
                 }
@@ -634,6 +635,73 @@ ApplicationWindow {
                     }
                 }
                 ScrollBar.vertical: StashScrollBar { }
+            }
+        }
+    }
+
+    // Interactive drag-to-rotate 3D mesh wireframe preview (Phase 12.3).
+    Component {
+        id: meshView
+        Item {
+            property real yaw: 0.6
+            property real pitch: 0.4
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 24
+                spacing: 8
+                StashText {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    size: 13
+                    color: theme.brightForeground
+                    text: (previewer.meshData && previewer.meshData.summary) ? previewer.meshData.summary : qsTr("3D Mesh")
+                }
+                Canvas {
+                    id: meshCanvas
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    property real yAngle: parent.parent.yaw
+                    property real pAngle: parent.parent.pitch
+                    onYAngleChanged: requestPaint()
+                    onPAngleChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        const edges = (previewer.meshData && previewer.meshData.edges) ? previewer.meshData.edges : []
+                        if (edges.length === 0) return
+                        const cy = Math.cos(yAngle), sy = Math.sin(yAngle)
+                        const cp = Math.cos(pAngle), sp = Math.sin(pAngle)
+                        const scale = Math.min(width, height) * 0.36
+                        const ox = width * 0.5, oy = height * 0.5
+                        ctx.strokeStyle = theme.accent
+                        ctx.lineWidth = 1.2
+                        ctx.beginPath()
+                        for (let i = 0; i < edges.length; ++i) {
+                            const e = edges[i]
+                            const x1 = e[0] * cy - e[2] * sy
+                            const z1 = e[0] * sy + e[2] * cy
+                            const y1 = e[1] * cp - z1 * sp
+                            const x2 = e[3] * cy - e[5] * sy
+                            const z2 = e[3] * sy + e[5] * cy
+                            const y2 = e[4] * cp - z2 * sp
+                            ctx.moveTo(ox + x1 * scale, oy - y1 * scale)
+                            ctx.lineTo(ox + x2 * scale, oy - y2 * scale)
+                        }
+                        ctx.stroke()
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        property real lastX: 0
+                        property real lastY: 0
+                        onPressed: (m) => { lastX = m.x; lastY = m.y }
+                        onPositionChanged: (m) => {
+                            if (!pressed) return
+                            meshCanvas.parent.parent.yaw += (m.x - lastX) * 0.01
+                            meshCanvas.parent.parent.pitch += (m.y - lastY) * 0.01
+                            lastX = m.x; lastY = m.y
+                        }
+                    }
+                }
             }
         }
     }

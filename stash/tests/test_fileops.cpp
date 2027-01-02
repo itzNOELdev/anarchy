@@ -1,4 +1,5 @@
 #include "test_helpers.h"
+#include "fileproperties.h"
 #include "gitprovider.h"
 #include "notifications.h"
 #include "operationscenter.h"
@@ -6567,6 +6568,62 @@ private slots:
         QVERIFY(changedSpy.count() >= 1);
         bridge.ClearUnpinned();
         QCOMPARE(bridge.count(), 0);
+
+        // 3. Batch D/C polish: retryReplay skips committed destination, {ext}/{size} tokens,
+        //    user.* xattr edit guard, TerminalSession ANSI SGR color HTML, Git sort mode,
+        //    and mid-copy read-only destination fault check.
+        const QString dstDir = d.filePath("dest");
+        QVERIFY(QDir().mkpath(dstDir));
+        const QString srcDone = d.filePath("already.txt");
+        const QString srcMiss = d.filePath("missing.txt");
+        write(srcDone, "1"); write(srcMiss, "2");
+        write(dstDir + "/already.txt", "1");
+        const QString rj = windows.opsCenter()->recordJob(QStringLiteral("copy"), QStringLiteral("Batch"), dstDir, QStringLiteral("running"));
+        windows.opsCenter()->setJobSources(rj, {srcDone, srcMiss});
+        windows.opsCenter()->finishJob(rj, QStringLiteral("partial"), QStringLiteral("Permission denied"));
+        QSignalSpy replaySpy(windows.opsCenter(), &OperationsCenter::retryReplay);
+        QVERIFY(windows.opsCenter()->retryJob(rj));
+        QCOMPARE(replaySpy.count(), 1);
+        QCOMPARE(replaySpy.first().at(2).toStringList(), QStringList{srcMiss}); // Skips already.txt!
+
+        const QVariantMap tokPlan = FileOps::renamePlanAdvanced(
+            {QVariantMap{{"path", pf}, {"isDir", false}, {"modified", QDateTime::currentDateTime()}}},
+            QStringLiteral("{parent}_{ext}_{size}_{n}"), {}, {}, 1, 1, false, QStringLiteral("none"), {});
+        QCOMPARE(tokPlan.value("rows").toList().at(0).toMap().value("after").toString(), QStringLiteral("Album_jpg_3_01.jpg"));
+
+        FileProperties fp;
+        QVERIFY(!fp.setUserXattr(f, QStringLiteral("security.fake"), QStringLiteral("no")).value("ok").toBool());
+        const QVariantMap xres = fp.setUserXattr(f, QStringLiteral("user.stash_test"), QStringLiteral("ok"));
+        if (xres.value("ok").toBool())
+            QVERIFY(fp.removeUserXattr(f, QStringLiteral("user.stash_test")).value("ok").toBool());
+
+        const QString html = TerminalSession::ansiToHtml(QStringLiteral("\x1b[1;31m<b>err</b>\x1b[0m\n"));
+        QVERIFY(html.contains(QStringLiteral("color:#e06c75;")));
+        QVERIFY(html.contains(QStringLiteral("font-weight:bold;")));
+        QVERIFY(html.contains(QStringLiteral("&lt;b&gt;err&lt;/b&gt;")));
+
+        QVERIFY(FolderModel::sortModes().contains(QStringLiteral("git")));
+        FolderModel::setGitStatusResolver([&](const QString &p) { return p.endsWith(QLatin1String("missing.txt")) ? 1 : 5; });
+        FolderModel::Entry e1, e2;
+        e1.path = srcDone; e1.name = QStringLiteral("already.txt");
+        e2.path = srcMiss; e2.name = QStringLiteral("missing.txt");
+        QVector<FolderModel::Entry> entries{e1, e2};
+        FolderModel::sortEntries(entries, QStringLiteral("git"));
+        QCOMPARE(entries.first().name, QStringLiteral("missing.txt"));
+        FolderModel::setGitStatusResolver({});
+
+        // Mid-copy permission loss / unwritable destination reports failure cleanly without touching source.
+        const QString roDest = d.filePath("ro-dest");
+        QVERIFY(QDir().mkpath(roDest));
+        QFile::setPermissions(roDest, QFile::ReadOwner | QFile::ExeOwner);
+        if (::geteuid() != 0) {
+            FileOps faultOps;
+            QSignalSpy failNotice(&faultOps, &FileOps::failed);
+            faultOps.copyTo({srcMiss}, roDest);
+            QTRY_VERIFY(!failNotice.isEmpty());
+            QVERIFY(QFileInfo::exists(srcMiss)); // Original survives!
+        }
+        QFile::setPermissions(roDest, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
     }
 };
 

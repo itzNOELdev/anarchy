@@ -1,4 +1,5 @@
 #include "searchquery.h"
+#include "docpreview.h"
 #include "operationscenter.h"
 #include "tagstore.h"
 
@@ -273,6 +274,25 @@ bool SearchQuery::findInFile(const QString &path, const QString &needle, qint64 
     QFileInfo info(path);
     if (!info.isFile() || info.size() > maxBytes)
         return false;
+    // Safe bounded document text extraction for PDF & Office formats (Phase 10.5).
+    const QString ext = info.suffix().toLower();
+    if (ext == QLatin1String("pdf") || DocPreview::isOfficeExtension(ext)) {
+        const QString extracted = (ext == QLatin1String("pdf"))
+            ? DocPreview::extractPdfText(path, 256 * 1024)
+            : DocPreview::extractOfficeText(path, 256 * 1024);
+        if (extracted.isEmpty())
+            return false;
+        const QString needleLower = needle.toLower();
+        const QStringList lines = extracted.split('\n');
+        for (int i = 0; i < lines.size(); ++i) {
+            if (lines.at(i).toLower().contains(needleLower)) {
+                if (lineOut) *lineOut = i + 1;
+                if (snippetOut) *snippetOut = lines.at(i).trimmed().left(160).toHtmlEscaped();
+                return true;
+            }
+        }
+        return false;
+    }
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly))
         return false;

@@ -123,6 +123,49 @@ FileListView {
     currentIndex: -1
     highlightFollowsCurrentItem: false
     model: backend.folder
+    // Sortable Git Status header shown only when Git mode is active in a repo (Phase 15.1).
+    header: Rectangle {
+        readonly property bool gitActive: typeof gitProvider !== "undefined" && !!gitProvider
+                                          && gitProvider.enabled && gitProvider.currentRepoRoot.length > 0
+        width: list.width
+        height: gitActive ? Math.round(24 * theme.textScale) : 0
+        visible: gitActive
+        color: Qt.alpha(theme.lighterBackground, 0.5)
+        Row {
+            anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 12
+            spacing: 12
+            StashText {
+                anchors.verticalCenter: parent.verticalCenter
+                size: 11
+                color: backend.folder.sortMode === "name" ? theme.accent : theme.secondaryForeground
+                text: qsTr("Name")
+                TapHandler { onTapped: backend.folder.sortMode = "name" }
+            }
+            StashText {
+                anchors.verticalCenter: parent.verticalCenter
+                size: 11
+                color: backend.folder.sortMode === "git" ? theme.accent : theme.secondaryForeground
+                text: qsTr("Git Status ↕")
+                TapHandler { onTapped: backend.folder.sortMode = "git" }
+            }
+            StashText {
+                anchors.verticalCenter: parent.verticalCenter
+                size: 11
+                color: backend.folder.sortMode === "size" ? theme.accent : theme.secondaryForeground
+                text: qsTr("Size")
+                TapHandler { onTapped: backend.folder.sortMode = "size" }
+            }
+            StashText {
+                anchors.verticalCenter: parent.verticalCenter
+                size: 11
+                color: backend.folder.sortMode === "modified" ? theme.accent : theme.secondaryForeground
+                text: qsTr("Modified")
+                TapHandler { onTapped: backend.folder.sortMode = "modified" }
+            }
+        }
+    }
 
     delegate: FileRow {
         searchContext: true

@@ -1,4 +1,6 @@
 #include "previewer.h"
+#include "docpreview.h"
+#include <QTemporaryFile>
 
 #include "fileops.h"
 #include <QDeadlineTimer>
@@ -66,6 +68,10 @@ QString Previewer::viewerFor(const QString &mime, bool isDir, const QString &ext
     }
     if (mime.startsWith("font/") || mime.startsWith("application/font-") || mime.startsWith("application/x-font-"))
         return "font";
+    if (DocPreview::isMeshExtension(extension))
+        return "mesh";
+    if (DocPreview::isOfficeExtension(extension))
+        return "office";
     if (listsArchive(mime))
         return "archive";
     if (mime == "text/markdown")
@@ -897,6 +903,13 @@ void Previewer::setIndex(int index, bool report) {
     m_archiveError.clear();
     m_archiveStatus.clear();
     m_folderBreakdown.clear();
+    m_meshData.clear();
+    m_waveform.clear();
+    m_diskImageSummary.clear();
+    if (!m_rawTempPath.isEmpty()) {
+        QFile::remove(m_rawTempPath);
+        m_rawTempPath.clear();
+    }
     m_gpsRevealed = false;
     if (!m_archiveTempDir.isEmpty()) {
         QDir(m_archiveTempDir).removeRecursively();
@@ -912,10 +925,17 @@ void Previewer::setIndex(int index, bool report) {
     // on a slow mount, would hold up the window until they were in.
     const quint64 generation = ++*m_reading;
     const bool count = e.isDir && e.itemCount < 0;
-    const bool text = m_viewer == "text" || m_viewer == "markdown" || m_viewer == "archive";
+    const bool isMesh = m_viewer == "mesh";
+    const bool isOffice = m_viewer == "office";
+    const bool isRaw = DocPreview::isRawExtension(e.extension);
+    const bool isAudio = m_viewer == "audio";
+    const bool isIso = e.extension.compare(QLatin1String("iso"), Qt::CaseInsensitive) == 0
+                       || e.mime == QLatin1String("application/x-cd-image")
+                       || e.mime == QLatin1String("application/vnd.efi.iso");
+    const bool text = m_viewer == "text" || m_viewer == "markdown" || m_viewer == "archive" || isOffice;
     // A file its extension could not name is named by what it holds, read with the rest and kept apart from the listing.
     const bool unnamed = e.mime == "application/octet-stream";
-    if (count || text || unnamed) {
+    if (count || text || unnamed || isMesh || isRaw || isAudio || isIso) {
         // A file its name gave no type may turn out to be a long text.
         m_readingText = text || unnamed;
         struct LoadOut {
@@ -924,6 +944,10 @@ void Previewer::setIndex(int index, bool report) {
             QString encoding;
             ArchiveBrowser::ListResult archive;
             QVariantList breakdown;
+            QVariantMap mesh;
+            QVariantList waveform;
+            QByteArray rawJpeg;
+            QString isoSummary;
         };
         auto *watcher = new QFutureWatcher<LoadOut>(this);
         connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, generation, unnamed] {
@@ -941,6 +965,23 @@ void Previewer::setIndex(int index, bool report) {
             m_metadata = buildMetadata(out.entry, out.entry.mime);
             if (!out.breakdown.isEmpty())
                 m_folderBreakdown = out.breakdown;
+            if (!out.mesh.isEmpty())
+                m_meshData = out.mesh;
+            if (!out.waveform.isEmpty())
+                m_waveform = out.waveform;
+            if (!out.isoSummary.isEmpty()) {
+                m_diskImageSummary = out.isoSummary;
+                m_metadata.insert(QStringLiteral("diskImageSummary"), out.isoSummary);
+            }
+            if (!out.rawJpeg.isEmpty()) {
+                QTemporaryFile tf(QDir::tempPath() + QStringLiteral("/stash-raw-XXXXXX.jpg"));
+                tf.setAutoRemove(false);
+                if (tf.open()) {
+                    tf.write(out.rawJpeg);
+                    m_rawTempPath = tf.fileName();
+                    m_viewer = QStringLiteral("image");
+                }
+            }
             if (m_viewer == "archive") {
                 m_archiveMembers = out.archive.members;
                 m_archiveTruncated = out.archive.truncated;
@@ -975,10 +1016,24 @@ void Previewer::setIndex(int index, bool report) {
             if (viewer == "archive") {
                 out.archive = ArchiveBrowser::listMembers(out.entry.path, 2000, cancelled);
                 out.read = archiveNames(out.entry.path, 500, nullptr, cancelled);
+                if (out.entry.extension.compare(QLatin1String("iso"), Qt::CaseInsensitive) == 0
+                    || out.entry.mime == QLatin1String("application/x-cd-image")
+                    || out.entry.mime == QLatin1String("application/vnd.efi.iso")) {
+                    out.isoSummary = DocPreview::extractDiskImageSummary(out.entry.path);
+                }
+            } else if (viewer == "mesh") {
+                out.mesh = DocPreview::parseMeshSummary(out.entry.path);
+            } else if (viewer == "office") {
+                out.read = DocPreview::extractOfficeText(out.entry.path, 128 * 1024);
+                out.encoding = QStringLiteral("UTF-8");
+            } else if (viewer == "audio") {
+                out.waveform = DocPreview::extractAudioWaveform(out.entry.path, 64);
             } else if (viewer == "text" || viewer == "markdown") {
                 const QString raw = readText(out.entry.path, 128 * 1024, &out.encoding);
                 out.read = viewer == "markdown" ? markdownOpening(raw) : raw;
             }
+            if (DocPreview::isRawExtension(out.entry.extension))
+                out.rawJpeg = DocPreview::extractRawPreviewJpeg(out.entry.path);
             return out;
         }));
     }
@@ -987,6 +1042,10 @@ void Previewer::setIndex(int index, bool report) {
 
     if (report && m_reporting)
         this->report(e.path);
+}
+
+QString Previewer::rawPreviewUrl() const {
+    return m_rawTempPath.isEmpty() ? QString() : QUrl::fromLocalFile(m_rawTempPath).toString();
 }
 
 void Previewer::connectToStash(bool overStdio) {

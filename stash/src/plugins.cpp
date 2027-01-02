@@ -1306,6 +1306,26 @@ QVariantMap Plugins::installLocalPlugin(const QString &sourceDir) {
     if (!parsed)
         return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Invalid manifest.json: %1 (existing version preserved)").arg(err)}};
 
+    // Verify optional detached GPG signature (manifest.json.sig / .asc) when present (16.2).
+    QString sigStatus = QStringLiteral("unsigned");
+    QString sigFile;
+    if (QFileInfo::exists(srcInfo.filePath() + QStringLiteral("/manifest.json.sig")))
+        sigFile = srcInfo.filePath() + QStringLiteral("/manifest.json.sig");
+    else if (QFileInfo::exists(srcInfo.filePath() + QStringLiteral("/manifest.json.asc")))
+        sigFile = srcInfo.filePath() + QStringLiteral("/manifest.json.asc");
+    if (!sigFile.isEmpty()) {
+        const QString gpg = QStandardPaths::findExecutable(QStringLiteral("gpg"));
+        if (!gpg.isEmpty()) {
+            QProcess gp;
+            gp.start(gpg, {QStringLiteral("--batch"), QStringLiteral("--no-tty"),
+                           QStringLiteral("--verify"), sigFile,
+                           srcInfo.filePath() + QStringLiteral("/manifest.json")});
+            if (!gp.waitForFinished(5000) || gp.exitStatus() != QProcess::NormalExit || gp.exitCode() != 0)
+                return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Plugin signature verification failed; installation aborted.")}};
+            sigStatus = QStringLiteral("verified");
+        }
+    }
+
     const QString userRoot = userPluginsFolder();
     QDir().mkpath(userRoot);
     const QString finalDir = userRoot + QLatin1Char('/') + id;
@@ -1340,7 +1360,72 @@ QVariantMap Plugins::installLocalPlugin(const QString &sourceDir) {
         savePluginState();
     }
     reload();
-    return {{QStringLiteral("ok"), true}, {QStringLiteral("id"), id}, {QStringLiteral("needsApproval"), !hadExisting}};
+    return {{QStringLiteral("ok"), true}, {QStringLiteral("id"), id}, {QStringLiteral("needsApproval"), !hadExisting},
+            {QStringLiteral("signatureStatus"), sigStatus}};
+}
+
+QString Plugins::readPluginConfig(const QString &id) const {
+    const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+                         + QStringLiteral("/stash/plugins/%1.json").arg(id);
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return QStringLiteral("{}\n");
+    return QString::fromUtf8(f.readAll());
+}
+
+QVariantMap Plugins::writePluginConfig(const QString &id, const QString &jsonText) const {
+    QJsonParseError pe;
+    const QJsonDocument doc = QJsonDocument::fromJson(jsonText.toUtf8(), &pe);
+    if (!doc.isObject())
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Config must be a valid JSON object: %1").arg(pe.errorString())}};
+    const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+                         + QStringLiteral("/stash/plugins/%1.json").arg(id);
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Could not write plugin config file.")}};
+    f.write(doc.toJson(QJsonDocument::Indented));
+    if (!f.commit())
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Could not save plugin config file.")}};
+    return {{QStringLiteral("ok"), true}};
+}
+
+bool Plugins::secretStoreAvailable() const {
+    return !QStandardPaths::findExecutable(QStringLiteral("secret-tool")).isEmpty();
+}
+
+bool Plugins::storeSecret(const QString &pluginId, const QString &key, const QString &value) const {
+    const QString exe = QStandardPaths::findExecutable(QStringLiteral("secret-tool"));
+    if (exe.isEmpty() || pluginId.isEmpty() || key.isEmpty())
+        return false;
+    QProcess p;
+    p.start(exe, {QStringLiteral("store"), QStringLiteral("--label=Stash plugin %1").arg(pluginId),
+                  QStringLiteral("stash-plugin"), pluginId, QStringLiteral("stash-key"), key});
+    if (!p.waitForStarted(1000))
+        return false;
+    p.write(value.toUtf8());
+    p.closeWriteChannel();
+    return p.waitForFinished(5000) && p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
+}
+
+QString Plugins::lookupSecret(const QString &pluginId, const QString &key) const {
+    const QString exe = QStandardPaths::findExecutable(QStringLiteral("secret-tool"));
+    if (exe.isEmpty() || pluginId.isEmpty() || key.isEmpty())
+        return {};
+    QProcess p;
+    p.start(exe, {QStringLiteral("lookup"), QStringLiteral("stash-plugin"), pluginId, QStringLiteral("stash-key"), key});
+    if (!p.waitForFinished(5000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0)
+        return {};
+    return QString::fromUtf8(p.readAllStandardOutput()).trimmed();
+}
+
+bool Plugins::clearSecret(const QString &pluginId, const QString &key) const {
+    const QString exe = QStandardPaths::findExecutable(QStringLiteral("secret-tool"));
+    if (exe.isEmpty() || pluginId.isEmpty() || key.isEmpty())
+        return false;
+    QProcess p;
+    p.start(exe, {QStringLiteral("clear"), QStringLiteral("stash-plugin"), pluginId, QStringLiteral("stash-key"), key});
+    return p.waitForFinished(5000) && p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
 }
 
 QVariantMap Plugins::removePlugin(const QString &id) {

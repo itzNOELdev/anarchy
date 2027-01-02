@@ -31,6 +31,9 @@ public:
                                       int maxEntries = 200000);
     Q_INVOKABLE QVariantMap previewChmodScope(const QString &path, bool recursive, int maxEntries = 200000) const;
     Q_INVOKABLE QVariantMap applyPermissions(const QString &path, const QString &modeOctal, bool recursive) const;
+    Q_INVOKABLE QVariantMap setOwnership(const QString &path, const QString &owner, const QString &group) const;
+    Q_INVOKABLE QVariantMap setUserXattr(const QString &path, const QString &name, const QString &value) const;
+    Q_INVOKABLE QVariantMap removeUserXattr(const QString &path, const QString &name) const;
     Q_INVOKABLE QString computeChecksum(const QString &path, const QString &algorithm = QStringLiteral("sha256")) const;
 
     // Formatting helper exposed for Properties dialog.

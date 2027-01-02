@@ -36,6 +36,10 @@ class Previewer : public QObject {
     Q_PROPERTY(QString text READ text NOTIFY changed)
     Q_PROPERTY(QVariantMap metadata READ metadata NOTIFY changed)
     Q_PROPERTY(QVariantList folderBreakdown READ folderBreakdown NOTIFY changed)
+    Q_PROPERTY(QVariantMap meshData READ meshData NOTIFY changed)
+    Q_PROPERTY(QVariantList waveform READ waveform NOTIFY changed)
+    Q_PROPERTY(QString rawPreviewUrl READ rawPreviewUrl NOTIFY changed)
+    Q_PROPERTY(QString diskImageSummary READ diskImageSummary NOTIFY changed)
     Q_PROPERTY(QString encodingUsed READ encodingUsed NOTIFY changed)
     Q_PROPERTY(bool detached READ detached NOTIFY detachedChanged)
     Q_PROPERTY(bool gpsRevealed READ gpsRevealed WRITE setGpsRevealed NOTIFY changed)
@@ -84,6 +88,10 @@ public:
     QString text() const { return m_text; }
     QVariantMap metadata() const { return m_metadata; }
     QVariantList folderBreakdown() const { return m_folderBreakdown; }
+    QVariantMap meshData() const { return m_meshData; }
+    QVariantList waveform() const { return m_waveform; }
+    QString rawPreviewUrl() const;
+    QString diskImageSummary() const { return m_diskImageSummary; }
     QString encodingUsed() const { return m_encodingUsed; }
     bool detached() const { return m_detached; }
     bool gpsRevealed() const { return m_gpsRevealed; }
@@ -174,6 +182,10 @@ private:
     QString m_encodingUsed;
     QVariantMap m_metadata;
     QVariantList m_folderBreakdown;
+    QVariantMap m_meshData;
+    QVariantList m_waveform;
+    QString m_rawTempPath;
+    QString m_diskImageSummary;
     bool m_detached = false;
     bool m_gpsRevealed = false;
     QString m_archiveTempDir;

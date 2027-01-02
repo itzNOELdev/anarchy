@@ -134,6 +134,15 @@ public:
     Q_INVOKABLE void retryPlugin(const QString &id);
     Q_INVOKABLE QVariantMap installLocalPlugin(const QString &sourceDir);
     Q_INVOKABLE QVariantMap removePlugin(const QString &id);
+    // Per-plugin JSON config editor (~/.config/stash/plugins/<id>.json, Phase 16.2).
+    Q_INVOKABLE QString readPluginConfig(const QString &id) const;
+    Q_INVOKABLE QVariantMap writePluginConfig(const QString &id, const QString &jsonText) const;
+    // System credential store via secret-tool (libsecret D-Bus service, Phase 16.3).
+    // Passwords are piped over stdin, never on argv or plaintext disk.
+    Q_INVOKABLE bool secretStoreAvailable() const;
+    Q_INVOKABLE bool storeSecret(const QString &pluginId, const QString &key, const QString &value) const;
+    Q_INVOKABLE QString lookupSecret(const QString &pluginId, const QString &key) const;
+    Q_INVOKABLE bool clearSecret(const QString &pluginId, const QString &key) const;
     static QString redactSecrets(const QString &line);
 
     // Reads the plugins again and polls every one, as F5 does.

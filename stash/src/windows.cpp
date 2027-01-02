@@ -102,6 +102,18 @@ Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *
     engine->rootContext()->setContextProperty("fileProps", m_fileProps);
     engine->rootContext()->setContextProperty("storage", m_storage);
     engine->rootContext()->setContextProperty("gitProvider", m_git);
+    FolderModel::setGitStatusResolver([git = m_git](const QString &path) {
+        if (!git || !git->enabled())
+            return 5;
+        const QString st = git->statusFor(path);
+        if (st == QLatin1String("conflict")) return 0;
+        if (st == QLatin1String("modified")) return 1;
+        if (st == QLatin1String("added")) return 2;
+        if (st == QLatin1String("deleted")) return 3;
+        if (st == QLatin1String("untracked")) return 4;
+        if (st == QLatin1String("ignored")) return 6;
+        return 5;
+    });
     engine->rootContext()->setContextProperty("terminalSession", m_terminal);
     // Connect Operations Center failures & dismissals to rate-limited, redacted notifications (17.3).
     connect(m_opsCenter, &OperationsCenter::jobFailed, this,
@@ -119,6 +131,19 @@ Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *
     connect(m_opsCenter, &OperationsCenter::jobRetired, this, [](const QString &jobId) {
         Notifications::instance()->retireJob(jobId);
     });
+    // Replay failed/partial remaining items through the active pane's FileOps (Phase 13.3).
+    connect(m_opsCenter, &OperationsCenter::retryReplay, this,
+            [this](const QString &, const QString &kind, const QStringList &remainingPaths, const QString &destination) {
+                if (remainingPaths.isEmpty() || destination.isEmpty() || m_windows.isEmpty())
+                    return;
+                FileOps *ops = m_windows.first().left.fileOps;
+                if (!ops)
+                    return;
+                if (kind == QLatin1String("move"))
+                    ops->moveTo(remainingPaths, destination);
+                else
+                    ops->copyTo(remainingPaths, destination);
+            });
     // Rate-limited, body-redacted aggregated progress notification for long-running jobs (17.3).
     connect(m_opsCenter, &OperationsCenter::jobProgressNotice, this,
             [this](const QString &jobId, const QString &label, qreal progress) {

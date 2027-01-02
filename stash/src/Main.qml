@@ -105,6 +105,11 @@ ApplicationWindow {
     property string splitOrientation: "horizontal"
     property real splitRatioHorizontal: 0.5
     property real splitRatioVertical: 0.5
+    property string defaultConflictPolicy: "ask" // "ask", "skip", "keepBoth", "replace"
+    property string queuePolicy: "sequential" // "sequential", "parallel-read"
+    property bool preserveTimesPerms: true
+    property bool verifyCopyDefault: false
+    property int quickLookCacheMb: 128
     property var columnRatios: ({})
     onColumnRatiosChanged: preferences.widths = JSON.stringify(columnRatios)
     Settings {
@@ -119,6 +124,11 @@ ApplicationWindow {
         property alias listColOrder: win.listColOrder
         property alias thumbBg: win.thumbBg
         property alias hoverPeek: win.hoverPeek
+        property alias defaultConflictPolicy: win.defaultConflictPolicy
+        property alias queuePolicy: win.queuePolicy
+        property alias preserveTimesPerms: win.preserveTimesPerms
+        property alias verifyCopyDefault: win.verifyCopyDefault
+        property alias quickLookCacheMb: win.quickLookCacheMb
         property alias startupMode: win.startupMode
         property alias startupFolder: win.startupFolder
         property alias splitOrientation: win.splitOrientation

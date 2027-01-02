@@ -478,6 +478,52 @@ QVariantMap FileProperties::applyPermissions(const QString &path, const QString 
     };
 }
 
+QVariantMap FileProperties::setOwnership(const QString &path, const QString &owner, const QString &group) const {
+    const QString clean = QDir::cleanPath(path);
+    const QByteArray native = QFile::encodeName(clean);
+    uid_t uid = uid_t(-1);
+    gid_t gid = gid_t(-1);
+    if (!owner.trimmed().isEmpty()) {
+        if (const struct passwd *pw = ::getpwnam(owner.trimmed().toLocal8Bit().constData()))
+            uid = pw->pw_uid;
+        else
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Unknown user: %1").arg(owner)}};
+    }
+    if (!group.trimmed().isEmpty()) {
+        if (const struct group *gr = ::getgrnam(group.trimmed().toLocal8Bit().constData()))
+            gid = gr->gr_gid;
+        else
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Unknown group: %1").arg(group)}};
+    }
+    if (uid == uid_t(-1) && gid == gid_t(-1))
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Specify an owner or group.")}};
+    if (::lchown(native.constData(), uid, gid) != 0)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QString::fromLocal8Bit(std::strerror(errno))}};
+    return {{QStringLiteral("ok"), true}};
+}
+
+QVariantMap FileProperties::setUserXattr(const QString &path, const QString &name, const QString &value) const {
+    const QString attr = name.trimmed();
+    if (!attr.startsWith(QLatin1String("user.")) || attr.size() <= 5 || attr.contains(QChar::Null))
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Only user.* extended attributes can be edited.")}};
+    const QByteArray native = QFile::encodeName(QDir::cleanPath(path));
+    const QByteArray nBytes = attr.toUtf8();
+    const QByteArray vBytes = value.toUtf8();
+    if (::lsetxattr(native.constData(), nBytes.constData(), vBytes.constData(), size_t(vBytes.size()), 0) != 0)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QString::fromLocal8Bit(std::strerror(errno))}};
+    return {{QStringLiteral("ok"), true}};
+}
+
+QVariantMap FileProperties::removeUserXattr(const QString &path, const QString &name) const {
+    const QString attr = name.trimmed();
+    if (!attr.startsWith(QLatin1String("user.")) || attr.size() <= 5)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Only user.* extended attributes can be removed.")}};
+    const QByteArray native = QFile::encodeName(QDir::cleanPath(path));
+    if (::lremovexattr(native.constData(), attr.toUtf8().constData()) != 0)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QString::fromLocal8Bit(std::strerror(errno))}};
+    return {{QStringLiteral("ok"), true}};
+}
+
 QString FileProperties::computeChecksum(const QString &path, const QString &algorithm) const {
     return OperationsCenter::computeChecksum(path, algorithm);
 }

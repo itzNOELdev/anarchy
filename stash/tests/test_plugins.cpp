@@ -1829,6 +1829,25 @@ private slots:
         QDir().mkpath(badSrc);
         write(badSrc + "/manifest.json", "{not json");
         QVERIFY(!plugins.installLocalPlugin(badSrc).value("ok").toBool());
+
+        // 5. Per-plugin JSON config editor validates objects and persists cleanly.
+        QVERIFY(!plugins.writePluginConfig(QStringLiteral("demo"), QStringLiteral("{broken")).value("ok").toBool());
+        QVERIFY(plugins.writePluginConfig(QStringLiteral("demo"), QStringLiteral("{\"depth\":3}")).value("ok").toBool());
+        QVERIFY(plugins.readPluginConfig(QStringLiteral("demo")).contains(QStringLiteral("\"depth\": 3")));
+
+        // 6. Mid-flight disable while a slow poll runs never leaks stale actions/outputs back (16.4).
+        QTemporaryDir slowDir, slowTmp;
+        writePlugin(slowDir.path(), "slow", R"({
+            "stash": 1,
+            "poll": {"command": ["./poll"], "every": 60},
+            "actions": [{"id": "go", "label": "Go", "command": ["./go"]}]
+        })", {{"poll", "#!/bin/sh\nsleep 0.4\necho '{\"items\":[{\"id\":\"x\",\"name\":\"X\"}]}'\n"}, {"go", "#!/bin/sh\necho '{}'\n"}});
+        Plugins slowPlugins({slowDir.path()}, slowTmp.filePath("stash.conf"));
+        QTRY_COMPARE(slowPlugins.catalog().size(), 1);
+        slowPlugins.setPluginEnabled(QStringLiteral("slow"), false);
+        QTest::qWait(600);
+        QVERIFY(slowPlugins.actionsFor({slowTmp.filePath("a.txt")}).isEmpty());
+        QVERIFY(slowPlugins.sections().isEmpty());
     }
 };
 

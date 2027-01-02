@@ -204,6 +204,7 @@ public:
     // it's -1 (unknown).
     static int itemCount(const QString &folder, bool showHidden, const std::function<bool()> &stop = {});
     static QStringList sortModes();
+    static void setGitStatusResolver(std::function<int(const QString &)> resolver);
     static void sortEntries(QVector<Entry> &entries, const QString &sort, const QLocale &locale = QLocale(),
                             bool foldersFirst = false);
     // The order sortEntries() sorts by: whether `a` comes before `b`.

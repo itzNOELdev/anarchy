@@ -142,8 +142,84 @@ QString TerminalSession::parseOsc7Directory(const QByteArray &raw) {
     return local;
 }
 
+QString TerminalSession::ansiToHtml(const QString &raw) {
+    static const QRegularExpression dcsRe(QStringLiteral("\\x1b[P_^X].*?(?:\\x07|\\x1b\\\\)"), QRegularExpression::DotMatchesEverythingOption);
+    static const QRegularExpression oscRe(QStringLiteral("\\x1b\\][^\\x07\\x1b]*(?:\\x07|\\x1b\\\\)"));
+    static const QRegularExpression nonSgrCsiRe(QStringLiteral("\\x1b\\[[0-9;?><=!]*[ -/]*[@-ln-zA-Z~]"));
+    static const QRegularExpression sgrRe(QStringLiteral("\\x1b\\[([0-9;]*)m"));
+    static const QRegularExpression escRe(QStringLiteral("\\x1b[@-Z\\\\-_]"));
+    QString s = raw;
+    s.remove(dcsRe);
+    s.remove(oscRe);
+    s.remove(nonSgrCsiRe);
+    s.remove(escRe);
+    s.remove(QLatin1Char('\r'));
+
+    auto fgColor = [](int code) -> QString {
+        switch (code) {
+        case 30: return QStringLiteral("#3b3b3b");
+        case 31: return QStringLiteral("#e06c75");
+        case 32: return QStringLiteral("#98c379");
+        case 33: return QStringLiteral("#e5c07b");
+        case 34: return QStringLiteral("#61afef");
+        case 35: return QStringLiteral("#c678dd");
+        case 36: return QStringLiteral("#56b6c2");
+        case 37: return QStringLiteral("#d0d0d0");
+        case 90: return QStringLiteral("#7a7a7a");
+        case 91: return QStringLiteral("#ff7b86");
+        case 92: return QStringLiteral("#b5e890");
+        case 93: return QStringLiteral("#ffd866");
+        case 94: return QStringLiteral("#7dcfff");
+        case 95: return QStringLiteral("#e0aaff");
+        case 96: return QStringLiteral("#73daca");
+        case 97: return QStringLiteral("#ffffff");
+        default: return {};
+        }
+    };
+
+    QString html;
+    html.reserve(s.size() + 64);
+    bool openSpan = false;
+    QString color;
+    bool bold = false;
+    int pos = 0;
+    for (auto it = sgrRe.globalMatch(s); it.hasNext();) {
+        const auto m = it.next();
+        html.append(s.mid(pos, m.capturedStart() - pos).toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>")));
+        pos = int(m.capturedEnd());
+        const QStringList codes = m.captured(1).split(';', Qt::SkipEmptyParts);
+        if (codes.isEmpty()) { color.clear(); bold = false; }
+        for (const QString &cs : codes) {
+            const int c = cs.toInt();
+            if (c == 0) { color.clear(); bold = false; }
+            else if (c == 1) bold = true;
+            else if (c == 22) bold = false;
+            else if (c == 39) color.clear();
+            else {
+                const QString mapped = fgColor(c);
+                if (!mapped.isEmpty()) color = mapped;
+            }
+        }
+        if (openSpan) { html.append(QStringLiteral("</span>")); openSpan = false; }
+        if (!color.isEmpty() || bold) {
+            html.append(QStringLiteral("<span style=\""));
+            if (!color.isEmpty()) html.append(QStringLiteral("color:%1;").arg(color));
+            if (bold) html.append(QStringLiteral("font-weight:bold;"));
+            html.append(QStringLiteral("\">"));
+            openSpan = true;
+        }
+    }
+    html.append(s.mid(pos).toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>")));
+    if (openSpan) html.append(QStringLiteral("</span>"));
+    return html;
+}
+
 QString TerminalSession::outputText() const {
     return m_sessions.value(m_activePageId).output;
+}
+
+QString TerminalSession::outputHtml() const {
+    return m_sessions.value(m_activePageId).outputHtml;
 }
 
 bool TerminalSession::sessionRunning() const {
@@ -307,9 +383,13 @@ void TerminalSession::handleReadable(quint64 pageId) {
         }
     }
 
-    it->output.append(stripAnsi(QString::fromUtf8(chunk)));
+    const QString rawChunk = QString::fromUtf8(chunk);
+    it->output.append(stripAnsi(rawChunk));
+    it->outputHtml.append(ansiToHtml(rawChunk));
     if (it->output.size() > kMaxOutputChars)
         it->output = it->output.right(kMaxOutputChars);
+    if (it->outputHtml.size() > kMaxOutputChars * 2)
+        it->outputHtml = it->outputHtml.right(kMaxOutputChars * 2);
     if (pageId == m_activePageId)
         emit outputChanged();
 }
@@ -378,5 +458,6 @@ void TerminalSession::clearOutput() {
     if (it == m_sessions.end())
         return;
     it->output.clear();
+    it->outputHtml.clear();
     emit outputChanged();
 }

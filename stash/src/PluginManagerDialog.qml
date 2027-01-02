@@ -12,6 +12,7 @@ StashDialog {
     objectName: "pluginManagerDialog"
 
     property int tab: 0 // 0=Installed, 1=Provider Roadmap
+    property string configPluginId: ""
     property string notice: ""
     property string errorText: ""
 
@@ -21,6 +22,7 @@ StashDialog {
 
     function openDialog() {
         tab = 0
+        configPluginId = ""
         notice = ""
         errorText = ""
         up = true
@@ -147,6 +149,13 @@ StashDialog {
                                 onClicked: plugins.retryPlugin(pCard.modelData.id)
                             }
                             PlainButton {
+                                text: qsTr("Config")
+                                onClicked: {
+                                    dlg.configPluginId = pCard.modelData.id
+                                    cfgEdit.text = plugins.readPluginConfig(pCard.modelData.id)
+                                }
+                            }
+                            PlainButton {
                                 visible: !pCard.modelData.bundled
                                 text: qsTr("Remove")
                                 destructive: true
@@ -159,6 +168,49 @@ StashDialog {
                     }
                 }
             }
+        }
+    }
+
+    // Inline per-plugin JSON config editor (Phase 16.2).
+    ColumnLayout {
+        visible: dlg.tab === 0 && dlg.configPluginId.length > 0
+        Layout.fillWidth: true
+        spacing: 4
+        StashText { size: 11; font.weight: Font.DemiBold; color: theme.secondaryForeground; text: qsTr("Config: %1.json").arg(dlg.configPluginId) }
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 90
+            color: Qt.alpha(theme.background, 0.7)
+            border.width: 1
+            border.color: Qt.alpha(theme.foreground, 0.16)
+            radius: Math.min(theme.radius, 6)
+            clip: true
+            Flickable {
+                anchors.fill: parent
+                anchors.margins: 6
+                contentHeight: cfgEdit.implicitHeight
+                clip: true
+                TextEdit {
+                    id: cfgEdit
+                    width: parent.width
+                    font.family: theme.fontFamily
+                    color: theme.foreground
+                    wrapMode: TextEdit.WrapAnywhere
+                }
+            }
+        }
+        RowLayout {
+            spacing: 6
+            PlainButton {
+                text: qsTr("Save Config")
+                primary: true
+                onClicked: {
+                    const res = plugins.writePluginConfig(dlg.configPluginId, cfgEdit.text)
+                    if (res.ok) { dlg.errorText = ""; dlg.notice = qsTr("Saved config for '%1'.").arg(dlg.configPluginId); dlg.configPluginId = "" }
+                    else { dlg.notice = ""; dlg.errorText = res.error || qsTr("Invalid config JSON.") }
+                }
+            }
+            PlainButton { text: qsTr("Cancel"); onClicked: dlg.configPluginId = "" }
         }
     }
 

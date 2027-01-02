@@ -876,6 +876,100 @@ StashDialog {
                     visible: prefs.category === "advanced"
                     Layout.fillWidth: true
                     spacing: 10
+                    StashText { size: 12; font.weight: Font.DemiBold; color: theme.brightForeground; text: qsTr("Files & Transfers Defaults") }
+                    RowLayout {
+                        visible: prefs.matches("conflict default ask skip keep both replace")
+                        Layout.fillWidth: true
+                        spacing: 6
+                        StashText { Layout.fillWidth: true; text: qsTr("Default conflict policy"); color: theme.foreground }
+                        Repeater {
+                            model: [{ id: "ask", label: qsTr("Ask") }, { id: "skip", label: qsTr("Skip") }, { id: "keepBoth", label: qsTr("Keep Both") }]
+                            PlainButton {
+                                required property var modelData
+                                text: modelData.label
+                                primary: !!prefs.host && prefs.host.defaultConflictPolicy === modelData.id
+                                onClicked: prefs.setPref("defaultConflictPolicy", modelData.id)
+                            }
+                        }
+                    }
+                    RowLayout {
+                        visible: prefs.matches("queue policy sequential")
+                        Layout.fillWidth: true
+                        spacing: 6
+                        StashText { Layout.fillWidth: true; text: qsTr("Transfer queue policy"); color: theme.foreground }
+                        Repeater {
+                            model: [{ id: "sequential", label: qsTr("Sequential") }, { id: "parallel-read", label: qsTr("Parallel Reads") }]
+                            PlainButton {
+                                required property var modelData
+                                text: modelData.label
+                                primary: !!prefs.host && prefs.host.queuePolicy === modelData.id
+                                onClicked: prefs.setPref("queuePolicy", modelData.id)
+                            }
+                        }
+                    }
+                    StashCheckBox {
+                        visible: prefs.matches("preserve times permissions copy")
+                        text: qsTr("Preserve modification times & permissions on copy")
+                        checked: !prefs.host || prefs.host.preserveTimesPerms
+                        onToggled: prefs.setPref("preserveTimesPerms", checked)
+                    }
+                    StashCheckBox {
+                        visible: prefs.matches("verify copy sha256 checksum")
+                        text: qsTr("Verify copied files with SHA-256 by default")
+                        checked: !!prefs.host && prefs.host.verifyCopyDefault
+                        onToggled: prefs.setPref("verifyCopyDefault", checked)
+                    }
+                    RowLayout {
+                        visible: prefs.matches("quick look preview cache limit mb")
+                        Layout.fillWidth: true
+                        spacing: 6
+                        StashText { Layout.fillWidth: true; text: qsTr("Quick Look cache limit"); color: theme.foreground }
+                        Repeater {
+                            model: [64, 128, 256, 512]
+                            PlainButton {
+                                required property int modelData
+                                text: modelData + " MB"
+                                primary: !!prefs.host && prefs.host.quickLookCacheMb === modelData
+                                onClicked: prefs.setPref("quickLookCacheMb", modelData)
+                            }
+                        }
+                    }
+                    Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.alpha(theme.foreground, 0.12) }
+                    StashText { size: 12; font.weight: Font.DemiBold; color: theme.brightForeground; text: qsTr("Plugin Diagnostics (redacted)") }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 84
+                        color: Qt.alpha(theme.background, 0.65)
+                        border.width: 1
+                        border.color: Qt.alpha(theme.foreground, 0.14)
+                        radius: Math.min(theme.radius, 6)
+                        clip: true
+                        Flickable {
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            contentHeight: diagText.implicitHeight
+                            clip: true
+                            StashText {
+                                id: diagText
+                                width: parent.width
+                                size: 11
+                                font.family: theme.fontFamily
+                                wrapMode: Text.Wrap
+                                color: theme.secondaryForeground
+                                text: {
+                                    if (typeof plugins === "undefined" || !plugins || !plugins.catalog)
+                                        return qsTr("No plugin diagnostics available.")
+                                    const lines = []
+                                    for (let i = 0; i < plugins.catalog.length; ++i) {
+                                        const p = plugins.catalog[i]
+                                        if (p.lastError)
+                                            lines.push(p.id + " (" + (p.failureCount || 0) + "): " + p.lastError)
+                                    }
+                                    return lines.length > 0 ? lines.join("\n") : qsTr("All active plugins healthy — no errors logged.")
+                                }
+                            }
+                        }
+                    }
                     PlainButton {
                         text: qsTr("Open Command Palette…")
                         onClicked: {

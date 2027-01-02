@@ -1,5 +1,6 @@
 #include "test_helpers.h"
 #include "archivebrowser.h"
+#include "docpreview.h"
 
 #include <QClipboard>
 #include <QImage>
@@ -2920,6 +2921,49 @@ private slots:
         bdPv.start(bdDir, false, "name");
         QTRY_VERIFY(!bdPv.folderBreakdown().isEmpty());
         QCOMPARE(bdPv.folderBreakdown().first().toMap().value("name").toString(), QStringLiteral("big.bin"));
+
+        // 10. Extended creative/technical previews: STL, OBJ, glTF, Office, and synthetic RAW TIFF JPEG (Phase 12.3).
+        const QString objFile = dir.filePath("cube.obj");
+        write(objFile, "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n");
+        const QVariantMap objMeta = DocPreview::parseMeshSummary(objFile);
+        QCOMPARE(objMeta.value("format").toString(), QStringLiteral("OBJ"));
+        QCOMPARE(objMeta.value("vertices").toInt(), 3);
+        QCOMPARE(objMeta.value("faces").toInt(), 1);
+        QVERIFY(!objMeta.value("edges").toList().isEmpty());
+
+        const QString stlFile = dir.filePath("tri.stl");
+        write(stlFile, "solid t\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid t\n");
+        QCOMPARE(DocPreview::parseMeshSummary(stlFile).value("faces").toInt(), 1);
+
+        const QString gltfFile = dir.filePath("scene.gltf");
+        write(gltfFile, "{\"meshes\":[{}],\"nodes\":[{},{}],\"materials\":[{}]}");
+        QCOMPARE(DocPreview::parseMeshSummary(gltfFile).value("meshes").toInt(), 1);
+        QCOMPARE(Previewer::viewerFor(QStringLiteral("model/stl"), false, QStringLiteral("stl")), QStringLiteral("mesh"));
+        QCOMPARE(Previewer::viewerFor(QStringLiteral("application/vnd.openxmlformats-officedocument.wordprocessingml.document"), false, QStringLiteral("docx")), QStringLiteral("office"));
+
+        // Synthetic minimal TIFF (LE) with IFD tags 0x0201 (JPEG offset=40) & 0x0202 (len=4).
+        QByteArray tiff(44, '\0');
+        tiff[0] = 'I'; tiff[1] = 'I'; tiff[2] = 42; tiff[4] = 8; // header -> IFD at 8
+        tiff[8] = 2; // 2 entries
+        // entry 0: tag 0x0201, offset=40
+        tiff[10] = 0x01; tiff[11] = 0x02; tiff[12] = 4; tiff[14] = 1; tiff[18] = 40;
+        // entry 1: tag 0x0202, len=4
+        tiff[22] = 0x02; tiff[23] = 0x02; tiff[24] = 4; tiff[26] = 1; tiff[30] = 4;
+        // fake JPEG payload starting with SOI 0xFF 0xD8
+        tiff[40] = char(0xFF); tiff[41] = char(0xD8); tiff[42] = char(0xFF); tiff[43] = char(0xD9);
+        const QString rawFile = dir.filePath("photo.dng");
+        write(rawFile, tiff);
+        QCOMPARE(DocPreview::extractRawPreviewJpeg(rawFile).size(), 4);
+
+        // Office .docx extraction via bsdtar.
+        if (!QStandardPaths::findExecutable(QStringLiteral("bsdtar")).isEmpty()) {
+            const QString offSrc = dir.filePath("offsrc");
+            QVERIFY(QDir().mkpath(offSrc + "/word"));
+            write(offSrc + "/word/document.xml", "<w:document><w:body><w:p><w:r><w:t>Hello Office Search</w:t></w:r></w:p></w:body></w:document>");
+            const QString docxPath = dir.filePath("sample.docx");
+            QCOMPARE(QProcess::execute(QStringLiteral("bsdtar"), {QStringLiteral("-cf"), docxPath, QStringLiteral("--format=zip"), QStringLiteral("-C"), offSrc, QStringLiteral("word")}), 0);
+            QVERIFY(DocPreview::extractOfficeText(docxPath).contains(QStringLiteral("Hello Office Search")));
+        }
     }
 };
 

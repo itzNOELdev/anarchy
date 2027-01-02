@@ -51,6 +51,8 @@ public:
     // Job ledger (session-local completed history by default, 13.1–13.3).
     Q_INVOKABLE QString recordJob(const QString &kind, const QString &label,
                                   const QString &destination = {}, const QString &state = QStringLiteral("running"));
+    Q_INVOKABLE void setJobSources(const QString &id, const QStringList &sourcePaths);
+    Q_INVOKABLE void addVerificationFailure(const QString &id, const QString &path, const QString &reason);
     Q_INVOKABLE void updateJob(const QString &id, const QString &state,
                                qreal progress = -1.0, qint64 done = -1, qint64 total = -1,
                                qint64 bytes = -1, qint64 totalBytes = -1, const QString &error = {});
@@ -99,6 +101,7 @@ signals:
     void jobRetired(const QString &jobId);
     void jobProgressNotice(const QString &jobId, const QString &label, qreal progress);
     void retryRequested(const QString &jobId, const QString &kind, const QString &destination);
+    void retryReplay(const QString &jobId, const QString &kind, const QStringList &remainingPaths, const QString &destination);
 
 private:
     struct JobRecord {
@@ -115,6 +118,8 @@ private:
         qreal rateBps = 0.0;
         qint64 etaSeconds = -1;
         QString error;
+        QStringList sourcePaths;
+        QVariantList verificationFailures;
         qint64 startedMs = 0;
         qint64 finishedMs = 0;
     };

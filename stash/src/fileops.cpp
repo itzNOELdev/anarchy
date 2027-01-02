@@ -2515,8 +2515,19 @@ QVariantMap FileOps::renamePlanAdvanced(const QVariantList &items, const QString
         const QString number = QString::number(qint64(numVal)).rightJustified(2, '0');
         const QString date = item.value("modified").toDateTime().toString("yyyy-MM-dd");
         const QString parentName = source.dir().dirName();
+        const QString extOnly = (dot > 0) ? original.mid(dot + 1) : QString();
+        const QString sizeStr = QString::number(source.size());
         QString name = pattern;
-        name.replace("{n}", number).replace("{date}", date).replace("{parent}", parentName).replace("{name}", base);
+        if (name.contains(QLatin1String("{exif_date}")) || name.contains(QLatin1String("{camera}"))) {
+            const QString mime = QMimeDatabase().mimeTypeForFile(source.filePath(), QMimeDatabase::MatchExtension).name();
+            const QVariantMap meta = Previewer::inspectMediaMetadata(source.filePath(), mime);
+            QString exifDate = meta.value(QStringLiteral("Taken")).toString().left(10).replace(':', '-');
+            if (exifDate.isEmpty()) exifDate = date;
+            QString camera = meta.value(QStringLiteral("Camera Model")).toString().simplified().replace(' ', '_').replace('/', '-');
+            name.replace("{exif_date}", exifDate).replace("{camera}", camera);
+        }
+        name.replace("{n}", number).replace("{date}", date).replace("{parent}", parentName)
+            .replace("{ext}", extOnly).replace("{size}", sizeStr).replace("{name}", base);
         name = applyCaseTransform(name, caseMode);
         if (dot > 0)
             name += original.mid(dot);
@@ -2617,8 +2628,19 @@ QVariantMap FileOps::renamePlan(const QVariantList &items, const QString &patter
         const QString number = QString::number(qint64(start) + rows.size()).rightJustified(2, '0');
         const QString date = item.value("modified").toDateTime().toString("yyyy-MM-dd");
         const QString parentName = source.dir().dirName();
+        const QString extOnly = (dot > 0) ? original.mid(dot + 1) : QString();
+        const QString sizeStr = QString::number(source.size());
         QString name = pattern;
-        name.replace("{n}", number).replace("{date}", date).replace("{parent}", parentName).replace("{name}", base);
+        if (name.contains(QLatin1String("{exif_date}")) || name.contains(QLatin1String("{camera}"))) {
+            const QString mime = QMimeDatabase().mimeTypeForFile(source.filePath(), QMimeDatabase::MatchExtension).name();
+            const QVariantMap meta = Previewer::inspectMediaMetadata(source.filePath(), mime);
+            QString exifDate = meta.value(QStringLiteral("Taken")).toString().left(10).replace(':', '-');
+            if (exifDate.isEmpty()) exifDate = date;
+            QString camera = meta.value(QStringLiteral("Camera Model")).toString().simplified().replace(' ', '_').replace('/', '-');
+            name.replace("{exif_date}", exifDate).replace("{camera}", camera);
+        }
+        name.replace("{n}", number).replace("{date}", date).replace("{parent}", parentName)
+            .replace("{ext}", extOnly).replace("{size}", sizeStr).replace("{name}", base);
         if (dot > 0)
             name += original.mid(dot);
         name = name.trimmed();
