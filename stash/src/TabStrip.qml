@@ -13,7 +13,30 @@ Rectangle {
     property bool isRight: false
     readonly property var host: ApplicationWindow.window
     readonly property bool shown: !chooser && !!tabModel && tabModel.showStrip
-    readonly property int barHeight: Math.round(34 * theme.textScale)
+    readonly property int barHeight: Math.round(38 * theme.textScale)
+    readonly property int tabSpacing: 6
+    readonly property int maxTabWidth: Math.round(220 * theme.textScale)
+    readonly property int minTabWidth: Math.round(124 * theme.textScale)
+    readonly property int pinnedTabWidth: Math.round(40 * theme.textScale)
+    property int pinnedCount: 0
+    function recountPinned() {
+        let n = 0
+        for (let i = 0; i < tabRepeater.count; ++i) {
+            const it = tabRepeater.itemAt(i)
+            if (it && it.pinned)
+                ++n
+        }
+        pinnedCount = n
+    }
+    readonly property int unpinnedCount: Math.max(0, tabRepeater.count - pinnedCount)
+    readonly property int unpinnedTabWidth: {
+        if (unpinnedCount <= 0)
+            return minTabWidth
+        const pinnedTotal = pinnedCount * (pinnedTabWidth + tabSpacing)
+        const spacingTotal = Math.max(0, unpinnedCount - 1) * tabSpacing
+        const avail = Math.max(0, tabFlick.width - pinnedTotal - spacingTotal)
+        return Math.min(maxTabWidth, Math.max(minTabWidth, Math.floor(avail / unpinnedCount)))
+    }
     readonly property int animDuration: theme.reduceMotion || theme.openDuration <= 0
         ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
     property real reveal: shown ? 1 : 0
@@ -96,9 +119,9 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: strip.barHeight
-        anchors.leftMargin: 4
-        anchors.rightMargin: 4
-        spacing: 2
+        anchors.leftMargin: 8
+        anchors.rightMargin: 8
+        spacing: 6
 
         Flickable {
             id: tabFlick
@@ -113,11 +136,12 @@ Rectangle {
             Row {
                 id: tabRow
                 height: tabFlick.height
-                spacing: 2
+                spacing: strip.tabSpacing
 
                 Repeater {
                     id: tabRepeater
                     model: strip.tabModel
+                    onCountChanged: Qt.callLater(strip.recountPinned)
                     delegate: Rectangle {
                         id: tab
                         required property int index
@@ -132,58 +156,69 @@ Rectangle {
 
                         objectName: "tabItem"
                         readonly property bool hovered: tabHover.hovered && InputMode.pointer
-                        readonly property int maxTabWidth: Math.round(220 * theme.textScale)
-                        readonly property int minTabWidth: pinned ? Math.round(42 * theme.textScale) : Math.round(108 * theme.textScale)
-                        height: tabRow.height - 4
-                        y: 2
-                        width: pinned
-                            ? Math.max(minTabWidth, tabLabel.visible ? Math.min(maxTabWidth, Math.ceil(contentRow.implicitWidth) + 20) : Math.round(42 * theme.textScale))
-                            : Math.min(maxTabWidth, Math.max(minTabWidth, Math.ceil(contentRow.implicitWidth) + 22))
-                        radius: Math.min(6, theme.radius)
-                        color: active ? Qt.alpha(theme.accent, 0.14)
-                             : hovered || tabDrop.containsDrag ? Qt.alpha(theme.foreground, 0.07)
+                        height: tabRow.height - 8
+                        y: 4
+                        // Keep tab widths independent of active/hover/close-button
+                        // state so switching tabs never shifts or resizes anything.
+                        width: pinned ? strip.pinnedTabWidth : strip.unpinnedTabWidth
+                        Behavior on width { NumberAnimation { duration: strip.animDuration; easing.type: Easing.OutCubic } }
+                        radius: theme.radius > 0 ? Math.min(Math.round(height / 2), theme.radius) : 0
+                        color: active ? Qt.alpha(missing ? theme.red : theme.accent, 0.14)
+                             : hovered || tabDrop.containsDrag ? Qt.alpha(theme.foreground, 0.06)
                              : "transparent"
+                        border.width: 1
+                        border.color: active ? Qt.alpha(missing ? theme.red : theme.accent, 0.55)
+                                    : hovered || tabDrop.containsDrag ? Qt.alpha(theme.foreground, 0.16)
+                                    : Qt.alpha(theme.foreground, 0.08)
                         Accessible.role: Accessible.PageTab
                         Accessible.name: (pinned ? qsTr("Pinned: ") : "") + displayTitle + " — " + displayPath
+
+                        onPinnedChanged: Qt.callLater(strip.recountPinned)
+                        Component.onCompleted: Qt.callLater(strip.recountPinned)
 
                         Behavior on color {
                             ColorAnimation { duration: theme.reduceMotion ? 0 : Math.max(1, theme.openDuration / 2) }
                         }
-
-                        // Subtle accent bottom edge on the active tab.
-                        Rectangle {
-                            visible: tab.active
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.bottom: parent.bottom
-                            anchors.leftMargin: 6
-                            anchors.rightMargin: 6
-                            height: 2
-                            color: theme.accent
+                        Behavior on border.color {
+                            ColorAnimation { duration: theme.reduceMotion ? 0 : Math.max(1, theme.openDuration / 2) }
                         }
 
                         RowLayout {
                             id: contentRow
                             anchors.fill: parent
-                            anchors.leftMargin: tab.pinned ? 10 : 10
-                            anchors.rightMargin: tab.pinned ? 10 : 4
+                            anchors.leftMargin: tab.pinned ? 0 : 10
+                            anchors.rightMargin: tab.pinned ? 0 : 4
                             spacing: 6
 
+                            Item {
+                                visible: tab.pinned
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                Glyph {
+                                    anchors.centerIn: parent
+                                    name: "pin"
+                                    size: 13
+                                    color: tab.missing ? theme.red
+                                         : tab.active ? theme.accent
+                                         : theme.secondaryForeground
+                                }
+                            }
                             Glyph {
-                                name: tab.pinned ? "pin" : tab.icon
-                                size: 14
+                                visible: !tab.pinned
+                                name: tab.icon
+                                size: 13
                                 color: tab.missing ? theme.red
                                      : tab.active ? theme.accent
                                      : theme.secondaryForeground
                             }
                             StashText {
                                 id: tabLabel
-                                visible: !tab.pinned || tab.active
+                                visible: !tab.pinned
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
                                 text: tab.displayTitle
                                 size: 12
-                                font.weight: tab.active ? Font.DemiBold : Font.Normal
+                                font.weight: tab.active ? Font.Medium : Font.Normal
                                 color: tab.missing ? theme.red
                                      : tab.active ? theme.brightForeground
                                      : theme.foreground
@@ -191,15 +226,20 @@ Rectangle {
                                 horizontalAlignment: Text.AlignLeft
                             }
                             Spinner {
-                                visible: tab.loading
+                                visible: !tab.pinned && tab.loading
                                 Layout.preferredWidth: 12
                                 Layout.preferredHeight: 12
                             }
+                            // Reserve the close button's space so revealing it
+                            // never grows or shifts the tab.
                             IconButton {
                                 objectName: "tabCloseButton"
-                                visible: !tab.pinned && (tab.active || tab.hovered)
+                                visible: !tab.pinned
+                                enabled: !tab.pinned && (tab.active || tab.hovered)
+                                opacity: tab.active || tab.hovered ? 1 : 0
+                                Behavior on opacity { NumberAnimation { duration: theme.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
                                 glyph: "close"
-                                glyphSize: 12
+                                glyphSize: 11
                                 implicitWidth: Math.round(22 * theme.textScale)
                                 implicitHeight: Math.round(22 * theme.textScale)
                                 text: qsTr("Close tab %1").arg(tab.displayTitle)
