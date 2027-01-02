@@ -260,7 +260,11 @@ skips="$home/.config/reynard/icons-match.skips"
 icons icons-set Papercraft
 [[ -f $match && ! -s $match ]] || fail "apps are matched to the icon set only once it is turned on"
 icons icons-match on
-[[ $(grep -c '^color [a-z_]* #[0-9a-f]\{6\}$' "$match") == 10 ]] || fail "matching icons hands over every color they are drawn in"
+# Stash fills in the folders from these colors itself, so one left out would
+# leave it without folder icons.
+for role in background $(grep -ohE 'icon_[a-z_]+' "$ROOT"/icons/papercraft/{folder*,user-desktop}.svg.tpl | sort -u); do
+  grep -qE "^color ${role#icon_} #[0-9a-f]{6}$" "$match" || fail "matching icons hands over every color they are drawn in" "$role"
+done
 grep -Fxq "drawn btop" "$match" && ! grep -Fq "drawn custom-app" "$match" || fail "matching names the icons the set draws, and only those"
 printf '# mine\norg.one.App\n' >"$skips"
 icons icons-match skip "Disk Usage.desktop"

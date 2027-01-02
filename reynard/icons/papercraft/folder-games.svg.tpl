@@ -3,14 +3,14 @@
   <desc>A folder with a game controller standing out of it.</desc>
   <defs>
     <linearGradient id="front" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="{{ icon_main }}"/>
-      <stop offset="1" stop-color="{{ icon_main_end }}"/>
+      <stop stop-color="{{ icon_folder }}"/>
+      <stop offset="1" stop-color="{{ icon_folder_end }}"/>
     </linearGradient>
   </defs>
   <g transform="translate(256 256) scale(1.2) translate(-256 -260)">
   <!-- Back of the folder with its tab; one hard shadow, as Hype's slides. -->
   <path d="M84 118Q84 98 104 98H196Q206 98 212 106L226 126H408Q428 126 428 146V392Q428 412 408 412H104Q84 412 84 392Z" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-  <path d="M84 118Q84 98 104 98H196Q206 98 212 106L226 126H408Q428 126 428 146V392Q428 412 408 412H104Q84 412 84 392Z" fill="{{ icon_mark }}"/>
+  <path d="M84 118Q84 98 104 98H196Q206 98 212 106L226 126H408Q428 126 428 146V392Q428 412 408 412H104Q84 412 84 392Z" fill="{{ icon_folder_back }}"/>
   <!-- What is inside. -->
   <path d="M178 112Q194 112 204 122H308Q318 112 334 112Q390 112 402 172L420 300H92L110 172Q122 112 178 112Z" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
   <path d="M178 112Q194 112 204 122H308Q318 112 334 112Q390 112 402 172L420 300H92L110 172Q122 112 178 112Z" fill="{{ icon_paper }}"/>

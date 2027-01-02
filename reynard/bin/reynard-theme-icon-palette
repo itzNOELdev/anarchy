@@ -12,6 +12,11 @@
 #   icon_main      the theme's accent, or blue when the accent is grey or
 #                  too close to the paper to stand out on it
 #   icon_main_end  the far end of icon_main's gradient
+#   icon_folder, icon_folder_end, icon_folder_back
+#                  a folder: its front, icon_main and its far end moved toward
+#                  the background, and its back, a darker shade of the front.
+#                  A file manager shows dozens at once, so they stay quieter
+#                  than an app icon and never take the highlight
 #   icon_mark      handles, cursors and keys: the theme's violet, else its
 #                  amber, else its most vivid other color, else a mid grey
 #   icon_mark_on_main
@@ -251,6 +256,9 @@ awk -F '\t' '
 
     role["icon_main"] = main
     role["icon_main_end"] = main_end
+    role["icon_folder"] = mix(main, bg, 0.18)
+    role["icon_folder_end"] = mix(main_end, bg, 0.18)
+    role["icon_folder_back"] = mix(main, shadow, 0.42)
     role["icon_mark"] = mark
     role["icon_mark_on_main"] = mark_on_main
     role["icon_paper"] = paper

@@ -502,6 +502,7 @@ The icons don't use palette keys directly, because a key means different things 
 |------|------------|
 | `icon_main` | `accent`, or `blue` when the accent is grey or too close to the paper |
 | `icon_main_end` | `icon_main` mixed 30% toward the paper, for gradients |
+| `icon_folder`, `icon_folder_end`, `icon_folder_back` | a folder's front, `icon_main` and its far end moved 18% toward the background, and its back, `icon_main` moved 42% toward `icon_shadow`; a file manager shows dozens at once, so they stay quieter than an app icon |
 | `icon_mark` | handles, cursors and keys: the theme's violet, else its amber, else its most vivid other color, else a mid grey |
 | `icon_mark_on_main` | the highlight flush against `icon_main`: `icon_mark`, made lighter or darker until the two part |
 | `icon_paper` | sheets of paper: `bright_foreground`; in a light theme `background` tinted with `icon_main` until it stands out from the background |
