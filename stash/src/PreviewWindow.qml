@@ -391,6 +391,9 @@ ApplicationWindow {
             boundsBehavior: Flickable.StopAtBounds
 
             readonly property bool animated: win.viewer === "animated"
+            readonly property bool isSvg: previewer.viewer === "image" && !!previewer.item.mime && previewer.item.mime.startsWith("image/svg")
+            readonly property int svgBasePx: Math.min(4096, Math.max(512, Math.ceil(Math.max(flick.width, flick.height) * Screen.devicePixelRatio / 256) * 256))
+            onSvgBasePxChanged: if (flick.isSvg && still.source != "") flick.showStill()
             readonly property bool animPaused: moving.paused
             function toggleAnim() { moving.paused = !moving.paused }
             readonly property var source: animated ? moving : still
@@ -428,7 +431,9 @@ ApplicationWindow {
             function showStill() {
                 headStart.stop()
                 if (previewer.viewer === "image")
-                    still.source = previewer.url
+                    still.source = flick.isSvg
+                        ? Format.sharp(previewer.item.path, previewer.item.mime, flick.svgBasePx, previewer.item.modified)
+                        : previewer.url
             }
 
             contentWidth: Math.max(width, natural.width * zoom)

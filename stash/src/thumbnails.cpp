@@ -346,9 +346,14 @@ QImage Thumbnails::sharp(const QString &path, const QString &mime, int pixels, b
     if (!reader.canRead())
         return load(path, mime, 1024, stop);
     const QSize full = reader.size();
-    // Small enough already: read as it is, quickly, and not kept.
-    const bool small = full.isValid() && full.width() <= pixels && full.height() <= pixels;
-    if (full.isValid() && !small)
+    const QByteArray format = reader.format();
+    // Render vectors (SVG/SVGZ) crisp at the target size instead of their
+    // nominal viewBox pixels; small rasters are still read as-is without upscaling.
+    const bool vector = format == "svg" || format == "svgz" || mime.startsWith("image/svg");
+    const bool small = !vector && full.isValid() && full.width() <= pixels && full.height() <= pixels;
+    if (vector)
+        reader.setScaledSize(full.isValid() ? full.scaled(pixels, pixels, Qt::KeepAspectRatio) : QSize(pixels, pixels));
+    else if (full.isValid() && !small)
         reader.setScaledSize(full.scaled(pixels, pixels, Qt::KeepAspectRatio));
     const QImage image = reader.read();
     if (image.isNull())

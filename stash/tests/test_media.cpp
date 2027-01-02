@@ -385,6 +385,12 @@ private slots:
             const QImage svgThumb = thumbnails.load(smallSvg, "image/svg+xml", 256);
             QCOMPARE(svgThumb.size(), QSize(256, 128));
             QCOMPARE(svgThumb.pixelColor(10, 10), QColor(Qt::red));
+
+            bool fresh = false;
+            QDateTime read;
+            const QImage svgSharp = thumbnails.sharp(smallSvg, "image/svg+xml", 512, &fresh, &read);
+            QCOMPARE(svgSharp.size(), QSize(512, 256));
+            QCOMPARE(svgSharp.pixelColor(10, 10), QColor(Qt::red));
         }
     }
 

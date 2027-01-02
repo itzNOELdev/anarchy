@@ -138,8 +138,12 @@ Rectangle {
                 anchors.fill: parent
                 // As many pixels as it's drawn with, in steps, so resizing
                 // the window doesn't read it again at every width.
-                readonly property int pixels: Math.min(8192, Math.ceil(Math.max(width, height) * Screen.devicePixelRatio / 512) * 512)
+                readonly property int pixels: Math.min(8192, Math.max(512, Math.ceil(Math.max(width, height) * Screen.devicePixelRatio / 512) * 512))
                 readonly property bool shown: pane.hasItem && !pane.isDir && !pane.listed && !pane.pluginItem && !pane.invalidLink
+                // Track ready URLs out-of-band so `alreadyLoaded` / `ready` /
+                // `targetSource` never form a binding loop with slot `source`.
+                property url readySource0: ""
+                property url readySource1: ""
                 // The file the cursor last rested on, and those read ahead.
                 property string rested: ""
                 property var ahead: []
@@ -159,8 +163,7 @@ Rectangle {
                 }
                 readonly property url wantedSource: shown ? sourceFor(pane.item, pane.kind, pane.type) : ""
                 readonly property bool alreadyLoaded: wantedSource != ""
-                    && ((slot0.source == wantedSource && slot0.status === Image.Ready)
-                        || (slot1.source == wantedSource && slot1.status === Image.Ready))
+                    && (readySource0 == wantedSource || readySource1 == wantedSource)
                 readonly property bool ready: shown && (alreadyLoaded || rested === pane.item.path || ahead.some(item => item.path === pane.item.path))
                 // A picture as sharp as the column is wide (one Qt can't
                 // read, HEIC, gets the largest thumbnail); anything else the
@@ -227,10 +230,17 @@ Rectangle {
                     required property int slot
                     anchors.fill: parent
                     asynchronous: true
+                    smooth: true
+                    mipmap: true
                     fillMode: Image.PreserveAspectFit
                     visible: big.shown && big.ready && big.shownSlot === slot && status === Image.Ready
                              && (source == big.targetSource || big.holdingOld)
                     onStatusChanged: {
+                        const readyUrl = status === Image.Ready ? source : ""
+                        if (slot === 0)
+                            big.readySource0 = readyUrl
+                        else
+                            big.readySource1 = readyUrl
                         if (big.shownSlot !== slot && source == big.targetSource) {
                             if (status === Image.Ready) {
                                 big.clearHold()
