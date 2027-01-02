@@ -31,7 +31,11 @@ cleanup() {
     touch "$sandbox/hunk-gate"
     /usr/bin/sleep 0.3
   fi
-  rm -rf "$sandbox"
+  # The icons are drawn after the switch has returned, and may still be.
+  for _ in {1..50}; do
+    rm -rf "$sandbox" 2>/dev/null && break
+    /usr/bin/sleep 0.1
+  done
 }
 trap cleanup EXIT
 
