@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <title>Virtual Machine Manager</title>
+  <title>VM Manager</title>
   <desc>A window listing virtual machines, each with its screen.</desc>
   <defs>
     <linearGradient id="main" x1="0" y1="0" x2="1" y2="1">

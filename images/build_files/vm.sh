@@ -55,3 +55,8 @@ cgroup_device_acl = [
     "/dev/kvmfr0"
 ]
 EOF
+
+# A name that fits under an icon.
+desktop=/usr/share/applications/virt-manager.desktop
+grep -q '^Name=Virtual Machine Manager$' "$desktop"
+sed -i 's/^Name=.*/Name=VM Manager/; /^Name\[/d' "$desktop"
