@@ -189,6 +189,11 @@ private slots:
         QCOMPARE(QByteArray::fromBase64(folder.section(',', 1).toLatin1()), QByteArray("<svg fill=\"#112233\"/>"));
         // One that needs a color nobody gave is passed over for the plain folder.
         QCOMPARE(theme.nativeIcon("music", {}, true), folder);
+        // While the desktop draws Papercraft too, its icons are the ones used.
+        QVERIFY(QDir(dir.path()).mkpath("icons"));
+        write(dir.filePath("icons/folder.svg"), "<svg/>");
+        write(dir.filePath("icons.name"), "papercraft\n");
+        QTRY_VERIFY(theme.nativeIcon("folder", {}, true).startsWith("file:"));
     }
 
     void wellKnownFoldersAreKnownByNameNearHome()

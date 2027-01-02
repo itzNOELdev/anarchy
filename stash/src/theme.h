@@ -141,7 +141,7 @@ private:
     QString m_directory;
     // The user's own shell settings, whose motion wins over the theme's.
     QString m_shellConfig;
-    QString m_iconSettings, m_iconPreference, m_iconStyle, m_iconOverride, m_iconSource;
+    QString m_iconSettings, m_iconPreference, m_iconStyle, m_iconOverride, m_iconSource, m_desktopIcons;
     QStringList m_iconConfigs;
     int m_iconRevision = 0;
     QString m_iconTemplates;

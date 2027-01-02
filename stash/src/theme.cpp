@@ -351,19 +351,19 @@ QStringList Theme::installedIcons() const {
 
 void Theme::reloadIcons() {
     const QString preference = QSettings(m_iconSettings, QSettings::IniFormat).value("style", "desktop").toString();
+    // Reynard writes the name once a set is picked. Until then the set is
+    // Papercraft, as reynard-icons-current says.
+    QFile picked(m_directory + "/icons.name");
+    m_desktopIcons = picked.open(QIODevice::ReadOnly) ? QString::fromUtf8(picked.readLine()).trimmed() : QString();
+    if (m_desktopIcons.isEmpty() || m_desktopIcons == "desktop")
+        m_desktopIcons = "papercraft";
     QString style = preference;
     QString overrideName;
     if (style.startsWith("theme:")) {
         overrideName = style.mid(6);
         style = "native";
     } else if (style == "desktop") {
-        QFile file(m_directory + "/icons.name");
-        if (file.open(QIODevice::ReadOnly))
-            style = QString::fromUtf8(file.readLine()).trimmed();
-        // Reynard writes the name once a set is picked. Until then the set is
-        // Papercraft, as reynard-icons-current says.
-        if (style.isEmpty() || style == "desktop")
-            style = "papercraft";
+        style = m_desktopIcons;
         // Reynard sets may contain only launchers. Leave Qt in charge of
         // the platform theme unless the set also names an installed pack.
         if (style != "original" && style != "symbolic" && style != "papercraft") {
@@ -398,7 +398,7 @@ void Theme::reloadIcons() {
     }
     const QString platform = QIcon::themeName();
     QFile revision(m_directory + "/icons.revision");
-    const QString source = platform + "/" + style + "/" +
+    const QString source = platform + "/" + style + "/" + m_desktopIcons + "/" +
         (revision.open(QIODevice::ReadOnly) ? QString::fromUtf8(revision.readLine()) : QString());
     if (style != "papercraft" && style != "symbolic")
         style = "native";
@@ -500,7 +500,8 @@ QString Theme::nativeIcon(const QString &name, const QString &mime, bool folder)
         names << places.value(name);
     }
     QString chosen;
-    if (m_iconPreference == "desktop") {
+    // Those the desktop drew carry the user's own changes to the set.
+    if (m_iconPreference == "desktop" || m_iconPreference == m_desktopIcons) {
         for (const auto &candidate : names) {
             if (candidate.isEmpty() || candidate.contains('/'))
                 continue;
