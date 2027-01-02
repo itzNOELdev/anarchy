@@ -33,7 +33,7 @@ info "Installing build dependencies..."
 build_deps \
     rpm-build cmake ninja-build gcc-c++ pkgconf-pkg-config \
     qt6-qtbase-devel qt6-qtbase-private-devel qt6-qtdeclarative-devel \
-    glib2-devel fontconfig-devel wayland-devel zlib-ng-compat-devel
+    glib2-devel fontconfig-devel wayland-devel zlib-ng-compat-devel libvterm-devel
 describe_done
 FULL_RELEASE=$(mink_release "$SNAPSHOT")
 

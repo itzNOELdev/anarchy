@@ -3,17 +3,29 @@ import QtQuick.Layouts
 import QtQuick.Controls
 
 // Separately enabled PTY-backed terminal drawer bound to stable tab pageId
-// (Phase 15.3-15.4). Dragging paths inserts POSIX single-quoted text without
-// executing it; hiding never terminates running processes.
+// (Phase 15.3-15.4). Uses libvterm VT100/xterm cell-grid emulation when built
+// with libvterm-devel (real interactive keys, colors, cursor & alt-screen TUIs).
+// Dragging paths inserts POSIX single-quoted text without executing it; hiding
+// never terminates running processes.
 Rectangle {
     id: drawer
     objectName: "terminalDrawer"
 
     property var host: null
+    readonly property bool vtermMode: typeof terminalSession !== "undefined" && !!terminalSession && terminalSession.usingVterm
     readonly property bool shown: typeof terminalSession !== "undefined" && !!terminalSession && terminalSession.enabled && terminalSession.open
     visible: shown
-    onShownChanged: if (shown) Qt.callLater(() => cmdField.forceActiveFocus())
-    height: shown ? Math.round(220 * theme.textScale) : 0
+    onShownChanged: {
+        if (shown) {
+            Qt.callLater(() => {
+                if (drawer.vtermMode)
+                    gridFocus.forceActiveFocus()
+                else
+                    cmdField.forceActiveFocus()
+            })
+        }
+    }
+    height: shown ? Math.round(250 * theme.textScale) : 0
     color: theme.background
     border.width: 1
     border.color: Qt.alpha(theme.foreground, 0.16)
@@ -21,6 +33,16 @@ Rectangle {
     property bool confirmStop: false
     property var cmdHistory: []
     property int historyPos: -1
+
+    function updateTermSize() {
+        if (!vtermMode || !shown || gridFocus.width <= 0 || gridFocus.height <= 0)
+            return
+        const charW = Math.max(6, Math.round(7.2 * theme.textScale))
+        const lineH = Math.max(12, Math.round(15 * theme.textScale))
+        const cols = Math.max(40, Math.floor((gridFocus.width - 14) / charW))
+        const rows = Math.max(5, Math.floor((gridFocus.height - 14) / lineH))
+        terminalSession.resizeTerminal(rows, cols)
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -32,7 +54,7 @@ Rectangle {
             spacing: 8
             StashText {
                 size: 12; font.weight: Font.DemiBold; color: theme.brightForeground
-                text: qsTr("Terminal")
+                text: (drawer.vtermMode ? qsTr("Terminal (VT)") : qsTr("Terminal"))
                     + (typeof terminalSession !== "undefined" && terminalSession && terminalSession.foregroundBusy ? qsTr(" · Running") : "")
             }
             StashCheckBox {
@@ -91,31 +113,54 @@ Rectangle {
         }
 
         Rectangle {
+            id: gridFocus
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: Qt.alpha(theme.lighterBackground, 0.6)
+            focus: drawer.vtermMode
+            activeFocusOnTab: drawer.vtermMode
+            color: Qt.alpha(theme.lighterBackground, 0.55)
             border.width: 1
-            border.color: termDrop.containsDrag ? theme.accent : Qt.alpha(theme.foreground, 0.16)
+            border.color: termDrop.containsDrag || (drawer.vtermMode && gridFocus.activeFocus)
+                          ? theme.accent : Qt.alpha(theme.foreground, 0.16)
             radius: Math.min(theme.radius, 4)
             clip: true
+
+            onWidthChanged: drawer.updateTermSize()
+            onHeightChanged: drawer.updateTermSize()
+
+            Keys.onPressed: (event) => {
+                if (!drawer.vtermMode || typeof terminalSession === "undefined" || !terminalSession)
+                    return
+                if (!terminalSession.sessionRunning && drawer.host && drawer.host.activePane)
+                    terminalSession.startForPage(terminalSession.activePageId, drawer.host.activePane.paneBackend.path)
+                terminalSession.sendKey(event.key, event.modifiers, event.text)
+                event.accepted = true
+            }
+
+            TapHandler {
+                onTapped: {
+                    if (drawer.vtermMode)
+                        gridFocus.forceActiveFocus()
+                }
+            }
 
             Flickable {
                 id: termFlick
                 anchors.fill: parent
                 anchors.margins: 6
-                contentWidth: width
+                contentWidth: termOut.implicitWidth
                 contentHeight: termOut.implicitHeight
                 clip: true
                 onContentHeightChanged: {
-                    if (contentHeight > height)
+                    if (!drawer.vtermMode && contentHeight > height)
                         contentY = contentHeight - height
                 }
                 StashText {
                     id: termOut
-                    width: termFlick.width
+                    width: drawer.vtermMode ? Math.max(termFlick.width, implicitWidth) : termFlick.width
                     font.family: theme.fontFamily
                     size: 11
-                    wrapMode: Text.WrapAnywhere
+                    wrapMode: drawer.vtermMode ? Text.NoWrap : Text.WrapAnywhere
                     textFormat: Text.RichText
                     color: theme.foreground
                     text: typeof terminalSession !== "undefined" && terminalSession ? terminalSession.outputHtml : ""
@@ -143,7 +188,9 @@ Rectangle {
             }
         }
 
+        // Fallback line-input row used only when built without libvterm.
         RowLayout {
+            visible: !drawer.vtermMode
             Layout.fillWidth: true
             spacing: 6
             PlainField {
@@ -165,28 +212,8 @@ Rectangle {
                         text = ""
                     }
                 }
-                Keys.onUpPressed: {
-                    if (drawer.cmdHistory.length === 0) return
-                    if (drawer.historyPos < 0) drawer.historyPos = drawer.cmdHistory.length - 1
-                    else if (drawer.historyPos > 0) drawer.historyPos -= 1
-                    text = drawer.cmdHistory[drawer.historyPos]
-                }
-                Keys.onDownPressed: {
-                    if (drawer.historyPos < 0) return
-                    drawer.historyPos += 1
-                    if (drawer.historyPos >= drawer.cmdHistory.length) { drawer.historyPos = -1; text = "" }
-                    else text = drawer.cmdHistory[drawer.historyPos]
-                }
             }
-            PlainButton {
-                text: qsTr("Tab")
-                enabled: typeof terminalSession !== "undefined" && !!terminalSession && terminalSession.sessionRunning
-                onClicked: terminalSession.sendInput(cmdField.text + "\t")
-            }
-            PlainButton {
-                text: qsTr("Send")
-                onClicked: cmdField.accepted()
-            }
+            PlainButton { text: qsTr("Send"); onClicked: cmdField.accepted() }
         }
     }
 }

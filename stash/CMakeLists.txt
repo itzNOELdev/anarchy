@@ -31,6 +31,7 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-2.0 gio-unix-2.0)
 pkg_check_modules(FONTCONFIG REQUIRED IMPORTED_TARGET fontconfig)
 pkg_check_modules(WAYLAND_CLIENT IMPORTED_TARGET wayland-client)
+pkg_check_modules(VTERM IMPORTED_TARGET vterm)
 find_package(ZLIB REQUIRED)
 
 # Everything but main.cpp, shared by the app and the tests, so a new source
@@ -42,6 +43,13 @@ target_include_directories(stash_core PUBLIC src)
 target_link_libraries(stash_core PUBLIC
   Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Concurrent
   PkgConfig::GIO PkgConfig::FONTCONFIG ZLIB::ZLIB)
+if(VTERM_FOUND)
+  target_link_libraries(stash_core PUBLIC PkgConfig::VTERM)
+  target_compile_definitions(stash_core PRIVATE STASH_HAVE_LIBVTERM=1)
+  message(STATUS "libvterm cell-grid terminal: enabled")
+else()
+  message(STATUS "libvterm cell-grid terminal: disabled (fallback mode)")
+endif()
 if(WAYLAND_CLIENT_FOUND AND TARGET Qt6::GuiPrivate)
   target_link_libraries(stash_core PUBLIC Qt6::GuiPrivate PkgConfig::WAYLAND_CLIENT)
   target_compile_definitions(stash_core PRIVATE STASH_WAYLAND_FOREIGN=1)

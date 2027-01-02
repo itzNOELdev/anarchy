@@ -19,9 +19,63 @@
 #include <termios.h>
 #include <unistd.h>
 
+#ifdef STASH_HAVE_LIBVTERM
+#include <vterm.h>
+#endif
+
 namespace {
 
 constexpr int kMaxOutputChars = 64 * 1024;
+
+QString cleanCrEl(const QString &raw) {
+    static const QRegularExpression elRe(QStringLiteral("\\x1b\\[(?:0|1|2)?K"));
+    QString lineBuf = raw;
+    lineBuf.remove(elRe);
+    QStringList lines = lineBuf.split(QLatin1Char('\n'));
+    for (QString &ln : lines) {
+        const int cr = ln.lastIndexOf(QLatin1Char('\r'));
+        if (cr >= 0 && cr + 1 < ln.size())
+            ln = ln.mid(cr + 1);
+        else
+            ln.remove(QLatin1Char('\r'));
+    }
+    return lines.join(QLatin1Char('\n'));
+}
+
+#ifdef STASH_HAVE_LIBVTERM
+static int vtDamage(VTermRect, void *) { return 0; }
+static int vtMoveCursor(VTermPos, VTermPos, int, void *) { return 0; }
+static int vtSetTermProp(VTermProp, VTermValue *, void *) { return 0; }
+static int vtBell(void *) { return 0; }
+static int vtResize(int, int, void *) { return 0; }
+static int vtPushLine(int, const VTermScreenCell *, void *) { return 0; }
+static int vtPopLine(int, VTermScreenCell *, void *) { return 0; }
+
+static const VTermScreenCallbacks kVtCallbacks = {
+    vtDamage,
+    nullptr,
+    vtMoveCursor,
+    vtSetTermProp,
+    vtBell,
+    vtResize,
+    vtPushLine,
+    vtPopLine,
+};
+
+QString colorToHex(VTermScreen *screen, VTermColor c) {
+    if (VTERM_COLOR_IS_DEFAULT_FG(&c) || VTERM_COLOR_IS_DEFAULT_BG(&c))
+        return {};
+    if (VTERM_COLOR_IS_INDEXED(&c))
+        vterm_screen_convert_color_to_rgb(screen, &c);
+    if (VTERM_COLOR_IS_RGB(&c)) {
+        return QStringLiteral("#%1%2%3")
+            .arg(c.rgb.red, 2, 16, QLatin1Char('0'))
+            .arg(c.rgb.green, 2, 16, QLatin1Char('0'))
+            .arg(c.rgb.blue, 2, 16, QLatin1Char('0'));
+    }
+    return {};
+}
+#endif
 
 } // namespace
 
@@ -33,6 +87,14 @@ TerminalSession::~TerminalSession() {
     for (auto it = m_sessions.begin(); it != m_sessions.end(); ++it)
         closeSession(it.value());
     m_sessions.clear();
+}
+
+bool TerminalSession::usingVterm() const {
+#ifdef STASH_HAVE_LIBVTERM
+    return true;
+#else
+    return false;
+#endif
 }
 
 QString TerminalSession::configPath() {
@@ -114,45 +176,7 @@ QString TerminalSession::stripAnsi(const QString &raw) {
     s.remove(oscRe);
     s.remove(csiRe);
     s.remove(escRe);
-    // Apply CR (\r) and CSI erase-line (\x1b[K / \x1b[2K) cleanly before HTML conversion
-    // so Fish/Readline prompt redraws don't repeat endlessly on the same line.
-    QString lineBuf = s;
-    static const QRegularExpression elRe(QStringLiteral("\\x1b\\[(?:0|1|2)?K"));
-    lineBuf.remove(elRe);
-    QStringList lines = lineBuf.split(QLatin1Char('\n'));
-    for (QString &ln : lines) {
-        const int cr = ln.lastIndexOf(QLatin1Char('\r'));
-        if (cr >= 0 && cr + 1 < ln.size())
-            ln = ln.mid(cr + 1);
-        else
-            ln.remove(QLatin1Char('\r'));
-    }
-    s = lines.join(QLatin1Char('\n'));
-    return s;
-}
-
-QString TerminalSession::parseOsc7Directory(const QByteArray &raw) {
-    const int idx = raw.lastIndexOf("\x1b]7;");
-    if (idx < 0)
-        return {};
-    int end = raw.indexOf('\x07', idx + 4);
-    const int st = raw.indexOf("\x1b\\", idx + 4);
-    if (end < 0 || (st >= 0 && st < end))
-        end = st;
-    if (end < 0)
-        return {};
-    const QString uriStr = QString::fromUtf8(raw.mid(idx + 4, end - (idx + 4)));
-    const QUrl url(uriStr);
-    if (!url.isValid() || url.scheme() != QLatin1String("file"))
-        return {};
-    const QString host = url.host();
-    if (!host.isEmpty() && host != QLatin1String("localhost") && host.compare(QSysInfo::machineHostName(), Qt::CaseInsensitive) != 0)
-        return {};
-    const QString local = QDir::cleanPath(url.path());
-    // Treat shell-reported paths as untrusted: must exist as a local directory.
-    if (local.isEmpty() || !local.startsWith(QLatin1Char('/')) || !QFileInfo(local).isDir())
-        return {};
-    return local;
+    return cleanCrEl(s);
 }
 
 QString TerminalSession::ansiToHtml(const QString &raw) {
@@ -166,20 +190,7 @@ QString TerminalSession::ansiToHtml(const QString &raw) {
     s.remove(oscRe);
     s.remove(nonSgrCsiRe);
     s.remove(escRe);
-    // Apply CR (\r) and CSI erase-line (\x1b[K / \x1b[2K) cleanly before HTML conversion
-    // so Fish/Readline prompt redraws don't repeat endlessly on the same line.
-    QString lineBuf = s;
-    static const QRegularExpression elRe(QStringLiteral("\\x1b\\[(?:0|1|2)?K"));
-    lineBuf.remove(elRe);
-    QStringList lines = lineBuf.split(QLatin1Char('\n'));
-    for (QString &ln : lines) {
-        const int cr = ln.lastIndexOf(QLatin1Char('\r'));
-        if (cr >= 0 && cr + 1 < ln.size())
-            ln = ln.mid(cr + 1);
-        else
-            ln.remove(QLatin1Char('\r'));
-    }
-    s = lines.join(QLatin1Char('\n'));
+    s = cleanCrEl(s);
 
     auto fgColor = [](int code) -> QString {
         switch (code) {
@@ -240,6 +251,29 @@ QString TerminalSession::ansiToHtml(const QString &raw) {
     return html;
 }
 
+QString TerminalSession::parseOsc7Directory(const QByteArray &raw) {
+    const int idx = raw.lastIndexOf("\x1b]7;");
+    if (idx < 0)
+        return {};
+    int end = raw.indexOf('\x07', idx + 4);
+    const int st = raw.indexOf("\x1b\\", idx + 4);
+    if (end < 0 || (st >= 0 && st < end))
+        end = st;
+    if (end < 0)
+        return {};
+    const QString uriStr = QString::fromUtf8(raw.mid(idx + 4, end - (idx + 4)));
+    const QUrl url(uriStr);
+    if (!url.isValid() || url.scheme() != QLatin1String("file"))
+        return {};
+    const QString host = url.host();
+    if (!host.isEmpty() && host != QLatin1String("localhost") && host.compare(QSysInfo::machineHostName(), Qt::CaseInsensitive) != 0)
+        return {};
+    const QString local = QDir::cleanPath(url.path());
+    if (local.isEmpty() || !local.startsWith(QLatin1Char('/')) || !QFileInfo(local).isDir())
+        return {};
+    return local;
+}
+
 QString TerminalSession::outputText() const {
     return m_sessions.value(m_activePageId).output;
 }
@@ -262,9 +296,7 @@ bool TerminalSession::hasForegroundProcess(quint64 pageId) const {
     if (it == m_sessions.cend() || it->masterFd < 0 || it->shellPid <= 0)
         return false;
     const pid_t fg = ::tcgetpgrp(it->masterFd);
-    if (fg <= 0)
-        return false;
-    return fg != it->shellPid;
+    return fg > 0 && fg != it->shellPid;
 }
 
 void TerminalSession::closeSession(Session &s) {
@@ -282,6 +314,13 @@ void TerminalSession::closeSession(Session &s) {
         ::waitpid(s.shellPid, nullptr, WNOHANG);
         s.shellPid = -1;
     }
+#ifdef STASH_HAVE_LIBVTERM
+    if (s.vterm) {
+        vterm_free(s.vterm);
+        s.vterm = nullptr;
+        s.screen = nullptr;
+    }
+#endif
 }
 
 void TerminalSession::activateForPage(quint64 pageId, const QString &cwd) {
@@ -336,23 +375,36 @@ void TerminalSession::startForPage(quint64 pageId, const QString &cwd) {
         ::close(master);
         if (::chdir(dirBytes.constData()) != 0)
             (void)::chdir("/");
+#ifdef STASH_HAVE_LIBVTERM
+        ::setenv("TERM", "xterm-256color", 1);
+#else
         ::setenv("TERM", "dumb", 1);
+#endif
         char *argv[] = {const_cast<char *>(shell.constData()), nullptr};
         ::execvp(shell.constData(), argv);
         _exit(127);
     }
 
     ::fcntl(master, F_SETFL, ::fcntl(master, F_GETFL) | O_NONBLOCK);
-    struct winsize ws {};
-    ws.ws_row = 20;
-    ws.ws_col = 100;
-    ::ioctl(master, TIOCSWINSZ, &ws);
-
     Session s;
     s.masterFd = master;
     s.shellPid = pid;
+    s.rows = 12;
+    s.cols = 100;
     s.lastSentDir = startDir;
     s.lastSentAt = QDateTime::currentDateTime();
+    struct winsize ws {};
+    ws.ws_row = static_cast<unsigned short>(s.rows);
+    ws.ws_col = static_cast<unsigned short>(s.cols);
+    ::ioctl(master, TIOCSWINSZ, &ws);
+#ifdef STASH_HAVE_LIBVTERM
+    s.vterm = vterm_new(s.rows, s.cols);
+    vterm_set_utf8(s.vterm, 1);
+    s.screen = vterm_obtain_screen(s.vterm);
+    vterm_screen_set_callbacks(s.screen, &kVtCallbacks, nullptr);
+    vterm_screen_enable_altscreen(s.screen, 1);
+    vterm_screen_reset(s.screen, 1);
+#endif
     s.notifier = new QSocketNotifier(master, QSocketNotifier::Read, this);
     connect(s.notifier, &QSocketNotifier::activated, this, [this, pageId] { handleReadable(pageId); });
     m_sessions.insert(pageId, s);
@@ -371,6 +423,107 @@ void TerminalSession::stopForPage(quint64 pageId) {
         emit activeChanged();
         emit outputChanged();
     }
+}
+
+void TerminalSession::flushVtermOutput(Session &s) {
+#ifdef STASH_HAVE_LIBVTERM
+    if (!s.vterm || s.masterFd < 0)
+        return;
+    char outBuf[512];
+    size_t n = 0;
+    while ((n = vterm_output_read(s.vterm, outBuf, sizeof(outBuf))) > 0) {
+        size_t off = 0;
+        while (off < n) {
+            const ssize_t w = ::write(s.masterFd, outBuf + off, n - off);
+            if (w > 0) off += size_t(w);
+            else if (w < 0 && errno == EINTR) continue;
+            else break;
+        }
+    }
+#else
+    Q_UNUSED(s);
+#endif
+}
+
+void TerminalSession::renderVterm(Session &s) {
+#ifdef STASH_HAVE_LIBVTERM
+    if (!s.vterm || !s.screen)
+        return;
+    VTermPos cursorPos{};
+    vterm_state_get_cursorpos(vterm_obtain_state(s.vterm), &cursorPos);
+
+    QString plain;
+    QString html;
+    html.reserve(s.rows * s.cols * 2);
+    plain.reserve(s.rows * s.cols);
+    int lastNonEmptyRow = 0;
+    QStringList plainRows;
+    QStringList htmlRows;
+    for (int r = 0; r < s.rows; ++r) {
+        QString pRow;
+        QString hRow;
+        QString curStyle;
+        bool openSpan = false;
+        int rowLast = -1;
+        for (int c = 0; c < s.cols; ++c) {
+            VTermScreenCell cell{};
+            VTermPos pos{r, c};
+            vterm_screen_get_cell(s.screen, pos, &cell);
+            const bool isCursor = (r == cursorPos.row && c == cursorPos.col);
+            QString ch;
+            if (cell.chars[0] == 0) {
+                ch = QLatin1Char(' ');
+            } else {
+                for (int k = 0; k < VTERM_MAX_CHARS_PER_CELL && cell.chars[k] != 0; ++k)
+                    ch.append(QString::fromUcs4(reinterpret_cast<const char32_t *>(&cell.chars[k]), 1));
+                rowLast = c;
+            }
+            if (isCursor)
+                rowLast = qMax(rowLast, c);
+            pRow.append(ch);
+
+            QString fg = colorToHex(s.screen, cell.fg);
+            QString bg = colorToHex(s.screen, cell.bg);
+            if (cell.attrs.reverse || isCursor) {
+                if (isCursor) {
+                    fg = QStringLiteral("#111111");
+                    bg = QStringLiteral("#f5c542");
+                } else {
+                    std::swap(fg, bg);
+                }
+            }
+            QString style;
+            if (!fg.isEmpty()) style += QStringLiteral("color:%1;").arg(fg);
+            if (!bg.isEmpty()) style += QStringLiteral("background-color:%1;").arg(bg);
+            if (cell.attrs.bold) style += QStringLiteral("font-weight:bold;");
+            if (cell.attrs.underline) style += QStringLiteral("text-decoration:underline;");
+            if (style != curStyle) {
+                if (openSpan) { hRow.append(QStringLiteral("</span>")); openSpan = false; }
+                if (!style.isEmpty()) {
+                    hRow.append(QStringLiteral("<span style=\"%1\">").arg(style));
+                    openSpan = true;
+                }
+                curStyle = style;
+            }
+            const QString esc = ch.toHtmlEscaped();
+            hRow.append(esc == QLatin1String(" ") ? QStringLiteral("&nbsp;") : esc);
+            if (cell.width > 1)
+                c += cell.width - 1;
+        }
+        if (openSpan)
+            hRow.append(QStringLiteral("</span>"));
+        if (rowLast >= 0)
+            lastNonEmptyRow = r;
+        plainRows.append(pRow.trimmed());
+        htmlRows.append(hRow);
+    }
+    plainRows = plainRows.mid(0, lastNonEmptyRow + 1);
+    htmlRows = htmlRows.mid(0, lastNonEmptyRow + 1);
+    s.output = plainRows.join(QLatin1Char('\n'));
+    s.outputHtml = htmlRows.join(QStringLiteral("<br>"));
+#else
+    Q_UNUSED(s);
+#endif
 }
 
 void TerminalSession::handleReadable(quint64 pageId) {
@@ -409,6 +562,17 @@ void TerminalSession::handleReadable(quint64 pageId) {
         }
     }
 
+#ifdef STASH_HAVE_LIBVTERM
+    if (it->vterm) {
+        vterm_input_write(it->vterm, chunk.constData(), size_t(chunk.size()));
+        vterm_screen_flush_damage(it->screen);
+        flushVtermOutput(it.value());
+        renderVterm(it.value());
+        if (pageId == m_activePageId)
+            emit outputChanged();
+        return;
+    }
+#endif
     const QString rawChunk = QString::fromUtf8(chunk);
     it->output.append(stripAnsi(rawChunk));
     it->outputHtml.append(ansiToHtml(rawChunk));
@@ -447,6 +611,76 @@ void TerminalSession::sendLine(const QString &line) {
     writeRaw(m_activePageId, (line + QLatin1Char('\n')).toUtf8());
 }
 
+void TerminalSession::sendKey(int qtKey, int qtModifiers, const QString &text) {
+#ifdef STASH_HAVE_LIBVTERM
+    auto it = m_sessions.find(m_activePageId);
+    if (it == m_sessions.end() || !it->vterm || it->masterFd < 0)
+        return;
+    VTermModifier mod = VTERM_MOD_NONE;
+    if (qtModifiers & Qt::ShiftModifier) mod = VTermModifier(mod | VTERM_MOD_SHIFT);
+    if (qtModifiers & Qt::AltModifier) mod = VTermModifier(mod | VTERM_MOD_ALT);
+    if (qtModifiers & Qt::ControlModifier) mod = VTermModifier(mod | VTERM_MOD_CTRL);
+
+    switch (qtKey) {
+    case Qt::Key_Return:
+    case Qt::Key_Enter: vterm_keyboard_key(it->vterm, VTERM_KEY_ENTER, mod); break;
+    case Qt::Key_Backspace: vterm_keyboard_key(it->vterm, VTERM_KEY_BACKSPACE, mod); break;
+    case Qt::Key_Tab:
+    case Qt::Key_Backtab: vterm_keyboard_key(it->vterm, VTERM_KEY_TAB, mod); break;
+    case Qt::Key_Escape: vterm_keyboard_key(it->vterm, VTERM_KEY_ESCAPE, mod); break;
+    case Qt::Key_Up: vterm_keyboard_key(it->vterm, VTERM_KEY_UP, mod); break;
+    case Qt::Key_Down: vterm_keyboard_key(it->vterm, VTERM_KEY_DOWN, mod); break;
+    case Qt::Key_Left: vterm_keyboard_key(it->vterm, VTERM_KEY_LEFT, mod); break;
+    case Qt::Key_Right: vterm_keyboard_key(it->vterm, VTERM_KEY_RIGHT, mod); break;
+    case Qt::Key_Home: vterm_keyboard_key(it->vterm, VTERM_KEY_HOME, mod); break;
+    case Qt::Key_End: vterm_keyboard_key(it->vterm, VTERM_KEY_END, mod); break;
+    case Qt::Key_PageUp: vterm_keyboard_key(it->vterm, VTERM_KEY_PAGEUP, mod); break;
+    case Qt::Key_PageDown: vterm_keyboard_key(it->vterm, VTERM_KEY_PAGEDOWN, mod); break;
+    case Qt::Key_Delete: vterm_keyboard_key(it->vterm, VTERM_KEY_DEL, mod); break;
+    case Qt::Key_Insert: vterm_keyboard_key(it->vterm, VTERM_KEY_INS, mod); break;
+    default:
+        if ((qtModifiers & Qt::ControlModifier) && qtKey >= Qt::Key_A && qtKey <= Qt::Key_Z) {
+            vterm_keyboard_unichar(it->vterm, uint32_t('a' + (qtKey - Qt::Key_A)), mod);
+        } else if (!text.isEmpty()) {
+            const auto ucs = text.toUcs4();
+            for (char32_t cp : ucs)
+                vterm_keyboard_unichar(it->vterm, cp, VTERM_MOD_NONE);
+        } else {
+            return;
+        }
+        break;
+    }
+    flushVtermOutput(it.value());
+#else
+    Q_UNUSED(qtKey); Q_UNUSED(qtModifiers);
+    if (!text.isEmpty())
+        writeRaw(m_activePageId, text.toUtf8());
+#endif
+}
+
+void TerminalSession::resizeTerminal(int rows, int cols) {
+    const int r = qBound(4, rows, 120);
+    const int c = qBound(20, cols, 300);
+    auto it = m_sessions.find(m_activePageId);
+    if (it == m_sessions.end() || it->masterFd < 0)
+        return;
+    if (it->rows == r && it->cols == c)
+        return;
+    it->rows = r;
+    it->cols = c;
+    struct winsize ws {};
+    ws.ws_row = static_cast<unsigned short>(r);
+    ws.ws_col = static_cast<unsigned short>(c);
+    ::ioctl(it->masterFd, TIOCSWINSZ, &ws);
+#ifdef STASH_HAVE_LIBVTERM
+    if (it->vterm) {
+        vterm_set_size(it->vterm, r, c);
+        renderVterm(it.value());
+        emit outputChanged();
+    }
+#endif
+}
+
 void TerminalSession::sendInterrupt() {
     writeRaw(m_activePageId, QByteArray("\x03"));
 }
@@ -458,7 +692,6 @@ void TerminalSession::insertQuotedPaths(const QStringList &paths) {
     quoted.reserve(paths.size());
     for (const QString &p : paths)
         quoted.append(quotePath(p));
-    // Intentionally NO trailing newline: inserts quoted paths without executing.
     writeRaw(m_activePageId, (quoted.join(QLatin1Char(' ')) + QLatin1Char(' ')).toUtf8());
 }
 
@@ -468,7 +701,6 @@ void TerminalSession::followDirectory(quint64 pageId, const QString &dir) {
     auto it = m_sessions.find(pageId);
     if (it == m_sessions.end() || it->masterFd < 0)
         return;
-    // Never inject a cd command into an active foreground program.
     if (hasForegroundProcess(pageId))
         return;
     const QString clean = QDir::cleanPath(dir);
@@ -485,5 +717,9 @@ void TerminalSession::clearOutput() {
         return;
     it->output.clear();
     it->outputHtml.clear();
+#ifdef STASH_HAVE_LIBVTERM
+    if (it->vterm)
+        vterm_screen_reset(it->screen, 1);
+#endif
     emit outputChanged();
 }
