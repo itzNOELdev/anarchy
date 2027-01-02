@@ -1,6 +1,6 @@
 # Welcome to Reynard!
 
-Reynard is a Fedora-based [bootc](https://github.com/bootc-dev/bootc) desktop image, running the tiling window manager [Hyprland](https://hypr.land/) (windows arrange themselves side by side instead of overlapping) and the desktop shell [Quickshell](https://quickshell.org/). Derived from [Omarchy](https://github.com/omacom/omarchy) by DHH, it comes ready to use with Ghostty (alongside Foot and Kitty), Helium, the Stash file manager, and Neovim.
+Reynard is a Fedora-based [bootc](https://github.com/bootc-dev/bootc) desktop image, running the tiling window manager [Hyprland](https://hypr.land/) (windows arrange themselves side by side instead of overlapping) and the desktop shell [Quickshell](https://quickshell.org/). Derived from [Omarchy](https://github.com/omacom/omarchy) by DHH, it comes ready to use with Ghostty (alongside Foot and Kitty), Helium, and the Stash file manager, with the editor of your choice a pick away.
 
 This isn't a grab bag of loose packages. It's a coherent image-based desktop built around aesthetics, keyboard-driven navigation, and atomic OS updates, where the base system under `/usr/share/reynard/` is immutable and your personal configuration stays cleanly under `~/.config/`.
 
