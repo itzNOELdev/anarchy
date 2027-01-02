@@ -31,6 +31,8 @@ if [[ ! -e $default_config_file ]]; then
   exit 1
 fi
 
+source "$REYNARD_PATH/default/reynard/backups.sh"
+
 mkdir -p "$(dirname "$user_config_file")"
 
 if [[ -f $user_config_file ]]; then
@@ -40,6 +42,7 @@ if [[ -f $user_config_file ]]; then
   if cmp -s "$user_config_file" "$backup_config_file"; then
     rm "$backup_config_file"
   else
+    reynard_keep_backup "$user_config_file" "$backup_config_file"
     echo -e "\e[31mReplaced $user_config_file with new Reynard default.\nSaved backup as ${backup_config_file}.\n\n\e[32mChanges:\e[0m"
     diff "$user_config_file" "$backup_config_file" || true
   fi

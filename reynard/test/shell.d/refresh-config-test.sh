@@ -14,6 +14,9 @@ cat >"$reynard_path/config/hypr/bindings.lua" <<'EOF'
 -- refreshed from REYNARD_PATH
 EOF
 
+mkdir -p "$reynard_path/default/reynard"
+ln -s "$ROOT/default/reynard/backups.sh" "$reynard_path/default/reynard/backups.sh"
+
 cat >"$home/.config/hypr/bindings.lua" <<'EOF'
 -- existing user config
 EOF

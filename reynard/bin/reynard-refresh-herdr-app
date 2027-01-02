@@ -4,6 +4,8 @@
 
 set -euo pipefail
 
+source "$REYNARD_PATH/default/reynard/backups.sh"
+
 app_home="${HERDR_APP_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/herdr-app}"
 default_keys="$REYNARD_PATH/default/herdr-app/keys.json"
 user_keys="$app_home/keys.json"
@@ -21,6 +23,7 @@ else
   if [[ -f $user_keys ]]; then
     backup_keys="$user_keys.bak.$(date +%s)"
     cp -f "$user_keys" "$backup_keys"
+    reynard_keep_backup "$user_keys" "$backup_keys"
     echo "Replaced $user_keys with the Reynard default. Saved backup as $backup_keys."
   fi
   cp -f "$default_keys" "$user_keys"

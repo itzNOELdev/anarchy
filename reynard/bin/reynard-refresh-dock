@@ -4,6 +4,8 @@
 
 set -euo pipefail
 
+source "$REYNARD_PATH/default/reynard/backups.sh"
+
 config_file="${XDG_CONFIG_HOME:-$HOME/.config}/reynard/shell.json"
 backup_file="$config_file.bak.$(date +%s)"
 
@@ -17,5 +19,6 @@ reynard-dock defaults
 if [[ -f $backup_file ]] && cmp -s "$config_file" "$backup_file"; then
   rm "$backup_file"
 elif [[ -f $backup_file ]]; then
+  reynard_keep_backup "$config_file" "$backup_file"
   echo "Saved override to $backup_file"
 fi

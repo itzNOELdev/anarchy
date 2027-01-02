@@ -6,6 +6,8 @@
 
 set -euo pipefail
 
+source "$REYNARD_PATH/default/reynard/backups.sh"
+
 item=${1:-}
 if (( $# < 2 )); then
   echo "Usage: reynard-config-undo <chromium|dock|herdr|hyprland|hyprsunset|shell|tmux> <backup>..." >&2
@@ -24,10 +26,15 @@ done
 for backup in "$@"; do
   config=${backup%.bak.*}
   # Whatever was changed since the reset is kept too.
+  since=""
   if [[ -e $config || -L $config ]]; then
-    mv -T --update=none-fail -- "$config" "$config.bak.$(date +%s%N)"
+    since="$config.bak.$(date +%s%N)"
+    mv -T --update=none-fail -- "$config" "$since"
   fi
   mv -T -- "$backup" "$config"
+  if [[ -n $since ]]; then
+    reynard_keep_backup "$config" "$since"
+  fi
 done
 
 case "$item" in

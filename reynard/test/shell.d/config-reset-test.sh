@@ -29,6 +29,18 @@ echo 'typed since' >"$hypr/bindings.lua"
 grep -qx 'typed since' "$hypr"/bindings.lua.bak.* || fail "Undo keeps what was changed since the reset"
 pass "a config reset can be undone from its notification"
 
+# Two resets and a person's own copy: the newest backup and theirs are left.
+rm "${hypr:?}"/*
+echo 'my own copy' >"$hypr/bindings.lua.bak.1"
+for version in first second; do
+  echo "$version" >"$hypr/bindings.lua"
+  reynard-config-reset hypr/bindings >/dev/null
+done
+backups=("$hypr"/bindings.lua.bak.*)
+[[ ${#backups[@]} == 2 && $(cat "${backups[@]}" | sort) == $'my own copy\nsecond' ]] ||
+  fail "a reset keeps only the newest backup" "$(tail -n +1 "${backups[@]}")"
+pass "a reset keeps only the newest backup"
+
 rm "$hypr"/*
 reynard-config-reset-notify hyprland
 ! grep -qx reynard-config-undo "$SENT" || fail "nothing to reset offers no Undo" "$(cat "$SENT")"

@@ -2,7 +2,7 @@
 
 These are the small changes people most often make to the look of Reynard. For where the config files live and how they work, see [configuration files](44-dotfiles.md).
 
-Occasionally a system update has to restore a config to its original condition. If this happens, your changes aren't lost, but put in a `.bak.<timestamp>` file next to the original.
+Occasionally a system update has to restore a config to its original condition. If this happens, your changes aren't lost, but put in a `.bak.<timestamp>` file next to the original. Only the newest one is kept, so rename a backup you want to hold on to.
 
 If you screw something up, you can restore an individual config via _Update > Troubleshooting_ in the Reynard menu (`Super + Space`). It asks first, keeps a backup, and the notification that follows has an _Undo_ button. If you _really_ screw everything up, see [resetting to the defaults](44-dotfiles.md#resetting-to-the-defaults).
 

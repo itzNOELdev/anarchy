@@ -7,6 +7,7 @@
 set -euo pipefail
 
 source "$REYNARD_PATH/default/reynard/config-path.sh"
+source "$REYNARD_PATH/default/reynard/backups.sh"
 
 reset_config() {
   local backup
@@ -17,6 +18,7 @@ reset_config() {
   elif [[ -f $user_config || -L $user_config ]]; then
     backup="$user_config.bak.$(date +%s%N)"
     mv -T --update=none-fail -- "$user_config" "$backup"
+    reynard_keep_backup "$user_config" "$backup"
     printf 'Saved override to %s\n' "$backup"
   else
     printf 'Expected a configuration file: %s\n' "$user_config" >&2

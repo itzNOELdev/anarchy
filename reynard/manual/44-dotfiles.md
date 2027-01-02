@@ -30,7 +30,7 @@ If you make a mess of a configuration override, back it up and return cleanly to
 
 | What | How | What it does |
 | --- | --- | --- |
-| One config surface | _Update > Troubleshooting_ in the Reynard menu or `reynard config reset <surface>` | Moves `~/.config/...` aside as `.bak.<timestamp>` so the image default applies again |
+| One config surface | _Update > Troubleshooting_ in the Reynard menu or `reynard config reset <surface>` | Moves `~/.config/...` aside as `.bak.<timestamp>` so the image default applies again. Only the newest backup is kept |
 | All Hyprland modules | `reynard config reset hyprland` | Backs up your `~/.config/hypr/*.lua` overrides cleanly |
 | Whole OS tree | `sudo bootc rollback` + reboot | Returns `/usr` to the previous image deployment without altering `~/.config` |
 

@@ -3,6 +3,8 @@
 # reynard:summary=Restart audio services and recover stuck USB audio devices.
 # reynard:examples=reynard restart audio | reynard-restart-audio
 
+source "$REYNARD_PATH/default/reynard/backups.sh"
+
 services=(wireplumber.service pipewire.service pipewire-pulse.service)
 
 restart_audio_services() {
@@ -91,13 +93,23 @@ usb_audio_devices() {
   printf '%s\n' "${devices[@]}"
 }
 
+back_up_state() {
+  local backup
+
+  backup="$1.bak.$(date +%s)"
+
+  if cp "$1" "$backup" 2>/dev/null; then
+    reynard_keep_backup "$1" "$backup"
+  fi
+}
+
 clear_usb_audio_defaults() {
   local state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/wireplumber"
 
   [[ -d $state_dir ]] || return 0
 
   if [[ -f $state_dir/default-nodes ]]; then
-    cp "$state_dir/default-nodes" "$state_dir/default-nodes.bak.$(date +%s)" 2>/dev/null || true
+    back_up_state "$state_dir/default-nodes"
     sed -i \
       -e '/^default\.configured\.audio\.sink=alsa_output\.usb-/d' \
       -e '/^default\.configured\.audio\.sink\.[0-9]\+=alsa_output\.usb-/d' \
@@ -105,7 +117,7 @@ clear_usb_audio_defaults() {
   fi
 
   if [[ -f $state_dir/default-routes ]]; then
-    cp "$state_dir/default-routes" "$state_dir/default-routes.bak.$(date +%s)" 2>/dev/null || true
+    back_up_state "$state_dir/default-routes"
     sed -i '/^alsa_card\.usb-/d' "$state_dir/default-routes" 2>/dev/null || true
   fi
 }
