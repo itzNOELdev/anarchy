@@ -164,6 +164,7 @@ Rectangle {
     // Transparent: the window draws one bar across the whole top, so the
     // path bars of one or two panes read as part of it.
     color: "transparent"
+    clip: true
     property int sidebarWidth: 0
     readonly property int barHeight: Math.round(60 * theme.textScale)
     property int tabStripHeight: 0
@@ -172,16 +173,18 @@ Rectangle {
     readonly property int extraSearchHeight: (hasSearchWarnings ? warningsRow.implicitHeight + 6 : 0)
                                              + (showPartialBanner ? partialRow.implicitHeight + 6 : 0)
                                              + (filterEditorOpen && bar.searching ? filterEditorCard.implicitHeight + 6 : 0)
-    implicitHeight: barHeight + tabStripHeight + (searchRow.visible ? searchRow.height + 12 + extraSearchHeight : 0)
+    readonly property int searchAnimDuration: theme.reduceMotion || theme.openDuration <= 0
+        ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+    property real searchReveal: bar.searching ? 1 : 0
+    Behavior on searchReveal { NumberAnimation { duration: bar.searchAnimDuration; easing.type: Easing.OutCubic } }
+    readonly property int searchAreaTargetHeight: Math.max(searchField.implicitHeight, Math.round(38 * theme.textScale)) + 12 + extraSearchHeight
+    implicitHeight: barHeight + tabStripHeight + Math.round(searchAreaTargetHeight * searchReveal)
 
     RowLayout {
         id: searchRow
-        visible: bar.searching || opacity > 0
-        opacity: bar.searching ? 1 : 0
-        scale: theme.closedScale + (1 - theme.closedScale) * opacity
-        Behavior on opacity {
-            NumberAnimation { duration: theme.reduceMotion ? 0 : bar.searching ? theme.openDuration : theme.closeDuration; easing.type: Easing.OutCubic }
-        }
+        visible: bar.searching || bar.searchReveal > 0.01
+        enabled: bar.searching
+        opacity: Math.min(1, bar.searchReveal * 1.4)
         height: Math.max(searchField.implicitHeight, Math.round(38 * theme.textScale))
         y: bar.barHeight + bar.tabStripHeight + 6
         anchors.left: parent.left
@@ -601,7 +604,8 @@ Rectangle {
                 active: bar.searching
                 onClicked: {
                     if (bar.editing) bar.stopEditing()
-                    if (backend.path === "recent:") bar.narrowBy("")
+                    if (bar.searching) bar.endSearch()
+                    else if (backend.path === "recent:") bar.narrowBy("")
                     else bar.search()
                 }
             }
