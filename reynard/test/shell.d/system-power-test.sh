@@ -96,6 +96,12 @@ case $command in
 esac
 SH
 done
+# Nobody else is signed in, whoever is on the machine that runs this.
+cat >"$mock_bin/busctl" <<'SH'
+#!/bin/bash
+
+printf '{"type":"s","data":["yes"]}\n'
+SH
 chmod +x "$mock_bin"/*
 
 run_power_command() {
