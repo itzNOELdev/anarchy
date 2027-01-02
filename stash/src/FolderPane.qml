@@ -1117,15 +1117,12 @@ FocusScope {
             EmptyNotice {
                 folder: backend.folder
                 anchors.fill: parent
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                elide: Text.ElideRight
                 clip: true
                 // A search says it's looking until it finds something, or is done.
                 readonly property bool searching: backend.folder.loading && backend.folder.query.length > 0
                 visible: pane.viewMode !== "columns" && backend.folder.count === 0
                       && (!backend.folder.loading || searching) && backend.folder.error.length === 0
+                glyph: searching || backend.folder.query || backend.folder.narrow ? "search" : "folder"
                 text: searching ? qsTr("Searching…")
                     : backend.folder.query || backend.folder.narrow
                       ? qsTr("Nothing matches “%1”").arg(backend.folder.query || backend.folder.narrow)

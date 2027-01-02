@@ -793,14 +793,10 @@ FocusScope {
                 view.focusFolder(folder, mouse.modifiers, mapToItem(null, mouse.x, mouse.y))
         }
     }
-    // Where the first item would be, lined up with the names.
+    // Centered empty-state mark inside an empty column.
     component ColumnEmpty: EmptyNotice {
-        readonly property int nameInset: 14 + Math.round(20 * view.zoom * theme.textScale) + 12
-        x: LayoutMirroring.enabled ? parent.width - width - nameInset : nameInset
-        y: 8
-        width: Math.max(0, parent.width - nameInset - 14)
-        horizontalAlignment: Text.AlignLeft
-        wrapMode: Text.Wrap
+        anchors.fill: parent
+        anchors.margins: 12
         color: theme.secondaryForeground
     }
 
@@ -1162,6 +1158,7 @@ FocusScope {
                     folder: backend.folder
                     readonly property bool searching: backend.folder.loading && backend.folder.query.length > 0
                     visible: here.count === 0 && (!backend.folder.loading || searching) && backend.folder.error.length === 0
+                    glyph: searching || backend.folder.query || backend.folder.narrow ? "search" : "folder"
                     text: searching ? qsTr("Searching…")
                         : backend.folder.query || backend.folder.narrow ? qsTr("No matches")
                         : plugins.views[backend.path] && plugins.views[backend.path].empty ? plugins.views[backend.path].empty : qsTr("Empty")
@@ -1228,6 +1225,7 @@ FocusScope {
                 ColumnEmpty {
                     folder: inside.model
                     visible: inside.count === 0 && !inside.model.loading
+                    glyph: inside.model.error.length > 0 ? "warning" : "folder"
                     text: inside.model.error.length > 0 ? inside.model.error : qsTr("Empty")
                 }
             }
