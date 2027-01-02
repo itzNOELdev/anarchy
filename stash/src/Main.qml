@@ -633,8 +633,12 @@ ApplicationWindow {
                     ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
                 property real splitReveal: win.split && !win.compactSplit ? 1 : 0
                 Behavior on splitReveal { NumberAnimation { duration: splitArea.splitAnimDuration; easing.type: Easing.OutCubic } }
-                readonly property real effectiveSplitH: 1 - (1 - win.splitRatioHorizontal) * splitArea.splitReveal
-                readonly property real effectiveSplitV: 1 - (1 - win.splitRatioVertical) * splitArea.splitReveal
+                property real displaySplitH: win.splitRatioHorizontal
+                Behavior on displaySplitH { NumberAnimation { duration: splitArea.splitAnimDuration; easing.type: Easing.OutCubic } }
+                property real displaySplitV: win.splitRatioVertical
+                Behavior on displaySplitV { NumberAnimation { duration: splitArea.splitAnimDuration; easing.type: Easing.OutCubic } }
+                readonly property real effectiveSplitH: 1 - (1 - displaySplitH) * splitArea.splitReveal
+                readonly property real effectiveSplitV: 1 - (1 - displaySplitV) * splitArea.splitReveal
 
                 Item {
                     id: leftHost
@@ -764,7 +768,12 @@ ApplicationWindow {
                 Rectangle {
                     id: compactSplitSwitch
                     objectName: "compactSplitSwitch"
-                    visible: win.compactSplit
+                    property real reveal: win.compactSplit ? 1 : 0
+                    Behavior on reveal { NumberAnimation { duration: theme.reduceMotion || theme.openDuration <= 0 ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2)); easing.type: Easing.OutCubic } }
+                    visible: win.compactSplit || reveal > 0.01
+                    enabled: win.compactSplit
+                    opacity: reveal
+                    scale: 0.94 + 0.06 * reveal
                     z: 40
                     anchors.bottom: parent.bottom
                     anchors.right: parent.right
@@ -826,7 +835,12 @@ ApplicationWindow {
             objectName: "shelfPill"
             readonly property bool shown: !chooser && typeof shelf !== "undefined" && !!shelf
                                           && (shelf.count > 0 || shelf.open || shelfPillDrop.containsDrag)
-            visible: shown
+            property real reveal: shown ? 1 : 0
+            Behavior on reveal { NumberAnimation { duration: theme.reduceMotion || theme.openDuration <= 0 ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2)); easing.type: Easing.OutCubic } }
+            visible: shown || reveal > 0.01
+            enabled: shown
+            opacity: reveal
+            scale: 0.94 + 0.06 * reveal
             z: 35
             anchors.right: parent.right
             anchors.bottom: parent.bottom

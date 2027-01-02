@@ -1258,6 +1258,7 @@ FocusScope {
             // Empty-folder / search-empty notice for list and grid (columns show
             // their own per-column placeholders).
             EmptyNotice {
+                id: viewEmptyNotice
                 folder: backend.folder
                 anchors.fill: parent
                 anchors.topMargin: pane.viewMode === "columns" ? 0 : 16
@@ -1267,8 +1268,13 @@ FocusScope {
                 // A search says it's looking until it finds something, or is done.
                 readonly property bool searching: backend.folder.loading && backend.folder.query.length > 0
                 readonly property bool pluginEmpty: !!(plugins.views[backend.path] && plugins.views[backend.path].empty)
-                visible: pane.viewMode !== "columns" && backend.folder.count === 0
+                readonly property bool shown: pane.viewMode !== "columns" && backend.folder.count === 0
                       && (!backend.folder.loading || searching) && backend.folder.error.length === 0
+                property real reveal: shown ? 1 : 0
+                Behavior on reveal { NumberAnimation { duration: pane.slideDuration; easing.type: Easing.OutCubic } }
+                visible: shown || reveal > 0.01
+                opacity: reveal
+                scale: 0.96 + 0.04 * reveal
                 glyph: searching || backend.folder.query || backend.folder.narrow ? "search" : "folder"
                 showLabel: searching || !!(backend.folder.query || backend.folder.narrow) || pluginEmpty
                 text: searching ? qsTr("Searching…")
@@ -1464,21 +1470,45 @@ FocusScope {
             }
         }
 
-        RowLayout {
-            visible: backend.folder.selectedCount > 1 && (!pane.host || pane.host.showStatusBar !== false)
-            Layout.fillWidth: true
-            Layout.leftMargin: 12
-            Layout.rightMargin: 12
-            StashText {
-                Layout.fillWidth: true
-                color: theme.foreground
-                elide: Text.ElideRight
-                text: qsTr("%Ln selected", "", backend.folder.selectedCount)
+        Item {
+            id: multiSelectBar
+            readonly property bool open: backend.folder.selectedCount > 1 && (!pane.host || pane.host.showStatusBar !== false)
+            property int heldCount: 0
+            onOpenChanged: if (open) heldCount = backend.folder.selectedCount
+            Connections {
+                target: backend.folder
+                function onSelectedCountChanged() {
+                    if (backend.folder.selectedCount > 1)
+                        multiSelectBar.heldCount = backend.folder.selectedCount
+                }
             }
-            PlainButton {
-                visible: !pane.inView
-                text: qsTr("Invert")
-                onClicked: backend.folder.invertSelection()
+            property real reveal: open ? 1 : 0
+            Behavior on reveal { NumberAnimation { duration: pane.slideDuration; easing.type: Easing.OutCubic } }
+            readonly property int targetHeight: Math.max(Math.round(32 * theme.textScale), Math.ceil(multiSelectRow.implicitHeight) + 6)
+            visible: open || reveal > 0.01
+            enabled: open
+            clip: true
+            Layout.fillWidth: true
+            implicitHeight: Math.round(targetHeight * reveal)
+            RowLayout {
+                id: multiSelectRow
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: multiSelectBar.targetHeight
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                StashText {
+                    Layout.fillWidth: true
+                    color: theme.foreground
+                    elide: Text.ElideRight
+                    text: qsTr("%Ln selected", "", multiSelectBar.open ? backend.folder.selectedCount : multiSelectBar.heldCount)
+                }
+                PlainButton {
+                    visible: !pane.inView
+                    text: qsTr("Invert")
+                    onClicked: backend.folder.invertSelection()
+                }
             }
         }
     }

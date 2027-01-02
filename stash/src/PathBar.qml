@@ -180,10 +180,11 @@ Rectangle {
     readonly property bool showPartialBanner: backend.folder.query.length > 0 && (backend.folder.searchTruncated || backend.folder.searchInaccessibleCount > 0 || backend.folder.searchSkippedCount > 0)
     readonly property int searchAnimDuration: theme.reduceMotion || theme.openDuration <= 0
         ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
-    property real searchReveal: bar.searching ? 1 : 0
-    Behavior on searchReveal { NumberAnimation { duration: bar.searchAnimDuration; easing.type: Easing.OutCubic } }
     readonly property int searchAreaTargetHeight: Math.ceil(searchAreaContent.implicitHeight) + 12
-    implicitHeight: barHeight + tabStripHeight + Math.round(searchAreaTargetHeight * searchReveal)
+    property real animatedSearchHeight: bar.searching ? bar.searchAreaTargetHeight : 0
+    Behavior on animatedSearchHeight { NumberAnimation { duration: bar.searchAnimDuration; easing.type: Easing.OutCubic } }
+    readonly property bool searchVisible: bar.searching || animatedSearchHeight > 0.5
+    implicitHeight: barHeight + tabStripHeight + Math.round(animatedSearchHeight)
 
     // Slide the search drawer out strictly over the content area (never over
     // the sidebar), anchored to its bottom edge so it glides down behind the
@@ -195,8 +196,8 @@ Rectangle {
         anchors.left: parent.left
         anchors.leftMargin: bar.sidebarWidth
         anchors.right: parent.right
-        height: Math.round(bar.searchAreaTargetHeight * bar.searchReveal)
-        visible: bar.searching || bar.searchReveal > 0.01
+        height: Math.round(bar.animatedSearchHeight)
+        visible: bar.searchVisible
         clip: true
         color: theme.background
 
@@ -474,105 +475,118 @@ Rectangle {
         anchors.rightMargin: 14
         spacing: 4
 
-        PlainField {
-            id: pathField
-            Layout.fillWidth: true
-            visible: bar.editing
-            font.pixelSize: Math.round(14 * theme.textScale)
-            placeholderText: qsTr("A folder, smb://host/share or sftp://host/")
-            onAccepted: {
-                if (backend.goTyped(text))
-                    bar.stopEditing()
-            }
-            Keys.onEscapePressed: bar.stopEditing()
-            Keys.onTabPressed: {
-                text = backend.completePath(text)
-                cursorPosition = text.length
-            }
-            onActiveFocusChanged: if (!activeFocus && bar.editing) bar.stopEditing()
-        }
-
-        Flickable {
-            visible: !bar.editing
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.IBeamCursor
-                onClicked: bar.editPath()
-            }
+        Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            // 4 px of bleed on each side keeps the first and last crumbs'
-            // drop highlight inside the clip without shifting resting text.
-            Layout.leftMargin: -4
-            Layout.rightMargin: -4
-            contentWidth: Math.max(width, crumbs.implicitWidth + 8)
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            // Long paths keep their end in view; that's where you are.
-            // Mirrored, the end is on the left.
-            function revealEnd() { contentX = LayoutMirroring.enabled ? 0 : Math.max(0, contentWidth - width) }
-            onContentWidthChanged: revealEnd()
-            onWidthChanged: revealEnd()
-            LayoutMirroring.onEnabledChanged: revealEnd()
+            Layout.minimumWidth: 0
 
-            Row {
-                id: crumbs
-                // A Row isn't placed by its Flickable, so it's moved to the
-                // right edge by hand when mirrored.
-                x: LayoutMirroring.enabled ? parent.width - width - 4 : 4
+            PlainField {
+                id: pathField
+                anchors.left: parent.left
+                anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 10
+                visible: bar.editing || opacity > 0.01
+                enabled: bar.editing
+                opacity: bar.editing ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: bar.searchAnimDuration; easing.type: Easing.OutCubic } }
+                font.pixelSize: Math.round(14 * theme.textScale)
+                placeholderText: qsTr("A folder, smb://host/share or sftp://host/")
+                onAccepted: {
+                    if (backend.goTyped(text))
+                        bar.stopEditing()
+                }
+                Keys.onEscapePressed: bar.stopEditing()
+                Keys.onTabPressed: {
+                    text = backend.completePath(text)
+                    cursorPosition = text.length
+                }
+                onActiveFocusChanged: if (!activeFocus && bar.editing) bar.stopEditing()
+            }
 
-                Repeater {
-                    model: backend.crumbs
-                    Row {
-                        id: crumb
-                        required property var modelData
-                        required property int index
-                        readonly property bool last: index === backend.crumbs.length - 1
-                        spacing: 10
-                        StashText {
-                            // No separator after / itself: "/ run", not "/ / run".
-                            visible: crumb.index > 0 && !(crumb.index === 1 && backend.crumbs[0].name === "/")
-                            text: "/"
-                            color: Qt.alpha(theme.foreground, 0.35)
-                            size: 14
-                        }
-                        StashText {
-                            text: crumb.modelData.name
-                            color: crumb.last || crumbDrop.lit ? theme.brightForeground : crumbMouse.containsMouse ? theme.foreground : theme.secondaryForeground
-                            size: 14
-                            font.weight: crumb.last ? Font.DemiBold : Font.Normal
-                            // Files dropped on a folder up the path land in
-                            // it, the way to take something out of the
-                            // folder it's in; it lights up to say it would
-                            // take them. Not the folder shown, which the
-                            // view below drops into.
-                            Rectangle {
-                                anchors.fill: parent
-                                anchors.margins: -4
-                                z: -1
-                                visible: crumbDrop.lit
-                                radius: Math.min(4, theme.radius)
-                                color: Qt.alpha(theme.accent, 0.16)
-                                border.width: 1
-                                border.color: theme.accent
+            Flickable {
+                anchors.fill: parent
+                // 4 px of bleed on each side keeps the first and last crumbs'
+                // drop highlight inside the clip without shifting resting text.
+                anchors.leftMargin: -4
+                anchors.rightMargin: -4
+                visible: !bar.editing || opacity > 0.01
+                enabled: !bar.editing
+                opacity: bar.editing ? 0 : 1
+                Behavior on opacity { NumberAnimation { duration: bar.searchAnimDuration; easing.type: Easing.OutCubic } }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.IBeamCursor
+                    onClicked: bar.editPath()
+                }
+                contentWidth: Math.max(width, crumbs.implicitWidth + 8)
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                // Long paths keep their end in view; that's where you are.
+                // Mirrored, the end is on the left.
+                function revealEnd() { contentX = LayoutMirroring.enabled ? 0 : Math.max(0, contentWidth - width) }
+                onContentWidthChanged: revealEnd()
+                onWidthChanged: revealEnd()
+                LayoutMirroring.onEnabledChanged: revealEnd()
+
+                Row {
+                    id: crumbs
+                    // A Row isn't placed by its Flickable, so it's moved to the
+                    // right edge by hand when mirrored.
+                    x: LayoutMirroring.enabled ? parent.width - width - 4 : 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 10
+
+                    Repeater {
+                        model: backend.crumbs
+                        Row {
+                            id: crumb
+                            required property var modelData
+                            required property int index
+                            readonly property bool last: index === backend.crumbs.length - 1
+                            spacing: 10
+                            StashText {
+                                // No separator after / itself: "/ run", not "/ / run".
+                                visible: crumb.index > 0 && !(crumb.index === 1 && backend.crumbs[0].name === "/")
+                                text: "/"
+                                color: Qt.alpha(theme.foreground, 0.35)
+                                size: 14
                             }
-                            ItemDrop {
-                                id: crumbDrop
-                                objectName: "crumbDrop"
-                                anchors.margins: -4
-                                folder: crumb.last ? "" : crumb.modelData.path
-                                springs: false
-                            }
-                            MouseArea {
-                                id: crumbMouse
-                                anchors.fill: parent
-                                anchors.margins: -4
-                                hoverEnabled: true
-                                // The folder you're in opens the path for typing, as Ctrl+L does.
-                                cursorShape: crumb.last ? Qt.IBeamCursor : Qt.PointingHandCursor
-                                onClicked: crumb.last ? bar.editPath() : backend.navigate(crumb.modelData.path)
+                            StashText {
+                                text: crumb.modelData.name
+                                color: crumb.last || crumbDrop.lit ? theme.brightForeground : crumbMouse.containsMouse ? theme.foreground : theme.secondaryForeground
+                                size: 14
+                                font.weight: crumb.last ? Font.DemiBold : Font.Normal
+                                // Files dropped on a folder up the path land in
+                                // it, the way to take something out of the
+                                // folder it's in; it lights up to say it would
+                                // take them. Not the folder shown, which the
+                                // view below drops into.
+                                Rectangle {
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    z: -1
+                                    visible: crumbDrop.lit
+                                    radius: Math.min(4, theme.radius)
+                                    color: Qt.alpha(theme.accent, 0.16)
+                                    border.width: 1
+                                    border.color: theme.accent
+                                }
+                                ItemDrop {
+                                    id: crumbDrop
+                                    objectName: "crumbDrop"
+                                    anchors.margins: -4
+                                    folder: crumb.last ? "" : crumb.modelData.path
+                                    springs: false
+                                }
+                                MouseArea {
+                                    id: crumbMouse
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    hoverEnabled: true
+                                    // The folder you're in opens the path for typing, as Ctrl+L does.
+                                    cursorShape: crumb.last ? Qt.IBeamCursor : Qt.PointingHandCursor
+                                    onClicked: crumb.last ? bar.editPath() : backend.navigate(crumb.modelData.path)
+                                }
                             }
                         }
                     }
@@ -673,6 +687,6 @@ Rectangle {
         anchors.right: parent.right
         height: 1
         color: Qt.alpha(theme.foreground, 0.12)
-        visible: bar.sidebarWidth === 0 || bar.tabStripHeight > 0 || bar.searchReveal > 0.01
+        visible: bar.sidebarWidth === 0 || bar.tabStripHeight > 0 || bar.animatedSearchHeight > 0.5
     }
 }

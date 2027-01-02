@@ -205,6 +205,12 @@ Item {
                 name: row.LayoutMirroring.enabled ? "back" : "forward"
                 size: 12
                 rotation: row.expanded ? (row.LayoutMirroring.enabled ? -90 : 90) : 0
+                Behavior on rotation {
+                    NumberAnimation {
+                        duration: theme.reduceMotion || theme.openDuration <= 0 ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+                        easing.type: Easing.OutCubic
+                    }
+                }
                 color: arrowHover.hovered && InputMode.pointer ? theme.foreground : theme.secondaryForeground
             }
             Accessible.role: Accessible.ListItem

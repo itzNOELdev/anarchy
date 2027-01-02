@@ -56,7 +56,13 @@ FileListView {
     // Rows grow with the pane's size step, as the grid's tiles do: their
     // height and picture, not the name and details.
     property real zoom: 1
-    readonly property int rowHeight: Math.round(32 * zoom * theme.textScale)
+    readonly property int animDuration: theme.reduceMotion || theme.openDuration <= 0
+        ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+    property bool zoomReady: false
+    Component.onCompleted: Qt.callLater(() => { zoomReady = true })
+    property real displayZoom: zoom
+    Behavior on displayZoom { enabled: list.zoomReady; NumberAnimation { duration: list.animDuration; easing.type: Easing.OutCubic } }
+    readonly property int rowHeight: Math.round(32 * displayZoom * theme.textScale)
     // The rows reflow, so bring the cursor's row back into view.
     onRowHeightChanged: Qt.callLater(() => { if (currentIndex >= 0) { forceLayout(); positionViewAtIndex(currentIndex, ListView.Contain) } })
 
@@ -127,12 +133,20 @@ FileListView {
     header: Rectangle {
         readonly property bool gitActive: typeof gitProvider !== "undefined" && !!gitProvider
                                           && gitProvider.enabled && gitProvider.currentRepoRoot.length > 0
+        readonly property int targetHeight: Math.round(24 * theme.textScale)
+        property real reveal: gitActive ? 1 : 0
+        Behavior on reveal { NumberAnimation { duration: list.animDuration; easing.type: Easing.OutCubic } }
         width: list.width
-        height: gitActive ? Math.round(24 * theme.textScale) : 0
-        visible: gitActive
+        height: Math.round(targetHeight * reveal)
+        visible: gitActive || reveal > 0.01
+        enabled: gitActive
+        clip: true
         color: Qt.alpha(theme.lighterBackground, 0.5)
         Row {
-            anchors.fill: parent
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: parent.targetHeight
             anchors.leftMargin: 12
             anchors.rightMargin: 12
             spacing: 12
@@ -170,7 +184,7 @@ FileListView {
     delegate: FileRow {
         searchContext: true
         width: list.width
-        zoom: list.zoom
+        zoom: list.displayZoom
         detailed: true
         tree: backend.folder.expandable
         current: selected

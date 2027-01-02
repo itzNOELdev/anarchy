@@ -876,7 +876,14 @@ FocusScope {
     // Read-only hover peek card (Phase 7.3.5), instantiated lazily only while
     // peeking and kept before `flick` so `flick` stays the last child item.
     Loader {
-        active: view.peekPath.length > 0 && !!view.host && view.host.hoverPeek
+        id: peekLoader
+        readonly property bool peekOpen: view.peekPath.length > 0 && !!view.host && view.host.hoverPeek
+        property real reveal: peekOpen ? 1 : 0
+        Behavior on reveal { NumberAnimation { duration: view.columnAnimDuration; easing.type: Easing.OutCubic } }
+        active: peekOpen || reveal > 0.01
+        visible: active
+        opacity: reveal
+        scale: 0.96 + 0.04 * reveal
         z: 30
         x: Math.max(8, Math.min(view.width - width - 8, view.LayoutMirroring.enabled ? 12 : (view.edges[view.countShown] || 280) + 8))
         y: Math.max(8, Math.min(view.height - height - 8, view.peekY))
@@ -1195,7 +1202,12 @@ FocusScope {
                 width: view.detailsWidth
                 y: 4
                 height: Math.max(0, row.height - 4)
-                visible: view.showInside
+                property real reveal: view.showInside ? 1 : 0
+                Behavior on reveal { NumberAnimation { duration: view.columnAnimDuration; easing.type: Easing.OutCubic } }
+                visible: view.showInside || reveal > 0.01
+                enabled: view.showInside
+                opacity: reveal
+                scale: 0.985 + 0.015 * reveal
                 x: row.at(row.width - view.visualDetailsWidth, width)
                 TapHandler {
                     acceptedButtons: Qt.RightButton
@@ -1245,8 +1257,14 @@ FocusScope {
             // a readable preview.
             Loader {
                 id: detailsColumn
-                active: view.hasDetails && view.selected.path !== undefined && view.selected.isDir !== true
+                readonly property bool detailsOpen: view.hasDetails && view.selected.path !== undefined && view.selected.isDir !== true
+                property real reveal: detailsOpen ? 1 : 0
+                Behavior on reveal { NumberAnimation { duration: view.columnAnimDuration; easing.type: Easing.OutCubic } }
+                active: detailsOpen || reveal > 0.01
                 visible: active
+                enabled: detailsOpen
+                opacity: reveal
+                scale: 0.985 + 0.015 * reveal
                 x: row.at(row.width - view.visualDetailsWidth, width)
                 width: view.detailsWidth
                 height: row.height
