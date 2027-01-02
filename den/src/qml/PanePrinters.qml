@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 
 // Printers known to CUPS, and network printers it found that print without
-// drivers. Setting one up by hand goes through the CUPS page.
+// drivers. Setting one up by hand goes through Print Settings.
 SettingsPage {
     id: page
     pane: "printers"
@@ -60,8 +60,8 @@ SettingsPage {
         }
         ButtonRow {
             label: qsTr("Add a printer, or change one's options")
-            sublabel: qsTr("Opens the CUPS page in your browser")
-            text: qsTr("Open CUPS")
+            sublabel: qsTr("Opens Print Settings")
+            text: qsTr("Open Print Settings")
             onClicked: backend.act("printer.open", [])
         }
     }

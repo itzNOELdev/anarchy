@@ -1047,7 +1047,7 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
     if (action.startsWith("printer.")) {
         static const QRegularExpression printer("^[A-Za-z0-9_.@-]{1,127}$");
         if (action == "printer.open")
-            return launch("xdg-open", {"http://localhost:631/"});
+            return launch("system-config-printer", {});
         if (!printer.match(a0).hasMatch())
             return tr("Unknown printer %1").arg(a0);
         if (action == "printer.default")

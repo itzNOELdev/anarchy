@@ -36,6 +36,7 @@ org.fcitx.fcitx5-qt6-gui-wrapper
 qv4l2
 qvidcap
 stash
+system-config-printer
 uuctl
 voxtype-configure
 voxtype-meetings
