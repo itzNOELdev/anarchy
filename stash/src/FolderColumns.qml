@@ -664,9 +664,14 @@ FocusScope {
             revealSlide = 0
         }
         if (deferLoad === true)
-            Qt.callLater(view.loadColumns)
+            deferredLoadColumns.restart()
         else
             loadColumns()
+    }
+    Timer {
+        id: deferredLoadColumns
+        interval: 0
+        onTriggered: view.loadColumns()
     }
     LayoutMirroring.onEnabledChanged: Qt.callLater(view.revealEnd, true)
     function enter() {

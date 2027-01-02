@@ -1073,33 +1073,176 @@ FocusScope {
             }
         }
 
-        Item { implicitHeight: pane.viewMode === "columns" ? 0 : 16 }
-
         // Columns, list or grid: each takes the folder's model and keeps the
-        // pane's one selection. Loaded by URL so unused views aren't compiled
-        // at cold start.
-        Loader {
+        // pane's one selection. Two ping-pong Loaders keep unused views lazy at
+        // cold start while letting the outgoing view glide out simultaneously
+        // as the incoming view glides in.
+        Item {
             id: view
             enabled: !pane.asking
+            clip: true
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.leftMargin: pane.viewMode === "grid" ? 24 : pane.viewMode === "list" ? 20 : 0
-            Layout.rightMargin: pane.viewMode === "columns" ? 0 : 24
-            source: pane.viewMode === "list" ? "FolderList.qml"
-                  : pane.viewMode === "columns" ? "FolderColumns.qml"
-                  : "FolderGrid.qml"
-            // A new view picks up the selection the old one had.
-            onLoaded: {
-                if (pane.viewMode === "columns")
-                    item.detailsPane = pane
-                item.zoom = Qt.binding(() => pane.zoom)
-                if (pane.cursorLetGo)
-                    item.letGo()
-                else
-                    item.select(backend.folder.indexOfPath(pane.lastPath), true)
-                if (!pane.modalOpen && !(pane.host && pane.host.chooserTyping))
-                    item.focusView()
+
+            property bool initialized: false
+            property string lastMode: ""
+            property int direction: 1
+            property real progress: 1
+            property bool pendingTransition: false
+            property Loader activeSlot: slotA
+            property Loader outgoingSlot: null
+            readonly property Item item: activeSlot ? activeSlot.item : null
+            readonly property real slideDist: Math.min(Math.round(36 * theme.textScale), Math.round(width * 0.08))
+            readonly property real visualDir: LayoutMirroring.enabled ? -direction : direction
+
+            function modeRank(mode) {
+                return mode === "columns" ? 0 : mode === "list" ? 1 : 2
             }
+            function urlFor(mode) {
+                return mode === "list" ? "FolderList.qml"
+                     : mode === "columns" ? "FolderColumns.qml"
+                     : "FolderGrid.qml"
+            }
+            function clearSlot(slot) {
+                if (!slot)
+                    return
+                slot.source = ""
+                slot.mode = ""
+                slot.setupDone = false
+            }
+            function setupSlot(slot) {
+                if (!slot || slot.setupDone)
+                    return
+                const loaded = slot.item
+                if (!loaded)
+                    return
+                slot.setupDone = true
+                if (slot.mode === "columns")
+                    loaded.detailsPane = pane
+                loaded.zoom = Qt.binding(() => pane.zoom)
+                if (pane.cursorLetGo)
+                    loaded.letGo()
+                else
+                    loaded.select(backend.folder.indexOfPath(pane.lastPath), true)
+                if (!pane.modalOpen && !(pane.host && pane.host.chooserTyping))
+                    loaded.focusView()
+            }
+            function beginTransition() {
+                if (!pendingTransition)
+                    return
+                pendingTransition = false
+                if (!outgoingSlot || pane.slideDuration <= 0) {
+                    clearSlot(outgoingSlot)
+                    outgoingSlot = null
+                    progress = 1
+                    return
+                }
+                progress = 0
+                viewTransition.restart()
+            }
+            function applyMode(mode, animate) {
+                if (!mode || mode === lastMode)
+                    return
+                const prevMode = lastMode
+                lastMode = mode
+                viewTransition.stop()
+
+                if (!animate || !activeSlot || !activeSlot.item || pane.slideDuration <= 0) {
+                    clearSlot(outgoingSlot)
+                    outgoingSlot = null
+                    const target = activeSlot || slotA
+                    activeSlot = target
+                    pendingTransition = false
+                    progress = 1
+                    target.setupDone = false
+                    target.mode = mode
+                    target.source = urlFor(mode)
+                    if (target.status === Loader.Ready && target.item)
+                        setupSlot(target)
+                    return
+                }
+
+                direction = modeRank(mode) >= modeRank(prevMode) ? 1 : -1
+                // Discard any older outgoing view if switching rapidly mid-animation.
+                if (outgoingSlot && outgoingSlot !== activeSlot)
+                    clearSlot(outgoingSlot)
+                outgoingSlot = activeSlot
+                const next = activeSlot === slotA ? slotB : slotA
+                clearSlot(next)
+                activeSlot = next
+                progress = 0
+                pendingTransition = true
+                next.mode = mode
+                next.source = urlFor(mode)
+                if (next.status === Loader.Ready && next.item) {
+                    setupSlot(next)
+                    beginTransition()
+                }
+            }
+
+            Component.onCompleted: {
+                initialized = true
+                applyMode(pane.viewMode, false)
+            }
+
+            Connections {
+                target: pane
+                function onViewModeChanged() {
+                    if (view.initialized)
+                        view.applyMode(pane.viewMode, true)
+                }
+            }
+
+            NumberAnimation {
+                id: viewTransition
+                target: view
+                property: "progress"
+                from: 0
+                to: 1
+                duration: pane.slideDuration
+                easing.type: Easing.OutCubic
+                onFinished: {
+                    if (view.progress >= 0.999 && view.outgoingSlot) {
+                        view.clearSlot(view.outgoingSlot)
+                        view.outgoingSlot = null
+                    }
+                }
+            }
+
+            component ViewSlot: Loader {
+                id: slotItem
+                property string mode: ""
+                property bool setupDone: false
+                readonly property bool isActive: view.activeSlot === slotItem
+                readonly property bool isOutgoing: view.outgoingSlot === slotItem
+                anchors.fill: parent
+                anchors.topMargin: mode === "columns" ? 0 : 16
+                anchors.leftMargin: mode === "grid" ? 24 : mode === "list" ? 20 : 0
+                anchors.rightMargin: mode === "columns" ? 0 : 24
+                visible: (isActive || isOutgoing) && item !== null
+                enabled: isActive && !pane.asking
+                z: isActive ? 0 : -0.5
+                opacity: isActive ? (view.outgoingSlot ? view.progress : 1)
+                       : isOutgoing ? (1 - view.progress)
+                       : 0
+                scale: isActive ? (view.outgoingSlot ? (0.975 + 0.025 * view.progress) : 1)
+                     : isOutgoing ? (1 - 0.015 * view.progress)
+                     : 1
+                transform: Translate {
+                    x: slotItem.isActive ? (view.outgoingSlot ? view.visualDir * view.slideDist * (1 - view.progress) : 0)
+                     : slotItem.isOutgoing ? (-view.visualDir * Math.round(view.slideDist * 0.65) * view.progress)
+                     : 0
+                }
+                onLoaded: {
+                    if (slotItem.isActive) {
+                        view.setupSlot(slotItem)
+                        view.beginTransition()
+                    }
+                }
+            }
+
+            ViewSlot { id: slotA }
+            ViewSlot { id: slotB }
 
             // Files dropped on empty space land in this folder. The columns
             // take drops on each column themselves, for the folder it shows.
@@ -1117,6 +1260,9 @@ FocusScope {
             EmptyNotice {
                 folder: backend.folder
                 anchors.fill: parent
+                anchors.topMargin: pane.viewMode === "columns" ? 0 : 16
+                anchors.leftMargin: pane.viewMode === "grid" ? 24 : pane.viewMode === "list" ? 20 : 0
+                anchors.rightMargin: pane.viewMode === "columns" ? 0 : 24
                 clip: true
                 // A search says it's looking until it finds something, or is done.
                 readonly property bool searching: backend.folder.loading && backend.folder.query.length > 0
