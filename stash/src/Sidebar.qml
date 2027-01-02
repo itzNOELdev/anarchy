@@ -2,6 +2,7 @@ import QtQuick
 import Stash 1.0
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtCore
 import "Format.js" as Format
 
 // Home's folders, pinned folders, views, drives and plugins' sections. The one holding the current folder stays lit while you
@@ -78,25 +79,62 @@ Rectangle {
         }
     }
 
+    // Collapsible section state persisted under [sidebar] in stash.conf.
+    property var collapsedSections: ({})
+    function sectionCollapsed(id) {
+        return !!collapsedSections[id]
+    }
+    function sectionHidden(id) {
+        return !sidebar.compact && !!collapsedSections[id]
+    }
+    function toggleSection(id) {
+        const next = Object.assign({}, collapsedSections)
+        if (next[id])
+            delete next[id]
+        else
+            next[id] = true
+        collapsedSections = next
+        sidebarPrefs.collapsedSectionsJson = JSON.stringify(next)
+    }
+    Settings {
+        id: sidebarPrefs
+        category: "sidebar"
+        property string collapsedSectionsJson: "{}"
+        Component.onCompleted: {
+            try {
+                const parsed = JSON.parse(collapsedSectionsJson || "{}")
+                sidebar.collapsedSections = parsed && typeof parsed === "object" ? parsed : ({})
+            } catch (error) {
+                sidebar.collapsedSections = ({})
+            }
+        }
+    }
+
     // Something is being dragged over the sidebar (anywhere on it, rows
     // included), so the pin box shows.
     property int dropHovers: 0
     readonly property bool dragging: drop.containsDrag || dropHovers > 0 || pinDrop.containsDrag
     // Each plugin section's rows, then the row for its view.
     function sectionRows(section) { return section.view ? section.rows.concat([section.view]) : section.rows }
-    readonly property var pluginRows: plugins.sections.reduce((all, section) => all.concat(sectionRows(section)), [])
+    function pluginSectionId(section) { return "plugin:" + (section.id || section.title) }
+    function pluginSectionRows(section) { return sectionHidden(pluginSectionId(section)) ? [] : sectionRows(section) }
+    readonly property var pluginRows: plugins.sections.reduce((all, section) => all.concat(pluginSectionRows(section)), [])
     readonly property var views: places.views.concat([{ action: "network", icon: "tailnet" }],
         typeof chooser !== "undefined" && chooser ? [] : [{ action: "nearby", icon: "peer" }])
-    readonly property var rows: [].concat(places.places, places.pinned, views, places.devices, pluginRows)
-    readonly property int pinnedAt: places.places.length
-    readonly property int viewsAt: pinnedAt + places.pinned.length
-    readonly property int devicesAt: viewsAt + views.length
-    readonly property int pluginsAt: devicesAt + places.devices.length
+    readonly property var homeVisible: defaultVisible("home") && !sectionHidden("home") ? places.places : []
+    readonly property var pinnedVisible: defaultVisible("pinned") && !sectionHidden("pinned") ? places.pinned : []
+    readonly property var viewsVisible: defaultVisible("views") && !sectionHidden("views") ? views : []
+    readonly property var devicesVisible: defaultVisible("devices") && !sectionHidden("devices") ? places.devices : []
+    readonly property var rows: [].concat(homeVisible, pinnedVisible, viewsVisible, devicesVisible, pluginRows)
+    readonly property int pinnedAt: homeVisible.length
+    readonly property int viewsAt: pinnedAt + pinnedVisible.length
+    readonly property int devicesAt: viewsAt + viewsVisible.length
+    readonly property int pluginsAt: devicesAt + devicesVisible.length
     // Where a plugin section's rows start in `rows`.
     function sectionAt(index) {
         let at = pluginsAt
         for (let i = 0; i < index; ++i)
-            at += sectionRows(plugins.sections[i]).length
+            at += pluginSectionRows(plugins.sections[i]).length
         return at
     }
     // A plugin's row is lit anywhere inside what it opens.
@@ -420,13 +458,87 @@ Rectangle {
         }
     }
 
-    component SectionLabel: StashText {
+    component SectionLabel: RowLayout {
+        id: heading
+        property string sectionId: ""
+        property string text: ""
+        property color textColor: theme.secondaryForeground
+        property bool collapsed: sectionId.length > 0 ? sidebar.sectionCollapsed(sectionId) : false
+        property bool labelToggles: true
+        default property alias trailing: trailingActions.data
+        signal labelClicked()
+        signal toggleRequested()
+
+        Layout.fillWidth: true
         Layout.topMargin: 21
         Layout.leftMargin: 14
-        Layout.bottomMargin: 6
-        color: theme.secondaryForeground
-        size: 12
-        font.weight: Font.DemiBold
+        Layout.rightMargin: 6
+        Layout.bottomMargin: 4
+        spacing: 2
+
+        StashText {
+            id: headingText
+            Layout.fillWidth: true
+            color: heading.labelToggles && headingHover.hovered && InputMode.pointer
+                   ? theme.foreground : heading.textColor
+            size: 12
+            font.weight: Font.DemiBold
+            elide: Text.ElideRight
+            text: heading.text
+            Accessible.role: Accessible.Button
+            Accessible.name: heading.labelToggles
+                ? (heading.collapsed ? qsTr("Expand %1").arg(heading.text) : qsTr("Collapse %1").arg(heading.text))
+                : heading.text
+            HoverHandler {
+                id: headingHover
+                cursorShape: Qt.PointingHandCursor
+            }
+            TapHandler {
+                onTapped: {
+                    if (heading.labelToggles) {
+                        heading.sectionId.length > 0 ? sidebar.toggleSection(heading.sectionId) : heading.toggleRequested()
+                    } else {
+                        heading.labelClicked()
+                    }
+                }
+            }
+        }
+        Row {
+            id: trailingActions
+            spacing: 0
+        }
+        AbstractButton {
+            id: chevronBtn
+            implicitWidth: Math.round(22 * theme.textScale)
+            implicitHeight: Math.round(22 * theme.textScale)
+            focusPolicy: Qt.NoFocus
+            hoverEnabled: true
+            Accessible.role: Accessible.Button
+            Accessible.name: heading.collapsed
+                ? qsTr("Expand %1").arg(heading.text)
+                : qsTr("Collapse %1").arg(heading.text)
+            onClicked: heading.sectionId.length > 0 ? sidebar.toggleSection(heading.sectionId) : heading.toggleRequested()
+            background: Rectangle {
+                radius: Math.min(4, theme.radius)
+                color: chevronBtn.hovered && InputMode.pointer ? Qt.alpha(theme.foreground, 0.08) : "transparent"
+            }
+            contentItem: Item {
+                Glyph {
+                    anchors.centerIn: parent
+                    name: sidebar.LayoutMirroring.enabled ? "back" : "forward"
+                    size: 10
+                    rotation: heading.collapsed ? 0 : (sidebar.LayoutMirroring.enabled ? -90 : 90)
+                    opacity: heading.collapsed || headingHover.hovered || chevronBtn.hovered ? 0.95 : 0.45
+                    color: heading.collapsed || chevronBtn.hovered ? theme.foreground : theme.secondaryForeground
+                    Behavior on rotation {
+                        NumberAnimation {
+                            duration: theme.reduceMotion ? 0 : 120
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+            }
+        }
     }
 
     component PlaceRow: AbstractButton {
@@ -634,30 +746,33 @@ Rectangle {
             width: sidebar.compact ? sidebar.width - 12 : sidebar.width - 24
             spacing: 1
 
-            // The section's label is home itself: click it to go there.
+            // The section's label is home itself (click to go there); the chevron collapses it.
             SectionLabel {
                 Layout.topMargin: 0
                 visible: !sidebar.compact && sidebar.defaultVisible("home")
+                sectionId: "home"
                 text: qsTr("Home")
-                color: sidebar.target && sidebar.target.path === places.home ? theme.accent
-                     : homeHover.hovered && InputMode.pointer ? theme.foreground : theme.secondaryForeground
-                Accessible.role: Accessible.Button
-                HoverHandler { id: homeHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: sidebar.go(places.home) }
+                labelToggles: false
+                textColor: sidebar.target && sidebar.target.path === places.home ? theme.accent : theme.secondaryForeground
+                onLabelClicked: sidebar.go(places.home)
             }
             Repeater {
                 id: homeRows
-                model: sidebar.defaultVisible("home") ? places.places : []
+                model: sidebar.homeVisible
                 OrderedPlace { pinned: false }
             }
 
             // Pinned folders from anywhere, kept in Stash's bookmarks. While a
             // folder is dragged over the sidebar, the section shows (even
             // empty) as the place to drop it.
-            SectionLabel { text: qsTr("Pinned"); visible: !sidebar.compact && sidebar.defaultVisible("pinned") && (places.pinned.length > 0 || sidebar.dragging) }
+            SectionLabel {
+                sectionId: "pinned"
+                text: qsTr("Pinned")
+                visible: !sidebar.compact && sidebar.defaultVisible("pinned") && (places.pinned.length > 0 || sidebar.dragging)
+            }
             Repeater {
                 id: pinRows
-                model: sidebar.defaultVisible("pinned") ? places.pinned : []
+                model: sidebar.pinnedVisible
                 OrderedPlace { pinned: true }
             }
             Rectangle {
@@ -691,10 +806,14 @@ Rectangle {
             }
 
             // Views: lists that aren't a folder of their own.
-            SectionLabel { text: qsTr("Views"); visible: !sidebar.compact && sidebar.defaultVisible("views") }
+            SectionLabel {
+                sectionId: "views"
+                text: qsTr("Views")
+                visible: !sidebar.compact && sidebar.defaultVisible("views")
+            }
             Repeater {
                 id: viewRows
-                model: sidebar.defaultVisible("views") ? sidebar.views : []
+                model: sidebar.viewsVisible
                 PlaceRow {
                     id: viewRow
                     required property var modelData
@@ -719,10 +838,14 @@ Rectangle {
             // room for it, and while it's hovered or has the keyboard its icon
             // becomes the button that ejects (or mounts) it. Right-clicked, it
             // has a menu of what else can be done to it.
-            SectionLabel { text: qsTr("Devices"); visible: !sidebar.compact && sidebar.defaultVisible("devices") && places.devices.length > 0 }
+            SectionLabel {
+                sectionId: "devices"
+                text: qsTr("Devices")
+                visible: !sidebar.compact && sidebar.defaultVisible("devices") && places.devices.length > 0
+            }
             Repeater {
                 id: driveRows
-                model: sidebar.defaultVisible("devices") ? places.devices : []
+                model: sidebar.devicesVisible
                 PlaceRow {
                     id: driveRow
                     required property var modelData
@@ -785,7 +908,7 @@ Rectangle {
             // Saved disconnected network shares with explicit user-initiated reconnect (Phase 11.3).
             Repeater {
                 model: {
-                    if (!sidebar.defaultVisible("devices") || !sidebar.target || !sidebar.target.savedServers)
+                    if (!sidebar.defaultVisible("devices") || sidebar.sectionHidden("devices") || !sidebar.target || !sidebar.target.savedServers)
                         return []
                     return sidebar.target.savedServers()
                 }
@@ -812,9 +935,13 @@ Rectangle {
                     readonly property int at: sidebar.sectionAt(index)
                     Layout.fillWidth: true
                     spacing: 1
-                    SectionLabel { text: section.modelData.title }
+                    SectionLabel {
+                        visible: !sidebar.compact
+                        sectionId: sidebar.pluginSectionId(section.modelData)
+                        text: section.modelData.title
+                    }
                     Repeater {
-                        model: section.modelData.rows
+                        model: sidebar.sectionHidden(sidebar.pluginSectionId(section.modelData)) ? [] : section.modelData.rows
                         PlaceRow {
                             id: itemRow
                             required property var modelData
@@ -830,7 +957,7 @@ Rectangle {
                         }
                     }
                     PlaceRow {
-                        visible: !!section.modelData.view
+                        visible: !!section.modelData.view && !sidebar.sectionHidden(sidebar.pluginSectionId(section.modelData))
                         rowIndex: section.at + section.modelData.rows.length
                         text: section.modelData.view ? section.modelData.view.name : ""
                         glyph: section.modelData.view ? section.modelData.view.icon : ""
@@ -844,20 +971,10 @@ Rectangle {
             }
 
             // Smart Folders (Phase 10.8): saved rules only, never duplicate file lists.
-            RowLayout {
+            SectionLabel {
                 visible: !sidebar.compact && typeof smartFolders !== "undefined" && !!smartFolders && sidebar.defaultVisible("smartFolders")
-                Layout.fillWidth: true
-                Layout.topMargin: 21
-                Layout.leftMargin: 14
-                Layout.rightMargin: 6
-                Layout.bottomMargin: 4
-                StashText {
-                    Layout.fillWidth: true
-                    color: theme.secondaryForeground
-                    size: 12
-                    font.weight: Font.DemiBold
-                    text: qsTr("Smart Folders")
-                }
+                sectionId: "smartFolders"
+                text: qsTr("Smart Folders")
                 IconButton {
                     glyph: "add"
                     glyphSize: 13
@@ -872,7 +989,7 @@ Rectangle {
                 }
             }
             Repeater {
-                model: typeof smartFolders !== "undefined" && smartFolders && sidebar.defaultVisible("smartFolders") ? smartFolders : []
+                model: typeof smartFolders !== "undefined" && smartFolders && sidebar.defaultVisible("smartFolders") && !sidebar.sectionHidden("smartFolders") ? smartFolders : []
                 PlaceRow {
                     id: sfRow
                     required property var modelData
@@ -922,20 +1039,10 @@ Rectangle {
             }
 
             // Tags (Phase 10.6): click a tag to filter Home by tag:<name>.
-            RowLayout {
+            SectionLabel {
                 visible: !sidebar.compact && typeof tagStore !== "undefined" && !!tagStore && sidebar.defaultVisible("tags")
-                Layout.fillWidth: true
-                Layout.topMargin: 21
-                Layout.leftMargin: 14
-                Layout.rightMargin: 6
-                Layout.bottomMargin: 4
-                StashText {
-                    Layout.fillWidth: true
-                    color: theme.secondaryForeground
-                    size: 12
-                    font.weight: Font.DemiBold
-                    text: qsTr("Tags")
-                }
+                sectionId: "tags"
+                text: qsTr("Tags")
                 IconButton {
                     glyph: "palette"
                     glyphSize: 12
@@ -950,7 +1057,7 @@ Rectangle {
                 }
             }
             Repeater {
-                model: typeof tagStore !== "undefined" && tagStore && sidebar.defaultVisible("tags") ? tagStore.tags : []
+                model: typeof tagStore !== "undefined" && tagStore && sidebar.defaultVisible("tags") && !sidebar.sectionHidden("tags") ? tagStore.tags : []
                 PlaceRow {
                     id: tagSideRow
                     required property var modelData
@@ -982,25 +1089,12 @@ Rectangle {
                     required property var modelData
                     Layout.fillWidth: true
                     spacing: 1
-                    RowLayout {
+                    SectionLabel {
                         visible: !sidebar.compact
-                        Layout.fillWidth: true
-                        Layout.topMargin: 21
-                        Layout.leftMargin: 14
-                        Layout.rightMargin: 6
-                        Layout.bottomMargin: 4
-                        StashText {
-                            Layout.fillWidth: true
-                            color: theme.secondaryForeground
-                            size: 12
-                            font.weight: Font.DemiBold
-                            text: customSec.modelData.title
-                        }
-                        HoverHandler { cursorShape: Qt.PointingHandCursor }
-                        TapHandler {
-                            onTapped: if (typeof sidebarConfig !== "undefined" && sidebarConfig)
-                                sidebarConfig.setSectionCollapsed(customSec.modelData.id, !customSec.modelData.collapsed)
-                        }
+                        text: customSec.modelData.title
+                        collapsed: !!customSec.modelData.collapsed
+                        onToggleRequested: if (typeof sidebarConfig !== "undefined" && sidebarConfig)
+                            sidebarConfig.setSectionCollapsed(customSec.modelData.id, !customSec.modelData.collapsed)
                     }
                     Repeater {
                         model: customSec.modelData.collapsed ? [] : customSec.modelData.items
