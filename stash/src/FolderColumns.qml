@@ -813,6 +813,7 @@ FocusScope {
             Rectangle {
                 required property int index
                 readonly property var crumb: view.crumbs[view.first - view.strips + index]
+                readonly property string crumbLabel: crumb ? (crumb.name === "~" ? qsTr("Home") : crumb.name) : ""
                 readonly property bool isLocked: !!crumb && crumb.path === view.lockedAncestor
                 width: view.stripWidth
                 height: view.height
@@ -820,7 +821,7 @@ FocusScope {
                      : isLocked ? Qt.alpha(theme.accent, 0.08)
                      : Qt.alpha(theme.foreground, 0.035)
                 Accessible.role: Accessible.Button
-                Accessible.name: crumb ? (isLocked ? qsTr("Locked ancestor folder %1").arg(crumb.name) : qsTr("Ancestor folder %1").arg(crumb.name)) : ""
+                Accessible.name: crumb ? (isLocked ? qsTr("Locked ancestor folder %1").arg(crumbLabel) : qsTr("Ancestor folder %1").arg(crumbLabel)) : ""
                 Rectangle { anchors.right: parent.right; width: isLocked ? 2 : 1; height: parent.height; color: isLocked ? theme.accent : Qt.alpha(theme.foreground, 0.12) }
                 Glyph {
                     visible: parent.isLocked
@@ -838,7 +839,7 @@ FocusScope {
                     width: Math.max(0, parent.height - 24)
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideMiddle
-                    text: parent.crumb?.name ?? ""
+                    text: parent.crumbLabel
                     size: 12
                 }
                 StashToolTip {
