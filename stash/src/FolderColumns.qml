@@ -54,8 +54,9 @@ FocusScope {
         priorFirst = Math.min(first, Math.floor(logicalFrom() / columnStep))
         priorEdges = edges
         promoted = folder
+        snapNextEdges = true
     }
-    onWidthChanged: promoted = ""
+    onWidthChanged: { promoted = ""; snapNextEdges = true }
     readonly property int first: Math.max(hidden, trail.count + 1 - capacity,
         promoted === backend.path ? Math.min(priorFirst, trail.count) : 0)
     readonly property int countShown: Math.max(1, trail.count + 1 - first)
@@ -102,7 +103,7 @@ FocusScope {
         target: theme
         function onFontChanged() { view.measureHere() }
     }
-    onZoomChanged: view.measureHere()
+    onZoomChanged: { snapNextEdges = true; view.measureHere() }
     function neededWidthForModel(model, exactMax) {
         if (!model || model.count === 0)
             return minimum
@@ -263,6 +264,7 @@ FocusScope {
     }
     function resizeEdge(i, value) {
         if (!host || !host.columnRatios || i <= 0 || i >= edges.length - 1) return
+        snapNextEdges = true
         const updated = Object.assign({}, host.columnRatios)
         if (value === undefined) {
             delete updated[layoutKey]
@@ -341,28 +343,132 @@ FocusScope {
         return true
     }
     readonly property int detailsWidth: slot ? Math.max(0, flick.width - edges[countShown]) : 0
-    onEdgesChanged: revealEnd(false, true)
-    // Slide newly added trailing column into place without fading or popping.
-    property real trailingSlide: 0
+    // Smooth live column transitions: animate column boundaries and trailing
+    // reveal in lockstep so new columns expand cleanly while neighbors squeeze
+    // into place (no opacity flash, no sudden jump).
+    readonly property int columnAnimDuration: theme.reduceMotion || theme.openDuration <= 0
+        ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+    property var animFromEdges: []
+    property var animToEdges: []
+    property real edgeProgress: 1
+    property bool snapNextEdges: true
+    // Maintained imperatively (not as a binding) so syncAnimatedEdges can
+    // never create a QML binding loop with edges/animToEdges.
+    property var displayEdges: []
+    function updateDisplayEdges() {
+        if (animToEdges.length === 0) {
+            displayEdges = []
+            return
+        }
+        if (edgeProgress >= 1 || animFromEdges.length !== animToEdges.length) {
+            displayEdges = animToEdges.slice()
+            return
+        }
+        const out = []
+        for (let i = 0; i < animToEdges.length; ++i)
+            out.push(Math.round(animFromEdges[i] + (animToEdges[i] - animFromEdges[i]) * edgeProgress))
+        displayEdges = out
+    }
+    onEdgeProgressChanged: updateDisplayEdges()
+    function displayEdgeAt(i) {
+        const src = displayEdges
+        if (i <= 0) return 0
+        if (i < src.length) return src[i]
+        return src.length > 0 ? src[src.length - 1] : Math.floor(flick.width)
+    }
+    function sameEdgeList(a, b) {
+        if (a.length !== b.length) return false
+        for (let i = 0; i < a.length; ++i)
+            if (Math.abs(a[i] - b[i]) > 1) return false
+        return true
+    }
+    function snapEdgesNow() {
+        edgeAnim.stop()
+        const target = edges.slice()
+        animFromEdges = target
+        animToEdges = target
+        edgeProgress = 1
+        snapNextEdges = false
+        displayEdges = target
+    }
+    function syncAnimatedEdges() {
+        const target = edges.slice()
+        if (target.length < 2 || flick.width <= 0) {
+            snapEdgesNow()
+            return
+        }
+        let current
+        if (animToEdges.length < 2) {
+            current = target
+        } else if (edgeProgress >= 1 || animFromEdges.length !== animToEdges.length) {
+            current = animToEdges.slice()
+        } else {
+            current = []
+            for (let i = 0; i < animToEdges.length; ++i)
+                current.push(Math.round(animFromEdges[i] + (animToEdges[i] - animFromEdges[i]) * edgeProgress))
+        }
+        if (snapNextEdges || columnAnimDuration === 0 || sameEdgeList(current, target) || lastPath.length === 0) {
+            snapEdgesNow()
+            return
+        }
+        const room = target[target.length - 1]
+        const len = Math.max(current.length, target.length)
+        const from = []
+        const to = []
+        for (let i = 0; i < len; ++i) {
+            from.push(i < current.length ? Math.min(current[i], room) : room)
+            to.push(i < target.length ? target[i] : room)
+        }
+        animFromEdges = from
+        animToEdges = to
+        edgeProgress = 0
+        displayEdges = from
+        edgeAnim.restart()
+    }
     NumberAnimation {
-        id: trailingSlideAnim
+        id: edgeAnim
         target: view
-        property: "trailingSlide"
-        to: 0
-        duration: theme.reduceMotion ? 0 : theme.openDuration
+        property: "edgeProgress"
+        from: 0
+        to: 1
+        duration: view.columnAnimDuration
         easing.type: Easing.OutCubic
+        onStopped: {
+            if (view.edgeProgress >= 1) {
+                const target = view.edges.slice()
+                view.animFromEdges = target
+                view.animToEdges = target
+                view.displayEdges = target
+            }
+        }
+    }
+    property real trailingReveal: 1
+    NumberAnimation {
+        id: trailingRevealAnim
+        target: view
+        property: "trailingReveal"
+        to: 1
+        duration: view.columnAnimDuration
+        easing.type: Easing.OutCubic
+    }
+    readonly property int visualDetailsWidth: slot && trailing
+        ? Math.round(Math.max(0, flick.width - displayEdgeAt(countShown)) * trailingReveal)
+        : 0
+    onEdgesChanged: {
+        syncAnimatedEdges()
+        revealEnd(false, true)
     }
     onFirstChanged: revealEnd(lastPath.length > 0 && !LayoutMirroring.enabled)
     onTrailingChanged: {
-        if (trailing && !theme.reduceMotion && theme.openDuration > 0) {
-            trailingSlide = LayoutMirroring.enabled ? -24 : 24
-            trailingSlideAnim.restart()
+        if (trailing && columnAnimDuration > 0 && lastPath.length > 0 && !snapNextEdges) {
+            trailingReveal = 0
+            trailingRevealAnim.restart()
         } else {
-            trailingSlideAnim.stop()
-            trailingSlide = 0
+            trailingRevealAnim.stop()
+            trailingReveal = 1
         }
     }
-    onColumnStepChanged: revealEnd()
+    onColumnStepChanged: { snapNextEdges = true; revealEnd() }
     // The pane whose selected file the details column describes.
     property var detailsPane: null
     readonly property var details: detailsColumn.item
@@ -469,7 +575,7 @@ FocusScope {
         }
     }
     onCrumbsChanged: syncTrail()
-    Component.onCompleted: { syncTrail(); measureHere() }
+    Component.onCompleted: { syncTrail(); measureHere(); snapEdgesNow() }
     // Held steady while Backend::go() updates folder and breadcrumbs so
     // insideFolder and PreviewPane never flash on a transient row 0.
     property var selected: ({})
@@ -639,7 +745,7 @@ FocusScope {
         required property int boundary
         height: row.height
         z: 3
-        position: view.edges[boundary] || 0
+        position: view.displayEdgeAt(boundary)
         enabled: boundary > 0
         canFit: boundary > 0
         onMoved: value => view.resizeEdge(boundary, value)
@@ -859,7 +965,7 @@ FocusScope {
             if (view.LayoutMirroring.enabled && !view.revealing && !view.syncingTrail && !backend.navigating)
                 view.syncMirroredX(view.lastFrom)
         }
-        onWidthChanged: view.revealEnd()
+        onWidthChanged: { view.snapNextEdges = true; view.revealEnd() }
         ScrollBar.horizontal: StashScrollBar { }
 
         Item {
@@ -878,7 +984,7 @@ FocusScope {
                 model: trail
                 Item {
                     id: ancestor
-                    x: row.at(slotIndex < 0 ? index * view.columnStep : row.origin + view.edges[slotIndex], width)
+                    x: row.at(slotIndex < 0 ? index * view.columnStep : row.origin + view.displayEdgeAt(slotIndex), width)
                     width: column.width + 1
                     required property int index
                     readonly property int slotIndex: index - view.first
@@ -907,7 +1013,7 @@ FocusScope {
                         id: column
                         anchors.left: parent.left
                         width: ancestor.slotIndex < 0 ? view.columnWidth
-                            : view.edges[ancestor.slotIndex + 1] - view.edges[ancestor.slotIndex] - 1
+                            : Math.max(0, view.displayEdgeAt(ancestor.slotIndex + 1) - view.displayEdgeAt(ancestor.slotIndex) - 1)
                         height: parent.height
                         model: folderLoader.item
                         property bool revealed: false
@@ -967,9 +1073,9 @@ FocusScope {
             // The folder being shown: its selection is the window's.
             FileListView {
                 id: here
-                x: row.at(row.origin + view.edges[view.countShown - 1], width)
+                x: row.at(row.origin + view.displayEdgeAt(view.countShown - 1), width)
                 function letGo() { view.letGo() }
-                width: Math.max(0, flick.width - view.edges[view.countShown - 1] - (view.trailing ? view.detailsWidth + 1 : 0))
+                width: Math.max(0, flick.width - view.displayEdgeAt(view.countShown - 1) - (view.trailing && view.visualDetailsWidth > 0 ? view.visualDetailsWidth + 1 : 0))
                 height: row.height
                 focus: true
                 // Arrow keys go through Selecting so Ctrl/Alt/Meta combos aren't taken by ListView.
@@ -1053,8 +1159,7 @@ FocusScope {
             Separator {
                 boundary: view.countShown
                 visible: view.trailing
-                x: row.at(row.width - view.detailsWidth - 1, 1)
-                transform: Translate { x: view.trailingSlide }
+                x: row.at(row.width - view.visualDetailsWidth - 1, 1)
             }
 
             // A look inside the selected folder; clicking in it goes there.
@@ -1063,8 +1168,7 @@ FocusScope {
                 width: view.detailsWidth
                 height: row.height
                 visible: view.showInside
-                x: row.at(row.width - width, width)
-                transform: Translate { x: view.trailingSlide }
+                x: row.at(row.width - view.visualDetailsWidth, width)
                 TapHandler {
                     acceptedButtons: Qt.RightButton
                     onTapped: (point) => {
@@ -1113,8 +1217,7 @@ FocusScope {
                 id: detailsColumn
                 active: view.hasDetails && view.selected.path !== undefined && view.selected.isDir !== true
                 visible: active
-                x: row.at(row.width - width, width)
-                transform: Translate { x: view.trailingSlide }
+                x: row.at(row.width - view.visualDetailsWidth, width)
                 width: view.detailsWidth
                 height: row.height
                 source: "PreviewPane.qml"
