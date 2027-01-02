@@ -1120,14 +1120,15 @@ FocusScope {
                 clip: true
                 // A search says it's looking until it finds something, or is done.
                 readonly property bool searching: backend.folder.loading && backend.folder.query.length > 0
+                readonly property bool pluginEmpty: !!(plugins.views[backend.path] && plugins.views[backend.path].empty)
                 visible: pane.viewMode !== "columns" && backend.folder.count === 0
                       && (!backend.folder.loading || searching) && backend.folder.error.length === 0
                 glyph: searching || backend.folder.query || backend.folder.narrow ? "search" : "folder"
+                showLabel: searching || !!(backend.folder.query || backend.folder.narrow) || pluginEmpty
                 text: searching ? qsTr("Searching…")
                     : backend.folder.query || backend.folder.narrow
                       ? qsTr("Nothing matches “%1”").arg(backend.folder.query || backend.folder.narrow)
-                    : plugins.views[backend.path] && plugins.views[backend.path].empty
-                      ? plugins.views[backend.path].empty : qsTr("This folder is empty")
+                    : pluginEmpty ? plugins.views[backend.path].empty : qsTr("This folder is empty")
                 color: theme.secondaryForeground
             }
 

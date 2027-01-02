@@ -11,10 +11,14 @@ Item {
     // "folder" prefers the active icon set's `folder-empty` SVG; "search" and
     // "warning" use Stash's matching line glyphs.
     property string glyph: "folder"
+    // Hide the redundant "Empty" word when the open empty-folder graphic
+    // already says it; still show search/no-match/error/plugin messages.
+    property bool showLabel: glyph !== "folder"
 
-    readonly property int iconSize: Math.max(48, Math.min(220,
-        Math.round(Math.min(width * 0.44, height * 0.34))))
-    readonly property bool showMark: height >= Math.round(80 * theme.textScale) && width >= 64
+    readonly property int iconSize: Math.max(64, Math.min(520,
+        Math.round(Math.min(width * 0.62, height * 0.56))))
+    readonly property bool showMark: height >= Math.round(72 * theme.textScale) && width >= 64
+    readonly property bool labelVisible: label.text.length > 0 && (!notice.showMark || notice.showLabel)
     readonly property string folderSvg: {
         if (glyph !== "folder")
             return ""
@@ -45,9 +49,8 @@ Item {
 
     Column {
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: notice.showMark ? -Math.round(notice.iconSize * 0.14) : 0
         width: Math.max(0, notice.width - 24)
-        spacing: Math.max(8, Math.round(notice.iconSize * 0.12))
+        spacing: 4
 
         Item {
             visible: notice.showMark
@@ -63,7 +66,7 @@ Item {
                 fillMode: Image.PreserveAspectFit
                 smooth: true
                 mipmap: true
-                sourceSize: Qt.size(notice.iconSize * 2, notice.iconSize * 2)
+                sourceSize: Qt.size(Math.min(1024, notice.iconSize * 2), Math.min(1024, notice.iconSize * 2))
                 opacity: 0.72
             }
 
@@ -81,12 +84,13 @@ Item {
 
         StashText {
             id: label
+            visible: notice.labelVisible
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             elide: Text.ElideRight
             maximumLineCount: 3
-            size: Math.max(12, Math.min(16, Math.round(notice.iconSize * 0.1)))
+            size: Math.max(12, Math.min(16, Math.round(notice.iconSize * 0.06)))
             color: theme.secondaryForeground
         }
     }

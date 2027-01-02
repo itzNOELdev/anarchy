@@ -1157,11 +1157,13 @@ FocusScope {
                 ColumnEmpty {
                     folder: backend.folder
                     readonly property bool searching: backend.folder.loading && backend.folder.query.length > 0
+                    readonly property bool pluginEmpty: !!(plugins.views[backend.path] && plugins.views[backend.path].empty)
                     visible: here.count === 0 && (!backend.folder.loading || searching) && backend.folder.error.length === 0
                     glyph: searching || backend.folder.query || backend.folder.narrow ? "search" : "folder"
+                    showLabel: searching || !!(backend.folder.query || backend.folder.narrow) || pluginEmpty
                     text: searching ? qsTr("Searching…")
                         : backend.folder.query || backend.folder.narrow ? qsTr("No matches")
-                        : plugins.views[backend.path] && plugins.views[backend.path].empty ? plugins.views[backend.path].empty : qsTr("Empty")
+                        : pluginEmpty ? plugins.views[backend.path].empty : qsTr("Empty")
                 }
             }
             // Interactive column dividers stacked above every column sibling so
@@ -1226,6 +1228,7 @@ FocusScope {
                     folder: inside.model
                     visible: inside.count === 0 && !inside.model.loading
                     glyph: inside.model.error.length > 0 ? "warning" : "folder"
+                    showLabel: inside.model.error.length > 0
                     text: inside.model.error.length > 0 ? inside.model.error : qsTr("Empty")
                 }
             }
