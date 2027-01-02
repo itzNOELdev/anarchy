@@ -813,13 +813,19 @@ FocusScope {
         color: theme.secondaryForeground
     }
 
-    // Single compact ancestor-stack rail reclaiming horizontal column width:
-    // displays a count badge and opens a crisp horizontal menu listing every
-    // collapsed ancestor (newest at the bottom, Home at the top).
+    // Single compact ancestor-fold rail reclaiming horizontal column width:
+    // the entire bar acts as the button, with one centered vertical fold line
+    // broken cleanly around the « chevron and collapsed count.
     Rectangle {
         id: ancestorRail
         objectName: "ancestorRail"
         readonly property bool shown: view.strips > 0
+        readonly property bool active: railHover.hovered || ancestorMenu.opened
+        readonly property color lineColor: active || view.lockedInCollapsed
+            ? Qt.alpha(theme.accent, active ? 0.30 : 0.22)
+            : Qt.alpha(theme.foreground, 0.09)
+        readonly property color fgColor: active || view.lockedInCollapsed
+            ? theme.accent : theme.foreground
         property real reveal: shown ? 1 : 0
         Behavior on reveal { NumberAnimation { duration: view.columnAnimDuration; easing.type: Easing.OutCubic } }
         visible: shown || reveal > 0.01
@@ -828,59 +834,83 @@ FocusScope {
         anchors.left: parent.left
         width: view.stripWidth
         height: view.height
-        color: Qt.alpha(theme.foreground, 0.025)
+        color: active ? Qt.alpha(theme.accent, 0.10) : Qt.alpha(theme.foreground, 0.02)
+        Behavior on color { ColorAnimation { duration: theme.reduceMotion ? 0 : 120 } }
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("%n collapsed ancestor folders", "", view.collapsedCount)
 
         onShownChanged: if (!shown && ancestorMenu.opened) ancestorMenu.close()
 
+        // Leading accent edge on hover/open (mirrors automatically in RTL).
+        Rectangle {
+            anchors.left: parent.left
+            width: 2
+            height: parent.height
+            color: theme.accent
+            opacity: ancestorRail.active ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: theme.reduceMotion ? 0 : 120 } }
+        }
+
+        // Trailing column separator.
         Rectangle {
             anchors.right: parent.right
             width: view.lockedInCollapsed ? 2 : 1
             height: parent.height
-            color: view.lockedInCollapsed ? theme.accent : Qt.alpha(theme.foreground, 0.12)
+            color: view.lockedInCollapsed ? theme.accent : ancestorRail.active ? Qt.alpha(theme.accent, 0.35) : Qt.alpha(theme.foreground, 0.12)
         }
 
+        // Single centered vertical fold rule above the indicator, kept clear of
+        // both the top edge and the chevron/count.
         Rectangle {
-            id: railButton
-            anchors.top: parent.top
-            anchors.topMargin: 6
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.max(20, view.stripWidth - 6)
-            height: railCol.implicitHeight + 10
-            radius: Math.min(5, theme.radius)
-            color: railHover.hovered || ancestorMenu.opened
-                   ? Qt.alpha(theme.accent, 0.16)
-                   : Qt.alpha(theme.foreground, 0.05)
+            anchors.top: parent.top
+            anchors.topMargin: 16
+            width: 1
+            height: Math.max(0, railCenter.y - 12 - y)
+            visible: height > 4
+            color: ancestorRail.lineColor
             Behavior on color { ColorAnimation { duration: theme.reduceMotion ? 0 : 120 } }
+        }
 
-            Column {
-                id: railCol
-                anchors.centerIn: parent
-                spacing: 3
-                Glyph {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: "layers"
-                    size: 13
-                    color: railHover.hovered || ancestorMenu.opened || view.lockedInCollapsed
-                           ? theme.accent : theme.foreground
-                }
-                StashText {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: String(view.collapsedCount)
-                    size: 10
-                    font.weight: Font.DemiBold
-                    color: railHover.hovered || ancestorMenu.opened || view.lockedInCollapsed
-                           ? theme.accent : theme.secondaryForeground
-                }
-                Glyph {
-                    visible: view.lockedInCollapsed
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: "lock"
-                    size: 9
-                    color: theme.accent
-                }
+        Column {
+            id: railCenter
+            anchors.centerIn: parent
+            spacing: 4
+            Glyph {
+                anchors.horizontalCenter: parent.horizontalCenter
+                name: "chevrons-left"
+                size: 13
+                rotation: view.LayoutMirroring.enabled ? 180 : 0
+                opacity: ancestorRail.active || view.lockedInCollapsed ? 1 : 0.72
+                color: ancestorRail.fgColor
             }
+            StashText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: String(view.collapsedCount)
+                size: 11
+                font.weight: Font.DemiBold
+                opacity: ancestorRail.active || view.lockedInCollapsed ? 1 : 0.82
+                color: ancestorRail.active || view.lockedInCollapsed ? theme.accent : theme.secondaryForeground
+            }
+            Glyph {
+                visible: view.lockedInCollapsed
+                anchors.horizontalCenter: parent.horizontalCenter
+                name: "lock"
+                size: 9
+                color: theme.accent
+            }
+        }
+
+        // Matching vertical fold rule below the indicator, kept clear of both
+        // the chevron/count and the bottom edge.
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: railCenter.y + railCenter.height + 12
+            width: 1
+            height: Math.max(0, parent.height - 16 - y)
+            visible: height > 4
+            color: ancestorRail.lineColor
+            Behavior on color { ColorAnimation { duration: theme.reduceMotion ? 0 : 120 } }
         }
 
         StashToolTip {
