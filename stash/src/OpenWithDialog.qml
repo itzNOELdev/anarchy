@@ -12,8 +12,15 @@ StashDialog {
 
     // The file to open, and its type when the menu knew it.
     property string path: ""
-    // {id, name, isDefault}, the type's apps first, then the rest by name.
+    // {id, name, icon, isDefault}, the type's apps first, then the rest by name.
     property var apps: []
+    function appIconSource(icon) {
+        if (!icon)
+            return ""
+        if (icon.startsWith("/"))
+            return "file://" + encodeURI(icon)
+        return "image://native-icon/" + theme.iconRevision + "/" + icon
+    }
     property int current: 0
     readonly property int rowHeight: Math.round(34 * theme.textScale)
     readonly property var shown: {
@@ -88,15 +95,42 @@ StashDialog {
             height: dialog.rowHeight
             radius: Math.min(4, theme.radius)
             color: index === dialog.current ? Qt.alpha(theme.accent, 0.18) : "transparent"
-            StashText {
+            RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 12
+                anchors.leftMargin: 10
                 anchors.rightMargin: 12
-                horizontalAlignment: Text.AlignLeft
-                verticalAlignment: Text.AlignVCenter
-                text: modelData.isDefault ? qsTr("%1 (default)").arg(modelData.name) : modelData.name
-                color: index === dialog.current ? theme.brightForeground : theme.foreground
-                elide: Text.ElideRight
+                spacing: 10
+                Item {
+                    readonly property int iconPx: Math.round(20 * theme.textScale)
+                    implicitWidth: iconPx
+                    implicitHeight: iconPx
+                    Layout.alignment: Qt.AlignVCenter
+                    Image {
+                        id: appIconImg
+                        anchors.fill: parent
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        mipmap: true
+                        sourceSize: Qt.size(parent.iconPx * 2, parent.iconPx * 2)
+                        source: dialog.appIconSource(modelData.icon || "")
+                        visible: status === Image.Ready
+                    }
+                    Glyph {
+                        anchors.centerIn: parent
+                        visible: appIconImg.status !== Image.Ready
+                        name: "executable"
+                        size: 16
+                        color: theme.secondaryForeground
+                    }
+                }
+                StashText {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignLeft
+                    verticalAlignment: Text.AlignVCenter
+                    text: modelData.isDefault ? qsTr("%1 (default)").arg(modelData.name) : modelData.name
+                    color: index === dialog.current ? theme.brightForeground : theme.foreground
+                    elide: Text.ElideRight
+                }
             }
             // A click picks without taking the keyboard from the field, so
             // typing still narrows the list; a double click opens at once.

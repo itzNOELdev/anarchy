@@ -3282,6 +3282,16 @@ static QString appName(GAppInfo *app) {
     return cache.editorName.isEmpty() ? own : cache.editorName;
 }
 
+static QString appIcon(GAppInfo *app) {
+    GIcon *icon = g_app_info_get_icon(app);
+    if (!icon)
+        return {};
+    char *raw = g_icon_to_string(icon);
+    const QString result = raw ? QString::fromUtf8(raw) : QString();
+    g_free(raw);
+    return result;
+}
+
 // Default GAppInfo for `mime` (caller unrefs), or null.
 static GAppInfo *defaultAppInfo(const QString &mime) {
     char *type = g_content_type_from_mime_type(mime.toUtf8().constData());
@@ -3377,7 +3387,7 @@ QVariantList FileOps::appsFor(const QString &path, const QString &knownMime) con
         // even a hidden one (Reynard's editor handler), so it can be named.
         if (!g_app_info_should_show(info) && id != defaultId)
             continue;
-        const QVariantMap app{{"id", id}, {"name", appName(info)}, {"isDefault", id == defaultId}};
+        const QVariantMap app{{"id", id}, {"name", appName(info)}, {"icon", appIcon(info)}, {"isDefault", id == defaultId}};
         if (id == defaultId)
             apps.prepend(app);
         else
@@ -3416,7 +3426,7 @@ QVariantList FileOps::allApps(const QString &path, const QString &knownMime) con
             if (id.isEmpty() || ids.contains(id))
                 continue;
             ids.insert(id);
-            apps << QVariantMap{{"id", id}, {"name", appName(info)}};
+            apps << QVariantMap{{"id", id}, {"name", appName(info)}, {"icon", appIcon(info)}};
         }
         g_list_free_full(all, g_object_unref);
         std::sort(apps.begin(), apps.end(), [](const QVariant &a, const QVariant &b) {
