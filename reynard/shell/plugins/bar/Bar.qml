@@ -2049,7 +2049,8 @@ BarHost {
     // before it maps (see BarModel.cutoutPending), so it maps at its floor
     // instead of growing once the windows are laid out. The wait ends once, for
     // good: when the mode settles it, or after two seconds without one.
-    visible: cutoutWaitOver || !cutoutPending
+    property bool axisResetting: false
+    visible: !axisResetting && (cutoutWaitOver || !cutoutPending)
     // An explicit zone instead of Auto, so it moves with the surface's
     // thickness in the same commit (settle below).
     exclusionMode: root.barHidden ? ExclusionMode.Ignore : ExclusionMode.Normal
@@ -2128,6 +2129,19 @@ BarHost {
     readonly property bool resizeDue: presented && (root.vertical !== surfaceVertical || thickness !== surfaceThickness)
 
     function holdSurface() {
+      const nextVertical = root.position === "left" || root.position === "right"
+      // Quickshell sends set_size before set_anchor when switching axes, so a
+      // render-thread wl_surface.commit() in between can trigger a fatal
+      // wlr-layer-shell protocol error (y == 0 without top+bottom, or x == 0
+      // without left+right). Recreate the layer surface across axis swaps so
+      // the new size and anchor are always paired before the first commit.
+      if (presented && nextVertical !== surfaceVertical && visible) {
+        axisResetting = true
+        surfaceEdge = root.position
+        surfaceThickness = thickness
+        Qt.callLater(function() { barWindow.axisResetting = false })
+        return
+      }
       surfaceEdge = root.position
       surfaceThickness = thickness
     }

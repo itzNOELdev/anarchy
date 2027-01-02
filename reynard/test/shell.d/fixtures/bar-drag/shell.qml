@@ -167,6 +167,10 @@ ShellRoot {
       mutator(copy)
       config = copy
     }
+
+    function firstPartyServiceFor(id) {
+      return null
+    }
   }
 
   TestCase {
