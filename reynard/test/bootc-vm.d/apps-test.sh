@@ -115,9 +115,14 @@ sleep 1
 qmp screenshot "$out/stash.png"
 close_windows '^stash$'
 
-# 5. Editor hotkey opens packaged Neovim.
+# 5. Neovim installs, takes Reynard's setup, and the editor hotkey opens it.
+check "Neovim installs and takes Reynard's setup" session_vm bash -ec '
+  reynard-software install nvim
+  timeout 60 script -qec "nvim +qa" /dev/null >/dev/null
+  test -f "$HOME/.config/nvim/lua/plugins/all-themes.lua"
+'
 qmp keys meta_l-shift-n
-check "SUPER+SHIFT+N opens packaged Neovim" wait_for 20 window_exists '^org\.reynard\.nvim$'
+check "SUPER+SHIFT+N opens Neovim" wait_for 20 window_exists '^org\.reynard\.nvim$'
 sleep 1
 qmp screenshot "$out/nvim.png"
 close_windows '^org\.reynard\.nvim$'
@@ -159,7 +164,7 @@ session_vm bash -ec 'nohup xdg-open "$HOME/sample.pdf" >/dev/null 2>&1 &'
 check "xdg-open opens .pdf in Papers" wait_for 25 window_exists '^org\.gnome\.Papers$'
 close_windows '^org\.gnome\.Papers$'
 
-# 7. Neovim edits offline with empty user caches and fresh setup state.
+# 7. Neovim edits offline with empty user caches.
 check "Neovim edits offline with empty caches" session_vm bash -ec '
   rm -rf "$HOME/.cache/nvim" "$HOME/.local/state/nvim"
   printf "before\n" >"$HOME/offline.txt"

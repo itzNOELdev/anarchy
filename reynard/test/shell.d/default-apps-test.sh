@@ -68,6 +68,10 @@ case $installer in
       [[ ${REYNARD_TEST_DETECT_ID:-} == "$2" ]]
       exit $?
     fi
+    if [[ ${1:-} == "installed" ]]; then
+      for id in "${@:2}"; do [[ ! -e $REYNARD_TEST_INSTALLED_DIR/$id ]] || echo "$id"; done
+      exit 0
+    fi
     [[ ${1:-} == "install" ]] || exit 1
     software_id=$2
     printf 'software:%s\n' "$software_id" >>"$REYNARD_TEST_INSTALL_LOG"
@@ -252,7 +256,6 @@ pass "the terminals' font and size are kept outside the user's configs"
 
 for entry in "${editor_cases[@]}"; do
   read -r selection command installer <<<"$entry"
-  [[ $selection == "nvim" ]] && continue
   rm -f "$installed_dir/$command"
   : >"$install_log"
   reynard-default-editor --install "$selection"
@@ -260,17 +263,6 @@ for entry in "${editor_cases[@]}"; do
   [[ $(reynard-default-editor) == "$selection" ]] || fail "$selection becomes the default editor after installation"
 done
 pass "editor defaults install every missing editor before selection"
-
-# Neovim is part of the base image, not a package reynard-software installs.
-rm -f "$installed_dir/nvim"
-: >"$install_log"
-if output=$(reynard-default-editor --install nvim 2>&1); then
-  fail "a missing Neovim is not treated as an installable package"
-fi
-[[ $output == *"ships in the base image"* ]] ||
-  fail "a missing Neovim explains that it ships in the base image"
-[[ ! -s $install_log ]] || fail "a missing Neovim never reaches the software installer"
-: >"$installed_dir/nvim"
 
 # A Flatpak editor has no native command, but catalog detection still selects it.
 rm -f "$installed_dir/code"
@@ -290,7 +282,7 @@ pass "a detected Flatpak editor is selected without a native command"
 reynard-default-editor vim
 rm -f "$installed_dir/vim"
 [[ $(reynard-default-editor) == "nvim" ]] ||
-  fail "a removed default editor reports nvim, the fallback that launches"
+  fail "a removed default editor reports an installed one, which launches"
 [[ $(<"$test_home/.local/state/reynard/defaults/editor") == "vim" ]] ||
   fail "reporting the fallback leaves the stored editor choice alone"
 : >"$installed_dir/vim"
@@ -615,7 +607,7 @@ test_files_cwd_opens_stash_in_dir() {
   pass "test_files_cwd_opens_stash_in_dir"
 }
 
-test_editor_launches_packaged_nvim() {
+test_editor_launches_nvim() {
   rm -f "$test_home/.local/state/reynard/defaults/editor"
   touch "$installed_dir/nvim" "$installed_dir/plain"
   : >"$t12_log"
@@ -623,13 +615,13 @@ test_editor_launches_packaged_nvim() {
   PATH="$t12_bin:$PATH"
   [[ $(reynard-default-editor) == "nvim" ]] || {
     PATH=$old_path
-    fail "test_editor_launches_packaged_nvim: expected unconfigured default editor to be nvim"
+    fail "test_editor_launches_nvim: expected unconfigured default editor to be nvim"
   }
   reynard-launch-editor --inline "$test_tmp/note.txt"
   PATH=$old_path
   grep -Fxq "nvim:-- $test_tmp/note.txt" "$t12_log" ||
-    fail "test_editor_launches_packaged_nvim: expected nvim launch" "$(cat "$t12_log")"
-  pass "test_editor_launches_packaged_nvim"
+    fail "test_editor_launches_nvim: expected nvim launch" "$(cat "$t12_log")"
+  pass "test_editor_launches_nvim"
 }
 
 test_editor_launches_flatpaks() {
@@ -687,7 +679,7 @@ test_browser_launches_helium
 test_user_default_browser_wins
 test_files_launches_stash
 test_files_cwd_opens_stash_in_dir
-test_editor_launches_packaged_nvim
+test_editor_launches_nvim
 test_editor_launches_flatpaks
 test_terminal_launches_ghostty
 

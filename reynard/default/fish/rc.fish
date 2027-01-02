@@ -122,9 +122,9 @@ function open
 end
 function n
     if test (count $argv) -eq 0
-        command nvim .
+        reynard-launch-nvim .
     else
-        command nvim $argv
+        reynard-launch-nvim $argv
     end
 end
 

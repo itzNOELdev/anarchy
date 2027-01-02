@@ -46,7 +46,7 @@ Windows folks: your Win + V clipboard history lives on `Super + Ctrl + V`, and i
 | Finder / File Explorer | Stash, on `Super + Shift + F`. See [desktop apps](20-guis.md#stash-files) |
 | Safari / Edge | Helium on `Super + Shift + Return`; pick another under _Setup > Default Apps_. See [browsers](18-browsers.md) |
 | Preview / Photos | Stash built-in previews (and Helium for PDFs). See [desktop apps](20-guis.md) |
-| TextEdit / Notepad | Neovim, on `Super + Shift + N`; pick another under _Setup > Default Apps_ |
+| TextEdit / Notepad | Your pick from _Install > Editor_, on `Super + Shift + N` |
 
 ### Some things really are different
 

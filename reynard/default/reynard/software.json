@@ -122,6 +122,13 @@
     "operations": ["install", "remove", "update"]
   },
   {
+    "id": "nvim",
+    "name": "Neovim",
+    "manager": "mise",
+    "ref": "neovim@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "vim",
     "name": "Vim",
     "manager": "mise",

@@ -163,7 +163,7 @@ def --wrapped lsa [...args: string] { ll ...$args }
 def --wrapped lt [...args: string] { ^eza --tree --level=2 --long --icons --git ...$args }
 def --wrapped lta [...args: string] { lt -a ...$args }
 def l. [] { ls -a | where name starts-with "." }
-def --wrapped n [...args: string] { if ($args | is-empty) { ^nvim . } else { ^nvim ...$args } }
+def --wrapped n [...args: string] { if ($args | is-empty) { ^reynard-launch-nvim . } else { ^reynard-launch-nvim ...$args } }
 def t [] { try { ^tmux attach } catch { ^tmux new -s Work } }
 def --wrapped a [...args: string] { ^$"($env.REYNARD_PATH)/bin/reynard-agent" --inline ...$args }
 def --wrapped cx [...args: string] { print -n "\e[2J\e[3J\e[H"; ^claude --permission-mode auto ...$args }

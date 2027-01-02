@@ -2,9 +2,9 @@
 
 Reynard is made for programming. This chapter covers the editors, language environments, Docker, and Git tools that are either installed already or one pick away in the Reynard menu.
 
-## Alternative Editors
+## Editors
 
-Reynard ships with [Neovim](30-neovim.md) preinstalled and configured as the default editor. If you prefer another editor, open the Reynard menu (`Super + Space`) and pick from _Install > Editor_: VSCode, VSCodium, Grok Build, RSCode, Zed, Sublime Text, Helix, Vim, and Emacs. Grok Build and RSCode (VS Code rebuilt in Rust, with extensions from Open VSX) come from [FlatPark](https://flatpark.org/) and are marked experimental.
+Reynard leaves the choice of editor to you, so none is preinstalled. [Neovim](30-neovim.md) comes with a complete setup of ours once you install it. Open the Reynard menu (`Super + Space`) and pick from _Install > Editor_: Neovim, VSCode, VSCodium, Grok Build, RSCode, Zed, Sublime Text, Helix, Vim, and Emacs. Grok Build and RSCode (VS Code rebuilt in Rust, with extensions from Open VSX) come from [FlatPark](https://flatpark.org/) and are marked experimental.
 
 For additional CLI tools not preinstalled or listed in _Install_, use [Homebrew](https://brew.sh/) (`brew install <formula>`), [Mise](https://mise.jdx.dev/), or Flatpak. See [installing and removing software](17-other-packages.md).
 

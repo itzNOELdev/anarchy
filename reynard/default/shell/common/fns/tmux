@@ -65,7 +65,7 @@ tds() {
   diff_pane=$(tmux split-window -h -p 50 -t "$editor_pane" -c "$current_dir" -P -F '#{pane_id}')
   opencode_pane=$(tmux split-window -h -p 50 -t "$terminal_pane" -c "$current_dir" -P -F '#{pane_id}')
 
-  tmux send-keys -t "$editor_pane" -l "nvim ."
+  tmux send-keys -t "$editor_pane" -l "reynard-launch-nvim ."
   tmux send-keys -t "$editor_pane" C-m
   tmux send-keys -t "$diff_pane" -l "hunk diff --watch"
   tmux send-keys -t "$diff_pane" C-m

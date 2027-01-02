@@ -99,8 +99,7 @@ if [[ -n $browser && $browser != "reynard-browser.desktop" ]] && installed "$bro
 fi
 
 # The shipped browser is the pinned fallback ahead of the cache scan below
-# (whose order is not a choice): a removed default browser lands on Helium,
-# as a removed default editor lands on Neovim.
+# (whose order is not a choice): a removed default browser lands on Helium.
 if installed "helium.desktop"; then
   echo "helium.desktop"
   exit 0

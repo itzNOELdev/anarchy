@@ -16,66 +16,55 @@ esac
 
 terminal_editors="nvim vim vi nano micro hx helix fresh"
 
-if [[ -f $default_editor ]]; then
-  read -r editor <"$default_editor"
-else
-  editor="nvim"
-fi
-
-# The editor file stores canonical names (zed, sublime); the binaries are
-# zeditor and subl.
-case "$editor" in
+# Turns an editor's name into the command, or the Flatpak, that opens it. Fails
+# when it is not installed.
+find_editor() {
+  flatpak_app_id=""
+  editor=$1
+  case "$editor" in
   zed) editor="zeditor" ;;
   sublime) editor="subl" ;;
-esac
+  esac
 
-flatpak_app_id=""
-case "$editor" in
-code)
-  if reynard-cmd-missing code; then
-    flatpak_app_id="com.visualstudio.code"
+  # The Cursor agent can put a `cursor` of its own on PATH, so the app's Flatpak
+  # is the only one that counts.
+  if [[ $editor != "cursor" ]] && reynard-cmd-present "$editor"; then
+    return 0
   fi
-  ;;
-codium)
-  if reynard-cmd-missing codium; then
-    flatpak_app_id="com.vscodium.codium"
-  fi
-  ;;
-cursor)
-  # The Cursor agent can put a `cursor` of its own on PATH, so the app's
-  # Flatpak comes first.
-  flatpak_app_id="co.anysphere.cursor"
-  ;;
-rscode)
-  if reynard-cmd-missing rscode; then
-    flatpak_app_id="com.rokartur.rscode"
-  fi
-  ;;
-zeditor)
-  if reynard-cmd-missing zeditor; then
-    flatpak_app_id="dev.zed.Zed"
-  fi
-  ;;
-subl)
-  if reynard-cmd-missing subl; then
-    flatpak_app_id="com.sublimehq.SublimeText"
-  fi
-  ;;
-emacs)
-  if reynard-cmd-missing emacs; then
-    flatpak_app_id="org.gnu.emacs"
-  fi
-  ;;
-esac
 
-# A flatpak-only editor whose app was removed falls back to nvim like a
-# missing native editor, instead of failing in flatpak run.
-if [[ -n $flatpak_app_id ]] && ! flatpak info "$flatpak_app_id" >/dev/null 2>&1; then
-  flatpak_app_id=""
+  case "$editor" in
+  code) flatpak_app_id="com.visualstudio.code" ;;
+  codium) flatpak_app_id="com.vscodium.codium" ;;
+  cursor) flatpak_app_id="co.anysphere.cursor" ;;
+  rscode) flatpak_app_id="com.rokartur.rscode" ;;
+  zeditor) flatpak_app_id="dev.zed.Zed" ;;
+  subl) flatpak_app_id="com.sublimehq.SublimeText" ;;
+  emacs) flatpak_app_id="org.gnu.emacs" ;;
+  *) return 1 ;;
+  esac
+  flatpak info "$flatpak_app_id" >/dev/null 2>&1
+}
+
+editor=""
+if [[ -f $default_editor ]]; then
+  read -r editor <"$default_editor"
 fi
 
-if [[ -z $flatpak_app_id ]] && ! reynard-cmd-present "$editor"; then
-  editor="nvim"
+# No choice, or one that was removed since: any editor that is installed.
+if [[ -z $editor ]] || ! find_editor "$editor"; then
+  editor=$(reynard-default-editor)
+  if [[ -n $editor ]]; then
+    find_editor "$editor"
+  elif [[ $inline == "true" && ! -d ${1:-} ]]; then
+    # git and sudoedit wait for this command, so they get the vi every system
+    # has, which can't open a folder.
+    editor="vi"
+  else
+    reynard-notification-send -g 󰏫 "$(reynard-i18n editor.none)" "$(reynard-i18n editor.noneBody)" \
+      --action "$(reynard-i18n editor.install)" reynard-menu summon install.editor \
+      --action "$(reynard-i18n editor.close)" true
+    exit 1
+  fi
 fi
 
 # A window editor can't open in a terminal, nor in a session without a display

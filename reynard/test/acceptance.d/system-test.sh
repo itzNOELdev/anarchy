@@ -13,9 +13,6 @@ verify_defaults() {
   [[ $(reynard-default-terminal) == "ghostty" ]] || fail "Ghostty is the default terminal"
   pass "Ghostty is the default terminal"
 
-  [[ $(reynard-default-editor) == "nvim" ]] || fail "Neovim is the default editor"
-  pass "Neovim is the default editor"
-
   [[ $(reynard-theme-current) != "Unknown" ]] || fail "a current theme is configured"
   pass "a current theme is configured"
 
@@ -70,9 +67,6 @@ verify_runtime_tools() {
     fi
     pass "Docker is installed but unreachable by the desktop user without elevation"
   fi
-
-  nvim --headless '+qa' >/dev/null 2>&1 || fail "Neovim starts headlessly"
-  pass "Neovim starts headlessly"
 
   timeout 10 fastfetch --pipe false >/dev/null 2>&1 || fail "Fastfetch can read system information"
   pass "Fastfetch can read system information"

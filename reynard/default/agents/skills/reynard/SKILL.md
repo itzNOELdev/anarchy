@@ -104,7 +104,7 @@ Reynard is built on:
 | **Ghostty** (default), foot, Kitty | Terminals | `~/.config/<terminal>/` |
 | **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
 
-The default apps are Ghostty, Helium (browser), Neovim (editor), and Stash (files); [`apps.md`](apps.md) has the full list and how to change each.
+The default apps are Ghostty, Helium (browser), and Stash (files), with an editor for the user to pick; [`apps.md`](apps.md) has the full list and how to change each.
 
 ## Command Discovery
 

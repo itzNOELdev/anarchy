@@ -8,7 +8,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 |------|---------|----------------|
 | Terminal | Ghostty | `reynard default terminal <foot\|ghostty\|kitty>` |
 | Browser | Helium | `reynard default browser <chromium\|chrome\|brave\|brave-origin\|edge\|firefox\|zen\|ladybird>` |
-| Editor (GUI and `$EDITOR`) | Neovim | `reynard default editor <nvim\|code\|cursor\|zed\|sublime\|helix\|vim\|emacs>` |
+| Editor (GUI and `$EDITOR`) | None until one is installed (`vi` for `$EDITOR` until then) | `reynard default editor <nvim\|code\|cursor\|zed\|sublime\|helix\|vim\|emacs>` |
 | Dictation | Voxtype | `reynard dictation model high` |
 | Coding agent | chosen at first use | `reynard default agent <claude\|codex\|opencode\|pi\|...>` |
 | Quake console | a terminal | `reynard default qconsole <terminal\|agent>` |

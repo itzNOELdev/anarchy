@@ -36,7 +36,6 @@ launch_and_verify() {
 # name|command|window class regex|launch timeout
 apps='terminal|ghostty|^com\.mitchellh\.ghostty$
 browser|helium --new-window|^helium$
-neovim|xdg-terminal-exec --app-id=org.reynard.nvim nvim|org.reynard.nvim
 files|stash|^stash$'
 
 status=0

@@ -12,35 +12,35 @@ fi
 
 editor_file="$HOME/.local/state/reynard/defaults/editor"
 
+# The command and the catalog entry of an editor, as the editor file names it.
+editor_names() {
+  binary=$1 software_id=$1
+  case "$1" in
+  code) software_id="vscode" ;;
+  codium) software_id="vscodium" ;;
+  sublime) binary="subl" ;;
+  zed) binary="zeditor" ;;
+  esac
+}
+
 if (($# == 0)); then
   if [[ -f $editor_file ]]; then
     read -r editor <"$editor_file"
   fi
 
-  # Report the editor that will actually launch, as reynard-launch-editor
-  # falls back: the stored choice while it is installed (native binary, or
-  # Flatpak detection for the editors that ship that way), nvim once it has
-  # been removed. The stored choice itself is left alone.
-  selection="${editor:-nvim}"
-  case "$selection" in
-  code) binary="code"; software_id="vscode" ;;
-  codium) binary="codium"; software_id="vscodium" ;;
-  sublime) binary="subl"; software_id="sublime" ;;
-  emacs) binary="emacs"; software_id="emacs" ;;
-  cursor) binary="cursor"; software_id="cursor" ;;
-  rscode) binary="rscode"; software_id="rscode" ;;
-  zed) binary="zeditor"; software_id="zed" ;;
-  helix) binary="helix" ;;
-  vim) binary="vim" ;;
-  *) binary="nvim" ;;
-  esac
-  if reynard-cmd-missing "$binary"; then
-    if [[ -z ${software_id:-} ]] || ! reynard-software detect "$software_id" >/dev/null 2>&1; then
-      echo "nvim"
+  # Report the editor that will actually launch: the stored choice while it is
+  # installed (native binary, or Flatpak detection for the editors that ship that
+  # way), and otherwise the first one that is, or nothing. The stored choice
+  # itself is left alone.
+  if [[ -n ${editor:-} ]]; then
+    editor_names "$editor"
+    if ! reynard-cmd-missing "$binary" || reynard-software detect "$software_id" >/dev/null 2>&1; then
+      echo "$editor"
       exit 0
     fi
   fi
-  echo "$selection"
+  reynard-software installed nvim vscode vscodium zed sublime helix vim cursor rscode emacs |
+    sed -n '1{s/^vscode$/code/;s/^vscodium$/codium/;p}'
   exit 0
 fi
 
@@ -61,13 +61,7 @@ nvim) selection="nvim"; editor="nvim"; software_id="nvim"; name="Neovim"; glyph=
   ;;
 esac
 
-# The editor file stores canonical names (zed, sublime); the binaries are
-# zeditor and subl.
-case "$editor" in
-zed) binary="zeditor" ;;
-sublime) binary="subl" ;;
-*) binary="$editor" ;;
-esac
+editor_names "$editor"
 
 editor_installed() {
   if ! reynard-cmd-missing "$binary"; then
@@ -88,15 +82,7 @@ if ! editor_installed; then
   if [[ $installing == "false" ]]; then
     exec reynard-launch-floating-terminal-with-presentation reynard-default-editor --install "$selection"
   else
-    case "$selection" in
-    nvim)
-      echo "$name ships in the base image and is not installed on this system." >&2
-      exit 1
-      ;;
-    *)
-      reynard-software install "$software_id" || exit 1
-      ;;
-    esac
+    reynard-software install "$software_id" || exit 1
   fi
 fi
 

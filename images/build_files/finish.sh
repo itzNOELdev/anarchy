@@ -14,7 +14,7 @@ plymouth-set-default-theme reynard
 rm -rf /usr/share/plymouth/themes/{charge,details,spinner,text,tribar}
 
 # Launchers for what is a command, or part of something else.
-rm -f /usr/share/applications/{input-remapper-gtk,envy24control,hdajackretask,hwmixvolume,hdspmixer,echomixer,hdspconf,btop,nvim,yazi,nvtop,looking-glass-client}.desktop
+rm -f /usr/share/applications/{input-remapper-gtk,envy24control,hdajackretask,hwmixvolume,hdspmixer,echomixer,hdspconf,btop,yazi,nvtop,looking-glass-client}.desktop
 
 # Programs installed in /opt belong to the image: they move under /usr, and
 # links in the writable /opt lead there.

@@ -83,7 +83,7 @@ alias ic='tdl c'
 alias ix='tdl cx'
 alias icx='tdl c cx'
 alias mup='MISE_MINIMUM_RELEASE_AGE=0 mise up'
-n() { if [ "$#" -eq 0 ]; then command nvim . ; else command nvim "$@"; fi; }
+n() { if [ "$#" -eq 0 ]; then reynard-launch-nvim . ; else reynard-launch-nvim "$@"; fi; }
 
 # Git
 alias g='git'

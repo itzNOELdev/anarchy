@@ -103,7 +103,7 @@ SHELLS=(
 )
 
 COMMANDS=(
-  aria2 bat eza fzf gum dust btop curl neovim zfetch zoxide fd-find ripgrep starship trash-cli
+  aria2 bat eza fzf gum dust btop curl zfetch zoxide fd-find ripgrep starship trash-cli
   git git-lfs git-credential-libsecret gcc rar tar zip cpio file just make zstd wget2
   unzip glibc rsync sqlite procps-ng wget2-libs wget2-wget
 )

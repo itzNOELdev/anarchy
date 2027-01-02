@@ -129,44 +129,66 @@ setsid_argv=$(<"$setsid_calls")
   fail "launch-editor separates a graphical editor path from editor options" "$setsid_argv"
 pass "launch-editor separates a graphical editor path from editor options"
 
-# A removed flatpak editor (code with no flatpak app either) falls back to
-# Neovim like a missing native editor, instead of failing in flatpak run.
+# A removed Flatpak editor gives way to one that is installed, instead of failing
+# in flatpak run.
 rm -f "$mock_bin/code"
-cat >"$mock_bin/reynard-cmd-missing" <<'STUB'
-#!/bin/bash
-
-[[ ${1:-} == code ]]
-STUB
-cat >"$mock_bin/reynard-cmd-present" <<'STUB'
-#!/bin/bash
-
-[[ ${1:-} == code ]] && exit 1
-command -v "$1" >/dev/null 2>&1
-STUB
 cat >"$mock_bin/flatpak" <<'STUB'
 #!/bin/bash
 
 exit 1
 STUB
-chmod +x "$mock_bin/reynard-cmd-missing" "$mock_bin/reynard-cmd-present" "$mock_bin/flatpak"
+cat >"$mock_bin/reynard-software" <<'STUB'
+#!/bin/bash
 
-HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 REYNARD_TEST_EDITOR_CALLS="$editor_calls" \
-  "$ROOT/bin/reynard-launch-editor" --inline -cquit
+[[ $1 == "installed" && -n ${REYNARD_TEST_EDITOR:-} ]] && echo "$REYNARD_TEST_EDITOR"
+STUB
+cat >"$mock_bin/reynard-cmd-missing" <<'STUB'
+#!/bin/bash
 
+[[ ${1:-} == code || ( ${1:-} == nvim && -z ${REYNARD_TEST_EDITOR:-} ) ]]
+STUB
+printf '#!/bin/bash\n! reynard-cmd-missing "$@"\n' >"$mock_bin/reynard-cmd-present"
+cp "$mock_bin/reynard-launch-tui" "$mock_bin/reynard-notification-send"
+cat >"$mock_bin/vi" <<'STUB'
+#!/bin/bash
+
+: "${REYNARD_TEST_EDITOR_CALLS:?}"
+printf '<vi>\n' >"$REYNARD_TEST_EDITOR_CALLS"
+printf '<%s>\n' "$@" >>"$REYNARD_TEST_EDITOR_CALLS"
+STUB
+chmod +x "$mock_bin"/{flatpak,vi,reynard-software,reynard-cmd-missing,reynard-cmd-present}
+run_editor() {
+  : >"$editor_calls"
+  HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 REYNARD_TEST_EDITOR_CALLS="$editor_calls" \
+    "$ROOT/bin/reynard-launch-editor" "$@"
+}
+
+REYNARD_TEST_EDITOR=nvim run_editor --inline -cquit
 editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<-->\n<-cquit>' ]] ||
-  fail "launch-editor falls back to Neovim when the flatpak default editor was removed" "$editor_argv"
-pass "launch-editor falls back to Neovim when the flatpak default editor was removed"
-rm -f "$mock_bin/reynard-cmd-missing" "$mock_bin/reynard-cmd-present" "$mock_bin/flatpak"
+  fail "launch-editor opens an installed editor when the default one was removed" "$editor_argv"
+pass "launch-editor opens an installed editor when the default one was removed"
 
-# Neovim is the default without a saved choice, and a window editor opens as
-# an app, or falls back to vi without a display or with --terminal.
-rm -f "$fake_home/.local/state/reynard/defaults/editor"
+# The image has no editor of its own. Opening a file offers to install one, while
+# git and sudoedit, which wait for the command, get vi.
+run_editor -cquit && fail "launch-editor fails when there is no editor to open"
+editor_argv=$(<"$editor_calls")
+[[ $editor_argv == *$'\n<reynard-menu>\n<summon>\n<install.editor>\n'* ]] ||
+  fail "launch-editor offers the editors to install when there is none" "$editor_argv"
+run_editor --inline -cquit
+editor_argv=$(<"$editor_calls")
+[[ $editor_argv == $'<vi>\n<-->\n<-cquit>' ]] || fail "launch-editor --inline uses vi when there is no editor" "$editor_argv"
+pass "launch-editor offers to install an editor when there is none, and uses vi where a command waits for it"
+rm -f "$mock_bin"/{flatpak,vi,reynard-software,reynard-cmd-missing,reynard-cmd-present,reynard-notification-send}
+
+# A window editor opens as an app, or falls back to vi without a display or with
+# --terminal.
+printf 'nvim\n' >"$fake_home/.local/state/reynard/defaults/editor"
 HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 REYNARD_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/reynard-launch-editor" --inline -cquit
 editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<-->\n<-cquit>' ]] ||
-  fail "launch-editor runs Neovim inline as the default editor" "$editor_argv"
+  fail "launch-editor runs a terminal editor inline" "$editor_argv"
 
 printf 'zed\n' >"$fake_home/.local/state/reynard/defaults/editor"
 printf '#!/bin/bash\n' >"$mock_bin/zeditor"
@@ -208,7 +230,7 @@ editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<-->\n<-cquit>' ]] ||
   fail "launch-editor --terminal keeps a terminal editor inline" "$editor_argv"
 rm -f "$mock_bin/vi" "$fake_home/.local/state/reynard/defaults/editor"
-pass "launch-editor defaults to Neovim, opens a window editor as an app, and uses vi without a display or with --terminal"
+pass "launch-editor opens a window editor as an app, and uses vi without a display or with --terminal"
 
 hook_calls="$test_tmp/hook-calls"
 hook_home="$test_tmp/hook-home"

@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# reynard:summary=Open Neovim in this terminal, installing it the first time
+# reynard:args=[<path>...]
+
+if reynard-cmd-missing nvim; then
+  reynard-i18n nvim.installing
+  reynard-software install nvim || exit 1
+fi
+
+exec nvim "$@"

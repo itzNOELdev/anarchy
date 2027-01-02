@@ -8,7 +8,7 @@ Reynard comes in three editions, each with an optional `-nvidia` variant for ded
 
 | Image | Best for |
 | --- | --- |
-| `ghcr.io/reynard-linux/reynard-sx:latest` (`-nvidia`) | Everyone: the whole desktop, with Hyprland, Quickshell, Ghostty, Helium, Stash and Neovim |
+| `ghcr.io/reynard-linux/reynard-sx:latest` (`-nvidia`) | Everyone: the whole desktop, with Hyprland, Quickshell, Ghostty, Helium and Stash |
 | `ghcr.io/reynard-linux/reynard-gx:latest` (`-nvidia`) | Gaming: adds Steam, Wine, MangoHud, Gamescope and VR |
 | `ghcr.io/reynard-linux/reynard-dx:latest` (`-nvidia`) | Development: adds Docker, virtual machines (libvirt, QEMU, Incus) and local AI models (Ollama, llama.cpp, Whisper) |
 

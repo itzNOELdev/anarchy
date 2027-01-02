@@ -13,7 +13,7 @@ The _Install_ menu provides curated installers set up for Reynard: see [browsers
 
 ## Flatpak
 
-Graphical desktop applications (such as browsers, Signal, Slack, LocalSend, RetroArch, and Steam launchers) are installed via [Flatpak](https://flatpak.org/) from Flathub, for [everyone on the computer](48-sharing-a-computer.md#what-is-shared) when an administrator installs them and for one person otherwise, and a few more, marked experimental, from [FlatPark](https://flatpark.org/): some [AI apps](32-ai.md#desktop-apps), two [editors](31-development-tools.md#alternative-editors), and [DaVinci Resolve](#davinci-resolve). Flatpak apps appear automatically in the Reynard menu and app launcher (`Super + Alt + Space`) and are updated when you run `reynard update`.
+Graphical desktop applications (such as browsers, Signal, Slack, LocalSend, RetroArch, and Steam launchers) are installed via [Flatpak](https://flatpak.org/) from Flathub, for [everyone on the computer](48-sharing-a-computer.md#what-is-shared) when an administrator installs them and for one person otherwise, and a few more, marked experimental, from [FlatPark](https://flatpark.org/): some [AI apps](32-ai.md#desktop-apps), two [editors](31-development-tools.md#editors), and [DaVinci Resolve](#davinci-resolve). Flatpak apps appear automatically in the Reynard menu and app launcher (`Super + Alt + Space`) and are updated when you run `reynard update`.
 
 Installs from the menu run in the background, one at a time, with a notification that follows the download. Click it at the end to open a Flatpak app. If one fails, it says why, and offers to try again, show the log, or run it in a terminal. The few that ask a question or need your password open a terminal instead.
 
