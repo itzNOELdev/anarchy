@@ -124,7 +124,9 @@ Latest's code comes from GitHub over an encrypted connection, but the commits th
 
 ## Order of work
 
-Each step is committed by itself, with its tests passing. Nothing is pushed until the user does it, as a push is a release.
+Each step is committed by itself, with its tests passing. Nothing is pushed until the user says so, as a push is a release.
+
+It is done in two parts, with a stop between them for the user to try the first. Part one, steps 1 to 5, is complete on its own: packages added to and removed from the tested image, which is what most people need. Part two, steps 6 to 9, builds the whole system.
 
 1. The signature check (1), tried on the published image: ours is accepted, an unsigned one and one with another key are refused.
 2. The one thing not proven yet: an installed system, in a VM, switches to an image built on it, from our builds' own storage, restarts into it, and goes back (7). If `bootc` can't read from there, the builds go into the computer's ordinary root storage instead, under a name of their own. Nothing that follows is built before this works.
@@ -137,6 +139,24 @@ Each step is committed by itself, with its tests passing. Nothing is pushed unti
 9. The checks below in a VM, then the manual.
 
 The list of apps that may be removed, until the user changes it: Helium, Ghostty, Kitty, imv, mpv, Papers, KDE Partition Manager, Stash, Albino and the extra input methods. Each comes out without taking another of our packages along. Ghostty, Kitty and Foot can't all go, since one terminal has to stay.
+
+### Size
+
+An estimate from permissions for each user, which took about 750 lines, 40 files and 3 commits: this is about three times that, 2,000 to 2,500 lines with tests and documents, 60 files, 12 to 15 commits.
+
+| Step | Size | What is hard |
+| --- | --- | --- |
+| 1. Signature check | small | Written, not tried; kept in `git stash` |
+| 2. Proof in a VM | small, slow to run | May change where builds are stored |
+| 3. `dev try` and `link` | medium | `/etc/reynard.conf` goes everywhere |
+| 4. Package list | medium | What may be removed |
+| 5. Build and update | largest | Failed builds, disk space, going back |
+| 6. Latest and Dev | large | Building the apps on the user's computer |
+| 7. Own Containerfile | small | Carrying the list over |
+| 8. Settings | medium | Pictures first |
+| 9. VM checks, manual | slow to run | Each channel, there and back |
+
+On a computer, adding packages on Stable is one layer on the tested image. Latest and Dev build the whole system, which is about 12 GB unpacked for SX, and check first that there is room for it.
 
 ## Who may
 
