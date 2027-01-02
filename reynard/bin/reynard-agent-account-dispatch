@@ -15,13 +15,15 @@ dir="$HOME/.local/state/reynard/agent-accounts/bin"
 # The dispatcher is a symlink to the packaged exec, so the kernel resolves it
 # whatever the caller's PATH looks like — interactive shells keep bin/ off
 # PATH, and the symlink needs no PATH at all. Its target follows the same
-# REYNARD_PATH resolution as env-bootstrap: /etc/reynard.conf (written by
-# dev-link) wins over an inherited value, then the packaged default.
-reynard_conf="${REYNARD_AGENT_CONF:-/etc/reynard.conf}"
-if [[ -r $reynard_conf ]]; then
-  . "$reynard_conf"
+# per-account REYNARD_PATH resolution as env-bootstrap: /run/reynard/dev/<uid>
+# (try) wins over /etc/reynard/dev/<uid> (link), then the packaged default.
+reynard_resolved=""
+uid=$(id -u)
+if [[ ( -f /run/reynard/dev/$uid && ! -L /run/reynard/dev/$uid ) ||
+      ( -f /etc/reynard/dev/$uid && ! -L /etc/reynard/dev/$uid ) ]]; then
+  reynard_resolved=$(kiln dev resolve "$uid" 2>/dev/null || true)
 fi
-exec_path="${REYNARD_PATH:-/usr/share/reynard}/bin/reynard-agent-account-exec"
+exec_path="${reynard_resolved:-${REYNARD_PATH:-/usr/share/reynard}}/bin/reynard-agent-account-exec"
 
 agents=("$@")
 (( ${#agents[@]} )) || agents=(claude codex grok)

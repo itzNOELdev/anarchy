@@ -20,4 +20,19 @@ REPOS
 # Used by name (--enablerepo), for NVIDIA's packages alone.
 dnf5 config-manager addrepo --from-repofile=https://negativo17.org/repos/fedora-nvidia.repo
 dnf5 config-manager setopt fedora-nvidia.enabled=0 fedora-nvidia.priority=70
+# Optional build-only local RPM repo for Latest/Dev rebuilt apps (priority 1 beats all published repos).
+if [[ -d /local-rpms ]] && compgen -G '/local-rpms/*.rpm' >/dev/null; then
+  [[ -f /local-rpms/repodata/repomd.xml ]] || {
+    echo "Error: /local-rpms has RPMs without repodata/repomd.xml" >&2
+    exit 1
+  }
+  cat >/etc/yum.repos.d/reynard-local.repo <<'LOCALREPO'
+[reynard-local]
+name=Reynard local build RPMs
+baseurl=file:///local-rpms
+enabled=1
+gpgcheck=0
+priority=1
+LOCALREPO
+fi
 dnf5 -y makecache --refresh

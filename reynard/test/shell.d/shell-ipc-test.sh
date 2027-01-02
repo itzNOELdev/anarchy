@@ -213,11 +213,15 @@ pass "a call for another display does not reach this shell's socket"
 caller_root="$test_tmp/caller-root"
 session_root="$test_tmp/Reynard Dev"
 scratch_root="$test_tmp/scratch-root"
-conf_file="$test_tmp/reynard.conf"
+mkdir -p "$caller_root/shell" "$session_root/shell" "$scratch_root/shell" "$test_tmp/shell-bin" "$test_tmp/default/helpers"
 paths="$test_tmp/qs-paths"
-mkdir -p "$caller_root/shell" "$session_root/shell" "$scratch_root/shell"
 touch "$caller_root/shell/shell.qml" "$session_root/shell/shell.qml" "$scratch_root/shell/shell.qml"
-printf 'export REYNARD_PATH="%s"\n' "$caller_root" >"$conf_file"
+cp "$ROOT/bin/reynard-shell" "$test_tmp/shell-bin/reynard-shell"
+cat >"$stub_bin/kiln" <<SH
+#!/bin/bash
+printf '%s\n' "$caller_root"
+SH
+chmod +x "$stub_bin/kiln"
 
 cat >"$stub_bin/busctl" <<'SH'
 #!/bin/bash
@@ -234,11 +238,11 @@ session_call() {
   shift
   : >"$calls"
   : >"$paths"
-  timeout "${WATCHDOG:-5}" env -u WAYLAND_DISPLAY PATH="$stub_bin:$PATH" REYNARD_PATH="$target" REYNARD_CONF_FILE="$conf_file" \
+  timeout "${WATCHDOG:-5}" env -u WAYLAND_DISPLAY PATH="$stub_bin:$PATH" REYNARD_PATH="$target" \
     SESSION_REYNARD_PATH="${SESSION_REYNARD_PATH:-$session_root}" BUSCTL_MODE="${BUSCTL_MODE:-ok}" \
     XDG_RUNTIME_DIR="$run_dir" WAYLAND_DISPLAY="$display" QS_CALLS="$calls" QS_PATHS="$paths" QS_FAIL_PATH="${QS_FAIL_PATH:-}" \
     QS_MODE="${qs_mode:-}" REYNARD_SHELL_IPC_TIMEOUT="${IPC_TIMEOUT:-2s}" \
-    "$ROOT/bin/reynard-shell" "$@"
+    "$test_tmp/shell-bin/reynard-shell" "$@"
 }
 
 session_socket=$(XDG_RUNTIME_DIR="$run_dir" WAYLAND_DISPLAY="$display" shell_ipc_socket "$session_root")

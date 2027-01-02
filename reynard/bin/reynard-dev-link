@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# reynard:summary=Point Reynard at a local checkout after reboot
+# reynard:summary=Point your Reynard desktop at a local checkout across reboots
 # reynard:group=dev
-# reynard:args=<path-to-checkout> [--no-reboot]
-# reynard:examples=reynard dev link ~/reynard/reynard
+# reynard:args=<path-to-checkout|--migrate> [--no-reboot]
+# reynard:examples=reynard dev link ~/reynard
 
 set -euo pipefail
 
@@ -14,32 +14,24 @@ fi
 
 prompt_reboot=1
 
-# sudo resolves a bare command name against secure_path, never the caller's
-# PATH, so a dev-linked checkout is invisible to `sudo reynard-*`: a command the
-# package does not ship yet fails outright, and one it does ship silently runs
-# the packaged copy while every unprivileged call runs the checkout. Prepending
-# the checkout's bin keeps root on the code being edited — the same trust the
-# link already extends to every system script Reynard runs out of $REYNARD_PATH.
-sudoers_file="/etc/sudoers.d/reynard-dev-path"
-system_secure_path="/usr/local/sbin:/usr/local/bin:/usr/bin"
-
 if (( $# < 1 || $# > 2 )) || [[ $1 == "-h" || $1 == "--help" ]]; then
   cat <<USAGE
 Usage: reynard dev link <path-to-checkout> [--no-reboot]
+       reynard dev link --migrate [--no-reboot]
 
-Writes /etc/reynard.conf so REYNARD_PATH resolves to <path-to-checkout>
-after reboot. This intentionally does not rewrite the running Hyprland,
-systemd, shell, or app-launcher environment; reboot to make every layer agree.
+Writes /etc/reynard/dev/<uid> so REYNARD_PATH resolves to <path-to-checkout>
+from your next login until you run reynard dev unlink. Only affects your
+account; other users, the login screen, and system services keep the installed
+files.
 
-Affects only \$REYNARD_PATH-resolved trees: bin/, default/, shell/,
-themes/, applications/, config/. Files installed at fixed system paths
-(/etc/, /usr/lib/systemd/, udev rule bodies, /etc/skel after user
-creation) are baked into the container image and are NOT covered.
+If you also have a temporary override (reynard dev try), try takes precedence
+until reboot, after which the link applies again.
 
-Also writes $sudoers_file so sudo resolves reynard-*
-from the checkout instead of the packaged copies, and links every agent
-harness's Reynard skills to the checkout's. Those take effect immediately,
-no reboot needed.
+Accepts either a Reynard monorepo root (containing reynard/) or the desktop
+directory itself (containing bin/, default/, and shell/).
+
+Use --migrate to move an unambiguous legacy /etc/reynard.conf into your own
+per-account link (keeping a backup) and remove the old global sudoers drop-in.
 
 Use --no-reboot when another command will handle the reboot prompt.
 USAGE
@@ -50,68 +42,29 @@ if (( $# == 2 )); then
   if [[ $2 == "--no-reboot" ]]; then
     prompt_reboot=0
   else
-    echo "Usage: reynard dev link <path-to-checkout> [--no-reboot]" >&2
+    echo "Usage: reynard dev link <path-to-checkout|--migrate> [--no-reboot]" >&2
     exit 1
   fi
 fi
 
-reynard_conf_quote() {
-  local value="$1"
-  value=${value//\\/\\\\}
-  value=${value//\"/\\\"}
-  value=${value//\$/\\\$}
-  value=${value//\`/\\\`}
-  printf '"%s"' "$value"
-}
+helper_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+source "$helper_dir/../default/helpers/as-root.sh"
+admins_only
 
-# A double-quoted sudoers string takes a backslash escape for a literal
-# backslash or quote, and nothing else — a checkout path with a space in it is
-# already covered by the quotes.
-sudoers_quote() {
-  local value="$1"
-  value=${value//\\/\\\\}
-  value=${value//\"/\\\"}
-  printf '"%s"' "$value"
-}
-
-target=$(realpath -e "$1" 2>/dev/null) || {
-  echo "Error: path does not exist: $1" >&2
-  exit 1
-}
-
-for required in bin default shell; do
-  if [[ ! -d $target/$required ]]; then
-    echo "Warning: $target/$required not found — does this look like a Reynard source checkout?" >&2
+if [[ $1 == "--migrate" ]]; then
+  result=$("$helper_dir/reynard-dev-path-root" migrate)
+  target=$(jq -r '.migratedTo' <<<"$result")
+  backup=$(jq -r '.backup' <<<"$result")
+  echo "Migrated legacy /etc/reynard.conf (backup: $backup)"
+  if [[ $target == "/usr/share/reynard" ]]; then
+    echo "Your desktop will use the installed files at $target."
+  else
+    echo "Pointed your desktop at $target (from next login)"
   fi
-done
-
-# Staged and parsed before anything is installed: a sudoers file sudo refuses to
-# read takes every rule after it down with it, including the %wheel grant, and
-# the password prompt needed to undo that is on the other side of the breakage.
-staged_sudoers=$(mktemp)
-trap 'rm -f "$staged_sudoers"' EXIT
-
-{
-  printf 'Defaults secure_path='
-  sudoers_quote "$target/bin:$system_secure_path"
-  printf '\n'
-} >"$staged_sudoers"
-
-if ! visudo -cf "$staged_sudoers" >/dev/null; then
-  echo "Error: refusing to install an invalid $sudoers_file for $target" >&2
-  exit 1
+else
+  target=$("$helper_dir/reynard-dev-path-root" link "$1")
+  echo "Pointed your desktop at $target (from next login)"
 fi
-
-{
-  printf 'export REYNARD_PATH='
-  reynard_conf_quote "$target"
-  printf '\n'
-} | sudo tee /etc/reynard.conf >/dev/null
-
-sudo install -Dm440 -o root -g root "$staged_sudoers" "$sudoers_file"
-
-echo "Pointed Reynard at $target"
-echo "sudo now resolves reynard-* from $target/bin"
 
 # Agents read the skills of the code they run. The checkout's own command
 # does it, since the package's may predate it; a checkout older than the
@@ -124,8 +77,7 @@ if [[ -x $target/bin/reynard-agent-pi-defaults ]]; then
   "$target/bin/reynard-agent-pi-defaults" "$target"
 fi
 
-# The account dispatchers symlink into this tree's bin/ now, so rewrite them
-# at the checkout while the conf above already names it.
+# The account dispatchers symlink into this tree's bin/ now.
 if [[ -x $target/bin/reynard-agent-account-dispatch ]]; then
   "$target/bin/reynard-agent-account-dispatch"
 fi

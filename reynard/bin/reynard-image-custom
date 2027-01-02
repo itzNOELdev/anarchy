@@ -1,0 +1,153 @@
+#!/bin/bash
+
+# reynard:summary=Create, edit, disable, or re-enable a custom system Containerfile
+# reynard:group=image
+# reynard:args=[--off] [--yes]
+# reynard:examples=reynard image custom | reynard image custom --off
+
+set -euo pipefail
+
+helper_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+source "$helper_dir/../default/helpers/as-root.sh"
+
+off_flag=0
+yes_flag=0
+while (( $# > 0 )); do
+  case "$1" in
+    --off)
+      off_flag=1
+      shift
+      ;;
+    --yes | -y)
+      yes_flag=1
+      shift
+      ;;
+    -h | --help)
+      cat <<'USAGE'
+Usage: reynard image custom [--off] [--yes]
+
+Switches from the managed package list to your own Containerfile at
+/etc/reynard/image/Containerfile, carrying over existing additions and removals
+once. Re-running opens the existing file in your unprivileged editor and
+atomically saves the reviewed result after authentication.
+
+With --off, saves the recipe as /etc/reynard/image/Containerfile.off and
+restores your frozen package list immediately.
+USAGE
+      exit 0
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      exit 2
+      ;;
+  esac
+done
+
+admins_only
+
+if (( off_flag )); then
+  out=$("$helper_dir/reynard-image-root" custom-disable)
+  state=$(jq -r '.state' <<<"$out")
+  case "$state" in
+    disabled)
+      echo "Custom Containerfile saved to /etc/reynard/image/Containerfile.off."
+      echo "Your frozen package list (/etc/reynard/image/packages.json) is active again."
+      ;;
+    already_off)
+      echo "Custom Containerfile mode is already off."
+      ;;
+  esac
+  exit 0
+fi
+
+status_json=$(kiln custom status)
+state=$(jq -r '.state' <<<"$status_json")
+cf_path=$(jq -r '.path' <<<"$status_json")
+cf_off=$(jq -r '.offPath' <<<"$status_json")
+cur_sha=$(jq -r '.sha256' <<<"$status_json")
+
+if [[ $state == "off" ]]; then
+  echo "A saved custom Containerfile exists at $cf_off."
+  if (( ! yes_flag )); then
+    if reynard-cmd-present gum && [[ -t 0 ]]; then
+      gum confirm --default=false "Restore saved Containerfile unchanged?" || { echo "Cancelled."; exit 0; }
+    elif [[ -t 0 ]]; then
+      read -r -p "Restore saved Containerfile unchanged? [y/N] " reply
+      case "$reply" in y | Y | yes | YES) ;; *) echo "Cancelled."; exit 0 ;; esac
+    else
+      echo "Error: non-interactive re-enable requires --yes." >&2
+      exit 1
+    fi
+  fi
+  "$helper_dir/reynard-image-root" custom-enable >/dev/null
+  echo "Restored $cf_path unchanged."
+  exit 0
+fi
+
+if [[ $state == "none" ]]; then
+  pkgs_json=$(kiln status 2>/dev/null || echo '{"packages":{"add":[],"remove":[]}}')
+  add_list=$(jq -r '(.packages.add // []) | join(", ")' <<<"$pkgs_json")
+  rem_list=$(jq -r '(.packages.remove // []) | join(", ")' <<<"$pkgs_json")
+  cat <<WARN
+
+Converting to an own Containerfile ($cf_path):
+- This move goes one way: your current package list is copied into the new file once.
+- Afterward, 'reynard image add' and 'reynard image remove' refuse changes and point to $cf_path.
+- /etc/reynard/image/packages.json remains untouched and frozen if you later run 'reynard image custom --off'.
+- Nothing is ever parsed back from a Containerfile into JSON.
+WARN
+  [[ -z $add_list ]] || echo "  Carried additions: $add_list"
+  [[ -z $rem_list ]] || echo "  Carried removals:  $rem_list"
+  if [[ -z $add_list && -z $rem_list ]]; then
+    echo "  Carried packages:  (none — starter line will be commented out)"
+  fi
+  if (( ! yes_flag )); then
+    if reynard-cmd-present gum && [[ -t 0 ]]; then
+      gum confirm --default=false "Create $cf_path?" || { echo "Cancelled."; exit 0; }
+    elif [[ -t 0 ]]; then
+      read -r -p "Create $cf_path? [y/N] " reply
+      case "$reply" in y | Y | yes | YES) ;; *) echo "Cancelled."; exit 0 ;; esac
+    else
+      echo "Error: non-interactive conversion requires --yes." >&2
+      exit 1
+    fi
+  fi
+  "$helper_dir/reynard-image-root" custom-create >/dev/null
+  echo "Created $cf_path."
+  exit 0
+fi
+
+# state == "custom": edit a private unprivileged copy, then commit atomically with conflict check.
+tmp_edit=$(mktemp "${TMPDIR:-/tmp}/reynard-containerfile.XXXXXX")
+trap 'rm -f "$tmp_edit"' EXIT
+cp -- "$cf_path" "$tmp_edit"
+chmod 600 "$tmp_edit"
+before_edit_sha=$(sha256sum "$tmp_edit" | awk '{print $1}')
+
+editor=${VISUAL:-${EDITOR:-nvim}}
+if ! command -v "$editor" >/dev/null 2>&1; then
+  editor="vi"
+fi
+"$editor" "$tmp_edit"
+
+after_edit_sha=$(sha256sum "$tmp_edit" | awk '{print $1}')
+if [[ $after_edit_sha == "$before_edit_sha" ]]; then
+  echo "No changes made to $cf_path."
+  exit 0
+fi
+
+if (( ! yes_flag )); then
+  diff -u "$cf_path" "$tmp_edit" || true
+  if reynard-cmd-present gum && [[ -t 0 ]]; then
+    gum confirm --default=false "Save reviewed changes to $cf_path?" || { echo "Cancelled."; exit 0; }
+  elif [[ -t 0 ]]; then
+    read -r -p "Save reviewed changes to $cf_path? [y/N] " reply
+    case "$reply" in y | Y | yes | YES) ;; *) echo "Cancelled."; exit 0 ;; esac
+  else
+    echo "Error: non-interactive save requires --yes." >&2
+    exit 1
+  fi
+fi
+
+"$helper_dir/reynard-image-root" custom-commit "$cur_sha" <"$tmp_edit" >/dev/null
+echo "Saved $cf_path."

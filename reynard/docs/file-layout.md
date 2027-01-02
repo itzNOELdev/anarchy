@@ -8,7 +8,7 @@ Reynard ships as six immutable `x86_64` Fedora bootc images (`reynard-sx`, `reyn
 
 - **Image tree (`/usr/share/reynard/` and `/usr/lib/`)** — [`images/Containerfile`](../../images/Containerfile) and [`images/build_files/install-desktop.sh`](../../images/build_files/install-desktop.sh) install `bin/`, `default/`, `shell/`, `themes/`, `icons/`, `config/` (examples), `applications/`, `manual/`, and top-level artwork into `/usr/share/reynard/`. System-wide vendor units, drop-ins, fontconfig, MIME defaults, portals, and the `90reynard-splash` dracut module live under `/usr/lib/`, `/usr/share/`, and `/usr/libexec/reynard/`.
 - **System config (`/etc/`)** — [`images/system_files/`](../../images/system_files/) and `install-desktop.sh` place only files that upstream software reads from a fixed `/etc/` path (`greetd`, PAM rules, `sudoers.d`, `faillock.conf`, the browsers' `policies/managed/`, `xdg/` defaults, `environment`/`profile.d` bootstrap). The browser extensions, packed by [`images/build_files/browser-extensions/pack.py`](../../images/build_files/browser-extensions/pack.py), are in `/etc/reynard/browser-extensions/`, since a Flatpak browser can read `/etc` but not `/usr`. Nothing is written to `/etc/skel/`.
-- **Sibling apps (`reynard-pkgs`)** — Reynard's apps (`albino`, `backstage`, `burrow`, `collar`, `den`, `dook`, `jill`, `kit`, `mask`, `moult`, `pelt`, `perk`, `roam`, `rouse`, `snare`, `stash`, `trail`, `warren`, `reynard-nvim`) are built as RPM packages from their directories in this repository and installed during [`images/build_files/packages.sh`](../../images/build_files/packages.sh).
+- **Sibling apps (`reynard-pkgs`)** — Reynard's apps (`albino`, `backstage`, `burrow`, `collar`, `den`, `dook`, `jill`, `kiln`, `kit`, `mask`, `moult`, `pelt`, `perk`, `roam`, `rouse`, `snare`, `stash`, `trail`, `warren`, `reynard-nvim`) are built as RPM packages from their directories in this repository and installed during [`images/build_files/packages.sh`](../../images/build_files/packages.sh).
 
 Repo-only directories (`reynard/docs/`, `reynard/agents/`, `reynard/test/`, repository `docs/`) are not installed into `/usr/share/reynard/`.
 
@@ -29,8 +29,12 @@ repo path                                        installed in image
 ─────────────────────────────────────────────    ───────────────────────────────────────────────
 reynard/bin/, default/, shell/, themes/,
   icons/, config/, applications/, *.svg, *.txt ─► /usr/share/reynard/
-/usr/bin/reynard wrapper                       ─► /usr/bin/reynard     (execs /usr/share/reynard/bin/reynard)
-source commit + hash of the package list       ─► /usr/share/reynard/build-id
+packaging/runner/                                ─► /usr/share/reynard-packaging/runner/
+/usr/bin/reynard wrapper                         ─► /usr/bin/reynard     (execs /usr/share/reynard/bin/reynard)
+source commit + hash of the package list         ─► /usr/share/reynard/build-id
+build-only repos & overrides (saved by finish.sh) ─► /usr/share/reynard/image/repos/{yum.repos.d,dnf/repos.override.d}/
+base RPM inventory (captured by finish.sh)       ─► /usr/share/reynard/image/base-packages.json
+local build identity (immutable per deployment)  ─► /usr/share/reynard/image/build.json
 
 reynard/etc/{sysctl.d,tmpfiles.d,udev/rules.d,
   modprobe.d,sysusers.d,systemd/*.conf.d,
@@ -85,16 +89,16 @@ Optional hardware/platform integration files live under `/usr/share/reynard-plat
 
 Single source of truth for `REYNARD_PATH` and dev-link-aware `PATH`. It:
 
-- Sources `/etc/reynard.conf` (written by `reynard-dev-link`, removed by `reynard-dev-unlink`) if readable; otherwise sets `REYNARD_PATH=/usr/share/reynard` so a stale inherited value does not linger.
+- Reads `/run/reynard/dev/<uid>` (written by `reynard-dev-try`, cleared on reboot) first, then `/etc/reynard/dev/<uid>` (written by `reynard-dev-link`, removed by `reynard-dev-unlink`), revalidating ownership and path safety via `/usr/bin/kiln dev resolve` when a pointer file is present; otherwise sets `REYNARD_PATH=/usr/share/reynard` with zero extra subprocesses.
 - Prepends `~/.local/state/reynard/agent-accounts/bin` (dispatchers written by `reynard-agent-account-dispatch` for installed CLI agents), Mise shims where initialized, `$REYNARD_PATH/bin`, then `~/.local/bin` just ahead of the system directories, so what a user installs for themselves wins over a copy in `/usr/local/bin` or `/usr/bin`. SSH sessions receive matching environment entries via `/etc/security/reynard-ssh-env.conf`.
 - Leaves Homebrew's directories where `/etc/profile.d/homebrew.sh` (the `homebrew` package) puts them, after the system's, so nothing installed with it takes the place of what the desktop runs on.
+
+The per-account desktop overrides affect only the administrator who set them; other accounts, the login screen, and system services stay on `/usr/share/reynard`. `sudo` keeps an administrator's own `PATH` (`/etc/sudoers.d/reynard-path`), so no global `reynard-dev-path` sudoers drop-in is generated.
 - Appends `/opt/rocm/bin` and sets `ROCM_PATH` when ROCm is present.
 
 Sourced by `/etc/profile.d/reynard.sh` (Bash login shells, before `/etc/profile.d/zz-reynard.sh`), the end of `/etc/zshrc` (interactive zsh), `/usr/share/uwsm/env.d/10-reynard` (Hyprland session via UWSM), and `default/bash/rc`.
 
 Interactive shells then take `$REYNARD_PATH/bin` back off `PATH` (`default/shell/common/rc`): at a prompt only `reynard` is there, and `/usr/bin/reynard` runs the router of `$REYNARD_PATH`, which puts its command directory back on `PATH` for the command it runs. The session, the shell, Hyprland and the commands themselves keep calling each other by name.
-
-`reynard-dev-link` also writes `/etc/sudoers.d/reynard-dev-path` (validated with `visudo -c` and removed by `reynard-dev-unlink`) so `sudo reynard-*` resolves commands in the linked checkout.
 
 ## First-run (`reynard-provision-first-run`)
 

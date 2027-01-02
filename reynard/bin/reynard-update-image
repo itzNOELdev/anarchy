@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# reynard:summary=Upgrade the booted Reynard image with bootc
+# reynard:summary=Upgrade the booted Reynard image with bootc or rebuild customizations
 # reynard:requires-sudo=true
 
 set -e
@@ -16,4 +16,51 @@ needs_permission update
 
 echo -e "\e[32m\n$(reynard-i18n update.image)\e[0m"
 
+# Check configured system channel first (Phase 6.6).
+helper_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+sys_channel="stable"
+if reynard-cmd-present kiln; then
+  if ! ch_json=$(kiln channel read); then
+    exit 2
+  fi
+  sys_channel=$(jq -r '.channel' <<<"$ch_json")
+fi
+
+if [[ $sys_channel == "dev" ]]; then
+  echo "System channel is Dev; skipping automatic image update. Your checkout was not pulled or changed."
+  echo "Run 'reynard image build' explicitly when you want to build from your checkout."
+  exit 0
+fi
+
+# Check whether this computer has a package list or booted from a local image.
+pkg_file=/etc/reynard/image/packages.json
+custom_file=/etc/reynard/image/Containerfile
+has_custom_list=0
+if [[ -f $pkg_file ]]; then
+  if jq -e '(.add | length) > 0 or (.remove | length) > 0' "$pkg_file" >/dev/null 2>&1; then
+    has_custom_list=1
+  fi
+fi
+
+is_local=0
+if [[ -f /usr/share/reynard/image/build.json ]]; then
+  is_local=1
+elif reynard-cmd-present ostree; then
+  if ostree admin status --json 2>/dev/null | grep -q 'containers-storage:'; then
+    is_local=1
+  fi
+fi
+
+if [[ -e $custom_file ]] || (( has_custom_list || is_local )) || [[ $sys_channel == "latest" ]]; then
+  if [[ -x $helper_dir/reynard-image-build ]]; then
+    rc=0
+    REYNARD_IMAGE_NO_REBOOT_PROMPT=1 "$helper_dir/reynard-image-build" --from-update || rc=$?
+    if (( rc != 0 && ${REYNARD_UPDATE_UNATTENDED:-0} == 1 )); then
+      reynard-notification-send "Reynard update" "Image rebuild failed; your current system was kept." || true
+    fi
+    exit "$rc"
+  fi
+fi
+
+# Plain Stable booted from registry: serialize with the machine lock when root-owned lock is available.
 as_root bootc upgrade

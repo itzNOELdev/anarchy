@@ -1,0 +1,60 @@
+#!/bin/bash
+
+# reynard:summary=Manage per-UID desktop checkout pointers as root
+# reynard:args=<try <path>|link <path>|unlink|migrate>
+# reynard:hidden=true
+
+set -euo pipefail
+
+if (( EUID == 0 )); then
+  export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+  unset REYNARD_ADMIN_GROUP REYNARD_PERMISSIONS_FILE
+fi
+
+helper_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+source "$helper_dir/../default/helpers/as-root.sh"
+PACKAGED_PATH=/usr/share/reynard/bin/reynard-dev-path-root
+
+usage() {
+  echo "Usage: reynard-dev-path-root <try <path>|link <path>|unlink|migrate>" >&2
+  exit 2
+}
+
+(( $# >= 1 )) || usage
+action=$1
+shift
+
+case "$action" in
+  try | link)
+    (( $# == 1 )) || usage
+    args=("$action" "$1")
+    ;;
+  unlink | migrate)
+    (( $# == 0 )) || usage
+    args=("$action")
+    ;;
+  *)
+    usage
+    ;;
+esac
+
+if (( EUID == 0 )); then
+  case "$action" in
+    try | link)
+      exec /usr/bin/kiln root dev-set "$action" "${args[1]}"
+      ;;
+    unlink)
+      exec /usr/bin/kiln root dev-unlink
+      ;;
+    migrate)
+      exec /usr/bin/kiln root dev-migrate
+      ;;
+  esac
+else
+  admins_only
+  if [[ -t 0 ]]; then
+    exec sudo "$PACKAGED_PATH" "${args[@]}"
+  else
+    exec pkexec "$PACKAGED_PATH" "${args[@]}"
+  fi
+fi

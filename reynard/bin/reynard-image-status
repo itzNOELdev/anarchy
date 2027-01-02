@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# reynard:summary=Print structured JSON status for the Reynard system image
+# reynard:hidden=true
+
+set -euo pipefail
+
+exec kiln status

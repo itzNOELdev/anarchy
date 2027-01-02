@@ -454,6 +454,8 @@ QVariant Store::listSystem(const QString &name) {
     // What those who aren't administrators may do: everybody's defaults, each person's own, and what this one gets.
     if (name == "permissions")
         return QJsonDocument::fromJson(output("reynard-user", {"permissions", "--json"}, 15000).toUtf8()).object().toVariantMap();
+    if (name == "imageStatus")
+        return QJsonDocument::fromJson(output("reynard-image-status", {}, 15000).toUtf8()).object().toVariantMap();
     return {};
 }
 
@@ -688,6 +690,14 @@ QStringList Store::terminalCommand(const QString &id) {
         {"iconsUpdate", {"reynard-icons-update"}},
         {"screensaversUpdate", {"reynard-screensaver-update"}},
         {"imageUpdate", {"reynard-update-image"}},
+        {"imageBuild", {"reynard-image-build"}},
+        {"imageEditList", {"bash", "-c", "reynard image list; echo; echo 'Manage packages with: reynard image add <pkg> | reynard image remove <pkg>'; read -r -p 'Press Enter to close...' _"}},
+        {"imageCustom", {"reynard-image-custom"}},
+        {"imageCustomOff", {"reynard-image-custom", "--off"}},
+        {"imageChannelLatest", {"reynard-image-channel", "latest"}},
+        {"imageChannelStable", {"reynard-image-channel", "stable"}},
+        {"imageLog", {"bash", "-c", "less +G \"$HOME/.local/state/reynard/update.log\""}},
+        {"imageRestart", {"reynard-update-restart", "--reboot-only"}},
         {"miseUpdate", {"reynard-update-mise"}},
         {"rollcall", {"reynard-rollcall"}},
         {"batteryUsage", {"reynard-battery-usage"}},

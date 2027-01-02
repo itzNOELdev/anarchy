@@ -4,15 +4,29 @@
 #   /usr/share/uwsm/env.d/10-reynard          (Hyprland session via uwsm)
 #   legacy ~/.bashrc                          (via default/bash/env-bootstrap)
 
-# /etc/reynard.conf is written by reynard-dev-link and reset by
-# reynard-dev-unlink. When absent, force the packaged default instead of
-# preserving a stale inherited value.
-if [ -f /etc/reynard.conf ]; then
-  . /etc/reynard.conf
-  : "${REYNARD_PATH:=/usr/share/reynard}"
-else
-  REYNARD_PATH=/usr/share/reynard
+# Per-account desktop checkout overrides written by `reynard dev try`
+# (/run/reynard/dev/<uid>, cleared on reboot) and `reynard dev link`
+# (/etc/reynard/dev/<uid>, persistent). `try` wins over `link`. When neither
+# exists, force the packaged default with zero extra subprocesses.
+reynard_uid=${EUID:-${UID:-}}
+case "$reynard_uid" in
+  '' | *[!0-9]*) reynard_uid=$(id -u 2>/dev/null || echo "") ;;
+esac
+REYNARD_PATH=/usr/share/reynard
+if [ -n "$reynard_uid" ]; then
+  reynard_try_ptr="/run/reynard/dev/$reynard_uid"
+  reynard_link_ptr="/etc/reynard/dev/$reynard_uid"
+  if [ -f "$reynard_try_ptr" ] && [ ! -L "$reynard_try_ptr" ] ||
+     { [ -f "$reynard_link_ptr" ] && [ ! -L "$reynard_link_ptr" ]; }; then
+    reynard_resolved=$(/usr/bin/kiln dev resolve "$reynard_uid" 2>/dev/null || true)
+    if [ -n "$reynard_resolved" ] && [ -d "$reynard_resolved/bin" ] && [ -d "$reynard_resolved/default" ] && [ -d "$reynard_resolved/shell" ]; then
+      REYNARD_PATH=$reynard_resolved
+    fi
+    unset reynard_resolved
+  fi
+  unset reynard_try_ptr reynard_link_ptr
 fi
+unset reynard_uid
 export REYNARD_PATH
 
 # The image and dev checkout keep their commands under REYNARD_PATH.

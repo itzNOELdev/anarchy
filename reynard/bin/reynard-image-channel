@@ -1,0 +1,192 @@
+#!/bin/bash
+
+# reynard:summary=Show or switch the Reynard system image channel (stable, latest, dev)
+# reynard:group=image
+# reynard:args=[stable|latest|dev [checkout]] [--yes]
+# reynard:examples=reynard image channel | reynard image channel latest | reynard image channel dev ~/Projects/anarchy
+
+set -euo pipefail
+
+helper_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+source "$helper_dir/../default/helpers/as-root.sh"
+
+usage() {
+  echo "Usage: reynard image channel [stable|latest|dev [checkout]] [--yes]" >&2
+  exit 2
+}
+
+yes_flag=0
+positional=()
+while (( $# > 0 )); do
+  case "$1" in
+    --yes | -y)
+      yes_flag=1
+      shift
+      ;;
+    -h | --help)
+      cat <<'USAGE'
+Usage: reynard image channel [stable|latest|dev [checkout]] [--yes]
+
+Without arguments, displays the requested channel, currently booted channel,
+and any pending switch.
+
+With an argument, switches the system image channel and builds/stages it in one
+operation. Declining or failing leaves the prior channel active.
+  stable           Tested signed image from ghcr.io/reynard-linux (default)
+  latest           Newest main commit built locally on the release's Fedora base
+  dev <checkout>   Build from an administrator's local monorepo checkout
+USAGE
+      exit 0
+      ;;
+    -*)
+      usage
+      ;;
+    *)
+      positional+=("$1")
+      shift
+      ;;
+  esac
+done
+
+if (( ${#positional[@]} == 0 )); then
+  req_json=$(kiln channel read)
+  cur_json=$(kiln identity current)
+  req_ch=$(jq -r '.channel' <<<"$req_json")
+  req_checkout=$(jq -r '.checkout // empty' <<<"$req_json")
+  cur_ch=$(jq -r '.channel' <<<"$cur_json")
+  cur_ed=$(jq -r '.edition' <<<"$cur_json")
+  echo "Requested channel: $req_ch${req_checkout:+ ($req_checkout)}"
+  echo "Booted channel:    $cur_ch (edition: $cur_ed)"
+  if [[ $req_ch != "$cur_ch" ]]; then
+    echo "Pending change:    $cur_ch -> $req_ch (run 'reynard image build' or reboot if staged)"
+  fi
+  exit 0
+fi
+
+target=${positional[0]}
+checkout=""
+case "$target" in
+  stable | latest)
+    (( ${#positional[@]} == 1 )) || usage
+    ;;
+  dev)
+    (( ${#positional[@]} == 2 )) || {
+      echo "Error: 'dev' channel requires the absolute path to a Reynard monorepo checkout." >&2
+      usage
+    }
+    checkout=${positional[1]}
+    ;;
+  *)
+    echo "Error: unknown channel '$target'. Expected stable, latest, or dev." >&2
+    exit 2
+    ;;
+esac
+
+# Read current channel to enforce exact permission boundaries.
+cur_req_json=$(kiln channel read)
+cur_req_ch=$(jq -r '.channel' <<<"$cur_req_json")
+
+if [[ $target == "dev" || $cur_req_ch == "dev" ]]; then
+  admins_only
+else
+  needs_permission edition
+fi
+
+if [[ $target == "dev" ]]; then
+  checkout=$(kiln channel validate-dev "$checkout")
+fi
+
+# Show target, changes, trust warning, and reboot requirement before confirmation.
+echo "Channel switch: $cur_req_ch -> $target"
+case "$target" in
+  stable)
+    echo "Source: Tested, signed Reynard image from ghcr.io/reynard-linux."
+    echo "Updates: Native verified downloads (or one final package layer when customized)."
+    ;;
+  latest)
+    cat <<'WARN'
+
+WARNING: Latest follows the newest commit on main and builds locally on this computer.
+- CI tests may still be running or may have failed for that commit.
+- Commits are fetched over HTTPS, but commits themselves are not cryptographically signed.
+- Rebuilding the full system requires substantial disk space and time.
+WARN
+    ;;
+  dev)
+    cat <<WARN
+
+WARNING: Dev builds the system directly from your local working tree:
+  $checkout
+- Uncommitted and untracked non-ignored files are included in the build snapshot.
+- Reynard never pulls, checks out, or modifies your checkout.
+- Updates skip image builds on Dev; run 'reynard image build' explicitly when ready.
+WARN
+    ;;
+esac
+echo "Reboot required: Yes, after staging finishes."
+
+if (( ! yes_flag )); then
+  if reynard-cmd-present gum && [[ -t 0 ]]; then
+    gum confirm --default=false "Switch to $target and stage it for next boot?" || {
+      echo "Cancelled. Channel remains $cur_req_ch."
+      exit 0
+    }
+  elif [[ -t 0 ]]; then
+    read -r -p "Switch to $target and stage it for next boot? [y/N] " reply
+    case "$reply" in
+      y | Y | yes | YES) ;;
+      *)
+        echo "Cancelled. Channel remains $cur_req_ch."
+        exit 0
+        ;;
+    esac
+  else
+    echo "Error: non-interactive channel switch requires --yes." >&2
+    exit 1
+  fi
+fi
+
+stay_awake_owned=0
+cleanup() {
+  local rc=$?
+  trap - EXIT HUP INT TERM
+  if (( stay_awake_owned == 1 )); then
+    reynard-update-stay-awake stop || rc=1
+  fi
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+if ! reynard-update-stay-awake start; then
+  echo "Error: could not acquire sleep inhibitor for channel switch." >&2
+  exit 1
+fi
+stay_awake_owned=1
+
+root_args=(channel "$target")
+[[ -z $checkout ]] || root_args+=("$checkout")
+out=$("$helper_dir/reynard-image-root" "${root_args[@]}")
+state=$(jq -r '.state // empty' <<<"$out" 2>/dev/null || true)
+ref=$(jq -r '.ref // empty' <<<"$out" 2>/dev/null || true)
+
+reynard-update-stay-awake stop
+stay_awake_owned=0
+
+case "$state" in
+  staged | already_staged)
+    echo "Channel set to $target. Staged $ref for next boot."
+    reynard-state set reboot-required >/dev/null 2>&1 || true
+    if [[ ${REYNARD_IMAGE_NO_REBOOT_PROMPT:-0} != "1" ]]; then
+      reynard-update-restart --reboot-only
+    fi
+    ;;
+  unchanged)
+    echo "Channel set to $target. System is already at $ref."
+    ;;
+  *)
+    printf '%s\n' "$out"
+    ;;
+esac

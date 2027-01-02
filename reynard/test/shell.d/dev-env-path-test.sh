@@ -45,12 +45,29 @@ trap 'rm -rf "$tmpdir"' EXIT
 home="$tmpdir/home"
 mkdir -p "$tmpdir/active/bin" "$tmpdir/unrelated/bin"
 
-# Test against a copy so the test controls /etc/reynard.conf and /opt/rocm without mutating
+# Test against a copy so the test controls pointer dirs and /opt/rocm without mutating
 # or reading the host's, since every AMD install has /opt/rocm/bin.
+mkdir -p "$tmpdir/run/dev" "$tmpdir/etc/dev"
+cat >"$tmpdir/fake-kiln" <<'SH'
+#!/bin/bash
+set -euo pipefail
+# args: dev resolve <uid> (use only builtins so PATH="" works)
+self_dir=${0%/*}
+uid=$3
+for p in "$self_dir/run/dev/$uid" "$self_dir/etc/dev/$uid"; do
+  if [[ -f $p && ! -L $p ]]; then
+    printf '%s\n' "$(<"$p")"
+    exit 0
+  fi
+done
+echo "/usr/share/reynard"
+SH
+chmod +x "$tmpdir/fake-kiln"
 bootstrap="$tmpdir/env-bootstrap"
-sed "s#/etc/reynard.conf#$tmpdir/reynard.conf#g; s#/opt/rocm#$tmpdir/rocm#g" "$ROOT/default/shell/common/env-bootstrap" >"$bootstrap"
+sed "s#/run/reynard/dev#$tmpdir/run/dev#g; s#/etc/reynard/dev#$tmpdir/etc/dev#g; s#/usr/bin/kiln#$tmpdir/fake-kiln#g; s#/opt/rocm#$tmpdir/rocm#g" "$ROOT/default/shell/common/env-bootstrap" >"$bootstrap"
 
-printf 'export REYNARD_PATH="/usr/share/reynard"\n' >"$tmpdir/reynard.conf"
+uid=$(id -u)
+rm -f "$tmpdir/run/dev/$uid" "$tmpdir/etc/dev/$uid"
 mapfile -t default_result < <(run_bootstrap bash "$bootstrap" "$home" "$tmpdir/unrelated/bin:/usr/bin")
 default_path=${default_result[1]}
 
@@ -62,12 +79,19 @@ assert_path_present "$default_path" "$tmpdir/unrelated/bin" "env-bootstrap prese
 pass "env-bootstrap puts mise shims and ~/.local/bin just ahead of system binaries, behind what the parent put first"
 assert_path_first "$default_path" "$home/.local/state/reynard/agent-accounts/bin" "env-bootstrap puts the account dispatchers ahead of inherited tool binaries"
 
-printf 'export REYNARD_PATH="%s"\n' "$tmpdir/active" >"$tmpdir/reynard.conf"
+mkdir -p "$tmpdir/active/bin" "$tmpdir/active/default" "$tmpdir/active/shell"
+printf '%s\n' "$tmpdir/active" >"$tmpdir/etc/dev/$uid"
 mapfile -t linked_result < <(run_bootstrap bash "$bootstrap" "$home" "$tmpdir/unrelated/bin:/usr/bin")
 linked_path=${linked_result[1]}
 
 [[ ${linked_result[0]} == "$tmpdir/active" ]] || fail "env-bootstrap resolves linked REYNARD_PATH" "actual: ${linked_result[0]}"
 pass "env-bootstrap resolves linked REYNARD_PATH"
+mkdir -p "$tmpdir/try/bin" "$tmpdir/try/default" "$tmpdir/try/shell"
+printf '%s\n' "$tmpdir/try" >"$tmpdir/run/dev/$uid"
+mapfile -t try_result < <(run_bootstrap bash "$bootstrap" "$home" "$tmpdir/unrelated/bin:/usr/bin")
+[[ ${try_result[0]} == "$tmpdir/try" ]] || fail "env-bootstrap prefers try over link" "actual: ${try_result[0]}"
+pass "env-bootstrap prefers try over link"
+rm -f "$tmpdir/run/dev/$uid"
 assert_path_first "$linked_path" "$home/.local/state/reynard/agent-accounts/bin" "env-bootstrap keeps account dispatchers first in linked mode"
 assert_path_present "$linked_path" "$tmpdir/active/bin" "env-bootstrap includes the active checkout bin in linked mode"
 assert_path_present "$linked_path" "$tmpdir/unrelated/bin" "env-bootstrap preserves unrelated PATH entries in linked mode"

@@ -1,0 +1,125 @@
+#!/bin/bash
+
+# reynard:summary=Build and stage the configured Reynard system image
+# reynard:group=image
+# reynard:args=[--edition <sx|gx|dx>] [--from-update]
+# reynard:requires-sudo=true
+# reynard:examples=reynard image build
+
+set -euo pipefail
+
+edition=""
+from_update=0
+while (( $# > 0 )); do
+  case "$1" in
+    --edition)
+      (( $# > 1 )) || { echo "Usage: reynard image build [--edition <sx|gx|dx>] [--from-update]" >&2; exit 2; }
+      edition="$2"
+      shift 2
+      ;;
+    --from-update)
+      from_update=1
+      shift
+      ;;
+    -h | --help)
+      cat <<'USAGE'
+Usage: reynard image build [--edition <sx|gx|dx>] [--from-update]
+
+Builds a verified Stable Reynard image with your package list (/etc/reynard/image/packages.json)
+in an isolated Podman store (/var/lib/reynard-build/containers) and stages it for next boot.
+If the package list is empty, switches back to the verified registry image.
+
+Fails safely without changing the running system if preflight, download, build, validation,
+or staging fails.
+USAGE
+      exit 0
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      exit 2
+      ;;
+  esac
+done
+
+helper_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+source "$helper_dir/../default/helpers/as-root.sh"
+
+if (( from_update )); then
+  needs_permission update
+else
+  admins_only
+fi
+
+stay_awake_owned=0
+cleanup() {
+  local rc=$?
+  trap - EXIT HUP INT TERM
+  if (( stay_awake_owned == 1 )); then
+    reynard-update-stay-awake stop || rc=1
+  fi
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# Standalone local builds must inhibit sleep and fail clearly if unavailable (Phase 5.2).
+if (( ! from_update )); then
+  if ! reynard-update-stay-awake start; then
+    echo "Error: could not acquire sleep inhibitor for local build." >&2
+    exit 1
+  fi
+  stay_awake_owned=1
+fi
+
+root_args=(build)
+[[ -z $edition ]] || root_args+=(--edition "$edition")
+(( ! from_update )) || root_args+=(--from-update)
+
+err_state_file="${XDG_STATE_HOME:-$HOME/.local/state}/reynard/image-last-error.json"
+out_tmp=$(mktemp)
+err_tmp=$(mktemp)
+build_rc=0
+"$helper_dir/reynard-image-root" "${root_args[@]}" >"$out_tmp" 2> >(tee "$err_tmp" >&2) || build_rc=$?
+if (( build_rc != 0 )); then
+  mkdir -p "${err_state_file%/*}" 2>/dev/null || true
+  last_msg=$(grep -v '^$' "$err_tmp" | tail -n 1 || echo "Build failed (exit $build_rc)")
+  jq -n --arg msg "$last_msg" --arg time "$(date '+%Y-%m-%d %H:%M')" --argjson code "$build_rc" \
+    '{message: $msg, time: $time, exitCode: $code}' >"$err_state_file" 2>/dev/null || true
+  rm -f "$out_tmp" "$err_tmp"
+  exit "$build_rc"
+fi
+out=$(<"$out_tmp")
+rm -f "$out_tmp" "$err_tmp" "$err_state_file" 2>/dev/null || true
+state=$(jq -r '.state // empty' <<<"$out" 2>/dev/null || true)
+ref=$(jq -r '.ref // empty' <<<"$out" 2>/dev/null || true)
+
+# Release sleep inhibitor BEFORE offering reboot (Phase 5.2).
+if (( stay_awake_owned == 1 )); then
+  reynard-update-stay-awake stop
+  stay_awake_owned=0
+fi
+
+case "$state" in
+  staged)
+    echo "Staged $ref for next boot."
+    reynard-state set reboot-required >/dev/null 2>&1 || true
+    if (( ! from_update )) && [[ ${REYNARD_IMAGE_NO_REBOOT_PROMPT:-0} != "1" ]]; then
+      reynard-update-restart --reboot-only
+    fi
+    ;;
+  already_staged)
+    echo "Image $ref is already staged for next boot. Reboot to activate it."
+    reynard-state set reboot-required >/dev/null 2>&1 || true
+    if (( ! from_update )) && [[ ${REYNARD_IMAGE_NO_REBOOT_PROMPT:-0} != "1" ]]; then
+      reynard-update-restart --reboot-only
+    fi
+    ;;
+  unchanged)
+    echo "Reynard image is already up to date ($ref)."
+    ;;
+  *)
+    printf '%s\n' "$out"
+    ;;
+esac

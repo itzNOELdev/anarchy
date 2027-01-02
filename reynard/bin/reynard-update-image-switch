@@ -13,7 +13,8 @@ trap 'exit 143' TERM
 usage() { echo "Usage: reynard-update-image-switch <sx|gx|dx>"; }
 fail() { echo "Error: $*" >&2; exit 1; }
 
-source "$REYNARD_PATH/default/helpers/as-root.sh"
+helper_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+source "$helper_dir/../default/helpers/as-root.sh"
 
 (( $# == 1 )) || { usage; exit 1; }
 
@@ -29,15 +30,48 @@ esac
 
 needs_permission edition
 
-suffix="-$edition"
+nvidia=0
 if reynard-hw-nvidia; then
-  suffix+="-nvidia"
+  nvidia=1
 fi
 
-ref="ghcr.io/reynard-linux/reynard${suffix}:latest"
+if reynard-cmd-present kiln; then
+  ref=$(kiln identity ref "$edition" "$nvidia")
+else
+  suffix="-$edition"
+  (( ! nvidia )) || suffix+="-nvidia"
+  ref="ghcr.io/reynard-linux/reynard${suffix}:latest"
+fi
+
+sys_channel="stable"
+if reynard-cmd-present kiln; then
+  if ch_json=$(kiln channel read 2>/dev/null); then
+    sys_channel=$(jq -r '.channel' <<<"$ch_json")
+  fi
+fi
+
+if [[ $sys_channel == "dev" ]]; then
+  echo "Target edition: $edition (NVIDIA: $nvidia) on Dev channel."
+  echo "Dev channel requires an explicit build before staging:"
+  echo "  reynard image build --edition $edition"
+  exit 0
+fi
+
+# Preserve active package-list customizations (or Latest channel) when switching editions.
+pkg_file=/etc/reynard/image/packages.json
+has_custom_list=0
+if [[ -f $pkg_file ]]; then
+  if jq -e '(.add | length) > 0 or (.remove | length) > 0' "$pkg_file" >/dev/null 2>&1; then
+    has_custom_list=1
+  fi
+fi
 
 echo "Switching to $ref. Your files stay where they are, but a reboot is required."
 gum confirm --default=false "Switch image?" || { echo "Cancelled."; exit 0; }
+
+if { (( has_custom_list )) || [[ $sys_channel == "latest" ]]; } && [[ -x $helper_dir/reynard-image-build ]]; then
+  exec "$helper_dir/reynard-image-build" --edition "$edition"
+fi
 
 as_root bootc switch "$ref"
 reynard-state set reboot-required

@@ -117,6 +117,28 @@ cat /usr/lib/systemd/{system,user}/*.service | grep -hoP '^Exec\w+=[-@:+!|]*\K/u
   sort -u | while read -r helper; do [[ -x $helper ]] || echo "$helper"; done
 EOF
 
+# Without the rule any image by that name would be installed, and a rule with a
+# mistake in it refuses every pull.
+expected_key=$(<"$here/../cosign.pub")
+check "only images signed with the release's key are accepted" <<EOF
+[[ ! -e /etc/containers/policy.json ]] || echo "/etc/containers/policy.json overrides vendor policy"
+installed_key=\$(</usr/share/pki/containers/reynard.pub)
+[[ \$installed_key == "$expected_key" ]] || echo "another key than cosign.pub"
+jq -e '
+  (.default | length) == 1 and .default[0].type == "insecureAcceptAnything" and
+  (.transports["docker-daemon"][""] | length) == 1 and
+  (.transports.docker["registry.access.redhat.com"] | length) == 1 and
+  (.transports.docker["registry.redhat.io"] | length) == 1 and
+  (.transports.docker["ghcr.io/reynard-linux"] | length) == 1 and
+  .transports.docker["ghcr.io/reynard-linux"][0].type == "sigstoreSigned" and
+  .transports.docker["ghcr.io/reynard-linux"][0].keyPath == "/usr/share/pki/containers/reynard.pub" and
+  .transports.docker["ghcr.io/reynard-linux"][0].signedIdentity.type == "matchRepository"
+' /usr/share/containers/policy.json >/dev/null || echo "unexpected policy.json contents"
+grep -Eq 'use-sigstore-attachments:[[:space:]]*true' /usr/share/containers/registries.d/reynard.yaml ||
+  echo "missing use-sigstore-attachments in reynard.yaml"
+podman image trust show 2>&1 | grep -Eq "ghcr.io/reynard-linux +sigstoreSigned" || podman image trust show 2>&1
+EOF
+
 # A keyboard made by software types for whoever is at the screen, and for the system.
 check "a program somebody left running can't type into the next person's desktop" <<'EOF'
 python3 -I - <<'PYTHON'

@@ -17,38 +17,9 @@ rm -rf /usr/share/plymouth/themes/{charge,details,spinner,text,tribar}
 rm -f /usr/share/applications/{input-remapper-gtk,envy24control,hdajackretask,hwmixvolume,hdspmixer,echomixer,hdspconf,btop,yazi,nvtop,looking-glass-client}.desktop
 
 # Programs installed in /opt belong to the image: they move under /usr, and
-# links in the writable /opt lead there.
-mkdir -p /usr/lib/opt
-shopt -s nullglob dotglob
-for program in /opt/*; do
-  name=${program##*/}
-  mv "$program" /usr/lib/opt/
-  if [[ -d /usr/lib/opt/$name ]]; then
-    echo "L+?  \"/var/opt/$name\"  -  -  -  -  /usr/lib/opt/$name" >"/usr/lib/tmpfiles.d/reynard-opt-$name.conf"
-  fi
-done
-shopt -u nullglob dotglob
-rm -rf /opt
-ln -s /var/opt /opt
-
-# The image carries nothing in /var, and an update adds nothing to it, so a
-# folder a package brings there is made at boot. What a service makes for itself
-# is made the same way either way.
-mapfile -t made < <(awk '$1 ~ /^[dDvqQCL]/ { print $2 }' /usr/lib/tmpfiles.d/*.conf)
-rpm -qa --qf '[%{FILEMODES:perms}|%{FILEMODES:octal}|%{FILEUSERNAME}|%{FILEGROUPNAME}|%{FILENAMES}\n]' |
-  sort -t'|' -k5 -u |
-  while IFS='|' read -r kind mode user group path; do
-    # Left out: what only changing packages needs, what systemd makes with the
-    # owner it wants, /run by its old name, and those without a mode of their own.
-    if [[ $kind != d* || $mode == *0000 || $path != /var/?*/* || $path == *[[:space:]%]* ||
-      $path == /var/run/* || $path == /var/lib/@(selinux|rpm-state|rpm|private|systemd)?(/*) ]]; then
-      continue
-    fi
-    if printf '%s\n' "${made[@]%/}" | grep -Fxq -- "$path"; then
-      continue
-    fi
-    echo "d $path ${mode: -4} $user $group -"
-  done >/usr/lib/tmpfiles.d/reynard-packages-var.conf
+# links in the writable /opt lead there. The same helper runs again after any
+# local package layer is added (Phase 5.6).
+/usr/share/reynard/default/helpers/image-finish-layer.sh finalize-opt-and-var
 
 # Every package stays at the version the image was tested with.
 mapfile -t packages < <(rpm -qa --qf '%{NAME}\n' | sort -u)
@@ -57,6 +28,10 @@ dnf5 --disablerepo='*' versionlock add "${packages[@]}"
 echo "${#packages[@]} packages"
 # Each says at what second it was added.
 sed -i '/^comment = /d' /etc/dnf/versionlock.toml
+
+# Capture the immutable base inventory and generate DNF protection for every
+# base package not listed in image-removable-packages.json.
+/usr/bin/kiln capture-base
 
 # Java's copy of the certificates says when it was made.
 update-ca-trust
@@ -72,9 +47,19 @@ while read -r key value; do
   git config --system "$key" "$value"
 done <<<"$lfs"
 
-# The repositories packages came from are for building only.
-rm -f /etc/yum.repos.d/{reynard-kmods,reynard-pkgs,fedora-multimedia,fedora-cdrtools,fedora-nvidia}.repo \
-  /etc/dnf/repos.override.d/99-config_manager.repo
+# Keep the real build-only repositories and overrides for opt-in custom
+# Containerfiles under /usr/share/reynard/image/repos/ (where DNF never looks).
+# Delete temporary local RPM sources outright so they never enter the image.
+rm -f /etc/yum.repos.d/reynard-local.repo
+install -d /usr/share/reynard/image/repos/yum.repos.d /usr/share/reynard/image/repos/dnf/repos.override.d
+for repo_file in reynard-kmods.repo reynard-pkgs.repo fedora-multimedia.repo fedora-cdrtools.repo fedora-nvidia.repo; do
+  if [[ -f /etc/yum.repos.d/$repo_file ]]; then
+    mv "/etc/yum.repos.d/$repo_file" "/usr/share/reynard/image/repos/yum.repos.d/$repo_file"
+  fi
+done
+if [[ -f /etc/dnf/repos.override.d/99-config_manager.repo ]]; then
+  mv /etc/dnf/repos.override.d/99-config_manager.repo /usr/share/reynard/image/repos/dnf/repos.override.d/99-config_manager.repo
+fi
 dnf5 clean all
 # The build's own dnf history, by the clock.
 rm -f /usr/lib/sysimage/libdnf5/transaction_history.sqlite*

@@ -117,6 +117,14 @@ if [[ ${1:-} == "-y" ]] || reynard-update-confirm; then
     echo -e "\n\033[0;31m$(reynard-i18n update.failed)\n\n$(reynard-i18n update.failedReview)\n\n$(reynard-i18n update.failedHelp https://github.com/reynard-linux/reynard/issues)\033[0m" >&2
   fi
 
+  dev_uid=$(id -u)
+  if [[ -f /etc/reynard/dev/$dev_uid && ! -L /etc/reynard/dev/$dev_uid ]]; then
+    dev_link_target=$(head -n 1 "/etc/reynard/dev/$dev_uid" 2>/dev/null || true)
+    if [[ -n $dev_link_target && $dev_link_target != "/usr/share/reynard" ]]; then
+      echo -e "\nNote: your desktop is still linked to $dev_link_target (run 'reynard dev unlink' to restore the installed desktop)."
+    fi
+  fi
+
   "$REYNARD_PATH/bin/reynard-update-restart" --reboot-only
 
   (( any_failed == 0 )) || exit 1

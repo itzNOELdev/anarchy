@@ -1,0 +1,35 @@
+#!/bin/bash
+
+# reynard:summary=Search Fedora packages for adding to the system image
+# reynard:group=image
+# reynard:args=<words...>
+# reynard:examples=reynard image search htop | reynard image search ripgrep
+
+set -euo pipefail
+
+if (( $# == 0 )) || [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
+  cat <<'USAGE'
+Usage: reynard image search <words...>
+
+Searches the Fedora repositories configured on this system using DNF.
+Does not require administrator privileges.
+
+For apps outside Fedora's repositories (such as Steam or HandBrake), use
+'reynard software', Flathub, or a custom Containerfile ('reynard image custom').
+USAGE
+  [[ ${1:-} == "-h" || ${1:-} == "--help" ]] && exit 0 || exit 2
+fi
+
+rc=0
+kiln search "$@" || rc=$?
+
+if (( rc == 1 )); then
+  echo
+  echo "No matching packages found in Fedora's repositories."
+  echo "For apps from other sources (e.g. Steam, HandBrake), try 'reynard software', Flathub, or 'reynard image custom'."
+  exit 1
+elif (( rc == 2 )); then
+  echo
+  echo "Could not query Fedora repository metadata (check network connection and try again)." >&2
+  exit 2
+fi

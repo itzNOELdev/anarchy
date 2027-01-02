@@ -12,6 +12,7 @@ The repository holds the desktop and, beside it, the projects Reynard carries as
 | `den/` | The Settings app (C++/Qt), soft fork of `ipkalid/omarchy-settings` |
 | `dook/` | Terminal text effects (Rust) that burrow draws with, soft fork of `omacom/ttfx` |
 | `jill/` | The helper behind Jill, the assistant (Rust), Reynard's own: it asks before she changes anything, runs it, undoes it and remembers; her card is `reynard/shell/plugins/jill/` |
+| `kiln/` | The local system image builder and per-account desktop checkout manager (Rust), Reynard's own |
 | `kit/` | Tiny mode's background, launcher and status bar (C), soft forks of `omacom/omarchy-tiny-*` |
 | `lure/` | The screen-share picker (Rust), soft fork of `WhySoBad/hyprland-preview-share-picker` |
 | `mask/` | Face Unlock (Rust), Reynard's own after `palprateek/omafaze`: the helper that keeps the faces and decides, the scanner that reads the camera, and the PAM module; what is seen of it is in `reynard/shell/plugins/lock/` and `reynard/shell/plugins/panels/face/` |

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "removable": [
+    "albino",
+    "fcitx5-chewing",
+    "fcitx5-chinese-addons",
+    "fcitx5-hangul",
+    "fcitx5-mozc",
+    "fcitx5-table-extra",
+    "ghostty",
+    "helium-drm",
+    "imv",
+    "kde-partitionmanager",
+    "kitty",
+    "mpv",
+    "papers",
+    "stash"
+  ],
+  "terminalGroup": [
+    "ghostty",
+    "kitty",
+    "foot"
+  ]
+}

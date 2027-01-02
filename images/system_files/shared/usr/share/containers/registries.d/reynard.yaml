@@ -1,0 +1,4 @@
+# The signatures of Reynard's images are beside them in the registry.
+docker:
+  ghcr.io/reynard-linux:
+    use-sigstore-attachments: true

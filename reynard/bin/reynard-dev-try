@@ -1,0 +1,66 @@
+#!/bin/bash
+
+# reynard:summary=Point your Reynard desktop at a local checkout until reboot
+# reynard:group=dev
+# reynard:args=<path-to-checkout> [--no-reboot]
+# reynard:examples=reynard dev try ~/reynard
+
+set -euo pipefail
+
+if (( EUID == 0 )); then
+  echo "Error: run reynard-dev-try as your user, not under sudo." >&2
+  exit 1
+fi
+
+prompt_reboot=1
+if (( $# < 1 || $# > 2 )) || [[ $1 == "-h" || $1 == "--help" ]]; then
+  cat <<USAGE
+Usage: reynard dev try <path-to-checkout> [--no-reboot]
+
+Writes /run/reynard/dev/<uid> so REYNARD_PATH resolves to <path-to-checkout>
+from your next login until the computer restarts. Only affects your account;
+other users, the login screen, and system services keep the installed files.
+
+If you also have a persistent link (reynard dev link), try takes precedence
+until reboot, after which the link applies again.
+
+Accepts either a Reynard monorepo root (containing reynard/) or the desktop
+directory itself (containing bin/, default/, and shell/).
+
+Use --no-reboot when another command will handle the reboot prompt.
+USAGE
+  exit 0
+fi
+
+if (( $# == 2 )); then
+  if [[ $2 == "--no-reboot" ]]; then
+    prompt_reboot=0
+  else
+    echo "Usage: reynard dev try <path-to-checkout> [--no-reboot]" >&2
+    exit 1
+  fi
+fi
+
+helper_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+source "$helper_dir/../default/helpers/as-root.sh"
+admins_only
+
+target=$("$helper_dir/reynard-dev-path-root" try "$1")
+
+echo "Pointed your desktop at $target until reboot (from next login)"
+
+if [[ -x $target/bin/reynard-agent-skills-link ]]; then
+  "$target/bin/reynard-agent-skills-link" "$target"
+  echo "Agent skills now link to $target/default/agents/skills"
+fi
+if [[ -x $target/bin/reynard-agent-pi-defaults ]]; then
+  "$target/bin/reynard-agent-pi-defaults" "$target"
+fi
+if [[ -x $target/bin/reynard-agent-account-dispatch ]]; then
+  "$target/bin/reynard-agent-account-dispatch"
+fi
+echo
+
+if (( prompt_reboot )) && gum confirm "Reboot now to activate?"; then
+  reynard-system reboot
+fi

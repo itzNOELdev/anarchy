@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# reynard:summary=Add Fedora packages to the system image package list
+# reynard:group=image
+# reynard:args=<package...>
+# reynard:examples=reynard image add htop | reynard image add ripgrep fd-find
+
+set -euo pipefail
+
+if [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
+  cat <<'USAGE'
+Usage: reynard image add <package...>
+
+Adds exact Fedora package names to /etc/reynard/image/packages.json (or clears
+a pending removal of a base package), verifies the DNF transaction, and asks
+whether to build now.
+USAGE
+  exit 0
+fi
+
+if (( $# == 0 )); then
+  echo "Usage: reynard image add <package...>" >&2
+  exit 2
+fi
+
+exec kiln edit add "$@"

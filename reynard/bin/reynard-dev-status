@@ -1,63 +1,95 @@
 #!/bin/bash
 
-# reynard:summary=Show the current Reynard dev-link state
+# reynard:summary=Show the current Reynard dev-link state for your account
 # reynard:group=dev
+# reynard:args=[--json]
 
 set -euo pipefail
 
-default_target="/usr/share/reynard"
-configured="$default_target"
-conf_present=0
-linked=0
-
-if [[ -f /etc/reynard.conf ]]; then
-  conf_present=1
-  configured=$(
-    REYNARD_PATH=
-    # shellcheck disable=SC1091
-    . /etc/reynard.conf
-    printf '%s' "${REYNARD_PATH:-<empty>}"
-  )
-  if [[ $configured != "$default_target" ]]; then
-    linked=1
-  fi
+json=0
+if (( $# == 1 )) && [[ $1 == "--json" ]]; then
+  json=1
+elif (( $# > 0 )); then
+  echo "Usage: reynard dev status [--json]" >&2
+  exit 1
 fi
 
-# /etc/sudoers.d is root-only, so report what sudo resolves rather than reading
-# the drop-in — and say so plainly instead of guessing when there is no cached
-# credential to ask with. A missing entry here is what makes `sudo reynard-*`
-# run the packaged copy of a command the checkout has changed.
+default_target="/usr/share/reynard"
+uid=$(id -u)
+info=$(kiln dev resolve "$uid" --json)
+
+if (( json )); then
+  jq -c --arg active "${REYNARD_PATH:-}" '. + {activeSessionPath: $active}' <<<"$info"
+  exit 0
+fi
+
+next_kind=$(jq -r '.nextKind' <<<"$info")
+next_path=$(jq -r '.nextPath' <<<"$info")
+try_path=$(jq -r '.tryPath // empty' <<<"$info")
+try_valid=$(jq -r '.tryValid' <<<"$info")
+link_path=$(jq -r '.linkPath // empty' <<<"$info")
+link_valid=$(jq -r '.linkValid' <<<"$info")
+legacy_present=$(jq -r '.legacyPresent' <<<"$info")
+legacy_path=$(jq -r '.legacyPath // empty' <<<"$info")
+legacy_err=$(jq -r '.legacyError // empty' <<<"$info")
+legacy_sudoers=$(jq -r '.legacySudoersPresent' <<<"$info")
+
 sudo_bin_dir() {
   local resolved
-
   if ! sudo -n true 2>/dev/null; then
     echo "unknown (needs sudo)"
     return
   fi
-
   resolved=$(sudo -n bash -c 'type -P reynard-dev-status' 2>/dev/null) || {
     echo "not on sudo's PATH"
     return
   }
-
   dirname "$resolved"
 }
 
-if (( linked )); then
-  echo "dev-link: configured"
-  echo "  /etc/reynard.conf -> REYNARD_PATH=$configured"
-  echo "  sudo resolves reynard-* from: $(sudo_bin_dir)"
-  echo "  status: reboot required before all session layers use this checkout"
-else
+if [[ $next_kind == "installed" ]]; then
   echo "dev-link: inactive"
-  if (( conf_present )); then
-    echo "  /etc/reynard.conf -> REYNARD_PATH=$configured (default guard)"
+else
+  echo "dev-link: $next_kind"
+fi
+
+echo "  active session:      REYNARD_PATH=${REYNARD_PATH:-<unset>}"
+if [[ -n $try_path ]]; then
+  echo "  saved try (/run):    $try_path$([[ $try_valid == "true" ]] || echo " (ignored: invalid)")"
+else
+  echo "  saved try (/run):    <none>"
+fi
+if [[ -n $link_path ]]; then
+  echo "  saved link (/etc):   $link_path$([[ $link_valid == "true" ]] || echo " (ignored: invalid)")"
+else
+  echo "  saved link (/etc):   <none>"
+fi
+echo "  next login:          $next_path ($next_kind)"
+if [[ $next_kind != "installed" ]]; then
+  echo "  sudo resolves from:  $(sudo_bin_dir)"
+fi
+
+while IFS= read -r warning; do
+  [[ -z $warning ]] || echo "  warning:             $warning"
+done < <(jq -r '.warnings[]?' <<<"$info")
+
+if [[ $legacy_present == "true" ]]; then
+  echo
+  if [[ -n $legacy_err ]]; then
+    echo "Legacy /etc/reynard.conf detected (not sourced): $legacy_err"
+  elif [[ -n $legacy_path ]]; then
+    echo "Legacy /etc/reynard.conf detected (not sourced): REYNARD_PATH=$legacy_path"
+    echo "Run 'reynard dev link --migrate' to move it to your account with a backup."
+  else
+    echo "Legacy /etc/reynard.conf detected (not sourced). Run 'reynard dev link --migrate' to clean it up."
   fi
 fi
 
-echo "  current shell:       REYNARD_PATH=${REYNARD_PATH:-<unset>}"
+if [[ $legacy_sudoers == "true" ]]; then
+  echo "Legacy /etc/sudoers.d/reynard-dev-path is present; 'reynard dev unlink' or 'reynard dev link --migrate' removes it."
+fi
 
-if [[ ${REYNARD_PATH:-$default_target} != "$configured" ]]; then
+if [[ ${REYNARD_PATH:-$default_target} != "$next_path" ]]; then
   echo
-  echo "Note: the running session does not match /etc/reynard.conf. Reboot to settle it."
+  echo "Note: the running session does not match next login ($next_path). Log out and back in or reboot to settle it."
 fi

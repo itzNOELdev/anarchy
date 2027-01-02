@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# reynard:summary=Remove allowed packages or undo additions in the system image
+# reynard:group=image
+# reynard:args=<package...>
+# reynard:examples=reynard image remove papers | reynard image remove htop
+
+set -euo pipefail
+
+if [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
+  cat <<'USAGE'
+Usage: reynard image remove <package...>
+
+Removes packages you previously added, or marks explicitly allowed base apps
+for removal in /etc/reynard/image/packages.json. Protected base packages and
+kernels are refused.
+USAGE
+  exit 0
+fi
+
+if (( $# == 0 )); then
+  echo "Usage: reynard image remove <package...>" >&2
+  exit 2
+fi
+
+exec kiln edit remove "$@"

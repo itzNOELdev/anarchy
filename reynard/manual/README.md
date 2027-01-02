@@ -68,6 +68,7 @@ This is the manual's table of contents. Trail, the manual's app, takes its chapt
 ## Keeping It Safe
 
 - [Updates](47-updates.md)
+- [Customizing Your System Image](52-local-builds.md)
 - [Security](49-security.md)
 
 ## Help

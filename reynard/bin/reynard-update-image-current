@@ -4,15 +4,16 @@
 
 set -euo pipefail
 
-# The booted deployment's origin names the image it was pulled from; reading
-# it needs no root (bootc status does) and no registry. Only the basename
-# matters, so every transport prefix parses the same way.
+if reynard-cmd-present kiln; then
+  edition=$(kiln identity edition 2>/dev/null || echo unknown)
+  echo "$edition"
+  exit 0
+fi
+
 ostree_root="${REYNARD_OSTREE_ROOT:-/sysroot/ostree}"
 ref=""
 if reynard-cmd-present ostree; then
   deployments=$(ostree admin status --json 2>/dev/null || true)
-  # The serial tells apart two deployments of the same content, such as the
-  # installed one and one switched to another name for it.
   booted=$(jq -r 'first(.deployments[] | select(.booted)) | "\(.stateroot)/deploy/\(.checksum).\(.serial)"' <<<"$deployments" 2>/dev/null || true)
   origin_file="$ostree_root/deploy/$booted.origin"
   if [[ -n $booted && -r $origin_file ]]; then
@@ -23,7 +24,6 @@ fi
 name=${ref##*/}
 name=${name%%:*}
 name=${name%%@*}
-
 name=${name%-nvidia}
 
 case "$name" in

@@ -14,6 +14,10 @@ DEST=/usr/share/reynard
 # configs, launchers, the manual Trail shows and the artwork the commands read.
 install -d "$DEST"
 cp -a "$SRC"/{bin,default,shell,themes,icons,config,applications,manual} "$DEST/"
+if [[ -d $SRC/../packaging/runner ]]; then
+  install -d /usr/share/reynard-packaging/runner
+  cp -a "$SRC/../packaging/runner/." /usr/share/reynard-packaging/runner/
+fi
 install -m644 "$SRC"/{version,logo.txt,logo.svg,icon.txt,reynard-logo.svg,reynard-lockup.svg} "$DEST/"
 install -Dm644 -t /usr/share/licenses/reynard "$SRC"/../{LICENSE,NOTICE}
 # Qt draws compiled shaders only.

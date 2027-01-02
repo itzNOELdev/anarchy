@@ -1,0 +1,62 @@
+#!/bin/bash
+
+# reynard:summary=Show packages added to or removed from the system image
+# reynard:group=image
+# reynard:args=[--json]
+
+set -euo pipefail
+
+json=0
+if (( $# == 1 )) && [[ $1 == "--json" ]]; then
+  json=1
+elif (( $# > 0 )); then
+  echo "Usage: reynard image list [--json]" >&2
+  exit 2
+fi
+
+info=$(kiln status)
+
+if (( json )); then
+  printf '%s\n' "$info"
+  exit 0
+fi
+
+mode=$(jq -r '.mode' <<<"$info")
+pending_pkgs=$(jq -r '.pendingPackages' <<<"$info")
+pending_custom=$(jq -r '.pendingCustom' <<<"$info")
+status_err=$(jq -r '.error // empty' <<<"$info")
+
+if [[ $mode == "custom" ]]; then
+  cf=$(jq -r '.customPath' <<<"$info")
+  echo "Mode: custom Containerfile ($cf)"
+  echo "The package list below is frozen and inactive while custom mode is enabled."
+  echo
+else
+  echo "Mode: package list"
+fi
+
+if [[ -n $status_err ]]; then
+  echo "Warning: $status_err"
+fi
+
+add_list=$(jq -r '.packages.add[]? | "  + \(.)"' <<<"$info")
+remove_list=$(jq -r '.packages.remove[]? | "  - \(.)"' <<<"$info")
+
+echo "Added:"
+if [[ -n $add_list ]]; then
+  printf '%s\n' "$add_list"
+else
+  echo "  (none)"
+fi
+
+echo "Removed:"
+if [[ -n $remove_list ]]; then
+  printf '%s\n' "$remove_list"
+else
+  echo "  (none)"
+fi
+
+if [[ $pending_pkgs == "true" || $pending_custom == "true" ]]; then
+  echo
+  echo "Status: pending changes (run 'reynard image build' to build and stage them)."
+fi

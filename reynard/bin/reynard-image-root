@@ -1,0 +1,140 @@
+#!/bin/bash
+
+# reynard:summary=Perform validated root-owned system image operations
+# reynard:args=<commit|build [--edition <sx|gx|dx>] [--from-update]|channel <stable|latest|dev> [checkout]|custom-create|custom-commit <sha256>|custom-disable|custom-enable>
+# reynard:hidden=true
+
+set -euo pipefail
+
+if (( EUID == 0 )); then
+  export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+  unset REYNARD_ADMIN_GROUP REYNARD_PERMISSIONS_FILE REYNARD_CHANNEL_FILE REYNARD_CONTAINERFILE REYNARD_CONTAINERFILE_OFF REYNARD_PACKAGES_FILE
+fi
+
+helper_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+source "$helper_dir/../default/helpers/as-root.sh"
+PACKAGED_PATH=/usr/share/reynard/bin/reynard-image-root
+
+usage() {
+  echo "Usage: reynard-image-root <commit|build [--edition <sx|gx|dx>] [--from-update]|channel <stable|latest|dev> [checkout]|custom-create|custom-commit <sha256>|custom-disable|custom-enable>" >&2
+  exit 2
+}
+
+(( $# >= 1 )) || usage
+action=$1
+shift
+
+args=("$action")
+edition=""
+from_update=0
+channel_target=""
+channel_checkout=""
+custom_sha=""
+case "$action" in
+  commit | custom-create | custom-disable | custom-enable)
+    (( $# == 0 )) || usage
+    ;;
+  custom-commit)
+    (( $# == 1 )) || usage
+    custom_sha=$1
+    [[ $custom_sha =~ ^([0-9a-f]{64}|absent)$ ]] || {
+      echo "Error: invalid expected sha256." >&2
+      exit 2
+    }
+    args+=("$custom_sha")
+    ;;
+  channel)
+    (( $# >= 1 && $# <= 2 )) || usage
+    channel_target=$1
+    case "$channel_target" in
+      stable | latest)
+        (( $# == 1 )) || usage
+        args+=("$channel_target")
+        ;;
+      dev)
+        (( $# == 2 )) || usage
+        channel_checkout=$2
+        args+=("$channel_target" "$channel_checkout")
+        ;;
+      *)
+        usage
+        ;;
+    esac
+    ;;
+  build)
+    while (( $# > 0 )); do
+      case "$1" in
+        --edition)
+          (( $# > 1 )) || usage
+          case "$2" in
+            sx | gx | dx) edition="$2" ;;
+            *) echo "Error: unknown edition: $2" >&2; exit 2 ;;
+          esac
+          args+=(--edition "$2")
+          shift 2
+          ;;
+        --from-update)
+          from_update=1
+          args+=(--from-update)
+          shift
+          ;;
+        *) usage ;;
+      esac
+    done
+    ;;
+  *)
+    usage
+    ;;
+esac
+
+if (( EUID == 0 )); then
+  case "$action" in
+    commit)
+      exec /usr/bin/kiln root commit-packages
+      ;;
+    custom-create)
+      exec /usr/bin/kiln root custom-create
+      ;;
+    custom-commit)
+      exec /usr/bin/kiln root custom-commit "$custom_sha"
+      ;;
+    custom-disable)
+      exec /usr/bin/kiln root custom-disable
+      ;;
+    custom-enable)
+      exec /usr/bin/kiln root custom-enable
+      ;;
+    channel)
+      kiln_args=(root channel "$channel_target")
+      [[ -z $channel_checkout ]] || kiln_args+=("$channel_checkout")
+      exec /usr/bin/kiln "${kiln_args[@]}"
+      ;;
+    build)
+      kiln_args=(root build)
+      [[ -z $edition ]] || kiln_args+=(--edition "$edition")
+      (( ! from_update )) || kiln_args+=(--from-update)
+      exec /usr/bin/kiln "${kiln_args[@]}"
+      ;;
+  esac
+else
+  if (( from_update )); then
+    needs_permission update
+  fi
+  if [[ $action == custom-* ]]; then
+    admins_only
+  fi
+  if [[ $action == "channel" ]]; then
+    cur_ch=$(kiln channel read | jq -r '.channel')
+    if [[ $channel_target == "dev" || $cur_ch == "dev" ]]; then
+      admins_only
+    else
+      needs_permission edition
+    fi
+  fi
+  # commit reads JSON on stdin, so check stderr (or /dev/tty via -t 2) for a terminal.
+  if { [[ -t 0 ]] || [[ -t 2 ]]; } && is_admin; then
+    exec sudo "$PACKAGED_PATH" "${args[@]}"
+  else
+    exec pkexec "$PACKAGED_PATH" "${args[@]}"
+  fi
+fi

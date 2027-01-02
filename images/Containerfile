@@ -12,11 +12,16 @@ ARG BASE_IMAGE=quay.io/fedora/fedora-bootc:latest
 FROM scratch AS packages
 COPY images/build_files/*.sh /
 
+# Optional build-only repository of locally rebuilt app RPMs (used by Latest/Dev
+# builds via --build-context local-rpms=<dir>). Empty during ordinary CI builds.
+FROM scratch AS local-rpms
+
 FROM scratch AS ctx
 COPY images/build_files /
 COPY images/system_files /system_files
-COPY LICENSE NOTICE /src/
+COPY LICENSE NOTICE cosign.pub /src/
 COPY reynard /src/reynard
+COPY packaging/runner /src/packaging/runner
 
 FROM ${BASE_IMAGE}
 
@@ -26,14 +31,17 @@ RUN rm -rf /opt && mkdir /opt
 
 # ── Every edition's packages ─────────────────────────────────
 RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=bind,from=local-rpms,target=/local-rpms \
     --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/repos.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=bind,from=local-rpms,target=/local-rpms \
     --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/system.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=bind,from=local-rpms,target=/local-rpms \
     --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/packages.sh
@@ -42,22 +50,27 @@ RUN --mount=type=bind,from=packages,target=/ctx \
 ARG IMAGE_NAME
 ENV IMAGE_NAME=${IMAGE_NAME}
 RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=bind,from=local-rpms,target=/local-rpms \
     --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/nvidia.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=bind,from=local-rpms,target=/local-rpms \
     --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/gx.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=bind,from=local-rpms,target=/local-rpms \
     --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/dx.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=bind,from=local-rpms,target=/local-rpms \
     --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/vm.sh
 RUN --mount=type=bind,from=packages,target=/ctx \
+    --mount=type=bind,from=local-rpms,target=/local-rpms \
     --mount=type=cache,id=reynard-dnf,dst=/var/cache,sharing=locked \
     --mount=type=tmpfs,dst=/var/log --mount=type=tmpfs,dst=/tmp \
     bash /ctx/ai.sh

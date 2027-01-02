@@ -4,17 +4,21 @@
 
 set -euo pipefail
 
-if [[ -n ${REYNARD_PATH:-} && $REYNARD_PATH != "/usr/share/reynard" ]]; then
-  echo dev
-  exit 0
-fi
-
 channel_file=${REYNARD_CHANNEL_FILE:-/etc/reynard/channel}
 if [[ -r $channel_file ]]; then
+  if ch=$(jq -er 'select(.version == 1 and (.channel | IN("stable", "latest", "dev"))) | .channel' "$channel_file" 2>/dev/null); then
+    echo "$ch"
+    exit 0
+  fi
   channel=$(<"$channel_file")
   case "$channel" in
     stable | rc | edge) echo "$channel"; exit 0 ;;
   esac
+fi
+
+if [[ -n ${REYNARD_PATH:-} && $REYNARD_PATH != "/usr/share/reynard" ]]; then
+  echo dev
+  exit 0
 fi
 
 echo stable

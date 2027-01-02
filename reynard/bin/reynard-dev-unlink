@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# reynard:summary=Restore Reynard to the package install after reboot
+# reynard:summary=Restore your Reynard desktop to the installed files
 # reynard:group=dev
 # reynard:args=[--no-reboot]
 
@@ -13,8 +13,6 @@ fi
 
 prompt_reboot=1
 
-sudoers_file="/etc/sudoers.d/reynard-dev-path"
-
 if (( $# > 1 )); then
   echo "Usage: reynard dev unlink [--no-reboot]" >&2
   exit 1
@@ -26,17 +24,16 @@ case "${1:-}" in
   --no-reboot)
     prompt_reboot=0
     ;;
-  -h|--help)
+  -h | --help)
     cat <<USAGE
 Usage: reynard dev unlink [--no-reboot]
 
-Writes /etc/reynard.conf so REYNARD_PATH resolves to /usr/share/reynard
-after reboot. This intentionally does not rewrite the running Hyprland,
-systemd, shell, or app-launcher environment; reboot to make every layer agree.
+Removes both your temporary override (/run/reynard/dev/<uid>) and persistent
+link (/etc/reynard/dev/<uid>), so REYNARD_PATH resolves to /usr/share/reynard
+from your next login. Safe to run when neither is set.
 
-Removes $sudoers_file, the drop-in that pointed sudo
-at the checkout, so sudo goes back to the packaged reynard-* immediately,
-and links every agent harness's Reynard skills back to the package's.
+Also removes any leftover /etc/sudoers.d/reynard-dev-path drop-in and links
+every agent harness's Reynard skills back to the installed package.
 
 Use --no-reboot when another command will handle the reboot prompt.
 USAGE
@@ -49,29 +46,21 @@ USAGE
 esac
 
 default_target="/usr/share/reynard"
+helper_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+source "$helper_dir/../default/helpers/as-root.sh"
+admins_only
 
-printf 'export REYNARD_PATH="%s"\n' "$default_target" | sudo tee /etc/reynard.conf >/dev/null
+"$helper_dir/reynard-dev-path-root" unlink
 
-# reynard-dev-link prepended the checkout to sudo's secure_path. Drop it in the
-# same step that drops the checkout, or sudo keeps running a tree nothing else
-# points at — and keeps trusting a user-writable directory for root's commands.
-sudo rm -f "$sudoers_file"
+echo "Pointed your desktop at $default_target (from next login)"
 
-echo "Pointed Reynard at $default_target"
-
-# The command beside this one links the agent skills back to the package:
-# the package's may predate it, and this session's REYNARD_PATH may name a
-# tree older still. Without the package tree there is nothing to link, and the
-# path above is already written, so unlink still finishes.
 if [[ -d $default_target/default/agents/skills ]]; then
-  "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/reynard-agent-skills-link" "$default_target"
-  "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/reynard-agent-pi-defaults" "$default_target"
+  "$helper_dir/reynard-agent-skills-link" "$default_target"
+  "$helper_dir/reynard-agent-pi-defaults" "$default_target"
   echo "Agent skills now link to $default_target/default/agents/skills"
 fi
 
-# The account dispatchers symlink into the checkout's bin/ while linked;
-# point them back at the package's exec now that the conf above names it.
-dispatch="$(dirname "$(realpath "${BASH_SOURCE[0]}")")/reynard-agent-account-dispatch"
+dispatch="$helper_dir/reynard-agent-account-dispatch"
 if [[ -x $dispatch ]]; then
   "$dispatch"
 fi

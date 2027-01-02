@@ -3,6 +3,7 @@
 !images/build_files
 !images/system_files
 !LICENSE
+!cosign.pub
 !NOTICE
 !reynard
 reynard/test

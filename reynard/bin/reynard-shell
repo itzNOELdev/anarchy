@@ -130,9 +130,7 @@ elif (( ipc_status != 0 )); then
     "reynard.system-update"$'\x1f'"clear" | \
     "background"$'\x1f'"set" | "shell"$'\x1f'"ping")
       if (( ipc_status == 255 )) && [[ $output == "No running instances for"* ]]; then
-        conf="${REYNARD_CONF_FILE:-/etc/reynard.conf}"
-        # shellcheck source=/dev/null
-        configured=$(unset REYNARD_PATH; [[ -r $conf ]] && . "$conf" 2>/dev/null; printf '%s' "${REYNARD_PATH:-/usr/share/reynard}")
+        configured=$(kiln dev resolve "$(id -u)" 2>/dev/null || printf '/usr/share/reynard')
         if [[ $REYNARD_PATH -ef $configured ]]; then
           session=$(timeout --kill-after=0.1s 0.25s busctl --user --timeout=250ms -j get-property \
             org.freedesktop.systemd1 /org/freedesktop/systemd1 org.freedesktop.systemd1.Manager Environment 2>/dev/null |

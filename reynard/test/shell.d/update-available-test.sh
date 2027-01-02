@@ -17,6 +17,9 @@ checksum="8289a7af3aa716c3fbfb6a8597b6b8c33b38848ff99eb61c893977e71a95ec05"
 layer_a="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 layer_b="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 mkdir -p "$stub_bin" "$test_tmp/home" "$deploy_dir" "$blob_dir"
+if kiln_bin=$(command -v kiln 2>/dev/null); then
+  ln -s "$kiln_bin" "$stub_bin/kiln"
+fi
 
 cat >"$stub_bin/ostree" <<'SH'
 #!/bin/bash
@@ -138,20 +141,20 @@ if capture_checker "$stdout" "$stderr"; then status=0; else status=$?; fi
 (( status == 2 )) || fail "containers-storage origin fails the check instead of reporting current" "got exit $status"
 pass "update checker fails closed on local-storage origins"
 
-# 5. Dev checkout commits still report via git when REYNARD_PATH != /usr/share/reynard,
-# and win even when the image check fails.
+# 5. Dev checkout reports already-fetched local commits without running git fetch.
 write_origin "ostree-unverified-registry:example.com/reynard"
 : >"$git_log"
 touch "$blob_dir/sha256_3A_$layer_b"
 if capture_checker "$stdout" "$stderr" \
   TEST_REYNARD_PATH="$test_tmp/checkout" \
   TEST_GIT_BEHIND=2; then status=0; else status=$?; fi
-[[ $status -eq 0 ]] || fail "update checker exits 0 when dev checkout has new commits"
+[[ $status -eq 0 ]] || fail "update checker exits 0 when dev checkout has local upstream commits"
 grep -Fx 'reynard-dev-checkout 2 new commits on origin/main' "$stdout" >/dev/null ||
   fail "update checker reports available dev commits" "$(cat "$stdout")"
-grep -Fx -- "-C $test_tmp/checkout fetch --quiet" "$git_log" >/dev/null ||
-  fail "update checker fetches dev checkout upstream"
-pass "update checker detects new commits in the dev checkout"
+if grep -q 'fetch' "$git_log"; then
+  fail "update checker must never fetch into an administrator's checkout" "$(cat "$git_log")"
+fi
+pass "update checker reports local dev commits without fetching into the checkout"
 
 if capture_checker "$stdout" "$stderr" \
   TEST_REYNARD_PATH="$test_tmp/checkout" \
@@ -159,29 +162,30 @@ if capture_checker "$stdout" "$stderr" \
 [[ $status -eq 1 ]] || fail "update checker exits 1 when dev checkout and image are current"
 pass "update checker ignores a current dev checkout"
 
+# 5b. Local build.json identity takes precedence over containers-storage origin.
+meta_file="$test_tmp/build.json"
+pkg_file="$test_tmp/packages.json"
+printf '{"version":1,"channel":"stable","edition":"sx","nvidia":false,"upstreamRepo":"ghcr.io/reynard-linux/reynard-sx","releaseDigest":"sha256:%s","customizationFingerprint":"oldfp","packages":{"version":1,"add":["htop"],"remove":[]}}\n' \
+  "$layer_a" >"$meta_file"
+printf '{"version":1,"add":["htop"],"remove":[]}\n' >"$pkg_file"
+write_origin "ostree-unverified-image:containers-storage:localhost/reynard-build/sx-abc"
 if capture_checker "$stdout" "$stderr" \
-  TEST_REYNARD_PATH="$test_tmp/checkout" \
-  TEST_GIT_FETCH=fail \
-  TEST_GIT_BEHIND=0; then
-  status=0
-else
-  status=$?
-fi
-[[ $status -eq 2 ]] || fail "a failed fetch with no known updates needs a retry"
-[[ ! -s $stdout ]] || fail "a cached ref alone cannot establish that a dev checkout is up to date" "$(cat "$stdout")"
-pass "update checker distinguishes a failed dev fetch from a current checkout"
+  REYNARD_BUILD_METADATA_FILE="$meta_file" \
+  REYNARD_PACKAGES_FILE="$pkg_file"; then status=0; else status=$?; fi
+[[ $status -eq 0 ]] || fail "update checker detects changed package list fingerprint for local build"
+grep -q 'Rebuild available: package list changed' "$stdout" ||
+  fail "update checker reports package list rebuild" "$(cat "$stdout")"
+pass "update checker uses local build.json without querying local tag on GHCR"
 
+printf '{corrupt' >"$meta_file"
 if capture_checker "$stdout" "$stderr" \
-  TEST_REYNARD_PATH="$test_tmp/checkout" \
-  TEST_GIT_BEHIND=1 \
-  TEST_GIT_FETCH=fail; then status=0; else status=$?; fi
-[[ $status -eq 0 ]] || fail "update checker uses cached state on git fetch failure"
-grep -Fx 'reynard-dev-checkout 1 new commit on origin/main' "$stdout" >/dev/null ||
-  fail "update checker reports cached dev commits after fetch failure" "$(cat "$stdout")"
-[[ ! -s $stderr ]] || fail "update checker keeps git fetch failure quiet" "$(cat "$stderr")"
-pass "update checker uses cached dev state when fetching is unavailable"
+  REYNARD_BUILD_METADATA_FILE="$meta_file" \
+  REYNARD_PACKAGES_FILE="$pkg_file"; then status=0; else status=$?; fi
+(( status == 2 )) || fail "malformed build.json exits 2" "got exit $status"
+pass "update checker exits 2 on malformed local build.json"
 
 # 6. Unset REYNARD_PATH does not trigger set -u unbound variable errors.
+write_origin "ostree-unverified-registry:example.com/reynard"
 rm -f "$blob_dir/sha256_3A_$layer_b"
 status=0
 env -u REYNARD_PATH REYNARD_OSTREE_ROOT="$ostree_root" HOME="${TEST_HOME:-$test_tmp/home}" \
