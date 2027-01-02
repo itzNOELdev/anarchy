@@ -237,10 +237,11 @@ Rectangle {
                              && (source == big.targetSource || big.holdingOld)
                     onStatusChanged: {
                         const readyUrl = status === Image.Ready ? source : ""
-                        if (slot === 0)
-                            big.readySource0 = readyUrl
-                        else
-                            big.readySource1 = readyUrl
+                        const targetSlot = slot
+                        if (targetSlot === 0 && big.readySource0 != readyUrl)
+                            Qt.callLater(() => { if (big) big.readySource0 = readyUrl })
+                        else if (targetSlot === 1 && big.readySource1 != readyUrl)
+                            Qt.callLater(() => { if (big) big.readySource1 = readyUrl })
                         if (big.shownSlot !== slot && source == big.targetSource) {
                             if (status === Image.Ready) {
                                 big.clearHold()
