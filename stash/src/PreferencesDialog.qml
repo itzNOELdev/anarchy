@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Stash 1.0
 
 // Searchable Preferences window (Phase 9.2, 9.4, 9.5) exposing only backed
 // settings with per-setting & category reset, live reversible updates across

@@ -221,11 +221,12 @@ FocusScope {
         const total = countShown + (slot ? 1 : 0)
         if (room <= 0 || countShown <= 0) return [0, room]
         const hasSaved = ratios.length >= total - 1
-        if (hasSaved || promoted === backend.path) {
+        const keepPromoted = promoted === backend.path && priorEdges.length === total + 1
+        if (hasSaved || keepPromoted) {
             const result = [0]
             for (let i = 1; i < total; ++i) {
                 const max = room - (countShown - i) * (minimum + 1) - slot + (slot ? 0 : 1)
-                const preferred = promoted === backend.path && i < countShown && priorEdges[i]
+                const preferred = keepPromoted && i < countShown && priorEdges[i]
                     ? priorEdges[i] : Math.round(room * i / total)
                 const wanted = ratios[i - 1] ? Math.round(ratios[i - 1] * room) : preferred
                 result.push(Math.min(max, Math.max(result[i - 1] + minimum + 1, wanted)))
@@ -990,6 +991,7 @@ FocusScope {
 
                 Keys.onPressed: (event) => {
                     view.cancelPeek()
+                    view.promoted = ""
                     selecting.handleKey(event)
                 }
                 // Into a folder is the way the columns grow: leftward, when
@@ -1017,6 +1019,7 @@ FocusScope {
                             return
                         view.lastPickedPath = ""
                         view.pendingBand = null
+                        view.promoted = ""
                         selecting.click(index, modifiers)
                         here.forceActiveFocus()
                     }
