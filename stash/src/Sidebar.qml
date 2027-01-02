@@ -467,6 +467,7 @@ Rectangle {
         id: heading
         property string sectionId: ""
         property string text: ""
+        property string glyph: ""
         property color textColor: theme.secondaryForeground
         property bool collapsed: sectionId.length > 0 ? sidebar.sectionCollapsed(sectionId) : false
         property bool labelToggles: true
@@ -476,20 +477,40 @@ Rectangle {
 
         Layout.fillWidth: true
         Layout.topMargin: 21
-        Layout.leftMargin: 14
+        Layout.leftMargin: 12
         Layout.rightMargin: 6
         Layout.bottomMargin: 4
         spacing: 2
 
-        StashText {
-            id: headingText
+        Item {
+            id: headingLead
             Layout.fillWidth: true
-            color: heading.labelToggles && headingHover.hovered && InputMode.pointer
-                   ? theme.foreground : heading.textColor
-            size: 12
-            font.weight: Font.DemiBold
-            elide: Text.ElideRight
-            text: heading.text
+            Layout.minimumWidth: 0
+            implicitHeight: Math.max(headingText.implicitHeight, headingIcon.implicitHeight)
+            RowLayout {
+                anchors.fill: parent
+                spacing: 7
+                Glyph {
+                    id: headingIcon
+                    visible: heading.glyph.length > 0
+                    name: heading.glyph
+                    size: 13
+                    opacity: heading.collapsed || (headingHover.hovered && InputMode.pointer) || heading.textColor === theme.accent ? 0.95 : 0.72
+                    color: heading.labelToggles && headingHover.hovered && InputMode.pointer
+                           ? theme.foreground : heading.textColor
+                }
+                StashText {
+                    id: headingText
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    color: heading.labelToggles && headingHover.hovered && InputMode.pointer
+                           ? theme.foreground : heading.textColor
+                    size: 12
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                    text: heading.text
+                }
+            }
             Accessible.role: Accessible.Button
             Accessible.name: heading.labelToggles
                 ? (heading.collapsed ? qsTr("Expand %1").arg(heading.text) : qsTr("Collapse %1").arg(heading.text))
@@ -781,6 +802,7 @@ Rectangle {
                 Layout.topMargin: 0
                 visible: !sidebar.compact && sidebar.defaultVisible("home")
                 sectionId: "home"
+                glyph: "home"
                 text: qsTr("Home")
                 labelToggles: false
                 textColor: sidebar.target && sidebar.target.path === places.home ? theme.accent : theme.secondaryForeground
@@ -800,6 +822,7 @@ Rectangle {
             // empty) as the place to drop it.
             SectionLabel {
                 sectionId: "pinned"
+                glyph: "pin"
                 text: qsTr("Pinned")
                 visible: !sidebar.compact && sidebar.defaultVisible("pinned") && (places.pinned.length > 0 || sidebar.dragging)
             }
@@ -844,6 +867,7 @@ Rectangle {
             // Views: lists that aren't a folder of their own.
             SectionLabel {
                 sectionId: "views"
+                glyph: "grid"
                 text: qsTr("Views")
                 visible: !sidebar.compact && sidebar.defaultVisible("views")
             }
@@ -879,6 +903,7 @@ Rectangle {
             // has a menu of what else can be done to it.
             SectionLabel {
                 sectionId: "devices"
+                glyph: "drive"
                 text: qsTr("Devices")
                 visible: !sidebar.compact && sidebar.defaultVisible("devices") && places.devices.length > 0
             }
@@ -980,6 +1005,7 @@ Rectangle {
                     SectionLabel {
                         visible: !sidebar.compact
                         sectionId: sidebar.pluginSectionId(section.modelData)
+                        glyph: section.modelData.icon || "package"
                         text: section.modelData.title
                     }
                     CollapsibleBody {
@@ -1019,6 +1045,7 @@ Rectangle {
             SectionLabel {
                 visible: !sidebar.compact && typeof smartFolders !== "undefined" && !!smartFolders && sidebar.defaultVisible("smartFolders")
                 sectionId: "smartFolders"
+                glyph: "filter"
                 text: qsTr("Smart Folders")
                 IconButton {
                     glyph: "add"
@@ -1090,6 +1117,7 @@ Rectangle {
             SectionLabel {
                 visible: !sidebar.compact && typeof tagStore !== "undefined" && !!tagStore && sidebar.defaultVisible("tags")
                 sectionId: "tags"
+                glyph: "tag"
                 text: qsTr("Tags")
                 IconButton {
                     glyph: "palette"
@@ -1142,6 +1170,7 @@ Rectangle {
                     spacing: 1
                     SectionLabel {
                         visible: !sidebar.compact
+                        glyph: "folder"
                         text: customSec.modelData.title
                         collapsed: !!customSec.modelData.collapsed
                         onToggleRequested: if (typeof sidebarConfig !== "undefined" && sidebarConfig)

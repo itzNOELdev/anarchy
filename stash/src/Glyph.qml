@@ -145,6 +145,7 @@ Item {
         case "swap": return "M7 7h12l-3-3M17 17H5l3 3"
         case "lock": return box(6, 11, 12, 9, r) + "M8 11V8a4 4 0 0 1 8 0v3"
         case "layers": return "M12 4l8 4-8 4-8-4 8-4zM4 12l8 4 8-4M4 16l8 4 8-4"
+        case "tag": return "M4 12V5a1 1 0 0 1 1-1h7l8 8-8 8-8-8z" + circle(8.5, 8.5, 1.2)
         case "rows": return box(3, 4, 18, 16, r) + "M3 12h18"
         case "compare": return box(3, 4, 8, 16, r) + box(13, 4, 8, 16, r)
         default: return folder ? folderBox() : page()
