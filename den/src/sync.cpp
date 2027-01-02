@@ -203,16 +203,6 @@ bool sameFile(const QString &a, const QString &b) {
 // copied after it.
 const char *const brandingFiles[] = {"about.txt", "about.png", "screensaver.txt", "screensaver.png"};
 
-// A copy of a file about to be overwritten, the way Settings backs up the
-// menu file: once a day, beside it.
-void backUp(const QString &path) {
-    if (!QFileInfo(path).isFile())
-        return;
-    const QString copy = path + ".bak.den-" + QDate::currentDate().toString("yyyy-MM-dd");
-    if (!QFileInfo::exists(copy))
-        QFile::copy(path, copy);
-}
-
 // What the snapshot holds, by the part of it each machine can leave out.
 const QList<QPair<QString, QStringList>> &categories() {
     static const QList<QPair<QString, QStringList>> list{
@@ -1312,7 +1302,7 @@ QString Store::syncApply(const QString &reviewed) {
 
     const QStringList desktop = plan.value("desktop").toStringList();
     if (desktop.contains("menu") && insideSnapshot(dir, dir + "/desktop/menu.jsonc")) {
-        backUp(menuFile());
+        backUpFile(menuFile());
         note(tr("Reynard menu"), saveBytes(menuFile(), readBytes(dir + "/desktop/menu.jsonc")));
     }
     if (desktop.contains("shell")) {
@@ -1324,12 +1314,12 @@ QString Store::syncApply(const QString &reviewed) {
         }
     }
     if (desktop.contains("mime")) {
-        backUp(m_paths.config + "/mimeapps.list");
+        backUpFile(m_paths.config + "/mimeapps.list");
         note(tr("Apps that open each file type"), restoreFile(m_paths.config + "/mimeapps.list", dir + "/desktop/mimeapps.list", dir));
     }
     if (desktop.contains("iconSkips")) {
         const QString path = m_paths.config + "/reynard/icons-match.skips";
-        backUp(path);
+        backUpFile(path);
         const QString error = restoreFile(path, dir + "/desktop/icons-match.skips", dir);
         note(tr("Apps that keep their own icon"), error.isEmpty() ? runOk("reynard-icons-match", {"refresh"}) : error);
     }
@@ -1348,7 +1338,7 @@ QString Store::syncApply(const QString &reviewed) {
         if (!dotfileError(rel).isEmpty())
             continue;
         const QString target = m_paths.home + "/" + rel;
-        backUp(target);
+        backUpFile(target);
         note(rel, restoreFile(target, dir + "/dotfiles/" + rel, dir));
     }
     if (!syncSkipped().contains("dotfiles")) {
@@ -1367,7 +1357,7 @@ QString Store::syncApply(const QString &reviewed) {
     const QStringList hypr = plan.value("hypr").toStringList();
     for (const QString &rel : hypr) {
         const QString target = m_paths.config + "/hypr/" + rel;
-        backUp(target);
+        backUpFile(target);
         note(rel, restoreFile(target, dir + "/hypr/" + rel, dir));
     }
     if (!hypr.isEmpty() && m_paths.hyprland)

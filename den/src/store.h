@@ -306,6 +306,11 @@ private:
 // exportSettings writes, and nothing else.
 const QStringList &importableManaged();
 
+// Copies a file about to be changed beside it, as <file>.bak.den-<date>, and
+// deletes the copies from before. Once a day, so the day's first version is the
+// one kept, unless `always`. False when the copy could not be made.
+bool backUpFile(const QString &path, bool always = false);
+
 // Whether a font family name is plain enough to hand to reynard-font-set,
 // which pastes it into sed expressions and config files as it is.
 bool safeFontName(const QString &name);

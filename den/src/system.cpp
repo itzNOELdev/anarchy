@@ -22,6 +22,7 @@
 #include <QUrl>
 #include <unistd.h>
 #include <QVariantMap>
+#include <algorithm>
 
 static QString tr(const char *text) { return QCoreApplication::translate("Store", text); }
 
@@ -930,10 +931,7 @@ QString Store::editMenu(const QStringList &hide, const QStringList &show, QJsonO
         return {};
     if (!validMenuText(next))
         return tr("Changing the menu file would break it, so nothing was changed");
-    // One backup a day keeps the hand-written version without piling up.
-    const QString backup = file + ".bak.den-" + QDateTime::currentDateTime().toString("yyyyMMdd");
-    if (QFileInfo::exists(file) && !QFileInfo::exists(backup))
-        QFile::copy(file, backup);
+    backUpFile(file);
     QDir().mkpath(QFileInfo(file).absolutePath());
     QSaveFile out(file);
     const QByteArray data = next.toUtf8();
@@ -1016,8 +1014,7 @@ QString Store::menuAction(const QString &action, const QString &id) {
             if (hiddenNow.value(other))
                 show << other;
         cascade = QJsonObject();
-        const QString backup = menuFile() + ".bak.den-" + QDateTime::currentDateTime().toString("yyyyMMdd-HHmmss");
-        if (!show.isEmpty() && QFileInfo::exists(menuFile()) && !QFile::copy(menuFile(), backup))
+        if (!show.isEmpty() && !backUpFile(menuFile(), true))
             return tr("Could not back up %1").arg(menuFile());
     } else {
         return tr("Unknown action %1").arg(action);
@@ -1326,6 +1323,28 @@ QVariant Store::listMenuCustom() {
     return out;
 }
 
+bool backUpFile(const QString &path, bool always) {
+    const QFileInfo info(path);
+    if (!info.isFile())
+        return true;
+    const QDir dir = info.dir();
+    const QString prefix = info.fileName() + ".bak.den-";
+    const QDateTime now = QDateTime::currentDateTime();
+    const QString today = prefix + now.toString("yyyyMMdd");
+    QStringList earlier = dir.entryList(QDir::Files | QDir::Hidden | QDir::System);
+    earlier.removeIf([&](const QString &name) { return !name.startsWith(prefix); });
+    if (!always && std::any_of(earlier.cbegin(), earlier.cend(), [&](const QString &name) { return name.startsWith(today); }))
+        return true;
+    const QString copy = always ? prefix + now.toString("yyyyMMdd-HHmmss") : today;
+    if (earlier.contains(copy))
+        return true;
+    if (!QFile::copy(path, dir.filePath(copy)))
+        return false;
+    for (const QString &name : std::as_const(earlier))
+        QFile::remove(dir.filePath(name));
+    return true;
+}
+
 // Writes the menu file after `change`, checked as the menu reads it, with a
 // copy of the file as it was.
 QString Store::rewriteMenu(const std::function<QString(QStringList &)> &change) {
@@ -1339,9 +1358,7 @@ QString Store::rewriteMenu(const std::function<QString(QStringList &)> &change) 
     const QString next = lines.join('\n');
     if (!validMenuText(next))
         return tr("Changing the menu file would break it, so nothing was changed");
-    const QString backup = file + ".bak.den-" + QDateTime::currentDateTime().toString("yyyyMMdd-HHmmss");
-    if (QFileInfo::exists(file) && !QFileInfo::exists(backup))
-        QFile::copy(file, backup);
+    backUpFile(file);
     QDir().mkpath(QFileInfo(file).absolutePath());
     QSaveFile out(file);
     const QByteArray data = next.toUtf8();

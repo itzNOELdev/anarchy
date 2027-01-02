@@ -1840,6 +1840,25 @@ private slots:
         QVERIFY(!QDir(dir.path() + "/config/reynard/extensions").entryList({"reynard-menu.jsonc.bak.den-*-*"}).isEmpty());
     }
 
+    void onlyTheNewestBackupIsKept() {
+        QTemporaryDir dir;
+        const QString file = dir.filePath("menu.jsonc");
+        const auto backups = [&] { return QDir(dir.path()).entryList({"menu.jsonc.bak*"}); };
+        const QString today = file + ".bak.den-" + QDateTime::currentDateTime().toString("yyyyMMdd");
+        writeText(file, "first");
+        for (const char *old : {".bak.den-20260101", ".bak.den-20260102-101112", ".bak.den-2026-01-03", ".bak.mine"})
+            writeText(file + old, "old");
+        QVERIFY(backUpFile(file));
+        QCOMPARE(backups(), (QStringList{QFileInfo(today).fileName(), "menu.jsonc.bak.mine"}));
+        // Later the same day, the version the day began with stays.
+        writeText(file, "second");
+        QVERIFY(backUpFile(file));
+        QCOMPARE(readText(today), QString("first"));
+        QVERIFY(backUpFile(file, true));
+        QCOMPARE(backups().size(), 2);
+        QVERIFY(!QFileInfo::exists(today));
+    }
+
     void yourOwnMenuItemsCanBeAddedChangedAndRemoved() {
         QTemporaryDir dir;
         FakeSystem sys;
