@@ -2592,6 +2592,8 @@ private slots:
             QTRY_VERIFY((handle = divider(f.pane)));
             const QPoint start = handle->mapToScene(QPointF(0, 100)).toPoint();
             const QPoint end = start + QPoint(50, 0);
+            QTest::mouseMove(f.window, start);
+            QTRY_COMPARE(f.window->cursor().shape(), Qt::SplitHCursor);
             QTest::mousePress(f.window, Qt::LeftButton, {}, start);
             QTest::mouseMove(f.window, end);
             QTest::mouseRelease(f.window, Qt::LeftButton, {}, end);

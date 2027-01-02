@@ -1285,9 +1285,11 @@ FocusScope {
 
     // The mouse's back and forward thumb buttons move through history, as in
     // a browser. Only those buttons are taken; every other click passes
-    // through to what's underneath.
+    // through to what's underneath. Keep z: -1 so this full-pane MouseArea
+    // never overrides cursorShape (e.g. SplitHCursor) of views and dividers.
     MouseArea {
         anchors.fill: parent
+        z: -1
         enabled: !pane.modalOpen
         acceptedButtons: Qt.BackButton | Qt.ForwardButton
         onPressed: mouse => mouse.button === Qt.BackButton ? backend.back() : backend.forward()
