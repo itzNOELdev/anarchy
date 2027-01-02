@@ -102,6 +102,36 @@ private slots:
         QCOMPARE(image.size(), QSize(400, 300));
     }
 
+    // The limit in Preferences: the previews made first go, the newest stay.
+    void sharpPicturesKeepToTheChosenLimit()
+    {
+        QTemporaryDir dir;
+        Thumbnails thumbnails(dir.filePath("cache/thumbnails"), {dir.filePath("none")});
+        QImage noise(1024, 768, QImage::Format_RGB32);
+        QRandomGenerator random(1);
+        random.fillRange(reinterpret_cast<quint32 *>(noise.bits()), noise.sizeInBytes() / 4);
+        noise = noise.convertToFormat(QImage::Format_RGB888);
+        const auto kept = [&](int i) {
+            return QFileInfo(dir.filePath("cache/stash/sharp/1024/")
+                             + Thumbnails::cacheKey(dir.filePath(QString::number(i))).chopped(4) + ".jpg");
+        };
+        QSettings().setValue("quickLookCacheMb", 2);
+        const auto reset = qScopeGuard([] { QSettings().remove("quickLookCacheMb"); });
+        // The pictures' own dates run the other way, so they can't decide it.
+        const QDateTime now = QDateTime::currentDateTime();
+        for (int i = 0; i < 6; ++i) {
+            thumbnails.keep(noise, dir.filePath(QString::number(i)), 1024, now.addDays(-i));
+            QVERIFY(kept(i).exists());
+            QTest::qWait(15);
+        }
+        qint64 total = 0;
+        for (int i = 0; i < 6; ++i)
+            total += kept(i).size();
+        QVERIFY2(total > 0 && total <= 2 * 1024 * 1024, qPrintable(QString::number(total)));
+        QVERIFY(!kept(0).exists());
+        QVERIFY(kept(5).exists());
+    }
+
     void thumbnailsFollowAPictureSavedOver()
     {
         // Qt keeps the images it has shown by their URL, and a re-read makes

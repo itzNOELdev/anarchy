@@ -62,6 +62,9 @@ public:
                  const std::function<bool()> &stop = {}) const;
     void keep(const QImage &image, const QString &path, int pixels, const QDateTime &modified) const;
 
+    // Deletes the sharp pictures made first until the rest fit `limit` bytes.
+    void trimSharp(qint64 limit) const;
+
     static QString cacheKey(const QString &path);
     static QString bucketFor(int size);
     // A text file's first lines set on a page in the given colors. Made
@@ -102,6 +105,9 @@ private:
     QStringList m_thumbnailerDirs;
     mutable std::once_flag m_thumbnailersOnce;
     mutable QHash<QString, QString> m_thumbnailers;
+    // Bytes in m_sharpRoot, or -1 while nobody has counted them yet.
+    mutable std::mutex m_sharpDiskMutex;
+    mutable qint64 m_sharpDiskBytes = -1;
     mutable std::mutex m_sharpMemoryMutex;
     // Bounded by decoded pixel bytes (32 MB) so large HiDPI previews never grow unboundedly.
     mutable QCache<QString, SharpEntry> m_sharpMemory{32 * 1024 * 1024};

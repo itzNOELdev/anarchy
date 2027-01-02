@@ -19,10 +19,12 @@
 #include <QProcess>
 #include <QQuickTextureFactory>
 #include <QSaveFile>
+#include <QSettings>
 #include <QFile>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QUrl>
+#include <algorithm>
 #include <atomic>
 #include <csignal>
 #include <type_traits>
@@ -377,7 +379,47 @@ void Thumbnails::keep(const QImage &image, const QString &path, int pixels, cons
         QFile written(target);
         if (written.open(QIODevice::ReadWrite))
             written.setFileTime(modified, QFileDevice::FileModificationTime);
+        written.close();
+        // The limit chosen in Preferences, read each time so a change counts
+        // from the next picture on.
+        const qint64 limit = qMax(1, QSettings().value("quickLookCacheMb", 128).toInt()) * qint64(1024 * 1024);
+        bool full;
+        {
+            std::lock_guard lock(m_sharpDiskMutex);
+            if (m_sharpDiskBytes >= 0)
+                m_sharpDiskBytes += QFileInfo(target).size();
+            full = m_sharpDiskBytes < 0 || m_sharpDiskBytes > limit;
+        }
+        if (full)
+            trimSharp(limit);
     }
+}
+
+void Thumbnails::trimSharp(qint64 limit) const {
+    std::lock_guard lock(m_sharpDiskMutex);
+    QFileInfoList pictures;
+    qint64 total = 0;
+    for (QDirIterator it(m_sharpRoot, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories); it.hasNext();) {
+        it.next();
+        pictures << it.fileInfo();
+        total += it.fileInfo().size();
+    }
+    if (total > limit) {
+        // Each carries its picture's modification time, so when it was made is
+        // the time its own record last changed.
+        std::sort(pictures.begin(), pictures.end(), [](const QFileInfo &a, const QFileInfo &b) {
+            return a.metadataChangeTime() < b.metadataChangeTime();
+        });
+        // Some room to spare, or every picture after this one would trim again.
+        const qint64 goal = limit - limit / 10;
+        for (const QFileInfo &picture : std::as_const(pictures)) {
+            if (total <= goal)
+                break;
+            if (QFile::remove(picture.filePath()))
+                total -= picture.size();
+        }
+    }
+    m_sharpDiskBytes = total;
 }
 
 QImage Thumbnails::cached(const QString &path) const {

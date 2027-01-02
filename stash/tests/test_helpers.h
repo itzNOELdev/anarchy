@@ -15,6 +15,7 @@
 #include <QQmlError>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QRandomGenerator>
 #include <QScopeGuard>
 #include <QSettings>
 #include <QStandardPaths>
