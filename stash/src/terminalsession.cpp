@@ -114,7 +114,20 @@ QString TerminalSession::stripAnsi(const QString &raw) {
     s.remove(oscRe);
     s.remove(csiRe);
     s.remove(escRe);
-    s.remove(QLatin1Char('\r'));
+    // Apply CR (\r) and CSI erase-line (\x1b[K / \x1b[2K) cleanly before HTML conversion
+    // so Fish/Readline prompt redraws don't repeat endlessly on the same line.
+    QString lineBuf = s;
+    static const QRegularExpression elRe(QStringLiteral("\\x1b\\[(?:0|1|2)?K"));
+    lineBuf.remove(elRe);
+    QStringList lines = lineBuf.split(QLatin1Char('\n'));
+    for (QString &ln : lines) {
+        const int cr = ln.lastIndexOf(QLatin1Char('\r'));
+        if (cr >= 0 && cr + 1 < ln.size())
+            ln = ln.mid(cr + 1);
+        else
+            ln.remove(QLatin1Char('\r'));
+    }
+    s = lines.join(QLatin1Char('\n'));
     return s;
 }
 
@@ -153,7 +166,20 @@ QString TerminalSession::ansiToHtml(const QString &raw) {
     s.remove(oscRe);
     s.remove(nonSgrCsiRe);
     s.remove(escRe);
-    s.remove(QLatin1Char('\r'));
+    // Apply CR (\r) and CSI erase-line (\x1b[K / \x1b[2K) cleanly before HTML conversion
+    // so Fish/Readline prompt redraws don't repeat endlessly on the same line.
+    QString lineBuf = s;
+    static const QRegularExpression elRe(QStringLiteral("\\x1b\\[(?:0|1|2)?K"));
+    lineBuf.remove(elRe);
+    QStringList lines = lineBuf.split(QLatin1Char('\n'));
+    for (QString &ln : lines) {
+        const int cr = ln.lastIndexOf(QLatin1Char('\r'));
+        if (cr >= 0 && cr + 1 < ln.size())
+            ln = ln.mid(cr + 1);
+        else
+            ln.remove(QLatin1Char('\r'));
+    }
+    s = lines.join(QLatin1Char('\n'));
 
     auto fgColor = [](int code) -> QString {
         switch (code) {

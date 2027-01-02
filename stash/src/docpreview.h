@@ -30,6 +30,9 @@ QVariantMap parseMeshSummary(const QString &path, int maxEdges = 400);
 // Optional real audio waveform peak amplitudes (64 normalized values 0..1) via ffmpeg.
 QVariantList extractAudioWaveform(const QString &path, int bins = 64);
 
+// Optional video timeline scrub-thumbnails (data:image/jpeg;base64,... URLs) via ffmpeg.
+QVariantList extractVideoThumbnails(const QString &path, int count = 4);
+
 // Returns true for extensions handled by extractOfficeText().
 bool isOfficeExtension(const QString &ext);
 // Returns true for extensions handled by extractRawPreviewJpeg().

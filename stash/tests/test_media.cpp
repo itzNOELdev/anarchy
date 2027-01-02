@@ -2964,6 +2964,38 @@ private slots:
             QCOMPARE(QProcess::execute(QStringLiteral("bsdtar"), {QStringLiteral("-cf"), docxPath, QStringLiteral("--format=zip"), QStringLiteral("-C"), offSrc, QStringLiteral("word")}), 0);
             QVERIFY(DocPreview::extractOfficeText(docxPath).contains(QStringLiteral("Hello Office Search")));
         }
+
+        // PDF text extraction via pdftotext (Phase 10.5) when installed.
+        if (!QStandardPaths::findExecutable(QStringLiteral("pdftotext")).isEmpty()) {
+            const QString pdfPath = dir.filePath("search-doc.pdf");
+            QPdfWriter writer(pdfPath);
+            writer.setPageSize(QPageSize(QPageSize::A4));
+            QPainter painter(&writer);
+            painter.drawText(100, 100, QStringLiteral("Stash PDF Search Needle"));
+            painter.end();
+            QVERIFY(DocPreview::extractPdfText(pdfPath).contains(QStringLiteral("Stash PDF Search Needle")));
+        }
+
+        // Real audio waveform & video timeline thumbnails via ffmpeg when installed (Phase 12.3).
+        if (!QStandardPaths::findExecutable(QStringLiteral("ffmpeg")).isEmpty()
+            && !QStandardPaths::findExecutable(QStringLiteral("ffprobe")).isEmpty()) {
+            const QString wavPath = dir.filePath("tone.wav");
+            if (QProcess::execute(QStringLiteral("ffmpeg"), {
+                    QStringLiteral("-nostdin"), QStringLiteral("-hide_banner"), QStringLiteral("-loglevel"), QStringLiteral("error"),
+                    QStringLiteral("-y"), QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"), QStringLiteral("sine=frequency=440:duration=1"),
+                    wavPath}) == 0) {
+                QCOMPARE(DocPreview::extractAudioWaveform(wavPath, 32).size(), 32);
+            }
+            const QString vidPath = dir.filePath("clip.mp4");
+            if (QProcess::execute(QStringLiteral("ffmpeg"), {
+                    QStringLiteral("-nostdin"), QStringLiteral("-hide_banner"), QStringLiteral("-loglevel"), QStringLiteral("error"),
+                    QStringLiteral("-y"), QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"), QStringLiteral("color=c=blue:s=160x90:d=1"),
+                    QStringLiteral("-c:v"), QStringLiteral("mpeg4"), vidPath}) == 0) {
+                const QVariantList thumbs = DocPreview::extractVideoThumbnails(vidPath, 2);
+                QCOMPARE(thumbs.size(), 2);
+                QVERIFY(thumbs.first().toMap().value("src").toString().startsWith(QStringLiteral("data:image/jpeg;base64,")));
+            }
+        }
     }
 };
 

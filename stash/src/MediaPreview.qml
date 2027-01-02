@@ -121,6 +121,44 @@ Item {
             }
         }
 
+        // Video timeline scrub-thumbnails extracted via ffmpeg when available (Phase 12.3).
+        Row {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 6
+            Layout.bottomMargin: 6
+            visible: media.isVideo && previewer.videoThumbnails && previewer.videoThumbnails.length > 0
+            spacing: 6
+            Repeater {
+                model: previewer.videoThumbnails || []
+                Rectangle {
+                    required property var modelData
+                    width: 112
+                    height: 64
+                    color: theme.lighterBackground
+                    border.width: 1
+                    border.color: Qt.alpha(theme.foreground, 0.2)
+                    radius: Math.min(theme.radius, 4)
+                    clip: true
+                    Image {
+                        anchors.fill: parent
+                        fillMode: Image.PreserveAspectCrop
+                        source: modelData.src || ""
+                    }
+                    StashText {
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.margins: 3
+                        size: 10
+                        color: theme.brightForeground
+                        text: media.clock(Math.round((modelData.time || 0) * 1000))
+                    }
+                    TapHandler {
+                        onTapped: player.position = Math.round((modelData.time || 0) * 1000)
+                    }
+                }
+            }
+        }
+
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: Math.max(Math.round(52 * theme.textScale), Math.ceil(controlsRow.implicitHeight) + 8)

@@ -434,4 +434,42 @@ QVariantList extractAudioWaveform(const QString &path, int bins) {
     return out;
 }
 
+QVariantList extractVideoThumbnails(const QString &path, int count) {
+    QVariantList out;
+    const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+    const QString ffprobe = QStandardPaths::findExecutable(QStringLiteral("ffprobe"));
+    if (ffmpeg.isEmpty() || ffprobe.isEmpty() || count <= 0 || !QFileInfo(path).isFile())
+        return out;
+    const QByteArray durBytes = runBounded(ffprobe, {
+        QStringLiteral("-v"), QStringLiteral("error"),
+        QStringLiteral("-show_entries"), QStringLiteral("format=duration"),
+        QStringLiteral("-of"), QStringLiteral("default=noprint_wrappers=1:nokey=1"),
+        path
+    }, 1500, 64);
+    bool ok = false;
+    const double duration = QString::fromUtf8(durBytes).trimmed().toDouble(&ok);
+    if (!ok || duration <= 0.1)
+        return out;
+    for (int i = 0; i < count; ++i) {
+        const double ts = duration * (double(i) + 0.5) / double(count);
+        const QByteArray jpg = runBounded(ffmpeg, {
+            QStringLiteral("-nostdin"), QStringLiteral("-hide_banner"), QStringLiteral("-loglevel"), QStringLiteral("error"),
+            QStringLiteral("-ss"), QString::number(ts, 'f', 2),
+            QStringLiteral("-i"), path,
+            QStringLiteral("-frames:v"), QStringLiteral("1"),
+            QStringLiteral("-vf"), QStringLiteral("scale=160:-1"),
+            QStringLiteral("-f"), QStringLiteral("image2pipe"),
+            QStringLiteral("-vcodec"), QStringLiteral("mjpeg"),
+            QStringLiteral("-")
+        }, 2000, 64 * 1024);
+        if (jpg.size() >= 4 && uchar(jpg[0]) == 0xFF && uchar(jpg[1]) == 0xD8) {
+            out.append(QVariantMap{
+                {QStringLiteral("time"), ts},
+                {QStringLiteral("src"), QStringLiteral("data:image/jpeg;base64,") + QString::fromLatin1(jpg.toBase64())},
+            });
+        }
+    }
+    return out;
+}
+
 } // namespace DocPreview

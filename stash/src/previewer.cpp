@@ -905,6 +905,7 @@ void Previewer::setIndex(int index, bool report) {
     m_folderBreakdown.clear();
     m_meshData.clear();
     m_waveform.clear();
+    m_videoThumbnails.clear();
     m_diskImageSummary.clear();
     if (!m_rawTempPath.isEmpty()) {
         QFile::remove(m_rawTempPath);
@@ -929,13 +930,14 @@ void Previewer::setIndex(int index, bool report) {
     const bool isOffice = m_viewer == "office";
     const bool isRaw = DocPreview::isRawExtension(e.extension);
     const bool isAudio = m_viewer == "audio";
+    const bool isVideo = m_viewer == "video";
     const bool isIso = e.extension.compare(QLatin1String("iso"), Qt::CaseInsensitive) == 0
                        || e.mime == QLatin1String("application/x-cd-image")
                        || e.mime == QLatin1String("application/vnd.efi.iso");
     const bool text = m_viewer == "text" || m_viewer == "markdown" || m_viewer == "archive" || isOffice;
     // A file its extension could not name is named by what it holds, read with the rest and kept apart from the listing.
     const bool unnamed = e.mime == "application/octet-stream";
-    if (count || text || unnamed || isMesh || isRaw || isAudio || isIso) {
+    if (count || text || unnamed || isMesh || isRaw || isAudio || isVideo || isIso) {
         // A file its name gave no type may turn out to be a long text.
         m_readingText = text || unnamed;
         struct LoadOut {
@@ -946,6 +948,7 @@ void Previewer::setIndex(int index, bool report) {
             QVariantList breakdown;
             QVariantMap mesh;
             QVariantList waveform;
+            QVariantList videoThumbs;
             QByteArray rawJpeg;
             QString isoSummary;
         };
@@ -969,6 +972,8 @@ void Previewer::setIndex(int index, bool report) {
                 m_meshData = out.mesh;
             if (!out.waveform.isEmpty())
                 m_waveform = out.waveform;
+            if (!out.videoThumbs.isEmpty())
+                m_videoThumbnails = out.videoThumbs;
             if (!out.isoSummary.isEmpty()) {
                 m_diskImageSummary = out.isoSummary;
                 m_metadata.insert(QStringLiteral("diskImageSummary"), out.isoSummary);
@@ -1028,6 +1033,8 @@ void Previewer::setIndex(int index, bool report) {
                 out.encoding = QStringLiteral("UTF-8");
             } else if (viewer == "audio") {
                 out.waveform = DocPreview::extractAudioWaveform(out.entry.path, 64);
+            } else if (viewer == "video") {
+                out.videoThumbs = DocPreview::extractVideoThumbnails(out.entry.path, 4);
             } else if (viewer == "text" || viewer == "markdown") {
                 const QString raw = readText(out.entry.path, 128 * 1024, &out.encoding);
                 out.read = viewer == "markdown" ? markdownOpening(raw) : raw;

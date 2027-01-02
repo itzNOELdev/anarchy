@@ -38,6 +38,7 @@ class Previewer : public QObject {
     Q_PROPERTY(QVariantList folderBreakdown READ folderBreakdown NOTIFY changed)
     Q_PROPERTY(QVariantMap meshData READ meshData NOTIFY changed)
     Q_PROPERTY(QVariantList waveform READ waveform NOTIFY changed)
+    Q_PROPERTY(QVariantList videoThumbnails READ videoThumbnails NOTIFY changed)
     Q_PROPERTY(QString rawPreviewUrl READ rawPreviewUrl NOTIFY changed)
     Q_PROPERTY(QString diskImageSummary READ diskImageSummary NOTIFY changed)
     Q_PROPERTY(QString encodingUsed READ encodingUsed NOTIFY changed)
@@ -90,6 +91,7 @@ public:
     QVariantList folderBreakdown() const { return m_folderBreakdown; }
     QVariantMap meshData() const { return m_meshData; }
     QVariantList waveform() const { return m_waveform; }
+    QVariantList videoThumbnails() const { return m_videoThumbnails; }
     QString rawPreviewUrl() const;
     QString diskImageSummary() const { return m_diskImageSummary; }
     QString encodingUsed() const { return m_encodingUsed; }
@@ -184,6 +186,7 @@ private:
     QVariantList m_folderBreakdown;
     QVariantMap m_meshData;
     QVariantList m_waveform;
+    QVariantList m_videoThumbnails;
     QString m_rawTempPath;
     QString m_diskImageSummary;
     bool m_detached = false;
