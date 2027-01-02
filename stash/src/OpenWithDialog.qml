@@ -14,13 +14,6 @@ StashDialog {
     property string path: ""
     // {id, name, icon, isDefault}, the type's apps first, then the rest by name.
     property var apps: []
-    function appIconSource(icon) {
-        if (!icon)
-            return ""
-        if (icon.startsWith("/"))
-            return "file://" + encodeURI(icon)
-        return "image://native-icon/" + theme.iconRevision + "/" + icon
-    }
     property int current: 0
     readonly property int rowHeight: Math.round(34 * theme.textScale)
     readonly property var shown: {
@@ -112,7 +105,10 @@ StashDialog {
                         smooth: true
                         mipmap: true
                         sourceSize: Qt.size(parent.iconPx * 2, parent.iconPx * 2)
-                        source: dialog.appIconSource(modelData.icon || "")
+                        source: {
+                            void theme.iconRevision
+                            return theme.appIcon(modelData.icon || "", modelData.id || "")
+                        }
                         visible: status === Image.Ready
                     }
                     Glyph {

@@ -530,6 +530,56 @@ QString Theme::nativeIcon(const QString &name, const QString &mime, bool folder)
     return chosen;
 }
 
+// Resolve a desktop app's icon in the same icon style Stash is using: prefer
+// the active Reynard/Papercraft themed SVG (and user overrides in `icons/`),
+// falling back to an absolute icon path or `QIcon::hasThemeIcon` only when
+// the themed set doesn't supply one.
+QString Theme::appIcon(const QString &icon, const QString &desktopId) const {
+    const QString key = "app/" + icon + "/" + desktopId;
+    if (const auto it = m_nativeIcons.constFind(key); it != m_nativeIcons.cend())
+        return *it;
+    QStringList names;
+    if (!icon.isEmpty() && !icon.contains('/'))
+        names << icon;
+    if (!desktopId.isEmpty()) {
+        QString base = desktopId;
+        if (base.endsWith(QLatin1String(".desktop"), Qt::CaseInsensitive))
+            base.chop(8);
+        if (!base.isEmpty() && !base.contains('/') && !names.contains(base))
+            names << base;
+    }
+    QString chosen;
+    const bool followDesktop = m_iconPreference == "desktop" || m_iconPreference == m_desktopIcons;
+    if (followDesktop || m_iconStyle == "papercraft") {
+        if (followDesktop) {
+            for (const auto &candidate : names) {
+                const auto file = m_directory + "/icons/" + candidate + ".svg";
+                if (QFileInfo::exists(file)) {
+                    chosen = QUrl::fromLocalFile(file).toString() + "?v=" + QString::number(m_iconRevision);
+                    break;
+                }
+            }
+        }
+        for (const auto &candidate : names) {
+            if (!chosen.isEmpty() || m_iconStyle != "papercraft")
+                break;
+            chosen = drawnTemplate(candidate);
+        }
+    }
+    if (chosen.isEmpty() && icon.startsWith('/') && QFileInfo::exists(icon))
+        chosen = QUrl::fromLocalFile(icon).toString();
+    if (chosen.isEmpty()) {
+        for (const auto &candidate : names) {
+            if (QIcon::hasThemeIcon(candidate)) {
+                chosen = QStringLiteral("image://native-icon/%1/%2").arg(m_iconRevision).arg(candidate);
+                break;
+            }
+        }
+    }
+    m_nativeIcons.insert(key, chosen);
+    return chosen;
+}
+
 void Theme::reload() {
     refreshRounding();
     // A theme switch replaces symlinks and files, so watch the parents too and

@@ -3421,6 +3421,30 @@ private slots:
         singleWin->close();
         QTRY_VERIFY(!closingSingle);
     }
+
+    void appIconFollowsActiveIconStyle()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir().mkpath(dir.filePath("icons")));
+        write(dir.filePath("icons/nvim.svg"), "<svg/>");
+        write(dir.filePath("icons/org.gnome.Papers.svg"), "<svg/>");
+        write(dir.filePath("icons.name"), "papercraft\n");
+
+        Theme theme(dir.path());
+        // Prefers the active Reynard/Papercraft themed SVG over the native pack.
+        const QString nvim = theme.appIcon(QStringLiteral("nvim"), QStringLiteral("nvim.desktop"));
+        QVERIFY2(nvim.startsWith(QUrl::fromLocalFile(dir.filePath("icons/nvim.svg")).toString()), qPrintable(nvim));
+        // Falls back to the .desktop id when icon name doesn't match the SVG name.
+        const QString papers = theme.appIcon(QStringLiteral("missing-papers-icon"), QStringLiteral("org.gnome.Papers.desktop"));
+        QVERIFY2(papers.startsWith(QUrl::fromLocalFile(dir.filePath("icons/org.gnome.Papers.svg")).toString()), qPrintable(papers));
+        // Missing icons return empty (so the UI shows its fallback glyph without errors).
+        QCOMPARE(theme.appIcon(QStringLiteral("no-such-icon-xyz"), QStringLiteral("no-such-app.desktop")), QString());
+        // Switching to `original` stops returning the Papercraft SVG.
+        theme.setIconPreference(QStringLiteral("original"));
+        const QString orig = theme.appIcon(QStringLiteral("nvim"), QStringLiteral("nvim.desktop"));
+        QVERIFY2(!orig.contains(QStringLiteral("icons/nvim.svg")), qPrintable(orig));
+    }
 };
 
 QTEST_MAIN(ThemeChooserTests)

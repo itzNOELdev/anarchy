@@ -83,6 +83,7 @@ public:
     QString iconPreference() const { return m_iconPreference; }
     int iconRevision() const { return m_iconRevision; }
     Q_INVOKABLE QStringList installedIcons() const;
+    Q_INVOKABLE QString appIcon(const QString &icon, const QString &desktopId = {}) const;
     QString iconStyle() const { return m_iconStyle; }
     void setIconPreference(const QString &style);
     Q_INVOKABLE QString folderGlyph(const QString &path) const;
