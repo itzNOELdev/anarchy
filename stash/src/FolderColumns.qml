@@ -1012,9 +1012,10 @@ FocusScope {
                     FileListView {
                         id: column
                         anchors.left: parent.left
+                        y: 4
                         width: ancestor.slotIndex < 0 ? view.columnWidth
                             : Math.max(0, view.displayEdgeAt(ancestor.slotIndex + 1) - view.displayEdgeAt(ancestor.slotIndex) - 1)
-                        height: parent.height
+                        height: Math.max(0, parent.height - 4)
                         model: folderLoader.item
                         property bool revealed: false
                         Loader {
@@ -1066,7 +1067,16 @@ FocusScope {
                             onActivated: backend.open(path)
                         }
                     }
-                    Separator { boundary: ancestor.slotIndex + 1; anchors.right: parent.right }
+                    // Static hairline for scrolled-off ancestors; visible dividers
+                    // sit above all columns inside `row` so their full hit zone
+                    // and SplitHCursor work on both sides.
+                    Rectangle {
+                        visible: ancestor.slotIndex < 0
+                        anchors.right: parent.right
+                        width: 1
+                        height: parent.height
+                        color: Qt.alpha(theme.foreground, 0.12)
+                    }
                 }
             }
 
@@ -1074,9 +1084,10 @@ FocusScope {
             FileListView {
                 id: here
                 x: row.at(row.origin + view.displayEdgeAt(view.countShown - 1), width)
+                y: 4
                 function letGo() { view.letGo() }
                 width: Math.max(0, flick.width - view.displayEdgeAt(view.countShown - 1) - (view.trailing && view.visualDetailsWidth > 0 ? view.visualDetailsWidth + 1 : 0))
-                height: row.height
+                height: Math.max(0, row.height - 4)
                 focus: true
                 // Arrow keys go through Selecting so Ctrl/Alt/Meta combos aren't taken by ListView.
                 keyNavigationEnabled: false
@@ -1156,8 +1167,20 @@ FocusScope {
                         : plugins.views[backend.path] && plugins.views[backend.path].empty ? plugins.views[backend.path].empty : qsTr("Empty")
                 }
             }
+            // Interactive column dividers stacked above every column sibling so
+            // both halves of the grab zone and the SplitHCursor win cleanly.
+            Repeater {
+                model: Math.max(0, view.countShown - 1)
+                Separator {
+                    required property int index
+                    boundary: index + 1
+                    z: 10
+                    x: row.at(row.origin + view.displayEdgeAt(boundary) - 1, 1)
+                }
+            }
             Separator {
                 boundary: view.countShown
+                z: 10
                 visible: view.trailing
                 x: row.at(row.width - view.visualDetailsWidth - 1, 1)
             }
@@ -1166,7 +1189,8 @@ FocusScope {
             FileListView {
                 id: inside
                 width: view.detailsWidth
-                height: row.height
+                y: 4
+                height: Math.max(0, row.height - 4)
                 visible: view.showInside
                 x: row.at(row.width - view.visualDetailsWidth, width)
                 TapHandler {

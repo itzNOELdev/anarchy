@@ -40,6 +40,9 @@ Rectangle {
         cursorShape: Qt.SplitHCursor
         hoverEnabled: true
         preventStealing: true
+        // HoverHandler wins cursor arbitration over sibling FileRow HoverHandlers
+        // inside Flickable/ListView columns on Qt 6 Wayland.
+        HoverHandler { cursorShape: Qt.SplitHCursor }
         property real origin
         function offset(x) { return mapToItem(null, x, 0).x * (LayoutMirroring.enabled ? -1 : 1) }
         onPressed: mouse => {
