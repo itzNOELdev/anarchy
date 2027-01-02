@@ -19,6 +19,7 @@ The repository holds the desktop and, beside it, the projects Reynard carries as
 | `moult/` | The Qt platform theme that colors Qt apps and recolors open ones (C++/Qt), soft fork of `kossLAN/qtengine` |
 | `pelt/` | The video wallpaper engine (C), soft fork of `omacom/owe` |
 | `perk/` | The Hyprland plugin that enlarges the cursor when the mouse is shaken and lets it lean as it moves (C++), Reynard's own, with its effects adapted from `VirtCode/hypr-dynamic-cursors` |
+| `reynard-cli/` | The CLI router and metadata registry behind `reynard` (Rust), Reynard's own |
 | `roam/` | The Hyprland plugin that zooms and pans the endless layouts, Atlas and Canvas (C++), Reynard's own |
 | `rouse/` | The native boot splash and disk unlock (C), soft fork of `omacom/omarchy-splashd` |
 | `snare/` | Screenshots, annotation and text recognition (C++/Qt), soft fork of `omacom/omasnap` |

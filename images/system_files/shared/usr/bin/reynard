@@ -1,6 +1,0 @@
-#!/bin/bash
-# A checkout linked with `reynard dev link` is the session's REYNARD_PATH;
-# interactive shells keep its bin directory off PATH, so this is the way in.
-router="${REYNARD_PATH:-/usr/share/reynard}/bin/reynard"
-[[ -x $router ]] || router=/usr/share/reynard/bin/reynard
-exec "$router" "$@"

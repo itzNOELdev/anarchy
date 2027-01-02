@@ -1,0 +1,16 @@
+[package]
+name = "reynard-cli"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+description = "Fast zero-dependency CLI router and metadata registry for Reynard"
+
+[[bin]]
+name = "reynard"
+path = "src/main.rs"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+opt-level = 3

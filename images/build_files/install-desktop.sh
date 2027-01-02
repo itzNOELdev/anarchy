@@ -23,10 +23,10 @@ install -Dm644 -t /usr/share/licenses/reynard "$SRC"/../{LICENSE,NOTICE}
 # Qt draws compiled shaders only.
 shader="$DEST/shell/Ui/shaders/match-icon.frag"
 /usr/lib64/qt6/bin/qsb --glsl "300 es,330" -o "$shader.qsb" "$shader"
-# The /usr/bin/reynard router stub ships in system_files (the overlay copy
-# in the Containerfile places it there, after this script runs): it starts
-# the router in its installed bin directory so it can discover its commands,
-# and also supports symlinks that deliberately select another directory.
+# /usr/bin/reynard is shipped by the reynard-cli RPM (zero-dependency Rust
+# router). It reads $REYNARD_PATH/bin directly, falling back to
+# /usr/share/reynard/bin; $REYNARD_PATH/bin/reynard remains a thin shim for
+# direct checkout invocations and symlinks that select another directory.
 # The commit and the packages: what is made from either is made again when this
 # changes (themes, zsh's completions).
 printf '%s %s\n' "${SOURCE_SHA:-unknown}" "$(rpm -qa | sort | sha256sum | cut -c1-16)" >"$DEST/build-id"
