@@ -8,7 +8,7 @@ import Stash 1.0
 // disabled reasons, invokes actions once through the shared ActionRegistry,
 // and never executes the query as a shell command.
 StashDialog {
-    id: palette
+    id: commandPalette
 
     property var host: ApplicationWindow.window
     property var results: []
@@ -25,18 +25,18 @@ StashDialog {
         refresh()
         up = true
         queryField.forceActiveFocus()
-        Qt.callLater(() => { if (palette.up) queryField.forceActiveFocus() })
+        Qt.callLater(() => { if (commandPalette.up) queryField.forceActiveFocus() })
     }
 
     function stepSelection(delta) {
-        const count = palette.results.length
+        const count = commandPalette.results.length
         if (count === 0)
             return
-        if (palette.currentIndex < 0)
-            palette.currentIndex = delta > 0 ? 0 : count - 1
+        if (commandPalette.currentIndex < 0)
+            commandPalette.currentIndex = delta > 0 ? 0 : count - 1
         else
-            palette.currentIndex = (palette.currentIndex + delta + count) % count
-        resultList.positionViewAtIndex(palette.currentIndex, ListView.Contain)
+            commandPalette.currentIndex = (commandPalette.currentIndex + delta + count) % count
+        resultList.positionViewAtIndex(commandPalette.currentIndex, ListView.Contain)
     }
 
     function dismiss() {
@@ -68,29 +68,29 @@ StashDialog {
             host.executeAction(item.id)
     }
 
-    Keys.onEscapePressed: palette.dismiss()
-    Keys.onUpPressed: (event) => { palette.stepSelection(-1); event.accepted = true }
-    Keys.onDownPressed: (event) => { palette.stepSelection(1); event.accepted = true }
-    Keys.onReturnPressed: (event) => { palette.invokeSelected(); event.accepted = true }
-    Keys.onEnterPressed: (event) => { palette.invokeSelected(); event.accepted = true }
+    Keys.onEscapePressed: commandPalette.dismiss()
+    Keys.onUpPressed: (event) => { commandPalette.stepSelection(-1); event.accepted = true }
+    Keys.onDownPressed: (event) => { commandPalette.stepSelection(1); event.accepted = true }
+    Keys.onReturnPressed: (event) => { commandPalette.invokeSelected(); event.accepted = true }
+    Keys.onEnterPressed: (event) => { commandPalette.invokeSelected(); event.accepted = true }
 
     PlainField {
         id: queryField
         objectName: "paletteQueryField"
         Layout.fillWidth: true
         placeholderText: qsTr("Type a command…")
-        onTextEdited: palette.refresh()
-        onAccepted: palette.invokeSelected()
-        Keys.onUpPressed: (event) => { palette.stepSelection(-1); event.accepted = true }
-        Keys.onDownPressed: (event) => { palette.stepSelection(1); event.accepted = true }
-        Keys.onEscapePressed: palette.dismiss()
+        onTextEdited: commandPalette.refresh()
+        onAccepted: commandPalette.invokeSelected()
+        Keys.onUpPressed: (event) => { commandPalette.stepSelection(-1); event.accepted = true }
+        Keys.onDownPressed: (event) => { commandPalette.stepSelection(1); event.accepted = true }
+        Keys.onEscapePressed: commandPalette.dismiss()
     }
 
     Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: Math.min(Math.round(340 * theme.textScale),
                                          Math.max(Math.round(80 * theme.textScale),
-                                                  palette.results.length * Math.round(44 * theme.textScale) + 8))
+                                                  commandPalette.results.length * Math.round(44 * theme.textScale) + 8))
         color: Qt.alpha(theme.foreground, 0.03)
         border.width: 1
         border.color: Qt.alpha(theme.foreground, 0.12)
@@ -102,8 +102,8 @@ StashDialog {
             objectName: "paletteResultList"
             anchors.fill: parent
             anchors.margins: 4
-            model: palette.results
-            currentIndex: palette.currentIndex
+            model: commandPalette.results
+            currentIndex: commandPalette.currentIndex
             keyNavigationEnabled: false
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -115,9 +115,9 @@ StashDialog {
                 width: resultList.width
                 height: Math.round(42 * theme.textScale)
                 radius: Math.min(4, theme.radius)
-                border.width: palette.currentIndex === index ? 1 : 0
+                border.width: commandPalette.currentIndex === index ? 1 : 0
                 border.color: Qt.alpha(theme.accent, 0.45)
-                color: palette.currentIndex === index ? Qt.alpha(theme.accent, 0.18)
+                color: commandPalette.currentIndex === index ? Qt.alpha(theme.accent, 0.18)
                      : rowHover.hovered && InputMode.pointer ? Qt.alpha(theme.foreground, 0.08)
                      : "transparent"
                 opacity: modelData.enabled ? 1 : 0.6
@@ -125,9 +125,9 @@ StashDialog {
                 HoverHandler { id: rowHover; cursorShape: modelData.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
                 TapHandler {
                     onTapped: {
-                        palette.currentIndex = row.index
+                        commandPalette.currentIndex = row.index
                         if (row.modelData.enabled)
-                            palette.invokeSelected()
+                            commandPalette.invokeSelected()
                     }
                 }
 
@@ -184,7 +184,7 @@ StashDialog {
         }
 
         StashText {
-            visible: palette.results.length === 0
+            visible: commandPalette.results.length === 0
             anchors.centerIn: parent
             color: theme.secondaryForeground
             text: qsTr("No matching commands")
