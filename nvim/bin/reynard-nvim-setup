@@ -1,75 +1,175 @@
 #!/bin/bash
 
-# Copies Reynard's Neovim setup into the current user's home.
+# Copies Reynard's Neovim setup into the current user's home, and keeps the copy
+# current for as long as it is still Reynard's.
 #
 #   reynard-nvim-setup            installs the config and plugins where missing
-#   reynard-nvim-setup --refresh  backs up the config and installs both afresh
+#   reynard-nvim-setup --update   replaces an unedited copy of an older version
+#   reynard-nvim-setup --refresh  installs both afresh, keeping an edited config
+#                                 as nvim.backup
 #
-# Neovim runs this itself on a user's first launch with no config of their own
-# (/etc/xdg/nvim/sysinit.vim), so every user gets the setup, including ones
-# created before it was installed; it does so once. The copy is the user's
-# from then on: edit it, and update its plugins with :Lazy as usual.
+# Neovim runs the first two itself (/etc/xdg/nvim/sysinit.vim): on a user's first
+# launch with no config of their own, and on the first launch after a new version
+# arrived with a system update. Everything comes from the image, so neither needs
+# the network. A copy with any change in it, plugins updated with :Lazy included,
+# is the user's own and is left alone.
 
 set -euo pipefail
 
-SHARE_DIR="/usr/share/reynard-nvim"
+SHARE_DIR="${REYNARD_NVIM_SHARE:-/usr/share/reynard-nvim}"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/nvim"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/nvim"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/nvim"
-# Neovim's first launch runs this only while the marker is absent, so a user
-# who removes the config later keeps plain Neovim.
+# The version last installed or looked at, then the digest of the config that was
+# installed ("own" for one that was there already). Its absence means a first
+# launch, so a user who removes the config later keeps plain Neovim.
 MARKER="${XDG_STATE_HOME:-$HOME/.local/state}/reynard/nvim-installed"
+THEME_LINK="lua/plugins/theme.lua"
+THEME_TARGET="$HOME/.local/state/reynard/current/theme/neovim.lua"
 
-refresh=false
+mode=install
 case "${1:-}" in
-  "") ;;
-  --refresh) refresh=true ;;
-  -h | --help)
-    echo "Usage: reynard-nvim-setup [--refresh]"
-    exit 0
-    ;;
-  *)
-    echo "Unknown option: $1" >&2
-    exit 1
-    ;;
+"") ;;
+--update) mode=update ;;
+--refresh) mode=refresh ;;
+-h | --help)
+  echo "Usage: reynard-nvim-setup [--update|--refresh]"
+  exit 0
+  ;;
+*)
+  echo "Unknown option: $1" >&2
+  exit 1
+  ;;
 esac
 
-if [[ ! -d $SHARE_DIR/config || ! -d $SHARE_DIR/data ]]; then
+if [[ ! -d $SHARE_DIR/config || ! -d $SHARE_DIR/data || ! -s $SHARE_DIR/version ]]; then
   echo "reynard-nvim-setup: $SHARE_DIR is incomplete; reinstall reynard-nvim" >&2
   exit 1
 fi
+version=$(<"$SHARE_DIR/version")
 
-if [[ -d $CONFIG_DIR && $refresh != "true" ]]; then
-  echo "Neovim config already exists at $CONFIG_DIR; leaving it in place."
-else
-  if [[ -e $CONFIG_DIR || -L $CONFIG_DIR ]]; then
-    backup="$CONFIG_DIR.backup.$(date +%Y%m%d-%H%M%S)"
-    echo "Backing up $CONFIG_DIR to $backup"
-    mv "$CONFIG_DIR" "$backup"
+# One digest over every file's name and content, the theme's link aside.
+config_digest() {
+  (cd "$1" && find . -path "./$THEME_LINK" -prune -o -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) |
+    sha256sum | cut -d ' ' -f 1
+}
+
+read_marker() {
+  marker_version="" marker_digest=""
+  if [[ -f $MARKER ]]; then
+    { read -r marker_version && read -r marker_digest; } <"$MARKER" || true
   fi
-  mkdir -p "$(dirname "$CONFIG_DIR")"
-  cp -a "$SHARE_DIR/config" "$CONFIG_DIR"
-  # The current theme's colorscheme, which switching themes replaces.
-  ln -snf "$HOME/.local/state/reynard/current/theme/neovim.lua" "$CONFIG_DIR/lua/plugins/theme.lua"
-  echo "Installed Neovim config to $CONFIG_DIR"
-fi
+}
 
-if [[ -d $DATA_DIR && $refresh != "true" ]]; then
-  echo "Neovim data already exists at $DATA_DIR; leaving it in place."
-else
-  rm -rf "$DATA_DIR" "$STATE_DIR" "$CACHE_DIR"
-  mkdir -p "$(dirname "$DATA_DIR")"
-  cp -a "$SHARE_DIR/data" "$DATA_DIR"
+write_marker() {
+  printf '%s\n%s\n' "$version" "$1" >"$MARKER.new"
+  mv -f "$MARKER.new" "$MARKER"
+}
+
+# The shipped config counts too: an update that was interrupted may have put it
+# in place without getting to record it.
+config_unedited() {
+  [[ -d $CONFIG_DIR && ! -L $CONFIG_DIR && $(readlink "$CONFIG_DIR/$THEME_LINK") == "$THEME_TARGET" ]] || return 1
+  local digest
+  digest=$(config_digest "$CONFIG_DIR")
+  [[ $digest == "$marker_digest" || $digest == "$shipped_digest" ]]
+}
+
+# A Neovim other than the one this was started from, which would have its plugins
+# replaced while it runs. Each is two processes: the editor (--embed) and the
+# terminal window it draws in, which is not the editor's parent.
+another_neovim_runs() {
+  local pid=$$ parents=" " running
+  local -a arguments
+  while [[ -n $pid ]] && ((pid > 1)); do
+    parents+="$pid "
+    pid=$(sed -n 's/^PPid:\t//p' "/proc/$pid/status" 2>/dev/null) || break
+  done
+  for running in $(pgrep -u "$(id -u)" -x nvim); do
+    mapfile -d '' -t arguments 2>/dev/null <"/proc/$running/cmdline" || continue
+    if [[ $parents != *" $running "* && " ${arguments[*]} " == *" --embed "* ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+install_config() {
+  rm -rf "$CONFIG_DIR.new"
+  mkdir -p "$(dirname "$CONFIG_DIR")"
+  cp -a "$SHARE_DIR/config" "$CONFIG_DIR.new"
+  # The current theme's colorscheme, which switching themes replaces.
+  ln -snf "$THEME_TARGET" "$CONFIG_DIR.new/$THEME_LINK"
+  rm -rf "$CONFIG_DIR"
+  mv "$CONFIG_DIR.new" "$CONFIG_DIR"
+}
+
+# The plugins are replaced as a whole. Around them, only what Reynard ships is:
+# language servers and parsers that Neovim added since stay.
+install_data() {
+  local lazy="$DATA_DIR/lazy" dir item
+  rm -rf "$lazy.new"
+  mkdir -p "$DATA_DIR"
+  cp -a "$SHARE_DIR/data/lazy" "$lazy.new"
   # The package-wide permissions differ from the plugins' git trees; restore
   # them so lazy sees clean checkouts it can update.
-  for dir in "$DATA_DIR"/lazy/*/; do
+  for dir in "$lazy.new"/*/; do
     if [[ -d $dir/.git ]]; then
       git --git-dir="$dir/.git" --work-tree="$dir" restore .
     fi
   done
-  echo "Installed Neovim data to $DATA_DIR"
+  rm -rf "$lazy"
+  mv "$lazy.new" "$lazy"
+  for item in "$SHARE_DIR"/data/*; do
+    if [[ ${item##*/} != "lazy" ]]; then
+      cp -a --remove-destination "$item" "$DATA_DIR/"
+    fi
+  done
+  # Files in the image all carry the same date, so the compiled copies Neovim
+  # keeps would pass for current.
+  rm -rf "$CACHE_DIR/luac"
+}
+
+# Two Neovims started together do this one after the other.
+mkdir -p "$(dirname "$MARKER")"
+exec 9<"$(dirname "$MARKER")"
+flock 9
+
+read_marker
+shipped_digest=$(config_digest "$SHARE_DIR/config")
+
+if [[ $mode == "update" ]]; then
+  [[ $marker_version != "$version" ]] || exit 0
+  if ! config_unedited; then
+    write_marker "${marker_digest:-own}"
+  elif ! another_neovim_runs; then
+    install_data
+    install_config
+    write_marker "$shipped_digest"
+    echo "Updated the Neovim setup to $version"
+  fi
+  exit 0
 fi
 
-mkdir -p "$(dirname "$MARKER")"
-touch "$MARKER"
+if [[ -d $CONFIG_DIR && $mode == "install" ]]; then
+  echo "Neovim config already exists at $CONFIG_DIR; leaving it in place."
+  write_marker "${marker_digest:-own}"
+else
+  if [[ -e $CONFIG_DIR || -L $CONFIG_DIR ]] && ! config_unedited; then
+    echo "Keeping the config at $CONFIG_DIR as $CONFIG_DIR.backup"
+    rm -rf "$CONFIG_DIR.backup"
+    mv "$CONFIG_DIR" "$CONFIG_DIR.backup"
+  fi
+  install_config
+  write_marker "$shipped_digest"
+  echo "Installed Neovim config to $CONFIG_DIR"
+fi
+
+if [[ -d $DATA_DIR && $mode == "install" ]]; then
+  echo "Neovim data already exists at $DATA_DIR; leaving it in place."
+else
+  rm -rf "$DATA_DIR" "$STATE_DIR" "$CACHE_DIR"
+  install_data
+  echo "Installed Neovim data to $DATA_DIR"
+fi

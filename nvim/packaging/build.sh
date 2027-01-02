@@ -6,7 +6,8 @@
 #  starter (pinned commit and checksum), fetches every plugin, treesitter
 #  parser and Mason tool it installs at startup, and ships the result under
 #  /usr/share/reynard-nvim. /etc/xdg/nvim/sysinit.vim copies it into a user's
-#  home on their first Neovim launch with no config of their own.
+#  home on their first Neovim launch with no config of their own, and keeps that
+#  copy current while it is unedited. Neovim itself is the user's to install.
 # =============================================================================
 set -euo pipefail
 
@@ -154,6 +155,8 @@ SHARE="$STAGE/usr/share/reynard-nvim"
 install -d "$SHARE"
 cp -a "$XDG_CONFIG_HOME/nvim" "$SHARE/config"
 cp -a "$XDG_DATA_HOME/nvim" "$SHARE/data"
+# What reynard-nvim-setup compares a user's copy with.
+echo "${VERSION}-${FULL_RELEASE}" >"$SHARE/version"
 # nvim-treesitter links its highlighting queries by full path, into the home
 # made for this build. Point them at the plugin beside them instead.
 for link in "$SHARE"/data/site/queries/*; do
@@ -194,7 +197,6 @@ Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Reynard's LazyVim setup for Neovim, with its plugins
 License:        GPL-3.0-only AND MIT AND Apache-2.0
 URL:            https://github.com/reynard-linux/reynard/tree/main/nvim
-Requires:       neovim
 Requires:       git-core
 Recommends:     ripgrep
 Recommends:     fd-find
@@ -203,8 +205,9 @@ Recommends:     tree-sitter-cli
 %description
 LazyVim with Reynard's options, transparency, a colorscheme for every
 Reynard theme and live theme switching, its plugins, treesitter parsers and
-Mason tools included so it works offline. Neovim copies it into a user's home
-on their first launch with no config of their own.
+Mason tools included so it works offline. Neovim, which the user installs,
+copies it into their home on their first launch with no config of their own,
+and replaces the copy with a newer version for as long as it is unedited.
 
 %install
 cp -a "$STAGE/." %{buildroot}/
