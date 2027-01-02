@@ -915,16 +915,20 @@ FocusScope {
 
         StashToolTip {
             visible: railHover.hovered && !ancestorMenu.opened && view.collapsedCount > 0
+            x: view.LayoutMirroring.enabled ? -width - 8 : parent.width + 8
+            y: Math.max(6, Math.min(parent.height - height - 6, Math.round(railHover.point.position.y - height / 2)))
             text: qsTr("%n collapsed folder(s) — click to jump", "", view.collapsedCount)
         }
         HoverHandler { id: railHover; cursorShape: Qt.PointingHandCursor }
         TapHandler {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onTapped: {
-                if (ancestorMenu.opened)
+            onTapped: (point) => {
+                if (ancestorMenu.opened) {
                     ancestorMenu.close()
-                else
+                } else {
+                    ancestorMenu.anchorY = point.position.y
                     ancestorMenu.open()
+                }
             }
         }
     }
@@ -933,8 +937,9 @@ FocusScope {
         id: ancestorMenu
         objectName: "ancestorMenu"
         parent: view
+        property real anchorY: 6
         x: view.LayoutMirroring.enabled ? Math.max(6, view.width - view.stripWidth - width - 6) : view.stripWidth + 6
-        y: 6
+        y: Math.max(6, Math.min(view.height - height - 6, Math.round(anchorY - height / 2)))
         padding: 6
         width: Math.min(Math.max(188, Math.round(210 * theme.textScale)), Math.max(120, view.width - view.stripWidth - 16))
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent | Popup.CloseOnPressOutside
