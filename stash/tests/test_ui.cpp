@@ -9412,6 +9412,98 @@ private slots:
         f.windows->broadcastPreference(QStringLiteral("compactSidebar"), false);
         f.windows->broadcastPreference(QStringLiteral("density"), QStringLiteral("standard"));
     }
+
+    void columnsSmartWidthAndNoFadeFlash()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        QVERIFY(QDir(home.path()).mkpath("a/b"));
+        write(home.filePath("a/b/this-is-a-much-longer-filename-for-smart-columns.txt"), "x");
+
+        StashWindowFixture f(home.path(), home.filePath("a/b"), QStringLiteral("columns"), QSize(1120, 620), 0);
+        QVERIFY(f.ready);
+
+        QQuickItem *columns = nullptr;
+        QTRY_VERIFY((columns = findVisibleItem(f.pane, [](QQuickItem *item) {
+            return item->property("hereNeededWidth").isValid() && item->property("edges").isValid();
+        })));
+
+        // Direct checks of smartColumnWidths(avail, needed, minCol).
+        auto callSmart = [&](int avail, QVariantList needed, int minCol) {
+            QVariant ret;
+            QMetaObject::invokeMethod(columns, "smartColumnWidths",
+                                      Q_RETURN_ARG(QVariant, ret),
+                                      Q_ARG(QVariant, avail),
+                                      Q_ARG(QVariant, needed),
+                                      Q_ARG(QVariant, minCol));
+            return ret.toList();
+        };
+
+        // Both fit inside 50/50 -> stay 50/50.
+        QVariantList bothFit = callSmart(800, {220, 300}, 200);
+        QCOMPARE(bothFit.size(), 2);
+        QCOMPARE(bothFit[0].toInt(), 400);
+        QCOMPARE(bothFit[1].toInt(), 400);
+
+        // One truncates at 50/50, the other has spare room -> zero-truncation middle ground.
+        QVariantList balanced = callSmart(800, {220, 520}, 200);
+        QCOMPARE(balanced.size(), 2);
+        QCOMPARE(balanced[0].toInt(), 280);
+        QCOMPARE(balanced[1].toInt(), 520);
+
+        // Total exceeds available width -> short column keeps what it needs, long gets the rest.
+        QVariantList partial = callSmart(800, {220, 700}, 200);
+        QCOMPARE(partial.size(), 2);
+        QCOMPARE(partial[0].toInt(), 220);
+        QCOMPARE(partial[1].toInt(), 580);
+
+        // Both overflow equally -> stay 50/50.
+        QVariantList bothOverflow = callSmart(800, {600, 600}, 200);
+        QCOMPARE(bothOverflow.size(), 2);
+        QCOMPARE(bothOverflow[0].toInt(), 400);
+        QCOMPARE(bothOverflow[1].toInt(), 400);
+
+        // Outlier balancing: 10 short names + 1 freak long name uses p90 in
+        // auto-sizing, while manual Fit to Names (exactMax=true) uses max.
+        QTemporaryDir outlierDir;
+        QVERIFY(outlierDir.isValid());
+        for (int i = 0; i < 10; ++i)
+            write(outlierDir.filePath(QString("f%1.txt").arg(i)), "x");
+        write(outlierDir.filePath(QString(90, 'z') + ".txt"), "x");
+        FolderModel outlierModel;
+        outlierModel.setPath(outlierDir.path());
+        QTRY_COMPARE(outlierModel.count(), 11);
+        QVariant autoW, exactW;
+        QMetaObject::invokeMethod(columns, "neededWidthForModel",
+                                  Q_RETURN_ARG(QVariant, autoW),
+                                  Q_ARG(QVariant, QVariant::fromValue(&outlierModel)),
+                                  Q_ARG(QVariant, false));
+        QMetaObject::invokeMethod(columns, "neededWidthForModel",
+                                  Q_RETURN_ARG(QVariant, exactW),
+                                  Q_ARG(QVariant, QVariant::fromValue(&outlierModel)),
+                                  Q_ARG(QVariant, true));
+        QVERIFY2(exactW.toInt() > autoW.toInt() + 200,
+                 qPrintable(QString("expected exact %1 >> auto %2").arg(exactW.toInt()).arg(autoW.toInt())));
+
+        // No fade-out/pop-in when navigating or selecting in columns mode.
+        QCOMPARE(columns->opacity(), 1.0);
+        QTest::keyClick(f.window, Qt::Key_Home);
+        QCOMPARE(columns->opacity(), 1.0);
+        if (auto *loader = findVisibleItem(f.pane, [](QQuickItem *item) {
+                return item->property("source").toString().endsWith("FolderColumns.qml");
+            })) {
+            QCOMPARE(loader->opacity(), 1.0);
+        }
+        // Selecting the long file should keep columns and preview loader at full opacity.
+        QTRY_VERIFY(findVisibleItem(columns, [](QQuickItem *item) {
+            return item->property("source").toString().endsWith("PreviewPane.qml");
+        }) != nullptr);
+        QCOMPARE(columns->opacity(), 1.0);
+        auto *detailsLoader = findVisibleItem(columns, [](QQuickItem *item) {
+            return item->property("source").toString().endsWith("PreviewPane.qml");
+        });
+        QCOMPARE(detailsLoader->opacity(), 1.0);
+    }
 };
 
 QTEST_MAIN(UiTests)

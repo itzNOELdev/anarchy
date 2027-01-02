@@ -248,12 +248,6 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 clip: true
 
-                readonly property string previewPath: win.item.path || ""
-                onPreviewPathChanged: previewMotion.change(true, 0)
-                Melt { id: previewMotion }
-                opacity: previewMotion.amount
-                scale: previewMotion.zoom
-
                 Loader {
                     id: inlineView
                     anchors.fill: parent

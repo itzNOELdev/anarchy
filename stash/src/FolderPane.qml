@@ -74,7 +74,6 @@ FocusScope {
     // the folder. By path: Recents can list two files of the same name.
     property string lastPath: ""
     property string loadedPath: ""
-    property int loadedCount: 0
     function saveDirState(path) {
         const targetPath = path || loadedPath
         if (!targetPath || !view.item || !view.item.dirState)
@@ -84,7 +83,6 @@ FocusScope {
         backend.saveDirectoryState(targetPath, view.item.dirState())
     }
     Component.onDestruction: saveDirState(loadedPath)
-    Melt { id: listing }
 
     // The search the loaded listing answered.
     property string loadedQuery: ""
@@ -502,12 +500,6 @@ FocusScope {
             // cursor on what it found.
             const newSearch = backend.folder.query.length > 0
                             && backend.folder.query !== pane.loadedQuery
-            const count = backend.folder.count
-            if (!same || !!pane.loadedQuery !== !!backend.folder.query)
-                listing.change(true, 0)
-            else if (count !== pane.loadedCount && !backend.folder.narrow && !backend.folder.query && count)
-                listing.change(true, 0.65)
-            pane.loadedCount = count
             pane.loadedPath = backend.folder.path
             pane.loadedQuery = backend.folder.query
             const row = backend.folder.indexOfPath(pane.lastPath)
@@ -1002,8 +994,6 @@ FocusScope {
         // at cold start.
         Loader {
             id: view
-            opacity: listing.amount
-            scale: listing.zoom
             enabled: !pane.asking
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -1014,7 +1004,6 @@ FocusScope {
                   : "FolderGrid.qml"
             // A new view picks up the selection the old one had.
             onLoaded: {
-                listing.change(true, 0)
                 if (pane.viewMode === "columns")
                     item.detailsPane = pane
                 item.zoom = Qt.binding(() => pane.zoom)

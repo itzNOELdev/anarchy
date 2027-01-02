@@ -88,18 +88,175 @@ FocusScope {
     }
     readonly property string layoutKey: countShown + (slot ? "-preview" : "-plain")
     readonly property var ratios: host && host.columnRatios ? host.columnRatios[layoutKey] || [] : []
+    property var ancestorWidths: ({})
+    property int hereNeededWidth: minimum
+    function measureHere() {
+        hereNeededWidth = neededWidthForModel(backend.folder)
+    }
+    Connections {
+        target: backend.folder
+        function onLoaded() { view.measureHere() }
+        function onCountChanged() { view.measureHere() }
+    }
+    Connections {
+        target: theme
+        function onFontChanged() { view.measureHere() }
+    }
+    onZoomChanged: view.measureHere()
+    function neededWidthForModel(model, exactMax) {
+        if (!model || model.count === 0)
+            return minimum
+        const limit = Math.min(model.count, 80)
+        const widths = []
+        let hasDir = false
+        for (let r = 0; r < limit; ++r) {
+            const entry = model.get(r)
+            if (entry.isDir) hasDir = true
+            widths.push(rowFontMetrics.advanceWidth(entry.name || ""))
+        }
+        widths.sort((a, b) => a - b)
+        // Small folders or manual "Fit to Names" use the exact widest item.
+        // Larger folders use the 90th percentile so one freak filename doesn't
+        // skew the whole column layout.
+        const idx = exactMax === true || widths.length <= 6
+            ? widths.length - 1
+            : Math.floor((widths.length - 1) * 0.9)
+        const target = widths[idx]
+        const chrome = 14 + Math.round(20 * zoom * theme.textScale) + 12 + (hasDir ? 24 : 0) + 14 + 8
+        return Math.max(minimum, Math.ceil(target) + chrome)
+    }
+    // Allocate width among the n visible list columns:
+    // - 50/50 (equal shares) when every column fits without truncation.
+    // - When some truncate and others have spare room, shift dividers only as
+    //   far from equal as needed to fit names without truncation (or, if total
+    //   needed exceeds room, lend only spare width so short columns never
+    //   truncate unnecessarily).
+    // The trailing preview slot stays separate.
+    function smartColumnWidths(avail, needed, minCol) {
+        const n = needed.length
+        if (n === 0) return []
+        const eq = avail / n
+        if (n === 1) return [avail]
+        const clamped = needed.map(w => Math.max(minCol, w))
+        if (clamped.every(w => w <= eq)) {
+            const base = Math.floor(avail / n)
+            let rem = avail - base * n
+            return clamped.map(() => base + (rem-- > 0 ? 1 : 0))
+        }
+        const totalNeeded = clamped.reduce((a, b) => a + b, 0)
+        let out
+        if (totalNeeded <= avail) {
+            // Every column fits! Start at needed widths and water-fill the
+            // remaining slack upward so the layout stays as close to equal as
+            // possible with zero truncation.
+            out = clamped.slice()
+            let slack = avail - totalNeeded
+            while (slack > 0) {
+                let minVal = Infinity
+                let nextVal = Infinity
+                const lows = []
+                for (let k = 0; k < n; ++k) {
+                    if (out[k] < minVal) {
+                        nextVal = minVal
+                        minVal = out[k]
+                        lows.length = 0
+                        lows.push(k)
+                    } else if (out[k] === minVal) {
+                        lows.push(k)
+                    } else if (out[k] < nextVal) {
+                        nextVal = out[k]
+                    }
+                }
+                const step = nextVal === Infinity ? slack : Math.min(slack, (nextVal - minVal) * lows.length)
+                const each = Math.floor(step / lows.length)
+                if (each > 0) {
+                    for (const k of lows) out[k] += each
+                    slack -= each * lows.length
+                } else {
+                    for (let j = 0; j < slack; ++j) out[lows[j]] += 1
+                    slack = 0
+                }
+            }
+            return out
+        }
+        // Not enough room for every column to be fully untruncated. Keep each
+        // column at least minCol, take surplus only from columns that fit with
+        // room to spare, and give it to truncated columns proportionally.
+        out = clamped.map(w => Math.min(w, eq))
+        let pool = avail - out.reduce((a, b) => a + b, 0)
+        let safety = 0
+        while (pool > 0.01 && safety++ < n + 2) {
+            let deficitSum = 0
+            for (let k = 0; k < n; ++k)
+                if (out[k] < clamped[k]) deficitSum += clamped[k] - out[k]
+            if (deficitSum <= 0) break
+            let given = 0
+            for (let k = 0; k < n; ++k) {
+                const need = clamped[k] - out[k]
+                if (need <= 0) continue
+                const add = Math.min(need, pool * (need / deficitSum))
+                out[k] += add
+                given += add
+            }
+            if (given <= 0.01) break
+            pool -= given
+        }
+        const ints = out.map(v => Math.max(minCol, Math.floor(v)))
+        let rem = avail - ints.reduce((a, b) => a + b, 0)
+        // Distribute rounding remainder to columns with remaining deficit first.
+        for (let k = 0; k < n && rem > 0; ++k) {
+            if (ints[k] < clamped[k]) { ints[k]++; rem-- }
+        }
+        for (let k = 0; k < n && rem > 0; ++k) {
+            ints[k]++; rem--
+        }
+        for (let k = n - 1; k >= 0 && rem < 0; --k) {
+            if (ints[k] > minCol) { ints[k]--; rem++ }
+        }
+        return ints
+    }
     // Boundary positions in logical pixels, relative to the first full column.
     readonly property var edges: {
         const room = Math.floor(flick.width)
         const total = countShown + (slot ? 1 : 0)
-        const result = [0]
-        for (let i = 1; i < total; ++i) {
-            const max = room - (countShown - i) * (minimum + 1) - slot + (slot ? 0 : 1)
-            const preferred = promoted === backend.path && i < countShown && priorEdges[i]
-                ? priorEdges[i] : Math.round(room * i / total)
-            const wanted = ratios[i - 1] ? Math.round(ratios[i - 1] * room) : preferred
-            result.push(Math.min(max, Math.max(result[i - 1] + minimum + 1, wanted)))
+        if (room <= 0 || countShown <= 0) return [0, room]
+        const hasSaved = ratios.length >= total - 1
+        if (hasSaved || promoted === backend.path) {
+            const result = [0]
+            for (let i = 1; i < total; ++i) {
+                const max = room - (countShown - i) * (minimum + 1) - slot + (slot ? 0 : 1)
+                const preferred = promoted === backend.path && i < countShown && priorEdges[i]
+                    ? priorEdges[i] : Math.round(room * i / total)
+                const wanted = ratios[i - 1] ? Math.round(ratios[i - 1] * room) : preferred
+                result.push(Math.min(max, Math.max(result[i - 1] + minimum + 1, wanted)))
+            }
+            result.push(room)
+            return result
         }
+        // Keep the preview bar separate, sized like before.
+        const previewW = slot
+            ? Math.min(Math.max(slot, Math.round(room / (countShown + 1))),
+                       Math.max(slot, room - countShown * (minimum + 1)))
+            : 0
+        const dividers = slot ? countShown : countShown - 1
+        const avail = Math.max(countShown * minimum, room - previewW - dividers)
+        const needed = []
+        for (let k = 0; k < countShown - 1; ++k) {
+            const idx = first + k
+            const path = idx >= 0 && idx < trail.count ? trail.get(idx).path : ""
+            const w = path && ancestorWidths[path] ? ancestorWidths[path] : minimum
+            needed.push(w)
+        }
+        needed.push(Math.max(minimum, hereNeededWidth))
+        const widths = smartColumnWidths(avail, needed, minimum)
+        const result = [0]
+        let pos = 0
+        for (let k = 0; k < countShown - 1; ++k) {
+            pos += widths[k] + 1
+            result.push(pos)
+        }
+        if (slot)
+            result.push(Math.max(result[result.length - 1] + minimum + 1, room - previewW))
         result.push(room)
         return result
     }
@@ -139,16 +296,7 @@ FocusScope {
             resizeEdge(i)
             return
         }
-        const limit = Math.min(model.count, 80)
-        let widest = 0
-        for (let r = 0; r < limit; ++r) {
-            const name = model.get(r).name || ""
-            const w = rowFontMetrics.advanceWidth(name)
-            if (w > widest) widest = w
-        }
-        const chrome = 14 + Math.round(20 * zoom * theme.textScale) + 12 + 16 + 14 + 8
-        const desired = edges[i - 1] + Math.ceil(widest) + chrome
-        resizeEdge(i, desired)
+        resizeEdge(i, edges[i - 1] + neededWidthForModel(model, true))
     }
     // One locked reference ancestor per tab (7.3.6). Auto-unlocks when leaving its branch.
     readonly property string lockedAncestor: typeof tabs !== "undefined" && !!tabs ? tabs.lockedAncestor(backend.pageId) : ""
@@ -192,22 +340,26 @@ FocusScope {
         return true
     }
     readonly property int detailsWidth: slot ? Math.max(0, flick.width - edges[countShown]) : 0
-    onEdgesChanged: revealEnd()
-    Melt { id: columnsMotion }
-    Melt { id: previewMotion }
-    opacity: columnsMotion.amount
-    // A layout breakpoint gets a single transition. Dragging within a
-    // breakpoint and following the pointer keep synchronous geometry.
-    onFirstChanged: {
-        revealEnd()
-        columnsMotion.change(true, 0.5)
+    onEdgesChanged: revealEnd(false, true)
+    // Slide newly added trailing column into place without fading or popping.
+    property real trailingSlide: 0
+    NumberAnimation {
+        id: trailingSlideAnim
+        target: view
+        property: "trailingSlide"
+        to: 0
+        duration: theme.reduceMotion ? 0 : theme.openDuration
+        easing.type: Easing.OutCubic
     }
-    onStripsChanged: columnsMotion.change(true, 0.5)
+    onFirstChanged: revealEnd(lastPath.length > 0 && !LayoutMirroring.enabled)
     onTrailingChanged: {
-        if (trailing)
-            previewMotion.change(true, 0)
-        else
-            columnsMotion.change(true, 0.65)
+        if (trailing && !theme.reduceMotion && theme.openDuration > 0) {
+            trailingSlide = LayoutMirroring.enabled ? -24 : 24
+            trailingSlideAnim.restart()
+        } else {
+            trailingSlideAnim.stop()
+            trailingSlide = 0
+        }
     }
     onColumnStepChanged: revealEnd()
     // The pane whose selected file the details column describes.
@@ -286,6 +438,7 @@ FocusScope {
         while (same < trail.count && same < want.length && trail.get(same).path === want[same].path)
             ++same
         const navigated = same !== trail.count || same !== want.length || lastPath !== backend.path
+        const hadPath = lastPath.length > 0
         if (promoted !== backend.path) promoted = ""
         lastPath = backend.path
         // Somewhere else altogether (another drive, /) starts from its top.
@@ -311,11 +464,11 @@ FocusScope {
             if (backend.navigating)
                 pendingReveal = true
             else
-                revealEnd()
+                revealEnd(hadPath && !startedNow && !LayoutMirroring.enabled)
         }
     }
     onCrumbsChanged: syncTrail()
-    Component.onCompleted: syncTrail()
+    Component.onCompleted: { syncTrail(); measureHere() }
     // Held steady while Backend::go() updates folder and breadcrumbs so
     // insideFolder and PreviewPane never flash on a transient row 0.
     property var selected: ({})
@@ -325,8 +478,6 @@ FocusScope {
     onSelectedKeyChanged: {
         if (selected.path && !pendingReveal)
             revealEnd()
-        if (selected.path)
-            previewMotion.change(true, 0)
     }
     Binding {
         target: view
@@ -376,14 +527,39 @@ FocusScope {
         flick.contentX = Math.max(0, Math.min(most, most - from))
         revealing = false
     }
-    function revealEnd() {
+    // Slide columns visually via Translate while keeping flick.contentX
+    // authoritative and synchronous for scrolling, hit-testing, and RTL math.
+    property real revealSlide: 0
+    NumberAnimation {
+        id: revealSlideAnim
+        target: view
+        property: "revealSlide"
+        to: 0
+        duration: theme.reduceMotion ? 0 : theme.openDuration
+        easing.type: Easing.OutCubic
+    }
+    function revealEnd(animate, deferLoad) {
         if (syncingTrail || revealing || backend.navigating || flick.width <= 0)
             return
+        const oldX = flick.contentX
         revealing = true
         lastFrom = first * columnStep
-        flick.contentX = view.LayoutMirroring.enabled ? 0 : lastFrom
+        const target = view.LayoutMirroring.enabled ? 0 : lastFrom
+        flick.contentX = target
         revealing = false
-        loadColumns()
+        const delta = target - oldX
+        if (animate === true && !theme.reduceMotion && theme.openDuration > 0 && Math.abs(delta) > 1) {
+            const clamped = Math.max(-flick.width, Math.min(flick.width, delta))
+            revealSlide = clamped
+            revealSlideAnim.restart()
+        } else if (!animate) {
+            revealSlideAnim.stop()
+            revealSlide = 0
+        }
+        if (deferLoad === true)
+            Qt.callLater(view.loadColumns)
+        else
+            loadColumns()
     }
     LayoutMirroring.onEnabledChanged: Qt.callLater(view.revealEnd, true)
     function enter() {
@@ -665,9 +841,12 @@ FocusScope {
         flickDeceleration: 1800
         maximumFlickVelocity: 5000
         KineticScroll { duration: theme.reduceMotion ? 0 : theme.openDuration; target: flick; horizontal: true }
+        onMovementStarted: { revealSlideAnim.stop(); view.revealSlide = 0 }
         onContentXChanged: {
             if (view.revealing || view.syncingTrail || backend.navigating)
                 return
+            revealSlideAnim.stop()
+            view.revealSlide = 0
             view.lastPickedPath = ""
             const from = view.currentFrom()
             view.lastFrom = from
@@ -690,6 +869,7 @@ FocusScope {
             readonly property int origin: view.first * view.columnStep
             width: flick.contentWidth
             height: flick.height
+            transform: Translate { x: view.revealSlide }
 
             // The folders on the way here, each showing which way the trail goes.
             Repeater {
@@ -705,6 +885,21 @@ FocusScope {
                     required property string next
                     property bool shown: false
                     readonly property var columnModel: folderLoader.item
+                    function measure() {
+                        const w = view.neededWidthForModel(folderLoader.item)
+                        if (view.ancestorWidths[ancestor.path] === w) return
+                        const updated = Object.assign({}, view.ancestorWidths)
+                        updated[ancestor.path] = w
+                        view.ancestorWidths = updated
+                    }
+                    Connections {
+                        target: view
+                        function onZoomChanged() { ancestor.measure() }
+                    }
+                    Connections {
+                        target: theme
+                        function onFontChanged() { ancestor.measure() }
+                    }
                     height: row.height
 
                     FileListView {
@@ -719,14 +914,15 @@ FocusScope {
                             id: folderLoader
                             visible: false
                             active: ancestor.shown
-                            onLoaded: column.revealNext()
+                            onLoaded: { column.revealNext(); ancestor.measure() }
                             sourceComponent: FolderModel {
                                 path: ancestor.path
                                 showHidden: backend.folder.showHidden
                                 sortMode: { backend.sortsRevision; return backend.sortOf(ancestor.path) }
                                 foldersFirst: backend.folder.foldersFirst
                                 filter: backend.folder.filter
-                                onLoaded: column.revealNext()
+                                onLoaded: { column.revealNext(); ancestor.measure() }
+                                onCountChanged: ancestor.measure()
                             }
                         }
                         Connections {
@@ -855,17 +1051,17 @@ FocusScope {
                 boundary: view.countShown
                 visible: view.trailing
                 x: row.at(row.width - view.detailsWidth - 1, 1)
+                transform: Translate { x: view.trailingSlide }
             }
 
             // A look inside the selected folder; clicking in it goes there.
             FileListView {
                 id: inside
-                opacity: previewMotion.amount
-                scale: previewMotion.zoom
                 width: view.detailsWidth
                 height: row.height
                 visible: view.showInside
                 x: row.at(row.width - width, width)
+                transform: Translate { x: view.trailingSlide }
                 TapHandler {
                     acceptedButtons: Qt.RightButton
                     onTapped: (point) => {
@@ -912,11 +1108,10 @@ FocusScope {
             // a readable preview.
             Loader {
                 id: detailsColumn
-                opacity: previewMotion.amount
-                scale: previewMotion.zoom
                 active: view.hasDetails && view.selected.path !== undefined && view.selected.isDir !== true
                 visible: active
                 x: row.at(row.width - width, width)
+                transform: Translate { x: view.trailingSlide }
                 width: view.detailsWidth
                 height: row.height
                 source: "PreviewPane.qml"
