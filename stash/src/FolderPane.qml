@@ -765,15 +765,60 @@ FocusScope {
         // Problems and slow work are said in the window, not swallowed.
         Rectangle {
             id: statusBanner
-            readonly property bool showingFileWork: fileOps.busy.length > 0 && bannerText.text === fileOps.busy
-            readonly property bool showingWork: showingFileWork || (backend.busy.length > 0 && bannerText.text === backend.busy)
+            readonly property string liveText: backend.message || backend.folder.error || (slowWork.shown ? slowWork.working || slowWork.last : "") || backend.notice
+            readonly property bool liveShowingFileWork: fileOps.busy.length > 0 && liveText === fileOps.busy
+            readonly property bool liveShowingWork: liveShowingFileWork || (backend.busy.length > 0 && liveText === backend.busy)
+            readonly property bool liveIsError: backend.message.length > 0 || backend.folder.error.length > 0
+            readonly property bool liveHasMessage: backend.message.length > 0
+            readonly property bool open: liveText.length > 0
+            // Keep the last shown content while sliding closed so the drawer
+            // never blanks or flips color mid-animation.
+            property string heldText: ""
+            property bool heldShowingFileWork: false
+            property bool heldShowingWork: false
+            property bool heldIsError: false
+            property bool heldHasMessage: false
+            onLiveTextChanged: if (liveText.length > 0) heldText = liveText
+            onLiveShowingFileWorkChanged: if (open) heldShowingFileWork = liveShowingFileWork
+            onLiveShowingWorkChanged: if (open) heldShowingWork = liveShowingWork
+            onLiveIsErrorChanged: if (open) heldIsError = liveIsError
+            onLiveHasMessageChanged: if (open) heldHasMessage = liveHasMessage
+            onOpenChanged: if (open) {
+                heldText = liveText
+                heldShowingFileWork = liveShowingFileWork
+                heldShowingWork = liveShowingWork
+                heldIsError = liveIsError
+                heldHasMessage = liveHasMessage
+            }
+            Component.onCompleted: if (open) {
+                heldText = liveText
+                heldShowingFileWork = liveShowingFileWork
+                heldShowingWork = liveShowingWork
+                heldIsError = liveIsError
+                heldHasMessage = liveHasMessage
+            }
+            readonly property string activeText: open ? liveText : heldText
+            readonly property bool showingFileWork: open ? liveShowingFileWork : heldShowingFileWork
+            readonly property bool showingWork: open ? liveShowingWork : heldShowingWork
+            readonly property bool activeIsError: open ? liveIsError : heldIsError
+            readonly property bool activeHasMessage: open ? liveHasMessage : heldHasMessage
             readonly property real workProgress: showingFileWork && typeof fileOps.progress === "number" ? fileOps.progress : -1
+            readonly property int animDuration: theme.reduceMotion || theme.openDuration <= 0
+                ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
+            property real reveal: open ? 1 : 0
+            Behavior on reveal {
+                NumberAnimation {
+                    duration: statusBanner.animDuration
+                    easing.type: Easing.OutCubic
+                }
+            }
+            readonly property int targetHeight: Math.max(Math.round(40 * theme.textScale),
+                                                         Math.ceil(bannerRow.implicitHeight) + (showingWork ? progressTrack.height + 4 : 4))
             Layout.fillWidth: true
-            implicitHeight: Math.max(Math.round(40 * theme.textScale),
-                                     Math.ceil(bannerRow.implicitHeight) + (showingWork ? progressTrack.height + 4 : 4))
-            visible: bannerText.text.length > 0
+            implicitHeight: Math.round(targetHeight * reveal)
+            visible: open || reveal > 0.01
             clip: true
-            color: backend.message.length > 0 || backend.folder.error.length > 0 ? Qt.alpha(theme.red, 0.14) : Qt.alpha(theme.accent, 0.10)
+            color: activeIsError ? Qt.alpha(theme.red, 0.14) : Qt.alpha(theme.accent, 0.10)
 
             // Subtle banner sweep behind determinate file work, reinforcing
             // the bar along the bottom edge.
@@ -790,14 +835,18 @@ FocusScope {
 
             RowLayout {
                 id: bannerRow
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
                 anchors.leftMargin: 24
                 anchors.rightMargin: 12
                 anchors.bottomMargin: statusBanner.showingWork ? progressTrack.height : 0
+                height: Math.max(Math.round(40 * theme.textScale) - (statusBanner.showingWork ? progressTrack.height : 0),
+                                 Math.ceil(implicitHeight) + 4)
                 StashText {
                     id: bannerText
                     Layout.fillWidth: true
-                    text: backend.message || backend.folder.error || (slowWork.shown ? slowWork.working || slowWork.last : "") || backend.notice
+                    text: statusBanner.activeText
                     color: theme.brightForeground
                     elide: Text.ElideRight
                 }
@@ -812,7 +861,7 @@ FocusScope {
                     onClicked: fileOps.cancel()
                 }
                 IconButton {
-                    visible: backend.message.length > 0
+                    visible: statusBanner.activeHasMessage
                     glyph: "close"
                     text: qsTr("Dismiss")
                     onClicked: backend.dismissMessage()
