@@ -80,7 +80,8 @@ Rectangle {
     }
 
     // Collapsible section state persisted under [sidebar] in stash.conf.
-    property var collapsedSections: ({})
+    // Smart Folders and Tags start collapsed until the user expands them.
+    property var collapsedSections: ({ smartFolders: true, tags: true })
     function sectionCollapsed(id) {
         return !!collapsedSections[id]
     }
@@ -99,13 +100,15 @@ Rectangle {
     Settings {
         id: sidebarPrefs
         category: "sidebar"
-        property string collapsedSectionsJson: "{}"
+        property string collapsedSectionsJson: ""
         Component.onCompleted: {
+            if (!collapsedSectionsJson)
+                return
             try {
-                const parsed = JSON.parse(collapsedSectionsJson || "{}")
-                sidebar.collapsedSections = parsed && typeof parsed === "object" ? parsed : ({})
+                const parsed = JSON.parse(collapsedSectionsJson)
+                sidebar.collapsedSections = parsed && typeof parsed === "object" ? parsed : ({ smartFolders: true, tags: true })
             } catch (error) {
-                sidebar.collapsedSections = ({})
+                sidebar.collapsedSections = ({ smartFolders: true, tags: true })
             }
         }
     }
