@@ -340,8 +340,9 @@ QStringList Theme::installedIcons() const {
         for (const auto &name : root.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
             if (name == "hicolor" || name == "default" || names.contains(name))
                 continue;
-            const auto index = root.filePath(name + "/index.theme");
-            if (QFileInfo::exists(index))
+            // A mouse cursor theme has an index too, but no folders of icons.
+            const QSettings index(root.filePath(name + "/index.theme"), QSettings::IniFormat);
+            if (index.contains("Icon Theme/Directories"))
                 names.append(name);
         }
     }

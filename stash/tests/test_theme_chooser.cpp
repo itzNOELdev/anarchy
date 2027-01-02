@@ -210,6 +210,21 @@ private slots:
         QCOMPARE(theme.folderGlyph(home + "/Cats"), "folder");
     }
 
+    void cursorThemesAreNotIconPacks()
+    {
+        QTemporaryDir dir;
+        for (const auto &name : {"Pack", "Cursors"})
+            QVERIFY(QDir(dir.path()).mkpath(name));
+        write(dir.filePath("Pack/index.theme"), "[Icon Theme]\nName=Pack\nDirectories=16x16/places,32x32/places\n");
+        write(dir.filePath("Cursors/index.theme"), "[Icon Theme]\nName=Cursors\nInherits=Adwaita\n");
+        const QStringList before = QIcon::themeSearchPaths();
+        QIcon::setThemeSearchPaths({dir.path()});
+        const QStringList packs = Theme(dir.path()).installedIcons();
+        QIcon::setThemeSearchPaths(before);
+        QVERIFY(packs.contains("Pack"));
+        QVERIFY(!packs.contains("Cursors"));
+    }
+
     void iconPreferenceOverridesLiveDesktopChanges()
     {
         QTemporaryDir dir;
