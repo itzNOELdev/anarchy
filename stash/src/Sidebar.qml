@@ -463,7 +463,7 @@ Rectangle {
         }
     }
 
-    component SectionLabel: RowLayout {
+    component SectionLabel: Rectangle {
         id: heading
         property string sectionId: ""
         property string text: ""
@@ -475,91 +475,101 @@ Rectangle {
         signal labelClicked()
         signal toggleRequested()
 
+        readonly property bool headingHovered: (headingHover.hovered || chevronBtn.hovered) && InputMode.pointer
+
         Layout.fillWidth: true
         Layout.topMargin: 21
-        Layout.leftMargin: 12
-        Layout.rightMargin: 6
-        Layout.bottomMargin: 4
-        spacing: 2
+        Layout.leftMargin: 0
+        Layout.rightMargin: 0
+        Layout.bottomMargin: 3
+        implicitHeight: Math.round(28 * theme.textScale)
+        radius: Math.min(4, theme.radius)
+        color: headingHovered ? Qt.alpha(theme.foreground, 0.06) : "transparent"
+        Behavior on color { ColorAnimation { duration: theme.reduceMotion ? 0 : 120 } }
 
-        Item {
-            id: headingLead
-            Layout.fillWidth: true
-            Layout.minimumWidth: 0
-            implicitHeight: Math.max(headingText.implicitHeight, headingIcon.implicitHeight)
-            RowLayout {
-                anchors.fill: parent
-                spacing: 7
-                Glyph {
-                    id: headingIcon
-                    visible: heading.glyph.length > 0
-                    name: heading.glyph
-                    size: 13
-                    opacity: heading.collapsed || (headingHover.hovered && InputMode.pointer) || heading.textColor === theme.accent ? 0.95 : 0.72
-                    color: heading.labelToggles && headingHover.hovered && InputMode.pointer
-                           ? theme.foreground : heading.textColor
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 4
+            spacing: 2
+
+            Item {
+                id: headingLead
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumWidth: 0
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: 7
+                    Glyph {
+                        id: headingIcon
+                        visible: heading.glyph.length > 0
+                        name: heading.glyph
+                        size: 13
+                        opacity: heading.collapsed || heading.headingHovered || heading.textColor === theme.accent ? 0.95 : 0.72
+                        color: heading.headingHovered ? theme.foreground : heading.textColor
+                    }
+                    StashText {
+                        id: headingText
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        color: heading.headingHovered ? theme.foreground : heading.textColor
+                        size: 12
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideRight
+                        text: heading.text
+                    }
                 }
-                StashText {
-                    id: headingText
-                    Layout.fillWidth: true
-                    Layout.minimumWidth: 0
-                    color: heading.labelToggles && headingHover.hovered && InputMode.pointer
-                           ? theme.foreground : heading.textColor
-                    size: 12
-                    font.weight: Font.DemiBold
-                    elide: Text.ElideRight
-                    text: heading.text
+                Accessible.role: Accessible.Button
+                Accessible.name: heading.labelToggles
+                    ? (heading.collapsed ? qsTr("Expand %1").arg(heading.text) : qsTr("Collapse %1").arg(heading.text))
+                    : heading.text
+                HoverHandler {
+                    id: headingHover
+                    cursorShape: Qt.PointingHandCursor
                 }
-            }
-            Accessible.role: Accessible.Button
-            Accessible.name: heading.labelToggles
-                ? (heading.collapsed ? qsTr("Expand %1").arg(heading.text) : qsTr("Collapse %1").arg(heading.text))
-                : heading.text
-            HoverHandler {
-                id: headingHover
-                cursorShape: Qt.PointingHandCursor
-            }
-            TapHandler {
-                onTapped: {
-                    if (heading.labelToggles) {
-                        heading.sectionId.length > 0 ? sidebar.toggleSection(heading.sectionId) : heading.toggleRequested()
-                    } else {
-                        heading.labelClicked()
+                TapHandler {
+                    onTapped: {
+                        if (heading.labelToggles) {
+                            heading.sectionId.length > 0 ? sidebar.toggleSection(heading.sectionId) : heading.toggleRequested()
+                        } else {
+                            heading.labelClicked()
+                        }
                     }
                 }
             }
-        }
-        Row {
-            id: trailingActions
-            spacing: 0
-        }
-        AbstractButton {
-            id: chevronBtn
-            implicitWidth: Math.round(22 * theme.textScale)
-            implicitHeight: Math.round(22 * theme.textScale)
-            focusPolicy: Qt.NoFocus
-            hoverEnabled: true
-            Accessible.role: Accessible.Button
-            Accessible.name: heading.collapsed
-                ? qsTr("Expand %1").arg(heading.text)
-                : qsTr("Collapse %1").arg(heading.text)
-            onClicked: heading.sectionId.length > 0 ? sidebar.toggleSection(heading.sectionId) : heading.toggleRequested()
-            background: Rectangle {
-                radius: Math.min(4, theme.radius)
-                color: chevronBtn.hovered && InputMode.pointer ? Qt.alpha(theme.foreground, 0.08) : "transparent"
+            Row {
+                id: trailingActions
+                spacing: 0
             }
-            contentItem: Item {
-                Glyph {
-                    anchors.centerIn: parent
-                    name: sidebar.LayoutMirroring.enabled ? "back" : "forward"
-                    size: 10
-                    rotation: heading.collapsed ? 0 : (sidebar.LayoutMirroring.enabled ? -90 : 90)
-                    opacity: heading.collapsed || headingHover.hovered || chevronBtn.hovered ? 0.95 : 0.45
-                    color: heading.collapsed || chevronBtn.hovered ? theme.foreground : theme.secondaryForeground
-                    Behavior on rotation {
-                        NumberAnimation {
-                            duration: sidebar.slideDuration
-                            easing.type: Easing.OutCubic
+            AbstractButton {
+                id: chevronBtn
+                implicitWidth: Math.round(22 * theme.textScale)
+                implicitHeight: Math.round(22 * theme.textScale)
+                focusPolicy: Qt.NoFocus
+                hoverEnabled: true
+                Accessible.role: Accessible.Button
+                Accessible.name: heading.collapsed
+                    ? qsTr("Expand %1").arg(heading.text)
+                    : qsTr("Collapse %1").arg(heading.text)
+                onClicked: heading.sectionId.length > 0 ? sidebar.toggleSection(heading.sectionId) : heading.toggleRequested()
+                background: Rectangle {
+                    radius: Math.min(4, theme.radius)
+                    color: chevronBtn.hovered && InputMode.pointer ? Qt.alpha(theme.foreground, 0.08) : "transparent"
+                }
+                contentItem: Item {
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: sidebar.LayoutMirroring.enabled ? "back" : "forward"
+                        size: 10
+                        rotation: heading.collapsed ? 0 : (sidebar.LayoutMirroring.enabled ? -90 : 90)
+                        opacity: heading.collapsed || heading.headingHovered ? 0.95 : 0.45
+                        color: heading.collapsed || heading.headingHovered ? theme.foreground : theme.secondaryForeground
+                        Behavior on rotation {
+                            NumberAnimation {
+                                duration: sidebar.slideDuration
+                                easing.type: Easing.OutCubic
+                            }
                         }
                     }
                 }
@@ -797,16 +807,14 @@ Rectangle {
             width: sidebar.compact ? sidebar.width - 12 : sidebar.width - 24
             spacing: 1
 
-            // The section's label is home itself (click to go there); the chevron collapses it.
+            // Every section heading behaves identically: click anywhere on it to collapse or expand.
             SectionLabel {
                 Layout.topMargin: 0
                 visible: !sidebar.compact && sidebar.defaultVisible("home")
                 sectionId: "home"
                 glyph: "home"
                 text: qsTr("Home")
-                labelToggles: false
                 textColor: sidebar.target && sidebar.target.path === places.home ? theme.accent : theme.secondaryForeground
-                onLabelClicked: sidebar.go(places.home)
             }
             CollapsibleBody {
                 open: sidebar.defaultVisible("home") && !sidebar.sectionHidden("home")
