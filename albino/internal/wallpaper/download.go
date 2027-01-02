@@ -39,7 +39,7 @@ const (
 
 // webImportsDir returns ~/.cache/albino/web-imports/, creating it if missing.
 func webImportsDir() (string, error) {
-	dir := filepath.Join(platform.CacheDir(), "web-imports")
+	dir := platform.WebImportsDir()
 	if err := platform.EnsureDir(dir); err != nil {
 		return "", fmt.Errorf("ensure dir: %w", err)
 	}

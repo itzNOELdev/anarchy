@@ -124,6 +124,7 @@ func (a *App) ServiceShutdown() error {
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 	_ = platform.EnsureAllDirs()
+	go platform.TrimCache(platform.CacheLimit)
 	if err := installDefaultWallpapers(); err != nil {
 		log.Printf("install default wallpapers: %v", err)
 	}

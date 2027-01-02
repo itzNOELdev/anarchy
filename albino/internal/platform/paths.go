@@ -87,6 +87,16 @@ func BlurDir() string {
 	return filepath.Join(CacheDir(), "blur")
 }
 
+// WebImportsDir returns ~/.cache/albino/web-imports.
+func WebImportsDir() string {
+	return filepath.Join(CacheDir(), "web-imports")
+}
+
+// WallhavenThumbsDir returns ~/.cache/albino/wallhaven-thumbs.
+func WallhavenThumbsDir() string {
+	return filepath.Join(CacheDir(), "wallhaven-thumbs")
+}
+
 // EnsureAllDirs creates all directories required by Albino. It does not create
 // WallpaperDir because that is user-managed.
 func EnsureAllDirs() error {

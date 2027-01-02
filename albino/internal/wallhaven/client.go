@@ -218,7 +218,7 @@ func (c *Client) DownloadFromURL(wallpaperURL string) (string, error) {
 // dir under ~/.cache/albino/wallhaven-thumbs and returns the local path. Cached
 // hits skip the HTTP round-trip.
 func (c *Client) DownloadThumb(thumbURL string) (string, error) {
-	destDir := filepath.Join(platform.CacheDir(), "wallhaven-thumbs")
+	destDir := platform.WallhavenThumbsDir()
 	return c.download(thumbURL, destDir, maxThumbnailBytes)
 }
 
@@ -257,7 +257,7 @@ func (c *Client) CacheThumbnail(thumbURL string) (string, error) {
 		return "", fmt.Errorf("unsupported thumbnail type")
 	}
 	sum := sha256.Sum256([]byte(thumbURL))
-	dest := filepath.Join(platform.CacheDir(), "wallhaven-thumbs", fmt.Sprintf("t-%x%s", sum[:8], ext))
+	dest := filepath.Join(platform.WallhavenThumbsDir(), fmt.Sprintf("t-%x%s", sum[:8], ext))
 	client := *c.http
 	if err := wallpaper.DownloadFileContext(context.Background(), &client, thumbURL, dest, maxThumbnailBytes); err != nil {
 		return "", err
