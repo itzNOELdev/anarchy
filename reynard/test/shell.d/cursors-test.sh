@@ -15,13 +15,13 @@ cp "$ROOT/themes/tokyo-night/dark.toml" "$state/theme/colors.toml"
 reynard-theme-set-cursors
 [[ $(reynard-cursors current) == "Kite" && ! -e $state/cursors.name && -s $HOME/.local/share/icons/$(<"$state/cursors.theme")/cursors/default ]] || fail "no pick draws Kite"
 reynard-cursors set Kite
-first=$(<"$state/cursors.theme")
 icons="$HOME/.local/share/icons"
+first=$(readlink "$icons/Reynard")
 ln "$icons/$first/cursors/default" "$tmp/first"
 cp "$ROOT/themes/rose-pine/light.toml" "$state/theme/colors.toml"
 reynard-theme-set-cursors
-second=$(<"$state/cursors.theme")
-[[ $first != "$second" && $(reynard-cursors current --id) == "kite" ]] || fail "recolor changes the app-facing name only"
+second=$(readlink "$icons/Reynard")
+[[ $first != "$second" && $(<"$state/cursors.theme") == "Reynard" && $(reynard-cursors current --id) == "kite" ]] || fail "recolor changes the render behind the name apps have"
 ! cmp -s "$tmp/first" "$icons/$second/cursors/left_ptr" || fail "palette changes the pixels"
 cp "$ROOT/themes/tokyo-night/dark.toml" "$state/theme/colors.toml"
 reynard-theme-set-cursors
@@ -139,18 +139,31 @@ for cmd in hyprctl gsettings dbus-update-activation-environment flatpak xrdb; do
 done
 chmod +x "$tmp/bin/"*
 REYNARD_THEME_HEADLESS=0 HYPRLAND_INSTANCE_SIGNATURE=stub DBUS_SESSION_BUS_ADDRESS=stub DISPLAY=:stub XCURSOR_SIZE=32 reynard-cursors set Kite
-theme=$(<"$state/cursors.theme")
-for route in "hyprctl setcursor $theme 32" "gsettings set org.gnome.desktop.interface cursor-theme $theme" "Xcursor.theme: $theme" "flatpak override --user --env=XCURSOR_THEME=$theme" "dbus-update-activation-environment --systemd"; do
+theme=$(readlink "$icons/Reynard")
+for route in "hyprctl setcursor $theme 32" "gsettings set org.gnome.desktop.interface cursor-theme $theme" "Xcursor.theme: Reynard" "flatpak override --user --env=XCURSOR_THEME=Reynard" "dbus-update-activation-environment --systemd"; do
   grep -Fq "$route" "$HOME/calls" || fail "$route"
 done
+renders=("$icons"/Reynard-*)
+[[ ${#renders[@]} == 1 && ${renders[0]##*/} == "$theme" ]] || fail "only the render in use is kept once the session has it"
 grep -q "hyprctl eval .*fluid = true" "$HOME/calls" || fail "Kite is fluid"
 reynard-cursors melt off >/dev/null 2>&1
 [[ $(reynard-cursors melt) == "off" ]] || fail "melting can be turned off"
 printf '#!/bin/bash\nexit 1\n' >"$tmp/bin/hyprctl"
 : >"$HOME/calls"
 ! REYNARD_THEME_HEADLESS=0 HYPRLAND_INSTANCE_SIGNATURE=stub DBUS_SESSION_BUS_ADDRESS=stub reynard-cursors set Kite || fail "a failed live update is reported"
-grep -q "cursor-theme $(<"$state/cursors.theme")" "$HOME/calls" || fail "one failing client doesn't stop the rest"
+grep -q "cursor-theme $(readlink "$icons/Reynard")" "$HOME/calls" || fail "one failing client doesn't stop the rest"
 pass "live settings get the rendered cursor"
+
+# Hyprland's own library takes Kite, under the name that stays and the render's.
+python3 - Reynard "$theme" <<'PY' || fail "Hyprland can load Kite as its own cursor"
+import ctypes, sys
+lib = ctypes.CDLL("libhyprcursor.so.0")
+lib.hyprcursor_manager_create.restype = ctypes.c_void_p
+lib.hyprcursor_manager_create.argtypes = [ctypes.c_char_p]
+lib.hyprcursor_manager_valid.argtypes = [ctypes.c_void_p]
+sys.exit(not all(lib.hyprcursor_manager_valid(lib.hyprcursor_manager_create(name.encode())) for name in sys.argv[1:]))
+PY
+pass "Hyprland can load Kite as its own cursor"
 
 # A choice about shaking wins over the theme's, which wins over Reynard's own.
 printf '%s\n' '[cursor]' 'size = 3' 'effort = "light"' >"$state/theme/shell.toml"

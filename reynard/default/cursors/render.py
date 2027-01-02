@@ -23,6 +23,7 @@ INVALID = (ValueError, OSError, ET.ParseError, GLib.Error, RecursionError, subpr
 HOME = Path.home()
 CURRENT = HOME / ".local/state/reynard/current"
 ICONS = Path(os.getenv("XDG_DATA_HOME") or HOME / ".local/share") / "icons"
+RENDER = re.compile("Reynard-[0-9a-f]{20}")
 STOCK = Path(__file__).parent / "sets"
 USER = HOME / ".config/reynard/cursors"
 ADWAITA = Path("/usr/share/icons/Adwaita/cursors")
@@ -197,9 +198,10 @@ def scalable(stage, name, frames, colors):
     meta = [f"hotspot_x = {x/24:.4f}", f"hotspot_y = {y/24:.4f}", *(f"define_override = {alias}" for alias in ALIASES.get(shape, "").split()),
             *(f"define_size = 0, {i}.svg, {delay}" for i in range(len(images)))]
     with zipfile.ZipFile(shapes / (shape+".hlc"), "w", zipfile.ZIP_DEFLATED) as file:
-      file.writestr(f"{shape}/meta.hl", "\n".join(meta)+"\n")
+      # Hyprland looks for it at the top, and refuses a theme without it there.
+      file.writestr("meta.hl", "\n".join(meta)+"\n")
       for i, raw in enumerate(images):
-        file.writestr(f"{shape}/{i}.svg", drawing(raw, colors))
+        file.writestr(f"{i}.svg", drawing(raw, colors))
   (stage / "manifest.hl").write_text(f"name = {name}\ncursors_directory = hyprcursors\n")
 
 def render(folder, colors):
@@ -233,14 +235,14 @@ def render(folder, colors):
   require(not target.is_symlink() and (target / ".reynard-cursor").is_file() and
           all((target / "cursors" / shape).is_file() for shape in ALIASES), "Invalid cursor cache")
   target.touch()
-  # Only retire our own completed renders, leaving recently used themes
-  # available to processes which still have an older name.
-  cached = [d for d in ICONS.glob("Reynard-*") if re.fullmatch("Reynard-[0-9a-f]{20}", d.name)
-            and not d.is_symlink() and (d/".reynard-cursor").is_file()]
-  for old in sorted(cached, key=lambda d: d.stat().st_mtime_ns, reverse=True)[16:]:
-    if old != target:
-      shutil.rmtree(old, ignore_errors=True)
   return name
+
+# Removes our own completed renders but the newest ones.
+def retire(keep):
+  cached = [d for d in ICONS.glob("Reynard-*") if RENDER.fullmatch(d.name)
+            and not d.is_symlink() and (d/".reynard-cursor").is_file()]
+  for old in sorted(cached, key=lambda d: d.stat().st_mtime_ns, reverse=True)[keep:]:
+    shutil.rmtree(old, ignore_errors=True)
 
 def xcursor(path, size):
   # Xcursor files from installed themes are someone else's data: bound every read.

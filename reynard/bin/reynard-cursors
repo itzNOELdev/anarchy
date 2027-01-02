@@ -28,12 +28,15 @@ import tomllib
 
 sys.path.insert(0, os.path.join(os.environ["REYNARD_PATH"], "default", "cursors"))
 
-from render import CURRENT, HOME, ICONS, INVALID, STOCK, USER, palette, preview, render, require
+from render import CURRENT, HOME, ICONS, INVALID, RENDER, STOCK, USER, palette, preview, render, require, retire
 
 CHOICE = CURRENT / "cursors.name"
 ACTIVE = CURRENT / "cursors.theme"
 # In use until someone picks another.
 DEFAULT = "kite"
+# The name apps are started with. It links to the render in use, whose own name
+# changes with its colors, so one started before a change still finds its cursor.
+LIVE = "Reynard"
 # Where libXcursor and Hyprland look for cursor themes, first match wins.
 ROOTS = (ICONS, HOME/".icons", Path("/usr/local/share/icons"), Path("/usr/share/icons"))
 # Installed theme names reach hyprctl, Lua and the environment: keep them plain.
@@ -69,7 +72,7 @@ def installed():
       continue
     for path in entries:
       name, cursors = path.name, path/"cursors"
-      if (THEME.fullmatch(name) and name != "default" and not re.fullmatch("Reynard-[0-9a-f]{20}", name)
+      if (THEME.fullmatch(name) and name not in ("default", LIVE) and not RENDER.fullmatch(name)
           and key(name) not in taken and name not in found
           and any((cursors/shape).is_file() for shape in ("default", "left_ptr"))):
         taken.add(key(name))
@@ -98,15 +101,15 @@ def folder(name):
     return (STOCK if (STOCK/name).is_dir() else USER) / name
 
 # Tell the running session. One client failing doesn't keep the rest from hearing.
-def apply(theme):
-  if "1" in (os.getenv("REYNARD_THEME_HEADLESS"), os.getenv("REYNARD_THEME_OFFLINE")):
-    return
+# Hyprland, Perk and GTK load a cursor again only under another name, so they get
+# the render's own. What later apps inherit is the name that stays.
+def apply(theme, name):
   # The name reaches hyprctl eval and the environment, so keep it plain.
-  require(THEME.fullmatch(theme), "Invalid cursor theme name")
+  require(THEME.fullmatch(theme) and THEME.fullmatch(name), "Invalid cursor theme name")
   size = os.getenv("XCURSOR_SIZE", "")
   if not re.fullmatch("[1-9][0-9]{0,2}", size):
     size = "24"
-  cursor = {"XCURSOR_THEME": theme, "XCURSOR_SIZE": size, "HYPRCURSOR_THEME": theme, "HYPRCURSOR_SIZE": size}
+  cursor = {"XCURSOR_THEME": name, "XCURSOR_SIZE": size, "HYPRCURSOR_THEME": name, "HYPRCURSOR_SIZE": size}
   failed = []
 
   def tell(*command, **options):
@@ -118,8 +121,8 @@ def apply(theme):
   if os.getenv("HYPRLAND_INSTANCE_SIGNATURE"):
     quiet = {"stdout": subprocess.DEVNULL}
     # Perk is fluid with Kite alone, as default/hypr/cursor.lua says.
-    fluid = "true" if theme.startswith("Reynard-") and current() == "kite" else "false"
-    tell("hyprctl", "eval", f"hl.env('XCURSOR_THEME', '{theme}'); hl.env('HYPRCURSOR_THEME', '{theme}'); "
+    fluid = "true" if name == LIVE and current() == "kite" else "false"
+    tell("hyprctl", "eval", f"hl.env('XCURSOR_THEME', '{name}'); hl.env('HYPRCURSOR_THEME', '{name}'); "
          f"if hl.plugin and hl.plugin.perk then hl.config({{ plugin = {{ perk = {{ fluid = {fluid} }} }} }}) end", **quiet)
     tell("hyprctl", "setcursor", theme, size, **quiet)
 
@@ -129,7 +132,7 @@ def apply(theme):
     tell("gsettings", "set", "org.gnome.desktop.interface", "cursor-theme", theme)
 
   if os.getenv("DISPLAY") and shutil.which("xrdb"):
-    tell("xrdb", "-merge", input=f"Xcursor.theme: {theme}\nXcursor.size: {size}\n")
+    tell("xrdb", "-merge", input=f"Xcursor.theme: {name}\nXcursor.size: {size}\n")
 
   # Flatpak already exposes the data home's icons read-only under /run/host.
   if shutil.which("flatpak"):
@@ -139,13 +142,27 @@ def apply(theme):
       search = ["--env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons:/app/share/icons:/usr/share/icons"]
     # reynard-theme-set-gnome and -qt change the same file, at the same time.
     lock = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "reynard-flatpak-override.lock")
-    tell("flock", lock, "flatpak", "override", "--user", f"--env=XCURSOR_THEME={theme}", f"--env=XCURSOR_SIZE={size}", *search)
+    tell("flock", lock, "flatpak", "override", "--user", f"--env=XCURSOR_THEME={name}", f"--env=XCURSOR_SIZE={size}", *search)
 
   require(not failed, f"Could not update the cursor through {', '.join(dict.fromkeys(failed))}")
 
 def publish(theme):
-  write(ACTIVE, theme)
-  apply(theme)
+  name = theme
+  if RENDER.fullmatch(theme):
+    name = LIVE
+    with tempfile.TemporaryDirectory(dir=ICONS) as tmp:
+      link = Path(tmp)/LIVE
+      link.symlink_to(theme)
+      link.replace(ICONS/LIVE)
+  write(ACTIVE, name)
+  # The render before this one goes once nothing is told to use it any more.
+  keep = 2
+  try:
+    if "1" not in (os.getenv("REYNARD_THEME_HEADLESS"), os.getenv("REYNARD_THEME_OFFLINE")):
+      apply(theme, name)
+      keep = 1
+  finally:
+    retire(keep)
 
 def resolve(name):
   if name == "adwaita":
