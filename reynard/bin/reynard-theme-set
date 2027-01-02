@@ -320,7 +320,7 @@ stage_installed_dir() {
     if [[ -d $entry ]]; then
       stage_installed_dir "$entry" "$dest/$name"
     else
-      cp "$entry" "$dest/$name"
+      cp --preserve=timestamps "$entry" "$dest/$name"
     fi
   done
 }
@@ -364,7 +364,13 @@ stage_own_files() {
 
   for entry in "$1"/*; do
     [[ -e $entry ]] || continue
-    is_theme_half "${entry##*/}" || entries+=("$entry")
+    if [[ ${entry##*/} == "backgrounds" ]]; then
+      # The background picker knows a picture by its date: with a new one on
+      # every switch, it would draw and keep another set of thumbnails.
+      cp -R --preserve=timestamps "$entry" "$NEXT_THEME_PATH/"
+    elif ! is_theme_half "${entry##*/}"; then
+      entries+=("$entry")
+    fi
   done
   (( ${#entries[@]} == 0 )) || cp -r "${entries[@]}" "$NEXT_THEME_PATH/"
 }

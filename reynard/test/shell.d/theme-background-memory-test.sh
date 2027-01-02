@@ -186,3 +186,13 @@ ln -nsf "$CURRENT_THEME_PATH/backgrounds/first.png" "$CURRENT_BACKGROUND_LINK"
 choose_staged_theme_background
 [[ $CHOSEN_THEME_BACKGROUND == "$CURRENT_THEME_PATH/backgrounds/selected.mp4" ]] || fail "staged same-theme selection still cycles backgrounds"
 pass "staged same-theme selection still cycles backgrounds"
+
+# The background picker knows a thumbnail by its picture's date, so a switch
+# must not give the pictures a new one.
+source_still="$test_home/.config/reynard/themes/$theme_a/backgrounds/1-liftoff.webp"
+touch -d '2026-01-01' "$source_still"
+set_theme "$theme_b"
+set_theme "$theme_a"
+[[ $(stat -c %Y "$current_state/theme/backgrounds/1-liftoff.webp") == "$(stat -c %Y "$source_still")" ]] ||
+  fail "a theme switch keeps its pictures' dates"
+pass "a theme switch keeps its pictures' dates"

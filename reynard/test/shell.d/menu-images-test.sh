@@ -223,6 +223,41 @@ old_row=$(undated_run "first" "picture-a")
   fail "image menu redraws a picture an update changed" "$(cat "$undated/calls")"
 pass "image menu goes by contents for pictures without a date"
 
+# A deleted or changed picture takes its thumbnail along. The theme in use has
+# one path for every theme, so another theme's pictures only look deleted.
+pruned="$tmp/pruned"
+theme_path="$pruned/home/.local/state/reynard/current/theme/backgrounds"
+pruned_run() {
+  HOME="$pruned/home" PATH="$stub_bin:$PATH" XDG_CACHE_HOME="$pruned/cache" REYNARD_PATH="$pruned/reynard" \
+    VIPSTHUMBNAIL_CALLS_FILE="$pruned/calls" "$ROOT/bin/reynard-menu-images" --print-rows "$@"
+}
+thumbnails() { compgen -G "$pruned/cache/reynard/image-selector/*.jpg" | wc -l; }
+mkdir -p "$theme_path" "$pruned/images" "$pruned/reynard/themes/nord/backgrounds"
+touch "$pruned/reynard/themes/nord/backgrounds/1-nord.png"
+printf 'nord' >"$theme_path/1-nord.png"
+printf 'gone' >"$theme_path/1-removed-theme.png"
+pruned_run "$theme_path" >/dev/null
+rm "${theme_path:?}"/*
+printf 'one' >"$pruned/images/one.png"
+printf 'two' >"$pruned/images/two.png"
+touch -d '2026-01-01' "$pruned/images/one.png"
+pruned_run "$pruned/images" >/dev/null
+(( $(thumbnails) == 3 )) || fail "the picker keeps other themes' thumbnails, not a removed one's" "$(cat "$pruned/cache/reynard/image-selector/index.tsv")"
+rm "$pruned/images/two.png"
+printf 'one, changed' >"$pruned/images/one.png"
+row=$(pruned_run "$pruned/images")
+(( $(thumbnails) == 2 )) && [[ -f ${row#*$'\t'} ]] ||
+  fail "the picker deletes the thumbnails of deleted and changed pictures" "$(cat "$pruned/cache/reynard/image-selector/index.tsv")"
+pass "the picker deletes the thumbnails of pictures that are gone"
+
+# Put back with its old date, a picture must not match rows naming a deleted thumbnail.
+printf 'one' >"$pruned/images/one.png"
+touch -d '2026-01-01' "$pruned/images/one.png"
+rm -f "$pruned/images/two.png"
+row=$(pruned_run "$pruned/images")
+[[ -f ${row#*$'\t'} ]] || fail "the picker redraws a picture put back with its old date" "$row"
+pass "the picker redraws a picture put back with its old date"
+
 bg_home="$tmp/bg-home"
 bg_bin="$tmp/bg-bin"
 mkdir -p "$bg_home/.local/state/reynard/current/theme/backgrounds" "$bg_bin"

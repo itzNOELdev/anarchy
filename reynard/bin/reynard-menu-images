@@ -225,6 +225,60 @@ generate_thumbnail() {
   fi
 }
 
+# The index names every thumbnail made and the picture it was made from, so it
+# tells which ones belong to a picture that was deleted, or changed since.
+prune_thumbnails() {
+  local current="$HOME/.local/state/reynard/current/theme/backgrounds/"
+  local idx_path idx_sig idx_hash stale rows_file image themes_listed=false
+  local -a kept=() rows_files=()
+  local -A gone=() theme_images=()
+
+  [[ -s $index_file ]] || return 0
+
+  while IFS=$'\t' read -r idx_path idx_sig idx_hash; do
+    [[ -n $idx_path && -n $idx_sig && $idx_hash =~ ^[0-9a-f]{32}$ ]] || continue
+    stale=false
+    if [[ -n ${image_sigs[$idx_path]:-} ]]; then
+      [[ ${image_sigs[$idx_path]} == "$idx_sig" ]] || stale=true
+    elif [[ ! -e $idx_path ]]; then
+      stale=true
+      # The theme in use has the same path whichever it is, so the other
+      # themes' pictures are missing there without being gone.
+      if [[ $idx_path == "$current"* ]]; then
+        if [[ $themes_listed == "false" ]]; then
+          themes_listed=true
+          for image in "$REYNARD_PATH"/themes/*/backgrounds/* "$HOME"/.config/reynard/themes/*/backgrounds/*; do
+            theme_images["${image##*/}"]=1
+          done
+        fi
+        [[ -z ${theme_images["${idx_path##*/}"]:-} ]] || stale=false
+      fi
+    fi
+    if [[ $stale == "true" ]]; then
+      gone["$idx_hash"]=1
+    else
+      kept+=("$idx_path"$'\t'"$idx_sig"$'\t'"$idx_hash")
+    fi
+  done <"$index_file"
+
+  (( ${#gone[@]} > 0 )) || return 0
+
+  # Rows that name a deleted thumbnail go too: a picture put back with its old
+  # date would match them again.
+  rows_files=("$cache_dir"/*.rows)
+  while IFS= read -r rows_file; do
+    rm -f "$rows_file"
+  done < <(printf '%s.jpg\n' "${!gone[@]}" | grep -lFf - "${rows_files[@]}" 2>/dev/null)
+
+  for idx_hash in "${!gone[@]}"; do
+    rm -f "$cache_dir/$idx_hash".jpg{,.lock,.failed}
+  done
+
+  : >"$index_file.$$.tmp"
+  (( ${#kept[@]} == 0 )) || printf '%s\n' "${kept[@]}" >"$index_file.$$.tmp"
+  mv -f "$index_file.$$.tmp" "$index_file"
+}
+
 load_index() {
   [[ $index_loaded == "true" ]] && return
   index_loaded=true
@@ -349,6 +403,7 @@ if [[ $rows_cache_hit != true && -f $rows_cache_file && -f $rows_signature_file 
   rows=$(<"$rows_cache_file")
   printf '%s' "$rows_fast_signature" >"$rows_fast_signature_file"
 elif [[ $rows_cache_hit != true ]]; then
+  prune_thumbnails
   load_index
   for image in "${image_files[@]}"; do
     thumbnail_for "$image"
