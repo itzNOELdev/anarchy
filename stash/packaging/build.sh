@@ -74,6 +74,10 @@ Requires:       xdg-utils
 Requires:       hicolor-icon-theme
 Recommends:     ffmpegthumbnailer
 Recommends:     poppler-utils
+Recommends:     acl
+Recommends:     libsecret
+Recommends:     gnupg2
+Recommends:     mkisofs
 Requires:       python3-aiohttp
 Requires:       openssl
 Requires:       gvfs-fuse
