@@ -1,4 +1,11 @@
-import {contrastRatio, darkenRGB, lightenRGB, mixColors} from './color';
+import {
+    contrastRatio,
+    darkenRGB,
+    hexToRgb,
+    lightenRGB,
+    mixColors,
+    relativeLuminance,
+} from './color';
 
 export type PreviewRoles = {
     bg: string;
@@ -94,6 +101,40 @@ function derive(
         if (!app || !pins.selection_background)
             v.selection_background = v.selection;
     }
+
+    const set = (key: string, value: string) => {
+        if (!pins[key]) v[key] = value;
+    };
+    set('active_border', v.accent);
+    set('active_border_end', v.magenta);
+    set('inactive_border', v.selection);
+    const iconColor = (hex: string, most: number) =>
+        lightMode ? lightenUntil(hex, v.background, most) : hex;
+    set('icon_main', iconColor(v.accent, 3.6));
+    const mark =
+        ['active_border_end', 'yellow', 'orange', 'cyan', 'red'].find(
+            key => colorDistance(v[key], v.accent) >= 120
+        ) ?? 'active_border_end';
+    set('icon_mark', iconColor(v[mark], 3));
+}
+
+function lightenUntil(hex: string, background: string, most: number): string {
+    let out = hex;
+    if (relativeLuminance(hex) >= relativeLuminance(background)) return out;
+    for (
+        let percent = 2;
+        percent < 90 && contrastRatio(out, background) > most;
+        percent += 2
+    ) {
+        out = lightenRGB(hex, percent);
+    }
+    return out;
+}
+
+function colorDistance(a: string, b: string): number {
+    const x = hexToRgb(a);
+    const y = hexToRgb(b);
+    return Math.abs(x.r - y.r) + Math.abs(x.g - y.g) + Math.abs(x.b - y.b);
 }
 
 function readableText(

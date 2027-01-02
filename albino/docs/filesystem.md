@@ -10,7 +10,7 @@ Persistent user settings, blueprints, custom templates, and IPC state:
 ~/.config/albino/
 ├── blueprints/              # Saved theme blueprint JSON files
 ├── custom/                  # Template overrides and custom app folders
-│   ├── colors.v4.toml       # Optional template override
+│   ├── colors.toml       # Optional template override
 │   └── appname/             # Custom app with config.json, template, post-apply.sh
 ├── theme/                   # Rendered custom app outputs and --generate --no-apply output
 ├── favorites.json           # Favorited wallpaper paths and URLs

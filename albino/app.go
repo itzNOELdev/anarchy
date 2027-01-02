@@ -1347,7 +1347,7 @@ func (a *App) exportThemeTo(req ExportThemeRequest, dir string) (string, error) 
 	settings := theme.DefaultApplySettings()
 
 	exportDir := filepath.Join(dir, "reynard-"+slug+"-theme")
-	if err := a.writer.GenerateReynardV4Only(state, settings, exportDir); err != nil {
+	if err := a.writer.GenerateReynardTheme(state, settings, exportDir); err != nil {
 		return "", fmt.Errorf("export failed: %w", err)
 	}
 
@@ -1490,7 +1490,8 @@ func (a *App) GetTemplateColors() map[string][]string {
 		"dark_bg": true, "darker_bg": true, "lighter_bg": true,
 		"dark_fg": true, "light_fg": true, "bright_fg": true,
 		"muted": true, "orange": true, "brown": true,
-		"selection": true,
+		"selection": true, "active_border": true, "active_border_end": true, "inactive_border": true,
+		"icon_main": true, "icon_mark": true,
 	}
 
 	// Collect unique color vars per app (multiple files may map to the same app)

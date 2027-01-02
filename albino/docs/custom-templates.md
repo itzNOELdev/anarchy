@@ -27,6 +27,8 @@ Albino checks `~/.config/albino/custom/` before using its embedded templates. On
 | `{selection_tint}` | Selection color to use with transparency | `#cdd6f4` |
 | `{editor_selection_foreground}` | Selected text over `{selection_tint}60` on the editor background | `#e3e6f4` |
 | `{muted}` | Dimmed text, defaults to `bright_black` | `#585b70` |
+| `{active_border}`, `{active_border_end}`, `{inactive_border}` | Window borders | `#89b4fa` |
+| `{icon_main}`, `{icon_mark}` | App and folder icons and the highlight on them | `#89b4fa` |
 | `{dark_bg}`, `{darker_bg}`, `{lighter_bg}` | Derived background shades | `#161622` |
 | `{dark_fg}`, `{light_fg}`, `{bright_fg}` | Derived foreground shades | `#e3e6f4` |
 | `{orange}`, `{brown}` | Derived warm accents | `#f59eb6` |

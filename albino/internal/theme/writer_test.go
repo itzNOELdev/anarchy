@@ -14,8 +14,8 @@ import (
 	"albino/internal/template"
 )
 
-//go:embed testdata/v4
-var reynardV4TestTemplates embed.FS
+//go:embed testdata/templates
+var reynardTestTemplates embed.FS
 
 // TestPrepareThemeDirCopiesWallpaperVariants covers the blur pair: the
 // applied variant (WallpaperPath) and the unblurred source
@@ -84,12 +84,12 @@ func TestPrepareThemeDirCopiesWallpaperVariants(t *testing.T) {
 	}
 }
 
-func TestProcessReynardV4TemplatesWritesColorsOnly(t *testing.T) {
+func TestProcessReynardTemplatesWritesColorsOnly(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
-	writer.processReynardV4Templates(themeDir, map[string]string{
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
+	writer.processReynardTemplates(themeDir, map[string]string{
 		"background": "#1e1e2e",
 		"magenta":    "#ff0000",
 		"mode":       "dark",
@@ -109,7 +109,7 @@ func TestProcessReynardV4TemplatesWritesColorsOnly(t *testing.T) {
 	}
 }
 
-func TestProcessReynardV4TemplatesDefaultsToColorsOnly(t *testing.T) {
+func TestProcessReynardTemplatesDefaultsToColorsOnly(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	for name, settings := range map[string]Settings{
@@ -118,8 +118,8 @@ func TestProcessReynardV4TemplatesDefaultsToColorsOnly(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			themeDir := t.TempDir()
-			writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
-			writer.processReynardV4Templates(themeDir, map[string]string{
+			writer := NewWriter(reynardTestTemplates, "testdata/templates")
+			writer.processReynardTemplates(themeDir, map[string]string{
 				"background": "#1e1e2e",
 				"foreground": "#cdd6f4",
 				"magenta":    "#cba6f7",
@@ -138,12 +138,12 @@ func TestProcessReynardV4TemplatesDefaultsToColorsOnly(t *testing.T) {
 	}
 }
 
-func TestProcessReynardV4TemplatesIncludesColorOverrideApp(t *testing.T) {
+func TestProcessReynardTemplatesIncludesColorOverrideApp(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
-	writer.processReynardV4Templates(themeDir, map[string]string{
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
+	writer.processReynardTemplates(themeDir, map[string]string{
 		"background": "#1e1e2e",
 		"foreground": "#cdd6f4",
 		"magenta":    "#cba6f7",
@@ -161,12 +161,12 @@ func TestProcessReynardV4TemplatesIncludesColorOverrideApp(t *testing.T) {
 	}
 }
 
-func TestProcessReynardV4TemplatesAppliesOverrideInsteadOfNeovimPreset(t *testing.T) {
+func TestProcessReynardTemplatesAppliesOverrideInsteadOfNeovimPreset(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
-	writer.processReynardV4Templates(themeDir, map[string]string{
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
+	writer.processReynardTemplates(themeDir, map[string]string{
 		"background": "#1e1e2e",
 		"foreground": "#cdd6f4",
 		"magenta":    "#cba6f7",
@@ -187,12 +187,12 @@ func TestProcessReynardV4TemplatesAppliesOverrideInsteadOfNeovimPreset(t *testin
 	}
 }
 
-func TestProcessReynardV4TemplatesWritesVSCodeThemeOverride(t *testing.T) {
+func TestProcessReynardTemplatesWritesVSCodeThemeOverride(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
-	writer.processReynardV4Templates(themeDir, map[string]string{
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
+	writer.processReynardTemplates(themeDir, map[string]string{
 		"background": "#1e1e2e",
 		"foreground": "#cdd6f4",
 		"magenta":    "#cba6f7",
@@ -292,7 +292,7 @@ func TestProcessTemplatesRemovesDisabledTarget(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	writer.processTemplates(nil, themeDir, Settings{IncludedApps: map[string]bool{}}, nil, nil)
 
 	if _, err := os.Stat(stale); !os.IsNotExist(err) {
@@ -300,7 +300,7 @@ func TestProcessTemplatesRemovesDisabledTarget(t *testing.T) {
 	}
 }
 
-func TestGenerateReynardV4OnlyRemovesLegacyFiles(t *testing.T) {
+func TestGenerateReynardThemeRemovesLegacyFiles(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
@@ -312,11 +312,11 @@ func TestGenerateReynardV4OnlyRemovesLegacyFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	state := NewThemeState()
 	state.ColorRoles.Background = "#1e1e2e"
 	state.ColorRoles.Magenta = "#ff0000"
-	if err := writer.GenerateReynardV4Only(state, Settings{}, themeDir); err != nil {
+	if err := writer.GenerateReynardTheme(state, Settings{}, themeDir); err != nil {
 		t.Fatal(err)
 	}
 
@@ -330,17 +330,17 @@ func TestGenerateReynardV4OnlyRemovesLegacyFiles(t *testing.T) {
 	}
 }
 
-func TestGenerateReynardV4OnlyRefusesUnmanagedTheme(t *testing.T) {
+func TestGenerateReynardThemeRefusesUnmanagedTheme(t *testing.T) {
 	themeDir := t.TempDir()
 	userFile := filepath.Join(themeDir, "notes.txt")
 	if err := os.WriteFile(userFile, []byte("keep me"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
-	err := writer.GenerateReynardV4Only(NewThemeState(), Settings{}, themeDir)
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
+	err := writer.GenerateReynardTheme(NewThemeState(), Settings{}, themeDir)
 	if err == nil || !strings.Contains(err.Error(), "unmanaged") {
-		t.Fatalf("GenerateReynardV4Only() error = %v, want unmanaged-theme refusal", err)
+		t.Fatalf("GenerateReynardTheme() error = %v, want unmanaged-theme refusal", err)
 	}
 	if data, err := os.ReadFile(userFile); err != nil || string(data) != "keep me" {
 		t.Fatalf("foreign theme content changed: data=%q err=%v", data, err)
@@ -378,7 +378,7 @@ func TestReplaceThemeDirRestoresTargetChangedDuringGeneration(t *testing.T) {
 	}
 }
 
-func TestGenerateReynardV4OnlyPreservesThemeWhenWallpaperCopyFails(t *testing.T) {
+func TestGenerateReynardThemePreservesThemeWhenWallpaperCopyFails(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	themeDir := t.TempDir()
 	background := filepath.Join(themeDir, "backgrounds", "current.jpg")
@@ -394,9 +394,9 @@ func TestGenerateReynardV4OnlyPreservesThemeWhenWallpaperCopyFails(t *testing.T)
 
 	state := NewThemeState()
 	state.WallpaperPath = filepath.Join(t.TempDir(), "missing.jpg")
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
-	if err := writer.GenerateReynardV4Only(state, Settings{}, themeDir); err == nil {
-		t.Fatal("GenerateReynardV4Only() succeeded with a missing wallpaper")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
+	if err := writer.GenerateReynardTheme(state, Settings{}, themeDir); err == nil {
+		t.Fatal("GenerateReynardTheme() succeeded with a missing wallpaper")
 	}
 	data, err := os.ReadFile(background)
 	if err != nil || string(data) != "original" {
@@ -404,7 +404,7 @@ func TestGenerateReynardV4OnlyPreservesThemeWhenWallpaperCopyFails(t *testing.T)
 	}
 }
 
-func TestGenerateReynardV4OnlyPreservesThemeWhenTemplatesFail(t *testing.T) {
+func TestGenerateReynardThemePreservesThemeWhenTemplatesFail(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	themeDir := t.TempDir()
 	colorsPath := filepath.Join(themeDir, "colors.toml")
@@ -415,9 +415,9 @@ func TestGenerateReynardV4OnlyPreservesThemeWhenTemplatesFail(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	writer := NewWriter(reynardV4TestTemplates, "missing")
-	if err := writer.GenerateReynardV4Only(NewThemeState(), Settings{}, themeDir); err == nil {
-		t.Fatal("GenerateReynardV4Only() succeeded without templates")
+	writer := NewWriter(reynardTestTemplates, "missing")
+	if err := writer.GenerateReynardTheme(NewThemeState(), Settings{}, themeDir); err == nil {
+		t.Fatal("GenerateReynardTheme() succeeded without templates")
 	}
 	data, err := os.ReadFile(colorsPath)
 	if err != nil || string(data) != "original" {
@@ -426,7 +426,7 @@ func TestGenerateReynardV4OnlyPreservesThemeWhenTemplatesFail(t *testing.T) {
 }
 
 func TestGenerateOnlyRejectsTemplateInjection(t *testing.T) {
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	state := NewThemeState()
 	state.SetColor(1, `#ff0000"; os.execute("touch /tmp/pwned"); --`)
 
@@ -641,7 +641,7 @@ func TestGenerateOnlyReturnsGenerationErrors(t *testing.T) {
 			if tc.block != "" {
 				writeWriterTestFile(t, filepath.Join(target, tc.block, "keep"), "blocked")
 			}
-			writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+			writer := NewWriter(reynardTestTemplates, "testdata/templates")
 			if tc.name == "missing templates" {
 				writer.templatesDir = "missing"
 			}
@@ -658,7 +658,7 @@ func TestGenerateOnlyReturnsGenerationErrors(t *testing.T) {
 // AC-O.28
 func TestApplyWritesNoEditorFilesAndNoAlbinoThemeFiles(t *testing.T) {
 	env := setupCustomAppEnv(t, false)
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	settings := Settings{IncludeZed: true, IncludeVscode: true, IncludeNeovim: true}
 	result, err := writer.ApplyTheme(NewThemeState(), settings)
 	if err != nil || result == nil || !result.Success || !result.IsReynard {
@@ -686,7 +686,7 @@ func TestApplyWritesNoEditorFilesAndNoAlbinoThemeFiles(t *testing.T) {
 func TestApplyThemeReturnsCustomAppError(t *testing.T) {
 	setupCustomAppEnv(t, false)
 	writeWriterTestFile(t, filepath.Join(platform.CustomDir(), "broken", "config.json"), "invalid json")
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	result, err := writer.ApplyTheme(NewThemeState(), Settings{})
 	if err == nil || !strings.Contains(err.Error(), "process custom apps") || !strings.Contains(err.Error(), "broken") || result == nil || result.Success || !result.IsReynard {
 		t.Fatalf("ApplyTheme() = %+v, %v; want custom app error", result, err)
@@ -697,14 +697,14 @@ func TestGenerateOnlyReturnsVSCodeExportError(t *testing.T) {
 	setupWriterTestEnv(t)
 	target := platform.ThemeDir()
 	writeWriterTestFile(t, filepath.Join(target, "vscode-extension"), "not a directory")
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	err := writer.GenerateOnly(NewThemeState(), Settings{IncludeVscode: true}, target)
 	if err == nil || !strings.Contains(err.Error(), "export VSCode extension") {
 		t.Fatalf("GenerateOnly() error = %v, want VSCode export error", err)
 	}
 }
 
-func TestGenerateReynardV4OnlyCopiesSelfSourceMedia(t *testing.T) {
+func TestGenerateReynardThemeCopiesSelfSourceMedia(t *testing.T) {
 	setupWriterTestEnv(t)
 	target := platform.ReynardThemeDir()
 	state := NewThemeState()
@@ -717,15 +717,15 @@ func TestGenerateReynardV4OnlyCopiesSelfSourceMedia(t *testing.T) {
 	if err := reynard.MarkManagedTheme(target); err != nil {
 		t.Fatal(err)
 	}
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
-	if err := writer.GenerateReynardV4Only(state, Settings{}, target); err != nil {
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
+	if err := writer.GenerateReynardTheme(state, Settings{}, target); err != nil {
 		t.Fatal(err)
 	}
 	assertWriterTestFile(t, state.WallpaperPath, "wallpaper")
 	assertWriterTestFile(t, state.AdditionalImages[0], "extra")
 	assertWriterTestFile(t, filepath.Join(target, "preview.png"), "wallpaper")
 	assertWriterTestFile(t, archive, "archived wallpaper")
-	if err := writer.GenerateReynardV4Only(NewThemeState(), Settings{}, target); err != nil {
+	if err := writer.GenerateReynardTheme(NewThemeState(), Settings{}, target); err != nil {
 		t.Fatal(err)
 	}
 	assertWriterTestFile(t, archive, "archived wallpaper")
@@ -787,7 +787,7 @@ fi
 				if failure == "color only" {
 					state.WallpaperPath = ""
 				}
-				writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+				writer := NewWriter(reynardTestTemplates, "testdata/templates")
 				result, err := writer.ApplyTheme(state, DefaultApplySettings())
 				if result == nil || !result.IsReynard || result.ThemePath != target || result.Success != (failure == "success") {
 					t.Fatalf("unexpected result: %+v, err = %v", result, err)
@@ -916,7 +916,7 @@ fi
 					wantCommands = "|theme bg set " + wallpaperDest + "\n"
 					wantError = "background failed"
 				}
-				writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+				writer := NewWriter(reynardTestTemplates, "testdata/templates")
 				result, err := writer.ApplyTheme(state, Settings{})
 				if result == nil || result.Success || !result.IsReynard || err == nil || !strings.Contains(err.Error(), wantError) {
 					t.Fatalf("ApplyTheme() = %+v, %v; want %q", result, err, wantError)
@@ -964,7 +964,7 @@ func TestApplyReynardThemeDoesNotActivateAfterGenerationFailure(t *testing.T) {
 	if err := reynard.MarkManagedTheme(target); err != nil {
 		t.Fatal(err)
 	}
-	writer := NewWriter(reynardV4TestTemplates, "missing")
+	writer := NewWriter(reynardTestTemplates, "missing")
 	result, err := writer.ApplyTheme(NewThemeState(), Settings{})
 	if err == nil || result == nil || result.Success {
 		t.Fatalf("ApplyTheme() = %+v, %v; want generation failure", result, err)
@@ -1005,7 +1005,7 @@ func TestReplaceThemeDirRetainsBackupWhenRollbackFails(t *testing.T) {
 // icons key in the settings.
 func TestApplyThemeWritesOnlyTheOverrideApps(t *testing.T) {
 	setupCustomAppEnv(t, false)
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	// An old settings file can hold the icons key. The writer ignores it.
 	settings := Settings{IncludedApps: map[string]bool{"icons": true}}
 
@@ -1123,7 +1123,7 @@ func assertNoFileAfter(t *testing.T, path string) {
 // AC-O.35
 func TestApplyRendersCustomAppOnReynard(t *testing.T) {
 	env := setupCustomAppEnv(t, false)
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	for _, palette := range [][16]string{customAppPaletteP, customAppPaletteQ} {
 		state := customAppState(palette)
 		if _, err := writer.ApplyTheme(state, Settings{}); err != nil {
@@ -1153,7 +1153,7 @@ func TestApplyRendersCustomAppOnReynard(t *testing.T) {
 // AC-O.36
 func TestCustomAppFileExistsWhenReynardActivates(t *testing.T) {
 	env := setupCustomAppEnv(t, false)
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	state := customAppState(customAppPaletteP)
 	if _, err := writer.ApplyTheme(state, Settings{}); err != nil {
 		t.Fatal(err)
@@ -1165,7 +1165,7 @@ func TestCustomAppFileExistsWhenReynardActivates(t *testing.T) {
 func TestCustomAppInstallFailureStartsNoHook(t *testing.T) {
 	env := setupCustomAppEnv(t, true)
 	writeWriterTestFile(t, env.dest, "user config\n")
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	result, err := writer.ApplyTheme(customAppState(customAppPaletteP), Settings{})
 	if err == nil || !strings.Contains(err.Error(), "demoapp") || !strings.Contains(err.Error(), env.dest) {
 		t.Fatalf("error = %v, want demoapp and %s", err, env.dest)
@@ -1185,7 +1185,7 @@ func TestCustomAppInstallFailureStartsNoHook(t *testing.T) {
 func TestPostApplyStartsAfterActivation(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
 		env := setupCustomAppEnv(t, true)
-		writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+		writer := NewWriter(reynardTestTemplates, "testdata/templates")
 		if _, err := writer.ApplyTheme(customAppState(customAppPaletteP), Settings{}); err != nil {
 			t.Fatal(err)
 		}
@@ -1209,7 +1209,7 @@ func TestPostApplyStartsAfterActivation(t *testing.T) {
 	t.Run("failed activation", func(t *testing.T) {
 		env := setupCustomAppEnv(t, true)
 		t.Setenv("REYNARD_FAIL", "1")
-		writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+		writer := NewWriter(reynardTestTemplates, "testdata/templates")
 		if _, err := writer.ApplyTheme(customAppState(customAppPaletteP), Settings{}); err == nil {
 			t.Fatal("ApplyTheme() succeeded with a failing reynard")
 		}
@@ -1225,7 +1225,7 @@ func TestPostApplyStartsAfterActivation(t *testing.T) {
 // A save to a named theme folder runs the custom app too.
 func TestSaveRunsCustomApp(t *testing.T) {
 	env := setupCustomAppEnv(t, true)
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	if _, err := writer.SaveAndApplyReynardTheme(customAppState(customAppPaletteP), Settings{}, "saved"); err != nil {
 		t.Fatal(err)
 	}
@@ -1235,8 +1235,8 @@ func TestSaveRunsCustomApp(t *testing.T) {
 // An export writes the bundle only.
 func TestExportRunsNoCustomApp(t *testing.T) {
 	env := setupCustomAppEnv(t, true)
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
-	if err := writer.GenerateReynardV4Only(customAppState(customAppPaletteP), Settings{}, filepath.Join(env.tmp, "export")); err != nil {
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
+	if err := writer.GenerateReynardTheme(customAppState(customAppPaletteP), Settings{}, filepath.Join(env.tmp, "export")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Lstat(env.dest); !os.IsNotExist(err) {
@@ -1250,11 +1250,11 @@ func TestCustomOverrideStillUsedForBundleAndGenerateOnly(t *testing.T) {
 	env := setupCustomAppEnv(t, false)
 	custom := filepath.Join(env.home, ".config", "albino", "custom")
 	writeWriterTestFile(t, filepath.Join(custom, "kitty.conf"), "custom fg {foreground}\nbg {background}\n")
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	state := customAppState(customAppPaletteP)
 	state.AppOverrides["kitty"] = map[string]string{"foreground": "#fab387"}
 	out := filepath.Join(env.tmp, "bundle")
-	if err := writer.GenerateReynardV4Only(state, Settings{}, out); err != nil {
+	if err := writer.GenerateReynardTheme(state, Settings{}, out); err != nil {
 		t.Fatal(err)
 	}
 	assertWriterTestFile(t, filepath.Join(out, "kitty.conf"), "custom fg #fab387\nbg #0e1226\n")

@@ -25,12 +25,12 @@ func TestGenerateWallpaperVariantPreservesSourceAndRestoresCache(t *testing.T) {
 	state := NewThemeState()
 	state.WallpaperPath = source
 	state.WallpaperBlur = true
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	for _, native := range []bool{false, true} {
 		output := t.TempDir()
 		generate := writer.GenerateOnly
 		if native {
-			generate = writer.GenerateReynardV4Only
+			generate = writer.GenerateReynardTheme
 		}
 		for i := 0; i < 2; i++ {
 			if err := generate(state, DefaultApplySettings(), output); err != nil {

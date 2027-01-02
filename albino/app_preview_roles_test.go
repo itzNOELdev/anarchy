@@ -53,7 +53,7 @@ func TestPreviewRolesMatchColorsToml(t *testing.T) {
 
 			out := filepath.Join(t.TempDir(), "themes", "roles")
 			writer := theme.NewWriter(EmbeddedTemplates, "templates")
-			if err := writer.GenerateReynardV4Only(state, theme.DefaultApplySettings(), out); err != nil {
+			if err := writer.GenerateReynardTheme(state, theme.DefaultApplySettings(), out); err != nil {
 				t.Fatal(err)
 			}
 			file := "dark.toml"

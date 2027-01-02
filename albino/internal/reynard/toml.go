@@ -6,63 +6,58 @@ import (
 	"strings"
 )
 
-// slotChains lists the native semantic key before the ANSI aliases. This
-// matches Reynard's own resolver when a theme contains both forms.
-var slotChains = [16][]string{
-	0:  {"background", "bg", "color0", "black"},
-	1:  {"red", "color1"},
-	2:  {"green", "color2"},
-	3:  {"yellow", "color3"},
-	4:  {"blue", "color4"},
-	5:  {"magenta", "purple", "color5"},
-	6:  {"cyan", "color6"},
-	7:  {"foreground", "fg", "color7", "white", "light_foreground", "light_fg"},
-	8:  {"muted", "color8", "bright_black", "dark_foreground", "dark_fg"},
-	9:  {"bright_red", "color9", "red"},
-	10: {"bright_green", "color10", "green"},
-	11: {"bright_yellow", "color11", "yellow"},
-	12: {"bright_blue", "color12", "blue"},
-	13: {"bright_magenta", "bright_purple", "color13", "magenta", "purple"},
-	14: {"bright_cyan", "color14", "cyan"},
-	15: {"bright_foreground", "bright_fg", "color15", "bright_white", "foreground", "light_foreground", "light_fg"},
+// slotKeys lists the key that fills each of the 16 terminal colors. A bright
+// color the theme leaves out takes the normal one.
+var slotKeys = [16][]string{
+	0:  {"background"},
+	1:  {"red"},
+	2:  {"green"},
+	3:  {"yellow"},
+	4:  {"blue"},
+	5:  {"magenta"},
+	6:  {"cyan"},
+	7:  {"foreground"},
+	8:  {"muted"},
+	9:  {"bright_red", "red"},
+	10: {"bright_green", "green"},
+	11: {"bright_yellow", "yellow"},
+	12: {"bright_blue", "blue"},
+	13: {"bright_magenta", "magenta"},
+	14: {"bright_cyan", "cyan"},
+	15: {"bright_foreground", "foreground"},
 }
 
-// editableColorKeys maps native palette names to Albino's internal template
+// editableColorKeys maps Reynard's color names to Albino's internal template
 // names. These values stay editable and are preserved when a theme is saved.
 var editableColorKeys = map[string]string{
 	"accent":               "accent",
 	"cursor":               "cursor",
 	"selection":            "selection",
 	"selection_foreground": "selection_foreground",
-	"selection_background": "selection_background",
 	"muted":                "muted",
+	"active_border":        "active_border",
+	"active_border_end":    "active_border_end",
+	"inactive_border":      "inactive_border",
+	"icon_main":            "icon_main",
+	"icon_mark":            "icon_mark",
 	"dark_background":      "dark_bg",
-	"dark_bg":              "dark_bg",
 	"darker_background":    "darker_bg",
-	"darker_bg":            "darker_bg",
 	"lighter_background":   "lighter_bg",
-	"lighter_bg":           "lighter_bg",
 	"dark_foreground":      "dark_fg",
-	"dark_fg":              "dark_fg",
 	"light_foreground":     "light_fg",
-	"light_fg":             "light_fg",
 	"bright_foreground":    "bright_fg",
-	"bright_fg":            "bright_fg",
 	"orange":               "orange",
 	"brown":                "brown",
 }
 
 var nativePaletteKeys = map[string]bool{
-	"mode": true, "theme_type": true,
-	"background": true, "bg": true, "foreground": true, "fg": true,
-	"black": true, "red": true, "green": true, "yellow": true,
-	"blue": true, "magenta": true, "purple": true, "cyan": true, "white": true,
-	"bright_black": true, "bright_red": true, "bright_green": true,
-	"bright_yellow": true, "bright_blue": true, "bright_magenta": true, "bright_purple": true,
-	"bright_cyan": true, "bright_white": true,
+	"mode": true, "background": true, "foreground": true,
+	"red": true, "green": true, "yellow": true,
+	"blue": true, "magenta": true, "cyan": true,
+	"bright_red": true, "bright_green": true, "bright_yellow": true,
+	"bright_blue": true, "bright_magenta": true, "bright_cyan": true,
 }
 
-var ansiColorKeyPattern = regexp.MustCompile(`^color(?:[0-9]|1[0-5])$`)
 var nativeColorKeyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 var nativeColorValuePattern = regexp.MustCompile(`^[A-Za-z0-9#(),.%+/_ -]+$`)
 
@@ -72,7 +67,7 @@ func ValidateNativeColors(colors map[string]string) error {
 		if !nativeColorKeyPattern.MatchString(key) {
 			return fmt.Errorf("native Reynard color key %q is invalid", key)
 		}
-		if nativePaletteKeys[key] || ansiColorKeyPattern.MatchString(key) {
+		if nativePaletteKeys[key] {
 			return fmt.Errorf("native Reynard color key %q is reserved", key)
 		}
 		if _, editable := editableColorKeys[key]; editable {
@@ -160,10 +155,7 @@ func ParseColorsToml(content string) (colors [16]string, bg, fg, mode string) {
 // explicit extended colors (accent, cursor, selection_foreground,
 // selection_background) when present.
 //
-// It accepts the color0-15 form that many shared themes use, the standard semantic form (black,
-// red, …, bright_white) and reynard's semantic form (bg, fg, muted,
-// the fg/bg shade ramp), falling back across them per slot via slotChains so a
-// colorN-free reynard theme still reconstructs a full palette.
+// It reads Reynard's color names and no others.
 //
 // The `mode` return is "light" / "dark" when the file declares it; empty when
 // silent, so callers can distinguish "publisher didn't say" from an explicit
@@ -183,36 +175,15 @@ func ParseColorsTomlFull(content string) (colors [16]string, bg, fg, mode string
 
 	mode = resolveMode(kv)
 
-	bg = first("background", "bg", "color0", "black")
-	fg = first("foreground", "fg", "color7", "white", "light_foreground", "light_fg")
+	bg = kv["background"]
+	fg = kv["foreground"]
 
-	for i, chain := range slotChains {
-		colors[i] = first(chain...)
+	for i, keys := range slotKeys {
+		colors[i] = first(keys...)
 	}
 
-	// Last-resort anchors so the bg/fg slots are never blank when bg/fg known.
-	if colors[0] == "" {
-		colors[0] = bg
-	}
-	if colors[7] == "" {
-		colors[7] = fg
-	}
-
-	extended = make(map[string]string, len(editableColorKeys))
+	extended = make(map[string]string, len(editableColorKeys)+1)
 	for native, internal := range editableColorKeys {
-		if v := kv[native]; v != "" && extended[internal] == "" {
-			extended[internal] = v
-		}
-	}
-	// Canonical names win over compatibility aliases when both are present.
-	for native, internal := range map[string]string{
-		"dark_background":    "dark_bg",
-		"darker_background":  "darker_bg",
-		"lighter_background": "lighter_bg",
-		"dark_foreground":    "dark_fg",
-		"light_foreground":   "light_fg",
-		"bright_foreground":  "bright_fg",
-	} {
 		if v := kv[native]; v != "" {
 			extended[internal] = v
 		}
@@ -221,7 +192,7 @@ func ParseColorsTomlFull(content string) (colors [16]string, bg, fg, mode string
 		extended["selection_background"] = extended["selection"]
 	}
 	if extended["cursor"] == "" {
-		extended["cursor"] = first("bright_foreground", "bright_fg")
+		extended["cursor"] = kv["bright_foreground"]
 	}
 
 	return
@@ -234,7 +205,7 @@ func ParseNativeColors(content string) map[string]string {
 	kv := ParseColorsKV(content)
 	native := make(map[string]string)
 	for key, value := range kv {
-		if nativePaletteKeys[key] || ansiColorKeyPattern.MatchString(key) {
+		if nativePaletteKeys[key] {
 			continue
 		}
 		if _, editable := editableColorKeys[key]; editable {

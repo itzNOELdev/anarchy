@@ -56,24 +56,22 @@ foreground = "#a9b1d6"
 background = "#1a1b26"
 
 # Normal colors (ANSI 0-7)
-color0 = "#15161e"
-color1 = "#f7768e"
-color2 = "#9ece6a"
-color3 = "#e0af68"
-color4 = "#7aa2f7"
-color5 = "#bb9af7"
-color6 = "#7dcfff"
-color7 = "#a9b1d6"
+red = "#f7768e"
+green = "#9ece6a"
+yellow = "#e0af68"
+blue = "#7aa2f7"
+magenta = "#bb9af7"
+cyan = "#7dcfff"
 
 # Bright colors (ANSI 8-15)
-color8 = "#414868"
-color9 = "#f7768e"
-color10 = "#9ece6a"
-color11 = "#e0af68"
-color12 = "#7aa2f7"
-color13 = "#bb9af7"
-color14 = "#7dcfff"
-color15 = "#c0caf5"
+muted = "#414868"
+bright_red = "#f7768e"
+bright_green = "#9ece6a"
+bright_yellow = "#e0af68"
+bright_blue = "#7aa2f7"
+bright_magenta = "#bb9af7"
+bright_cyan = "#7dcfff"
+bright_foreground = "#c0caf5"
 `
 	os.WriteFile(path, []byte(content), 0644)
 

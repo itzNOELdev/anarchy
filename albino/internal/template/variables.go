@@ -2,6 +2,7 @@ package template
 
 import (
 	"fmt"
+	"math"
 
 	"albino/internal/color"
 )
@@ -176,7 +177,7 @@ func setEditorSelection(vars map[string]string) {
 }
 
 func selectionColor(vars map[string]string, lightMode bool) string {
-	// The default is an inverted selection pair. Reynard v4 only has a
+	// The default is an inverted selection pair. Reynard only has a
 	// selection background token and supplies its own foreground, so derive a
 	// nearby surface color instead of exporting the normal foreground as a fill.
 	if vars["selection_foreground"] == vars["background"] &&
@@ -187,6 +188,51 @@ func selectionColor(vars map[string]string, lightMode bool) string {
 		return color.LightenRGB(vars["background"], 10)
 	}
 	return vars["selection_background"]
+}
+
+// setBordersAndIcons derives the window borders and the two icon colors. Reynard
+// draws its app and folder icons in icon_main with icon_mark as the highlight.
+func setBordersAndIcons(vars map[string]string, set func(key, value string)) {
+	set("active_border", vars["accent"])
+	set("active_border_end", vars["magenta"])
+	set("inactive_border", vars["selection"])
+
+	// A light theme's accent is dark enough to read as text, which makes a
+	// heavy icon.
+	light := vars["theme_type"] == "light"
+	iconColor := func(hex string, most float64) string {
+		if light {
+			return lightenUntil(hex, vars["background"], most)
+		}
+		return hex
+	}
+	set("icon_main", iconColor(vars["accent"], 3.6))
+	mark := vars["active_border_end"]
+	for _, key := range []string{"active_border_end", "yellow", "orange", "cyan", "red"} {
+		if colorDistance(vars[key], vars["accent"]) >= 120 {
+			mark = vars[key]
+			break
+		}
+	}
+	set("icon_mark", iconColor(mark, 3))
+}
+
+// lightenUntil lightens hex until its contrast on background is at most most.
+// On a background darker than hex that would only add contrast, so it stays.
+func lightenUntil(hex, background string, most float64) string {
+	out := hex
+	if color.ContrastRatio(color.LightenRGB(hex, 2), background) >= color.ContrastRatio(hex, background) {
+		return out
+	}
+	for percent := 2.0; percent < 90 && color.ContrastRatio(out, background) > most; percent += 2 {
+		out = color.LightenRGB(hex, percent)
+	}
+	return out
+}
+
+func colorDistance(a, b string) float64 {
+	x, y := color.HexToRGB(a), color.HexToRGB(b)
+	return math.Abs(x.R-y.R) + math.Abs(x.G-y.G) + math.Abs(x.B-y.B)
 }
 
 // BuildVariables creates the full template variable map from color roles.
@@ -256,6 +302,11 @@ func BuildVariables(roles ColorRoles, lightMode bool, overrides map[string]strin
 	// selection override is kept as written.
 	alignSelection(vars, lightMode, overrides["selection"] != "")
 	setEditorSelection(vars)
+	setBordersAndIcons(vars, func(key, value string) {
+		if overrides[key] == "" {
+			vars[key] = value
+		}
+	})
 
 	return vars
 }
@@ -284,6 +335,7 @@ func RecomputeDerived(vars map[string]string, overrides map[string]string) {
 	set("orange", orange)
 	set("brown", color.DarkenRGB(orange, 60))
 	alignSelectionWith(vars, vars["theme_type"] == "light", set)
+	setBordersAndIcons(vars, set)
 	set("mode", vars["theme_type"])
 
 	for i, name := range semanticOrder {

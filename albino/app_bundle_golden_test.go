@@ -111,7 +111,7 @@ func TestReynardBundleGolden(t *testing.T) {
 			state, settings := build()
 			out := filepath.Join(t.TempDir(), "themes", "golden")
 			writer := theme.NewWriter(EmbeddedTemplates, "templates")
-			if err := writer.GenerateReynardV4Only(state, settings, out); err != nil {
+			if err := writer.GenerateReynardTheme(state, settings, out); err != nil {
 				t.Fatal(err)
 			}
 			want := filepath.Join(goldenDir, name)

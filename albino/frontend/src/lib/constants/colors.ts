@@ -864,14 +864,35 @@ export const THEME_COLOR_GROUPS = [
         ],
     },
     {
-        label: 'Templates',
+        label: 'Icons',
         roles: [
-            {key: 'cursor', label: 'Cursor', name: 'Cursor'},
+            {key: 'icon_main', label: 'Main', name: 'Icon color'},
+            {key: 'icon_mark', label: 'Mark', name: 'Icon highlight'},
+        ],
+    },
+    {
+        label: 'Window border',
+        roles: [
+            {key: 'active_border', label: 'Active', name: 'Active border'},
             {
-                key: 'selection_background',
-                label: 'Selection',
-                name: 'Selection background',
+                key: 'active_border_end',
+                label: 'Blend',
+                name: 'Active border end',
             },
+            {
+                key: 'inactive_border',
+                label: 'Inactive',
+                name: 'Inactive border',
+            },
+        ],
+    },
+    {
+        label: 'Foreground',
+        roles: [
+            {key: 'muted', label: 'Muted', name: 'Muted text'},
+            {key: 'dark_fg', label: 'Dark', name: 'Dark foreground'},
+            {key: 'light_fg', label: 'Light', name: 'Light foreground'},
+            {key: 'bright_fg', label: 'Bright', name: 'Bright foreground'},
         ],
     },
     {
@@ -883,12 +904,14 @@ export const THEME_COLOR_GROUPS = [
         ],
     },
     {
-        label: 'Foreground',
+        label: 'Templates',
         roles: [
-            {key: 'muted', label: 'Muted', name: 'Muted text'},
-            {key: 'dark_fg', label: 'Dark', name: 'Dark foreground'},
-            {key: 'light_fg', label: 'Light', name: 'Light foreground'},
-            {key: 'bright_fg', label: 'Bright', name: 'Bright foreground'},
+            {key: 'cursor', label: 'Cursor', name: 'Cursor'},
+            {
+                key: 'selection_background',
+                label: 'Selection',
+                name: 'Selection background',
+            },
         ],
     },
 ] as const;

@@ -49,7 +49,12 @@
                 "orange": "#f46f8e",
                 "red": "#f2557a",
                 "selection": "#262a3c",
-                "yellow": "#f5c451"
+                "yellow": "#f5c451",
+                "active_border": "#ff9e3b",
+                "active_border_end": "#c070f0",
+                "inactive_border": "#262a3c",
+                "icon_main": "#ff9e3b",
+                "icon_mark": "#c070f0"
             }
         },
         {
@@ -101,7 +106,12 @@
                 "orange": "#f46f8e",
                 "red": "#f2557a",
                 "selection": "#0c0f20",
-                "yellow": "#f5c451"
+                "yellow": "#f5c451",
+                "active_border": "#ff9e3b",
+                "active_border_end": "#c070f0",
+                "inactive_border": "#0c0f20",
+                "icon_main": "#ff9e3b",
+                "icon_mark": "#c070f0"
             }
         },
         {
@@ -154,7 +164,12 @@
                 "orange": "#ff8800",
                 "red": "#f2557a",
                 "selection": "#262a3c",
-                "yellow": "#f5c451"
+                "yellow": "#f5c451",
+                "active_border": "#ff9e3b",
+                "active_border_end": "#c070f0",
+                "inactive_border": "#262a3c",
+                "icon_main": "#ff9e3b",
+                "icon_mark": "#c070f0"
             }
         }
     ]

@@ -56,8 +56,13 @@ test('every role opens with its resolved value, including the dark selection pai
         muted: '#2a2f55',
         orange: '#f46f8e',
         brown: '#924355',
+        active_border: '#5b8cff',
+        active_border_end: '#c070f0',
+        inactive_border: '#262a3c',
+        icon_main: '#5b8cff',
+        icon_mark: '#c070f0',
     };
-    expect(grid.querySelectorAll('[data-color-role]')).toHaveLength(14);
+    expect(grid.querySelectorAll('[data-color-role]')).toHaveLength(19);
     for (const [key, value] of Object.entries(roles)) {
         expect(select(key), key).toBe(value);
         expect(

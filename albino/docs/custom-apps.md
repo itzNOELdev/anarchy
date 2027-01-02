@@ -45,6 +45,9 @@ Indexed aliases `{color0}` through `{color15}` map to the same 16 slots.
 | `{selection_tint}` | Selection color for apps that draw it translucent, `foreground` if the fill is close to the background |
 | `{editor_selection_foreground}` | Selected text color over `{selection_tint}60` on `{background}` |
 | `{muted}` | Dimmed text, defaults to `bright_black` |
+| `{active_border}`, `{active_border_end}` | The two ends of the focused window's border, default `accent` and `magenta` |
+| `{inactive_border}` | The border of every other window, defaults to `selection` |
+| `{icon_main}`, `{icon_mark}` | App and folder icons and the highlight on them, derived from `accent` and `active_border_end` |
 | `{dark_bg}`, `{darker_bg}`, `{lighter_bg}` | Derived background shades |
 | `{dark_fg}`, `{light_fg}`, `{bright_fg}` | Derived foreground shades |
 | `{orange}`, `{brown}` | Derived warm shades |
@@ -84,7 +87,7 @@ Place custom overrides and app folders under `~/.config/albino/custom/`:
 
 ```text
 ~/.config/albino/custom/
-├── colors.v4.toml           # Override default templates
+├── colors.toml           # Override default templates
 ├── kitty.conf
 ├── cava/                    # Custom app with symlinking
 │   ├── config.json
@@ -101,7 +104,7 @@ To override a built-in template, copy it into `~/.config/albino/custom/` and edi
 
 ```bash
 mkdir -p ~/.config/albino/custom
-cp /path/to/albino/templates/colors.v4.toml ~/.config/albino/custom/
+cp /path/to/albino/templates/colors.toml ~/.config/albino/custom/
 ```
 
 ### Template overrides on Reynard
@@ -110,7 +113,7 @@ Albino writes the Reynard theme bundle to `~/.config/reynard/themes/albino/`. A 
 
 | File in `~/.config/albino/custom/` | Changes the Reynard bundle | Note |
 |---|---|---|
-| `colors.v4.toml` | Yes, `dark.toml` or `light.toml` | The bundle's color file comes from `colors.v4.toml`. A file named `colors.toml` changes only the output of `albino --generate --no-apply`. |
+| `colors.toml` | Yes, `dark.toml` or `light.toml` | The bundle's color file comes from `colors.toml`, and so does the one `albino --generate --no-apply` writes. |
 | `alacritty.toml`, `btop.theme`, `chromium.theme`, `foot.ini`, `ghostty.conf`, `kitty.conf` | Yes, when the app has an override in the editor | Albino writes these files only for an app with an override. |
 | `neovim.lua` | Yes, when Neovim has an override in the editor | A Neovim pick with no override writes the pick, not the template. |
 | `vscode.json` | No | The bundle `vscode-theme.json` comes from the Albino VS Code theme, which reads no override. |

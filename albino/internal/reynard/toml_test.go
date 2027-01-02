@@ -4,87 +4,24 @@ import (
 	"testing"
 )
 
-func TestParseColorsToml(t *testing.T) {
-	sample := `# UI Colors (extended)
+const currentTheme = `# The colors of a theme
 accent = "#7aa2f7"
-cursor = "#a9b1d6"
-
-# Primary colors
-foreground = "#a9b1d6"
-background = "#1a1b26"
-
-# Selection colors
-selection_foreground = "#1a1b26"
-selection_background = "#a9b1d6"
-
-# Normal colors (ANSI 0-7)
-color0 = "#15161e"
-color1 = "#f7768e"
-color2 = "#9ece6a"
-color3 = "#e0af68"
-color4 = "#7aa2f7"
-color5 = "#bb9af7"
-color6 = "#7dcfff"
-color7 = "#a9b1d6"
-
-# Bright colors (ANSI 8-15)
-color8 = "#414868"
-color9 = "#f7768e"
-color10 = "#9ece6a"
-color11 = "#e0af68"
-color12 = "#7aa2f7"
-color13 = "#bb9af7"
-color14 = "#7dcfff"
-color15 = "#c0caf5"
-`
-	colors, bg, fg, _ := ParseColorsToml(sample)
-
-	if bg != "#1a1b26" {
-		t.Errorf("bg = %q, want #1a1b26", bg)
-	}
-	if fg != "#a9b1d6" {
-		t.Errorf("fg = %q, want #a9b1d6", fg)
-	}
-
-	empty := 0
-	for i, c := range colors {
-		if c == "" {
-			empty++
-			t.Errorf("color%d is empty", i)
-		} else {
-			t.Logf("color%d = %s", i, c)
-		}
-	}
-
-	if colors[0] != "#1a1b26" {
-		t.Errorf("color0 = %q, want #1a1b26", colors[0])
-	}
-	if colors[15] != "#c0caf5" {
-		t.Errorf("color15 = %q, want #c0caf5", colors[15])
-	}
-}
-
-// A colors.toml in reynard's semantic form: no color0-15 slots, slot 8 named
-// "muted", and a fg/bg shade ramp. The parser must still reconstruct a full
-// 16-slot palette by falling back across the names.
-func TestParseColorsTomlSemantic(t *testing.T) {
-	sample := `mode = "dark"
-
-accent = "#7aa2f7"
-cursor = "#c0caf5"
-foreground = "#a9b1d6"
-background = "#1a1b26"
-selection_foreground = "#c0caf5"
-selection_background = "#7aa2f7"
-
-bg = "#1a1b26"
-lighter_bg = "#24283b"
 selection = "#292e42"
+selection_foreground = "#c0caf5"
 muted = "#414868"
-dark_fg = "#565f89"
-fg = "#737aa2"
-light_fg = "#a9b1d6"
-bright_fg = "#cfc9c2"
+cursor = "#c0caf5"
+
+active_border = "#7aa2f7"
+active_border_end = "#ad8ee6"
+inactive_border = "#292e42"
+
+icon_main = "#7aa2f7"
+icon_mark = "#bb9af7"
+
+background = "#1a1b26"
+dark_background = "#13141c"
+foreground = "#a9b1d6"
+bright_foreground = "#cfc9c2"
 
 red = "#f7768e"
 yellow = "#e0af68"
@@ -93,79 +30,42 @@ cyan = "#449dab"
 blue = "#7aa2f7"
 magenta = "#ad8ee6"
 bright_red = "#ff7a93"
-bright_yellow = "#ff9e64"
-bright_green = "#b9f27c"
-bright_cyan = "#0db9d7"
-bright_blue = "#7da6ff"
 bright_magenta = "#bb9af7"
 `
-	colors, bg, fg, mode := ParseColorsToml(sample)
 
-	if mode != "dark" {
-		t.Errorf("mode = %q, want dark", mode)
-	}
-	if bg != "#1a1b26" {
-		t.Errorf("bg = %q, want #1a1b26", bg)
-	}
-	if fg != "#a9b1d6" {
-		t.Errorf("fg = %q, want #a9b1d6 (primary foreground, not the dimmed fg key)", fg)
-	}
+func TestParseColorsToml(t *testing.T) {
+	colors, bg, fg, _, extended := ParseColorsTomlFull(currentTheme)
 
-	want := map[int]string{
-		0:  "#1a1b26", // bg (no color0)
-		1:  "#f7768e", // red
-		5:  "#ad8ee6", // magenta
-		6:  "#449dab", // cyan
-		7:  "#a9b1d6", // foreground anchor, not the dimmed fg
-		8:  "#414868", // muted -> bright black slot
-		9:  "#ff7a93", // bright_red
-		13: "#bb9af7", // bright_magenta
-		15: "#cfc9c2", // bright_fg
+	if bg != "#1a1b26" || fg != "#a9b1d6" {
+		t.Errorf("bg, fg = %q, %q", bg, fg)
 	}
-	for idx, exp := range want {
-		if colors[idx] != exp {
-			t.Errorf("color%d = %q, want %q", idx, colors[idx], exp)
-		}
+	want := [16]string{
+		"#1a1b26", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#ad8ee6", "#449dab", "#a9b1d6",
+		// A bright color the theme leaves out is the normal one.
+		"#414868", "#ff7a93", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#449dab", "#cfc9c2",
 	}
-	for i, c := range colors {
-		if c == "" {
-			t.Errorf("color%d is empty; semantic palette should fully reconstruct", i)
-		}
+	if colors != want {
+		t.Errorf("colors = %v\nwant     %v", colors, want)
 	}
-}
-
-// ParseColorsTomlFull must surface the theme's explicit accent/cursor/
-// selection colors so imports stay faithful instead of re-deriving them.
-func TestParseColorsTomlFullExtended(t *testing.T) {
-	sample := `mode = "dark"
-accent = "#7aa2f7"
-cursor = "#c0caf5"
-foreground = "#a9b1d6"
-background = "#1a1b26"
-selection_foreground = "#c0caf5"
-selection_background = "#7aa2f7"
-red = "#f7768e"
-magenta = "#ad8ee6"
-`
-	_, _, _, _, ext := ParseColorsTomlFull(sample)
-
-	want := map[string]string{
+	for key, value := range map[string]string{
 		"accent":               "#7aa2f7",
 		"cursor":               "#c0caf5",
 		"selection_foreground": "#c0caf5",
-		"selection_background": "#7aa2f7",
-	}
-	for k, v := range want {
-		if ext[k] != v {
-			t.Errorf("extended[%q] = %q, want %q", k, ext[k], v)
+		"selection_background": "#292e42",
+		"active_border_end":    "#ad8ee6",
+		"inactive_border":      "#292e42",
+		"icon_main":            "#7aa2f7",
+		"icon_mark":            "#bb9af7",
+		"dark_bg":              "#13141c",
+		"red":                  "",
+		"background":           "",
+	} {
+		if extended[key] != value {
+			t.Errorf("extended[%q] = %q, want %q", key, extended[key], value)
 		}
 	}
-	// Palette slots and bg/fg should NOT leak into extended.
-	if _, ok := ext["red"]; ok {
-		t.Errorf("extended should not contain palette slot keys, got red=%q", ext["red"])
-	}
-	if _, ok := ext["background"]; ok {
-		t.Errorf("extended should not contain background anchor")
+	if native := ParseNativeColors(currentTheme); len(native) != 0 {
+		t.Errorf("theme colors leaked into native colors: %v", native)
 	}
 }
 
@@ -189,7 +89,7 @@ func TestParseColorsTomlMode(t *testing.T) {
 }
 
 func TestValidateNativeColorsRejectsReservedKeys(t *testing.T) {
-	for _, key := range []string{"mode", "background", "color4", "purple", "bright_purple", "selection_foreground"} {
+	for _, key := range []string{"mode", "background", "bright_red", "icon_main", "active_border", "selection_foreground"} {
 		t.Run(key, func(t *testing.T) {
 			if err := ValidateNativeColors(map[string]string{key: "#112233"}); err == nil {
 				t.Fatalf("ValidateNativeColors() accepted reserved key %q", key)
@@ -201,24 +101,5 @@ func TestValidateNativeColorsRejectsReservedKeys(t *testing.T) {
 		"custom_ratio":           "rgb(17,34,51)/50%",
 	}); err != nil {
 		t.Fatalf("ValidateNativeColors() rejected extension key: %v", err)
-	}
-}
-
-func TestParseColorsTomlSupportsPurpleAliases(t *testing.T) {
-	colors, _, _, _ := ParseColorsToml(`
-background = "#000000"
-foreground = "#ffffff"
-purple = "#aa00aa"
-bright_purple = "#ff00ff"
-`)
-	if colors[5] != "#aa00aa" {
-		t.Errorf("color5 = %q, want purple alias", colors[5])
-	}
-	if colors[13] != "#ff00ff" {
-		t.Errorf("color13 = %q, want bright_purple alias", colors[13])
-	}
-	native := ParseNativeColors(`purple = "#aa00aa"\nbright_purple = "#ff00ff"`)
-	if len(native) != 0 {
-		t.Errorf("palette aliases leaked into native colors: %v", native)
 	}
 }

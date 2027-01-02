@@ -41,7 +41,7 @@ func TestSaveAndApplyReynardThemeCreatesAndActivatesNewTheme(t *testing.T) {
 	state := NewThemeState()
 	state.WallpaperPath = wallpaper
 
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	if _, err := writer.SaveAndApplyReynardTheme(state, Settings{}, "web-theme"); err != nil {
 		t.Fatal(err)
 	}
@@ -104,7 +104,7 @@ fi
 	state := NewThemeState()
 	state.WallpaperPath = filepath.Join(home, "incoming.png")
 	writeWriterTestFile(t, state.WallpaperPath, "new wallpaper")
-	writer := NewWriter(reynardV4TestTemplates, "testdata/v4")
+	writer := NewWriter(reynardTestTemplates, "testdata/templates")
 	_, err := writer.SaveAndApplyReynardTheme(state, Settings{}, "web-theme")
 	if err == nil || !strings.Contains(err.Error(), "activation failed") {
 		t.Fatalf("SaveAndApplyReynardTheme() error = %v, want activation failure", err)

@@ -141,7 +141,7 @@ albino --import-colors-toml ~/themes/colors.toml --wallpaper ~/wallpaper.jpg --l
 albino --import-colors-toml https://example.com/colors.toml --wallpaper https://example.com/wallpaper.jpg
 ```
 
-Albino accepts `colors.toml` files with semantic color names and files with `color0` to `color15`.
+The file uses the color names of Reynard's `dark.toml` and `light.toml`.
 
 ## Open GUI at a Specific Screen
 

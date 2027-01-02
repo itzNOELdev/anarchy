@@ -92,6 +92,8 @@ When generating a Reynard theme from a Base16 scheme:
 | `cursor` | Slot 7 Foreground |
 | `selection` | Lightened background in dark mode, darkened background in light mode |
 | `selection_foreground` | Derived `bright_foreground` in dark mode, `foreground` in light mode |
+| `active_border`, `active_border_end` | `accent`, `magenta` |
+| `icon_main`, `icon_mark` | `accent`, and the border's far end or another color that stands out from it. Light themes use lighter shades |
 
 To pin a shade, edit its value in **Theme colors**. To restore the automatic value, choose **Reset to auto**.
 

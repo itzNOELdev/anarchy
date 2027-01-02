@@ -41,11 +41,11 @@ test('AC-O.54: the fixture has the 3 cases', () => {
 for (const c of fixture.cases) {
     test(`AC-O.54: previewRoles equals the colors.toml values for ${c.name}`, () => {
         const roles = previewRoles(c.palette, c.extended, c.lightMode);
-        const byKey: Record<string, string> = {};
+        const byKey = resolveThemeColors(c.palette, c.extended, c.lightMode);
         for (const [role, value] of Object.entries(roles)) {
             byKey[TOML_KEY[role] ?? role] = value;
         }
-        expect(Object.keys(c.expected).length).toBe(22);
+        expect(Object.keys(c.expected).length).toBe(27);
         for (const [key, want] of Object.entries(c.expected)) {
             expect(byKey[key], key).toBe(want);
         }

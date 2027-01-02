@@ -4,7 +4,6 @@ import (
 	"context"
 	"log"
 	"os"
-	"strconv"
 	"time"
 
 	"albino/internal/events"
@@ -13,25 +12,6 @@ import (
 
 // Duplicated from template.semanticOrder; importing template here would
 // create a cycle via internal/theme -> internal/template -> internal/color.
-var semanticOrder = [16]string{
-	"black",
-	"red",
-	"green",
-	"yellow",
-	"blue",
-	"magenta",
-	"cyan",
-	"white",
-	"bright_black",
-	"bright_red",
-	"bright_green",
-	"bright_yellow",
-	"bright_blue",
-	"bright_magenta",
-	"bright_cyan",
-	"bright_white",
-}
-
 // ThemeWatcher polls colors.toml and emits an event on change.
 // It reads only the active Reynard theme.
 type ThemeWatcher struct {
@@ -115,9 +95,7 @@ func (w *ThemeWatcher) Stop() {
 	close(w.stop)
 }
 
-// parseColorsTOML reads a colors.toml and returns a map keyed by both
-// color0-15 and semantic names (blue, red, …) so downstream consumers
-// can use either form.
+// parseColorsTOML reads a colors.toml into a map from color name to value.
 func parseColorsTOML(path string) map[string]string {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -125,23 +103,6 @@ func parseColorsTOML(path string) map[string]string {
 	}
 
 	colors := reynard.ParseColorsKV(string(data))
-
-	// Bridge naming conventions so consumers can read either form regardless
-	// of how the source colors.toml was written: new reynard themes use
-	// semantic names only (no colorN), Albino/legacy themes use colorN.
-	alias := func(a, b string) {
-		if colors[a] == "" && colors[b] != "" {
-			colors[a] = colors[b]
-		} else if colors[b] == "" && colors[a] != "" {
-			colors[b] = colors[a]
-		}
-	}
-
-	for i, name := range semanticOrder {
-		alias(name, "color"+strconv.Itoa(i))
-	}
-	alias("bg", "background")
-	alias("fg", "foreground")
 
 	if len(colors) == 0 {
 		return nil
