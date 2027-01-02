@@ -36,7 +36,8 @@ Rectangle {
     }
     // /: search this folder and every folder below it, as you type. The
     // results replace the folder until Escape, or until going elsewhere.
-    readonly property bool searching: backend.folder.query.length > 0 || backend.folder.narrow.length > 0 || searchFocused
+    property bool searchOpen: false
+    readonly property bool searching: searchOpen || backend.folder.query.length > 0 || backend.folder.narrow.length > 0 || searchFocused
     readonly property bool searchFocused: searchField.activeFocus
     // Whether the field narrows this folder to what's typed, rather than
     // searching every folder below it.
@@ -89,6 +90,9 @@ Rectangle {
         searchField.forceActiveFocus()
     }
     function search() {
+        // Flip searchOpen before focusing so the clipping search area is
+        // visible and enabled when forceActiveFocus() runs.
+        bar.searchOpen = true
         // What narrowed this folder becomes the search, looking deeper.
         const narrowed = backend.folder.narrow
         narrowing = false
@@ -111,6 +115,7 @@ Rectangle {
     // names contain them, from the first key, and the typing goes on in the
     // field. With a search up, they go on its query instead.
     function narrowBy(text) {
+        bar.searchOpen = true
         if (backend.folder.query.length > 0 || searchDelay.running) {
             searchField.text += text
             searchDelay.restart()
@@ -128,6 +133,8 @@ Rectangle {
         backend.folder.query = ""
         backend.folder.narrow = ""
         narrowing = false
+        filterEditorOpen = false
+        bar.searchOpen = false
         editDone()
     }
     Timer {
@@ -152,9 +159,11 @@ Rectangle {
         function onPathChanged() {
             const pendingSearch = searchDelay.running
             searchDelay.stop()
-            if (!bar.narrowing && !pendingSearch && !searchField.activeFocus)
+            if (!bar.narrowing && !pendingSearch && !searchField.activeFocus && !bar.searchOpen)
                 return
             bar.narrowing = false
+            bar.filterEditorOpen = false
+            bar.searchOpen = false
             searchField.text = ""
             if (searchField.activeFocus)
                 bar.editDone()
@@ -164,283 +173,294 @@ Rectangle {
     // Transparent: the window draws one bar across the whole top, so the
     // path bars of one or two panes read as part of it.
     color: "transparent"
-    clip: true
     property int sidebarWidth: 0
     readonly property int barHeight: Math.round(60 * theme.textScale)
     property int tabStripHeight: 0
     readonly property bool hasSearchWarnings: backend.folder.query.length > 0 && backend.folder.searchWarnings.length > 0
     readonly property bool showPartialBanner: backend.folder.query.length > 0 && (backend.folder.searchTruncated || backend.folder.searchInaccessibleCount > 0 || backend.folder.searchSkippedCount > 0)
-    readonly property int extraSearchHeight: (hasSearchWarnings ? warningsRow.implicitHeight + 6 : 0)
-                                             + (showPartialBanner ? partialRow.implicitHeight + 6 : 0)
-                                             + (filterEditorOpen && bar.searching ? filterEditorCard.implicitHeight + 6 : 0)
     readonly property int searchAnimDuration: theme.reduceMotion || theme.openDuration <= 0
         ? 0 : Math.max(150, Math.min(220, theme.openDuration * 2))
     property real searchReveal: bar.searching ? 1 : 0
     Behavior on searchReveal { NumberAnimation { duration: bar.searchAnimDuration; easing.type: Easing.OutCubic } }
-    readonly property int searchAreaTargetHeight: Math.max(searchField.implicitHeight, Math.round(38 * theme.textScale)) + 12 + extraSearchHeight
+    readonly property int searchAreaTargetHeight: Math.ceil(searchAreaContent.implicitHeight) + 12
     implicitHeight: barHeight + tabStripHeight + Math.round(searchAreaTargetHeight * searchReveal)
 
-    RowLayout {
-        id: searchRow
-        visible: bar.searching || bar.searchReveal > 0.01
-        enabled: bar.searching
-        opacity: Math.min(1, bar.searchReveal * 1.4)
-        height: Math.max(searchField.implicitHeight, Math.round(38 * theme.textScale))
-        y: bar.barHeight + bar.tabStripHeight + 6
+    // Slide the search drawer out strictly over the content area (never over
+    // the sidebar), anchored to its bottom edge so it glides down behind the
+    // top bar the same way statusBanner and the other drawers do.
+    Rectangle {
+        id: searchClip
+        objectName: "searchArea"
+        y: bar.barHeight + bar.tabStripHeight
         anchors.left: parent.left
-        anchors.leftMargin: bar.sidebarWidth + 12
+        anchors.leftMargin: bar.sidebarWidth
         anchors.right: parent.right
-        anchors.rightMargin: 12
-        spacing: 4
-        PlainField {
-            id: searchField
-            Layout.fillWidth: true
-            objectName: "searchField"
-            placeholderText: qsTr("Search")
-            Layout.minimumWidth: 0
-            font.pixelSize: Math.round(14 * theme.textScale)
-            // Room at the end for where it searches; padding isn't mirrored.
-            readonly property int scopeRoom: scope.visible ? Math.ceil(scope.width) + 24 : 12
-            leftPadding: LayoutMirroring.enabled ? scopeRoom + searchingSpinner.room : 12
-            rightPadding: LayoutMirroring.enabled ? 12 : scopeRoom + searchingSpinner.room
-            // Turning while the search goes through the folders, beside
-            // where it searches.
-            Spinner {
-                id: searchingSpinner
-                readonly property int room: visible ? width + 10 : 0
-                visible: backend.folder.loading && backend.folder.query.length > 0
-                anchors.right: scope.visible ? scope.left : parent.right
-                anchors.rightMargin: scope.visible ? 10 : 12
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            // Where it searches, at the end of the field. Unlike a
-            // placeholder, it stays while typing. Plugins' views have
-            // nothing below them.
-            StashText {
-                id: scope
-                readonly property string here: backend.crumbs.length > 0 ? backend.crumbs[backend.crumbs.length - 1].name : ""
-                // Reserve at least half the field for the typed query, eliding
-                // or hiding the scope label in narrow split panes at large text scales.
-                readonly property real maxRoom: Math.max(0, Math.floor(searchField.width * 0.5) - 24 - searchingSpinner.room)
-                anchors.right: parent.right
-                anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, maxRoom)
-                visible: width >= 40
-                elide: Text.ElideRight
-                // Narrowing, like a plugin's view, looks no deeper than here.
-                text: bar.narrowing || backend.path.startsWith("plugin:") || backend.folder.searchScope === "here"
-                      ? qsTr("Search %1").arg(here)
-                      : backend.folder.searchScope === "home" ? qsTr("Search Home")
-                      : qsTr("Search %1 and below").arg(here)
-                color: scopeHover.hovered ? theme.accent : theme.secondaryForeground
-                size: 12
-                readonly property bool switchable: backend.path !== "recent:" && !backend.path.startsWith("plugin:")
-                HoverHandler { id: scopeHover; enabled: scope.switchable; cursorShape: Qt.PointingHandCursor }
-                TapHandler {
-                    enabled: scope.switchable
-                    onTapped: {
-                        // Preserve typed query while cycling scope: below -> here -> home -> below.
-                        if (bar.narrowing) {
-                            backend.folder.searchScope = "below"
-                            bar.search()
-                        } else if (backend.folder.searchScope === "below") {
-                            backend.folder.searchScope = "here"
-                        } else if (backend.folder.searchScope === "here") {
-                            backend.folder.searchScope = "home"
-                        } else {
-                            backend.folder.searchScope = "below"
+        height: Math.round(bar.searchAreaTargetHeight * bar.searchReveal)
+        visible: bar.searching || bar.searchReveal > 0.01
+        clip: true
+        color: theme.background
+
+        ColumnLayout {
+            id: searchAreaContent
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.leftMargin: 12
+            anchors.rightMargin: 12
+            anchors.bottomMargin: 6
+            spacing: 6
+
+            RowLayout {
+                id: searchRow
+                enabled: bar.searching
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.max(searchField.implicitHeight, Math.round(38 * theme.textScale))
+                spacing: 4
+                PlainField {
+                    id: searchField
+                    Layout.fillWidth: true
+                    objectName: "searchField"
+                    placeholderText: qsTr("Search")
+                    Layout.minimumWidth: 0
+                    font.pixelSize: Math.round(14 * theme.textScale)
+                    // Room at the end for where it searches; padding isn't mirrored.
+                    readonly property int scopeRoom: scope.visible ? Math.ceil(scope.width) + 24 : 12
+                    leftPadding: LayoutMirroring.enabled ? scopeRoom + searchingSpinner.room : 12
+                    rightPadding: LayoutMirroring.enabled ? 12 : scopeRoom + searchingSpinner.room
+                    // Turning while the search goes through the folders, beside
+                    // where it searches.
+                    Spinner {
+                        id: searchingSpinner
+                        readonly property int room: visible ? width + 10 : 0
+                        visible: backend.folder.loading && backend.folder.query.length > 0
+                        anchors.right: scope.visible ? scope.left : parent.right
+                        anchors.rightMargin: scope.visible ? 10 : 12
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    // Where it searches, at the end of the field. Unlike a
+                    // placeholder, it stays while typing. Plugins' views have
+                    // nothing below them.
+                    StashText {
+                        id: scope
+                        readonly property string here: backend.crumbs.length > 0 ? backend.crumbs[backend.crumbs.length - 1].name : ""
+                        // Reserve at least half the field for the typed query, eliding
+                        // or hiding the scope label in narrow split panes at large text scales.
+                        readonly property real maxRoom: Math.max(0, Math.floor(searchField.width * 0.5) - 24 - searchingSpinner.room)
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, maxRoom)
+                        visible: width >= 40
+                        elide: Text.ElideRight
+                        // Narrowing, like a plugin's view, looks no deeper than here.
+                        text: bar.narrowing || backend.path.startsWith("plugin:") || backend.folder.searchScope === "here"
+                              ? qsTr("Search %1").arg(here)
+                              : backend.folder.searchScope === "home" ? qsTr("Search Home")
+                              : qsTr("Search %1 and below").arg(here)
+                        color: scopeHover.hovered ? theme.accent : theme.secondaryForeground
+                        size: 12
+                        readonly property bool switchable: backend.path !== "recent:" && !backend.path.startsWith("plugin:")
+                        HoverHandler { id: scopeHover; enabled: scope.switchable; cursorShape: Qt.PointingHandCursor }
+                        TapHandler {
+                            enabled: scope.switchable
+                            onTapped: {
+                                // Preserve typed query while cycling scope: below -> here -> home -> below.
+                                if (bar.narrowing) {
+                                    backend.folder.searchScope = "below"
+                                    bar.search()
+                                } else if (backend.folder.searchScope === "below") {
+                                    backend.folder.searchScope = "here"
+                                } else if (backend.folder.searchScope === "here") {
+                                    backend.folder.searchScope = "home"
+                                } else {
+                                    backend.folder.searchScope = "below"
+                                }
+                            }
                         }
                     }
-                }
-            }
-            // Narrowing needs nothing read, so it follows every key at once.
-            onTextEdited: {
-                if (bar.narrowing)
-                    backend.folder.narrow = text
-                else
-                    searchDelay.restart()
-            }
-            onActiveFocusChanged: if (!activeFocus && backend.folder.narrow === "") bar.narrowing = false
-            // No name holds a /, so typing one while narrowing searches
-            // every folder below for what's typed, as / does over the folder.
-            Keys.onPressed: (event) => {
-                if (bar.narrowing && event.text === "/") {
-                    if (backend.path !== "recent:")
-                        bar.search()
-                    event.accepted = true
-                }
-            }
-            // Narrowing, Enter opens the first match, as it would from the
-            // folder: into a folder (which ends the narrowing), or a file in
-            // its app. ↓ goes to the matches instead, to pick another.
-            function openFirst() {
-                if (backend.folder.narrow.trim().length === 0) {
-                    bar.endSearch()
-                    return
-                }
-                const first = backend.folder.count > 0 ? backend.folder.get(0).path : ""
-                if (!first)
-                    return
-                bar.editDone()
-                backend.open(first)
-            }
-            // Enter or ↓ goes to the results, leaving the search up.
-            function toResults() {
-                searchDelay.stop()
-                if (bar.narrowing) {
-                    if (backend.folder.narrow.trim().length === 0)
-                        bar.endSearch()
-                    else
+                    // Narrowing needs nothing read, so it follows every key at once.
+                    onTextEdited: {
+                        if (bar.narrowing)
+                            backend.folder.narrow = text
+                        else
+                            searchDelay.restart()
+                    }
+                    onActiveFocusChanged: {
+                        if (!activeFocus) {
+                            if (backend.folder.narrow === "")
+                                bar.narrowing = false
+                            if (backend.folder.query === "" && backend.folder.narrow === "" && !bar.filterEditorOpen)
+                                bar.searchOpen = false
+                        }
+                    }
+                    // No name holds a /, so typing one while narrowing searches
+                    // every folder below for what's typed, as / does over the folder.
+                    Keys.onPressed: (event) => {
+                        if (bar.narrowing && event.text === "/") {
+                            if (backend.path !== "recent:")
+                                bar.search()
+                            event.accepted = true
+                        }
+                    }
+                    // Narrowing, Enter opens the first match, as it would from the
+                    // folder: into a folder (which ends the narrowing), or a file in
+                    // its app. ↓ goes to the matches instead, to pick another.
+                    function openFirst() {
+                        if (backend.folder.narrow.trim().length === 0) {
+                            bar.endSearch()
+                            return
+                        }
+                        const first = backend.folder.count > 0 ? backend.folder.get(0).path : ""
+                        if (!first)
+                            return
                         bar.editDone()
-                    return
+                        backend.open(first)
+                    }
+                    // Enter or ↓ goes to the results, leaving the search up.
+                    function toResults() {
+                        searchDelay.stop()
+                        if (bar.narrowing) {
+                            if (backend.folder.narrow.trim().length === 0)
+                                bar.endSearch()
+                            else
+                                bar.editDone()
+                            return
+                        }
+                        backend.folder.query = text.trim()
+                        if (backend.folder.query === "")
+                            bar.endSearch()
+                        else
+                            bar.editDone()
+                    }
+                    onAccepted: bar.narrowing ? openFirst() : toResults()
+                    Keys.onDownPressed: toResults()
+                    Keys.onEscapePressed: bar.endSearch()
                 }
-                backend.folder.query = text.trim()
-                if (backend.folder.query === "")
-                    bar.endSearch()
-                else
-                    bar.editDone()
+
+                IconButton {
+                    glyph: "filter"
+                    active: bar.filterEditorOpen
+                    text: qsTr("Search filters")
+                    onClicked: {
+                        if (!bar.filterEditorOpen)
+                            bar.loadFilterEditor()
+                        bar.filterEditorOpen = !bar.filterEditorOpen
+                    }
+                }
+                IconButton {
+                    glyph: "close"
+                    text: qsTr("Close search")
+                    onClicked: bar.endSearch()
+                }
             }
-            onAccepted: bar.narrowing ? openFirst() : toResults()
-            Keys.onDownPressed: toResults()
-            Keys.onEscapePressed: bar.endSearch()
-        }
 
-        IconButton {
-            glyph: "filter"
-            active: bar.filterEditorOpen
-            text: qsTr("Search filters")
-            onClicked: {
-                if (!bar.filterEditorOpen)
-                    bar.loadFilterEditor()
-                bar.filterEditorOpen = !bar.filterEditorOpen
-            }
-        }
-        IconButton {
-            glyph: "close"
-            text: qsTr("Close search")
-            onClicked: { bar.filterEditorOpen = false; bar.endSearch() }
-        }
-    }
-
-    // Graphical Filter Editor round-tripping with the query field (Phase 10).
-    Rectangle {
-        id: filterEditorCard
-        objectName: "searchFilterEditor"
-        visible: bar.filterEditorOpen && bar.searching
-        y: searchRow.y + searchRow.height + 6
-        anchors.left: parent.left
-        anchors.leftMargin: bar.sidebarWidth + 12
-        anchors.right: parent.right
-        anchors.rightMargin: 12
-        implicitHeight: feGrid.implicitHeight + 16
-        radius: Math.min(6, theme.radius)
-        color: theme.lighterBackground
-        border.width: 1
-        border.color: Qt.alpha(theme.foreground, 0.16)
-        GridLayout {
-            id: feGrid
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 8
-            columns: 4
-            columnSpacing: 8
-            rowSpacing: 6
-            StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Extensions") }
-            PlainField { Layout.fillWidth: true; placeholderText: "jpg,png"; text: bar.feExt; onTextEdited: bar.feExt = text }
-            StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Type") }
-            PlainField { Layout.fillWidth: true; placeholderText: "image,video,pdf"; text: bar.feType; onTextEdited: bar.feType = text }
-            StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Size") }
-            PlainField { Layout.fillWidth: true; placeholderText: ">5MB or <=512MiB"; text: bar.feSize; onTextEdited: bar.feSize = text }
-            StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Modified") }
-            PlainField { Layout.fillWidth: true; placeholderText: "today, last-week"; text: bar.feModified; onTextEdited: bar.feModified = text }
-            StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Tag") }
-            PlainField { Layout.fillWidth: true; placeholderText: qsTr("Tag name"); text: bar.feTag; onTextEdited: bar.feTag = text }
-            StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Contains") }
-            PlainField { Layout.fillWidth: true; placeholderText: qsTr("Plain text"); text: bar.feContent; onTextEdited: bar.feContent = text }
-            Item { Layout.columnSpan: 2 }
-            PlainButton { text: qsTr("Clear"); onClicked: { bar.feExt = ""; bar.feType = ""; bar.feSize = ""; bar.feModified = ""; bar.feTag = ""; bar.feContent = "" } }
-            PlainButton { text: qsTr("Apply Filters"); primary: true; onClicked: bar.applyFilterEditor() }
-        }
-    }
-
-    // Inline query correction hints for malformed recognized filters (Phase 10).
-    Rectangle {
-        id: warningsRow
-        objectName: "searchWarningsBanner"
-        visible: bar.hasSearchWarnings
-        y: (bar.filterEditorOpen && bar.searching ? filterEditorCard.y + filterEditorCard.height : searchRow.y + searchRow.height) + 6
-        anchors.left: parent.left
-        anchors.leftMargin: bar.sidebarWidth + 12
-        anchors.right: parent.right
-        anchors.rightMargin: 12
-        implicitHeight: warnText.implicitHeight + 10
-        radius: Math.min(4, theme.radius)
-        color: Qt.alpha(theme.yellow, 0.14)
-        StashText {
-            id: warnText
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            wrapMode: Text.Wrap
-            size: 12
-            color: theme.yellow
-            text: backend.folder.searchWarnings.join(" · ")
-        }
-    }
-
-    // Explicit partial-results & skipped/inaccessible indicator (Phase 10.3/10.5).
-    Rectangle {
-        id: partialRow
-        objectName: "searchPartialBanner"
-        visible: bar.showPartialBanner
-        y: (bar.hasSearchWarnings ? warningsRow.y + warningsRow.height
-            : (bar.filterEditorOpen && bar.searching ? filterEditorCard.y + filterEditorCard.height : searchRow.y + searchRow.height)) + 6
-        anchors.left: parent.left
-        anchors.leftMargin: bar.sidebarWidth + 12
-        anchors.right: parent.right
-        anchors.rightMargin: 12
-        implicitHeight: Math.max(Math.round(32 * theme.textScale), partialLayout.implicitHeight + 8)
-        radius: Math.min(4, theme.radius)
-        color: Qt.alpha(theme.accent, 0.12)
-        RowLayout {
-            id: partialLayout
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 8
-            spacing: 8
-            StashText {
+            // Graphical Filter Editor round-tripping with the query field (Phase 10).
+            Rectangle {
+                id: filterEditorCard
+                objectName: "searchFilterEditor"
+                visible: bar.filterEditorOpen && bar.searching
                 Layout.fillWidth: true
-                Layout.minimumWidth: 0
-                elide: Text.ElideRight
-                size: 12
-                color: theme.foreground
-                text: {
-                    const parts = []
-                    if (backend.folder.searchTruncated)
-                        parts.push(qsTr("Partial results — showing first %1 matches").arg(backend.folder.searchLimit))
-                    else
-                        parts.push(qsTr("%1 matches").arg(backend.folder.count))
-                    if (backend.folder.searchInaccessibleCount > 0)
-                        parts.push(qsTr("%1 unreadable folders skipped").arg(backend.folder.searchInaccessibleCount))
-                    if (backend.folder.searchSkippedCount > 0)
-                        parts.push(qsTr("%1 oversized files skipped").arg(backend.folder.searchSkippedCount))
-                    return parts.join(" · ")
+                implicitHeight: feGrid.implicitHeight + 16
+                radius: Math.min(6, theme.radius)
+                color: theme.lighterBackground
+                border.width: 1
+                border.color: Qt.alpha(theme.foreground, 0.16)
+                GridLayout {
+                    id: feGrid
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 8
+                    columns: 4
+                    columnSpacing: 8
+                    rowSpacing: 6
+                    StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Extensions") }
+                    PlainField { Layout.fillWidth: true; placeholderText: "jpg,png"; text: bar.feExt; onTextEdited: bar.feExt = text }
+                    StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Type") }
+                    PlainField { Layout.fillWidth: true; placeholderText: "image,video,pdf"; text: bar.feType; onTextEdited: bar.feType = text }
+                    StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Size") }
+                    PlainField { Layout.fillWidth: true; placeholderText: ">5MB or <=512MiB"; text: bar.feSize; onTextEdited: bar.feSize = text }
+                    StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Modified") }
+                    PlainField { Layout.fillWidth: true; placeholderText: "today, last-week"; text: bar.feModified; onTextEdited: bar.feModified = text }
+                    StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Tag") }
+                    PlainField { Layout.fillWidth: true; placeholderText: qsTr("Tag name"); text: bar.feTag; onTextEdited: bar.feTag = text }
+                    StashText { size: 11; color: theme.secondaryForeground; text: qsTr("Contains") }
+                    PlainField { Layout.fillWidth: true; placeholderText: qsTr("Plain text"); text: bar.feContent; onTextEdited: bar.feContent = text }
+                    Item { Layout.columnSpan: 2 }
+                    PlainButton { text: qsTr("Clear"); onClicked: { bar.feExt = ""; bar.feType = ""; bar.feSize = ""; bar.feModified = ""; bar.feTag = ""; bar.feContent = "" } }
+                    PlainButton { text: qsTr("Apply Filters"); primary: true; onClicked: bar.applyFilterEditor() }
                 }
             }
-            PlainButton {
-                visible: backend.folder.searchTruncated
-                text: qsTr("Continue")
-                onClicked: backend.folder.continueSearch()
+
+            // Inline query correction hints for malformed recognized filters (Phase 10).
+            Rectangle {
+                id: warningsRow
+                objectName: "searchWarningsBanner"
+                visible: bar.hasSearchWarnings
+                Layout.fillWidth: true
+                implicitHeight: warnText.implicitHeight + 10
+                radius: Math.min(4, theme.radius)
+                color: Qt.alpha(theme.yellow, 0.14)
+                StashText {
+                    id: warnText
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    wrapMode: Text.Wrap
+                    size: 12
+                    color: theme.yellow
+                    text: backend.folder.searchWarnings.join(" · ")
+                }
             }
-            PlainButton {
-                text: qsTr("Refine")
-                onClicked: {
-                    searchField.forceActiveFocus()
-                    searchField.cursorPosition = searchField.text.length
+
+            // Explicit partial-results & skipped/inaccessible indicator (Phase 10.3/10.5).
+            Rectangle {
+                id: partialRow
+                objectName: "searchPartialBanner"
+                visible: bar.showPartialBanner
+                Layout.fillWidth: true
+                implicitHeight: Math.max(Math.round(32 * theme.textScale), partialLayout.implicitHeight + 8)
+                radius: Math.min(4, theme.radius)
+                color: Qt.alpha(theme.accent, 0.12)
+                RowLayout {
+                    id: partialLayout
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 8
+                    spacing: 8
+                    StashText {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        elide: Text.ElideRight
+                        size: 12
+                        color: theme.foreground
+                        text: {
+                            const parts = []
+                            if (backend.folder.searchTruncated)
+                                parts.push(qsTr("Partial results — showing first %1 matches").arg(backend.folder.searchLimit))
+                            else
+                                parts.push(qsTr("%1 matches").arg(backend.folder.count))
+                            if (backend.folder.searchInaccessibleCount > 0)
+                                parts.push(qsTr("%1 unreadable folders skipped").arg(backend.folder.searchInaccessibleCount))
+                            if (backend.folder.searchSkippedCount > 0)
+                                parts.push(qsTr("%1 oversized files skipped").arg(backend.folder.searchSkippedCount))
+                            return parts.join(" · ")
+                        }
+                    }
+                    PlainButton {
+                        visible: backend.folder.searchTruncated
+                        text: qsTr("Continue")
+                        onClicked: backend.folder.continueSearch()
+                    }
+                    PlainButton {
+                        text: qsTr("Refine")
+                        onClicked: {
+                            searchField.forceActiveFocus()
+                            searchField.cursorPosition = searchField.text.length
+                        }
+                    }
                 }
             }
         }
@@ -646,5 +666,13 @@ Rectangle {
         }
     }
 
-    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.alpha(theme.foreground, 0.12) }
+    Rectangle {
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.leftMargin: bar.sidebarWidth
+        anchors.right: parent.right
+        height: 1
+        color: Qt.alpha(theme.foreground, 0.12)
+        visible: bar.sidebarWidth === 0 || bar.tabStripHeight > 0 || bar.searchReveal > 0.01
+    }
 }
