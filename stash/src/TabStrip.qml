@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Stash 1.0
 
 // A pane's tab strip, tucked directly below its path bar and strictly right of
 // the sidebar so the sidebar keeps its full width. Hidden when there is only

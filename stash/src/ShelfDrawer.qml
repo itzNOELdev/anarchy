@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Stash 1.0
 
 // Nonmodal Shelf drawer holding shared file references across normal Stash
 // windows (Phase 8). Sits below the browser so Miller columns keep their full

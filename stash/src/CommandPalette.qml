@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Stash 1.0
 
 // Command Palette (Ctrl+Shift+P, Phase 9.3). Ranks exact/prefix matches above
 // word-boundary and fuzzy matches, displays shortcut keycaps, scope and
@@ -24,6 +25,18 @@ StashDialog {
         refresh()
         up = true
         queryField.forceActiveFocus()
+        Qt.callLater(() => { if (palette.up) queryField.forceActiveFocus() })
+    }
+
+    function stepSelection(delta) {
+        const count = palette.results.length
+        if (count === 0)
+            return
+        if (palette.currentIndex < 0)
+            palette.currentIndex = delta > 0 ? 0 : count - 1
+        else
+            palette.currentIndex = (palette.currentIndex + delta + count) % count
+        resultList.positionViewAtIndex(palette.currentIndex, ListView.Contain)
     }
 
     function dismiss() {
@@ -56,6 +69,10 @@ StashDialog {
     }
 
     Keys.onEscapePressed: palette.dismiss()
+    Keys.onUpPressed: (event) => { palette.stepSelection(-1); event.accepted = true }
+    Keys.onDownPressed: (event) => { palette.stepSelection(1); event.accepted = true }
+    Keys.onReturnPressed: (event) => { palette.invokeSelected(); event.accepted = true }
+    Keys.onEnterPressed: (event) => { palette.invokeSelected(); event.accepted = true }
 
     PlainField {
         id: queryField
@@ -64,18 +81,8 @@ StashDialog {
         placeholderText: qsTr("Type a command…")
         onTextEdited: palette.refresh()
         onAccepted: palette.invokeSelected()
-        Keys.onUpPressed: (event) => {
-            if (palette.results.length > 0)
-                palette.currentIndex = (palette.currentIndex - 1 + palette.results.length) % palette.results.length
-            resultList.positionViewAtIndex(palette.currentIndex, ListView.Contain)
-            event.accepted = true
-        }
-        Keys.onDownPressed: (event) => {
-            if (palette.results.length > 0)
-                palette.currentIndex = (palette.currentIndex + 1) % palette.results.length
-            resultList.positionViewAtIndex(palette.currentIndex, ListView.Contain)
-            event.accepted = true
-        }
+        Keys.onUpPressed: (event) => { palette.stepSelection(-1); event.accepted = true }
+        Keys.onDownPressed: (event) => { palette.stepSelection(1); event.accepted = true }
         Keys.onEscapePressed: palette.dismiss()
     }
 
@@ -97,6 +104,7 @@ StashDialog {
             anchors.margins: 4
             model: palette.results
             currentIndex: palette.currentIndex
+            keyNavigationEnabled: false
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: StashScrollBar { }
@@ -107,8 +115,10 @@ StashDialog {
                 width: resultList.width
                 height: Math.round(42 * theme.textScale)
                 radius: Math.min(4, theme.radius)
-                color: palette.currentIndex === index ? Qt.alpha(theme.accent, 0.16)
-                     : rowHover.hovered && InputMode.pointer ? Qt.alpha(theme.foreground, 0.06)
+                border.width: palette.currentIndex === index ? 1 : 0
+                border.color: Qt.alpha(theme.accent, 0.45)
+                color: palette.currentIndex === index ? Qt.alpha(theme.accent, 0.18)
+                     : rowHover.hovered && InputMode.pointer ? Qt.alpha(theme.foreground, 0.08)
                      : "transparent"
                 opacity: modelData.enabled ? 1 : 0.6
 
